@@ -34,6 +34,8 @@ use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\UseCases\Dtos\UpdateUserCommand;
 use SP\Domain\User\UseCases\Dtos\UpdateUserResult;
 
@@ -46,7 +48,8 @@ final readonly class UpdateUserUseCase implements UseCase
 {
     public function __construct(
         private UserService $userService,
-        private EventEmitter $eventEmitter
+        private EventEmitter $eventEmitter,
+        private UserManagementAuthorizationService $authorization
     ) {
     }
 
@@ -56,6 +59,11 @@ final readonly class UpdateUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserCommand::class));
         }
 
+        if (!$this->authorization->canGrant($command->model)
+            || !$this->authorization->canManage((int)$command->model->getId())
+        ) {
+            throw UserAuthorizationException::denied();
+        }
         $this->userService->update($command->model);
 
         $id = (int)$command->model->getId();

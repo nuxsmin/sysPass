@@ -34,6 +34,8 @@ use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\UseCases\Dtos\UpdateUserProfileCommand;
 use SP\Domain\User\UseCases\Dtos\UpdateUserProfileResult;
 
@@ -49,7 +51,8 @@ final readonly class UpdateUserProfileUseCase implements UseCase
      */
     public function __construct(
         private UserProfileService $userProfileService,
-        private EventEmitter $eventEmitter
+        private EventEmitter $eventEmitter,
+        private UserManagementAuthorizationService $authorization
     ) {
     }
 
@@ -59,6 +62,9 @@ final readonly class UpdateUserProfileUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserProfileCommand::class));
         }
 
+        if (!$this->authorization->canEditProfile($command->model)) {
+            throw UserAuthorizationException::denied();
+        }
         $this->userProfileService->update($command->model);
 
         $id = (int)$command->model->getId();

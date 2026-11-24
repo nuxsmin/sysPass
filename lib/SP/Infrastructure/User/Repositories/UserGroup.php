@@ -27,6 +27,7 @@ namespace SP\Infrastructure\User\Repositories;
 
 use Exception;
 use SP\Domain\Account\Models\Account as AccountModel;
+use SP\Domain\Account\Models\AccountHistory as AccountHistoryModel;
 use SP\Domain\Account\Models\AccountToUserGroup as AccountToUserGroupModel;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
@@ -35,6 +36,7 @@ use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Models\UserGroup as UserGroupModel;
 use SP\Domain\User\Models\UserToUserGroup as UserToUserGroupModel;
 use SP\Domain\User\Ports\UserGroupRepository;
+use SP\Domain\ItemPreset\Models\ItemPreset;
 use SP\Infrastructure\Common\Repositories\BaseRepository;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Infrastructure\Database\QueryData;
@@ -97,11 +99,21 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
             ->from(AccountModel::TABLE)
             ->cols(['userGroupId AS id', '"Account" AS ref'])
             ->where('userGroupId = :userGroupIdAccount')
+            ->unionAll()
+            ->from(ItemPreset::TABLE)
+            ->cols(['userGroupId AS id', '"ItemPreset" AS ref'])
+            ->where('userGroupId = :userGroupIdItemPreset')
+            ->unionAll()
+            ->from(AccountHistoryModel::TABLE)
+            ->cols(['userGroupId AS id', '"AccountHistory" AS ref'])
+            ->where('userGroupId = :userGroupIdAccountHistory')
             ->bindValues([
                 'userGroupIdUser' => $userGroupId,
                 'userGroupIdUserToUserGroup' => $userGroupId,
                 'userGroupIdAccountToUserGroup' => $userGroupId,
                 'userGroupIdAccount' => $userGroupId,
+                'userGroupIdItemPreset' => $userGroupId,
+                'userGroupIdAccountHistory' => $userGroupId,
             ]);
 
         return $this->db->runQuery(QueryData::build($query));

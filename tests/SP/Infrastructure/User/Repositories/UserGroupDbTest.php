@@ -73,6 +73,22 @@ final class UserGroupDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function getUsageDetectsGroupReferencedOnlyByDeletedAccountHistory(): void
+    {
+        self::assertSame(0, $this->userGroup->getUsage(5)->getNumRows());
+        $this->executeSql(
+            "INSERT INTO AccountHistory (accountId, userGroupId, userId, userEditId, clientId, name, categoryId, "
+            . "pass, `key`, notes, dateAdd, isDeleted, mPassHash) VALUES "
+            . "(90000, 5, 1, 1, 1, 'Synthetic deleted account', 1, 'synthetic', 'synthetic', '', "
+            . "'2020-01-01 00:00:00', 1, 'synthetic')"
+        );
+
+        $rows = $this->userGroup->getUsage(5)->getDataAsArray();
+        self::assertCount(1, $rows);
+        self::assertSame('AccountHistory', $rows[0]->ref);
+    }
+
+    #[Test]
     public function getUsageByUsersReturnsTheUsersLinkedToTheGroup(): void
     {
         $rows = $this->userGroup->getUsageByUsers(2)->getDataAsArray();

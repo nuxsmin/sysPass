@@ -37,6 +37,7 @@ use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
 use SP\Domain\User\UseCases\CreateUserProfileUseCase;
 use SP\Domain\User\UseCases\DeleteUserProfileUseCase;
 use SP\Domain\User\UseCases\DeleteUserProfilesUseCase;
@@ -60,6 +61,7 @@ final class UserProfileUseCasesTest extends TestCase
     private UserProfileService&MockObject $service;
     private CustomFieldDataService&MockObject $customFieldDataService;
     private InMemoryEventEmitter $eventEmitter;
+    private UserManagementAuthorizationService $authorization;
 
     protected function setUp(): void
     {
@@ -68,6 +70,9 @@ final class UserProfileUseCasesTest extends TestCase
         $this->service = $this->createMock(UserProfileService::class);
         $this->customFieldDataService = $this->createMock(CustomFieldDataService::class);
         $this->eventEmitter = new InMemoryEventEmitter();
+        $this->authorization = $this->createStub(UserManagementAuthorizationService::class);
+        $this->authorization->method('canGrantProfile')->willReturn(true);
+        $this->authorization->method('canEditProfile')->willReturn(true);
     }
 
     #[Test]
@@ -75,7 +80,7 @@ final class UserProfileUseCasesTest extends TestCase
     {
         $this->service->method('create')->willReturn(7);
 
-        $result = (new CreateUserProfileUseCase($this->service, $this->eventEmitter))
+        $result = (new CreateUserProfileUseCase($this->service, $this->eventEmitter, $this->authorization))
             ->execute(new CreateUserProfileCommand((new UserProfile())->mutate(['name' => 'example'])));
 
         self::assertSame(7, $result->id);
@@ -87,11 +92,22 @@ final class UserProfileUseCasesTest extends TestCase
     {
         $this->service->expects(self::once())->method('update');
 
-        $result = (new UpdateUserProfileUseCase($this->service, $this->eventEmitter))
+        $result = (new UpdateUserProfileUseCase($this->service, $this->eventEmitter, $this->authorization))
             ->execute(new UpdateUserProfileCommand((new UserProfile())->mutate(['id' => 7, 'name' => 'renamed'])));
 
         self::assertSame(7, $result->id);
         self::assertEvent('edit.userProfile', "Profile updated\nName: renamed");
+    }
+
+    #[Test]
+    public function updateRejectsUnauthorizedProfileBeforeWriting(): void
+    {
+        $authorization = $this->createStub(UserManagementAuthorizationService::class);
+        $authorization->method('canEditProfile')->willReturn(false);
+        $this->service->expects(self::never())->method('update');
+        $this->expectException(\SP\Domain\User\Exceptions\UserAuthorizationException::class);
+        (new UpdateUserProfileUseCase($this->service, $this->eventEmitter, $authorization))
+            ->execute(new UpdateUserProfileCommand((new UserProfile())->mutate(['id' => 7])));
     }
 
     #[Test]

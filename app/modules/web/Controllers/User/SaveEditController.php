@@ -40,6 +40,7 @@ use SP\Domain\User\UseCases\UpdateUserUseCase;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
 use function SP\__u;
+use function SP\processException;
 
 /**
  * Class SaveEditController
@@ -90,7 +91,7 @@ final class SaveEditController extends UserSaveBase
 
             $this->eventDispatcher->notify('exception', new Event($e));
 
-            return ActionResponse::error($e->getMessage());
+            return ActionResponse::error(__u('Internal error'));
         }
 
         return ActionResponse::ok(__u('User updated'));

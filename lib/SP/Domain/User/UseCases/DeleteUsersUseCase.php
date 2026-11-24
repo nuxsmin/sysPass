@@ -37,6 +37,8 @@ use SP\Domain\CustomField\Models\CustomFieldData as CustomFieldDataModel;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\UseCases\Dtos\DeleteUsersCommand;
 use SP\Domain\User\UseCases\Dtos\DeleteUsersResult;
 
@@ -53,7 +55,8 @@ final readonly class DeleteUsersUseCase implements UseCase
     public function __construct(
         private UserService $userService,
         private CustomFieldDataService $customFieldDataService,
-        private EventEmitter $eventEmitter
+        private EventEmitter $eventEmitter,
+        private UserManagementAuthorizationService $authorization
     ) {
     }
 
@@ -63,6 +66,11 @@ final readonly class DeleteUsersUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteUsersCommand::class));
         }
 
+        foreach ($command->ids as $id) {
+            if (!$this->authorization->canManage($id)) {
+                throw UserAuthorizationException::denied();
+            }
+        }
         $this->userService->deleteByIdBatch($command->ids);
 
         $this->customFieldDataService->delete($command->ids, AclActionsInterface::USER);

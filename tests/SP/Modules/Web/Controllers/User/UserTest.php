@@ -150,6 +150,11 @@ final class UserTest extends IntegrationTestCase
         );
     }
 
+    protected function getUserDataDto(): \SP\Domain\User\Dtos\UserDto
+    {
+        return parent::getUserDataDto()->mutate(['isAdminApp' => true]);
+    }
+
     private function buildUser(): User
     {
         return UserDataGenerator::factory()
@@ -255,13 +260,23 @@ final class UserTest extends IntegrationTestCase
      */
     private function runRoute(string $method, string $route, array $paramsGet = [], array $paramsPost = []): void
     {
+        $actorService = $this->createStub(\SP\Domain\User\Ports\UserService::class);
+        $actorService->method('getById')->willReturn(new \SP\Domain\User\Models\User(['isAdminApp' => true]));
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest(
                 $method,
                 'index.php',
                 array_merge(['r' => $route], $paramsGet),
                 $paramsPost
-            )
+            ),
+            [\SP\Domain\User\Ports\UserManagementAuthorizationService::class => \DI\factory(
+                static fn(\Psr\Container\ContainerInterface $c) => new \SP\Domain\User\Services\UserManagementAuthorization(
+                    $c->get(\SP\Domain\Core\Context\Context::class), $actorService,
+                    $c->get(\SP\Domain\User\Ports\UserProfileService::class),
+                    $c->get(\SP\Domain\User\Ports\UserToUserGroupService::class),
+                    $c->get(\SP\Domain\User\Ports\UserGroupService::class)
+                )
+            )]
         );
 
         IntegrationTestCase::runApp($container);

@@ -37,6 +37,8 @@ use SP\Domain\CustomField\Models\CustomFieldData as CustomFieldDataModel;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\UseCases\Dtos\DeleteUserGroupCommand;
 use SP\Domain\User\UseCases\Dtos\DeleteUserGroupResult;
 
@@ -54,7 +56,8 @@ final readonly class DeleteUserGroupUseCase implements UseCase
     public function __construct(
         private UserGroupService $userGroupService,
         private EventEmitter $eventEmitter,
-        private CustomFieldDataService $customFieldDataService
+        private CustomFieldDataService $customFieldDataService,
+        private UserManagementAuthorizationService $authorization
     ) {
     }
 
@@ -64,6 +67,9 @@ final readonly class DeleteUserGroupUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteUserGroupCommand::class));
         }
 
+        if (!$this->authorization->canDeleteGroup($command->id)) {
+            throw UserAuthorizationException::denied();
+        }
         $this->userGroupService->delete($command->id);
 
         $this->customFieldDataService->delete([$command->id], AclActionsInterface::GROUP);

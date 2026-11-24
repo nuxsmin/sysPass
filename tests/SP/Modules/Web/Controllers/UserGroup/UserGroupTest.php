@@ -44,6 +44,26 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class UserGroupTest extends IntegrationTestCase
 {
+    protected function getUserDataDto(): \SP\Domain\User\Dtos\UserDto
+    {
+        return parent::getUserDataDto()->mutate(['isAdminApp' => true]);
+    }
+
+    protected function buildContainer(\Klein\Request $request, array $definitionsOverride = []): \Psr\Container\ContainerInterface
+    {
+        $users = $this->createStub(\SP\Domain\User\Ports\UserService::class);
+        $users->method('getById')->willReturn(new \SP\Domain\User\Models\User(['isAdminApp' => true]));
+        $definitionsOverride[\SP\Domain\User\Ports\UserManagementAuthorizationService::class] = \DI\factory(
+            static fn(\Psr\Container\ContainerInterface $c) => new \SP\Domain\User\Services\UserManagementAuthorization(
+                $c->get(\SP\Domain\Core\Context\Context::class), $users,
+                $c->get(\SP\Domain\User\Ports\UserProfileService::class),
+                $c->get(\SP\Domain\User\Ports\UserToUserGroupService::class),
+                $c->get(\SP\Domain\User\Ports\UserGroupService::class)
+            )
+        );
+        return parent::buildContainer($request, $definitionsOverride);
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception

@@ -34,6 +34,8 @@ use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\UseCases\Dtos\UpdateUserGroupCommand;
 use SP\Domain\User\UseCases\Dtos\UpdateUserGroupResult;
 
@@ -49,7 +51,8 @@ final readonly class UpdateUserGroupUseCase implements UseCase
      */
     public function __construct(
         private UserGroupService $userGroupService,
-        private EventEmitter $eventEmitter
+        private EventEmitter $eventEmitter,
+        private UserManagementAuthorizationService $authorization
     ) {
     }
 
@@ -59,6 +62,9 @@ final readonly class UpdateUserGroupUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserGroupCommand::class));
         }
 
+        if (!$this->authorization->canEditGroup($command->model)) {
+            throw UserAuthorizationException::denied();
+        }
         $this->userGroupService->update($command->model);
 
         $id = (int)$command->model->getId();

@@ -34,6 +34,8 @@ use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\UseCases\Dtos\CreateUserGroupCommand;
 use SP\Domain\User\UseCases\Dtos\CreateUserGroupResult;
 
@@ -49,7 +51,8 @@ final readonly class CreateUserGroupUseCase implements UseCase
      */
     public function __construct(
         private UserGroupService $userGroupService,
-        private EventEmitter $eventEmitter
+        private EventEmitter $eventEmitter,
+        private UserManagementAuthorizationService $authorization
     ) {
     }
 
@@ -59,6 +62,9 @@ final readonly class CreateUserGroupUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', CreateUserGroupCommand::class));
         }
 
+        if (!$this->authorization->canCreateGroup($command->model)) {
+            throw UserAuthorizationException::denied();
+        }
         $id = $this->userGroupService->create($command->model);
 
         $this->eventEmitter->emit(

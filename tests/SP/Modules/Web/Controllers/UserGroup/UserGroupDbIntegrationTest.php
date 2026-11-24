@@ -34,7 +34,14 @@ use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Common\Adapters\Serde;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Models\ProfileData;
 use SP\Tests\DatabaseIntegrationTestCase;
+
+use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed HTTP integration tests for the user group area.
@@ -43,6 +50,38 @@ use SP\Tests\DatabaseIntegrationTestCase;
 final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private const DENIED_MESSAGE = 'You don\'t have permission to do this operation';
+
+    #[Test]
+    public function delegatedManagerCanEditAndDeleteGroupAfterMembershipIsPersisted(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmGroups(true);
+        $pdo->prepare('UPDATE UserProfile SET profile = ? WHERE id = 2')->execute([Serde::serialize($profile)]);
+        $pdo->exec('UPDATE User SET userProfileId = 2, userGroupId = 2, isAdminApp = 0, isAdminAcc = 0, isDisabled = 0 WHERE id IN (2, 3)');
+        $pdo->exec('DELETE FROM UserToUserGroup WHERE userId = 3');
+
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($profile);
+        $session->method('getCSRF')->willReturn(null);
+        $overrides = [Context::class => $session, SessionContext::class => $session];
+
+        $this->assertJsonOk($this->dispatch('post', 'userGroup/saveCreate', [], ['name' => 'Synthetic lifecycle'], $overrides));
+        $groupId = (int)$this->fetchValue("SELECT id FROM UserGroup WHERE name = 'Synthetic lifecycle'");
+        self::assertGreaterThan(0, $groupId);
+        $this->assertJsonOk($this->dispatch('post', 'userGroup/saveEdit/' . $groupId, [], [
+            'name' => 'Synthetic lifecycle', 'users' => [3],
+        ], $overrides));
+        self::assertSame(1, (int)$this->fetchValue("SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = $groupId"));
+
+        $this->assertJsonOk($this->dispatch('post', 'userGroup/saveEdit/' . $groupId, [], [
+            'name' => 'Synthetic lifecycle updated', 'users' => [3],
+        ], $overrides));
+        $this->assertJsonOk($this->dispatch('post', 'userGroup/delete/' . $groupId, [], [], $overrides));
+        self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = $groupId"));
+    }
 
     /**
      * @throws ContainerExceptionInterface

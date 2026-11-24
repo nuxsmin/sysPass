@@ -365,11 +365,15 @@ class UserGroupTest extends UnitaryTestCase
                 self::callback(static function (QueryData $queryData) {
                     $params = $queryData->getQuery()->getBindValues();
 
-                    return count($params) === 4
+                    return count($params) === 6
                            && $params['userGroupIdUser'] === 100
                            && $params['userGroupIdUserToUserGroup'] === 100
                            && $params['userGroupIdAccountToUserGroup'] === 100
-                           && $params['userGroupIdAccount'] === 100;
+                           && $params['userGroupIdAccount'] === 100
+                           && $params['userGroupIdItemPreset'] === 100
+                           && $params['userGroupIdAccountHistory'] === 100
+                           && str_contains($queryData->getQuery()->getStatement(), '`ItemPreset`')
+                           && str_contains($queryData->getQuery()->getStatement(), '`AccountHistory`');
                 })
             );
 

@@ -34,6 +34,8 @@ use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\UseCases\Dtos\CreateUserCommand;
 use SP\Domain\User\UseCases\Dtos\CreateUserResult;
 
@@ -46,7 +48,8 @@ final readonly class CreateUserUseCase implements UseCase
 {
     public function __construct(
         private UserService $userService,
-        private EventEmitter $eventEmitter
+        private EventEmitter $eventEmitter,
+        private UserManagementAuthorizationService $authorization
     ) {
     }
 
@@ -56,6 +59,9 @@ final readonly class CreateUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', CreateUserCommand::class));
         }
 
+        if (!$this->authorization->canGrant($command->model)) {
+            throw UserAuthorizationException::denied();
+        }
         $id = $this->userService->create($command->model);
 
         $this->eventEmitter->emit(
