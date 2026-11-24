@@ -55,6 +55,10 @@ final class InstallController extends ControllerBase
     #[Action(ResponseType::JSON)]
     public function installAction(): ActionResponse
     {
+        if ($this->configData->isInstalled()) {
+            return ActionResponse::error(__u('sysPass is already installed'));
+        }
+
         try {
             $this->installer->run($this->installData);
 
