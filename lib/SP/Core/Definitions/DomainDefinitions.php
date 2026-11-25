@@ -171,6 +171,7 @@ final class DomainDefinitions
         'SP\Domain\Notification\Ports\NotificationService' => 'SP\Domain\Notification\Services\Notification',
 
         // Plugin
+        'SP\Domain\Plugin\Ports\AuthenticatorLegacyReader' => 'SP\Infrastructure\Plugin\AuthenticatorLegacyReader',
         'SP\Domain\Plugin\Ports\PluginCompatilityService' => 'SP\Domain\Plugin\Services\PluginCompatility',
         'SP\Domain\Plugin\Ports\PluginDataRepository' => 'SP\Infrastructure\Plugin\Repositories\PluginData',
         'SP\Domain\Plugin\Ports\PluginDataService' => 'SP\Domain\Plugin\Services\PluginData',

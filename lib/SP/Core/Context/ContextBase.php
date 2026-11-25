@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -58,6 +58,12 @@ abstract class ContextBase implements Context
      */
     public function setTrasientKey(string $key, mixed $value): mixed
     {
+        if ($key === Context::MASTER_PASSWORD_KEY && $value === null) {
+            $this->trasient->offsetUnset($key);
+
+            return null;
+        }
+
         // If the key starts with "_" it's a protected key, thus cannot be overwritten
         if (str_starts_with($key, '_')
             && $this->trasient->exists($key)
