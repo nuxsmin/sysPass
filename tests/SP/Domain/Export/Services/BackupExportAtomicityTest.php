@@ -35,6 +35,26 @@ use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
+use SP\Core\Bootstrap\BootstrapBase;
+use SP\Core\Bootstrap\Path;
+use SP\Core\Bootstrap\PathsContext;
+use SP\Domain\Api\Ports\ApiService;
+use SP\Domain\File\Ports\FileSystemService;
+use SP\Modules\Api\Controllers\ApiControllerHelper;
+use SP\Modules\Api\Controllers\Config\BackupController;
+use PHPUnit\Framework\Attributes\TestWith;
+use SP\Domain\Config\Services\ConfigFile;
+use SP\Domain\Storage\Ports\FileCacheService;
+use SP\Infrastructure\File\FileHandler;
+use SP\Infrastructure\File\XmlFileStorage;
+use PharData;
+use Psr\Log\NullLogger;
+use SP\Domain\Core\Ports\AppPaths;
+use SP\Infrastructure\File\ArchiveHandlerFactory;
+use SP\Infrastructure\File\FileHandlerFactory;
+use SP\Modules\Cli\Commands\BackupCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Exceptions\FileException;
 use SP\Domain\Core\PhpExtensionCheckerService;
@@ -52,6 +72,8 @@ use SP\Domain\Export\Ports\XmlClientExportService;
 use SP\Domain\Export\Ports\XmlTagExportService;
 use SP\Domain\Export\Services\BackupFile;
 use SP\Domain\Export\Services\XmlExport;
+use SP\Domain\File\Ports\ArchiveHandlerFactoryInterface;
+use SP\Domain\File\Ports\FileHandlerFactoryInterface;
 use SP\Domain\File\Ports\ArchiveHandlerInterface;
 use SP\Domain\File\Ports\DirectoryHandlerService;
 use SP\Domain\File\Ports\FileHandlerInterface;
@@ -84,13 +106,8 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         parent::tearDown();
     }
 
-    /**
-     * Characterization: BackupFile::doBackup() calls deleteOldBackups() BEFORE backupTables()
-     * or backupApp() executes. If DB schema lookup fails mid-backup, previously valid archives
-     * are already deleted from disk, while backupHash remains unchanged.
-     */
     #[Test]
-    public function backupDeletesPreviousArchivesBeforeDbDumpAndLeavesNoneOnFailure(): void
+    public function backupRetainsPreviousArchivesWhenTotpTableIsMissing(): void
     {
         $priorApp = $this->tempDir . DIRECTORY_SEPARATOR . 'sysPass_app-priorhash123.tar.gz';
         $priorDb = $this->tempDir . DIRECTORY_SEPARATOR . 'sysPass_db-priorhash123.tar.gz';
@@ -105,13 +122,13 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         $configFile->method('getConfigData')->willReturn($configData);
         $configFile->expects(self::never())->method('save');
 
-        $database = $this->createMock(DatabaseInterface::class);
-        $database->method('doFetchWithOptions')->willReturn((static function (): Generator {
-            yield from [];
-        })());
-
-        $dbFileHandler = $this->createMock(FileHandlerInterface::class);
-        $dbFileHandler->method('write')->willReturnSelf();
+        $database = $this->createStub(DatabaseInterface::class);
+        $database->method('doFetchWithOptions')->willReturnCallback(static function (QueryDataInterface $query): Generator {
+            $statement = $query->getQuery()->getStatement();
+            if (preg_match('/^SHOW CREATE TABLE `([^`]+)`$/', $statement, $matches) === 1 && $matches[1] !== 'TotpEnrollment') {
+                yield ['Create Table' => "CREATE TABLE `{$matches[1]}` (`id` int)"];
+            }
+        });
 
         $backupFiles = new BackupFiles(
             new BackupFileDto(BackupType::app, 'newhash456', $this->tempDir, 'tar'),
@@ -124,11 +141,11 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             $this->context,
             $database,
             $this->createStub(DatabaseUtilInterface::class),
-            $dbFileHandler,
-            $this->createStub(ArchiveHandlerInterface::class),
-            $this->createStub(ArchiveHandlerInterface::class),
+            new FileHandlerFactory(),
+            $this->createConfiguredStub(ArchiveHandlerFactoryInterface::class, ['create' => $this->createStub(ArchiveHandlerInterface::class)]),
             $backupFiles,
-            new QueryFactoryAdapter()
+            new QueryFactoryAdapter(),
+            new \SP\Infrastructure\File\FileSystemAdapter()
         );
 
         try {
@@ -138,19 +155,22 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             self::assertSame('Error while doing the backup', $e->getMessage());
         }
 
-        // Prior valid backups were already unlinked before backupTables() failed
-        self::assertFileDoesNotExist($priorApp);
-        self::assertFileDoesNotExist($priorDb);
+        self::assertFileExists($priorApp);
+        self::assertFileExists($priorDb);
+        self::assertSame('prior-app-archive', file_get_contents($priorApp));
+        self::assertSame('prior-db-archive', file_get_contents($priorDb));
         self::assertSame('priorhash123', $configData->getBackupHash());
+        self::assertSame(['.', '..', '.syspass-backup.lock', basename($priorApp), basename($priorDb)], scandir($this->tempDir));
     }
 
-    /**
-     * Characterization: If DB backup succeeds (leaving a new DB archive) and app archiving throws,
-     * prior backups are gone, the new DB archive stays orphaned on disk, and backupHash is not updated.
-     */
     #[Test]
-    public function backupLeavesOrphanDbArchiveWhenAppArchivingFailsAfterWipingPriorBackups(): void
+    public function backupRetainsPreviousArchivesWhenAppArchivingFails(): void
     {
+        $lockPath = $this->tempDir . '/.syspass-backup.lock';
+        touch($lockPath);
+        chmod($lockPath, 0444);
+        self::assertFalse(is_writable($lockPath));
+
         $priorApp = $this->tempDir . DIRECTORY_SEPARATOR . 'sysPass_app-priorhash123.tar.gz';
         $priorDb = $this->tempDir . DIRECTORY_SEPARATOR . 'sysPass_db-priorhash123.tar.gz';
         file_put_contents($priorApp, 'prior-app-archive');
@@ -191,23 +211,34 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             }
         );
 
-        $dbFileHandler = $this->createMock(FileHandlerInterface::class);
-        $dbFileHandler->method('write')->willReturnSelf();
-        $dbFileHandler->method('getFile')->willReturn($this->tempDir . DIRECTORY_SEPARATOR . 'sysPass_db-newhash456.sql');
-
         $dbArchiveHandler = $this->createMock(ArchiveHandlerInterface::class);
         $dbArchiveHandler->expects(self::once())
             ->method('compressFile')
-            ->willReturnCallback(static function () use ($newDbGz): string {
-                file_put_contents($newDbGz, 'new-db-archive');
+            ->willReturnCallback(static function (string $dump): string {
+                self::assertSame(0600, fileperms($dump) & 0777);
+                self::assertSame(0700, fileperms(dirname($dump)) & 0777);
+                $archive = substr($dump, 0, -4) . '.tar.gz';
+                file_put_contents($archive, 'new-db-archive');
 
-                return $newDbGz;
+                return $archive;
             });
 
         $appArchiveHandler = $this->createMock(ArchiveHandlerInterface::class);
         $appArchiveHandler->expects(self::once())
             ->method('compressDirectory')
-            ->willThrowException(FileException::error('Disk full during app archive'));
+            ->willReturnCallback(function () use ($priorApp, $priorDb): never {
+                self::assertFileExists($priorApp);
+                self::assertFileExists($priorDb);
+                $competingLock = fopen($this->tempDir . '/.syspass-backup.lock', 'r');
+                self::assertIsResource($competingLock);
+                try {
+                    self::assertFalse(flock($competingLock, LOCK_EX | LOCK_NB));
+                } finally {
+                    fclose($competingLock);
+                }
+
+                throw FileException::error('Disk full during app archive');
+            });
 
         $backupFiles = new BackupFiles(
             new BackupFileDto(BackupType::app, 'newhash456', $this->tempDir, 'tar'),
@@ -220,11 +251,11 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             $this->context,
             $database,
             $this->createStub(DatabaseUtilInterface::class),
-            $dbFileHandler,
-            $dbArchiveHandler,
-            $appArchiveHandler,
+            new FileHandlerFactory(),
+            $this->archiveFactory($dbArchiveHandler, $appArchiveHandler),
             $backupFiles,
-            new QueryFactoryAdapter()
+            new QueryFactoryAdapter(),
+            new \SP\Infrastructure\File\FileSystemAdapter()
         );
 
         try {
@@ -234,18 +265,17 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             self::assertSame('Error while doing the backup', $e->getMessage());
         }
 
-        self::assertFileDoesNotExist($priorApp);
-        self::assertFileDoesNotExist($priorDb);
-        self::assertFileExists($newDbGz);
+        self::assertFileExists($priorApp);
+        self::assertFileExists($priorDb);
+        self::assertSame('prior-app-archive', file_get_contents($priorApp));
+        self::assertSame('prior-db-archive', file_get_contents($priorDb));
+        self::assertFileDoesNotExist($newDbGz);
+        self::assertSame(['.', '..', '.syspass-backup.lock', basename($priorApp), basename($priorDb)], scandir($this->tempDir));
         self::assertSame('priorhash123', $configData->getBackupHash());
     }
 
-    /**
-     * Characterization: BackupFile::backupTables() maps falsy non-numeric column values ('', null, false)
-     * to PHP null in array_map(), which implode(',') renders as empty SQL syntax `,,` instead of NULL or ''.
-     */
     #[Test]
-    public function backupTablesSerializesEmptyStringsAndNullAsEmptySqlTokens(): void
+    public function backupTablesSerializesEmptyStringsAndNullAsValidSql(): void
     {
         $configData = (new ConfigData())->setDbName('syspass_test');
 
@@ -301,23 +331,24 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             new BackupFileDto(BackupType::db, 'h1', $this->tempDir, 'sql')
         );
 
+        $fileFactory = $this->createConfiguredStub(FileHandlerFactoryInterface::class, ['create' => $dbFileHandler]);
         $service = new BackupFile(
             $configFile,
             $this->eventDispatcherStub,
             $this->context,
             $database,
             $databaseUtil,
-            $dbFileHandler,
-            $this->createStub(ArchiveHandlerInterface::class),
-            $this->createStub(ArchiveHandlerInterface::class),
+            $fileFactory,
+            $this->publishingArchiveFactory(),
             $backupFiles,
-            new QueryFactoryAdapter()
+            new QueryFactoryAdapter(),
+            new \SP\Infrastructure\File\FileSystemAdapter()
         );
 
         $service->doBackup($this->tempDir, APP_PATH);
 
         $sql = implode('', $written);
-        self::assertStringContainsString("INSERT INTO `Account` VALUES(1,,,'ok');", $sql);
+        self::assertStringContainsString("INSERT INTO `Account` VALUES(1,'',NULL,'ok');", $sql);
     }
 
     /**
@@ -402,6 +433,326 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         self::assertNotSame('oldhash999', $savedHashes[0]);
         self::assertSame($savedHashes[0], $configData->getExportHash());
         self::assertSame([], glob($this->tempDir . DIRECTORY_SEPARATOR . '*') ?: []);
+    }
+
+    #[Test]
+    public function cliCustomDestinationControlsBothArchivesTheLockAndPruning(): void
+    {
+        $default = $this->tempDir . '/configured';
+        $application = $this->tempDir . '/source';
+        $destination = $application . '/requested[2026]';
+        mkdir($default);
+        mkdir($application);
+        mkdir($destination);
+
+        $defaultArchive = $default . '/sysPass_db-priorhash123.tar.gz';
+        $defaultApp = $default . '/sysPass_app-priorhash123.tar.gz';
+        $priorArchive = $destination . '/sysPass_db-oldhash.tar.gz';
+        $lockPath = $destination . '/.syspass-backup.lock';
+        file_put_contents($defaultArchive, 'configured backup');
+        file_put_contents($defaultApp, 'configured application backup');
+        file_put_contents($priorArchive, 'custom backup');
+        file_put_contents($application . '/fixture.php', '<?php // synthetic app');
+        touch($lockPath);
+        chmod($lockPath, 0444);
+        self::assertFalse(is_writable($lockPath));
+
+        $configData = (new ConfigData())->setDbName('syspass_test')->setBackupHash('stale-bootstrap-hash')->setInstalled(true);
+        $config = $this->createMock(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $config->expects(self::once())->method('getPersistedBackupHash')->willReturn('priorhash123');
+        $config->expects(self::never())->method('save');
+        $paths = $this->createConfiguredStub(AppPaths::class, [
+            'getBackupPath' => $default,
+            'getApplicationPath' => $application,
+        ]);
+        $db = $this->createStub(DatabaseInterface::class);
+        $db->method('doFetchWithOptions')->willReturnCallback(static function (QueryDataInterface $query) use ($application): Generator {
+            if (preg_match('/^SHOW CREATE TABLE `([^`]+)`$/', $query->getQuery()->getStatement(), $matches) !== 1) {
+                return;
+            }
+
+            if ($matches[1] === 'TotpEnrollment') {
+                $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(dirname($application)));
+                $found = false;
+                foreach ($files as $file) {
+                    if ($file->getBasename() === 'sysPass_db-newhash456.sql') {
+                        self::assertSame(0600, $file->getPerms() & 0777);
+                        self::assertSame(0700, fileperms($file->getPath()) & 0777);
+                        $found = true;
+                        break;
+                    }
+                }
+                self::assertTrue($found);
+            }
+
+            $name = $matches[1];
+            yield str_ends_with($name, '_v')
+                ? ['Create View' => "CREATE VIEW `$name` AS SELECT 1"]
+                : ['Create Table' => "CREATE TABLE `$name` (`id` int)"];
+        });
+        $files = new BackupFiles(
+            new BackupFileDto(BackupType::app, 'newhash456', $default, 'tar'),
+            new BackupFileDto(BackupType::db, 'newhash456', $default, 'sql'),
+        );
+        $archiveFactory = new ArchiveHandlerFactory(new \SP\Core\PhpExtensionChecker());
+        $service = new BackupFile($config, $this->eventDispatcherStub, $this->context, $db,
+            $this->createStub(DatabaseUtilInterface::class), new FileHandlerFactory(), $archiveFactory,
+            $files, new QueryFactoryAdapter(), new \SP\Infrastructure\File\FileSystemAdapter());
+        $command = new CommandTester(new BackupCommand($service, new NullLogger(), $config, $paths));
+        $oldUmask = umask(0022);
+        $previous = getenv('BACKUP_PATH');
+        putenv('BACKUP_PATH=' . $default);
+        try {
+            $heldLock = fopen($lockPath, 'rb');
+            self::assertIsResource($heldLock);
+            try {
+                self::assertTrue(flock($heldLock, LOCK_EX | LOCK_NB));
+                $blocked = $command->execute(['--path' => $destination], ['interactive' => false]);
+                self::assertSame(Command::FAILURE, $blocked);
+                self::assertStringContainsString('Unable to acquire the backup lock', $command->getDisplay());
+                self::assertSame('custom backup', file_get_contents($priorArchive));
+                self::assertFileDoesNotExist($destination . '/sysPass_db-newhash456.sql');
+            } finally {
+                fclose($heldLock);
+            }
+
+            $status = $command->execute(['--path' => $destination], ['interactive' => false]);
+        } finally {
+            putenv($previous === false ? 'BACKUP_PATH' : 'BACKUP_PATH=' . $previous);
+            umask($oldUmask);
+        }
+        self::assertSame(Command::SUCCESS, $status, $command->getDisplay());
+        self::assertSame('configured backup', file_get_contents($defaultArchive));
+        self::assertSame(['.', '..', basename($defaultApp), basename($defaultArchive)], scandir($default));
+        self::assertFileDoesNotExist($priorArchive);
+        self::assertSame('stale-bootstrap-hash', $configData->getBackupHash());
+
+        foreach (['app', 'db'] as $type) {
+            $artifact = $destination . "/sysPass_$type-newhash456.tar.gz";
+            self::assertFileExists($artifact);
+            self::assertSame(0600, fileperms($artifact) & 0777);
+        }
+
+        $appArchive = new PharData($destination . '/sysPass_app-newhash456.tar.gz');
+        $compressedDb = file_get_contents($destination . '/sysPass_db-newhash456.tar.gz');
+        self::assertIsString($compressedDb);
+        $dbTar = gzdecode($compressedDb);
+        self::assertIsString($dbTar);
+        $dbArchivePath = $this->tempDir . '/inspect-db.tar';
+        file_put_contents($dbArchivePath, $dbTar);
+        $dbArchive = new PharData($dbArchivePath);
+        self::assertCount(1, $appArchive);
+        self::assertArrayHasKey('fixture.php', $appArchive);
+        self::assertStringContainsString('CREATE TABLE `TotpEnrollment`',
+            $dbArchive['sysPass_db-newhash456.sql']->getContent());
+        self::assertFileDoesNotExist($destination . '/sysPass_db-newhash456.sql');
+
+        $lock = fopen($lockPath, 'rb');
+        self::assertIsResource($lock);
+        try {
+            self::assertTrue(flock($lock, LOCK_EX | LOCK_NB));
+        } finally {
+            fclose($lock);
+        }
+        $status = $command->execute(['--path' => $default], ['interactive' => false]);
+        self::assertSame(Command::SUCCESS, $status, $command->getDisplay());
+        self::assertSame('configured backup', file_get_contents($defaultArchive));
+        self::assertSame('configured application backup', file_get_contents($defaultApp));
+        self::assertSame('stale-bootstrap-hash', $configData->getBackupHash());
+        foreach (['app', 'db'] as $type) {
+            $artifact = $default . "/sysPass_$type-newhash456.tar.gz";
+            self::assertFileExists($artifact);
+            self::assertSame(0600, fileperms($artifact) & 0777);
+        }
+    }
+
+    #[Test]
+    public function apiReturnsThePublishedArchivePathsAfterACollision(): void
+    {
+        $files = $this->backupPaths('collision');
+        file_put_contents((string)$files->getDbBackupFileCompressed(), 'prior-db');
+        file_put_contents((string)$files->getAppBackupFileCompressed(), 'prior-app');
+        $webFiles = $files->withHash('web');
+        file_put_contents((string)$webFiles->getDbBackupFileCompressed(), 'web-db');
+        file_put_contents((string)$webFiles->getAppBackupFileCompressed(), 'web-app');
+        $configData = (new ConfigData())->setDbName('synthetic')->setBackupHash('web');
+        $config = $this->createMock(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $config->method('getPersistedBackupHash')->willReturn('web');
+        $config->expects(self::never())->method('save');
+        $backup = $this->buildPublishingBackup($config, $files, new \SP\Infrastructure\File\FileSystemAdapter());
+
+        $paths = new PathsContext();
+        $paths[Path::BACKUP] = $this->tempDir;
+        $paths[Path::APP] = APP_PATH;
+        $this->context->setTrasientKey(BootstrapBase::CONTEXT_ACTION_NAME, 'backup');
+        $helper = new ApiControllerHelper($config, $this->context, $this->eventDispatcherStub);
+        $api = new BackupController($helper, $this->createStub(ApiService::class), $backup, $paths);
+
+        $response = $api->backupAction();
+        self::assertIsArray($response->extra);
+        $published = $response->extra['files'];
+        self::assertSame('web', $configData->getBackupHash());
+        self::assertNotSame((string)$files->getDbBackupFileCompressed(), $published['db']);
+        self::assertNotSame((string)$files->getAppBackupFileCompressed(), $published['app']);
+        self::assertSame('web-db', file_get_contents((string)$webFiles->getDbBackupFileCompressed()));
+        self::assertSame('web-app', file_get_contents((string)$webFiles->getAppBackupFileCompressed()));
+        self::assertFileExists($published['db']);
+        self::assertFileExists($published['app']);
+        self::assertFileDoesNotExist((string)$files->getDbBackupFileCompressed());
+    }
+
+    #[Test]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function standaloneBackupUsesPersistedWebHashAndSkipsUnsafePruning(bool $readable): void
+    {
+        $stale = $this->backupPaths('old');
+        $current = $this->backupPaths('current');
+        foreach ([$stale, $current] as $pair) {
+            file_put_contents((string)$pair->getDbBackupFileCompressed(), $pair->getHash() . '-db');
+            file_put_contents((string)$pair->getAppBackupFileCompressed(), $pair->getHash() . '-app');
+        }
+        $storage = new XmlFileStorage(new FileHandler($this->tempDir . '/config.xml', 'w+'));
+        $storage->save(['backup_hash' => 'old'], 'config');
+
+        $startup = (new ConfigData())->setDbName('synthetic')->setBackupHash('old');
+        $cache = $this->createMock(FileCacheService::class);
+        $cache->expects(self::never())->method('exists');
+        $cache->expects(self::never())->method('loadWith');
+        $config = new ConfigFile($storage, $cache, $this->context, $startup);
+
+        // The Web backup publishes after this service has loaded the old configuration.
+        $storage->save(['backup_hash' => 'current'], $readable ? 'config' : 'unexpected-root');
+        $backup = $this->buildPublishingBackup($config, $this->backupPaths('standalone'), new \SP\Infrastructure\File\FileSystemAdapter());
+        $published = $backup->doBackup($this->tempDir, APP_PATH, publishForWeb: false);
+
+        self::assertFileExists((string)$published->getAppBackupFileCompressed());
+        self::assertFileExists((string)$published->getDbBackupFileCompressed());
+        self::assertFileExists((string)$current->getAppBackupFileCompressed());
+        self::assertFileExists((string)$current->getDbBackupFileCompressed());
+        if ($readable) {
+            self::assertFileDoesNotExist((string)$stale->getDbBackupFileCompressed());
+        } else {
+            self::assertFileExists((string)$stale->getDbBackupFileCompressed());
+            self::assertFileExists((string)$stale->getAppBackupFileCompressed());
+        }
+    }
+
+    #[Test]
+    #[TestWith([2, false])]
+    #[TestWith([2, true])]
+    #[TestWith([1, true])]
+    #[TestWith([2, false, true])]
+    public function failedArchiveMoveRollsBackAnyMovesThatTookEffect(
+        int $failOn,
+        bool $commitBeforeFailure,
+        bool $unrelatedDestination = false
+    ): void
+    {
+        $prior = $this->backupPaths('prior');
+        file_put_contents((string)$prior->getDbBackupFileCompressed(), 'prior-db');
+        file_put_contents((string)$prior->getAppBackupFileCompressed(), 'prior-app');
+        $configData = (new ConfigData())->setDbName('synthetic')->setBackupHash('prior');
+        $config = $this->createMock(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $config->expects(self::never())->method('save');
+        $fileSystem = $this->createMock(FileSystemService::class);
+        $i = 0;
+        $fileSystem->expects(self::exactly($failOn))->method('move')
+            ->willReturnCallback(static function (string $source, string $destination) use (&$i, $failOn, $commitBeforeFailure, $unrelatedDestination): bool {
+                if (++$i !== $failOn) {
+                    return rename($source, $destination);
+                }
+                if ($commitBeforeFailure) {
+                    self::assertTrue(rename($source, $destination));
+                } elseif ($unrelatedDestination) {
+                    file_put_contents($destination, 'unrelated archive');
+                }
+
+                return false;
+            });
+        $files = $this->backupPaths('replacement');
+        $backup = $this->buildPublishingBackup($config, $files, $fileSystem);
+        try {
+            $backup->doBackup($this->tempDir, APP_PATH);
+            self::fail('Expected publication to fail');
+        } catch (ServiceException $e) {
+            self::assertSame('Unable to publish backup archive', $e->getPrevious()?->getMessage());
+        }
+
+        self::assertSame('prior-db', file_get_contents((string)$prior->getDbBackupFileCompressed()));
+        self::assertSame('prior-app', file_get_contents((string)$prior->getAppBackupFileCompressed()));
+        self::assertSame('prior', $configData->getBackupHash());
+        $expected = [
+            '.', '..', '.syspass-backup.lock',
+            basename((string)$prior->getAppBackupFileCompressed()),
+            basename((string)$prior->getDbBackupFileCompressed()),
+        ];
+        if ($unrelatedDestination) {
+            $unrelated = (string)$files->getAppBackupFileCompressed();
+            self::assertSame('unrelated archive', file_get_contents($unrelated));
+            $expected[] = basename($unrelated);
+            sort($expected);
+        }
+        self::assertSame($expected, scandir($this->tempDir));
+    }
+
+    private function backupPaths(string $hash): BackupFiles
+    {
+        return new BackupFiles(
+            new BackupFileDto(BackupType::app, $hash, $this->tempDir, 'tar'),
+            new BackupFileDto(BackupType::db, $hash, $this->tempDir, 'sql'),
+        );
+    }
+
+    private function buildPublishingBackup(ConfigFileService $config, BackupFiles $files, FileSystemService $fileSystem): BackupFile
+    {
+        $db = $this->createStub(DatabaseInterface::class);
+        $db->method('doFetchWithOptions')->willReturnCallback(static function (QueryDataInterface $query): Generator {
+            if (preg_match('/^SHOW CREATE TABLE `([^`]+)`$/', $query->getQuery()->getStatement(), $matches) !== 1) {
+                return;
+            }
+            $name = $matches[1];
+            yield str_ends_with($name, '_v')
+                ? ['Create View' => "CREATE VIEW `$name` AS SELECT 1"]
+                : ['Create Table' => "CREATE TABLE `$name` (`id` int)"];
+        });
+
+        return new BackupFile($config, $this->eventDispatcherStub, $this->context, $db,
+            $this->createStub(DatabaseUtilInterface::class), new FileHandlerFactory(),
+            $this->publishingArchiveFactory(), $files, new QueryFactoryAdapter(), $fileSystem);
+    }
+
+    private function publishingArchiveFactory(): ArchiveHandlerFactoryInterface
+    {
+        $factory = $this->createStub(ArchiveHandlerFactoryInterface::class);
+        $factory->method('create')->willReturnCallback(function (string $path): ArchiveHandlerInterface {
+            $db = str_ends_with($path, '.sql');
+            $handler = $this->createStub(ArchiveHandlerInterface::class);
+            $handler->method($db ? 'compressFile' : 'compressDirectory')
+                ->willReturnCallback(static function () use ($path, $db): string {
+                    $file = $db ? substr($path, 0, -4) . '.tar.gz' : $path . '.gz';
+                    file_put_contents($file, 'synthetic archive');
+
+                    return $file;
+                });
+
+            return $handler;
+        });
+
+        return $factory;
+    }
+
+    private function archiveFactory(ArchiveHandlerInterface $database, ArchiveHandlerInterface $application): ArchiveHandlerFactoryInterface
+    {
+        $factory = $this->createStub(ArchiveHandlerFactoryInterface::class);
+        $factory->method('create')->willReturnCallback(
+            static fn(string $file) => str_ends_with($file, '.sql') ? $database : $application
+        );
+
+        return $factory;
     }
 
     private function removeDirectory(string $dir): void

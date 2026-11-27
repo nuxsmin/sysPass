@@ -246,6 +246,16 @@ class ConfigFile implements ConfigFileService
         return clone $this->configData;
     }
 
+    public function getPersistedBackupHash(): ?string
+    {
+        $hash = $this->fileStorage->load('config')[ConfigDataInterface::BACKUP_HASH] ?? null;
+        if ($hash !== null && !is_string($hash)) {
+            throw ConfigException::error('Invalid persisted Web backup reference');
+        }
+
+        return $hash;
+    }
+
     /**
      * @throws FileException
      * @throws EnvironmentIsBrokenException

@@ -32,7 +32,7 @@ final class Version
 {
     public const VERSION      = [4, 0, 0];
     public const VERSION_TEXT = '4.0';
-    public const BUILD        = 24210101;
+    public const BUILD        = 26112701;
 
     /**
      * Devolver versión normalizada en cadena
@@ -63,17 +63,7 @@ final class Version
             return false;
         }
 
-        if (PHP_INT_SIZE > 4) {
-            return version_compare($version1, $version2) === -1;
-        }
-
-        [$versionOut1, $currentBuild] = explode('.', $version1, 2);
-        [$versionOut2, $upgradeBuild] = explode('.', $version2, 2);
-
-        $versionResult = (int)$versionOut1 < (int)$versionOut2;
-
-        return (($versionResult && (int)$upgradeBuild === 0)
-                || ($versionResult && (int)$currentBuild < (int)$upgradeBuild));
+        return version_compare($version1, $version2, '<');
     }
 
     /**

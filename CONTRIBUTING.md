@@ -1,7 +1,23 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # Contributing
 
 For the CI static-analysis checks and PHP formatting instructions, see the
 [linting guide](docs/agents/linting.md).
+
+## Build numbers and schema upgrades
+
+Use `YYMMDDCC` for new values of [`Version::BUILD`](lib/SP/Domain/Common/Providers/Version.php).
+Each part has two digits. Use the last two digits of the year, the month, the
+day, and a counter that starts at `01` and increments for each build on that date.
+For example, the first build on 27 November 2026 is `26112701`.
+
+When a build adds a database schema upgrade, use the same build number in its
+[`UpgradeVersion` tag](lib/SP/Domain/Upgrade/Services/UpgradeDatabase.php) and
+SQL filename. For sysPass 4.0.0, the tag `400.26112701` maps to
+`schemas/40026112701.sql` by removing the dot and adding `.sql`. Leave existing
+upgrade tags and filenames in place so installations can select the steps they
+still need to run.
 
 ## Where to post
 

@@ -74,7 +74,6 @@ use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Infrastructure\Database\QueryData;
-use SP\Infrastructure\File\ArchiveHandler;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
 use SP\Tests\Generators\UserDataGenerator;
@@ -220,8 +219,6 @@ abstract class IntegrationTestCase extends TestCase
         return [
             ConfigFileService::class => $configFileService,
             LdapConnectionHandler::class => self::createStub(LdapConnectionHandler::class),
-            'backup.dbArchiveHandler' => self::createStub(ArchiveHandler::class),
-            'backup.appArchiveHandler' => self::createStub(ArchiveHandler::class),
             DatabaseUtilInterface::class => $databaseUtil,
             Context::class => $this->getContext(),
             MailService::class => self::createStub(MailService::class),

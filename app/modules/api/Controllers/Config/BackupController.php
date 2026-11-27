@@ -57,7 +57,6 @@ final class BackupController extends ControllerBase
         ApiControllerHelper                $controllerHelper,
         ApiService                         $apiService,
         private readonly BackupFileService $fileBackupService,
-        private readonly BackupFiles       $backupFiles,
         private readonly PathsContext      $pathsContext
     ) {
         parent::__construct($controllerHelper, $apiService);
@@ -72,7 +71,7 @@ final class BackupController extends ControllerBase
 
         $path = $this->pathsContext[Path::BACKUP];
 
-        $this->fileBackupService->doBackup($path, $this->pathsContext[Path::APP]);
+        $files = $this->fileBackupService->doBackup($path, $this->pathsContext[Path::APP], publishForWeb: false);
 
         $this->eventDispatcher->notify(
             'run.backup.end',
@@ -84,18 +83,18 @@ final class BackupController extends ControllerBase
             )
         );
 
-        return ActionResponse::ok(__('Backup process finished'), $this->buildBackupFiles());
+        return ActionResponse::ok(__('Backup process finished'), $this->buildBackupFiles($files));
     }
 
     /**
      * @return array{files: array{app: string, db: string}}
      */
-    private function buildBackupFiles(): array
+    private function buildBackupFiles(BackupFiles $files): array
     {
         return [
             'files' => [
-                'app' => (string)$this->backupFiles->getAppBackupFileCompressed(),
-                'db' => (string)$this->backupFiles->getDbBackupFileCompressed(),
+                'app' => (string)$files->getAppBackupFileCompressed(),
+                'db' => (string)$files->getDbBackupFileCompressed(),
             ],
         ];
     }

@@ -171,7 +171,6 @@ use SP\Infrastructure\Database\DatabaseUtil;
 use SP\Infrastructure\Database\MysqlFileParser;
 use SP\Infrastructure\Database\MysqlHandler;
 use SP\Infrastructure\Database\QueryFactoryAdapter;
-use SP\Infrastructure\File\ArchiveHandler;
 use SP\Infrastructure\File\ArchiveHandlerFactory;
 use SP\Infrastructure\File\DirectoryHandlerFactory;
 use SP\Infrastructure\File\FileCache;
@@ -180,7 +179,6 @@ use SP\Infrastructure\File\FileHandler;
 use SP\Infrastructure\File\FileHandlerFactory;
 use SP\Infrastructure\File\FileSystem;
 use SP\Infrastructure\File\FileSystemAdapter;
-use SP\Infrastructure\File\LazyFileHandler;
 use SP\Infrastructure\File\PhpFileLoader;
 use SP\Infrastructure\File\XmlFileStorage;
 use SP\Infrastructure\File\YamlFileStorage;
@@ -443,34 +441,7 @@ final class CoreDefinitions
 
                 return new BackupFiles($appBackupFile, $dbBackupFile);
             }),
-            'backup.dbArchiveHandler' => autowire(ArchiveHandler::class)
-                ->constructorParameter(
-                    'archive',
-                    factory(
-                        static fn(BackupFiles $backupFiles) => (string)$backupFiles->getDbBackupFile()
-                    )
-                ),
-            'backup.appArchiveHandler' => autowire(ArchiveHandler::class)
-                ->constructorParameter(
-                    'archive',
-                    factory(
-                        static fn(BackupFiles $backupFiles) => (string)$backupFiles->getAppBackupFile()
-                    )
-                ),
-            BackupFileService::class => autowire(BackupFile::class)
-                ->constructorParameter(
-                    'dbBackupFile',
-                    create(LazyFileHandler::class)
-                        ->constructor(
-                            factory(
-                                static fn(BackupFiles $backupFiles) => (string)$backupFiles->getDbBackupFile()
-                            ),
-                            'wb+'
-                        )
-                )
-                ->constructorParameter('dbArchiveHandler', get('backup.dbArchiveHandler'))
-                ->constructorParameter('appArchiveHandler', get('backup.appArchiveHandler'))
-                ->constructorParameter('backupFiles', get(BackupFiles::class)),
+            BackupFileService::class => autowire(BackupFile::class),
             RouteContextData::class => factory(static function (KleinRequest $request) {
                 return RouteContext::getRouteContextData(Filter::getString($request->param('r', 'index/index')));
             }),

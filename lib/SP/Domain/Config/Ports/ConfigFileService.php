@@ -58,6 +58,9 @@ interface ConfigFileService
      */
     public function getConfigData(): ConfigDataInterface;
 
+    /** Read the Web backup reference directly from persisted configuration. */
+    public function getPersistedBackupHash(): ?string;
+
     /**
      * @throws FileException
      * @throws EnvironmentIsBrokenException

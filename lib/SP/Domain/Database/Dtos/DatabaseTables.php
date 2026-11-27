@@ -38,6 +38,7 @@ final class DatabaseTables
         'Tag',
         'UserGroup',
         'UserProfile',
+        'TotpEnrollment',
         'User',
         'Account',
         'AccountToFavorite',

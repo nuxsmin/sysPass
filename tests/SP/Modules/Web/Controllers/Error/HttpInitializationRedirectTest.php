@@ -331,6 +331,10 @@ $configFileService = new class ($configData) implements ConfigFileService {
     {
         return $this->data;
     }
+    public function getPersistedBackupHash(): ?string
+    {
+        return $this->data->getBackupHash();
+    }
     public function save(ConfigDataInterface $configData, ?bool $commit = true): ConfigFileService
     {
         $this->data = $configData;

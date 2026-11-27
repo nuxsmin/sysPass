@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace SP\Domain\Upgrade\Services;
 
 use Exception;
+use SP\Domain\Common\Providers\Version;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Events\Event;
@@ -40,6 +41,7 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Database\Ports\DatabaseInterface;
 use SP\Domain\Upgrade\Ports\UpgradeHandlerService;
 use SP\Domain\Database\Ports\DatabaseFileFactoryInterface;
+use SP\Domain\Totp\Ports\TotpEnrollmentSchema;
 
 use function SP\__u;
 
@@ -47,8 +49,11 @@ use function SP\__u;
  * Class UpgradeDatabase
  */
 #[UpgradeVersion('400.24210101')]
+#[UpgradeVersion(UpgradeDatabase::TOTP_SCHEMA_VERSION)]
 final class UpgradeDatabase extends Service implements UpgradeHandlerService
 {
+    public const TOTP_SCHEMA_VERSION = '400.26112701';
+
     public function __construct(
         ConfigFileService $config,
         EventDispatcherInterface $eventDispatcher,
@@ -56,6 +61,7 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
         private readonly DatabaseInterface $database,
         private readonly string $sqlPath,
         private readonly DatabaseFileFactoryInterface $databaseFileFactory,
+        private readonly TotpEnrollmentSchema $totpEnrollmentSchema,
         private readonly LoggerInterface $logger = new NullLogger()
     ) {
         parent::__construct($config, $eventDispatcher, $context);
@@ -66,6 +72,17 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
      */
     public function apply(string $version, ConfigDataInterface $configData): bool
     {
+        $completed = $configData->getDatabaseVersion();
+        if (Version::normalizeVersionForCompare($completed) === Version::normalizeVersionForCompare($version)
+            || Version::checkVersion($version, $completed)) {
+            // An interrupted upgrade can leave database progress ahead of the app/config versions.
+            if ($version === self::TOTP_SCHEMA_VERSION) {
+                $this->totpEnrollmentSchema->assertValid();
+            }
+
+            return true;
+        }
+
         $count = 0;
 
         foreach ($this->getQueriesFromFile($version) as $query) {
@@ -99,6 +116,10 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
             $this->logger->error(__u('Update file does not contain data'));
 
             throw UpgradeException::error(__u('Update file does not contain data'), $version);
+        }
+
+        if ($version === self::TOTP_SCHEMA_VERSION) {
+            $this->totpEnrollmentSchema->assertValid();
         }
 
         $configData->setDatabaseVersion($version);

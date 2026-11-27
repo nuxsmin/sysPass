@@ -46,4 +46,6 @@ interface FileSystemService
     public function requireFile(string $file, ?string $class = null): mixed;
 
     public function deleteByPattern(string $path, string ...$patterns): void;
+
+    public function move(string $source, string $destination): bool;
 }

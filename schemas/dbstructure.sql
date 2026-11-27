@@ -1,3 +1,5 @@
+-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT = @@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS = @@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION = @@COLLATION_CONNECTION */;
@@ -584,6 +586,7 @@ CREATE TABLE `Track`
 -- Table structure for table `User`
 --
 
+DROP TABLE IF EXISTS `TotpEnrollment`;
 DROP TABLE IF EXISTS `User`;
 /*!40101 SET @saved_cs_client = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -624,6 +627,15 @@ CREATE TABLE `User`
   DEFAULT CHARSET = utf8mb3
   COLLATE = utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+CREATE TABLE `TotpEnrollment`
+(
+    `userId`       smallint(5) unsigned NOT NULL,
+    `payload`      varbinary(512)       NOT NULL,
+    `protectedKey` varbinary(512)       NOT NULL,
+    PRIMARY KEY (`userId`),
+    CONSTRAINT `fk_TotpEnrollment_userId` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
 
 --
 -- Table structure for table `UserGroup`

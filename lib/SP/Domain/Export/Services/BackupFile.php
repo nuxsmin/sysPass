@@ -46,9 +46,11 @@ use SP\Domain\Database\Ports\DatabaseUtilInterface;
 use SP\Domain\Database\Ports\QueryFactoryInterface;
 use SP\Domain\Export\Dtos\BackupFiles;
 use SP\Domain\Export\Ports\BackupFileService;
-use SP\Domain\File\Ports\ArchiveHandlerInterface;
-use SP\Domain\File\Ports\FileHandlerInterface;
+use SP\Domain\File\Ports\ArchiveHandlerFactoryInterface;
+use SP\Domain\File\Ports\FileHandlerFactoryInterface;
+use SP\Domain\File\Ports\FileSystemService;
 use SP\Domain\Core\Exceptions\FileException;
+use Throwable;
 
 use function SP\__u;
 
@@ -58,19 +60,21 @@ use function SP\__u;
 final class BackupFile extends Service implements BackupFileService
 {
     public const         BACKUP_INCLUDE_REGEX = /** @lang RegExp */
-        '#^(?:[A-Z]:)?(?:/(?!(\.git|backup|cache|temp|vendor|tests))[^/]+)+/[^/]+\.\w+$#Di';
+        '#^(?:[A-Z]:)?(?:/(?!(\.git|backup|cache|temp|vendor|tests|\.syspass-backup-))[^/]+)+/'
+        . '(?!(?:' . AppInfoInterface::APP_NAME . '_(?:db|app)-|' . AppInfoInterface::APP_NAME . '[^/]*\.sql$|\.syspass-backup\.lock$))'
+        . '[^/]+\.\w+$#Di';
 
     public function __construct(
         ConfigFileService $config,
         EventDispatcherInterface $eventDispatcher,
         Context $context,
-        private readonly DatabaseInterface       $database,
-        private readonly DatabaseUtilInterface   $databaseUtil,
-        private readonly FileHandlerInterface    $dbBackupFile,
-        private readonly ArchiveHandlerInterface $dbArchiveHandler,
-        private readonly ArchiveHandlerInterface $appArchiveHandler,
-        private readonly BackupFiles             $backupFiles,
-        private readonly QueryFactoryInterface   $queryFactory
+        private readonly DatabaseInterface              $database,
+        private readonly DatabaseUtilInterface          $databaseUtil,
+        private readonly FileHandlerFactoryInterface    $fileHandlerFactory,
+        private readonly ArchiveHandlerFactoryInterface $archiveHandlerFactory,
+        private readonly BackupFiles                    $backupFiles,
+        private readonly QueryFactoryInterface          $queryFactory,
+        private readonly FileSystemService              $fileSystem
     ) {
         parent::__construct($config, $eventDispatcher, $context);
     }
@@ -80,15 +84,24 @@ final class BackupFile extends Service implements BackupFileService
      *
      * @throws ServiceException
      */
-    public function doBackup(string $backupPath, string $applicationPath): void
+    public function doBackup(string $backupPath, string $applicationPath, bool $publishForWeb = true): BackupFiles
     {
         set_time_limit(0);
 
         $backupPath = $this->resolveBackupPath($backupPath);
 
-        try {
-            $this->deleteOldBackups($backupPath);
+        $files = $this->backupFiles->withPath($backupPath);
+        $stagePath = $backupPath . DIRECTORY_SEPARATOR . '.syspass-backup-' . bin2hex(random_bytes(16));
+        $stageCreated = false;
+        $lock = $this->acquireBackupLock($backupPath);
 
+        try {
+            $dbArchive = (string)$files->getDbBackupFileCompressed();
+            $appArchive = (string)$files->getAppBackupFileCompressed();
+            if (file_exists($dbArchive) || is_link($dbArchive) || file_exists($appArchive) || is_link($appArchive)) {
+                $files = $files->withHash(BackupFiles::buildHash());
+            }
+            $staged = $files->withPath($stagePath);
             $this->eventDispatcher->notify(
                 'run.backup.start',
                 new Event($this, EventMessage::build()->addDescription(__u('Make Backup')))
@@ -96,10 +109,41 @@ final class BackupFile extends Service implements BackupFileService
 
             $configData = $this->config->getConfigData();
 
-            $this->backupTables($configData->getDbName());
-            $this->backupApp($applicationPath);
+            $previousUmask = umask(0077);
+            try {
+                if (!@mkdir($stagePath, 0700)) {
+                    throw ServiceException::error('Unable to create private backup staging directory');
+                }
+                $stageCreated = true;
+                $this->backupTables($configData->getDbName(), $staged);
+                $this->backupApp($applicationPath, $staged);
+            } finally {
+                umask($previousUmask);
+            }
 
-            $this->config->save($configData->setBackupHash($this->backupFiles->getHash()));
+            $this->publishArchives($staged, $files);
+
+            // Only publish a Web download reference from a Web-capable caller at the configured path.
+            $configuredPath = realpath(dirname((string)$this->backupFiles->getDbBackupFile())) === $backupPath;
+            $previousWebHash = null;
+            if ($configuredPath) {
+                if ($publishForWeb) {
+                    // A save failure can occur after the config file was written. Keep both complete pairs.
+                    $this->config->save($configData->setBackupHash($files->getHash()));
+                } else {
+                    try {
+                        $previousWebHash = $this->config->getPersistedBackupHash();
+                    } catch (Throwable $e) {
+                        // Without the persisted reference, pruning could remove the current Web pair.
+                        $this->eventDispatcher->notify('exception', new Event($e));
+
+                        return $files;
+                    }
+                }
+            }
+            $this->deleteOldBackups($backupPath, $files, $previousWebHash);
+
+            return $files;
         } catch (Exception $e) {
             $this->eventDispatcher->notify('exception', new Event($e));
 
@@ -109,7 +153,88 @@ final class BackupFile extends Service implements BackupFileService
                 $e->getCode(),
                 $e
             );
+        } finally {
+            if ($stageCreated) {
+                $this->removeStagedFiles($stagePath);
+            }
+            fclose($lock);
         }
+    }
+
+    private function publishArchives(BackupFiles $staged, BackupFiles $files): void
+    {
+        $archives = [
+            (string)$staged->getDbBackupFileCompressed() => (string)$files->getDbBackupFileCompressed(),
+            (string)$staged->getAppBackupFileCompressed() => (string)$files->getAppBackupFileCompressed(),
+        ];
+        $identities = [];
+        foreach ($archives as $source => $destination) {
+            if (!is_file($source) || !@chmod($source, 0600) || file_exists($destination) || is_link($destination)) {
+                throw ServiceException::error('Unable to prepare private backup archives for publication');
+            }
+            $identity = @lstat($source);
+            if ($identity === false) {
+                throw ServiceException::error('Unable to identify staged backup archive');
+            }
+            $identities[$destination] = $identity;
+        }
+
+        $attempted = [];
+        try {
+            foreach ($archives as $source => $destination) {
+                // NFS can commit a rename and still report failure to the caller.
+                $attempted[] = $destination;
+                if (!$this->fileSystem->move($source, $destination)) {
+                    throw ServiceException::error('Unable to publish backup archive');
+                }
+            }
+        } catch (Throwable $e) {
+            foreach ($attempted as $destination) {
+                clearstatcache(true, $destination);
+                $published = @lstat($destination);
+                $stagedIdentity = $identities[$destination];
+                if ($published !== false && $published['dev'] === $stagedIdentity['dev'] && $published['ino'] === $stagedIdentity['ino']) {
+                    @unlink($destination);
+                }
+            }
+            throw $e;
+        }
+    }
+
+    private function removeStagedFiles(string $stagePath): void
+    {
+        foreach (@scandir($stagePath) ?: [] as $name) {
+            if ($name !== '.' && $name !== '..') {
+                @unlink($stagePath . DIRECTORY_SEPARATOR . $name);
+            }
+        }
+        @rmdir($stagePath);
+    }
+
+    /** @return resource */
+    private function acquireBackupLock(string $directory)
+    {
+        $path = $directory . DIRECTORY_SEPARATOR . '.syspass-backup.lock';
+        // An exclusive flock on Linux NFS needs a writable descriptor.
+        $previousUmask = umask(0007);
+        try {
+            $lock = @fopen($path, 'x+b');
+        } finally {
+            umask($previousUmask);
+        }
+        if ($lock === false) {
+            // Local filesystems can also lock a readable legacy file.
+            $lock = @fopen($path, 'r+b') ?: @fopen($path, 'rb');
+        }
+        if ($lock === false) {
+            throw ServiceException::error('Unable to open the backup lock');
+        }
+        if (!flock($lock, LOCK_EX | LOCK_NB)) {
+            fclose($lock);
+            throw ServiceException::error('Unable to acquire the backup lock');
+        }
+
+        return $lock;
     }
 
     /**
@@ -140,14 +265,20 @@ final class BackupFile extends Service implements BackupFileService
     /**
      * Eliminar las copias de seguridad anteriores
      */
-    private function deleteOldBackups(string $backupPath): void
+    private function deleteOldBackups(string $backupPath, BackupFiles $files, ?string $previousWebHash): void
     {
         $currentFiles = [
-            basename((string)$this->backupFiles->getAppBackupFile()),
-            basename((string)$this->backupFiles->getDbBackupFile()),
-            basename((string)$this->backupFiles->getAppBackupFileCompressed()),
-            basename((string)$this->backupFiles->getDbBackupFileCompressed()),
+            basename((string)$files->getAppBackupFile()),
+            basename((string)$files->getDbBackupFile()),
+            basename((string)$files->getAppBackupFileCompressed()),
+            basename((string)$files->getDbBackupFileCompressed()),
         ];
+
+        if ($previousWebHash !== null && $previousWebHash !== '') {
+            $webFiles = $files->withHash($previousWebHash);
+            $currentFiles[] = basename((string)$webFiles->getAppBackupFileCompressed());
+            $currentFiles[] = basename((string)$webFiles->getDbBackupFileCompressed());
+        }
 
         $patterns = [
             AppInfoInterface::APP_NAME . '_db-*',
@@ -155,14 +286,15 @@ final class BackupFile extends Service implements BackupFileService
             AppInfoInterface::APP_NAME . '*.sql',
         ];
 
-        foreach ($patterns as $pattern) {
-            foreach (glob(implode(DIRECTORY_SEPARATOR, [$backupPath, $pattern])) ?: [] as $file) {
-                if (!$this->isContainedIn($file, $backupPath)) {
-                    continue;
-                }
-
-                if (!in_array(basename($file), $currentFiles, true)) {
+        foreach (scandir($backupPath) ?: [] as $name) {
+            if (in_array($name, $currentFiles, true)) {
+                continue;
+            }
+            $file = $backupPath . DIRECTORY_SEPARATOR . $name;
+            foreach ($patterns as $pattern) {
+                if (fnmatch($pattern, $name) && $this->isContainedIn($file, $backupPath)) {
                     @unlink($file);
+                    break;
                 }
             }
         }
@@ -190,7 +322,7 @@ final class BackupFile extends Service implements BackupFileService
      * @throws QueryException
      * @throws SPException
      */
-    private function backupTables(string $dbName): void
+    private function backupTables(string $dbName, BackupFiles $files): void
     {
         $this->eventDispatcher->notify(
             'run.backup.process',
@@ -200,6 +332,8 @@ final class BackupFile extends Service implements BackupFileService
             )
         );
 
+        $dbPath = (string)$files->getDbBackupFile();
+        $dbBackupFile = $this->fileHandlerFactory->create($dbPath, 'wb+');
         $sqlOut = [
             '-- ',
             sprintf('-- sysPass DB dump generated on %s (START)', time()),
@@ -216,7 +350,7 @@ final class BackupFile extends Service implements BackupFileService
             ''
         ];
 
-        $this->dbBackupFile->write(implode(PHP_EOL, $sqlOut));
+        $dbBackupFile->write(implode(PHP_EOL, $sqlOut));
 
         $tables = $this->getTables();
         $views = $this->getViews();
@@ -231,7 +365,7 @@ final class BackupFile extends Service implements BackupFileService
                 ''
             ];
 
-            $this->dbBackupFile->write(implode(PHP_EOL, $sqlOut));
+            $dbBackupFile->write(implode(PHP_EOL, $sqlOut));
         }
 
         foreach ($views as $view) {
@@ -244,7 +378,7 @@ final class BackupFile extends Service implements BackupFileService
                 ''
             ];
 
-            $this->dbBackupFile->write(implode(PHP_EOL, $sqlOut));
+            $dbBackupFile->write(implode(PHP_EOL, $sqlOut));
         }
 
         // Save tables' values
@@ -264,16 +398,14 @@ final class BackupFile extends Service implements BackupFileService
                     function (mixed $value) {
                         if (is_numeric($value)) {
                             return $value;
-                        } elseif ($value) {
-                            return $this->databaseUtil->escape((string)$value);
                         }
 
-                        return null;
+                        return $value === null ? 'NULL' : $this->databaseUtil->escape((string)$value);
                     },
                     $row
                 );
 
-                $this->dbBackupFile->write(
+                $dbBackupFile->write(
                     sprintf('INSERT INTO `%s` VALUES(%s);' . PHP_EOL, $table, implode(',', $values))
                 );
             }
@@ -291,10 +423,10 @@ final class BackupFile extends Service implements BackupFileService
             '-- '
         ];
 
-        $this->dbBackupFile->write(implode(PHP_EOL, $sqlOut));
+        $dbBackupFile->write(implode(PHP_EOL, $sqlOut));
 
-        $this->dbArchiveHandler->compressFile($this->dbBackupFile->getFile());
-        $this->dbBackupFile->delete();
+        $this->archiveHandlerFactory->create($dbPath)->compressFile($dbBackupFile->getFile());
+        $dbBackupFile->delete();
     }
 
     /**
@@ -348,13 +480,14 @@ final class BackupFile extends Service implements BackupFileService
      * @param string $directory
      * @throws FileException
      */
-    private function backupApp(string $directory): void
+    private function backupApp(string $directory, BackupFiles $files): void
     {
         $this->eventDispatcher->notify(
             'run.backup.process',
             new Event($this, EventMessage::build()->addDescription(__u('Copying application')))
         );
 
-        $this->appArchiveHandler->compressDirectory($directory, self::BACKUP_INCLUDE_REGEX);
+        $this->archiveHandlerFactory->create((string)$files->getAppBackupFile())
+            ->compressDirectory($directory, self::BACKUP_INCLUDE_REGEX);
     }
 }

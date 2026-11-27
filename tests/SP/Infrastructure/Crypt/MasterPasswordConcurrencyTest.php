@@ -44,6 +44,7 @@ use SP\Infrastructure\Database\Database;
 use SP\Infrastructure\Crypt\MasterPasswordStorageGuard as StorageGuard;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Infrastructure\Crypt\MasterPasswordRequestLock;
 use SP\Infrastructure\Database\PDOWrapper;
 use SP\Tests\UnitaryTestCase;
@@ -146,7 +147,7 @@ final class MasterPasswordConcurrencyTest extends UnitaryTestCase
             static fn(string $password) => (new StorageGuard($storage))->lockAndVerifyCurrentPassword($password)
         );
         $service = new MasterPass($this->config, $events, $this->context, $config, $accounts,
-            $this->createStub(CustomFieldCryptService::class), $repository, $guard);
+            $this->createStub(CustomFieldCryptService::class), $repository, $guard, $this->createStub(TotpEnrollmentRotation::class));
         $service->changeMasterPassword(new UpdateMasterPassRequest('old synthetic', 'new synthetic', 'hash'));
         self::assertTrue($blocked, 'The competing request must not pass the gate while rotation holds it');
         self::assertSame(0, (int)$second->query("SELECT COUNT(*) FROM concurrency_account WHERE key_version = 'old'")->fetchColumn());
