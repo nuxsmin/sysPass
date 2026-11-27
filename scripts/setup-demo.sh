@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 #
 # Build and provision the Docker-based sysPass demo from this checkout.
 #
@@ -322,6 +323,9 @@ if [ "$RESET_DB" -eq 1 ] || [ "$TABLE_COUNT" = "0" ]; then
     echo "Loading demo fixtures"
     mysql_exec "$DB_NAME" < "$ROOT/tests/res/datasets/truncate.sql"
     mysql_exec "$DB_NAME" < "$ROOT/tests/res/datasets/syspass.sql"
+    # The fixture admin's serialized preferences specify Spanish. Both locale
+    # strings have the same length, so the serialized string length stays valid.
+    mysql_exec "$DB_NAME" -e "UPDATE \`User\` SET preferences = REPLACE(preferences, 0x733a353a2265735f4553223b, 0x733a353a22656e5f5553223b) WHERE id = 1"
   fi
 else
   echo "Database already provisioned; keeping existing data (use --reset to recreate)"
