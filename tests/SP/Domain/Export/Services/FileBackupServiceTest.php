@@ -349,6 +349,7 @@ class FileBackupServiceTest extends UnitaryTestCase
 
         $this->writtenSql = [];
         $this->database = $this->createMock(DatabaseInterface::class);
+        $this->database->method('withReadSnapshot')->willReturnCallback(static fn(callable $read) => $read());
         $this->backupFiles = new BackupFiles(
             new BackupFileDto(BackupType::app, 'test', TMP_PATH, 'tar'),
             new BackupFileDto(BackupType::db, 'test', TMP_PATH, 'sql')

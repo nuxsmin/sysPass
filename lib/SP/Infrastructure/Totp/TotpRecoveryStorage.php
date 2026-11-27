@@ -1,0 +1,260 @@
+<?php
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
+ * This file is part of sysPass.
+ *
+ * sysPass is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * sysPass is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+declare(strict_types=1);
+
+namespace SP\Infrastructure\Totp;
+
+use PDO;
+use PDOException;
+use PDOStatement;
+use SP\Domain\Crypt\Ports\HashService;
+use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
+use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
+use SP\Domain\Totp\Ports\TotpRecoveryRepository;
+use SP\Domain\Totp\Services\TotpRecoveryCode;
+
+final readonly class TotpRecoveryStorage implements TotpRecoveryRepository
+{
+    public function __construct(
+        private DbStorageHandler $storage,
+        private MasterPasswordRequestLock $requestLock,
+        private HashService $hash
+    ) {
+    }
+
+    public function currentVersion(int $userId): ?TotpRecoveryVersion
+    {
+        return $this->transaction(function (PDO $connection) use ($userId): ?TotpRecoveryVersion {
+            if (!$this->lockEnrollment($connection, $userId)) {
+                return null;
+            }
+
+            $current = $this->readVersion($connection, $userId);
+            if ($current !== null) {
+                return $current;
+            }
+
+            // Existing enrollments acquire a version without rewriting their encrypted seed.
+            $initial = TotpRecoveryVersion::initial($userId);
+            $this->execute(
+                $connection,
+                'INSERT INTO TotpRecoverySet (userId, enrollmentGeneration, setGeneration) VALUES (?, ?, ?)',
+                [$userId, $initial->enrollmentGeneration, $initial->setGeneration]
+            );
+
+            return $initial;
+        });
+    }
+
+    public function consume(TotpRecoveryVersion $expected, #[\SensitiveParameter] string $code): bool
+    {
+        $slot = TotpRecoveryCode::slot($code);
+        if ($slot === null) {
+            return false;
+        }
+
+        $connection = $this->storage->getConnection();
+        $this->assertCanStart($connection);
+        try {
+            $verifier = $this->execute(
+                $connection,
+                'SELECT v.verifier FROM TotpRecoveryVerifier v INNER JOIN TotpRecoverySet s USING (userId)
+                 WHERE v.userId = ? AND v.slot = ? AND s.enrollmentGeneration = ? AND s.setGeneration = ?',
+                [$expected->userId, $slot, $expected->enrollmentGeneration, $expected->setGeneration]
+            )->fetchColumn();
+        } catch (PDOException) {
+            throw $this->writeFailed();
+        }
+        if (!is_string($verifier) || !$this->hash->checkHashKey(TotpRecoveryCode::hashInput($expected, $code), $verifier)) {
+            return false;
+        }
+
+        return $this->transaction(function (PDO $connection) use ($expected, $slot, $verifier): bool {
+            if (!$this->matches($connection, $expected)) {
+                return false;
+            }
+
+            $deleted = $this->execute(
+                $connection,
+                'DELETE FROM TotpRecoveryVerifier WHERE userId = ? AND slot = ? AND verifier = ?',
+                [$expected->userId, $slot, $verifier]
+            )->rowCount();
+            if ($deleted > 1) {
+                throw $this->writeFailed();
+            }
+
+            return $deleted === 1;
+        }, $connection);
+    }
+
+    public function regenerate(TotpRecoveryVersion $expected): ?array
+    {
+        $connection = $this->storage->getConnection();
+        $this->assertCanStart($connection);
+        $next = $expected->nextSet();
+        $codes = TotpRecoveryCode::generateSet();
+        $verifiers = [];
+        foreach ($codes as $slot => $code) {
+            $verifiers[$slot] = $this->hash->hashKey(TotpRecoveryCode::hashInput($next, $code));
+        }
+
+        return $this->transaction(function (PDO $connection) use ($expected, $next, $codes, $verifiers): ?array {
+            if (!$this->matches($connection, $expected)) {
+                return null;
+            }
+            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$expected->userId]);
+            foreach ($verifiers as $slot => $verifier) {
+                $this->execute(
+                    $connection,
+                    'INSERT INTO TotpRecoveryVerifier (userId, slot, verifier) VALUES (?, ?, ?)',
+                    [$expected->userId, $slot, $verifier]
+                );
+            }
+            if ($this->execute(
+                $connection,
+                'UPDATE TotpRecoverySet SET setGeneration = ? WHERE userId = ?',
+                [$next->setGeneration, $expected->userId]
+            )->rowCount() !== 1) {
+                throw $this->writeFailed();
+            }
+
+            return array_values($codes);
+        }, $connection);
+    }
+
+    private function matches(PDO $connection, TotpRecoveryVersion $expected): bool
+    {
+        if (!$this->lockEnrollment($connection, $expected->userId)) {
+            return false;
+        }
+        $current = $this->readVersion($connection, $expected->userId);
+
+        return $current !== null
+            && $current->enrollmentGeneration === $expected->enrollmentGeneration
+            && $current->setGeneration === $expected->setGeneration;
+    }
+
+    private function lockEnrollment(PDO $connection, int $userId): bool
+    {
+        $user = $this->execute($connection, 'SELECT isDisabled FROM `User` WHERE id = ? FOR UPDATE', [$userId]);
+        $disabled = $user->fetchColumn();
+        if ($disabled === false || (int)$disabled !== 0) {
+            return false;
+        }
+
+        return $this->execute(
+            $connection,
+            'SELECT userId FROM TotpEnrollment WHERE userId = ? FOR UPDATE',
+            [$userId]
+        )->fetchColumn() !== false;
+    }
+
+    private function readVersion(PDO $connection, int $userId): ?TotpRecoveryVersion
+    {
+        $row = $this->execute(
+            $connection,
+            'SELECT enrollmentGeneration, setGeneration FROM TotpRecoverySet WHERE userId = ? FOR UPDATE',
+            [$userId]
+        )->fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : new TotpRecoveryVersion($userId, $row['enrollmentGeneration'], $row['setGeneration']);
+    }
+
+    private function assertCanStart(PDO $connection): void
+    {
+        if ($connection->inTransaction() || !$this->requestLock->isActive()) {
+            throw TotpEnrollmentStorageException::writeFailed('TOTP recovery requires a request lock and its own transaction');
+        }
+    }
+
+    /**
+     * @template T
+     * @param callable(PDO): T $operation
+     * @return T
+     */
+    private function transaction(callable $operation, ?PDO $connection = null): mixed
+    {
+        $connection ??= $this->storage->getConnection();
+        $this->assertCanStart($connection);
+        try {
+            if (!$connection->beginTransaction()) {
+                throw $this->writeFailed();
+            }
+            $this->requestLock->protectWrite($connection);
+            $this->assertTransactionalTables($connection);
+            $result = $operation($connection);
+            if (!$connection->commit()) {
+                throw $this->writeFailed();
+            }
+
+            return $result;
+        } catch (PDOException) {
+            throw $this->writeFailed();
+        } finally {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+        }
+    }
+
+    private function assertTransactionalTables(PDO $connection): void
+    {
+        // Open the tables first so DDL cannot change their engines before commit.
+        $tables = ['User', 'TotpEnrollment', 'TotpRecoverySet', 'TotpRecoveryVerifier'];
+        foreach ($tables as $table) {
+            $this->execute($connection, "SELECT 1 FROM `$table` LIMIT 0 FOR UPDATE", [])->closeCursor();
+        }
+        $engines = $this->execute(
+            $connection,
+            'SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()
+             AND TABLE_NAME IN (?, ?, ?, ?)',
+            $tables
+        )->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach ($tables as $table) {
+            if (strcasecmp((string)($engines[$table] ?? ''), 'InnoDB') !== 0) {
+                throw TotpEnrollmentStorageException::writeFailed('TOTP recovery requires InnoDB storage');
+            }
+        }
+    }
+
+    /** @param list<int|string> $parameters */
+    private function execute(PDO $connection, string $sql, #[\SensitiveParameter] array $parameters): PDOStatement
+    {
+        $statement = $connection->prepare($sql);
+        if ($statement === false || !$statement->execute($parameters)) {
+            throw $this->writeFailed();
+        }
+
+        return $statement;
+    }
+
+    private function writeFailed(): TotpEnrollmentStorageException
+    {
+        // SQL errors can contain verifier bytes.
+        return TotpEnrollmentStorageException::writeFailed('Unable to update TOTP recovery storage');
+    }
+}

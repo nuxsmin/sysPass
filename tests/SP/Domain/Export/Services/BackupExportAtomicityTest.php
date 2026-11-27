@@ -123,6 +123,7 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         $configFile->expects(self::never())->method('save');
 
         $database = $this->createStub(DatabaseInterface::class);
+        $database->method('withReadSnapshot')->willReturnCallback(static fn(callable $read) => $read());
         $database->method('doFetchWithOptions')->willReturnCallback(static function (QueryDataInterface $query): Generator {
             $statement = $query->getQuery()->getStatement();
             if (preg_match('/^SHOW CREATE TABLE `([^`]+)`$/', $statement, $matches) === 1 && $matches[1] !== 'TotpEnrollment') {
@@ -187,6 +188,7 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         $configFile->expects(self::never())->method('save');
 
         $database = $this->createMock(DatabaseInterface::class);
+        $database->method('withReadSnapshot')->willReturnCallback(static fn(callable $read) => $read());
         $database->method('doFetchWithOptions')->willReturnCallback(
             static function (QueryDataInterface $queryData): Generator {
                 $stmt = $queryData->getQuery()->getStatement();
@@ -298,6 +300,7 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
 
         $tablesCount = count(DatabaseTables::TABLES);
         $database = $this->createMock(DatabaseInterface::class);
+        $database->method('withReadSnapshot')->willReturnCallback(static fn(callable $read) => $read());
         $database->expects(self::exactly($tablesCount * 2 - 2))
             ->method('doFetchWithOptions')
             ->willReturnCallback(static function (QueryDataInterface $queryData): Generator {
@@ -467,6 +470,7 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             'getApplicationPath' => $application,
         ]);
         $db = $this->createStub(DatabaseInterface::class);
+        $db->method('withReadSnapshot')->willReturnCallback(static fn(callable $read) => $read());
         $db->method('doFetchWithOptions')->willReturnCallback(static function (QueryDataInterface $query) use ($application): Generator {
             if (preg_match('/^SHOW CREATE TABLE `([^`]+)`$/', $query->getQuery()->getStatement(), $matches) !== 1) {
                 return;
@@ -710,6 +714,7 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
     private function buildPublishingBackup(ConfigFileService $config, BackupFiles $files, FileSystemService $fileSystem): BackupFile
     {
         $db = $this->createStub(DatabaseInterface::class);
+        $db->method('withReadSnapshot')->willReturnCallback(static fn(callable $read) => $read());
         $db->method('doFetchWithOptions')->willReturnCallback(static function (QueryDataInterface $query): Generator {
             if (preg_match('/^SHOW CREATE TABLE `([^`]+)`$/', $query->getQuery()->getStatement(), $matches) !== 1) {
                 return;

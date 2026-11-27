@@ -48,6 +48,7 @@ use SP\Domain\Export\Dtos\BackupFiles;
 use SP\Domain\Export\Ports\BackupFileService;
 use SP\Domain\File\Ports\ArchiveHandlerFactoryInterface;
 use SP\Domain\File\Ports\FileHandlerFactoryInterface;
+use SP\Domain\File\Ports\FileHandlerInterface;
 use SP\Domain\File\Ports\FileSystemService;
 use SP\Domain\Core\Exceptions\FileException;
 use Throwable;
@@ -352,6 +353,30 @@ final class BackupFile extends Service implements BackupFileService
 
         $dbBackupFile->write(implode(PHP_EOL, $sqlOut));
 
+        $this->database->withReadSnapshot(function () use ($dbBackupFile): void {
+            $this->writeDatabaseSnapshot($dbBackupFile);
+        });
+
+        $sqlOut = [
+            '-- ',
+            'SET AUTOCOMMIT = 1;',
+            'SET FOREIGN_KEY_CHECKS = 1;',
+            'SET UNIQUE_CHECKS = 1;',
+            '-- ',
+            sprintf('-- sysPass DB dump generated on %s (END)', time()),
+            '-- ',
+            '-- Please, do not alter this file, it could break your DB',
+            '-- '
+        ];
+
+        $dbBackupFile->write(implode(PHP_EOL, $sqlOut));
+
+        $this->archiveHandlerFactory->create($dbPath)->compressFile($dbBackupFile->getFile());
+        $dbBackupFile->delete();
+    }
+
+    private function writeDatabaseSnapshot(FileHandlerInterface $dbBackupFile): void
+    {
         $tables = $this->getTables();
         $views = $this->getViews();
 
@@ -410,23 +435,6 @@ final class BackupFile extends Service implements BackupFileService
                 );
             }
         }
-
-        $sqlOut = [
-            '-- ',
-            'SET AUTOCOMMIT = 1;',
-            'SET FOREIGN_KEY_CHECKS = 1;',
-            'SET UNIQUE_CHECKS = 1;',
-            '-- ',
-            sprintf('-- sysPass DB dump generated on %s (END)', time()),
-            '-- ',
-            '-- Please, do not alter this file, it could break your DB',
-            '-- '
-        ];
-
-        $dbBackupFile->write(implode(PHP_EOL, $sqlOut));
-
-        $this->archiveHandlerFactory->create($dbPath)->compressFile($dbBackupFile->getFile());
-        $dbBackupFile->delete();
     }
 
     /**

@@ -27,32 +27,71 @@ declare(strict_types=1);
 namespace SP\Infrastructure\Totp;
 
 use PDO;
-use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Database\Ports\DatabaseInterface;
+use SP\Domain\Database\Ports\QueryFactoryInterface;
 use SP\Domain\Totp\Ports\TotpEnrollmentSchema as TotpEnrollmentSchemaPort;
 use SP\Domain\Upgrade\Services\UpgradeException;
 
 final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
 {
-    public function __construct(private DbStorageHandler $storage)
-    {
+    public function __construct(
+        private DatabaseInterface $database,
+        private QueryFactoryInterface $queryFactory
+    ) {
     }
 
     public function assertValid(): void
     {
-        $connection = $this->storage->getConnection();
-        $engine = $connection->query(
-            "SELECT ENGINE FROM information_schema.TABLES
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'TotpEnrollment'"
-        )->fetchColumn();
+        $this->assertTable('TotpEnrollment', [
+            ['userId', 'smallint', true, null],
+            ['payload', 'varbinary', false, 512],
+            ['protectedKey', 'varbinary', false, 512],
+        ], ['userId'], 'User', 'id', 'Incompatible TOTP enrollment table');
+    }
 
-        $columns = $connection->query(
+    public function assertRecoveryValid(): void
+    {
+        $this->assertTable('TotpRecoverySet', [
+            ['userId', 'smallint', true, null],
+            ['enrollmentGeneration', 'varbinary', false, 23],
+            ['setGeneration', 'varbinary', false, 23],
+        ], ['userId'], 'TotpEnrollment', 'userId', 'Incompatible TOTP recovery set table');
+        $this->assertTable('TotpRecoveryVerifier', [
+            ['userId', 'smallint', true, null],
+            ['slot', 'tinyint', true, null],
+            ['verifier', 'varbinary', false, 255],
+        ], ['userId', 'slot'], 'TotpRecoverySet', 'userId', 'Incompatible TOTP recovery verifier table');
+    }
+
+    /**
+     * @param list<array{string, string, bool, ?int}> $expectedColumns
+     * @param list<string> $primaryKey
+     */
+    private function assertTable(
+        string $table,
+        array $expectedColumns,
+        array $primaryKey,
+        string $parentTable,
+        string $parentColumn,
+        string $message
+    ): void {
+        $engines = $this->fetchMetadata(
+            "SELECT ENGINE FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?",
+            $table
+        );
+        $engine = $engines[0][0] ?? null;
+
+        $columns = $this->fetchMetadata(
             "SELECT COLUMN_NAME, DATA_TYPE, COLUMN_TYPE, CHARACTER_MAXIMUM_LENGTH, IS_NULLABLE, EXTRA
              FROM information_schema.COLUMNS
-             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'TotpEnrollment'
-             ORDER BY ORDINAL_POSITION"
-        )->fetchAll(PDO::FETCH_ASSOC);
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?
+             ORDER BY ORDINAL_POSITION",
+            $table,
+            PDO::FETCH_ASSOC
+        );
 
-        $keys = $connection->query(
+        $keys = $this->fetchMetadata(
             "SELECT IF(k.CONSTRAINT_NAME = 'PRIMARY', 'primary', 'foreign'), k.COLUMN_NAME,
                     IF(k.REFERENCED_TABLE_SCHEMA = DATABASE(), k.REFERENCED_TABLE_NAME, NULL),
                     k.REFERENCED_COLUMN_NAME, r.DELETE_RULE
@@ -60,34 +99,92 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
              LEFT JOIN information_schema.REFERENTIAL_CONSTRAINTS r
                ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
                AND r.TABLE_NAME = k.TABLE_NAME
-             WHERE k.TABLE_SCHEMA = DATABASE() AND k.TABLE_NAME = 'TotpEnrollment'
+             WHERE k.TABLE_SCHEMA = DATABASE() AND k.TABLE_NAME = ?
                AND (k.CONSTRAINT_NAME = 'PRIMARY' OR k.REFERENCED_TABLE_NAME IS NOT NULL)
-             ORDER BY k.CONSTRAINT_NAME = 'PRIMARY' DESC, k.ORDINAL_POSITION"
-        )->fetchAll(PDO::FETCH_NUM);
-        $expectedKeys = [['primary', 'userId', null, null, null], ['foreign', 'userId', 'User', 'id', 'CASCADE']];
+             ORDER BY k.CONSTRAINT_NAME = 'PRIMARY' DESC, k.ORDINAL_POSITION",
+            $table
+        );
+        $expectedKeys = array_map(static fn(string $column): array => ['primary', $column, null, null, null], $primaryKey);
+        $expectedKeys[] = ['foreign', 'userId', $parentTable, $parentColumn, 'CASCADE'];
 
         if (!is_string($engine)
             || strcasecmp($engine, 'InnoDB') !== 0
-            || !$this->hasExpectedColumns($columns)
-            || $keys !== $expectedKeys) {
-            throw UpgradeException::error('Incompatible TOTP enrollment table');
+            || !$this->hasExpectedColumns($columns, $expectedColumns)
+            || $keys !== $expectedKeys
+            || !$this->hasCompatibleUniqueIndexes($table, $primaryKey)
+            || !$this->hasNoCheckConstraints($table)) {
+            throw UpgradeException::error($message);
         }
     }
 
-    /** @param list<array<string, mixed>> $columns */
-    private function hasExpectedColumns(array $columns): bool
+    private function hasNoCheckConstraints(string $table): bool
     {
-        if (array_column($columns, 'COLUMN_NAME') !== ['userId', 'payload', 'protectedKey']
-            || array_column($columns, 'IS_NULLABLE') !== ['NO', 'NO', 'NO']
-            || array_column($columns, 'EXTRA') !== ['', '', '']) {
+        $rows = $this->fetchMetadata(
+            "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'CHECK'",
+            $table
+        );
+
+        return in_array($rows[0][0] ?? null, [0, '0'], true);
+    }
+
+    /** @param list<string> $primaryKey */
+    private function hasCompatibleUniqueIndexes(string $table, array $primaryKey): bool
+    {
+        $uniqueColumns = $this->fetchMetadata(
+            "SELECT INDEX_NAME, IF(SUB_PART IS NULL, COLUMN_NAME, NULL)
+             FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND NON_UNIQUE = 0 AND INDEX_NAME <> 'PRIMARY'",
+            $table
+        );
+        $indexes = [];
+        foreach ($uniqueColumns as [$name, $column]) {
+            $indexes[$name][] = $column;
+        }
+
+        // A unique index containing the full primary key cannot reject otherwise valid rows.
+        foreach ($indexes as $columns) {
+            if (array_diff($primaryKey, $columns) !== []) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** @return list<array<array-key, mixed>> */
+    private function fetchMetadata(string $sql, string $table, int $mode = PDO::FETCH_NUM): array
+    {
+        $query = $this->queryFactory->buildQuery($sql, [1 => $table]);
+
+        return iterator_to_array($this->database->doFetchWithOptions(
+            $this->queryFactory->buildQueryData($query),
+            mode: $mode
+        ), false);
+    }
+
+    /**
+     * @param list<array<array-key, mixed>> $columns
+     * @param list<array{string, string, bool, ?int}> $expected
+     */
+    private function hasExpectedColumns(array $columns, array $expected): bool
+    {
+        if (count($columns) !== count($expected)) {
             return false;
         }
 
-        return $columns[0]['DATA_TYPE'] === 'smallint'
-            && str_ends_with($columns[0]['COLUMN_TYPE'], ' unsigned')
-            && $columns[1]['DATA_TYPE'] === 'varbinary'
-            && (int)$columns[1]['CHARACTER_MAXIMUM_LENGTH'] === 512
-            && $columns[2]['DATA_TYPE'] === 'varbinary'
-            && (int)$columns[2]['CHARACTER_MAXIMUM_LENGTH'] === 512;
+        foreach ($expected as $index => [$name, $type, $unsigned, $length]) {
+            $column = $columns[$index];
+            if ($column['COLUMN_NAME'] !== $name
+                || $column['DATA_TYPE'] !== $type
+                || str_ends_with($column['COLUMN_TYPE'], ' unsigned') !== $unsigned
+                || ($column['CHARACTER_MAXIMUM_LENGTH'] === null ? null : (int)$column['CHARACTER_MAXIMUM_LENGTH']) !== $length
+                || $column['IS_NULLABLE'] !== 'NO'
+                || $column['EXTRA'] !== '') {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

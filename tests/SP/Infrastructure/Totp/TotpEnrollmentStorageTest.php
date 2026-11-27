@@ -31,16 +31,35 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use SP\Domain\Core\Crypt\Crypt;
+use SP\Domain\Crypt\Ports\HashService;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
+use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
+use SP\Infrastructure\Totp\TotpRecoveryStorage;
 
 #[Group('unitary')]
 final class TotpEnrollmentStorageTest extends TestCase
 {
+    #[Test]
+    public function malformedRecoveryCodesAreRejectedBeforeDatabaseOrHashWork(): void
+    {
+        $storage = $this->createMock(DbStorageHandler::class);
+        $storage->expects(self::never())->method('getConnection');
+        $hash = $this->createMock(HashService::class);
+        $hash->expects(self::never())->method('checkHashKey');
+        $recovery = new TotpRecoveryStorage($storage, $this->createStub(MasterPasswordRequestLock::class), $hash);
+        $version = new TotpRecoveryVersion(42, 'g' . str_repeat('a', 22), 'g' . str_repeat('b', 22));
+
+        foreach (['', 'v1-00-' . str_repeat('a', 32), 'v1-11-' . str_repeat('a', 32),
+            'v1-01-' . str_repeat('A', 32), 'v1-01-' . str_repeat('a', 33), str_repeat('a', 4096)] as $code) {
+            self::assertFalse($recovery->consume($version, $code));
+        }
+    }
+
     #[Test]
     public function confirmedEnrollmentReadRejectsMalformedCiphertext(): void
     {

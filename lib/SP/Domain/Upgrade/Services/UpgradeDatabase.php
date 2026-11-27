@@ -50,9 +50,11 @@ use function SP\__u;
  */
 #[UpgradeVersion('400.24210101')]
 #[UpgradeVersion(UpgradeDatabase::TOTP_SCHEMA_VERSION)]
+#[UpgradeVersion(UpgradeDatabase::TOTP_RECOVERY_SCHEMA_VERSION)]
 final class UpgradeDatabase extends Service implements UpgradeHandlerService
 {
     public const TOTP_SCHEMA_VERSION = '400.26112701';
+    public const TOTP_RECOVERY_SCHEMA_VERSION = '400.26112702';
 
     public function __construct(
         ConfigFileService $config,
@@ -76,9 +78,7 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
         if (Version::normalizeVersionForCompare($completed) === Version::normalizeVersionForCompare($version)
             || Version::checkVersion($version, $completed)) {
             // An interrupted upgrade can leave database progress ahead of the app/config versions.
-            if ($version === self::TOTP_SCHEMA_VERSION) {
-                $this->totpEnrollmentSchema->assertValid();
-            }
+            $this->validateTotpSchema($version);
 
             return true;
         }
@@ -118,9 +118,7 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
             throw UpgradeException::error(__u('Update file does not contain data'), $version);
         }
 
-        if ($version === self::TOTP_SCHEMA_VERSION) {
-            $this->totpEnrollmentSchema->assertValid();
-        }
+        $this->validateTotpSchema($version);
 
         $configData->setDatabaseVersion($version);
 
@@ -133,6 +131,15 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
         );
 
         return true;
+    }
+
+    private function validateTotpSchema(string $version): void
+    {
+        if ($version === self::TOTP_SCHEMA_VERSION) {
+            $this->totpEnrollmentSchema->assertValid();
+        } elseif ($version === self::TOTP_RECOVERY_SCHEMA_VERSION) {
+            $this->totpEnrollmentSchema->assertRecoveryValid();
+        }
     }
 
     /**

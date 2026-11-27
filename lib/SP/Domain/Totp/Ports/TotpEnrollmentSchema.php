@@ -30,4 +30,6 @@ namespace SP\Domain\Totp\Ports;
 interface TotpEnrollmentSchema
 {
     public function assertValid(): void;
+
+    public function assertRecoveryValid(): void;
 }

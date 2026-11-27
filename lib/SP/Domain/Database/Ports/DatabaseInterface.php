@@ -58,6 +58,9 @@ interface DatabaseInterface
         ?bool $buffered = true
     ): iterable;
 
+    /** @param callable(): void $read All database reads in this operation share one read-only snapshot. */
+    public function withReadSnapshot(callable $read): void;
+
     public function beginTransaction(): bool;
 
     public function endTransaction(): bool;

@@ -38,6 +38,8 @@ final class DatabaseTables
         'Tag',
         'UserGroup',
         'UserProfile',
+        'TotpRecoveryVerifier',
+        'TotpRecoverySet',
         'TotpEnrollment',
         'User',
         'Account',
