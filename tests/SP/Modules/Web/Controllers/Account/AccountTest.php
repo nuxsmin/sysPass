@@ -59,6 +59,7 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Acl\AccountPermissionException;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\Database\Dtos\QueryResult;
@@ -1048,13 +1049,53 @@ class AccountTest extends IntegrationTestCase
         ];
     }
 
+    public static function searchPagerCases(): array
+    {
+        return [
+            'first page' => [0, 1, ['next' => 'chevron_right', 'last' => 'last_page']],
+            'second page' => [1, 0, ['first' => 'first_page', 'prev' => 'chevron_left']],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('searchPagerCases')]
+    public function searchPagerRendersControls(int $start, int $target, array $icons): void
+    {
+        $account = AccountDataGenerator::factory()->buildAccountSearchView();
+        $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 2));
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', [
+            'r' => 'account/search',
+            'rpp' => 1,
+            'start' => $start,
+        ]), [
+            ThemeIconsInterface::class =>
+                require REAL_APP_ROOT . '/app/modules/web/themes/material-blue/inc/Icons.php',
+        ]);
+
+        ob_start();
+        self::runApp($container);
+        $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $output['status']);
+
+        $pager = (new Crawler($output['data']['html']))->filterXPath('//div[@id="search-pager-bottom"]');
+        foreach ($icons as $direction => $glyph) {
+            $button = $pager->filterXPath(sprintf('.//i[@id="btn-pager-%s"]', $direction));
+            self::assertCount(1, $button);
+            self::assertSame((string)$target, $button->attr('data-start'));
+            self::assertSame($glyph, $button->text());
+        }
+    }
+
     #[Test]
     #[DataProvider('wikiSearchCases')]
     public function searchWikiLinkDoesNotOfferEmbeddedView(bool $legacyEnabled, string $name, bool $matches): void
     {
         $this->legacyWikiEnabled = $legacyEnabled;
         $generated = AccountDataGenerator::factory()->buildAccountSearchView();
-        $account = new AccountSearchView(array_merge($generated->toArray(null, null, true), ['name' => $name]));
+        $account = new AccountSearchView(array_merge($generated->toArray(null, null, true), [
+            'name' => $name,
+            'clientName' => 'équipe Démo',
+        ]));
         $this->addDatabaseMapperResolver(AccountSearchView::class, QueryResult::withTotalNumRows([$account], 1));
         $permission = new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH);
         $permission->setResultView(true);
@@ -1070,6 +1111,10 @@ class AccountTest extends IntegrationTestCase
         self::runApp($container);
         $output = json_decode(ob_get_clean(), true, flags: JSON_THROW_ON_ERROR)['data']['html'];
 
+        $chip = (new Crawler($output))->filterXPath(
+            '//span[contains(concat(" ", normalize-space(@class), " "), " mdl-chip__contact ")]'
+        );
+        self::assertSame('É', $chip->text());
         self::assertStringNotContainsString('data-onclick="wiki/show"', $output);
         if ($matches) {
             self::assertStringContainsString('https://wiki.example.test/page/Wiki+Account', $output);

@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import {readFileSync} from "node:fs";
@@ -276,6 +277,34 @@ test("history password copy uses the shared copy action without a recursive hand
     assert.equal(context.record.calls[0].opts.url, "/index.php?r=account/copyPassHistory/5");
     assert.equal(context.record.calls[0].opts.method, "get");
     assert.equal(context.record.calls[0].opts.async, false);
+});
+
+test("account pager sends the requested offset and preserves the active sort", function () {
+    const fields = new URLSearchParams({skey: "2", sorder: "1", start: "3", rpp: "3"});
+    const form = makeForm({"action-route": "account/search"});
+    form.find = function (selector) {
+        const [, name] = /\[name=['"](\w+)['"]\]/.exec(selector);
+        return {
+            val(...values) {
+                if (values.length === 0) {
+                    return fields.get(name);
+                }
+                fields.set(name, values[0] ?? "");
+            }
+        };
+    };
+    form.serialize = () => fields.toString();
+    const context = setup({elements: {"#frmSearch": form}});
+
+    for (const start of [6, 0]) {
+        context.actions.account.sort(makeElement({start, count: 3}));
+        const request = context.record.calls.at(-1).opts;
+        assert.equal(request.url, "/index.php?r=account/search");
+        const params = new URLSearchParams(request.data);
+        assert.equal(params.get("start"), String(start));
+        assert.equal(params.get("skey"), "2");
+        assert.equal(params.get("sorder"), "1");
+    }
 });
 
 test("account.search reports an error envelope with null data once", function () {

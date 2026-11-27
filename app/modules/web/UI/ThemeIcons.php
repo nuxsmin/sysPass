@@ -108,7 +108,15 @@ final class ThemeIcons implements ThemeIconsInterface
      */
     public function getIconByName(string $name): IconInterface
     {
-        return $this->icons[$name] ?? new FontIcon($name, 'sp-color-text--accent');
+        $alias = match ($name) {
+            'navPrev' => 'previous',
+            'navNext' => 'next',
+            'navFirst' => 'first',
+            'navLast' => 'last',
+            default => $name,
+        };
+
+        return $this->icons[$name] ?? $this->icons[$alias] ?? new FontIcon($name, 'sp-color-text--accent');
     }
 
     /**

@@ -72,6 +72,25 @@ class ThemeIconsTest extends UnitaryTestCase
     }
 
     #[Test]
+    public function testPagerMethodsResolveRegisteredThemeIcons(): void
+    {
+        $themeIcons = new ThemeIcons();
+        $previous = new FontIcon('chevron_left');
+        $next = new FontIcon('chevron_right');
+        $first = new FontIcon('first_page');
+        $last = new FontIcon('last_page');
+        $themeIcons->addIcon('previous', $previous);
+        $themeIcons->addIcon('next', $next);
+        $themeIcons->addIcon('first', $first);
+        $themeIcons->addIcon('last', $last);
+
+        self::assertSame($previous, $themeIcons->navPrev());
+        self::assertSame($next, $themeIcons->navNext());
+        self::assertSame($first, $themeIcons->navFirst());
+        self::assertSame($last, $themeIcons->navLast());
+    }
+
+    #[Test]
     public function testAddIcon()
     {
         $themeIcons = new ThemeIcons();

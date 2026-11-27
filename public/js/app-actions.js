@@ -523,8 +523,12 @@ sysPass.Actions = function (log) {
 
             const $frmSearch = $("#frmSearch");
 
-            $frmSearch.find("input[name=\"skey\"]").val($obj.data("key"));
-            $frmSearch.find("input[name=\"sorder\"]").val($obj.data("dir"));
+            const sortKey = $obj.data("key");
+            if (sortKey !== undefined) {
+                $frmSearch.find("input[name=\"skey\"]").val(sortKey);
+                $frmSearch.find("input[name=\"sorder\"]").val($obj.data("dir"));
+            }
+
             $frmSearch.find("input[name=\"start\"]").val($obj.data("start"));
 
             account.search();
