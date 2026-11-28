@@ -136,6 +136,7 @@ final class DomainDefinitions
         'SP\Domain\Totp\Ports\TotpEnrollmentRotation' => 'SP\Infrastructure\Totp\TotpEnrollmentStorage',
         'SP\Domain\Totp\Ports\TotpEnrollmentSchema' => 'SP\Infrastructure\Totp\TotpEnrollmentSchema',
         'SP\Domain\Totp\Ports\TotpRecoveryRepository' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\RestoredRecoveryCodeRepository' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
         'SP\Domain\Crypt\Ports\MasterPasswordStorageGuard' => 'SP\Infrastructure\Crypt\MasterPasswordStorageGuard',
         'SP\Domain\Crypt\Ports\MasterPasswordRequestLock' => 'SP\Infrastructure\Crypt\MasterPasswordRequestLock',
         'SP\Domain\Crypt\Ports\TemporaryMasterPassService' => 'SP\Domain\Crypt\Services\TemporaryMasterPass',

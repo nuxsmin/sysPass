@@ -37,10 +37,11 @@ use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
+use SP\Domain\Totp\Ports\RestoredRecoveryCodeRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\Services\TotpRecoveryCode;
 
-final readonly class TotpRecoveryStorage implements TotpRecoveryRepository
+final readonly class TotpRecoveryStorage implements TotpRecoveryRepository, RestoredRecoveryCodeRepository
 {
     public function __construct(
         private DbStorageHandler $storage,
@@ -48,6 +49,36 @@ final readonly class TotpRecoveryStorage implements TotpRecoveryRepository
         private HashService $hash,
         private TotpEnrollmentStorage $enrollments
     ) {
+    }
+
+    public function revokeRestoredCodes(): void
+    {
+        $this->transaction(function (PDO $connection): void {
+            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier', []);
+            $this->execute($connection, 'DELETE FROM TotpRecoverySet', []);
+            if (!$this->recoveryTablesAreEmpty($connection)) {
+                throw $this->writeFailed();
+            }
+        });
+    }
+
+    public function restoredCodesAreRevoked(): bool
+    {
+        return $this->transaction($this->recoveryTablesAreEmpty(...));
+    }
+
+    private function recoveryTablesAreEmpty(PDO $connection): bool
+    {
+        $empty = $this->execute(
+            $connection,
+            'SELECT NOT EXISTS (SELECT 1 FROM TotpRecoveryVerifier) AND NOT EXISTS (SELECT 1 FROM TotpRecoverySet)',
+            []
+        )->fetchColumn();
+        if ($empty === false) {
+            throw $this->writeFailed();
+        }
+
+        return (int)$empty === 1;
     }
 
     public function currentVersion(int $userId): ?TotpRecoveryVersion

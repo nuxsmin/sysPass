@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2022, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -29,6 +29,7 @@ use SP\Modules\Cli\Commands\BackupCommand;
 use SP\Modules\Cli\Commands\CommandBase;
 use SP\Modules\Cli\Commands\Crypt\UpdateMasterPasswordCommand;
 use SP\Modules\Cli\Commands\InstallCommand;
+use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
 
 /**
  * A helper to instantiate CLI commands
@@ -43,12 +44,14 @@ final class CliCommandHelper
     public function __construct(
         InstallCommand $installCommand,
         BackupCommand $backupCommand,
-        UpdateMasterPasswordCommand $updateMasterPasswordCommand
+        UpdateMasterPasswordCommand $updateMasterPasswordCommand,
+        RevokeRestoredCodesCommand $revokeRestoredCodesCommand
     ) {
         $this->commands = [
             $installCommand,
             $backupCommand,
             $updateMasterPasswordCommand,
+            $revokeRestoredCodesCommand,
         ];
     }
 

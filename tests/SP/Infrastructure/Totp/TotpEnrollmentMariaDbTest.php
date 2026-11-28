@@ -36,6 +36,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
+use Psr\Log\NullLogger;
 use SP\Core\Context\StatelessMasterKeyStore;
 use SP\Core\Crypt\ValidatedMasterKeyStore;
 use SP\Core\PhpExtensionChecker;
@@ -90,9 +91,11 @@ use SP\Infrastructure\File\FileHandlerFactory;
 use SP\Infrastructure\Totp\TotpEnrollmentSchema;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
 use SP\Infrastructure\Totp\TotpRecoveryStorage;
+use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
 use SP\Tests\Infrastructure\Crypt\IsolatedMasterPasswordDatabase;
 use SP\Tests\Stubs\InMemoryFileHandler;
 use SP\Tests\UnitaryTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
 
 #[Group('integration')]
 final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
@@ -101,6 +104,51 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
 
     private const OLD = 'synthetic old master password';
     private const NEW = 'synthetic new master password';
+
+    #[Test]
+    public function restoreCommandRequiresTheRestoredMasterPasswordAndAvailableStorage(): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $config = new ConfigData();
+        $config->setInstalled(true);
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $tester = new CommandTester(new RevokeRestoredCodesCommand($keys, $recovery, new NullLogger(), $configFile));
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $enrollments->create(new TotpEnrollment(1, true, 'synthetic seed'));
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            self::assertNotNull($recovery->regenerate(...self::mutation($version)));
+            $keys->clear();
+
+            $tester->setInputs([self::OLD]);
+            self::assertSame(1, $tester->execute([]));
+            $tester->setInputs(['wrong synthetic password']);
+            self::assertSame(1, $tester->execute(['--offline' => true]));
+            self::assertStringNotContainsString('wrong synthetic password', $tester->getDisplay());
+            self::assertFalse($recovery->restoredCodesAreRevoked());
+            self::assertSame(10, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
+
+            $tester->setInputs([self::OLD]);
+            self::assertSame(1, $tester->execute(['--offline' => true, '--verify-only' => true]));
+            $tester->setInputs([self::OLD]);
+            self::assertSame(0, $tester->execute(['--offline' => true]));
+            $tester->setInputs([self::OLD]);
+            self::assertSame(0, $tester->execute(['--offline' => true, '--verify-only' => true]));
+            $this->assertRejected($keys->get(...), 'Error while retrieving master password from context');
+
+            $pdo->exec('DROP TABLE TotpRecoveryVerifier');
+            $tester->setInputs([self::OLD]);
+            self::assertSame(1, $tester->execute(['--offline' => true]));
+            $tester->setInputs([self::OLD]);
+            self::assertSame(1, $tester->execute(['--offline' => true, '--verify-only' => true]));
+        } finally {
+            $lock->release();
+        }
+    }
 
     #[Test]
     #[TestWith([300, 0])]
@@ -828,7 +876,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
     }
 
     #[Test]
-    public function aDatabaseBackupRestoresOneSnapshotWhileRecoveryCodesAreRegenerated(): void
+    public function offlineRevocationClearsCodesRevivedByRestoringOneBackupSnapshot(): void
     {
         $pdo = $this->isolatedDatabase();
         $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
@@ -862,10 +910,24 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         $version = $recovery->currentVersion(1);
         self::assertNotNull($version);
         self::assertTrue($recovery->consume($version, $codes[0]));
+        $inactive = $recovery->currentVersion(2);
+        self::assertNotNull($inactive);
+        self::assertNotNull($recovery->regenerate(...self::mutation($inactive)));
+        $pdo->exec("UPDATE User SET isDisabled = 1 WHERE id = 2");
+        $pdo->exec("INSERT INTO Config (parameter, value) VALUES ('syntheticSitePolicy', 'mandatory')");
+        $insertConfig = $pdo->prepare('INSERT INTO Config (parameter, value) VALUES (?, ?)');
+        $oldHash = Hash::hashMasterKey(self::OLD);
+        $insertConfig->execute(['masterPwd', $oldHash]);
+        $insertConfig->execute(['masterPasswordActivityLock', '1']);
+        $insertConfig->execute(['lastupdatempass', '1']);
         $before = $this->rows($pdo);
 
         $config = new ConfigData();
         $config->setDbName($pdo->query('SELECT DATABASE()')->fetchColumn());
+        $config->setDbHost((string)getenv('DB_SERVER'));
+        $config->setDbUser('root');
+        $config->setDbPass((string)getenv('DB_PASS'));
+        $config->setInstalled(true);
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $config->getDbName(), 'root', getenv('DB_PASS') ?: '');
         $writer->exec('SET innodb_lock_wait_timeout = 1');
         $competing = new TotpRecoveryStorage($this->storage($writer), $requestLock, new HashServiceAdapter(), $enrollments);
@@ -873,8 +935,9 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         $queryFactory = $this->createStub(QueryFactoryInterface::class);
         $regenerated = false;
         $queryFactory->method('buildQuery')->willReturnCallback(
-            static function (string $sql, array $values) use ($queries, $competing, $version, &$regenerated): QueryInterface {
+            static function (string $sql, array $values) use ($queries, $competing, $version, $codes, &$regenerated): QueryInterface {
                 if ($sql === 'SELECT * FROM `TotpRecoverySet`') {
+                    self::assertTrue($competing->consume($version, $codes[1]));
                     self::assertNotNull($competing->regenerate(...self::mutation($version)));
                     $regenerated = true;
                 }
@@ -921,19 +984,69 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertStringContainsString('CREATE TABLE `TotpRecoverySet`', $sql);
         self::assertStringContainsString('CREATE TABLE `TotpRecoveryVerifier`', $sql);
         self::assertStringNotContainsString($codes[1], $sql);
-        $pdo->exec('DROP TABLE TotpRecoveryVerifier');
-        $pdo->exec('DROP TABLE TotpRecoverySet');
-        $pdo->exec('DROP TABLE TotpEnrollment');
-        $dump = new MysqlFileParser(new InMemoryFileHandler(content: $sql));
-        foreach ($dump->parse() as $statement) {
-            $pdo->exec($statement);
-        }
+        $lock = new MasterPasswordRequestLock($config, new PDOWrapper());
+        $validatedKeys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $config);
+        $validatedEnrollments = new TotpEnrollmentStorage($storage, $validatedKeys, $lock, new Crypt());
+        $rotation = $this->masterPasswordRotation(
+            $storage,
+            $lock,
+            $validatedEnrollments,
+            $this->createStub(AccountMasterPasswordService::class)
+        );
+        $rotation->changeMasterPassword(new UpdateMasterPassRequest(self::OLD, self::NEW, $oldHash));
+        self::assertTrue($rotation->checkMasterPassword(self::NEW));
+        self::assertFalse($rotation->checkMasterPassword(self::OLD));
+
+        $restore = static function () use ($pdo, $sql): void {
+            $dump = new MysqlFileParser(new InMemoryFileHandler(content: $sql));
+            foreach ($dump->parse() as $statement) {
+                $pdo->exec($statement);
+            }
+        };
+        $restore();
         self::assertSame($before, $this->rows($pdo));
         self::assertEquals($first, $enrollments->find(1));
         self::assertEquals($second, $enrollments->find(2));
         self::assertEquals($version, $recovery->currentVersion(1));
         self::assertFalse($recovery->consume($version, $codes[0]));
         self::assertTrue($recovery->consume($version, $codes[1]));
+        self::assertTrue($recovery->consume($version, $codes[2]));
+
+        // Import again so revocation receives the same unmodified snapshot.
+        $restore();
+        $restoredRecovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $validatedEnrollments);
+        $tester = new CommandTester(new RevokeRestoredCodesCommand($validatedKeys, $restoredRecovery, new NullLogger(), $configFile));
+        $lock->acquire();
+        try {
+            $tester->setInputs([self::NEW]);
+            self::assertSame(1, $tester->execute(['--offline' => true]));
+            self::assertSame(19, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
+            self::assertFalse($restoredRecovery->restoredCodesAreRevoked());
+
+            $pdo->exec("CREATE TRIGGER interrupt_revocation BEFORE DELETE ON TotpRecoverySet FOR EACH ROW
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic interruption'");
+            $tester->setInputs([self::OLD]);
+            self::assertSame(1, $tester->execute(['--offline' => true]));
+            self::assertFalse($pdo->inTransaction());
+            self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoverySet')->fetchColumn());
+            self::assertSame(19, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
+            $pdo->exec('DROP TRIGGER interrupt_revocation');
+
+            for ($attempt = 0; $attempt < 2; $attempt++) {
+                $tester->setInputs([self::OLD]);
+                self::assertSame(0, $tester->execute(['--offline' => true]));
+            }
+            $tester->setInputs([self::OLD]);
+            self::assertSame(0, $tester->execute(['--offline' => true, '--verify-only' => true]));
+        } finally {
+            $lock->release();
+        }
+        self::assertFalse($recovery->consume($version, $codes[1]));
+        self::assertFalse($recovery->consume($version, $codes[2]));
+        self::assertSame($before, $this->rows($pdo));
+        self::assertEquals($first, $enrollments->find(1));
+        self::assertEquals($second, $enrollments->find(2));
+        self::assertSame('mandatory', $pdo->query("SELECT value FROM Config WHERE parameter = 'syntheticSitePolicy'")->fetchColumn());
     }
 
     #[Test]
@@ -1158,20 +1271,30 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $otherStorage->method('getConnection')->willReturn($separate);
             $rotationAdapter = new TotpEnrollmentStorage($otherStorage, $keys, $lock, new Crypt());
         }
+        $accounts = $this->createStub(AccountMasterPasswordService::class);
+        $accounts->method('updateMasterPassword')->willReturnCallback(
+            static fn() => $pdo->exec("UPDATE Account SET value = 'new' WHERE id = 1")
+        );
+        $rotation = $this->masterPasswordRotation($storage, $lock, $rotationAdapter, $accounts);
+
+        return [$pdo, $lock, $keys, $enrollments, $rotation, new UpdateMasterPassRequest(self::OLD, self::NEW, $oldHash), $separate];
+    }
+
+    private function masterPasswordRotation(
+        DbStorageHandler $storage,
+        RequestLockPort $lock,
+        TotpEnrollmentStorage $enrollments,
+        AccountMasterPasswordService $accounts
+    ): MasterPass {
         $events = $this->createStub(EventDispatcherInterface::class);
         $db = new Database($storage, $events, $lock);
         $queryFactory = new QueryFactory('mysql');
         $repository = new SimpleRepository($db, $this->context, $events, $queryFactory);
         $configRepo = new ConfigRepository($db, $this->context, $events, $queryFactory);
         $config = new Config($this->config, $events, $this->context, $configRepo);
-        $accounts = $this->createStub(AccountMasterPasswordService::class);
-        $accounts->method('updateMasterPassword')->willReturnCallback(
-            static fn() => $pdo->exec("UPDATE Account SET value = 'new' WHERE id = 1")
-        );
-        $rotation = new MasterPass($this->config, $events, $this->context, $config, $accounts,
-            $this->createStub(CustomFieldCryptService::class), $repository, new MasterPasswordStorageGuard($storage), $rotationAdapter);
 
-        return [$pdo, $lock, $keys, $enrollments, $rotation, new UpdateMasterPassRequest(self::OLD, self::NEW, $oldHash), $separate];
+        return new MasterPass($this->config, $events, $this->context, $config, $accounts,
+            $this->createStub(CustomFieldCryptService::class), $repository, new MasterPasswordStorageGuard($storage), $enrollments);
     }
 
     private function storage(PDO $pdo): DbStorageHandler
