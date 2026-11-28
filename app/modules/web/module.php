@@ -39,7 +39,9 @@ use SP\Infrastructure\File\FileCache;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
 use SP\Modules\Web\Controllers\Login\PendingLoginPolicy;
+use SP\Modules\Web\Controllers\Login\RecoveryPendingLoginPolicy;
 use SP\Modules\Web\Controllers\Login\WebLoginSession;
+use SP\Modules\Web\Controllers\Login\WebTotpRecovery;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountHistoryHelper;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountSearchData;
 use SP\Modules\Web\Controllers\Resource\CssController;
@@ -71,7 +73,12 @@ return [
         }
     ),
     SessionContext::class => get(Context::class),
-    PendingLoginPolicy::class => null,
+    // Keep disabled until the full offline restore and maintainer review gates in #2167 pass.
+    'webTotpRecoveryEnabled' => false,
+    PendingLoginPolicy::class => autowire(RecoveryPendingLoginPolicy::class)
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
+    WebTotpRecovery::class => autowire()
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     WebLoginSession::class => autowire(WebLoginSession::class)
         ->constructorParameter('policy', get(PendingLoginPolicy::class))
         ->constructorParameter('csrf', get(CsrfHandler::class)),

@@ -51,10 +51,12 @@ use function SP\__u;
 #[UpgradeVersion('400.24210101')]
 #[UpgradeVersion(UpgradeDatabase::TOTP_SCHEMA_VERSION)]
 #[UpgradeVersion(UpgradeDatabase::TOTP_RECOVERY_SCHEMA_VERSION)]
+#[UpgradeVersion(UpgradeDatabase::TOTP_WEB_SCHEMA_VERSION)]
 final class UpgradeDatabase extends Service implements UpgradeHandlerService
 {
     public const TOTP_SCHEMA_VERSION = '400.26112701';
     public const TOTP_RECOVERY_SCHEMA_VERSION = '400.26112702';
+    public const TOTP_WEB_SCHEMA_VERSION = '400.26112801';
 
     public function __construct(
         ConfigFileService $config,
@@ -139,6 +141,8 @@ final class UpgradeDatabase extends Service implements UpgradeHandlerService
             $this->totpEnrollmentSchema->assertValid();
         } elseif ($version === self::TOTP_RECOVERY_SCHEMA_VERSION) {
             $this->totpEnrollmentSchema->assertRecoveryValid();
+        } elseif ($version === self::TOTP_WEB_SCHEMA_VERSION) {
+            $this->totpEnrollmentSchema->assertWebStateValid();
         }
     }
 

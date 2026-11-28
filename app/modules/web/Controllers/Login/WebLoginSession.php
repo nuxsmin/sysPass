@@ -60,7 +60,9 @@ final class WebLoginSession
                 throw SPException::error(__u('Login already pending'));
             }
 
-            $step = $this->policy?->requiredStep($userId, $provider);
+            $step = $this->policy?->requiredStep(
+                $userId, $provider, fn(callable $inspect): bool => $this->inspectWithKey($loadKey, $inspect)
+            );
 
             if ($step !== null) {
                 if (!$this->session instanceof Session || session_status() !== PHP_SESSION_ACTIVE) {
@@ -71,6 +73,7 @@ final class WebLoginSession
                 SessionLifecycleHandler::regenerate();
                 $this->session->setSidStartTime(time());
                 $this->session->setPendingLogin(new PendingLogin($userId, $provider, $step));
+                $this->session->setCSRF(bin2hex(random_bytes(32)));
 
                 return LoginResponseDto::pending(self::urlFor($step));
             }
@@ -82,10 +85,27 @@ final class WebLoginSession
         return $this->finish($loadKey, $loadUser);
     }
 
+    /** @param callable(): bool $inspect */
+    private function inspectWithKey(callable $loadKey, callable $inspect): bool
+    {
+        if (!$this->session instanceof Session || session_status() !== PHP_SESSION_ACTIVE) {
+            throw SPException::error(__u('Session cannot be initialized'));
+        }
+
+        $result = false;
+        $this->session->stageVault(static function () use ($loadKey, $inspect, &$result): void {
+            $loadKey(static function (): void {});
+            $result = $inspect();
+        });
+
+        return $result;
+    }
+
     /**
      * Run completion under the active session lock. A challenge caller must supply
      * fresh primary authentication, binding it to the pending User and provider,
-     * and verify the factor before calling completion.
+     * and verify the factor. The verification callback runs with
+     * the staged key before session rotation or any deferred wrapper write.
      */
     public function completePending(
         PendingLogin $pending,
@@ -93,17 +113,22 @@ final class WebLoginSession
         AuthType $provider,
         callable $loadKey,
         callable $loadUser,
+        callable $verifyFactor,
     ): LoginResponseDto {
         if ($pending->userId !== $userId || $pending->provider !== $provider) {
             $this->session->invalidate();
             throw SPException::error(__u('Wrong login'));
         }
 
-        return $this->finish($loadKey, $loadUser, $pending);
+        return $this->finish($loadKey, $loadUser, $pending, $verifyFactor);
     }
 
-    private function finish(callable $loadKey, callable $loadUser, ?PendingLogin $pending = null): LoginResponseDto
-    {
+    private function finish(
+        callable $loadKey,
+        callable $loadUser,
+        ?PendingLogin $pending = null,
+        ?callable $verifyFactor = null,
+    ): LoginResponseDto {
         try {
             if (!$this->session instanceof Session || session_status() !== PHP_SESSION_ACTIVE
                 || $this->session->getPendingLogin() !== $pending
@@ -113,10 +138,13 @@ final class WebLoginSession
 
             $this->session->clearAuthentication();
             $persistWrapper = null;
-            $vault = $this->session->stageVault(static function () use ($loadKey, &$persistWrapper): void {
+            $vault = $this->session->stageVault(static function () use ($loadKey, &$persistWrapper, $verifyFactor): void {
                 $loadKey(static function (callable $persist) use (&$persistWrapper): void {
                     $persistWrapper = $persist;
                 });
+                if ($verifyFactor !== null) {
+                    $verifyFactor();
+                }
             });
             CryptSession::reKey($this->session, $vault);
             $response = $loadUser();

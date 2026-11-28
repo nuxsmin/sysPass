@@ -589,6 +589,7 @@ CREATE TABLE `Track`
 DROP TABLE IF EXISTS `TotpRecoveryVerifier`;
 DROP TABLE IF EXISTS `TotpRecoverySet`;
 DROP TABLE IF EXISTS `TotpEnrollment`;
+DROP TABLE IF EXISTS `TotpWebState`;
 DROP TABLE IF EXISTS `User`;
 /*!40101 SET @saved_cs_client = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -629,6 +630,17 @@ CREATE TABLE `User`
   DEFAULT CHARSET = utf8mb3
   COLLATE = utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+CREATE TABLE `TotpWebState`
+(
+    `userId`        SMALLINT UNSIGNED NOT NULL,
+    `resetMarker`   VARBINARY(16)     NULL,
+    `attemptWindow` BIGINT UNSIGNED   NOT NULL DEFAULT 0,
+    `attempts`      TINYINT UNSIGNED  NOT NULL DEFAULT 0,
+    `lastTotpStep`  BIGINT UNSIGNED   NULL,
+    PRIMARY KEY (`userId`),
+    CONSTRAINT `fk_TotpWebState_userId` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
 
 CREATE TABLE `TotpEnrollment`
 (

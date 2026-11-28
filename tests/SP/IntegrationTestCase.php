@@ -217,6 +217,9 @@ abstract class IntegrationTestCase extends TestCase
                    });
 
         return [
+            \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => self::createStub(
+                \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class
+            ),
             ConfigFileService::class => $configFileService,
             LdapConnectionHandler::class => self::createStub(LdapConnectionHandler::class),
             DatabaseUtilInterface::class => $databaseUtil,

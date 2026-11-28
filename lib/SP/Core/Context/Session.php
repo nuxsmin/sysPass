@@ -35,6 +35,7 @@ use SP\Domain\Core\Context\ContextException;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 
@@ -84,6 +85,8 @@ class Session extends ContextBase implements SessionContext
     {
         if ($this->isInitialized()) {
             $this->setContextKey('pendingLogin', null);
+            $this->setContextKey('totpRecoveryProof', null);
+            $this->setContextKey('totpCandidate', null);
             $this->setContextKey('vault', null);
             $this->setContextKey('tempmasterpass', null);
             $this->setContextKey('user', null);
@@ -109,6 +112,28 @@ class Session extends ContextBase implements SessionContext
     public function setPendingLogin(PendingLogin $pending): void
     {
         $this->setContextKey('pendingLogin', $pending);
+    }
+
+    public function getTotpRecoveryProof(): ?TotpMutationProof
+    {
+        return $this->getContextKey('totpRecoveryProof');
+    }
+
+    public function setTotpRecoveryProof(?TotpMutationProof $proof): void
+    {
+        $this->setContextKey('totpRecoveryProof', $proof);
+    }
+
+    /** @return array{binding:string, marker:?string, createdAt:int, payload:string, key:string}|null */
+    public function getTotpCandidate(): ?array
+    {
+        return $this->getContextKey('totpCandidate');
+    }
+
+    /** @param array{binding:string, marker:?string, createdAt:int, payload:string, key:string}|null $candidate */
+    public function setTotpCandidate(#[\SensitiveParameter] ?array $candidate): void
+    {
+        $this->setContextKey('totpCandidate', $candidate);
     }
 
     /**

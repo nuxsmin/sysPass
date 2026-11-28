@@ -1,0 +1,371 @@
+<?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+
+declare(strict_types=1);
+
+namespace SP\Modules\Web\Controllers\Login;
+
+use Klein\Klein;
+use ParagonIE\ConstantTime\Base32;
+use SP\Core\Context\Session;
+use SP\Domain\Auth\Dtos\LoginResponseDto;
+use SP\Domain\Auth\Dtos\PendingLogin;
+use SP\Domain\Auth\Dtos\PendingLoginStep;
+use SP\Domain\Auth\Ports\LoginService;
+use SP\Domain\Auth\Providers\AuthType;
+use SP\Domain\Common\Dtos\ActionResponse;
+use SP\Domain\Core\Crypt\CryptInterface;
+use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Crypt\Ports\MasterKeyStore;
+use SP\Domain\Http\Method;
+use SP\Domain\Http\Ports\RequestService;
+use SP\Domain\Totp\Dtos\TotpMutationProof;
+use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
+use Throwable;
+
+use function SP\__u;
+
+final readonly class WebTotpRecovery
+{
+    public function __construct(
+        private bool $enabled,
+        private Klein $router,
+        private RequestService $request,
+        private LoginService $login,
+        private WebLoginSession $sessions,
+        private TotpRecoveryService $recovery,
+        private MasterKeyStore $keys,
+        private CryptInterface $crypt,
+    ) {
+    }
+
+    public function pending(Session $session, PendingLogin $pending): ActionResponse
+    {
+        if (!$this->enabled) {
+            return $this->request->getMethod() === Method::GET
+                ? ActionResponse::ok('', ['pending' => true])
+                : $this->denied();
+        }
+        if ($this->request->isHttps() !== true) {
+            return ActionResponse::error(__u('HTTPS is required for authenticator recovery'));
+        }
+
+        if ($this->request->getMethod() === Method::GET) {
+            return ActionResponse::ok('', [
+                'pending' => true,
+                'csrf' => $session->getCSRF(),
+                'actions' => $pending->step === PendingLoginStep::Challenge ? ['authenticator', 'recover'] : ['start', 'confirm'],
+            ]);
+        }
+
+        try {
+            if (!$this->validPost($session) || $session->getSidStartTime() <= time() - 300) {
+                return $this->denied();
+            }
+            $action = $this->request->analyzeString('action');
+            return match ([$pending->step, $action]) {
+                [PendingLoginStep::Challenge, 'recover'] => $this->finishChallenge($session, $pending, true),
+                [PendingLoginStep::Challenge, 'authenticator'] => $this->finishChallenge($session, $pending, false),
+                [PendingLoginStep::Enrollment, 'start'] => $this->startReset($session, $pending),
+                [PendingLoginStep::Enrollment, 'confirm'] => $this->confirmReset($session, $pending),
+                default => $this->denied(),
+            };
+        } catch (Throwable) {
+            return $this->denied();
+        }
+    }
+
+    public function manage(Session $session): ActionResponse
+    {
+        $userId = $session->getUserData()->id;
+        $proof = $session->getTotpRecoveryProof();
+        if (!$this->enabled || !$session->isLoggedIn() || !$session->getAuthCompleted()
+            || $userId === null || $proof === null
+        ) {
+            return $this->denied();
+        }
+        if ($this->request->isHttps() !== true) {
+            return ActionResponse::error(__u('HTTPS is required for authenticator recovery'));
+        }
+
+        $binding = $this->binding();
+        try {
+            if ($this->request->getMethod() === Method::GET) {
+                $actions = [];
+                $now = time();
+                if ($proof->permits($userId, $binding, TotpMutationPurpose::Regenerate, $now)) {
+                    $actions[] = 'regenerate';
+                }
+                if ($proof->permits($userId, $binding, TotpMutationPurpose::Replace, $now)) {
+                    array_push($actions, 'start', 'confirm');
+                }
+
+                return $actions === [] ? $this->denied()
+                    : ActionResponse::ok('', ['actions' => $actions, 'csrf' => $session->getCSRF()]);
+            }
+            $action = $this->request->analyzeString('action');
+            $purpose = $action === 'regenerate' ? TotpMutationPurpose::Regenerate : TotpMutationPurpose::Replace;
+            if (!$this->validPost($session) || !$proof->permits($userId, $binding, $purpose, time())) {
+                return $this->denied();
+            }
+            if ($action === 'start') {
+                $seed = $this->startCandidate($session, null);
+                $this->persistSession($session);
+
+                return ActionResponse::ok('', ['seed' => $seed]);
+            }
+
+            $codes = match ($action) {
+                'regenerate' => $this->recovery->regenerate($userId, $binding, $proof),
+                'confirm' => $this->confirmReplacement($session, $userId, $binding, $proof),
+                default => null,
+            };
+            if ($codes === null) {
+                return $this->denied();
+            }
+
+            $session->setTotpRecoveryProof(null);
+            $session->setTotpCandidate(null);
+            $this->persistSession($session);
+
+            return ActionResponse::ok('', ['codes' => $codes]);
+        } catch (Throwable) {
+            return $this->denied();
+        }
+    }
+
+    private function finishChallenge(Session $session, PendingLogin $pending, bool $usingRecoveryCode): ActionResponse
+    {
+        $version = null;
+        $primaryAt = $factorAt = 0;
+        $response = $this->login->doLogin(null, function (
+            int $userId, AuthType $provider, callable $loadKey, callable $loadUser
+        ) use ($pending, $usingRecoveryCode, &$version, &$primaryAt, &$factorAt): LoginResponseDto {
+            $primaryAt = time();
+
+            return $this->sessions->completePending(
+                $pending, $userId, $provider, $loadKey, $loadUser,
+                function () use ($userId, $usingRecoveryCode, &$version, &$factorAt): void {
+                    $version = $usingRecoveryCode
+                        ? $this->recovery->recover($userId, $this->request->analyzeUnsafeString('recoveryCode') ?? '')
+                        : $this->recovery->verifyAuthenticator($userId, $this->request->analyzeUnsafeString('totpCode') ?? '');
+                    if ($version === null) {
+                        throw SPException::error(__u('Recovery verification failed'));
+                    }
+                    $factorAt = time();
+                },
+            );
+        });
+
+        if ($version === null || !$session->getAuthCompleted()) {
+            return $this->denied();
+        }
+
+        $session->setTotpRecoveryProof(new TotpMutationProof(
+            $version, $this->binding(),
+            $usingRecoveryCode ? TotpMutationPurpose::Recovery : TotpMutationPurpose::Regenerate,
+            $primaryAt, $factorAt
+        ));
+        $this->persistSession($session);
+
+        return ActionResponse::ok('', [
+            'url' => $response->getRedirect(),
+            'recovery' => 'index.php?r=login/recovery',
+            'actions' => $usingRecoveryCode ? ['regenerate', 'replace'] : ['regenerate'],
+        ]);
+    }
+
+    private function startReset(Session $session, PendingLogin $pending): ActionResponse
+    {
+        $seed = null;
+        $response = $this->login->doLogin(null, function (
+            int $userId, AuthType $provider, callable $loadKey
+        ) use ($session, $pending, &$seed): LoginResponseDto {
+            if ($pending !== $session->getPendingLogin() || $pending->userId !== $userId || $pending->provider !== $provider
+                || ($marker = $this->recovery->resetMarker($userId)) === null
+            ) {
+                throw SPException::error(__u('Recovery verification failed'));
+            }
+
+            $session->stageVault(function () use ($session, $loadKey, $marker, &$seed): void {
+                // A prepared primary credential wrapper is persisted only by completed login.
+                $loadKey(static function (): void {});
+                $seed = $this->startCandidate($session, $marker);
+            });
+
+            return LoginResponseDto::pending('index.php?r=login/enrollment');
+        });
+
+        if (!$response->isPending() || $seed === null) {
+            return $this->denied();
+        }
+        $this->persistSession($session);
+
+        return ActionResponse::ok('', ['seed' => $seed]);
+    }
+
+    private function confirmReset(Session $session, PendingLogin $pending): ActionResponse
+    {
+        $candidate = $session->getTotpCandidate();
+        if ($candidate === null || $candidate['marker'] === null) {
+            return $this->denied();
+        }
+
+        $codes = null;
+        $response = $this->login->doLogin(null, function (
+            int $userId, AuthType $provider, callable $loadKey, callable $loadUser
+        ) use ($pending, $candidate, &$codes): LoginResponseDto {
+            $primaryAt = time();
+
+            return $this->sessions->completePending(
+                $pending, $userId, $provider, $loadKey, $loadUser,
+                function () use ($candidate, $userId, $primaryAt, &$codes): void {
+                    $codes = $this->recovery->confirmReset(
+                        $userId, $candidate['marker'], $primaryAt, $candidate['createdAt'],
+                        $this->candidateSeed($candidate), $this->request->analyzeUnsafeString('totpCode') ?? '',
+                    );
+                    if ($codes === null) {
+                        throw SPException::error(__u('Recovery verification failed'));
+                    }
+                },
+            );
+        });
+
+        if ($codes === null || !$session->getAuthCompleted()) {
+            return $this->denied();
+        }
+        $this->persistSession($session);
+
+        return ActionResponse::ok('', ['url' => $response->getRedirect(), 'codes' => $codes]);
+    }
+
+    private function startCandidate(Session $session, ?string $marker): string
+    {
+        $seed = random_bytes(20);
+        $password = $this->keys->get();
+        $key = $this->crypt->makeSecuredKey($password);
+        if (!is_string($key)) {
+            throw SPException::error(__u('Unable to prepare enrollment'));
+        }
+        $session->setTotpCandidate([
+            'binding' => $this->binding(),
+            'marker' => $marker,
+            'createdAt' => time(),
+            'payload' => $this->crypt->encrypt($seed, $key, $password),
+            'key' => $key,
+        ]);
+
+        return Base32::encodeUpperUnpadded($seed);
+    }
+
+    /** @param array{binding:string, marker:?string, createdAt:int, payload:string, key:string} $candidate */
+    private function candidateSeed(#[\SensitiveParameter] array $candidate): string
+    {
+        $now = time();
+        if ($candidate['createdAt'] > $now || $candidate['createdAt'] <= $now - 300
+            || !hash_equals($candidate['binding'], $this->binding())
+        ) {
+            throw SPException::error(__u('Recovery verification failed'));
+        }
+
+        return $this->crypt->decrypt($candidate['payload'], $candidate['key'], $this->keys->get());
+    }
+
+    /** @return list<string>|null */
+    private function confirmReplacement(Session $session, int $userId, string $binding, TotpMutationProof $proof): ?array
+    {
+        $candidate = $session->getTotpCandidate();
+        if ($candidate === null || $candidate['marker'] !== null) {
+            return null;
+        }
+
+        return $this->recovery->replace(
+            $userId, $binding, $proof, $this->candidateSeed($candidate),
+            $this->request->analyzeUnsafeString('totpCode') ?? '',
+        );
+    }
+
+    private function validPost(Session $session): bool
+    {
+        return $this->request->getMethod() === Method::POST
+            && session_status() === PHP_SESSION_ACTIVE
+            && ($token = $session->getCSRF()) !== null
+            && hash_equals($token, $this->request->getHeader('X-CSRF') ?: ($this->request->analyzeString('csrf') ?? ''));
+    }
+
+    private function binding(): string
+    {
+        return hash('sha256', session_id());
+    }
+
+    private function persistSession(Session $session): void
+    {
+        // A save-handler failure can report a warning even when PHP returns true.
+        $warned = false;
+        set_error_handler(static function () use (&$warned): bool {
+            $warned = true;
+
+            return true;
+        }, E_WARNING);
+        try {
+            $saved = session_commit();
+        } catch (Throwable) {
+            $saved = false;
+        } finally {
+            restore_error_handler();
+        }
+        if (!$saved || $warned) {
+            $session->clearAuthentication();
+            try {
+                // Rebind to the stored session after PHP has closed the original context.
+                $failedSession = new Session();
+                $failedSession->initialize();
+                $failedSession->invalidate();
+            } finally {
+                $this->retireSessionCookie();
+            }
+            throw SPException::error(__u('Session cannot be saved'));
+        }
+    }
+
+    private function retireSessionCookie(): void
+    {
+        $name = session_name();
+        // Remove any live session ID queued by PHP, while preserving unrelated cookies.
+        $otherCookies = [];
+        $hasSessionCookie = false;
+        foreach (headers_list() as $header) {
+            if (strncasecmp($header, 'Set-Cookie:', 11) !== 0) {
+                continue;
+            }
+            if (str_starts_with(ltrim(substr($header, 11)), $name . '=')) {
+                $hasSessionCookie = true;
+            } else {
+                $otherCookies[] = $header;
+            }
+        }
+        if ($hasSessionCookie) {
+            header_remove('Set-Cookie');
+            foreach ($otherCookies as $header) {
+                header($header, false);
+            }
+        }
+
+        $params = session_get_cookie_params();
+        $this->router->response()->cookie(
+            $name,
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly'],
+        );
+    }
+
+    private function denied(): ActionResponse
+    {
+        return ActionResponse::error(__u('Recovery verification failed'));
+    }
+}

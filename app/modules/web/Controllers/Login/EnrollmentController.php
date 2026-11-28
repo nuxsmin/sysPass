@@ -33,20 +33,34 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\UnauthorizedPageException;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\Http\Method;
 use SP\Modules\Web\Controllers\ControllerBase;
+use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
+use SP\Modules\Web\Presenters\TotpRecoveryPage;
 
 final class EnrollmentController extends ControllerBase
 {
+    public function __construct(
+        WebControllerHelper $helper,
+        private readonly WebTotpRecovery $recovery,
+        private readonly TotpRecoveryPage $page,
+    ) {
+        parent::__construct($helper);
+    }
+
     #[Action(ResponseType::JSON)]
     public function enrollmentAction(): ActionResponse
     {
-        if ($this->request->getMethod() !== Method::GET || !$this->session instanceof Session
-            || $this->session->getPendingLogin()?->step !== PendingLoginStep::Enrollment
+        if (!$this->session instanceof Session
+            || ($pending = $this->session->getPendingLogin())?->step !== PendingLoginStep::Enrollment
         ) {
             throw new UnauthorizedPageException(SPException::INFO);
         }
 
-        return ActionResponse::ok('', ['pending' => true]);
+        $csrf = $this->session->getCSRF();
+
+        return $this->page->respond(
+            $this->router->response(), 'login/enrollment', $csrf,
+            $this->recovery->pending($this->session, $pending),
+        );
     }
 }

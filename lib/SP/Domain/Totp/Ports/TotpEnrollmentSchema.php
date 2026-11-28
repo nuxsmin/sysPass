@@ -32,4 +32,6 @@ interface TotpEnrollmentSchema
     public function assertValid(): void;
 
     public function assertRecoveryValid(): void;
+
+    public function assertWebStateValid(): void;
 }

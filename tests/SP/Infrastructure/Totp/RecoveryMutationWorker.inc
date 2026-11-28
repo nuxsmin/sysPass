@@ -68,7 +68,7 @@ $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $
 $lock->acquire();
 try {
     fwrite(STDOUT, $pdo->query('SELECT CONNECTION_ID()')->fetchColumn() . "\n");
-    [$enrollmentGeneration, $setGeneration, $primary, $factor] = json_decode(
+    [$enrollmentGeneration, $setGeneration, $primary, $factor, $confirmedStep] = json_decode(
         (string) fgets(STDIN),
         true,
         512,
@@ -78,7 +78,10 @@ try {
     $proof = new TotpMutationProof($version, 'session-a', TotpMutationPurpose::Recovery, $primary, $factor);
     $replacement = new TotpEnrollment(1, true, 'competing replacement seed');
 
-    fwrite(STDOUT, $recovery->replace(1, 'session-a', $proof, $replacement) ? "committed\n" : "denied\n");
+    $committed = $confirmedStep === null
+        ? $recovery->replace(1, 'session-a', $proof, $replacement)
+        : $recovery->replaceAndIssue(1, 'session-a', $proof, $replacement, $confirmedStep) !== null;
+    fwrite(STDOUT, $committed ? "committed\n" : "denied\n");
 } finally {
     $lock->release();
 }

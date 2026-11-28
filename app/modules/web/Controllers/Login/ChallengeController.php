@@ -33,20 +33,34 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\UnauthorizedPageException;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\Http\Method;
 use SP\Modules\Web\Controllers\ControllerBase;
+use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
+use SP\Modules\Web\Presenters\TotpRecoveryPage;
 
 final class ChallengeController extends ControllerBase
 {
+    public function __construct(
+        WebControllerHelper $helper,
+        private readonly WebTotpRecovery $recovery,
+        private readonly TotpRecoveryPage $page,
+    ) {
+        parent::__construct($helper);
+    }
+
     #[Action(ResponseType::JSON)]
     public function challengeAction(): ActionResponse
     {
-        if ($this->request->getMethod() !== Method::GET || !$this->session instanceof Session
-            || $this->session->getPendingLogin()?->step !== PendingLoginStep::Challenge
+        if (!$this->session instanceof Session
+            || ($pending = $this->session->getPendingLogin())?->step !== PendingLoginStep::Challenge
         ) {
             throw new UnauthorizedPageException(SPException::INFO);
         }
 
-        return ActionResponse::ok('', ['pending' => true]);
+        $csrf = $this->session->getCSRF();
+
+        return $this->page->respond(
+            $this->router->response(), 'login/challenge', $csrf,
+            $this->recovery->pending($this->session, $pending),
+        );
     }
 }

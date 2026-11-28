@@ -41,6 +41,7 @@ final class DatabaseTables
         'TotpRecoveryVerifier',
         'TotpRecoverySet',
         'TotpEnrollment',
+        'TotpWebState',
         'User',
         'Account',
         'AccountToFavorite',

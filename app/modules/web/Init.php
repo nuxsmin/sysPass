@@ -78,6 +78,7 @@ use SP\Modules\Web\Controllers\Login\ChallengeController;
 use SP\Modules\Web\Controllers\Login\EnrollmentController;
 use SP\Modules\Web\Controllers\Login\LoginController;
 use SP\Modules\Web\Controllers\Login\LogoutController;
+use SP\Modules\Web\Controllers\Login\RecoveryController;
 use SP\Modules\Web\Controllers\Resource\CssController;
 use SP\Modules\Web\Controllers\Resource\JsController;
 use SP\Modules\Web\Controllers\Status\CheckNoticesController;
@@ -132,6 +133,9 @@ final class Init extends HttpModuleBase
         GetEnvironmentController::class,
         LoginController::class,
         LogoutController::class,
+        ChallengeController::class,
+        EnrollmentController::class,
+        RecoveryController::class,
         SaveController::class,
     ];
     /**
@@ -273,7 +277,8 @@ final class Init extends HttpModuleBase
                 );
             }
 
-            if (!$this->csrf->check()) {
+            // Recovery validates the locked session token for both native forms and JSON clients.
+            if ($controller !== RecoveryController::class && !$this->csrf->check()) {
                 throw new InitializationException('Invalid request token');
             }
 
@@ -348,6 +353,10 @@ final class Init extends HttpModuleBase
             ) {
                 try {
                     CryptSession::reKey($this->context);
+                    if ($this->context instanceof Session) {
+                        $this->context->setTotpRecoveryProof(null);
+                        $this->context->setTotpCandidate(null);
+                    }
                 } catch (SPException $e) {
                     logger($e->getMessage());
 

@@ -42,6 +42,7 @@ use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Auth\Ports\LoginMasterPassService;
 use SP\Domain\Auth\Ports\LdapAuthService;
+use SP\Domain\Auth\Ports\LoginService;
 use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Auth\Providers\Ldap\LdapAuthData;
 use SP\Domain\Auth\Services\LoginStatus;
@@ -52,11 +53,21 @@ use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\Dtos\TotpEnrollment;
+use SP\Domain\Totp\Dtos\TotpMutationProof;
+use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Ports\TotpRecoveryRepository;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
+use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
+use SP\Domain\Totp\Ports\TotpSeedConfirmation;
+use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
 use SP\Modules\Web\Controllers\Login\PendingLoginPolicy;
+use SP\Modules\Web\Controllers\Login\RecoveryPendingLoginPolicy;
 use SP\Modules\Web\Controllers\Login\WebLoginSession;
 use SP\Tests\IntegrationTestCase;
 
@@ -230,12 +241,424 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame(403, $this->dispatch('login/enrollment'));
     }
 
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testPendingChallengeRendersABrowserForm(bool $https): void
+    {
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        $token = $session->getCSRF();
+        Session::close();
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'login/challenge'], [], [], [
+                'REMOTE_ADDR' => '127.0.0.1', 'HTTP_ACCEPT' => 'text/html', 'HTTPS' => $https ? 'on' : 'off',
+            ]),
+            [
+                Context::class => new Session(),
+                SessionHandlerInterface::class => null,
+                'webTotpRecoveryEnabled' => true,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $response = $container->get(Response::class);
+        self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
+        self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+        if (!$https) {
+            self::assertStringNotContainsString('<form', (string)$response->body());
+            self::assertStringNotContainsString($token, (string)$response->body());
+            return;
+        }
+        self::assertStringContainsString('method="post"', (string)$response->body());
+        self::assertStringContainsString('name="recoveryCode"', (string)$response->body());
+        self::assertStringContainsString('name="oldpass"', (string)$response->body());
+        self::assertStringContainsString('name="mpass"', (string)$response->body());
+        self::assertStringContainsString($token, (string)$response->body());
+    }
+
+    #[TestWith([true, true, false, PendingLoginStep::Challenge])]
+    #[TestWith([true, false, false, null])]
+    #[TestWith([false, true, false, null])]
+    #[TestWith([false, false, true, PendingLoginStep::Enrollment])]
+    public function testEnrollmentPolicyUsesEffectiveState(
+        bool $enabled,
+        bool $active,
+        bool $resetPending,
+        ?PendingLoginStep $expected,
+    ): void {
+        $recovery = self::createStub(TotpRecoveryService::class);
+        $recovery->method('resetMarker')->willReturn($resetPending ? random_bytes(16) : null);
+        $recovery->method('hasEnrollment')->willReturn(true);
+        $recovery->method('hasActiveEnrollment')->willReturn($active);
+        $policy = new RecoveryPendingLoginPolicy($recovery, $enabled);
+        $checked = false;
+        self::assertSame($expected, $policy->requiredStep(
+            7,
+            AuthType::Database,
+            static function (callable $inspect) use (&$checked): bool {
+                $checked = true;
+
+                return $inspect();
+            },
+        ));
+        self::assertSame($enabled && !$resetPending, $checked);
+    }
+
+    #[TestWith([false, false, false])]
+    #[TestWith([true, false, false])]
+    #[TestWith([true, true, false])]
+    #[TestWith([true, true, true])]
+    #[TestWith([true, true, false, true])]
+    #[TestWith([true, false, false, false, false])]
+    public function testRecoveryRouteRequiresAdmissionAndCommitBeforeSession(
+        bool $enabled,
+        bool $admitted,
+        bool $failedTransition,
+        bool $useAuthenticator = false,
+        bool $https = true,
+    ): void {
+        $pending = $this->beginPending(PendingLoginStep::Challenge);
+        $token = $pending->getCSRF();
+        $oldId = session_id();
+        Session::close();
+
+        $session = new Session();
+        $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->expects($enabled && $https ? self::once() : self::never())
+            ->method('reserveAttempt')->with(7)->willReturn($admitted);
+        $recovery = $this->createMock(TotpRecoveryRepository::class);
+        $version = TotpRecoveryVersion::initial(7);
+        $recovery->expects($admitted ? self::once() : self::never())->method('currentVersion')->with(7)->willReturn($version);
+        $consumed = false;
+        $code = 'v1-01-0123456789abcdef0123456789abcdef';
+        $commit = static function () use ($session, &$consumed): bool {
+                self::assertFalse($session->getAuthCompleted());
+                $consumed = true;
+
+                return true;
+        };
+        $recovery->expects($admitted && !$useAuthenticator ? self::once() : self::never())
+            ->method('consume')->with($version, $code)->willReturnCallback($commit);
+        $enrollments = self::createStub(TotpEnrollmentRepository::class);
+        $enrollments->method('find')->willReturn(new TotpEnrollment(7, true, 'synthetic seed bytes'));
+        $confirmation = self::createStub(TotpSeedConfirmation::class);
+        $confirmation->method('matchingStep')->willReturn(123);
+        $state->expects($useAuthenticator ? self::once() : self::never())
+            ->method('consumeTotpStep')->with($version, 123)->willReturnCallback($commit);
+        $login = $this->createMock(LoginService::class);
+        $login->expects($enabled && $https ? self::once() : self::never())->method('doLogin')->willReturnCallback(
+            function (?string $from, callable $afterPrimary) use ($session, &$consumed, $failedTransition): LoginResponseDto {
+                return $afterPrimary(
+                    7,
+                    AuthType::Database,
+                    static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+                    function () use ($session, &$consumed, $failedTransition): LoginResponseDto {
+                        self::assertTrue($consumed);
+                        self::assertFalse($session->getAuthCompleted());
+                        if ($failedTransition) {
+                            throw new \RuntimeException('synthetic session failure');
+                        }
+                        $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+
+                        return new LoginResponseDto(LoginStatus::OK, 'index.php');
+                    },
+                );
+            }
+        );
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'login/challenge'],
+                $useAuthenticator ? ['action' => 'authenticator', 'totpCode' => '123456']
+                    : ['action' => 'recover', 'recoveryCode' => $code],
+                [], ['HTTP_X_CSRF' => $token, 'HTTPS' => $https ? 'on' : 'off']),
+            [
+                Context::class => $session,
+                SessionHandlerInterface::class => null,
+                LoginService::class => $login,
+                WebTotpRecoveryRepository::class => $state,
+                TotpRecoveryRepository::class => $recovery,
+                TotpEnrollmentRepository::class => $enrollments,
+                TotpSeedConfirmation::class => $confirmation,
+                'webTotpRecoveryEnabled' => $enabled,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+
+        $response = $container->get(Response::class);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        $success = $admitted && !$failedTransition;
+        self::assertSame($success ? 'OK' : 'ERROR', $body['status']);
+        self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+        self::assertStringNotContainsString($code, (string)$response->body());
+        self::assertSame($admitted, $consumed);
+        self::assertSame($success, $session->getAuthCompleted());
+        if ($success) {
+            self::assertNotSame($oldId, session_id());
+            self::assertSame('index.php?r=login/recovery', $body['data']['recovery']);
+            self::assertSame($version, $session->getTotpRecoveryProof()?->version);
+            self::assertSame($useAuthenticator ? ['regenerate'] : ['regenerate', 'replace'], $body['data']['actions']);
+        } else {
+            self::assertNull($session->getTotpRecoveryProof());
+        }
+    }
+
+    #[TestWith([false, false])]
+    #[TestWith([true, false])]
+    #[TestWith([false, true])]
+    #[TestWith([true, false, true])]
+    public function testPendingResetShowsCodesOnlyAfterConfirmationAndSessionCompletion(
+        bool $throwOnSave,
+        bool $browser,
+        bool $throwOnReopen = false,
+    ): void
+    {
+        $fileHandler = new class extends SessionHandler {
+            public bool $throwOnSave = false;
+            public bool $throwOnReopen = false;
+            public bool $reopenFailed = false;
+            public ?string $failedId = null;
+
+            public function read(string $id): string|false
+            {
+                if ($this->throwOnReopen && $id === $this->failedId) {
+                    $this->throwOnReopen = false;
+                    $this->reopenFailed = true;
+                    throw new \RuntimeException('synthetic reopen failure');
+                }
+
+                return parent::read($id);
+            }
+
+            public function write(string $id, string $data): bool
+            {
+                $written = parent::write($id, $data);
+                if ($this->throwOnSave) {
+                    $this->throwOnSave = false;
+                    $this->failedId = $id;
+                    throw new \RuntimeException('synthetic error after session write');
+                }
+
+                return $written;
+            }
+        };
+        $fileHandler->throwOnReopen = $throwOnReopen;
+        $pending = $this->beginPending(PendingLoginStep::Enrollment, $fileHandler);
+        $token = $pending->getCSRF();
+        Session::close();
+
+        $marker = random_bytes(16);
+        $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('resetMarker')->willReturn($marker);
+        $state->expects(self::once())->method('reserveAttempt')->with(7)->willReturn(true);
+        $issued = ['v1-01-0123456789abcdef0123456789abcdef'];
+        $confirmed = false;
+        $state->expects(self::once())->method('confirmReset')
+            ->willReturnCallback(static function (TotpEnrollment $enrollment, string $actual) use (
+                $marker, $issued, &$confirmed
+            ): array {
+                self::assertSame(7, $enrollment->userId);
+                self::assertTrue($enrollment->active);
+                self::assertSame($marker, $actual);
+                $confirmed = true;
+
+                return $issued;
+            });
+        $confirmation = $this->createMock(TotpSeedConfirmation::class);
+        $confirmation->expects(self::once())->method('matchingStep')->with(
+            self::callback(static fn(string $seed): bool => strlen($seed) === 20),
+            '123456',
+            self::isInt()
+        )->willReturn(intdiv(time(), 30));
+
+        foreach (['start', 'confirm'] as $action) {
+            $session = new Session();
+            $login = $this->createMock(LoginService::class);
+            $login->expects(self::once())->method('doLogin')->willReturnCallback(
+                function (?string $from, callable $afterPrimary) use (
+                    $session, &$confirmed, $fileHandler, $throwOnSave
+                ): LoginResponseDto {
+                    return $afterPrimary(
+                        7,
+                        AuthType::Database,
+                        static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+                        function () use ($session, &$confirmed, $fileHandler, $throwOnSave): LoginResponseDto {
+                            self::assertTrue($confirmed);
+                            self::assertFalse($session->getAuthCompleted());
+                            $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+                            $fileHandler->throwOnSave = $throwOnSave;
+
+                            return new LoginResponseDto(LoginStatus::OK, 'index.php');
+                        },
+                    );
+                }
+            );
+            $container = $this->buildContainer(
+                self::buildRequest('post', 'index.php', ['r' => 'login/enrollment'],
+                    ['action' => $action, 'totpCode' => '123456', 'csrf' => $browser ? $token : ''], [],
+                    [
+                        'HTTP_X_CSRF' => $browser ? '' : $token,
+                        'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
+                        'REMOTE_ADDR' => '127.0.0.1',
+                        'HTTPS' => 'on',
+                    ]),
+                [
+                    Context::class => $session,
+                    SessionHandlerInterface::class => $fileHandler,
+                    LoginService::class => $login,
+                    WebTotpRecoveryRepository::class => $state,
+                    TotpSeedConfirmation::class => $confirmation,
+                    'webTotpRecoveryEnabled' => true,
+                ],
+            );
+            ob_start();
+            try {
+                self::runApp($container);
+            } finally {
+                ob_end_clean();
+                Session::close();
+            }
+            $response = $container->get(Response::class);
+            self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+            if ($browser) {
+                self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
+                if ($action === 'start') {
+                    self::assertStringContainsString('name="totpCode"', (string)$response->body());
+                    self::assertStringNotContainsString($issued[0], (string)$response->body());
+                    self::assertFalse($session->getAuthCompleted());
+                } else {
+                    self::assertSame(1, substr_count((string)$response->body(), $issued[0]));
+                    self::assertTrue($session->getAuthCompleted());
+                    self::assertNull($session->getTotpCandidate());
+                }
+                continue;
+            }
+            $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+            $saveFailed = $action === 'confirm' && $throwOnSave;
+            self::assertSame($saveFailed ? 'ERROR' : 'OK', $body['status']);
+            if ($action === 'start') {
+                self::assertFalse($session->getAuthCompleted());
+                self::assertNull($session->getVault());
+                self::assertArrayNotHasKey('codes', $body['data']);
+                self::assertMatchesRegularExpression('/\A[A-Z2-7]{32}\z/', $body['data']['seed']);
+            } elseif ($saveFailed) {
+                self::assertTrue($confirmed);
+                self::assertStringNotContainsString($issued[0], (string)$response->body());
+                self::assertNotNull($fileHandler->failedId);
+                if ($throwOnReopen) {
+                    self::assertTrue($fileHandler->reopenFailed);
+                    $cookie = $response->cookies()->get(session_name());
+                    self::assertNotNull($cookie);
+                    self::assertSame('', $cookie->getValue());
+                    self::assertLessThan(time(), $cookie->getExpire());
+                    session_id($fileHandler->failedId);
+                    $failedSession = new Session();
+                    $failedSession->initialize();
+                    $failedSession->invalidate();
+                    return;
+                }
+                session_id($fileHandler->failedId);
+                $reopened = new Session();
+                $reopened->initialize();
+                self::assertFalse($reopened->getAuthCompleted());
+                self::assertFalse($reopened->isLoggedIn());
+                self::assertNull($reopened->getVault());
+            } else {
+                self::assertTrue($session->getAuthCompleted());
+                self::assertNull($session->getPendingLogin());
+                self::assertNull($session->getTotpCandidate());
+                self::assertSame($issued, $body['data']['codes']);
+            }
+        }
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testRecoveryManagementClearsProofAndDisclosesCommittedCodesOnce(bool $browser): void
+    {
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        (new WebLoginSession($session))->completePending(
+            $session->getPendingLogin(),
+            7,
+            AuthType::Database,
+            static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+            function () use ($session): LoginResponseDto {
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+                $session->setUserProfile($this->getUserProfile());
+
+                return new LoginResponseDto(LoginStatus::OK);
+            },
+            static function (): void {},
+        );
+        $now = time();
+        $binding = hash('sha256', session_id());
+        $proof = new TotpMutationProof(TotpRecoveryVersion::initial(7), $binding, TotpMutationPurpose::Recovery, $now, $now);
+        // Match the CSRF token generated for this request's User-Agent and address.
+        $agent = 'synthetic agent';
+        $address = '127.0.0.1';
+        $token = Hash::signMessage(sha1($agent . $address), $this->getConfigData()['getPasswordSalt']);
+        $session->setCSRF($token);
+        $session->setTotpRecoveryProof($proof);
+        $session->setSessionTimeout(600);
+        Session::close();
+
+        $recovery = $this->createMock(TotpRecoveryRepository::class);
+        $issued = ['v1-01-0123456789abcdef0123456789abcdef'];
+        $recovery->expects(self::once())->method('regenerate')->with(7, $binding, $proof)->willReturn($issued);
+        foreach ($browser ? [null, true, false] : [true, false] as $firstRequest) {
+            $container = $this->buildContainer(
+                self::buildRequest('post', 'index.php', ['r' => 'login/recovery'],
+                    ['action' => 'regenerate', 'csrf' => $firstRequest === null ? 'invalid' : $token], [],
+                    [
+                        'HTTP_X_CSRF' => $browser ? '' : $token,
+                        'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
+                        'HTTP_USER_AGENT' => $agent,
+                        'REMOTE_ADDR' => $address,
+                        'HTTPS' => 'on',
+                    ]),
+                [
+                    Context::class => new Session(),
+                    SessionHandlerInterface::class => null,
+                    TotpRecoveryRepository::class => $recovery,
+                    'webTotpRecoveryEnabled' => true,
+                ],
+            );
+            ob_start();
+            try {
+                self::runApp($container);
+            } finally {
+                ob_end_clean();
+                Session::close();
+            }
+            $response = $container->get(Response::class);
+            if ($browser) {
+                self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+                self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
+                self::assertSame($firstRequest === true ? 1 : 0, substr_count((string)$response->body(), $issued[0]));
+                continue;
+            }
+            $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('no-store', $response->headers()->get('Cache-Control'), $body['description']);
+            self::assertSame($firstRequest ? 'OK' : 'ERROR', $body['status']);
+            self::assertSame($firstRequest ? $issued : null, $body['data']['codes'] ?? null);
+        }
+    }
+
     public function testCompletionRotatesIdAndTransfersVault(): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
         $oldId = session_id();
         $pending = $session->getPendingLogin();
         $writes = 0;
+        $factorCommitted = false;
         $result = (new WebLoginSession($session))->completePending(
             $pending,
             7,
@@ -249,11 +672,18 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     $writes++;
                 });
             },
-            function () use ($session): LoginResponseDto {
+            function () use ($session, &$factorCommitted): LoginResponseDto {
+                self::assertTrue($factorCommitted);
                 self::assertFalse($session->getAuthCompleted());
                 $session->setUserData($this->getUserDataDto());
 
                 return new LoginResponseDto(LoginStatus::OK);
+            },
+            static function () use ($session, $oldId, &$factorCommitted): void {
+                self::assertSame($oldId, session_id());
+                self::assertFalse($session->getAuthCompleted());
+                self::assertSame('synthetic master key', CryptSession::getSessionKey($session));
+                $factorCommitted = true;
             },
         );
 
@@ -313,6 +743,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     }
                 },
                 static fn() => self::fail('A failed rotation reached User session loading'),
+                static function (): void {},
             );
             self::fail('The transition reported success');
         } catch (SPException) {
@@ -338,6 +769,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             AuthType::Database,
             static fn() => self::fail('A retry reached session preparation'),
             static fn() => self::fail('A retry reached User session loading'),
+            static fn() => self::fail('A retry reached factor verification'),
         );
     }
 
@@ -382,6 +814,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 AuthType::Database,
                 static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
                 static fn() => self::fail('A failed session handler reached User session loading'),
+                static function (): void {},
             );
             self::fail('The failed session handler reported success');
         } catch (SPException $e) {
@@ -426,7 +859,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     private function dispatch(string $route, array $definitions = [], string $method = 'get'): int
     {
         $container = $this->buildContainer(
-            self::buildRequest($method, 'index.php', ['r' => $route]),
+            self::buildRequest($method, 'index.php', ['r' => $route], [], [], ['REMOTE_ADDR' => '127.0.0.1']),
             $definitions + [Context::class => new Session(), SessionHandlerInterface::class => null],
         );
         ob_start();

@@ -156,9 +156,10 @@ final class ContainerWiringTest extends IntegrationTestCase
 
     /** @param list<string> $expected */
     #[Test]
-    #[TestWith(['320.0', ['durable', '400.24210101', '400.26112701', '400.26112702']])]
-    #[TestWith(['400.24210101', ['400.26112701', '400.26112702']])]
-    #[TestWith(['400.26112701', ['400.26112702']])]
+    #[TestWith(['320.0', ['durable', '400.24210101', '400.26112701', '400.26112702', '400.26112801']])]
+    #[TestWith(['400.24210101', ['400.26112701', '400.26112702', '400.26112801']])]
+    #[TestWith(['400.26112701', ['400.26112702', '400.26112801']])]
+    #[TestWith(['400.26112702', ['400.26112801']])]
     public function upgradeServiceRegistersAndSelectsDurableAndDatabaseHandlers(string $version, array $expected): void
     {
         $order = [];

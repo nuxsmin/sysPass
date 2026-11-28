@@ -32,7 +32,7 @@ final class Version
 {
     public const VERSION      = [4, 0, 0];
     public const VERSION_TEXT = '4.0';
-    public const BUILD        = 26112702;
+    public const BUILD        = 26112801;
 
     /**
      * Devolver versión normalizada en cadena

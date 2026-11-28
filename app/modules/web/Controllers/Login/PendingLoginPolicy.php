@@ -31,5 +31,6 @@ use SP\Domain\Auth\Providers\AuthType;
 
 interface PendingLoginPolicy
 {
-    public function requiredStep(int $userId, AuthType $provider): ?PendingLoginStep;
+    /** @param callable(callable(): bool): bool $inspectWithKey */
+    public function requiredStep(int $userId, AuthType $provider, callable $inspectWithKey): ?PendingLoginStep;
 }

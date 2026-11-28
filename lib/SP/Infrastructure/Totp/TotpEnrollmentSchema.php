@@ -63,8 +63,19 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
         ], ['userId', 'slot'], 'TotpRecoverySet', 'userId', 'Incompatible TOTP recovery verifier table');
     }
 
+    public function assertWebStateValid(): void
+    {
+        $this->assertTable('TotpWebState', [
+            ['userId', 'smallint', true, null],
+            ['resetMarker', 'varbinary', false, 16, true],
+            ['attemptWindow', 'bigint', true, null],
+            ['attempts', 'tinyint', true, null],
+            ['lastTotpStep', 'bigint', true, null, true],
+        ], ['userId'], 'User', 'id', 'Incompatible TOTP Web state table');
+    }
+
     /**
-     * @param list<array{string, string, bool, ?int}> $expectedColumns
+     * @param list<array{string, string, bool, ?int, 4?:bool}> $expectedColumns
      * @param list<string> $primaryKey
      */
     private function assertTable(
@@ -165,7 +176,7 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
 
     /**
      * @param list<array<array-key, mixed>> $columns
-     * @param list<array{string, string, bool, ?int}> $expected
+     * @param list<array{string, string, bool, ?int, 4?:bool}> $expected
      */
     private function hasExpectedColumns(array $columns, array $expected): bool
     {
@@ -175,11 +186,12 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
 
         foreach ($expected as $index => [$name, $type, $unsigned, $length]) {
             $column = $columns[$index];
+            $nullable = $expected[$index][4] ?? false;
             if ($column['COLUMN_NAME'] !== $name
                 || $column['DATA_TYPE'] !== $type
                 || str_ends_with($column['COLUMN_TYPE'], ' unsigned') !== $unsigned
                 || ($column['CHARACTER_MAXIMUM_LENGTH'] === null ? null : (int)$column['CHARACTER_MAXIMUM_LENGTH']) !== $length
-                || $column['IS_NULLABLE'] !== 'NO'
+                || $column['IS_NULLABLE'] !== ($nullable ? 'YES' : 'NO')
                 || $column['EXTRA'] !== '') {
                 return false;
             }
