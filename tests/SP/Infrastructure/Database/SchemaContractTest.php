@@ -1,4 +1,5 @@
 <?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 
 declare(strict_types=1);
 
@@ -9,6 +10,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionClass;
+use ReflectionMethod;
 use ReflectionProperty;
 use SP\Domain\Account\Dtos\AccountHistoryCreateDto;
 use SP\Domain\Account\Models\PublicLink as PublicLinkModel;
@@ -62,6 +64,7 @@ use SP\Tests\Generators\TrackGenerator;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\Generators\UserGroupGenerator;
 use SP\Tests\Generators\UserProfileDataGenerator;
+use SP\Tests\Infrastructure\Totp\TotpEnrollmentMariaDbTest;
 use SP\Infrastructure\Database\QueryData;
 
 use function SP\Tests\getDbHandler;
@@ -140,6 +143,8 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
         'SP\Domain\ItemPreset\Models\AccountPrivate' => 'Serialized preset payload; not a table row.',
         'SP\Domain\ItemPreset\Models\Password' => 'Serialized preset payload; not a table row.',
         'SP\Domain\ItemPreset\Models\SessionTimeout' => 'Serialized preset payload; not a table row.',
+        'SP\Domain\Totp\Models\OfflineTotpResetCase' => 'In-memory CLI reset confirmation scoped to one invocation.',
+        'SP\Domain\Totp\Models\TotpResetUser' => 'Authorization projection of a User row for TOTP reset.',
         'SP\Domain\User\Models\ProfileData' => 'Serialized profile payload; not a table row.',
         'SP\Domain\User\Models\UserPreferences' => 'Serialized preferences payload; not a table row.',
         'SP\Domain\User\Models\UserMasterPassStatus' => 'Master-password status enum; not persisted.',
@@ -153,6 +158,24 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
     private const REPOSITORY_ONLY_TABLES = [
         'AccountToFavorite',
         'AccountToTag',
+        'TotpEnrollment',
+        'TotpRecoverySet',
+        'TotpRecoveryVerifier',
+        'TotpWebState',
+        'TotpWebSessionGeneration',
+    ];
+
+    /**
+     * Insert journeys that exercise TOTP on its own fenced transaction in TotpEnrollmentMariaDbTest.
+     *
+     * @var array<string, string>
+     */
+    private const TOTP_INSERT_JOURNEYS = [
+        'TotpEnrollment' => 'recoveryRollbackPreservesTheOldSetAndDoesNotSpendTheCode',
+        'TotpRecoverySet' => 'recoveryRollbackPreservesTheOldSetAndDoesNotSpendTheCode',
+        'TotpRecoveryVerifier' => 'recoveryRollbackPreservesTheOldSetAndDoesNotSpendTheCode',
+        'TotpWebState' => 'administratorResetRequiresCurrentAuthorityAndCommitsWithItsAudit',
+        'TotpWebSessionGeneration' => 'administratorResetRequiresCurrentAuthorityAndCommitsWithItsAudit',
     ];
 
     /**
@@ -630,7 +653,8 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
         $unknown = array_values(array_diff($journeys, $models, self::REPOSITORY_ONLY_TABLES));
         $staleExcluded = array_values(array_diff($excluded, $models));
         $overlap = array_values(array_intersect($journeys, $excluded));
-        $missingRepositoryOnly = array_values(array_diff(self::REPOSITORY_ONLY_TABLES, $journeys));
+        $totpJourneys = array_keys(self::TOTP_INSERT_JOURNEYS);
+        $missingRepositoryOnly = array_values(array_diff(self::REPOSITORY_ONLY_TABLES, $journeys, $totpJourneys));
 
         self::assertSame(
             [],
@@ -659,6 +683,15 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
             $missingRepositoryOnly,
             "These repository-only tables have no insert journey:\n" . implode("\n", $missingRepositoryOnly)
         );
+        self::assertSame(
+            [],
+            array_values(array_diff($totpJourneys, self::REPOSITORY_ONLY_TABLES)),
+            'TOTP insert journeys must identify repository-only tables.'
+        );
+        foreach (array_unique(self::TOTP_INSERT_JOURNEYS) as $method) {
+            $test = new ReflectionMethod(TotpEnrollmentMariaDbTest::class, $method);
+            self::assertNotEmpty($test->getAttributes(Test::class), $method . ' must be a PHPUnit test.');
+        }
     }
 
     /**
