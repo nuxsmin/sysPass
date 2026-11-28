@@ -7689,3 +7689,7 @@ msgstr "インストール後の sysPass および初期管理者アカウント
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "更新する前に、管理者は完全なバックアップを確認し、config.xml の upgradekey セキュリティコードを入力する必要があります。"
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "このページにアクセスする権限がありません。アクセスできるはずだと思われる場合は、管理者にお問い合わせください。"

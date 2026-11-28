@@ -7930,3 +7930,7 @@ msgstr "Beállítja a sysPass és a kezdeti rendszergazdai fiók alapértelmezet
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "A frissítés előtt a rendszergazdának ellenőriznie kell a teljes biztonsági mentést, és meg kell adnia a config.xml fájlban található upgradekey biztonsági kódot."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "Nincs jogosultsága az oldal eléréséhez. Forduljon a rendszergazdához, ha úgy gondolja, hogy hozzáféréssel kellene rendelkeznie."

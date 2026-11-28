@@ -252,6 +252,12 @@ sysPass.Requests = function (sysPassApp) {
                     return;
                 }
 
+                if (typeof callbackError !== "function" && opts.type === "html" && jqXHR.status === 403 &&
+                    jqXHR.getResponseHeader("X-SysPass-Access-Denied") === "1") {
+                    $("#content").html(jqXHR.responseText);
+                    return;
+                }
+
                 if (typeof callbackError !== "function") {
                     let txt;
 

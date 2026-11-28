@@ -7667,3 +7667,7 @@ msgstr "Définit la langue par défaut de sysPass et du compte administrateur in
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "Un administrateur doit vérifier une sauvegarde complète et saisir le code de sécurité upgradekey depuis config.xml avant de mettre à jour."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "Vous n'avez pas l'autorisation d'accéder à cette page. Contactez votre administrateur si vous pensez que vous devriez y avoir accès."

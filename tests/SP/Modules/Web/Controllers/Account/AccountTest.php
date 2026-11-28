@@ -911,28 +911,36 @@ class AccountTest extends IntegrationTestCase
 
     public static function malformedHistoryEditDates(): array
     {
-        return [['not-a-date'], ["2024-02-10 12:34:56\0"]];
+        return [['not-a-date', false], ["2024-02-10 12:34:56\0", false], ['not-a-date', true]];
     }
 
     #[Test]
     #[DataProvider('malformedHistoryEditDates')]
-    public function viewHistoryRejectsMalformedEditDateBeforeAcl(string $date): void
+    public function viewHistoryRejectsMalformedEditDateBeforeAcl(string $date, bool $ajax): void
     {
         $history = AccountDataGenerator::factory()->buildAccountHistoryData()->mutate(['dateEdit' => $date]);
         $this->addDatabaseMapperResolver(AccountHistory::class, new QueryResult([$history]));
         $acl = $this->createMock(AccountAclService::class);
         $acl->expects(self::never())->method('getAcl');
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewHistory/id/1']),
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/viewHistory/id/1', 'isAjax' => (int)$ajax]),
             [AccountAclService::class => $acl]
         );
         ob_start();
         try {
             IntegrationTestCase::runApp($container);
         } finally {
-            ob_end_clean();
+            $output = (string) ob_get_clean();
         }
         self::assertSame(403, $container->get(\Klein\Response::class)->code());
+        self::assertStringContainsString('access-denied-title', $output);
+        self::assertStringContainsString("You don't have permission to access this page. Contact your administrator if you believe you should have access.", $output);
+        self::assertStringContainsString('access-denied-back', $output);
+        if ($ajax) {
+            self::assertStringNotContainsString('<!DOCTYPE html>', $output);
+        } else {
+            self::assertStringContainsString('<!DOCTYPE html>', $output);
+        }
     }
 
     #[Test]

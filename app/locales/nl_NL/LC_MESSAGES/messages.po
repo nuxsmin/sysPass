@@ -7663,3 +7663,7 @@ msgstr "Stelt de standaardtaal in voor sysPass en het eerste beheerdersaccount n
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "Een beheerder moet voor het bijwerken een volledige back-up controleren en de beveiligingscode upgradekey uit config.xml invoeren."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "U heeft geen toestemming om deze pagina te openen. Neem contact op met uw beheerder als u denkt dat u toegang zou moeten hebben."
