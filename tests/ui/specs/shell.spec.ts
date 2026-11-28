@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import type { Page } from '@playwright/test';
 
 import { test, expect } from '../src/session';
@@ -24,6 +26,28 @@ const ACCOUNT_PAGE_OPTIONS = {
   parentAccount: FIXTURE.names.parentAccount,
   childFile: FIXTURE.names.childFile,
 };
+
+async function checkAccountTabs(page: Page) {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+    await page.setViewportSize(viewport);
+    const tabs = page.locator('.sp-account-page .mdl-tabs__tab');
+    const count = await tabs.count();
+    expect(count).toBeGreaterThan(0);
+    for (let index = 0; index < count; index++) {
+      const tab = tabs.nth(index);
+      await tab.click();
+      await expect(tab).toHaveClass(/is-active/);
+      const target = await tab.getAttribute('href');
+      const panel = page.locator(target!);
+      await expect(panel).toBeVisible();
+      await expect(panel.locator(':scope > .data, :scope > div > .data').first()).toHaveCSS('box-shadow', 'none');
+    }
+    await tabs.first().click();
+    await expect(page.locator('#account-panel > table')).toHaveCSS('box-shadow', 'none');
+    await expect(page.locator('.sp-account-page .mdl-tabs__tab-bar')).toHaveCSS('border-bottom-style', 'solid');
+    await expect(page.locator('.sp-account-page .item-actions')).toBeVisible();
+  }
+}
 
 interface BootPayload {
   status?: string;
@@ -226,6 +250,7 @@ test('account create loads in-shell with the seeded linked-account option', asyn
 
     await link.click();
     await tracker.waitForReady(contract, since);
+    await checkAccountTabs(page);
   } finally {
     tracker.dispose();
   }
@@ -269,6 +294,7 @@ test('account view loads by direct full-page URL with file and linked-account ac
       waitUntil: 'domcontentloaded',
     });
     await tracker.waitForReady(contract, since);
+    await checkAccountTabs(page);
   } finally {
     tracker.dispose();
   }
@@ -288,6 +314,7 @@ test('account create loads by direct full-page URL with the seeded linked-accoun
   try {
     await page.goto('/index.php?r=account/create', { waitUntil: 'domcontentloaded' });
     await tracker.waitForReady(contract, since);
+    await checkAccountTabs(page);
   } finally {
     tracker.dispose();
   }
@@ -306,6 +333,7 @@ test('account edit loads by direct full-page URL with file and linked-account ac
       waitUntil: 'domcontentloaded',
     });
     await tracker.waitForReady(contract, since);
+    await checkAccountTabs(page);
   } finally {
     tracker.dispose();
   }

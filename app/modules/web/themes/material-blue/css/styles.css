@@ -845,6 +845,10 @@ body.userpassreset footer a:visited {
 #content .sp-account-page .mdl-tabs__tab.is-active::after {
   background: var(--sp-accent);
 }
+#content .sp-account-page .mdl-tabs__panel > .data,
+#content .sp-account-page .mdl-tabs__panel > div > .data {
+  box-shadow: none;
+}
 #content .sp-account-page #account-panel > table {
   display: block;
   padding: var(--sp-space-4);

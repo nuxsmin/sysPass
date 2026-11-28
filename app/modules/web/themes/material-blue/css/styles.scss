@@ -256,6 +256,11 @@
       background: var(--sp-accent);
     }
 
+    .mdl-tabs__panel > .data,
+    .mdl-tabs__panel > div > .data {
+      box-shadow: none;
+    }
+
     #account-panel > table {
       display: block;
       padding: var(--sp-space-4);
