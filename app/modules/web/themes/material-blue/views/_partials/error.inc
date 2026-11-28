@@ -15,6 +15,7 @@ use function SP\__;
         .sp-access-denied { box-sizing: border-box; max-width: 32rem; margin: 32px auto; padding: 24px; text-align: left; color: var(--sp-text); background: var(--sp-surface); border-radius: 10px; }
         .sp-access-denied h1 { margin: 0 0 16px; font-size: 24px; line-height: 1.35; }
         .sp-access-denied p { font-size: 16px; line-height: 1.5; }
+        .sp-access-denied a { text-transform: none; }
         .sp-access-denied a:focus-visible { outline: 2px solid var(--sp-focus); outline-offset: 3px; }
         @media (max-width: 560px) { .sp-access-denied { margin: 24px 16px; } }
     </style>
@@ -25,7 +26,7 @@ use function SP\__;
                 <p><?php echo __('You don\'t have permission to access this page. Contact your administrator if you believe you should have access.'); ?></p>
             </div>
             <?php if (!$_getvar('skipBackButton')): ?>
-                <a id="access-denied-back" href="index.php" class="mdl-button mdl-js-button mdl-button--raised"><?php echo __('Back'); ?></a>
+                <a id="access-denied-back" href="index.php" class="mdl-button mdl-js-button sp-btn-secondary"><?php echo __('Back'); ?></a>
                 <script>
                     document.getElementById('access-denied-back').addEventListener('click', function (event) {
                         if (typeof sysPassApp !== 'undefined' && sysPassApp.requests &&

@@ -51,3 +51,12 @@ test('denied page remains usable at supported widths and zoom', async ({ isolate
   await back.click();
   await expect(page.locator('.sp-access-denied')).toHaveCount(0);
 });
+
+test('back does not return to a restricted URL in browser history', async ({ isolatedPage }) => {
+  const page = isolatedPage.page;
+  await loginThroughUi(page, RESTRICTED_CREDENTIALS);
+  await page.goto('/index.php?r=account/create');
+  await page.goto('/index.php?r=account/create&history=1');
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page.locator('.sp-access-denied')).toHaveCount(0);
+});
