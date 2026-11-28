@@ -3,7 +3,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2020, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -494,6 +494,11 @@ sysPass.Triggers = function (log) {
         },
         account: function () {
             log.info("views:account");
+
+            const $publicLink = $("#actions.public-link");
+            if ($publicLink.length > 0) {
+                sysPassApp.theme.passwordDetect($publicLink);
+            }
 
             const $listFiles = $("#list-account-files");
 

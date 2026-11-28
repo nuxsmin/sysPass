@@ -38,6 +38,7 @@ use SP\Modules\Web\Presenters\Helpers\Account\AccountActionsHelper;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountActionsDto;
 use SP\Modules\Web\UI\ThemeIcons;
 use SP\Tests\UnitaryTestCase;
+use SP\Tests\Generators\ConfigDataGenerator;
 
 use function PHPUnit\Framework\once;
 /**
@@ -47,6 +48,35 @@ use function PHPUnit\Framework\once;
 #[Group('unitary')]
 class AccountActionsHelperTest extends UnitaryTestCase
 {
+    #[Test]
+    public function linkedAccountOffersPublicLinkCreation(): void
+    {
+        $this->configData->setPublinksEnabled(true);
+        $helper = new AccountActionsHelper($this->config, $this->context, $this->eventDispatcherStub,
+            $this->createStub(TemplateInterface::class), $this->createStub(RequestService::class),
+            new ThemeIcons(), $this->acl);
+        $permission = (new AccountPermission(AclActionsInterface::ACCOUNT_VIEW))
+            ->setResultView(true)->setShowViewPass(true)->setShowLink(true);
+
+        self::assertTrue($this->configData->isPublinksEnabled());
+        self::assertTrue($permission->isShowViewPass());
+
+        $actions = $helper->getActionsGrouppedForAccount($permission, new AccountActionsDto(10, null, 20));
+        self::assertContains((string)AclActionsInterface::PUBLICLINK_CREATE, array_map(static fn($action) => $action->getId(), $actions));
+
+        $linkedAccount = new AccountActionsDto(10, null, 20);
+        $linkedAccount->setPublicLinkId(42);
+        $actions = $helper->getActionsGrouppedForAccount($permission, $linkedAccount);
+        self::assertContains((string)AclActionsInterface::PUBLICLINK_REFRESH, array_map(static fn($action) => $action->getId(), $actions));
+
+        $permission->setShowLink(false);
+        $actions = $helper->getActionsGrouppedForAccount($permission, $linkedAccount);
+        self::assertNotContains((string)AclActionsInterface::PUBLICLINK_REFRESH, array_map(static fn($action) => $action->getId(), $actions));
+        $permission->setShowLink(true)->setShowViewPass(false);
+        $actions = $helper->getActionsGrouppedForAccount($permission, new AccountActionsDto(10, null, 20));
+        self::assertNotContains((string)AclActionsInterface::PUBLICLINK_CREATE, array_map(static fn($action) => $action->getId(), $actions));
+    }
+
     #[Test]
     public function linkedAccountDoesNotOfferPasswordEditing(): void
     {
@@ -62,6 +92,12 @@ class AccountActionsHelperTest extends UnitaryTestCase
      * @var AclInterface|MockObject
      */
     private AclInterface|MockObject $acl;
+    private \SP\Domain\Config\Ports\ConfigDataInterface $configData;
+
+    protected function buildConfig(): \SP\Domain\Config\Ports\ConfigFileService
+    {
+        return $this->createMock(\SP\Domain\Config\Ports\ConfigFileService::class);
+    }
 
     #[Test]
     public function deleteActionAdvertisesSaveDeleteRouteWithDeleteHandler(): void
@@ -116,9 +152,11 @@ class AccountActionsHelperTest extends UnitaryTestCase
     {
         parent::setUp();
 
+        $this->configData = ConfigDataGenerator::factory()->buildConfigData();
+
         $this->config
             ->expects(once())
-            ->method('getConfigData');
+            ->method('getConfigData')->willReturn($this->configData);
 
         $this->acl = $this->createMock(AclInterface::class);
     }

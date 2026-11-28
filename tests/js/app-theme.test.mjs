@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
@@ -675,6 +676,33 @@ test("passwordDetect creates accessible button toggles for .passwordfield__input
     dom.$fn(toggleButtons[0]).trigger("click");
     assert.equal(input.getAttribute("type"), "text");
     assert.equal(toggleButtons[0].getAttribute("aria-pressed"), "true");
+});
+
+test("public-link password reveal toggles without encrypting or changing its value", function () {
+    const encrypted = [];
+    const {dom, theme} = setupThemeEnv({encryptFormValue: input => encrypted.push(input.val())});
+    const container = new dom.FakeElement("div", {id: "actions"});
+    const wrap = new dom.FakeElement("div", {class: "mdl-textfield"});
+    const input = new dom.FakeElement("input", {
+        id: "password", type: "password", value: "synthetic-secret",
+        class: "mdl-textfield__input passwordfield__input-show passwordfield__no-pki"
+    });
+    wrap.appendChild(input);
+    container.appendChild(wrap);
+    dom.root.appendChild(container);
+    theme.passwordDetect(dom.$fn(container));
+    const button = container.queryAll("button.sp-password-toggle.showpass")[0];
+    assert.ok(button);
+    assert.equal(input.getAttribute("type"), "password");
+    assert.equal(button.getAttribute("aria-pressed"), "false");
+    dom.$fn(button).trigger("click");
+    assert.equal(input.getAttribute("type"), "text");
+    assert.equal(button.getAttribute("aria-pressed"), "true");
+    dom.$fn(button).trigger("click");
+    assert.equal(input.getAttribute("type"), "password");
+    assert.equal(button.getAttribute("aria-pressed"), "false");
+    assert.equal(input.value, "synthetic-secret");
+    assert.deepEqual(encrypted, []);
 });
 
 test("viewsTriggers.search uses sp-color-text--warning instead of legacy amber MDL classes", function () {

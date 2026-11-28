@@ -498,7 +498,7 @@ final class AccountHelper extends AccountHelperBase
 
             $this->view->assign(
                 'deepLink',
-                Link::getDeepLink($this->accountId, $this->actionId, $this->configData, $baseUrl)
+                Link::getDeepLink($this->accountId, $this->acl->getRouteFor($this->actionId), $this->configData, $baseUrl)
             );
         }
     }

@@ -1179,6 +1179,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ]
         );
         self::assertStringContainsString('parent-secret-pass', $anonLinkRes['body']);
+        self::assertStringContainsString('Child Linked Shared', $anonLinkRes['body']);
+        self::assertStringContainsString('child-login', $anonLinkRes['body']);
+        $publicView = new \Symfony\Component\DomCrawler\Crawler($anonLinkRes['body']);
+        self::assertCount(1, $publicView->filterXPath('//input[@id="password" and @type="password"]'));
 
         // 8. Re-grant parent access & admin updates parent password -> child's revealed pass updates & child PublicLink is revoked
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 0)')

@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
@@ -78,6 +79,17 @@ function makeNode(tag, attrs = {}) {
         }
     };
 }
+
+test('account view initializes public-link password controls', function () {
+    const publicLink = {length: 1};
+    const empty = {length: 0};
+    const initialized = [];
+    globalThis.$ = (selector) => selector === '#actions.public-link' ? publicLink : empty;
+    globalThis.sysPassApp = {theme: {passwordDetect: node => initialized.push(node)}};
+    const triggers = globalThis.sysPass.Triggers({info() {}, debug() {}});
+    triggers.views.account();
+    assert.deepEqual(initialized, [publicLink]);
+});
 
 test("views.upgrade syncs #btnChange aria-disabled and toggles invalid styling on input, change, and invalid events", function () {
     const keyWrap = makeNode("div", {class: "mdl-textfield"});

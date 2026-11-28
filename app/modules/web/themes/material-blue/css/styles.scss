@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 @import "base";
 @import "tokens";
 @import "elements";
@@ -350,6 +351,29 @@
         color: var(--sp-on-accent) !important;
         border-color: var(--sp-accent);
       }
+    }
+  }
+
+  .public-link.sp-account-page {
+    #title.titleNormal {
+      padding-left: var(--sp-space-4);
+      text-align: left;
+    }
+
+    #account-panel td.sp-public-password {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-space-2);
+    }
+
+    #account-panel .sp-public-password .mdl-textfield {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #account-panel .sp-public-password .sp-password-toggle {
+      flex: 0 0 auto;
+      margin-right: 0;
     }
   }
 

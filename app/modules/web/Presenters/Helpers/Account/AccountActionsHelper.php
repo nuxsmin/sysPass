@@ -271,7 +271,6 @@ final class AccountActionsHelper extends HelperBase
         }
 
         if ($accountActionsDto->isHistory() === false
-            && $accountActionsDto->isLinked() === false
             && $this->configData->isPublinksEnabled()
             && $accountAcl->isShowLink()
             && $accountAcl->isShowViewPass()

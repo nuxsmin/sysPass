@@ -924,6 +924,23 @@ body.userpassreset footer a:visited {
   color: var(--sp-on-accent) !important;
   border-color: var(--sp-accent);
 }
+#content .public-link.sp-account-page #title.titleNormal {
+  padding-left: var(--sp-space-4);
+  text-align: left;
+}
+#content .public-link.sp-account-page #account-panel td.sp-public-password {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-space-2);
+}
+#content .public-link.sp-account-page #account-panel .sp-public-password .mdl-textfield {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#content .public-link.sp-account-page #account-panel .sp-public-password .sp-password-toggle {
+  flex: 0 0 auto;
+  margin-right: 0;
+}
 #content .sp-management-tabs {
   width: min(100%, 1100px);
   margin: 0 auto;

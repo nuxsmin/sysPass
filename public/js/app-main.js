@@ -124,12 +124,14 @@ sysPass.Main = function () {
 
                 const $this = $(this);
 
-                try {
-                    encryptFormValue($this);
-                } catch (e) {
-                    log.error(e);
+                if (!$this.hasClass("passwordfield__no-pki")) {
+                    try {
+                        encryptFormValue($this);
+                    } catch (e) {
+                        log.error(e);
 
-                    msg.error(e);
+                        msg.error(e);
+                    }
                 }
 
                 const formEl = $this.closest("form")[0];
@@ -204,7 +206,7 @@ sysPass.Main = function () {
             const $target = $(this.dataset.clipboardTarget);
 
             clipboard
-                .copy(oPublic.util.decodeEntities($target.val()))
+                    .copy($target.val())
                 .then(
                     function () {
                         msg.ok(oPublic.config.LANG[45]);
@@ -217,7 +219,7 @@ sysPass.Main = function () {
             const target = document.getElementById(this.dataset.clipboardTarget);
 
             clipboard
-                .copy(oPublic.util.decodeEntities(target.dataset.pass))
+                .copy(target.dataset.pass)
                 .then(
                     function () {
                         msg.ok(oPublic.config.LANG[45]);

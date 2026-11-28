@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -40,13 +40,14 @@ $accountView = $_getvar('accountData');
 ?>
 
 <div id="actions" class="public-link" align="center">
-    <div class="public-link">
+    <div class="public-link sp-account-page">
         <div id="title" class="titleNormal">
             <i class="material-icons"><?php
                 echo $_getvar('title')['icon']; ?></i>
             <?php
             echo $_getvar('title')['name']; ?>
         </div>
+        <div id="account-panel">
         <table class="data">
             <tr>
                 <td class="descField"><?php
@@ -55,7 +56,7 @@ $accountView = $_getvar('accountData');
                     <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                         <input id="name" name="name" type="text"
                                class="mdl-textfield__input mdl-color-text--indigo-400"
-                               maxlength="50"
+                               maxlength="100"
                                value="<?php
                                echo htmlspecialchars($accountView->getName(), ENT_QUOTES); ?>"
                                readonly>
@@ -129,7 +130,7 @@ $accountView = $_getvar('accountData');
                     </div>
                 </td>
             </tr>
-            <tr>
+            <tr class="sp-account-field--wide">
                 <td class="descField"><?php
                     echo __('Notes'); ?></td>
                 <td class="valField">
@@ -149,7 +150,7 @@ $accountView = $_getvar('accountData');
             <tr>
                 <td class="descField"><?php
                     echo __('Password'); ?></td>
-                <td class="valField">
+                <td class="valField sp-public-password">
                     <?php
                     if ($_getvar('useImage')): ?>
                         <div class="lowres-title"><?php
@@ -161,8 +162,8 @@ $accountView = $_getvar('accountData');
                     <?php
                     else: ?>
                         <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                            <input id="password" name="password" type="text"
-                                   class="mdl-textfield__input mdl-color-text--indigo-400"
+                            <input id="password" name="password" type="password"
+                                   class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__no-pki passwordfield__input-show"
                                    value="<?php
                                    echo htmlspecialchars(
                                        $accountView->getPass(),
@@ -178,6 +179,7 @@ $accountView = $_getvar('accountData');
                     endif; ?>
             </tr>
         </table>
+        </div>
 
         <div class="item-actions">
             <ul>

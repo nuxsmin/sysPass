@@ -1905,6 +1905,8 @@ class AccountTest extends IntegrationTestCase
 
         self::assertCount(2, $filter);
         self::assertCount(1, $crawler->filterXPath('//button[@id="btnClipPass" and contains(@class, "sp-btn-primary") and @aria-label]'));
+        self::assertCount(1, $crawler->filterXPath('//input[@id="password" and contains(concat(" ", normalize-space(@class), " "), " passwordfield__no-pki ")]'));
+        self::assertCount(1, $crawler->filterXPath('//input[@id="password" and @type="password" and contains(concat(" ", normalize-space(@class), " "), " passwordfield__input-show ")]'));
         self::assertStringNotContainsString('mdl-color--indigo-A200', $output);
     }
 
