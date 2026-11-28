@@ -1,3 +1,5 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 name: UI Smoke
 
 # This workflow is intentionally isolated so the daily schedule can only run
@@ -9,7 +11,7 @@ name: UI Smoke
 # triggers, the execution switch and the stable check name.
 on:
   pull_request:
-    branches: [ master, 'feat/*' ]
+    branches: [ main, 'feat/*' ]
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -17,7 +19,7 @@ on:
       - '.kilo/**'
       - '.ai-cli/**'
   push:
-    branches: [ master ]
+    branches: [ main ]
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -31,7 +33,7 @@ on:
         type: boolean
         default: false
   schedule:
-    # Once a day against master. The shared runner pins the scheduled ref
+    # Once a day against main. The shared runner pins the scheduled ref
     # explicitly instead of relying on the runner's default branch.
     - cron: '17 4 * * *'
 
