@@ -68,6 +68,7 @@ use function SP\__;
                 </div>
 
                 <div id="soldpass" class="extra-hidden form-control">
+                    <p class="sp-field-hint"><?php echo __('Enter either your previous password or your Master Password, not both'); ?></p>
                     <div class="mdl-textfield mdl-js-textfield">
                         <label class="mdl-textfield__label" for="oldpass"><?php echo __('Previous Password'); ?></label>
                         <input id="oldpass" name="oldpass" type="password"
@@ -77,6 +78,12 @@ use function SP\__;
                 </div>
 
                 <div id="smpass" class="extra-hidden form-control">
+                    <label for="masterpass_type"><?php echo __('Password'); ?></label>
+                    <select id="masterpass_type" name="masterpass_type">
+                        <option value="master"><?php echo __('Master Password'); ?></option>
+                        <option value="temporary"><?php echo __('Temporary Master Password'); ?></option>
+                    </select>
+                    <p id="masterpass-type-hint" class="sp-field-hint"><?php echo __('If you received a temporary password, select Temporary Master Password.'); ?></p>
                     <div class="mdl-textfield mdl-js-textfield">
                         <label class="mdl-textfield__label" for="mpass"><?php echo __('Master Password'); ?></label>
                         <input id="mpass" name="mpass" type="password"

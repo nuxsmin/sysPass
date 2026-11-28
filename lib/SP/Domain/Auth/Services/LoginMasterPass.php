@@ -71,8 +71,32 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
         $masterPass = $this->request->analyzeEncrypted('mpass');
         $oldPass = $this->request->analyzeEncrypted('oldpass');
 
+        if ($masterPass && $oldPass) {
+            throw AuthException::info(
+                __u('Enter either your previous password or your Master Password, not both'),
+                null,
+                LoginStatus::OLD_PASS_REQUIRED->value
+            );
+        }
+
         if ($masterPass) {
-            $this->loadTemporary($masterPass, $userLoginDto, $userDto->id);
+            if ($this->request->analyzeString('masterpass_type', 'temporary') !== 'master') {
+                $this->loadTemporary($masterPass, $userLoginDto, $userDto->id);
+            } else {
+                $result = $this->userMasterPassService->updateOnLogin($masterPass, $userLoginDto, $userDto->id);
+                if ($result->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
+                    $this->eventDispatcher->notify(
+                        'login.masterPass',
+                        new Event($this, EventMessage::build()->addDescription(__u('Wrong master password')))
+                    );
+                    $this->addTracking();
+                    throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
+                }
+                $this->eventDispatcher->notify(
+                    'login.masterPass',
+                    new Event($this, EventMessage::build()->addDescription(__u('Master password updated')))
+                );
+            }
         } elseif ($oldPass) {
             $this->loadUsingOld($oldPass, $userLoginDto, $userDto);
         } else {

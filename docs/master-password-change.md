@@ -6,6 +6,57 @@ The full master password change is performed with `sp:crypt:update-master-passwo
 in the CLI. The Web interface does not provide a master-password change or a
 manual hash-only update.
 
+## Scheduled temporary-key cleanup
+
+Temporary-key expiry prevents login immediately. To remove expired or exhausted
+encrypted temporary-key material while sysPass is idle, schedule
+`php cli.php sp:crypt:cleanup-temporary-key` in the normal application PHP
+environment, using an account that can read the application configuration and
+write its database. The command takes no credentials or options and returns a
+nonzero status on failure. It leaves a current key intact and can be run more
+than once. Monitor the scheduled job; deletion occurs at the first successful
+run after expiry, so outages and the scheduling interval delay cleanup.
+Cleanup requires the `Config` table to use InnoDB so that it can serialize with
+temporary-key generation; otherwise the command fails without deleting material.
+
+For example, an operator using cron may run it every minute from the application
+directory, with the appropriate PHP binary and environment for that deployment:
+
+```cron
+* * * * * cd /path/to/syspass && /path/to/php cli.php sp:crypt:cleanup-temporary-key
+```
+
+The job removes database material; it does not scan or rewrite idle PHP sessions.
+New temporary passwords are displayed once when generated and are not stored in
+the administrator's session. Copy the password before closing the dialog. A key
+already stored by an older version is cleared on the next full authenticated
+request, or when the session is invalidated or collected.
+
+To remove old idle file sessions immediately after upgrading, use a maintenance
+window. This invalidates every matching session, including sessions that did not
+contain a temporary password; users must sign in again. First stop all web
+workers on every host using the session directory. Confirm that the directory is
+dedicated exclusively to this sysPass installation, identify the actual PHP
+`session.save_path`, wait at least one second after stopping the last worker,
+and record the current Unix timestamp as the cutoff. Verify the hosts' clocks
+are synchronized; files with timestamps at or after the cutoff are retained.
+Then run the following as the session-file owner, replacing both arguments:
+
+```sh
+/path/to/php scripts/purge-legacy-sessions.php --confirm-exclusive-session-directory /absolute/dedicated/session/directory CUTOFF_UNIX_TIME
+```
+
+The command removes regular `sess_` files last modified before the cutoff,
+including encrypted files, without reading their contents. It skips symlinks and
+newer files and fails if a file is locked. It supports only an unsharded file
+session directory; for sharded or non-file session stores, use the storage
+operator's procedure to invalidate the old sessions. Check that the command
+succeeded on every separate session store before restarting workers; a failed
+run may have already removed some files and can be repeated. Do not point it at
+a directory shared with other applications. Removing live session files and
+database material does not erase copies retained in backups. The scheduled
+cleanup does not modify session expiry settings.
+
 ## Change sequence
 
 The diagram shows the current CLI rotation flow. The operator prepares and

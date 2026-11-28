@@ -1076,12 +1076,14 @@ sysPass.Actions = function (log) {
             sysPassApp.requests.getActionCall(opts, function (json) {
                 const $extra = $(".extra-hidden");
 
-                switch (json.status) {
+                switch (json.status === 1 && json.data ? json.data.loginStatus : json.status) {
                     case 0:
                         sysPassApp.util.redirect(json.data.url);
                         break;
                     case 2:
                         sysPassApp.msg.out(json);
+
+                        const hadOldPass = $("#soldpass").is(":visible");
 
                         $obj.find("input[type='text'],input[type='password']").val("");
 
@@ -1091,6 +1093,9 @@ sysPass.Actions = function (log) {
 
                         $("#mpass").prop("disabled", false).val("");
                         $("#smpass").show();
+                        if (hadOldPass) {
+                            $("#soldpass").show();
+                        }
                         break;
                     case 5:
                         sysPassApp.msg.out(json);
@@ -1103,6 +1108,8 @@ sysPass.Actions = function (log) {
 
                         $("#oldpass").prop("disabled", false).val("");
                         $("#soldpass").show();
+                        $("#mpass").prop("disabled", false).val("");
+                        $("#smpass").show();
                         break;
                     default:
                         sysPassApp.msg.out(json);
@@ -1432,8 +1439,21 @@ sysPass.Actions = function (log) {
     const configManager = {
         save: function ($obj) {
             log.info("config:save");
-
-            tabs.save($obj);
+            if ($obj.data("action-route") === "configEncryption/saveTemp") {
+                tabs.save($obj, function (json) {
+                    if (!json.data || typeof json.data.temporaryPassword !== "string") return;
+                    const content = $("<div>");
+                    content.append($("<p>").text($obj.data("key-hint")));
+                    content.append($("<p id='temporary-key-once'>").text(json.data.temporaryPassword));
+                    mdlDialog().show({
+                        title: $obj.data("key-title"),
+                        text: content.html(),
+                        positive: {title: sysPassApp.config.LANG[43]}
+                    });
+                });
+            } else {
+                tabs.save($obj);
+            }
         },
         backup: function ($obj) {
             log.info("config:backup");
@@ -1755,7 +1775,11 @@ sysPass.Actions = function (log) {
             });
 
             sysPassApp.requests.getActionCall(opts, function (json) {
-                sysPassApp.msg.out(json);
+                if ($obj.data("action-route") === "configEncryption/saveTemp" && json.data && json.data.temporaryPassword) {
+                    sysPassApp.msg.out({status: json.status, description: json.description});
+                } else {
+                    sysPassApp.msg.out(json);
+                }
 
                 if (json.status === 0 || json.status === "OK") {
                     if (typeof onSuccess === "function") {

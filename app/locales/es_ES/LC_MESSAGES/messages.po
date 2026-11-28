@@ -20,6 +20,14 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "Copie ahora esta contraseña temporal. No se mostrará de nuevo."
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "Contraseña temporal generada, pero no se pudo enviar el correo electrónico."
+
 #: app/modules/api/Controllers/AccountController.php:95
 msgid "Account displayed"
 msgstr "Cuenta visualizada"

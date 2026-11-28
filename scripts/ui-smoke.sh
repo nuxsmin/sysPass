@@ -489,6 +489,13 @@ echo "Installing sysPass into the fresh database..."
 
 [ -s "$RUN_ROOT/config/config.xml" ] || fail "Installer did not create the run-owned configuration"
 
+echo "Verifying temporary-key cleanup against the disposable database..."
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/temporary-key-cleanup.php
+echo "Verifying the scheduled cleanup command..."
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/temporary-key-cleanup.php --prepare-command
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" cli.php sp:crypt:cleanup-temporary-key
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/temporary-key-cleanup.php --verify-command
+
 if ! "$DOCKER_BIN" exec -i "$DB_CONTAINER" sh -s >/dev/null 2>&1 <<'EOS'
 mysql -uroot -p"$MARIADB_ROOT_PASSWORD" -N -e "SHOW DATABASES LIKE '${SP_UI_RUN_DATABASE}'" 2>/dev/null | grep -q .
 EOS

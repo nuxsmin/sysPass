@@ -131,7 +131,7 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
             'configGeneral/save' => ['post', 'configGeneral/save', true],
             'configAccount/save' => ['post', 'configAccount/save', true],
             'configWiki/save' => ['post', 'configWiki/save', true],
-            'configEncryption/saveTemp' => ['get', 'configEncryption/saveTemp', true],
+            'configEncryption/saveTemp' => ['post', 'configEncryption/saveTemp', true],
         ];
     }
 
@@ -284,7 +284,7 @@ final class ConfigOperationsBoundaryTest extends IntegrationTestCase
         // 4. ConfigEncryption/SaveTempController has NO demo check -> creates temp pass
         $tempPassService = $this->createMock(TemporaryMasterPassService::class);
         $tempPassService->expects(self::once())->method('create')->willReturn('generated-temp-key');
-        $saveTempRes = $this->dispatchWeb('get', 'configEncryption/saveTemp', [], [
+        $saveTempRes = $this->dispatchWeb('post', 'configEncryption/saveTemp', [], [
             TemporaryMasterPassService::class => $tempPassService,
         ]);
         self::assertSame('OK', json_decode($saveTempRes['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
