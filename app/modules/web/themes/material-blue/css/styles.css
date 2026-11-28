@@ -2795,9 +2795,11 @@ body.logout #box-pub-noheader .sp-auth-signin {
 }
 body.login #toast-container.toast-top-center,
 body.logout #toast-container.toast-top-center {
-  position: static;
-  order: -1;
+  position: fixed;
+  top: 0;
+  left: 0;
   width: 100%;
+  box-sizing: border-box;
   padding: var(--sp-space-4) var(--sp-space-4) 0;
 }
 body.login #toast-container.toast-top-center > div,
