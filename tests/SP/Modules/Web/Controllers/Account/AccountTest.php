@@ -84,8 +84,9 @@ use Symfony\Component\DomCrawler\Crawler;
 #[InjectVault]
 class AccountTest extends IntegrationTestCase
 {
-    private ?bool $legacyWikiEnabled = null;
-    private bool  $filesEnabled      = false;
+    private ?bool $legacyWikiEnabled    = null;
+    private bool  $filesEnabled         = false;
+    private bool  $accountExpireEnabled = false;
 
     protected function getConfigData(): array
     {
@@ -108,6 +109,10 @@ class AccountTest extends IntegrationTestCase
             ]);
         }
 
+        if ($this->accountExpireEnabled) {
+            $config['isAccountExpireEnabled'] = true;
+        }
+
         return $config;
     }
 
@@ -115,6 +120,7 @@ class AccountTest extends IntegrationTestCase
     {
         $this->legacyWikiEnabled = null;
         $this->filesEnabled = false;
+        $this->accountExpireEnabled = false;
         parent::setUp();
 
         $this->databaseQueryResolver = function (QueryData $queryData): QueryResult {
@@ -2258,6 +2264,275 @@ class AccountTest extends IntegrationTestCase
 
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', ['r' => $route]),
+            [
+                AclInterface::class => $acl,
+                AccountAclService::class => $accountAcl,
+            ]
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        return $output;
+    }
+
+    #[Test]
+    public function editPassRendersModernizedLayoutAndReadOnlyContext(): void
+    {
+        $this->accountExpireEnabled = true;
+
+        $accountView = AccountDataGenerator::factory()
+            ->buildAccountDataView()
+            ->mutate([
+                'id' => 100,
+                'parentId' => 0,
+                'name' => 'Production <Gateway> & DB',
+                'clientName' => 'Acme "Core"',
+                'url' => 'https://portal.example.test/login?next=home&mode=1',
+                'login' => 'svc_admin&ops',
+                'passDateChange' => 0,
+            ]);
+
+        $output = $this->renderAccountEditPass($accountView, false);
+        $this->outputCheckerAccountContentPage($output);
+
+        $crawler = new Crawler($output);
+
+        self::assertCount(
+            1,
+            $crawler->filterXPath(
+                '//div[contains(concat(" ", normalize-space(@class), " "), " sp-account-page ")'
+                . ' and contains(concat(" ", normalize-space(@class), " "), " sp-account-editpass-page ")]'
+            )
+        );
+        self::assertCount(
+            1,
+            $crawler->filterXPath(
+                '//div[@id="title" and contains(concat(" ", normalize-space(@class), " "), " titleNormal ")]'
+            )
+        );
+        self::assertCount(
+            0,
+            $crawler->filterXPath(
+                '//div[@id="title" and contains(concat(" ", normalize-space(@class), " "), " titleOrange ")]'
+            )
+        );
+        self::assertCount(1, $crawler->filterXPath('//div[@id="title"]//i[@aria-hidden="true"]'));
+        self::assertCount(
+            1,
+            $crawler->filterXPath('//div[@id="title"]/h1[normalize-space(.)="Edit Account Password"]')
+        );
+
+        self::assertCount(
+            0,
+            $crawler->filterXPath('//table[contains(concat(" ", normalize-space(@class), " "), " data ")]')
+        );
+        self::assertCount(
+            0,
+            $crawler->filterXPath('//input[@name="name" or @name="client" or @name="url" or @name="login"]')
+        );
+
+        $context = $crawler->filterXPath(
+            '//section[contains(concat(" ", normalize-space(@class), " "), " sp-account-context ")]'
+        );
+        self::assertCount(1, $context);
+        self::assertStringContainsString('Production &lt;Gateway&gt; &amp; DB', $output);
+        self::assertStringContainsString('Acme &quot;Core&quot;', $output);
+        self::assertStringContainsString('svc_admin&amp;ops', $output);
+
+        $urlLink = $context->filterXPath(
+            './/a[@href="https://portal.example.test/login?next=home&mode=1"'
+            . ' and @target="_blank" and @rel="noopener noreferrer"]'
+        );
+        self::assertCount(1, $urlLink);
+
+        $form = $crawler->filterXPath(
+            '//form[@id="frmEditPass" and @data-onsubmit="account/save"'
+            . ' and @data-action-route="account/saveEditPass" and @data-item-id="100" and @data-hash=""]'
+        );
+        self::assertCount(1, $form);
+
+        $password = $form->filterXPath(
+            './/input[@id="password" and @name="password" and @type="password" and @required'
+            . ' and @autocomplete="new-password" and @aria-describedby="password-error"]'
+        );
+        self::assertCount(1, $password);
+        self::assertStringContainsString('passwordfield__input', (string)$password->attr('class'));
+        self::assertCount(
+            1,
+            $form->filterXPath(
+                './/div[@id="password-error"'
+                . ' and contains(concat(" ", normalize-space(@class), " "), " sp-password-required-error ")'
+                . ' and @hidden]'
+            )
+        );
+
+        $repeat = $form->filterXPath(
+            './/input[@id="password_repeat" and @name="password_repeat" and @type="password" and @required'
+            . ' and @autocomplete="new-password" and @aria-describedby="password-repeat-error"]'
+        );
+        self::assertCount(1, $repeat);
+        self::assertSame('Passwords do not match', $repeat->attr('data-mismatch-msg'));
+        self::assertSame('Password (repeat)', trim($form->filterXPath('.//label[@for="password_repeat"]')->text()));
+        self::assertCount(
+            1,
+            $form->filterXPath(
+                './/div[@id="password-repeat-error"'
+                . ' and contains(concat(" ", normalize-space(@class), " "), " sp-password-match-error ") and @hidden]'
+            )
+        );
+
+        self::assertCount(
+            1,
+            $form->filterXPath('.//input[@id="password_date_expire" and @name="password_date_expire" and @type="date"]')
+        );
+        self::assertCount(
+            1,
+            $form->filterXPath(
+                './/button[@type="button"'
+                . ' and contains(concat(" ", normalize-space(@class), " "), " sp-datepicker-trigger ")'
+                . ' and @aria-label="Select date"]'
+            )
+        );
+
+        $back = $crawler->filterXPath(
+            '//div[contains(concat(" ", normalize-space(@class), " "), " item-actions ")]/ul/li'
+            . '/button[@id="btnBack" and @type="button"'
+            . ' and contains(concat(" ", normalize-space(@class), " "), " btn-back ")'
+            . ' and contains(concat(" ", normalize-space(@class), " "), " mdl-button--fab ")'
+            . ' and contains(concat(" ", normalize-space(@class), " "), " mdl-button--mini-fab ")'
+            . ' and @aria-label="Back" and @title="Back"]'
+        );
+        self::assertCount(1, $back);
+        self::assertSame('arrow_back', trim($back->filterXPath('.//i[@aria-hidden="true"]')->text()));
+
+        $save = $crawler->filterXPath(
+            '//div[contains(concat(" ", normalize-space(@class), " "), " item-actions ")]/ul/li'
+            . '/button[@id="btnSave" and @type="submit" and @form="frmEditPass"'
+            . ' and contains(concat(" ", normalize-space(@class), " "), " mdl-button--fab ")'
+            . ' and contains(concat(" ", normalize-space(@class), " "), " mdl-button--mini-fab ")'
+            . ' and @aria-label="Save" and @title="Save"]'
+        );
+        self::assertCount(1, $save);
+        self::assertSame('save', trim($save->filterXPath('.//i[@aria-hidden="true"]')->text()));
+    }
+
+    #[Test]
+    public function editPassRendersPreEncodedContextValuesWithoutDoubleEscaping(): void
+    {
+        $accountView = AccountDataGenerator::factory()
+            ->buildAccountDataView()
+            ->mutate([
+                'id' => 100,
+                'parentId' => 0,
+                'name' => 'Gateway &lt;Prod&gt; &amp; API',
+                'url' => 'https://portal.example.test/auth?account=1&amp;env=staging',
+                'login' => 'svc&amp;ops',
+            ]);
+
+        $output = $this->renderAccountEditPass($accountView, true);
+        $crawler = new Crawler($output);
+
+        $context = $crawler->filterXPath(
+            '//section[contains(concat(" ", normalize-space(@class), " "), " sp-account-context ")]'
+        );
+        self::assertCount(1, $context);
+        self::assertStringNotContainsString('&amp;amp;', $output);
+        self::assertSame('Gateway <Prod> & API', trim($context->filterXPath('.//dd')->eq(0)->text()));
+        self::assertSame(
+            'https://portal.example.test/auth?account=1&env=staging',
+            $context->filterXPath('.//a')->attr('href')
+        );
+        self::assertSame('svc&ops', trim($context->filterXPath('.//dd')->eq(3)->text()));
+    }
+
+    #[Test]
+    public function editPassRendersNonHttpUrlAsPlainTextWithoutUnsafeAnchor(): void
+    {
+        $accountView = AccountDataGenerator::factory()
+            ->buildAccountDataView()
+            ->mutate([
+                'id' => 100,
+                'parentId' => 0,
+                'url' => 'javascript:alert(1)',
+                'login' => '',
+            ]);
+
+        $output = $this->renderAccountEditPass($accountView, true);
+        $crawler = new Crawler($output);
+
+        $context = $crawler->filterXPath(
+            '//section[contains(concat(" ", normalize-space(@class), " "), " sp-account-context ")]'
+        );
+        self::assertCount(1, $context);
+        self::assertCount(0, $context->filterXPath('.//a'));
+        self::assertStringContainsString('javascript:alert(1)', $context->text());
+    }
+
+    #[Test]
+    public function editPassBlocksUnauthorizedAccountAccess(): void
+    {
+        $accountView = AccountDataGenerator::factory()
+            ->buildAccountDataView()
+            ->mutate(['id' => 100, 'parentId' => 0]);
+
+        $this->addDatabaseMapperResolver(AccountView::class, new QueryResult([$accountView]));
+
+        $acl = $this->createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(true);
+        $acl->method('getRouteFor')->willReturnCallback(static fn(int $actionId): string => (string)$actionId);
+
+        $accountAcl = self::createStub(AccountAclService::class);
+        $accountAcl->method('getAcl')
+            ->willReturn((new AccountPermission(AclActionsInterface::ACCOUNT_EDIT_PASS))
+                ->setCompiledAccountAccess(false)
+                ->setCompiledShowAccess(false));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'account/editPass/100', 'isAjax' => 1]),
+            [
+                AclInterface::class => $acl,
+                AccountAclService::class => $accountAcl,
+            ]
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        self::assertStringNotContainsString('id="frmEditPass"', $output);
+    }
+
+    private function renderAccountEditPass(AccountView $accountView, bool $isAjax): string
+    {
+        $this->addDatabaseMapperResolver(AccountView::class, new QueryResult([$accountView]));
+
+        $acl = $this->createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(true);
+        $acl->method('getRouteFor')->willReturnCallback(static fn(int $actionId): string => (string)$actionId);
+
+        $accountAcl = self::createStub(AccountAclService::class);
+        $accountAcl->method('getAcl')
+            ->willReturn((new AccountPermission(AclActionsInterface::ACCOUNT_EDIT_PASS))
+                ->setCompiledAccountAccess(true)
+                ->setCompiledShowAccess(true)
+                ->setResultView(true)
+                ->setResultEdit(true));
+
+        $params = ['r' => 'account/editPass/100'];
+        if ($isAjax) {
+            $params['isAjax'] = 1;
+        }
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', $params),
             [
                 AclInterface::class => $acl,
                 AccountAclService::class => $accountAcl,

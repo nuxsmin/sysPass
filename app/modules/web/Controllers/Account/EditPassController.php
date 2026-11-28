@@ -77,7 +77,7 @@ final class EditPassController extends AccountViewBase
         $this->view->assign(
             'title',
             [
-                'class' => 'titleOrange',
+                'class' => 'titleNormal',
                 'name' => __('Edit Account Password'),
                 'icon' => $this->icons->editPass()->getIcon(),
             ]
@@ -87,7 +87,7 @@ final class EditPassController extends AccountViewBase
         $this->eventDispatcher->notify('show.account.editpass', new Event($this));
 
         if ($this->isAjax === false) {
-            $this->upgradeView();
+            $this->upgradeView('account');
         }
 
         return ActionResponse::ok($this->render());

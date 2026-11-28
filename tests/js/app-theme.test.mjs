@@ -108,6 +108,9 @@ function createFakeDom() {
         }
 
         matches(selector) {
+            if (selector.includes(",")) {
+                return selector.split(",").some((sub) => this.matches(sub));
+            }
             const parts = selector.trim().split(/\s+/);
             const simple = parts[parts.length - 1];
             const m = simple.match(/^([a-z0-9*]+)?((?:[#.][a-zA-Z0-9_-]+|\[[^\]]+\])*)$/);
@@ -915,4 +918,139 @@ test("passwordDetect supports R-suffix repeat field (masterpasswordR) for mismat
     assert.equal(repeatInput.getAttribute("aria-invalid"), undefined);
     assert.equal(repeatInput.validationMessage, "");
 });
+
+test("passwordDetect keeps untouched required password neutral, shows error on blur/invalid, and clears on passGen", function () {
+    const {dom, theme} = setupThemeEnv({uniqueId: "u4"});
+    const form = new dom.FakeElement("form", {id: "frmEditPass"});
+
+    const passWrap = new dom.FakeElement("div", {class: "mdl-textfield"});
+    const passLabel = new dom.FakeElement("label", {for: "password", class: "mdl-textfield__label"});
+    const passInput = new dom.FakeElement("input", {
+        id: "password",
+        name: "password",
+        type: "password",
+        required: "required",
+        "aria-describedby": "password-error",
+        class: "mdl-textfield__input passwordfield__input",
+        value: ""
+    });
+    const passError = new dom.FakeElement("div", {
+        id: "password-error",
+        class: "sp-field-error sp-password-required-error",
+        "data-required-msg": "Required",
+        hidden: "hidden"
+    });
+    passWrap.appendChild(passLabel);
+    passWrap.appendChild(passInput);
+
+    const repeatWrap = new dom.FakeElement("div", {class: "mdl-textfield"});
+    const repeatLabel = new dom.FakeElement("label", {for: "password_repeat", class: "mdl-textfield__label"});
+    const repeatInput = new dom.FakeElement("input", {
+        id: "password_repeat",
+        name: "password_repeat",
+        type: "password",
+        required: "required",
+        "aria-describedby": "password-repeat-error",
+        "data-mismatch-msg": "Passwords do not match",
+        "data-required-msg": "Required",
+        class: "mdl-textfield__input",
+        value: ""
+    });
+    const repeatError = new dom.FakeElement("div", {
+        id: "password-repeat-error",
+        class: "sp-field-error sp-password-match-error",
+        hidden: "hidden"
+    });
+    repeatWrap.appendChild(repeatLabel);
+    repeatWrap.appendChild(repeatInput);
+
+    form.appendChild(passWrap);
+    form.appendChild(passError);
+    form.appendChild(repeatWrap);
+    form.appendChild(repeatError);
+    dom.root.appendChild(form);
+
+    theme.passwordDetect(dom.$fn(form));
+
+    assert.equal(passWrap.classes.has("is-invalid"), false);
+    assert.equal(passError.getAttribute("hidden"), "hidden");
+    assert.equal(passInput.getAttribute("aria-invalid"), undefined);
+
+    dom.$fn(passInput).trigger("blur");
+    assert.equal(passWrap.classes.has("is-invalid"), true);
+    assert.equal(passWrap.classes.has("is-touched"), true);
+    assert.equal(passInput.getAttribute("aria-invalid"), "true");
+    assert.equal(passError.textContent, "Required");
+    assert.equal(passError.getAttribute("hidden"), undefined);
+
+    passInput.value = "SyntheticPass#1";
+    dom.$fn(passInput).trigger("input");
+    assert.equal(passWrap.classes.has("is-invalid"), false);
+    assert.equal(passInput.getAttribute("aria-invalid"), undefined);
+    assert.equal(passError.textContent, "");
+    assert.equal(passError.getAttribute("hidden"), "hidden");
+
+    passInput.value = "";
+    dom.$fn(passInput).trigger("invalid");
+    assert.equal(passWrap.classes.has("is-invalid"), true);
+    assert.equal(passInput.getAttribute("aria-invalid"), "true");
+    assert.equal(passError.textContent, "Required");
+
+    const passGenItem = form.queryAll("li.passGen")[0];
+    dom.$fn(passGenItem).trigger("click");
+    assert.equal(passInput.value, "Generated#Pass123");
+    assert.equal(passWrap.classes.has("is-invalid"), false);
+    assert.equal(passInput.getAttribute("aria-invalid"), undefined);
+    assert.equal(passError.getAttribute("hidden"), "hidden");
+});
+
+test("setupDatePicker binds accessible .sp-datepicker-trigger button to dateIconClick", function () {
+    const {dom, theme} = setupThemeEnv();
+    globalThis.sysPassApp.config.BROWSER = {LOCALE: "en_US", TIMEZONE: "UTC"};
+    globalThis.moment = {tz: () => ({format: () => "1700000000"})};
+
+    let pickerInitCount = 0;
+    let iconClicks = 0;
+    dom.JQ.prototype.bootstrapMaterialDatePicker = function () {
+        pickerInitCount += 1;
+        return this;
+    };
+
+    const form = new dom.FakeElement("form", {id: "frmEditPass"});
+    const fieldWrap = new dom.FakeElement("div", {class: "mdl-textfield"});
+    const dateInput = new dom.FakeElement("input", {
+        id: "password_date_expire",
+        name: "password_date_expire",
+        type: "date",
+        class: "mdl-textfield__input password-datefield__input",
+        "data-dst-unix": "password_date_expire_unix",
+        value: ""
+    });
+    const unixInput = new dom.FakeElement("input", {
+        type: "hidden",
+        name: "password_date_expire_unix",
+        value: ""
+    });
+    const triggerBtn = new dom.FakeElement("button", {
+        type: "button",
+        class: "sp-datepicker-trigger sp-password-toggle btn-action",
+        "aria-label": "Select date"
+    });
+    fieldWrap.appendChild(dateInput);
+    fieldWrap.appendChild(unixInput);
+    form.appendChild(fieldWrap);
+    form.appendChild(triggerBtn);
+    dom.root.appendChild(form);
+
+    dom.$fn(dateInput).on("dateIconClick", function () {
+        iconClicks += 1;
+    });
+
+    theme.viewsTriggers.common(dom.$fn(form));
+    assert.equal(pickerInitCount, 1);
+
+    dom.$fn(triggerBtn).trigger("click");
+    assert.equal(iconClicks, 1);
+});
+
 

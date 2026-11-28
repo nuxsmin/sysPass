@@ -715,6 +715,48 @@ sysPass.Actions = function (log) {
         save: function ($obj) {
             log.info("account:save");
 
+            if (typeof $obj.attr === "function" && $obj.attr("data-submitting") === "1") {
+                return;
+            }
+
+            const formId = typeof $obj.attr === "function" ? $obj.attr("id") : null;
+            const $submitBtn = formId ? $("button[form='" + formId + "']") : null;
+
+            const setSubmittingState = function (submitting) {
+                if (typeof $obj.attr === "function") {
+                    if (submitting) {
+                        $obj.attr("data-submitting", "1");
+                    } else if (typeof $obj.removeAttr === "function") {
+                        $obj.removeAttr("data-submitting");
+                    } else {
+                        $obj.attr("data-submitting", "0");
+                    }
+                }
+
+                if ($submitBtn && typeof $submitBtn.attr === "function") {
+                    if (typeof $submitBtn.prop === "function") {
+                        $submitBtn.prop("disabled", submitting);
+                    }
+                    if (submitting) {
+                        $submitBtn.attr("disabled", "disabled");
+                        $submitBtn.attr("aria-busy", "true");
+                        if (typeof $submitBtn.addClass === "function") {
+                            $submitBtn.addClass("is-loading");
+                        }
+                    } else {
+                        if (typeof $submitBtn.removeAttr === "function") {
+                            $submitBtn.removeAttr("disabled");
+                            $submitBtn.removeAttr("aria-busy");
+                        }
+                        if (typeof $submitBtn.removeClass === "function") {
+                            $submitBtn.removeClass("is-loading");
+                        }
+                    }
+                }
+            };
+
+            setSubmittingState(true);
+
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {
                 r: sysPassApp.util.buildRoute([$obj.data("action-route"), $obj.data("item-id")])
@@ -726,10 +768,11 @@ sysPass.Actions = function (log) {
                 opts.data += "&" + value.getAttribute("id") + "_update=1";
             });
 
-            sysPassApp.requests.getActionCall(opts, function (json) {
+            const req = sysPassApp.requests.getActionCall(opts, function (json) {
                 sysPassApp.msg.out(json);
 
                 if (json.status !== 0 || json.data === null || typeof json.data !== "object") {
+                    setSubmittingState(false);
                     return;
                 }
 
@@ -737,8 +780,20 @@ sysPass.Actions = function (log) {
                     && json.data.nextAction !== undefined
                 ) {
                     getContent({r: [json.data.nextAction, json.data.itemId]}, "account");
+                } else {
+                    setSubmittingState(false);
                 }
             });
+
+            if (req && typeof req.fail === "function") {
+                req.fail(function () {
+                    setSubmittingState(false);
+                });
+            } else if (req && typeof req.catch === "function") {
+                req.catch(function () {
+                    setSubmittingState(false);
+                });
+            }
         }
     };
 

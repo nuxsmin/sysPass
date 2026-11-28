@@ -244,9 +244,22 @@ sysPass.Triggers = function (log) {
                 }
 
                 sysPassApp.requests.getActionCall(lastHistory, lastHistory.callback);
-            } else if ($(this).closest('.sp-account-page').find('#frmAccount[data-action-route="account/saveCreate"]').length > 0) {
-                // A directly loaded create page has no in-app navigation history.
-                window.location.assign(window.location.pathname);
+            } else {
+                const $accountPage = $(this).closest('.sp-account-page');
+                const $editPassForm = $accountPage.find('#frmEditPass[data-item-id]');
+
+                if ($editPassForm.length > 0 && $editPassForm.attr('data-item-id')) {
+                    const itemId = $editPassForm.attr('data-item-id');
+
+                    if (sysPassApp.actions && typeof sysPassApp.actions.getContent === 'function') {
+                        sysPassApp.actions.getContent({r: ['account/view', itemId]}, 'account');
+                    } else {
+                        window.location.assign(window.location.pathname + '?r=account/view/' + encodeURIComponent(itemId));
+                    }
+                } else if ($accountPage.find('#frmAccount[data-action-route="account/saveCreate"]').length > 0) {
+                    // A directly loaded create page has no in-app navigation history.
+                    window.location.assign(window.location.pathname);
+                }
             }
         }).on("submit", ".form-action", function (e) {
             e.preventDefault();

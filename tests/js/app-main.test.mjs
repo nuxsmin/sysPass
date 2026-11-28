@@ -68,6 +68,7 @@ async function initializePasswordHandlers() {
     const handlers = {};
     const copied = [];
     const encrypted = [];
+    const redirects = [];
     const config = {DEBUG: false, LANG: {}, PKI: {AVAILABLE: true, MAX_SIZE: 100, CRYPTO: {encrypt: value => { encrypted.push(value); return `encrypted:${value}`; }}}, BROWSER: {COOKIES_ENABLED: true}, PLUGINS: [], AUTH: {LOGGEDIN: false}, STATUS: {}};
     const configHandler = new Proxy({getConfig: () => config}, {get: (target, name) => target[name] ?? (() => {})});
     globalThis.window = {location: {pathname: '/index.php', protocol: 'http:', host: 'localhost', href: 'http://localhost/index.php'}};
@@ -79,15 +80,16 @@ async function initializePasswordHandlers() {
         if (target === 'body') return body;
         if (target === '#container') return {data: () => ''};
         if (target === 'footer') return {length: 0};
-        if (target === '#btnBack') return {click() {}};
+        if (target === '#btnBack') return {click(fn) { handlers['click:#btnBack'] = fn; }};
         if (target === '#password') return {val: () => 'literal&amp;value'};
+        if (typeof target === 'object' && target !== null) return target;
         return target;
     };
     Object.assign(globalThis.sysPass, {
         Config: () => configHandler,
         Actions: () => ({}),
         Triggers: () => ({views: {}, bodyHooks() {}}),
-        Util: () => ({decodeEntities: value => value.replace('&amp;', '&')}),
+        Util: () => ({decodeEntities: value => value.replace('&amp;', '&'), redirect: url => redirects.push(url)}),
         Requests: () => ({getRequestOpts: () => ({}), getActionCall: (_opts, callback) => {
             const data = {status: 0, data: {}};
             callback(data);
@@ -98,7 +100,7 @@ async function initializePasswordHandlers() {
     });
     globalThis.sysPass.Main();
     await new Promise(resolve => setImmediate(resolve));
-    return {handlers, copied, encrypted};
+    return {handlers, copied, encrypted, redirects};
 }
 
 test('Enter submits a no-PKI password field without encrypting its value', async function () {
@@ -146,4 +148,24 @@ test('copying a password field preserves literal HTML entity text', async functi
     const {handlers, copied} = await initializePasswordHandlers();
     handlers['click:.clip-pass-field'].call({dataset: {clipboardTarget: 'password'}});
     assert.deepEqual(copied, ['literal&amp;value']);
+});
+
+test('#btnBack redirects to index.php outside account editPass view', async function () {
+    const {handlers, redirects} = await initializePasswordHandlers();
+    const backBtn = {
+        closest: () => ({find: () => ({length: 0})}),
+    };
+    handlers['click:#btnBack'].call(backBtn);
+    assert.deepEqual(redirects, ['index.php']);
+});
+
+test('#btnBack does not redirect to index.php when inside editPass view', async function () {
+    const {handlers, redirects} = await initializePasswordHandlers();
+    const backBtn = {
+        closest: sel => sel === '.sp-account-page'
+            ? {find: findSel => ({length: findSel === '#frmEditPass[data-item-id]' ? 1 : 0})}
+            : {find: () => ({length: 0})},
+    };
+    handlers['click:#btnBack'].call(backBtn);
+    assert.deepEqual(redirects, []);
 });

@@ -424,6 +424,273 @@
     }
   }
 
+  .sp-account-page.sp-account-editpass-page {
+    width: min(100%, 620px);
+    margin: 0 auto;
+    padding: 0 0 var(--sp-space-8);
+
+    #title.titleNormal {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-space-2);
+      margin-bottom: var(--sp-space-4);
+      padding: var(--sp-space-3) 0;
+      background: var(--sp-background);
+      color: var(--sp-text);
+      border-bottom: 1px solid var(--sp-border);
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: normal;
+      text-transform: none;
+      text-align: left;
+
+      h1 {
+        margin: 0;
+        font-family: var(--sp-font-sans);
+        font-size: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+        letter-spacing: normal;
+        text-transform: none;
+        color: inherit;
+      }
+    }
+
+    .sp-account-context {
+      margin: 0 0 var(--sp-space-6);
+      padding: var(--sp-space-3) var(--sp-space-4);
+      background-color: var(--sp-surface);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-sm);
+    }
+
+    .sp-account-context__list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-space-3) var(--sp-space-6);
+      margin: 0;
+    }
+
+    .sp-account-context__item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .sp-account-context__label {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--sp-muted);
+    }
+
+    .sp-account-context__value {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--sp-text);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+
+      a {
+        color: var(--sp-accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+    }
+
+    .sp-account-editpass__fields {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-space-4);
+    }
+
+    .sp-flow-field {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .mdl-textfield {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 100%;
+      padding: 0;
+    }
+
+    .sp-account-editpass__field--repeat .mdl-textfield {
+      width: calc(100% - 100px);
+    }
+
+    .mdl-textfield__label {
+      order: -1;
+      position: static;
+      display: block;
+      width: auto;
+      margin-bottom: var(--sp-space-2);
+      color: var(--sp-text) !important;
+      font-family: var(--sp-font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.4;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+      white-space: normal;
+
+      &::after {
+        display: none !important;
+      }
+    }
+
+    .mdl-textfield__input {
+      width: 100%;
+      height: 44px;
+      min-height: 44px;
+      padding: 0 var(--sp-space-3);
+      border: 1px solid #7C8B9E;
+      border-radius: var(--sp-radius-sm);
+      background-color: var(--sp-background);
+      color: var(--sp-text) !important;
+      font-family: var(--sp-font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      box-sizing: border-box;
+
+      &:focus,
+      &:focus-visible {
+        border-color: var(--sp-focus);
+        outline: 3px solid var(--sp-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    .mdl-textfield.is-touched.is-invalid .mdl-textfield__label,
+    form.sp-form-validated .mdl-textfield.is-invalid .mdl-textfield__label {
+      color: var(--sp-error) !important;
+    }
+
+    .mdl-textfield.is-touched.is-invalid .mdl-textfield__input,
+    form.sp-form-validated .mdl-textfield.is-invalid .mdl-textfield__input,
+    .mdl-textfield__input[aria-invalid="true"] {
+      border-color: var(--sp-error);
+      box-shadow: none;
+    }
+
+    .form-control {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--sp-space-2);
+      width: 100%;
+      position: static;
+
+      .mdl-textfield {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .password-actions {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        width: auto;
+        height: 44px;
+        padding: 0;
+        gap: var(--sp-space-1);
+
+        > span,
+        i,
+        button {
+          margin-right: 0;
+        }
+
+        .mdl-menu__container {
+          right: 0;
+
+          &:not(.is-visible) {
+            width: 0 !important;
+            height: 0 !important;
+            overflow: hidden !important;
+            pointer-events: none;
+          }
+        }
+      }
+
+      .password-actions .mdl-button--icon,
+      .sp-password-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        margin: 0;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: var(--sp-radius-sm);
+        background-color: transparent;
+        color: var(--sp-muted);
+        cursor: pointer;
+
+        i.material-icons {
+          margin: 0;
+          font-size: 20px;
+        }
+
+        &:hover,
+        &:focus-visible {
+          color: var(--sp-accent);
+          background-color: var(--sp-surface-alt);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--sp-focus);
+          outline-offset: 2px;
+        }
+      }
+    }
+
+    .sp-field-error {
+      margin-top: var(--sp-space-1);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sp-error);
+      line-height: 1.4;
+
+      &[hidden] {
+        display: none !important;
+      }
+    }
+
+    .sp-account-editpass__actions {
+      margin: var(--sp-space-6) 0 0;
+      padding-top: var(--sp-space-4);
+      border-top: 1px solid var(--sp-border);
+
+      .mdl-button:focus-visible {
+        outline: 3px solid var(--sp-focus);
+        outline-offset: 2px;
+      }
+
+      .mdl-button[disabled],
+      .mdl-button.is-loading {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+    }
+  }
+
   .sp-management-tabs {
     width: min(100%, 1100px);
     margin: 0 auto;
@@ -2518,6 +2785,15 @@ div.tag-list-box, div.tags-box {
       text-align: left;
       border: 0;
       overflow-wrap: anywhere;
+    }
+
+    &.sp-account-editpass-page {
+      width: 100%;
+
+      .sp-account-context__list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--sp-space-2);
+      }
     }
   }
 

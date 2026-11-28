@@ -355,6 +355,10 @@ sysPass.Main = function () {
         }
 
         $("#btnBack").click(function () {
+            if ($(this).closest(".sp-account-page").find("#frmEditPass[data-item-id]").length > 0) {
+                return;
+            }
+
             oPublic.util.redirect("index.php");
         });
 

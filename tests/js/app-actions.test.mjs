@@ -1607,4 +1607,52 @@ test("account.delete, appMgmt.delete, notification.check, notification.delete, a
     }
 });
 
+test("account.save prevents duplicate concurrent submissions and restores submit button state on failure", function () {
+    const submitBtn = makeElement();
+    submitBtn.propValue = false;
+    submitBtn.prop = function (name, value) {
+        if (value === undefined) {
+            return this[name + "Value"];
+        }
+        this[name + "Value"] = value;
+        return this;
+    };
+    submitBtn.removeAttr = function (key) {
+        delete this.attrs[key];
+        return this;
+    };
+
+    const context = setup({
+        elements: {
+            "button[form='frmEditPass']": submitBtn
+        }
+    });
+
+    const $form = makeForm({"action-route": "account/saveEditPass", "item-id": 42});
+    $form.attr("id", "frmEditPass");
+    $form.removeAttr = function (key) {
+        delete this.attrs[key];
+        return this;
+    };
+
+    context.actions.account.save($form);
+    assert.equal(context.record.calls.length, 1);
+    assert.equal($form.attr("data-submitting"), "1");
+    assert.equal(submitBtn.attr("disabled"), "disabled");
+    assert.equal(submitBtn.attr("aria-busy"), "true");
+    assert.equal(submitBtn.classesAdded.includes("is-loading"), true);
+
+    // Concurrent duplicate submission is ignored while first request is in flight
+    context.actions.account.save($form);
+    assert.equal(context.record.calls.length, 1);
+
+    // Non-zero response restores button and form submitting state
+    context.record.calls[0].callback({status: 1, description: "Invalid password", data: null});
+    assert.equal($form.attr("data-submitting"), undefined);
+    assert.equal(submitBtn.attr("disabled"), undefined);
+    assert.equal(submitBtn.attr("aria-busy"), undefined);
+    assert.equal(submitBtn.classesRemoved.includes("is-loading"), true);
+});
+
+
 
