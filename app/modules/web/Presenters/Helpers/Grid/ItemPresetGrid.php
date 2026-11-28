@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -37,6 +37,7 @@ use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeader;
 use SP\Domain\Database\Dtos\QueryResult;
 
 use function SP\__;
+use function SP\__u;
 use function SP\getElapsedTime;
 
 /**
@@ -124,7 +125,8 @@ final class ItemPresetGrid extends GridBase
         $gridData->addDataRowSource('userGroupName');
         $gridData->addDataRowSource('userProfileName');
         $gridData->addDataRowSource('priority');
-        $gridData->addDataRowSourceWithIcon('fixed', $this->icons->enabled());
+        $gridData->addDataRowSourceWithIcon('fixed', $this->icons->enabled()->mutate(title: __u('Yes')));
+        $gridData->addDataRowSourceWithIcon('fixed', $this->icons->optional()->mutate(icon: 'remove', class: 'sp-color-text--muted', title: __u('No')), 0);
         $gridData->setData($this->queryResult);
 
         return $gridData;

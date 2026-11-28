@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import path from 'node:path';
 
 import { defineConfig, devices } from '@playwright/test';
@@ -21,6 +22,10 @@ const tier = normalizeTier(process.env.SP_UI_TIER ?? 'A');
 const explicitSpecs = (process.env.SP_UI_SPECS ?? '')
   .split(/[\s,]+/)
   .filter(Boolean);
+const manualChecks = process.env.SP_UI_MANUAL_CHECKS === '1';
+if (manualChecks && explicitSpecs.length === 0) {
+  throw new Error('Manual checks require an explicit SP_UI_SPECS selection');
+}
 const selectedSpecs = (explicitSpecs.length > 0 ? explicitSpecs : specsForTier(tier)).map(
   (spec) => `**/${spec}`,
 );
@@ -42,7 +47,7 @@ if (capture.traceError) {
 assertInstallerRetries(tier, capture.retries);
 
 export default defineConfig({
-  testDir: './specs',
+  testDir: manualChecks ? '../manual' : './specs',
   ...(selectedSpecs.length > 0 ? { testMatch: selectedSpecs } : {}),
   outputDir,
   fullyParallel: false,

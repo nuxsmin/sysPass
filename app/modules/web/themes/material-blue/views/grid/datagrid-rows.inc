@@ -1,5 +1,7 @@
 <?php
 /**
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
  * @var SP\Modules\Web\Html\DataGrid\DataGridTab $data
  * @var TemplateInterface $this
  * @var callable $_getvar
@@ -39,7 +41,7 @@ if ($dataGridData->getDataCount() > 0):
                     $value = $rowSrc['filter']($value);
                 endif;
 
-                if (!empty($value)):
+                if (!empty($value) || ($data->getId() === 'tblItemPreset' && $rowSrc['name'] === 'priority' && ($value === 0 || $value === '0'))):
                     if ($rowSrc['truncate'] === true):
                         $value = Html::truncate($value, intdiv(150, $numFields));
                     endif;
@@ -63,6 +65,7 @@ if ($dataGridData->getDataCount() > 0):
                         if ($dataItem->{$rowSrcIcon['field']} == $rowSrcIcon['value']): ?>
                             <i class="material-icons <?php
                             echo $rowSrcIcon['icon']->getClass(); ?>"
+                               <?php if ($data->getId() === 'tblItemPreset'): ?>role="img" aria-label="<?php echo htmlspecialchars($rowSrcIcon['icon']->getTitle(), ENT_QUOTES); ?>"<?php endif; ?>
                                title="<?php
                                echo $rowSrcIcon['icon']->getTitle(); ?>"><?php
                                 echo $rowSrcIcon['icon']->getIcon(); ?></i>

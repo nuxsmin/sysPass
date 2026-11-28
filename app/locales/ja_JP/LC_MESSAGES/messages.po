@@ -1,3 +1,4 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 msgid ""
 msgstr ""
 "Project-Id-Version: sysPass\n"
@@ -18,6 +19,14 @@ msgstr ""
 "X-Poedit-SearchPath-1: lib\n"
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "すべての行を選択"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "行を選択"
 
 #: app/modules/web/themes/material-blue/views/login/index.inc
 msgid "Previous login password"
@@ -1160,12 +1169,12 @@ msgstr "暗号化"
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
 msgid "Yes"
-msgstr "Yes"
+msgstr "はい"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
 msgid "No"
-msgstr "No"
+msgstr "いいえ"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/ConfigBackupController.php:124

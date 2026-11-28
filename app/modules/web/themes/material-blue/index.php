@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2021, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -31,7 +31,8 @@ return [
         'bootstrap-material-datetimepicker.min.js',
         'material.min.js',
         'mdl-jquery-modal-dialog.min.js',
-        'app-theme.min.js'
+        'app-theme.min.js',
+        'management-accessibility.js'
     ],
     'css' => [
         'fonts.min.css',
@@ -41,6 +42,7 @@ return [
         'mdl-jquery-modal-dialog.min.css',
         'selectize-custom.min.css',
         'toastr.min.css',
-        'styles.min.css'
+        'styles.min.css',
+        'management-accessibility.css'
     ]
 ];
