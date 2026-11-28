@@ -129,6 +129,11 @@ abstract class ContextBase implements Context
         $this->context = $contextCollection;
     }
 
+    final protected function resetContext(): void
+    {
+        $this->context = null;
+    }
+
     /**
      * Devolver una variable de contexto
      *

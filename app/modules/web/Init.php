@@ -45,6 +45,7 @@ use SP\Domain\Core\Context\ContextException;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Exceptions\ConfigException;
 use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\InitializationException;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
@@ -266,10 +267,10 @@ final class Init extends HttpModuleBase
         $this->initEventHandlers($partialInit);
 
         if ($partialInit === false) {
-            if (!in_array($controller, self::NO_SESSION_ACTIVITY)) {
-                // Initialize user session context
-                $this->initUserSession();
-            }
+            $updateActivity = !in_array($controller, self::NO_SESSION_ACTIVITY, true);
+
+            // Initialize user session context (always check expiration, only bump activity when allowed)
+            $this->initUserSession($updateActivity);
 
             // Runtime plugin loading is intentionally disabled and deferred to a follow-up task
 
@@ -351,7 +352,7 @@ final class Init extends HttpModuleBase
      *
      * @throws SPException
      */
-    private function initUserSession(): void
+    private function initUserSession(bool $updateActivity = true): void
     {
         $lastActivity = $this->context->getLastActivity();
         $inMaintenance = $this->configData->isMaintenance();
@@ -361,34 +362,59 @@ final class Init extends HttpModuleBase
             && !$inMaintenance
             && time() > $lastActivity + $this->getSessionLifeTime()
         ) {
-            SessionLifecycleHandler::restart();
-        } else {
-            $sidStartTime = $this->context->getSidStartTime();
+            $this->restartSessionContext();
 
-            // Regenerate session's ID frequently to avoid fixation
-            if ($sidStartTime === 0) {
-                // Try to set PHP's session lifetime
-                @ini_set('session.gc_maxlifetime', $this->getSessionLifeTime());
-            } elseif (!$inMaintenance
-                      && SessionLifecycleHandler::needsRegenerate($sidStartTime)
-                      && $this->context->isLoggedIn()
-            ) {
-                try {
-                    CryptSession::reKey($this->context);
-                    if ($this->context instanceof Session) {
-                        $this->context->setTotpRecoveryProof(null);
-                        $this->context->setTotpCandidate(null);
-                    }
-                } catch (SPException $e) {
-                    logger($e->getMessage());
+            return;
+        }
 
-                    $this->context->invalidate();
-                    throw $e;
+        $sidStartTime = $this->context->getSidStartTime();
+
+        // Regenerate session's ID frequently to avoid fixation
+        if ($sidStartTime === 0) {
+            // Try to set PHP's session lifetime
+            @ini_set('session.gc_maxlifetime', (string)$this->getSessionLifeTime());
+        } elseif ($updateActivity
+                  && !$inMaintenance
+                  && SessionLifecycleHandler::needsRegenerate($sidStartTime)
+                  && $this->context->isLoggedIn()
+        ) {
+            try {
+                CryptSession::reKey($this->context);
+                if ($this->context instanceof Session) {
+                    $this->context->setTotpRecoveryProof(null);
+                    $this->context->setTotpCandidate(null);
                 }
-            }
+            } catch (CryptException $e) {
+                logger($e->getMessage());
 
+                $this->restartSessionContext();
+
+                return;
+            } catch (SPException $e) {
+                logger($e->getMessage());
+
+                $this->context->invalidate();
+                throw $e;
+            }
+        }
+
+        if ($updateActivity) {
             $this->context->setLastActivity(time());
         }
+    }
+
+    /**
+     * @throws SPException
+     */
+    private function restartSessionContext(): void
+    {
+        if ($this->context instanceof \SP\Domain\Core\Context\SessionContext) {
+            $this->context->restart();
+
+            return;
+        }
+
+        SessionLifecycleHandler::restart();
     }
 
     /**
