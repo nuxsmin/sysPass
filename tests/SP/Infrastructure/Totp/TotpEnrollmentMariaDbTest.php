@@ -70,6 +70,9 @@ use SP\Domain\Export\Services\BackupFile;
 use SP\Domain\File\Ports\FileHandlerInterface;
 use SP\Domain\Log\Ports\FileHandlerProvider;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
+use SP\Domain\Totp\Dtos\TotpMutationProof;
+use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Upgrade\Services\Upgrade;
 use SP\Domain\Upgrade\Services\UpgradeDatabase;
 use SP\Infrastructure\Common\Repositories\SimpleRepository;
@@ -100,10 +103,179 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
     private const NEW = 'synthetic new master password';
 
     #[Test]
+    #[TestWith([300, 0])]
+    #[TestWith([0, 300])]
+    public function testBothMutationsDenyExpiredProof(int $primaryAge, int $factorAge): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $enrollments->create(new TotpEnrollment(1, true, 'synthetic seed bytes'));
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            $now = time();
+            $proof = new TotpMutationProof(
+                $version, 'session-a', TotpMutationPurpose::Recovery, $now - $primaryAge, $now - $factorAge
+            );
+
+            self::assertNull($recovery->regenerate(1, 'session-a', $proof));
+            self::assertFalse($recovery->replace(1, 'session-a', $proof, new TotpEnrollment(1, true, 'replacement seed')));
+            self::assertEquals($version, $recovery->currentVersion(1));
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function proofExpiresWhileWaitingForTheVerifierLock(bool $primaryExpires): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $original = new TotpEnrollment(1, true, 'synthetic seed bytes');
+            $enrollments->create($original);
+            $initial = $recovery->currentVersion(1);
+            self::assertNotNull($initial);
+            $codes = $recovery->regenerate(...self::mutation($initial));
+            self::assertNotNull($codes);
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+
+            $this->withReplacementWorker($pdo, function ($input, int $threadId) use ($pdo, $version, $primaryExpires): void {
+                $pdo->beginTransaction();
+                $pdo->query('SELECT slot FROM TotpRecoveryVerifier WHERE userId = 1 AND slot = 1 FOR UPDATE')->closeCursor();
+                $now = time();
+                $expiresAt = $now + 5;
+                $this->startReplacement(
+                    $input,
+                    $version,
+                    $primaryExpires ? $expiresAt - 300 : $now,
+                    $primaryExpires ? $now : $expiresAt - 300
+                );
+                $this->awaitLockingRead($pdo, $threadId, 'SELECT slot FROM TotpRecoveryVerifier%FOR UPDATE');
+                self::assertLessThan($expiresAt, time(), 'Proof must still be fresh when the lock wait begins');
+                time_sleep_until($expiresAt + 0.05);
+                $pdo->commit();
+            });
+
+            self::assertEquals($original, $enrollments->find(1));
+            self::assertEquals($version, $recovery->currentVersion(1));
+            self::assertTrue($recovery->consume($version, $codes[0]));
+        } finally {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function mutationRequiresTheCurrentUserSessionPurposeAndBothGenerations(): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $original = new TotpEnrollment(1, true, 'synthetic seed bytes');
+            $replacement = new TotpEnrollment(1, true, 'replacement seed');
+            $enrollments->create($original);
+            $enrollments->create(new TotpEnrollment(2, true, 'another synthetic seed'));
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            [, , $grant] = self::mutation($version);
+            self::assertNull($recovery->regenerate(2, 'session-a', $grant));
+            self::assertNull($recovery->regenerate(1, 'session-b', $grant));
+            self::assertFalse($recovery->replace(1, 'session-b', $grant, $replacement));
+            self::assertFalse($recovery->replace(2, 'session-a', $grant, new TotpEnrollment(2, true, 'replacement seed')));
+            self::assertFalse($recovery->replace(1, 'session-a', $grant, new TotpEnrollment(2, true, 'replacement seed')));
+            self::assertFalse($recovery->replace(1, 'session-a', $grant, new TotpEnrollment(1, false, 'synthetic seed bytes')));
+            $now = time();
+            $replaceOnly = new TotpMutationProof($version, 'session-a', TotpMutationPurpose::Replace, $now, $now);
+            $regenerateOnly = new TotpMutationProof($version, 'session-a', TotpMutationPurpose::Regenerate, $now, $now);
+            self::assertNull($recovery->regenerate(1, 'session-a', $replaceOnly));
+            self::assertFalse($recovery->replace(1, 'session-a', $regenerateOnly, $replacement));
+            $staleEnrollment = new TotpRecoveryVersion(
+                1,
+                TotpRecoveryVersion::initial(1)->enrollmentGeneration,
+                $version->setGeneration
+            );
+            foreach ([$staleEnrollment, $version->nextSet()] as $stale) {
+                [, , $proof] = self::mutation($stale);
+                self::assertNull($recovery->regenerate(1, 'session-a', $proof));
+                self::assertFalse($recovery->replace(1, 'session-a', $proof, $replacement));
+            }
+            self::assertEquals($version, $recovery->currentVersion(1));
+            self::assertEquals($original, $enrollments->find(1));
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function waitingMutationRejectsTheSameGrantAfterTheWinnerCommits(): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $original = new TotpEnrollment(1, true, 'synthetic seed bytes');
+            $enrollments->create($original);
+            $initial = $recovery->currentVersion(1);
+            self::assertNotNull($initial);
+            $oldCodes = $recovery->regenerate(...self::mutation($initial));
+            self::assertNotNull($oldCodes);
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            self::assertTrue($recovery->consume($version, $oldCodes[0]));
+            $now = time();
+            $proof = new TotpMutationProof($version, 'session-a', TotpMutationPurpose::Recovery, $now, $now);
+            $this->withReplacementWorker(
+                $pdo,
+                function ($input, int $threadId) use ($pdo, $lock, $enrollments, $proof, $version, $now): void {
+                    $fence = $this->createStub(RequestLockPort::class);
+                    $fence->method('isActive')->willReturnCallback($lock->isActive(...));
+                    $fence->method('protectWrite')->willReturnCallback(
+                        function (PDO $connection) use ($lock, $input, $threadId, $version, $now): void {
+                            $lock->protectWrite($connection);
+                            // Pause the winner inside its write transaction, with the User locked.
+                            $connection->query('SELECT id FROM User WHERE id = 1 FOR UPDATE')->closeCursor();
+                            $this->startReplacement($input, $version, $now, $now);
+                            $this->awaitLockingRead($connection, $threadId, 'SELECT isDisabled FROM `User`%FOR UPDATE');
+                        }
+                    );
+                    $winner = new TotpRecoveryStorage($this->storage($pdo), $fence, new HashServiceAdapter(), $enrollments);
+                    self::assertNotNull($winner->regenerate(1, 'session-a', $proof));
+                }
+            );
+            self::assertNull($recovery->regenerate(1, 'session-a', $proof));
+            self::assertEquals($original, $enrollments->find(1));
+            $updated = $recovery->currentVersion(1);
+            self::assertNotNull($updated);
+            self::assertSame($version->enrollmentGeneration, $updated->enrollmentGeneration);
+            self::assertNotSame($version->setGeneration, $updated->setGeneration);
+            self::assertFalse($recovery->consume($updated, $oldCodes[1]));
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
     public function recoveryCodesAreScopedSingleUseAndReplacedAsASet(): void
     {
         [$pdo, $lock, $keys, $enrollments, $rotation, $request] = $this->fixture();
-        $recovery = $this->recovery($pdo, $lock);
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
         $lock->acquire();
         try {
             $keys->set(self::OLD);
@@ -112,7 +284,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $enrollments->create(new TotpEnrollment(2, false, 'inactive synthetic seed'));
             $initial = $recovery->currentVersion(1);
             self::assertNotNull($initial);
-            $codes = $recovery->regenerate($initial);
+            $codes = $recovery->regenerate(...self::mutation($initial));
             self::assertNotNull($codes);
             self::assertCount(10, $codes);
             self::assertCount(10, array_unique($codes));
@@ -129,12 +301,12 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             self::assertFalse($recovery->consume($initial, $codes[0]));
             self::assertTrue($recovery->consume($version, $codes[0]));
             self::assertFalse($recovery->consume($version, $codes[0]));
-            self::assertNull($recovery->regenerate($initial));
-            self::assertNotNull($recovery->regenerate($version));
+            self::assertNull($recovery->regenerate(...self::mutation($initial)));
+            self::assertNotNull($recovery->regenerate(...self::mutation($version)));
             $updated = $recovery->currentVersion(1);
             self::assertNotNull($updated);
             self::assertFalse($recovery->consume($updated, $codes[1]));
-            $inactiveCodes = $recovery->regenerate($otherVersion);
+            $inactiveCodes = $recovery->regenerate(...self::mutation($otherVersion));
             self::assertNotNull($inactiveCodes);
             $inactiveVersion = $recovery->currentVersion(2);
             self::assertNotNull($inactiveVersion);
@@ -159,20 +331,21 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
     public function recoveryRollbackPreservesTheOldSetAndDoesNotSpendTheCode(): void
     {
         [$pdo, $lock, $keys, $enrollments] = $this->fixture();
-        $recovery = $this->recovery($pdo, $lock);
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
         $lock->acquire();
         try {
             $keys->set(self::OLD);
             $enrollments->create(new TotpEnrollment(1, true, 'synthetic seed bytes'));
             $initial = $recovery->currentVersion(1);
             self::assertNotNull($initial);
-            $codes = $recovery->regenerate($initial);
+            $codes = $recovery->regenerate(...self::mutation($initial));
             self::assertNotNull($codes);
             $version = $recovery->currentVersion(1);
             self::assertNotNull($version);
             $pdo->exec("CREATE TRIGGER reject_verifier_insert BEFORE INSERT ON TotpRecoveryVerifier FOR EACH ROW
                 BEGIN IF NEW.slot = 5 THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic write failure'; END IF; END");
-            $this->assertRejected(static fn() => $recovery->regenerate($version), 'Unable to update TOTP recovery storage');
+            $grant = self::mutation($version);
+            $this->assertRejected(static fn() => $recovery->regenerate(...$grant), 'Unable to update TOTP recovery storage');
             self::assertFalse($pdo->inTransaction());
             self::assertEquals($version, $recovery->currentVersion(1));
             $pdo->exec('DROP TRIGGER reject_verifier_insert');
@@ -184,6 +357,50 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $pdo->exec('DROP TRIGGER reject_verifier_delete');
             self::assertTrue($recovery->consume($version, $codes[0]));
             self::assertTrue($recovery->consume($version, $codes[9]));
+            self::assertNotNull($recovery->regenerate(...$grant));
+            self::assertNull($recovery->regenerate(...$grant));
+            [$userId, $session, $proof] = $grant;
+            self::assertFalse($recovery->replace($userId, $session, $proof, new TotpEnrollment(1, true, 'replacement seed')));
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function replacementRollbackPreservesTheEnrollmentCodesAndGrant(): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $original = new TotpEnrollment(1, true, 'synthetic seed bytes');
+            $replacement = new TotpEnrollment(1, true, 'replacement seed');
+            $enrollments->create($original);
+            $initial = $recovery->currentVersion(1);
+            self::assertNotNull($initial);
+            $codes = $recovery->regenerate(...self::mutation($initial));
+            self::assertNotNull($codes);
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            [$userId, $session, $proof] = self::mutation($version);
+            $pdo->exec("CREATE TRIGGER reject_generation_update BEFORE UPDATE ON TotpRecoverySet FOR EACH ROW
+                SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic write failure'");
+            $this->assertRejected(
+                static fn() => $recovery->replace($userId, $session, $proof, $replacement),
+                'Unable to update TOTP recovery storage'
+            );
+            $pdo->exec('DROP TRIGGER reject_generation_update');
+            self::assertEquals($original, $enrollments->find(1));
+            self::assertEquals($version, $recovery->currentVersion(1));
+            self::assertTrue($recovery->consume($version, $codes[0]));
+            self::assertTrue($recovery->replace($userId, $session, $proof, $replacement));
+            self::assertNull($recovery->regenerate($userId, $session, $proof));
+            $updated = $recovery->currentVersion(1);
+            self::assertNotNull($updated);
+            self::assertNotSame($version->enrollmentGeneration, $updated->enrollmentGeneration);
+            self::assertFalse($recovery->consume($updated, $codes[1]));
         } finally {
             $keys->clear();
             $lock->release();
@@ -194,26 +411,26 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
     public function recoveryWritesRequireTheRequestFenceAndSerializeOnTheUser(): void
     {
         [$pdo, $lock, $keys, $enrollments] = $this->fixture();
-        $recovery = $this->recovery($pdo, $lock);
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
         $this->assertRejected(static fn() => $recovery->currentVersion(1), 'requires a request lock');
         $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database, 'root', getenv('DB_PASS') ?: '');
         $writer->exec('SET innodb_lock_wait_timeout = 1');
-        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter());
+        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments);
         $lock->acquire();
         try {
             $keys->set(self::OLD);
             $enrollments->create(new TotpEnrollment(1, true, 'synthetic seed bytes'));
             $initial = $recovery->currentVersion(1);
             self::assertNotNull($initial);
-            $codes = $recovery->regenerate($initial);
+            $codes = $recovery->regenerate(...self::mutation($initial));
             self::assertNotNull($codes);
             $version = $recovery->currentVersion(1);
             self::assertNotNull($version);
 
             $pdo->beginTransaction();
             $pdo->exec('UPDATE User SET isDisabled = 1 WHERE id = 1');
-            $this->assertRejected(static fn() => $recovery->regenerate($version), 'requires a request lock');
+            $this->assertRejected(static fn() => $recovery->regenerate(...self::mutation($version)), 'requires a request lock');
             self::assertTrue($pdo->inTransaction());
             $this->assertRejected(static fn() => $competing->consume($version, $codes[0]), 'Unable to update TOTP recovery storage');
             self::assertFalse($writer->inTransaction());
@@ -221,7 +438,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
 
             self::assertNull($competing->currentVersion(1));
             self::assertFalse($competing->consume($version, $codes[0]));
-            self::assertNull($competing->regenerate($version));
+            self::assertNull($competing->regenerate(...self::mutation($version)));
             $pdo->exec('UPDATE User SET isDisabled = 0 WHERE id = 1');
             $hash = $this->createStub(HashService::class);
             $hash->method('checkHashKey')->willReturnCallback(
@@ -232,7 +449,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
                     return true;
                 }
             );
-            $overlapping = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash);
+            $overlapping = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments);
             self::assertFalse($overlapping->consume($version, $codes[0]));
             $pdo->exec('DELETE FROM User WHERE id = 1');
             self::assertNull($competing->currentVersion(1));
@@ -242,7 +459,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $newVersion = $recovery->currentVersion(1);
             self::assertNotNull($newVersion);
             self::assertNotSame($version->enrollmentGeneration, $newVersion->enrollmentGeneration);
-            self::assertNull($competing->regenerate($version));
+            self::assertNull($competing->regenerate(...self::mutation($version)));
         } finally {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
@@ -256,10 +473,10 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
     public function aConsumeVerifiedBeforeRegenerationCannotSpendAReplacementCode(): void
     {
         [$pdo, $lock, $keys, $enrollments] = $this->fixture();
-        $recovery = $this->recovery($pdo, $lock);
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
         $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database, 'root', getenv('DB_PASS') ?: '');
-        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter());
+        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments);
 
         $lock->acquire();
         try {
@@ -267,7 +484,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $enrollments->create(new TotpEnrollment(1, true, 'synthetic seed bytes'));
             $initial = $recovery->currentVersion(1);
             self::assertNotNull($initial);
-            $codes = $recovery->regenerate($initial);
+            $codes = $recovery->regenerate(...self::mutation($initial));
             self::assertNotNull($codes);
             $version = $recovery->currentVersion(1);
             self::assertNotNull($version);
@@ -277,12 +494,12 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $hash->expects(self::once())->method('checkHashKey')->willReturnCallback(
                 static function (string $value, string $verifier) use ($competing, $version, &$replacement): bool {
                     self::assertTrue((new HashServiceAdapter())->checkHashKey($value, $verifier));
-                    $replacement = $competing->regenerate($version);
+                    $replacement = $competing->regenerate(...self::mutation($version));
 
                     return true;
                 }
             );
-            $consumer = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash);
+            $consumer = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments);
             self::assertFalse($consumer->consume($version, $codes[0]));
 
             $updated = $recovery->currentVersion(1);
@@ -302,7 +519,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
     public function regenerationRejectsNontransactionalVerifierStorageBeforeWriting(): void
     {
         [$pdo, $lock, $keys, $enrollments] = $this->fixture();
-        $recovery = $this->recovery($pdo, $lock);
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
         $lock->acquire();
         try {
             $keys->set(self::OLD);
@@ -312,7 +529,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $pdo->exec('ALTER TABLE TotpRecoveryVerifier DROP FOREIGN KEY fk_TotpRecoveryVerifier_userId');
             $pdo->exec('ALTER TABLE TotpRecoveryVerifier ENGINE=MyISAM');
 
-            $this->assertRejected(static fn() => $recovery->regenerate($initial), 'requires InnoDB');
+            $this->assertRejected(static fn() => $recovery->regenerate(...self::mutation($initial)), 'requires InnoDB');
             self::assertFalse($pdo->inTransaction());
             self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
         } finally {
@@ -587,7 +804,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertSame(UpgradeDatabase::TOTP_SCHEMA_VERSION, $config->getDatabaseVersion());
         self::assertSame('320.0', $config->getAppVersion());
         $pdo->exec('DROP TABLE TotpRecoveryVerifier');
-        $this->recovery($pdo, $this->createStub(RequestLockPort::class));
+        $this->installRecoverySchema($pdo);
         $pdo->exec('ALTER TABLE TotpRecoveryVerifier ADD UNIQUE INDEX unique_slot (slot)');
         $this->assertRejected(static fn() => $upgrade->upgrade('320.0', $config), 'Incompatible TOTP recovery verifier table');
         self::assertSame(UpgradeDatabase::TOTP_SCHEMA_VERSION, $config->getDatabaseVersion());
@@ -637,10 +854,10 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         $enrollments->create($second);
         $requestLock = $this->createStub(RequestLockPort::class);
         $requestLock->method('isActive')->willReturn(true);
-        $recovery = new TotpRecoveryStorage($storage, $requestLock, new HashServiceAdapter());
+        $recovery = new TotpRecoveryStorage($storage, $requestLock, new HashServiceAdapter(), $enrollments);
         $initial = $recovery->currentVersion(1);
         self::assertNotNull($initial);
-        $codes = $recovery->regenerate($initial);
+        $codes = $recovery->regenerate(...self::mutation($initial));
         self::assertNotNull($codes);
         $version = $recovery->currentVersion(1);
         self::assertNotNull($version);
@@ -651,14 +868,14 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         $config->setDbName($pdo->query('SELECT DATABASE()')->fetchColumn());
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $config->getDbName(), 'root', getenv('DB_PASS') ?: '');
         $writer->exec('SET innodb_lock_wait_timeout = 1');
-        $competing = new TotpRecoveryStorage($this->storage($writer), $requestLock, new HashServiceAdapter());
+        $competing = new TotpRecoveryStorage($this->storage($writer), $requestLock, new HashServiceAdapter(), $enrollments);
         $queries = new QueryFactoryAdapter();
         $queryFactory = $this->createStub(QueryFactoryInterface::class);
         $regenerated = false;
         $queryFactory->method('buildQuery')->willReturnCallback(
             static function (string $sql, array $values) use ($queries, $competing, $version, &$regenerated): QueryInterface {
                 if ($sql === 'SELECT * FROM `TotpRecoverySet`') {
-                    self::assertNotNull($competing->regenerate($version));
+                    self::assertNotNull($competing->regenerate(...self::mutation($version)));
                     $regenerated = true;
                 }
 
@@ -796,14 +1013,104 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertSame($request->getCurrentHash(), $pdo->query("SELECT value FROM Config WHERE parameter = 'masterPwd'")->fetchColumn());
     }
 
-    private function recovery(PDO $pdo, RequestLockPort $lock): TotpRecoveryStorage
+    /** @param callable(resource, int): void $duringWait */
+    private function withReplacementWorker(PDO $pdo, callable $duringWait): void
+    {
+        $worker = proc_open(
+            [PHP_BINARY, '-d', 'display_errors=stderr', __DIR__ . '/RecoveryMutationWorker.inc'],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($worker);
+        [$input, $output, $errors] = $pipes;
+        stream_set_timeout($output, 25);
+        stream_set_blocking($errors, false);
+        $exited = false;
+        try {
+            fwrite($input, $pdo->query('SELECT DATABASE()')->fetchColumn() . "\n");
+            $ready = fgets($output);
+            $threadId = (int)$ready;
+            self::assertGreaterThan(0, $threadId, (string)$ready . stream_get_contents($errors));
+            try {
+                $duringWait($input, $threadId);
+            } catch (\Throwable $failure) {
+                $diagnostic = stream_get_contents($errors);
+                if ($diagnostic !== false && $diagnostic !== '') {
+                    throw new \RuntimeException($diagnostic, 0, $failure);
+                }
+                throw $failure;
+            }
+            $result = fgets($output);
+            self::assertSame("denied\n", $result, (string)stream_get_contents($errors));
+            $exited = true;
+        } finally {
+            if (!$exited) {
+                proc_terminate($worker);
+            }
+            foreach ($pipes as $pipe) {
+                fclose($pipe);
+            }
+            $exitCode = proc_close($worker);
+        }
+        self::assertSame(0, $exitCode);
+    }
+
+    /** @param resource $input */
+    private function startReplacement($input, TotpRecoveryVersion $version, int $primary, int $factor): void
+    {
+        $request = json_encode(
+            [$version->enrollmentGeneration, $version->setGeneration, $primary, $factor],
+            JSON_THROW_ON_ERROR
+        );
+        fwrite($input, $request . "\n");
+    }
+
+    private function awaitLockingRead(PDO $blocker, int $waitingThread, string $queryPattern): void
+    {
+        // MariaDB 10.3 can omit waiting locking reads from INNODB_LOCK_WAITS.
+        // The exact read cannot finish while this connection holds its target row.
+        $wait = $blocker->prepare(
+            'SELECT 1 FROM information_schema.PROCESSLIST WHERE ID = ? AND INFO LIKE ?'
+        );
+        $deadline = hrtime(true) + 4_000_000_000;
+        do {
+            $wait->execute([$waitingThread, $queryPattern]);
+            $blocked = $wait->fetchColumn() !== false;
+            $wait->closeCursor();
+            if ($blocked) {
+                return;
+            }
+            usleep(50_000);
+        } while (hrtime(true) < $deadline);
+
+        self::fail('The competing mutation did not reach the expected locking read');
+    }
+
+    private function recovery(PDO $pdo, RequestLockPort $lock, TotpEnrollmentStorage $enrollments): TotpRecoveryStorage
+    {
+        $this->installRecoverySchema($pdo);
+
+        return new TotpRecoveryStorage($this->storage($pdo), $lock, new HashServiceAdapter(), $enrollments);
+    }
+
+    private function installRecoverySchema(PDO $pdo): void
     {
         $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . '/schemas/40026112702.sql');
         foreach ($schema->parse('$$') as $statement) {
             $pdo->exec($statement);
         }
+    }
 
-        return new TotpRecoveryStorage($this->storage($pdo), $lock, new HashServiceAdapter());
+    /** @return array{int, string, TotpMutationProof} */
+    private static function mutation(TotpRecoveryVersion $version): array
+    {
+        $now = time();
+
+        return [
+            $version->userId,
+            'session-a',
+            new TotpMutationProof($version, 'session-a', TotpMutationPurpose::Recovery, $now, $now),
+        ];
     }
 
     /** @return array{PDO, RequestLockPort, ValidatedMasterKeyStore, TotpEnrollmentStorage, MasterPass, UpdateMasterPassRequest, PDO} */

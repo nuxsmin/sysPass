@@ -64,7 +64,7 @@ final class TotpEnrollmentStorage implements TotpEnrollmentRepository, TotpEnrol
 
     public function create(#[\SensitiveParameter] TotpEnrollment $enrollment): void
     {
-        [$payload, $key] = $this->encrypt($enrollment, $this->masterKeyStore->get());
+        [$payload, $key] = $this->encode($enrollment);
         $connection = $this->storage->getConnection();
         $ownsTransaction = !$connection->inTransaction();
         if ($ownsTransaction) {
@@ -95,6 +95,12 @@ final class TotpEnrollmentStorage implements TotpEnrollmentRepository, TotpEnrol
             }
             throw $e;
         }
+    }
+
+    /** @return array{string, string} */
+    public function encode(#[\SensitiveParameter] TotpEnrollment $enrollment): array
+    {
+        return $this->encrypt($enrollment, $this->masterKeyStore->get());
     }
 
     public function rotate(

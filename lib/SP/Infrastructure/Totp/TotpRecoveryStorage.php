@@ -32,6 +32,9 @@ use PDOStatement;
 use SP\Domain\Crypt\Ports\HashService;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Totp\Dtos\TotpEnrollment;
+use SP\Domain\Totp\Dtos\TotpMutationProof;
+use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
@@ -42,7 +45,8 @@ final readonly class TotpRecoveryStorage implements TotpRecoveryRepository
     public function __construct(
         private DbStorageHandler $storage,
         private MasterPasswordRequestLock $requestLock,
-        private HashService $hash
+        private HashService $hash,
+        private TotpEnrollmentStorage $enrollments
     ) {
     }
 
@@ -111,39 +115,97 @@ final readonly class TotpRecoveryStorage implements TotpRecoveryRepository
         }, $connection);
     }
 
-    public function regenerate(TotpRecoveryVersion $expected): ?array
+    public function regenerate(int $userId, string $sessionBinding, TotpMutationProof $proof): ?array
     {
         $connection = $this->storage->getConnection();
         $this->assertCanStart($connection);
-        $next = $expected->nextSet();
+        $next = $proof->version->nextSet();
         $codes = TotpRecoveryCode::generateSet();
         $verifiers = [];
         foreach ($codes as $slot => $code) {
             $verifiers[$slot] = $this->hash->hashKey(TotpRecoveryCode::hashInput($next, $code));
         }
 
-        return $this->transaction(function (PDO $connection) use ($expected, $next, $codes, $verifiers): ?array {
-            if (!$this->matches($connection, $expected)) {
+        return $this->transaction(function (PDO $connection) use ($userId, $sessionBinding, $proof, $next, $codes, $verifiers): ?array {
+            if (!$this->allowsMutation($connection, $userId, $sessionBinding, $proof, TotpMutationPurpose::Regenerate)) {
                 return null;
             }
-            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$expected->userId]);
+            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
             foreach ($verifiers as $slot => $verifier) {
                 $this->execute(
                     $connection,
                     'INSERT INTO TotpRecoveryVerifier (userId, slot, verifier) VALUES (?, ?, ?)',
-                    [$expected->userId, $slot, $verifier]
+                    [$userId, $slot, $verifier]
                 );
             }
             if ($this->execute(
                 $connection,
                 'UPDATE TotpRecoverySet SET setGeneration = ? WHERE userId = ?',
-                [$next->setGeneration, $expected->userId]
+                [$next->setGeneration, $userId]
             )->rowCount() !== 1) {
                 throw $this->writeFailed();
             }
 
             return array_values($codes);
         }, $connection);
+    }
+
+    public function replace(
+        int $userId,
+        string $sessionBinding,
+        TotpMutationProof $proof,
+        #[\SensitiveParameter] TotpEnrollment $replacement
+    ): bool {
+        if ($replacement->userId !== $userId || !$replacement->active) {
+            return false;
+        }
+
+        $connection = $this->storage->getConnection();
+        $this->assertCanStart($connection);
+        [$payload, $key] = $this->enrollments->encode($replacement);
+        $next = TotpRecoveryVersion::initial($userId);
+
+        return $this->transaction(function (PDO $connection) use ($userId, $sessionBinding, $proof, $next, $payload, $key): bool {
+            if (!$this->allowsMutation($connection, $userId, $sessionBinding, $proof, TotpMutationPurpose::Replace)) {
+                return false;
+            }
+            if ($this->execute(
+                $connection,
+                'UPDATE TotpEnrollment SET payload = ?, protectedKey = ? WHERE userId = ?',
+                [$payload, $key, $userId]
+            )->rowCount() !== 1) {
+                throw $this->writeFailed();
+            }
+            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
+            if ($this->execute(
+                $connection,
+                'UPDATE TotpRecoverySet SET enrollmentGeneration = ?, setGeneration = ? WHERE userId = ?',
+                [$next->enrollmentGeneration, $next->setGeneration, $userId]
+            )->rowCount() !== 1) {
+                throw $this->writeFailed();
+            }
+
+            return true;
+        }, $connection);
+    }
+
+    private function allowsMutation(
+        PDO $connection,
+        int $userId,
+        string $sessionBinding,
+        TotpMutationProof $proof,
+        TotpMutationPurpose $purpose
+    ): bool {
+        if ($proof->version->userId !== $userId || !$this->matches($connection, $proof->version)) {
+            return false;
+        }
+        $this->execute(
+            $connection,
+            'SELECT slot FROM TotpRecoveryVerifier WHERE userId = ? ORDER BY slot FOR UPDATE',
+            [$userId]
+        )->closeCursor();
+
+        return $proof->permits($userId, $sessionBinding, $purpose, time());
     }
 
     private function matches(PDO $connection, TotpRecoveryVersion $expected): bool

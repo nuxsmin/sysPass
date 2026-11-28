@@ -26,9 +26,11 @@ declare(strict_types=1);
 
 namespace SP\Domain\Totp\Ports;
 
+use SP\Domain\Totp\Dtos\TotpEnrollment;
+use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 
-/** Persistence for recovery codes. Callers enforce authentication policy, proof freshness and attempt limits. */
+/** Recovery persistence. Callers verify credentials and enforce attempt limits. */
 interface TotpRecoveryRepository
 {
     /** Capture the generation after primary authentication and before verifying the existing factor. */
@@ -38,9 +40,23 @@ interface TotpRecoveryRepository
     public function consume(TotpRecoveryVersion $expected, #[\SensitiveParameter] string $code): bool;
 
     /**
-     * Replace the captured set. Return plaintext only after commit, or null if the version no longer applies.
+     * Replace the set using proof from the authenticated session. The actor
+     * and session binding must come from trusted server-side context.
+     * Return plaintext only after commit, or null if proof is denied.
      *
      * @return list<string>|null
      */
-    public function regenerate(TotpRecoveryVersion $expected): ?array;
+    public function regenerate(int $userId, string $sessionBinding, TotpMutationProof $proof): ?array;
+
+    /**
+     * Commit a confirmed, active replacement and revoke the previous set.
+     * The caller verifies possession of the replacement before confirming it.
+     * The actor and session binding come from trusted server-side context.
+     */
+    public function replace(
+        int $userId,
+        string $sessionBinding,
+        TotpMutationProof $proof,
+        #[\SensitiveParameter] TotpEnrollment $replacement
+    ): bool;
 }
