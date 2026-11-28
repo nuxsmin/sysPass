@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 /**
  * Explicit tier selections. A run without SP_UI_SPECS executes exactly one
  * tier's spec files, never "everything under specs/". Tier A stays the default.
@@ -22,7 +23,7 @@ export const TIER_INSTALL_SPECS = ['install.spec.ts'];
 
 export const TIER_WIRING_SPECS = ['adminNavigation.wiring.spec.ts'];
 
-export const TIER_WRITE_SPECS = ['accountCreate.write.spec.ts', 'accountEdit.write.spec.ts', 'accountDelete.write.spec.ts', 'accountListFiles.write.spec.ts', 'accountManagerDelete.write.spec.ts', 'authTokenDelete.write.spec.ts', 'itemMetadataDelete.write.spec.ts', 'notificationDelete.write.spec.ts', 'notificationSave.write.spec.ts', 'userGroupDelete.write.spec.ts', 'userDelete.write.spec.ts', 'userEditPass.write.spec.ts', 'userProfileDelete.write.spec.ts'];
+export const TIER_WRITE_SPECS = ['accountCreate.write.spec.ts', 'accountVisual.write.spec.ts', 'accountEdit.write.spec.ts', 'accountDelete.write.spec.ts', 'accountListFiles.write.spec.ts', 'accountManagerDelete.write.spec.ts', 'authTokenDelete.write.spec.ts', 'itemMetadataDelete.write.spec.ts', 'notificationDelete.write.spec.ts', 'notificationSave.write.spec.ts', 'userGroupDelete.write.spec.ts', 'userDelete.write.spec.ts', 'userEditPass.write.spec.ts', 'userProfileDelete.write.spec.ts'];
 
 export const TIER_DISCOVERY_SPECS = ['discovery.spec.ts'];
 

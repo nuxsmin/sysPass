@@ -244,6 +244,9 @@ sysPass.Triggers = function (log) {
                 }
 
                 sysPassApp.requests.getActionCall(lastHistory, lastHistory.callback);
+            } else if ($(this).closest('.sp-account-page').find('#frmAccount[data-action-route="account/saveCreate"]').length > 0) {
+                // A directly loaded create page has no in-app navigation history.
+                window.location.assign(window.location.pathname);
             }
         }).on("submit", ".form-action", function (e) {
             e.preventDefault();

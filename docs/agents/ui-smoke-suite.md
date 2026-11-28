@@ -145,7 +145,7 @@ other token is a usage error (exit 2), not an unknown observation.
 | Tier A (default) | `TESTS_UI_ENABLED=true ./scripts/ui-smoke.sh` | `login.spec.ts`, `shell.spec.ts` |
 | Tier B | `TESTS_UI_ENABLED=true SP_UI_TIER=B ./scripts/ui-smoke.sh` | Seven in-shell index specs |
 | Navigation wiring (reporting only) | `TESTS_UI_ENABLED=true SP_UI_TIER=WIRING ./scripts/ui-smoke.sh` | `adminNavigation.wiring.spec.ts` |
-| Account create and delete write (reporting only) | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE ./scripts/ui-smoke.sh` | `accountCreate.write.spec.ts`, `accountDelete.write.spec.ts` |
+| Account and management writes (reporting only) | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE ./scripts/ui-smoke.sh` | Account creation, visual and control regression, editing, deletion, and management write specs listed in `tests/ui/src/tiers.mjs` |
 | Installer only | `TESTS_UI_ENABLED=true SP_UI_TIER=INSTALL ./scripts/ui-smoke.sh` | `install.spec.ts` |
 | Tier A + installer | `TESTS_UI_ENABLED=true SP_UI_TIER=A SP_UI_INSTALL=1 ./scripts/ui-smoke.sh` | Seeded specs first, wizard last |
 | Tier B + installer | `TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_INSTALL=1 ./scripts/ui-smoke.sh` | Seeded specs first, wizard last |

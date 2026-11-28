@@ -73,6 +73,36 @@ test('account create submits through the JS form and persists the account', asyn
     await createLink.click();
     await tracker.waitForReady(createContract, createSince);
 
+    const nameInput = page.locator('#name');
+    await expect(nameInput.locator('..')).not.toHaveClass(/is-invalid/);
+    expect(await nameInput.evaluate((element: HTMLInputElement) => element.validity.valueMissing)).toBe(true);
+    await nameInput.focus();
+    await nameInput.blur();
+    await expect(nameInput).toHaveAttribute('aria-describedby', 'account-name-error');
+    await expect(page.locator('#account-name-error')).toBeVisible();
+
+    for (const destination of ['client_id', 'category_id', 'tags']) {
+      const add = page.locator(`button.btn-add-select[data-item-dst="${destination}"]`);
+      await expect(add).toHaveCount(1);
+      await expect(add).toHaveAttribute('type', 'button');
+      await expect(add).toHaveAccessibleName(/\S/);
+      await add.focus();
+      await expect(add).toBeFocused();
+    }
+
+    const passwordInput = page.locator('#frmAccount input[name="password"]');
+    const passwordActions = passwordInput.locator('..').locator('..').locator('.password-actions');
+    for (const width of [375, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const inputBox = await passwordInput.boundingBox();
+      const actionsBox = await passwordActions.boundingBox();
+      expect(inputBox).not.toBeNull();
+      expect(actionsBox).not.toBeNull();
+      expect(Math.abs(inputBox!.y + inputBox!.height / 2 - (actionsBox!.y + actionsBox!.height / 2))).toBeLessThan(20);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+
     const suffix = uniqueSuffix();
     const name = `E2E UI WRITE ${suffix}`;
     const login = `ui-write-${suffix}`;

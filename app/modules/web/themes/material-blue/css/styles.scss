@@ -297,6 +297,26 @@
       padding: 0;
     }
 
+    #account-panel td.sp-account-password {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-space-1);
+
+      .mdl-textfield {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .password-actions {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+        width: auto;
+
+        i { margin-right: 0; }
+      }
+    }
+
     #account-panel .lowres-title {
       display: none;
     }
@@ -320,14 +340,36 @@
     }
 
     #account-panel .selectize-control {
+      display: flex;
+      align-items: center;
       width: 100%;
       min-width: 0;
       max-width: 24rem;
     }
 
     #account-panel .selectize-input {
+      flex: 1 1 auto;
+      min-width: 0;
       width: 100%;
       padding-right: var(--sp-space-6);
+    }
+
+    #account-panel .sp-account-add {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--sp-radius-sm);
+      background: transparent;
+      color: var(--sp-accent);
+      cursor: pointer;
+
+      .material-icons { font-size: 20px; }
+      &:hover { background: var(--sp-surface-alt); }
     }
 
     #account-panel .selectize-input > [data-value] {

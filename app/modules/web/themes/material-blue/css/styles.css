@@ -879,6 +879,24 @@ body.userpassreset footer a:visited {
   min-width: 0;
   padding: 0;
 }
+#content .sp-account-page #account-panel td.sp-account-password {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-space-1);
+}
+#content .sp-account-page #account-panel td.sp-account-password .mdl-textfield {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#content .sp-account-page #account-panel td.sp-account-password .password-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto;
+}
+#content .sp-account-page #account-panel td.sp-account-password .password-actions i {
+  margin-right: 0;
+}
 #content .sp-account-page #account-panel .lowres-title {
   display: none;
 }
@@ -897,13 +915,37 @@ body.userpassreset footer a:visited {
   max-width: none;
 }
 #content .sp-account-page #account-panel .selectize-control {
+  display: flex;
+  align-items: center;
   width: 100%;
   min-width: 0;
   max-width: 24rem;
 }
 #content .sp-account-page #account-panel .selectize-input {
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   padding-right: var(--sp-space-6);
+}
+#content .sp-account-page #account-panel .sp-account-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sp-radius-sm);
+  background: transparent;
+  color: var(--sp-accent);
+  cursor: pointer;
+}
+#content .sp-account-page #account-panel .sp-account-add .material-icons {
+  font-size: 20px;
+}
+#content .sp-account-page #account-panel .sp-account-add:hover {
+  background: var(--sp-surface-alt);
 }
 #content .sp-account-page #account-panel .selectize-input > [data-value] {
   max-width: 100%;
