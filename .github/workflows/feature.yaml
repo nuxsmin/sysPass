@@ -1,8 +1,10 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 name: Feature Build & Test
 
 on:
   push:
-    branches: [ master ]
+    branches: [ main ]
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -10,7 +12,7 @@ on:
       - '.kilo/**'
       - '.ai-cli/**'
   pull_request:
-    branches: [ master, 'feat/*' ]
+    branches: [ main, 'feat/*' ]
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -186,6 +188,8 @@ jobs:
             base="$(git merge-base "$PR_BASE_SHA" HEAD)"
           elif [ -n "$PUSH_BEFORE_SHA" ] && [[ ! "$PUSH_BEFORE_SHA" =~ ^0+$ ]]; then
             base="$PUSH_BEFORE_SHA"
+          elif git rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+            base="$(git merge-base origin/main HEAD)"
           elif git rev-parse --verify --quiet origin/master >/dev/null 2>&1; then
             base="$(git merge-base origin/master HEAD)"
           fi

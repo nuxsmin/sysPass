@@ -1,3 +1,5 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 name: UI Smoke Tier B
 
 # Tier B has its own daily observation history. It is a separate workflow so a
@@ -11,7 +13,7 @@ name: UI Smoke Tier B
 on:
   workflow_dispatch:
   schedule:
-    # Once a day against master, independent of the Tier A schedule.
+    # Once a day against main, independent of the Tier A schedule.
     - cron: '47 4 * * *'
 
 permissions:
