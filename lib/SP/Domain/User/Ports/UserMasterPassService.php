@@ -46,7 +46,8 @@ interface UserMasterPassService
     public function updateFromOldPass(
         string       $oldUserPass,
         UserLoginDto $userLoginDto,
-        UserDto $userDto
+        UserDto $userDto,
+        ?callable $defer = null
     ): UserMasterPassDto;
 
     /**
@@ -70,7 +71,13 @@ interface UserMasterPassService
      * @return UserMasterPassDto
      * @throws ServiceException
      */
-    public function updateOnLogin(string $userMasterPass, UserLoginDto $userLoginDto, int $userId): UserMasterPassDto;
+    public function updateOnLogin(
+        string $userMasterPass,
+        UserLoginDto $userLoginDto,
+        int $userId,
+        ?UserDto $expected = null,
+        ?callable $defer = null
+    ): UserMasterPassDto;
 
     /**
      * Update the user's master password in the database

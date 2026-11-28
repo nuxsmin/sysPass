@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\User\Repositories;
 
+use SP\Domain\User\Dtos\UserDto;
+
 use Exception;
 use JsonException;
 use SP\Domain\Account\Models\Account as AccountModel;
@@ -124,15 +126,22 @@ final class User extends BaseRepository implements UserRepository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updatePassById(UserModel $user): int
+    public function updatePassById(UserModel $user, ?string $expectedPass = null): int
     {
+        $columns = $expectedPass === null
+            ? ['pass', 'isChangePass', 'isChangedPass', 'isMigrate']
+            : ['pass', 'isMigrate'];
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols($user->toArray(['pass', 'isChangePass', 'isChangedPass', 'isMigrate']))
+            ->cols($user->toArray($columns))
             ->set('lastUpdate', 'NOW()')
             ->set('hashSalt', "''")
             ->where('id = :id', ['id' => $user->getId()]);
+
+        if ($expectedPass !== null) {
+            $query->where('pass = :expectedPass AND isMigrate = 1', ['expectedPass' => $expectedPass]);
+        }
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while updating the password'));
 
@@ -346,7 +355,7 @@ final class User extends BaseRepository implements UserRepository
             )
             ->where(sprintf('(%s.login = :login OR %s.ssoLogin = :ssoLogin)', UserModel::TABLE, UserModel::TABLE))
             ->bindValues(['login' => $login, 'ssoLogin' => $login])
-            ->limit(1);
+            ->limit(2);
 
         return $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class));
     }
@@ -380,16 +389,35 @@ final class User extends BaseRepository implements UserRepository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateMasterPassById(int $id, string $pass, string $key): int
+    public function updateMasterPassById(int $id, string $pass, string $key, ?UserDto $expected = null): int
     {
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols(['pass' => $pass, 'key' => $key])
+            ->cols(['mPass' => $pass, 'mKey' => $key])
             ->set('lastUpdateMPass', 'UNIX_TIMESTAMP()')
             ->set('isMigrate', 0)
             ->set('isChangedPass', 0)
             ->where('id = :id', ['id' => $id]);
+
+        if ($expected !== null) {
+            $query->where(
+                'pass <=> :previousCredential AND mPass <=> :previousPass AND mKey <=> :previousKey'
+                . ' AND lastUpdateMPass <=> :previousUpdate'
+                . ' AND login <=> :previousLogin AND ssoLogin <=> :previousSsoLogin'
+                . ' AND COALESCE(isDisabled, 0) = 0 AND COALESCE(isChangePass, 0) = 0'
+                . ' AND COALESCE(isChangedPass, 0) = :previousChanged',
+                [
+                    'previousCredential' => $expected->pass,
+                    'previousPass' => $expected->mPass,
+                    'previousKey' => $expected->mKey,
+                    'previousUpdate' => $expected->lastUpdateMPass,
+                    'previousLogin' => $expected->login,
+                    'previousSsoLogin' => $expected->ssoLogin,
+                    'previousChanged' => (int)$expected->isChangedPass,
+                ]
+            );
+        }
 
         return $this->db->runQuery(QueryData::build($query))->getAffectedNumRows();
     }
@@ -456,6 +484,7 @@ final class User extends BaseRepository implements UserRepository
             ->set('lastLogin', 'NOW()')
             ->set('lastUpdate', 'NOW()')
             ->set('loginCount', 'loginCount + 1')
+            ->where('id = :id', ['id' => $user->getId()])
             ->where('(UPPER(login) = UPPER(:login) OR UPPER(ssoLogin) = UPPER(:ssoLogin))')
             ->bindValues(['login' => $user->getLogin(), 'ssoLogin' => $user->getLogin()]);
 

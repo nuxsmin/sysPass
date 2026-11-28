@@ -209,8 +209,9 @@ class UserTest extends UnitaryTestCase
                     )
                 );
 
-                return count($params) === 6
+                return count($params) === 7
                        && $count === 0
+                       && $params['id'] === $user->getId()
                        && $params['login'] === $user->getLogin()
                        && $params['ssoLogin'] === $user->getLogin()
                        && is_a($query, UpdateInterface::class)
@@ -242,8 +243,8 @@ class UserTest extends UnitaryTestCase
                 $params = $query->getBindValues();
 
                 return count($params) === 3
-                       && $params['pass'] === 'super_secret'
-                       && $params['key'] === 'a_key'
+                       && ($params['mPass'] ?? null) === 'super_secret'
+                       && ($params['mKey'] ?? null) === 'a_key'
                        && $params['id'] === 100
                        && is_a($query, UpdateInterface::class)
                        && !empty($query->getStatement());

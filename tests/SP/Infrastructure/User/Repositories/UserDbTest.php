@@ -88,9 +88,53 @@ final class UserDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function getByLoginReturnsBothCandidatesForAnAmbiguousLogin(): void
+    {
+        $this->executeSql("UPDATE User SET ssoLogin = 'user_a' WHERE id = 4");
+
+        self::assertSame(2, $this->user->getByLogin('user_a')->getNumRows());
+    }
+
+    #[Test]
+    public function firstLoginStoresTheWrapperAndPreservesThePrimaryPasswordHash(): void
+    {
+        $before = $this->user->getById(3)->getData(UserModel::class);
+
+        self::assertSame(1, $this->user->updateMasterPassById(3, 'synthetic-wrapper', 'synthetic-wrapper-key'));
+
+        $after = $this->user->getById(3)->getData(UserModel::class);
+        self::assertSame($before->getPass(), $after->getPass());
+        self::assertSame('synthetic-wrapper', $after->getMPass());
+        self::assertSame('synthetic-wrapper-key', $after->getMKey());
+    }
+
+    #[Test]
+    public function aStaleLoginCannotOverwriteTheNewerWrapper(): void
+    {
+        $snapshot = \SP\Domain\User\Dtos\UserDto::fromModel($this->user->getById(3)->getData(UserModel::class));
+
+        self::assertSame(1, $this->user->updateMasterPassById(3, 'first-wrapper', 'first-key', $snapshot));
+        self::assertSame(0, $this->user->updateMasterPassById(3, 'stale-wrapper', 'stale-key', $snapshot));
+        self::assertSame('first-wrapper', $this->user->getById(3)->getData(UserModel::class)->getMPass());
+    }
+
+    #[Test]
+    public function aPasswordChangeWithUnchangedFlagsRejectsTheDeferredWrapper(): void
+    {
+        $snapshot = \SP\Domain\User\Dtos\UserDto::fromModel($this->user->getById(3)->getData(UserModel::class));
+        $this->executeSql("UPDATE User SET pass = 'new-password-hash' WHERE id = 3");
+
+        self::assertSame(0, $this->user->updateMasterPassById(3, 'stale-wrapper', 'stale-key', $snapshot));
+        $current = $this->user->getById(3)->getData(UserModel::class);
+        self::assertSame($snapshot->mPass, $current->getMPass());
+        self::assertSame('new-password-hash', $current->getPass());
+    }
+
+    #[Test]
     public function updateOnLoginUpdatesTheUserMatchedByLogin(): void
     {
         $affected = $this->user->updateOnLogin(new UserModel([
+            'id' => 3,
             'login' => 'user_a',
             'pass' => 'new_pass',
             'name' => 'Updated User A',
@@ -114,6 +158,7 @@ final class UserDbTest extends DatabaseRepositoryTestCase
         $this->executeSql("UPDATE User SET ssoLogin = 'sso_only' WHERE id = 4");
 
         $affected = $this->user->updateOnLogin(new UserModel([
+            'id' => 4,
             'login' => 'sso_only',
             'pass' => 'sso_pass',
             'name' => 'SSO User B',

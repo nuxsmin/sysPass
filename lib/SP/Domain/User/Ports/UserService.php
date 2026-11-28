@@ -162,7 +162,7 @@ interface UserService
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateOnLogin(UserLoginRequest $userLoginRequest): int;
+    public function updateOnLogin(UserLoginRequest $userLoginRequest, ?int $userId = null): int;
 
     /**
      * Get all items from the service's repository

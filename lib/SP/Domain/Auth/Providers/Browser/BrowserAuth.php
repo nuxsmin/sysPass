@@ -62,10 +62,21 @@ final class BrowserAuth implements BrowserAuthService
             && !empty($userLoginDto->getLoginPass())
             && $this->checkServerAuthUser($userLoginDto->getLoginUser())
         ) {
+            if ($browserAuthData->isAuthoritative()) {
+                $password = $this->getAuthPass();
+                if ($password === null || !hash_equals($password, $userLoginDto->getLoginPass())) {
+                    return $browserAuthData->fail();
+                }
+            }
+
             return $browserAuthData->success();
         }
 
         if ($this->configData->isAuthBasicAutoLoginEnabled()) {
+            if (!empty($userLoginDto->getLoginUser())) {
+                return $browserAuthData->fail();
+            }
+
             $authUser = $this->getServerAuthUser();
             $authPass = $this->getAuthPass();
 

@@ -36,14 +36,15 @@ use SP\Core\Crypt\Session as CryptSession;
 use SP\Core\HttpModuleBase;
 use SP\Core\ModuleDependencies;
 use SP\Core\ProvidersHelper;
+use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Common\Providers\Address;
 use SP\Domain\Common\Providers\Http;
+use SP\Domain\Core\Acl\UnauthorizedPageException;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Core\Context\ContextException;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Exceptions\ConfigException;
 use SP\Domain\Core\Exceptions\ConstraintException;
-use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\InitializationException;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
@@ -73,7 +74,10 @@ use SP\Modules\Web\Controllers\Items\CategoriesController;
 use SP\Modules\Web\Controllers\Items\ClientsController;
 use SP\Modules\Web\Controllers\Items\NotificationsController;
 use SP\Modules\Web\Controllers\Items\TagsController;
+use SP\Modules\Web\Controllers\Login\ChallengeController;
+use SP\Modules\Web\Controllers\Login\EnrollmentController;
 use SP\Modules\Web\Controllers\Login\LoginController;
+use SP\Modules\Web\Controllers\Login\LogoutController;
 use SP\Modules\Web\Controllers\Resource\CssController;
 use SP\Modules\Web\Controllers\Resource\JsController;
 use SP\Modules\Web\Controllers\Status\CheckNoticesController;
@@ -112,6 +116,8 @@ final class Init extends HttpModuleBase
      * List of controllers that don't need to update the user's session activity
      */
     private const NO_SESSION_ACTIVITY = [
+        ChallengeController::class,
+        EnrollmentController::class,
         AccountsUserController::class,
         CategoriesController::class,
         ClientsController::class,
@@ -123,7 +129,9 @@ final class Init extends HttpModuleBase
      * List of controllers that needs to keep the session opened
      */
     private const NO_SESSION_CLOSE = [
+        GetEnvironmentController::class,
         LoginController::class,
+        LogoutController::class,
         SaveController::class,
     ];
     /**
@@ -186,6 +194,7 @@ final class Init extends HttpModuleBase
         $this->isIndex = $controller === 'index';
 
         $this->context->initialize();
+        $this->checkPendingLoginRoute($controller);
 
         $isReload = $this->request->checkReload();
 
@@ -203,7 +212,9 @@ final class Init extends HttpModuleBase
         // Comprobar si es necesario cambiar a HTTPS
         Http::checkHttps($this->configData, $this->request);
 
-        $partialInit = in_array($controller, self::PARTIAL_INIT, true);
+        $partialInit = in_array($controller, self::PARTIAL_INIT, true)
+            || ($controller === LogoutController::class && $this->context instanceof Session
+                && $this->context->getPendingLogin() !== null);
 
         if (!$partialInit) {
             if (!$this->checkInstalled()) {
@@ -276,6 +287,23 @@ final class Init extends HttpModuleBase
         }
     }
 
+    private function checkPendingLoginRoute(string $controller): void
+    {
+        if (!$this->context instanceof Session || ($pending = $this->context->getPendingLogin()) === null) {
+            return;
+        }
+
+        $allowed = match ($pending->step) {
+            PendingLoginStep::Challenge => ChallengeController::class,
+            PendingLoginStep::Enrollment => EnrollmentController::class,
+        };
+
+        if ($controller !== $allowed && $controller !== LogoutController::class) {
+            Session::close();
+            throw new UnauthorizedPageException(SPException::INFO);
+        }
+    }
+
     /**
      * Comprueba que la aplicación esté instalada
      * Esta función comprueba si la aplicación está instalada. Si no lo está, redirige al instalador.
@@ -320,12 +348,11 @@ final class Init extends HttpModuleBase
             ) {
                 try {
                     CryptSession::reKey($this->context);
-                } catch (CryptException $e) {
+                } catch (SPException $e) {
                     logger($e->getMessage());
 
-                    SessionLifecycleHandler::restart();
-
-                    return;
+                    $this->context->invalidate();
+                    throw $e;
                 }
             }
 

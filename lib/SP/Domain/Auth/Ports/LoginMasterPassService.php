@@ -44,5 +44,5 @@ interface LoginMasterPassService
      * @throws AuthException
      * @throws ServiceException
      */
-    public function loadMasterPass(UserLoginDto $userLoginDto, UserDto $userDto): void;
+    public function loadMasterPass(UserLoginDto $userLoginDto, UserDto $userDto, ?callable $defer = null): void;
 }

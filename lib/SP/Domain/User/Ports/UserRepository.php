@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Domain\User\Ports;
 
+use SP\Domain\User\Dtos\UserDto;
+
 use Exception;
 use JsonException;
 use SP\Domain\Common\Ports\Repository;
@@ -64,7 +66,7 @@ interface UserRepository extends Repository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updatePassById(UserModel $user): int;
+    public function updatePassById(UserModel $user, ?string $expectedPass = null): int;
 
     /**
      * @param $login string
@@ -94,7 +96,7 @@ interface UserRepository extends Repository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateMasterPassById(int $id, string $pass, string $key): int;
+    public function updateMasterPassById(int $id, string $pass, string $key, ?UserDto $expected = null): int;
 
     /**
      * Actualiza el último inicio de sesión del usuario en la BBDD.

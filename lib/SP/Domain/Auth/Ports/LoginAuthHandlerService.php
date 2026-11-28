@@ -52,7 +52,7 @@ interface LoginAuthHandlerService
      * @param UserLoginDto $userLoginDto
      * @throws AuthException
      */
-    public function authBrowser(BrowserAuthData $authData, UserLoginDto $userLoginDto): void;
+    public function authBrowser(BrowserAuthData $authData, UserLoginDto $userLoginDto): ?int;
 
     /**
      * Check response from LDAP authentication
@@ -61,5 +61,5 @@ interface LoginAuthHandlerService
      * @param UserLoginDto $userLoginDto
      * @throws AuthException
      */
-    public function authLdap(LdapAuthData $authData, UserLoginDto $userLoginDto): void;
+    public function authLdap(LdapAuthData $authData, UserLoginDto $userLoginDto): ?int;
 }

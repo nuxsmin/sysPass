@@ -115,7 +115,7 @@ final class User extends Service implements UserService
     {
         $result = $this->userRepository->getByLogin($login);
 
-        if ($result->getNumRows() === 0) {
+        if ($result->getNumRows() !== 1) {
             throw NoSuchItemException::error(__u('User not found'));
         }
 
@@ -297,9 +297,10 @@ final class User extends Service implements UserService
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateOnLogin(UserLoginRequest $userLoginRequest): int
+    public function updateOnLogin(UserLoginRequest $userLoginRequest, ?int $userId = null): int
     {
         $userData = [
+            'id' => $userId ?? $this->getByLogin($userLoginRequest->getLogin())->getId(),
             'login' => $userLoginRequest->getLogin(),
             'name' => $userLoginRequest->getName(),
             'email' => $userLoginRequest->getEmail(),

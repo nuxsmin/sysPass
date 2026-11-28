@@ -1,0 +1,145 @@
+<?php
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
+ * This file is part of sysPass.
+ *
+ * sysPass is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * sysPass is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+declare(strict_types=1);
+
+namespace SP\Modules\Web\Controllers\Login;
+
+use SP\Core\Context\Session;
+use SP\Core\Context\SessionLifecycleHandler;
+use SP\Core\Crypt\Session as CryptSession;
+use SP\Domain\Auth\Dtos\LoginResponseDto;
+use SP\Domain\Auth\Dtos\PendingLogin;
+use SP\Domain\Auth\Dtos\PendingLoginStep;
+use SP\Domain\Auth\Providers\AuthType;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Crypt\CsrfHandler;
+use SP\Domain\Core\Exceptions\SPException;
+use Throwable;
+
+use function SP\__u;
+
+final class WebLoginSession
+{
+    public function __construct(
+        private readonly SessionContext $session,
+        private readonly ?PendingLoginPolicy $policy = null,
+        private readonly ?CsrfHandler $csrf = null,
+    ) {
+    }
+
+    public function afterPrimary(
+        int $userId,
+        AuthType $provider,
+        callable $loadKey,
+        callable $loadUser,
+    ): LoginResponseDto {
+        try {
+            if ($this->session instanceof Session && $this->session->getPendingLogin() !== null) {
+                throw SPException::error(__u('Login already pending'));
+            }
+
+            $step = $this->policy?->requiredStep($userId, $provider);
+
+            if ($step !== null) {
+                if (!$this->session instanceof Session || session_status() !== PHP_SESSION_ACTIVE) {
+                    throw SPException::error(__u('Session cannot be initialized'));
+                }
+
+                $this->session->clearAuthentication();
+                SessionLifecycleHandler::regenerate();
+                $this->session->setSidStartTime(time());
+                $this->session->setPendingLogin(new PendingLogin($userId, $provider, $step));
+
+                return LoginResponseDto::pending(self::urlFor($step));
+            }
+        } catch (Throwable $e) {
+            $this->session->invalidate();
+            throw $e;
+        }
+
+        return $this->finish($loadKey, $loadUser);
+    }
+
+    /**
+     * Run completion under the active session lock. A challenge caller must supply
+     * fresh primary authentication, binding it to the pending User and provider,
+     * and verify the factor before calling completion.
+     */
+    public function completePending(
+        PendingLogin $pending,
+        int $userId,
+        AuthType $provider,
+        callable $loadKey,
+        callable $loadUser,
+    ): LoginResponseDto {
+        if ($pending->userId !== $userId || $pending->provider !== $provider) {
+            $this->session->invalidate();
+            throw SPException::error(__u('Wrong login'));
+        }
+
+        return $this->finish($loadKey, $loadUser, $pending);
+    }
+
+    private function finish(callable $loadKey, callable $loadUser, ?PendingLogin $pending = null): LoginResponseDto
+    {
+        try {
+            if (!$this->session instanceof Session || session_status() !== PHP_SESSION_ACTIVE
+                || $this->session->getPendingLogin() !== $pending
+            ) {
+                throw SPException::error(__u('Session cannot be initialized'));
+            }
+
+            $this->session->clearAuthentication();
+            $persistWrapper = null;
+            $vault = $this->session->stageVault(static function () use ($loadKey, &$persistWrapper): void {
+                $loadKey(static function (callable $persist) use (&$persistWrapper): void {
+                    $persistWrapper = $persist;
+                });
+            });
+            CryptSession::reKey($this->session, $vault);
+            $response = $loadUser();
+            $this->csrf?->initialize();
+            if ($persistWrapper !== null) {
+                $persistWrapper();
+            }
+            $this->session->setStartActivity(time());
+            $this->session->setLastActivity(time());
+            $this->session->setAuthCompleted(true);
+
+            return $response;
+        } catch (Throwable $e) {
+            $this->session->invalidate();
+            throw $e;
+        }
+    }
+
+    private static function urlFor(PendingLoginStep $step): string
+    {
+        return match ($step) {
+            PendingLoginStep::Challenge => 'index.php?r=login/challenge',
+            PendingLoginStep::Enrollment => 'index.php?r=login/enrollment',
+        };
+    }
+}

@@ -360,7 +360,7 @@ class LoginAuthHandlerTest extends UnitaryTestCase
                            && $userLoginRequest->getEmail() === 'a_email'
                            && $userLoginRequest->getisLdap() === true;
                 })
-            );
+            )->willReturn(1);
 
         $this->trackService
             ->expects($this->never())
@@ -547,6 +547,8 @@ class LoginAuthHandlerTest extends UnitaryTestCase
 
         $this->request = $this->createMock(RequestService::class);
         $this->userService = $this->createMock(UserService::class);
+        $this->userService->method('getByLogin')
+            ->willReturn(new \SP\Domain\User\Models\User(['id' => 7]));
 
         $this->loginAuthHandler = new LoginAuthHandler(
             $this->config,

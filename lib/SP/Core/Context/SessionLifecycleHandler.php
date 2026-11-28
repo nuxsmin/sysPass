@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -126,6 +126,7 @@ final class SessionLifecycleHandler
      */
     private static function destroy(): void
     {
+        $id = session_id();
         $_SESSION = [];
 
         if (!headers_sent()) {
@@ -141,7 +142,31 @@ final class SessionLifecycleHandler
             );
         }
 
-        session_destroy();
+        if (!session_destroy()) {
+            // PHP closes the session even when the handler cannot delete its record.
+            if (session_status() !== PHP_SESSION_ACTIVE) {
+                if (headers_sent() || session_id($id) === false || !session_start(self::options())) {
+                    throw SPException::error(__u('Session cannot be invalidated'));
+                }
+            }
+
+            $_SESSION = [];
+            // PHP can return true from session_commit() after a save-handler write failure.
+            $writeWarning = false;
+            set_error_handler(static function () use (&$writeWarning): bool {
+                $writeWarning = true;
+
+                return true;
+            }, E_WARNING);
+            try {
+                $closed = session_commit();
+            } finally {
+                restore_error_handler();
+            }
+            if (!$closed || $writeWarning) {
+                throw SPException::error(__u('Session cannot be invalidated'));
+            }
+        }
     }
 
     /**
@@ -152,7 +177,19 @@ final class SessionLifecycleHandler
     {
         self::start();
 
-        session_regenerate_id(true);
+        $oldId = session_id();
+
+        if (headers_sent() || !session_regenerate_id(true)
+            || session_status() !== PHP_SESSION_ACTIVE || session_id() === '' || session_id() === $oldId
+        ) {
+            // Recover the handle for the caller's cleanup if PHP closed it on failure.
+            if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+                session_id($oldId);
+                session_start(self::options());
+            }
+
+            throw SPException::error(__u('Session cannot be regenerated'));
+        }
 
         return session_id();
     }

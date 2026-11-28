@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -38,6 +38,8 @@ use SP\Domain\Html\Ports\JsMinifyService;
 use SP\Infrastructure\File\FileCache;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
+use SP\Modules\Web\Controllers\Login\PendingLoginPolicy;
+use SP\Modules\Web\Controllers\Login\WebLoginSession;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountHistoryHelper;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountSearchData;
 use SP\Modules\Web\Controllers\Resource\CssController;
@@ -69,6 +71,10 @@ return [
         }
     ),
     SessionContext::class => get(Context::class),
+    PendingLoginPolicy::class => null,
+    WebLoginSession::class => autowire(WebLoginSession::class)
+        ->constructorParameter('policy', get(PendingLoginPolicy::class))
+        ->constructorParameter('csrf', get(CsrfHandler::class)),
     CsrfHandler::class => autowire(Csrf::class)
         ->constructorParameter('context', get(Context::class)),
     AccountHistoryHelper::class => autowire(AccountHistoryHelper::class)

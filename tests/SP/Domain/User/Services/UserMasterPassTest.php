@@ -459,7 +459,8 @@ class UserMasterPassTest extends UnitaryTestCase
         $this->userRepository
             ->expects($this->once())
             ->method('updateMasterPassById')
-            ->with($userDto->id, 'encrypted', 'a_secure_key');
+            ->with($userDto->id, 'encrypted', 'a_secure_key', $userDto)
+            ->willReturn(1);
 
         $out = $this->userMasterPass->updateFromOldPass('an_old_user_pass', $userLoginDto, $userDto);
 
@@ -549,7 +550,8 @@ class UserMasterPassTest extends UnitaryTestCase
         $this->userRepository
             ->expects($this->once())
             ->method('updateMasterPassById')
-            ->with(100, 'encrypted', 'a_secure_key');
+            ->with(100, 'encrypted', 'a_secure_key')
+            ->willReturn(1);
 
         $out = $this->userMasterPass->updateOnLogin('a_master_pass', $userLoginDto, 100);
 

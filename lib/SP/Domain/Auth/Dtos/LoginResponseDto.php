@@ -41,6 +41,16 @@ final readonly class LoginResponseDto
         return $this->status;
     }
 
+    public static function pending(string $redirect): self
+    {
+        return new self(LoginStatus::PENDING, $redirect);
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === LoginStatus::PENDING;
+    }
+
     public function getRedirect(): ?string
     {
         return $this->redirect;

@@ -30,6 +30,7 @@ use Exception;
 use SessionHandlerInterface;
 use SP\Domain\Account\Dtos\AccountCacheDto;
 use SP\Domain\Account\Dtos\AccountSearchFilterDto;
+use SP\Domain\Auth\Dtos\PendingLogin;
 use SP\Domain\Core\Context\ContextException;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\VaultInterface;
@@ -46,6 +47,9 @@ use function SP\processException;
  */
 class Session extends ContextBase implements SessionContext
 {
+    private bool $stagingVault = false;
+    private ?VaultInterface $stagedVault = null;
+
     public function __construct(?SessionHandlerInterface $sessionHandler = null)
     {
         parent::__construct();
@@ -72,7 +76,14 @@ class Session extends ContextBase implements SessionContext
      */
     public function invalidate(): void
     {
+        $this->clearAuthentication();
+        SessionLifecycleHandler::destroyIfActive();
+    }
+
+    public function clearAuthentication(): void
+    {
         if ($this->isInitialized()) {
+            $this->setContextKey('pendingLogin', null);
             $this->setContextKey('vault', null);
             $this->setContextKey('tempmasterpass', null);
             $this->setContextKey('user', null);
@@ -83,12 +94,21 @@ class Session extends ContextBase implements SessionContext
             $this->setContextKey('lastActivity', 0);
             $this->setContextKey('sidStartTime', 0);
             $this->setContextKey('startActivity', 0);
+            $this->setContextKey('sessionTimeout', null);
             $this->setContextKey('accountsCache', null);
             $this->setContextKey('pubkey', null);
             $this->setContextKey('csrf', null);
         }
+    }
 
-        SessionLifecycleHandler::destroyIfActive();
+    public function getPendingLogin(): ?PendingLogin
+    {
+        return $this->getContextKey('pendingLogin');
+    }
+
+    public function setPendingLogin(PendingLogin $pending): void
+    {
+        $this->setContextKey('pendingLogin', $pending);
     }
 
     /**
@@ -204,7 +224,9 @@ class Session extends ContextBase implements SessionContext
      */
     public function isLoggedIn(): bool
     {
-        return $this->getUserData()->login && $this->getUserData()->preferences !== null;
+        return $this->getPendingLogin() === null
+            && $this->getUserData()->login
+            && $this->getUserData()->preferences !== null;
     }
 
     /**
@@ -228,7 +250,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function getAuthCompleted(): bool
     {
-        return (bool)$this->getContextKey('authCompleted', false);
+        return $this->getPendingLogin() === null && (bool)$this->getContextKey('authCompleted', false);
     }
 
     /**
@@ -382,7 +404,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function getVault(): ?VaultInterface
     {
-        return $this->getContextKey('vault');
+        return $this->stagingVault ? $this->stagedVault : $this->getContextKey('vault');
     }
 
     /**
@@ -390,7 +412,29 @@ class Session extends ContextBase implements SessionContext
      */
     public function setVault(VaultInterface $vault): void
     {
+        if ($this->stagingVault) {
+            $this->stagedVault = $vault;
+            return;
+        }
+
         $this->setContextKey('vault', $vault);
+    }
+
+    /**
+     * Keep the recovered key outside persisted session state during login preparation.
+     * @param callable(): void $loadKey
+     */
+    public function stageVault(callable $loadKey): ?VaultInterface
+    {
+        $this->stagingVault = true;
+        try {
+            $loadKey();
+
+            return $this->stagedVault;
+        } finally {
+            $this->stagingVault = false;
+            $this->stagedVault = null;
+        }
     }
 
     /**

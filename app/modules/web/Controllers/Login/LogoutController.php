@@ -25,6 +25,7 @@
 namespace SP\Modules\Web\Controllers\Login;
 
 use SP\Core\Context\ContextBase;
+use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
@@ -49,6 +50,10 @@ final class LogoutController extends ControllerBase
     public function logoutAction(): ActionResponse
     {
         if ($this->session->isLoggedIn() !== true) {
+            if ($this->session instanceof Session && $this->session->getPendingLogin() !== null) {
+                $this->session->invalidate();
+            }
+
             $this->router->response()->redirect('index.php?r=login');
 
             return ActionResponse::ok('');

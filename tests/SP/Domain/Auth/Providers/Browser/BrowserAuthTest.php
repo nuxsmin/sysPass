@@ -104,10 +104,10 @@ class BrowserAuthTest extends UnitaryTestCase
             ->willReturn('localhost');
 
         $this->request
-            ->expects(self::once())
+            ->expects(self::exactly(2))
             ->method('getServer')
-            ->with('PHP_AUTH_USER')
-            ->willReturn(sprintf('%s@localhost', $user));
+            ->with(...$this->withConsecutive(['PHP_AUTH_USER'], ['PHP_AUTH_PW']))
+            ->willReturn(sprintf('%s@localhost', $user), $pass);
 
         $out = $this->browserAuth->authenticate($userLoginData);
 

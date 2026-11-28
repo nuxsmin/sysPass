@@ -137,13 +137,18 @@ class DatabaseAuthTest extends UnitaryTestCase
         $this->userPassService
             ->expects(self::once())
             ->method('migrateUserPassById')
-            ->with($userData->getId(), $pass);
+            ->with($userData->getId(), $pass, self::callback(
+                static fn($snapshot): bool => $snapshot->pass === $userData->getPass()
+            ))
+            ->willReturn('persisted-credential-version');
 
         $userLoginData = new UserLoginDto();
         $userLoginData->setLoginUser($user);
         $userLoginData->setLoginPass($pass);
 
-        self::assertTrue($this->databaseAuth->authenticate($userLoginData)->isOk());
+        $result = $this->databaseAuth->authenticate($userLoginData);
+        self::assertTrue($result->isOk());
+        self::assertSame('persisted-credential-version', $result->getUserDataDto()->pass);
     }
 
     #[Test]
