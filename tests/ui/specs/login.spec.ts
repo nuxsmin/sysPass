@@ -47,7 +47,7 @@ test('real failed logins preserve layout and allow keyboard dismissal', async ({
 });
 
 test('mobile viewport resize keeps login fields reachable', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const context = await browser.newContext({ ...(baseURL !== undefined ? { baseURL } : {}), viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const page = await context.newPage();
   try {
     await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });

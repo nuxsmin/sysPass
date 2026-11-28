@@ -63,7 +63,7 @@ test('expanded login controls retain labels, focus and responsive layout', async
     const catalog = readFileSync(path.join(process.cwd(), '..', '..', 'app', 'locales', locale, 'LC_MESSAGES', 'messages.po'), 'utf8');
     const values = keys.map((key) => {
       const entry = catalog.match(new RegExp(`msgid ${JSON.stringify(key)}\\nmsgstr (".*")`));
-      if (!entry) throw new Error(`Missing login translation for ${locale}: ${key}`);
+      if (!entry?.[1]) throw new Error(`Missing login translation for ${locale}: ${key}`);
       return JSON.parse(entry[1]) as string;
     });
     await page.evaluate((texts) => {

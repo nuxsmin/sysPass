@@ -148,7 +148,7 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `long permission labels at ${width}px`).toBe(true);
     }
-    await labels.evaluateAll((nodes, originals) => nodes.forEach((node, i) => { node.textContent = originals[i]; }), originalLabels);
+    await labels.evaluateAll((nodes, originals) => nodes.forEach((node, i) => { node.textContent = originals[i] ?? null; }), originalLabels);
     await page.locator('a[href="#customfield-panel"]').click();
     const customDescription = page.locator('#customfield-panel td.descField').first();
     const originalDescription = await customDescription.textContent();
