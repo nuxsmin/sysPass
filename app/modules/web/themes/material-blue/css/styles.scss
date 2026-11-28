@@ -2209,6 +2209,28 @@ h5.datagrid-header-title {
   }
 }
 
+.custom-field-help {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+
+  summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  > div {
+    color: var(--sp-text);
+    font-weight: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .custom-input-color {
   width: 3em;
   height: 1em;
@@ -2474,6 +2496,31 @@ div.tag-list-box, div.tags-box {
 }
 
 @media screen and (max-width: 600px) {
+  #content .sp-account-page {
+    #customfield-panel .data,
+    #permission-panel .data,
+    #customfield-panel .data > tbody,
+    #permission-panel .data > tbody,
+    #customfield-panel .data > tbody > tr,
+    #permission-panel .data > tbody > tr {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    #customfield-panel .data td.descField,
+    #permission-panel .data td.descField,
+    #customfield-panel .data td.valField,
+    #permission-panel .data td.valField {
+      display: block;
+      width: 100%;
+      padding: var(--sp-space-1) 0;
+      text-align: left;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
   #content, #box-popup {
     input {
       width: 100%;

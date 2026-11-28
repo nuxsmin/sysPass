@@ -2548,6 +2548,25 @@ h5.datagrid-header-title {
   padding: 20px;
 }
 
+.custom-field-help {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.custom-field-help summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+}
+.custom-field-help summary::-webkit-details-marker {
+  display: none;
+}
+.custom-field-help > div {
+  color: var(--sp-text);
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}
+
 .custom-input-color {
   width: 3em;
   height: 1em;
@@ -3053,6 +3072,27 @@ body.logout .sp-auth-signin a {
   }
 }
 @media screen and (max-width: 600px) {
+  #content .sp-account-page #customfield-panel .data,
+  #content .sp-account-page #permission-panel .data,
+  #content .sp-account-page #customfield-panel .data > tbody,
+  #content .sp-account-page #permission-panel .data > tbody,
+  #content .sp-account-page #customfield-panel .data > tbody > tr,
+  #content .sp-account-page #permission-panel .data > tbody > tr {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  #content .sp-account-page #customfield-panel .data td.descField,
+  #content .sp-account-page #permission-panel .data td.descField,
+  #content .sp-account-page #customfield-panel .data td.valField,
+  #content .sp-account-page #permission-panel .data td.valField {
+    display: block;
+    width: 100%;
+    padding: var(--sp-space-1) 0;
+    text-align: left;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
   #content input, #box-popup input {
     width: 100%;
   }

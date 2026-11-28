@@ -115,6 +115,9 @@ test('account create submits through the JS form and persists the account', asyn
     await selectFixtureValue(page, '#tags', FIXTURE.ids.tags.primary);
     await page.locator('a[href="#permission-panel"]').click();
     await selectFixtureValue(page, '#other_users_view', FIXTURE.ids.users.demo);
+    await selectFixtureValue(page, '#other_users_edit', FIXTURE.ids.users.restricted);
+    await selectFixtureValue(page, '#other_usergroups_view', FIXTURE.ids.groups.demo);
+    await selectFixtureValue(page, '#other_usergroups_edit', FIXTURE.ids.groups.restricted);
     await page.locator('label[for="private_enabled"]').click();
     await page.locator('label[for="private_group_enabled"]').click();
     await page.locator('a[href="#account-panel"]').click();
@@ -177,6 +180,9 @@ test('account create submits through the JS form and persists the account', asyn
     await expect(page.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.primary));
     await expect(page.locator('#tags')).toHaveValues([String(FIXTURE.ids.tags.primary)]);
     await expect(page.locator('#other_users_view')).toHaveValues([String(FIXTURE.ids.users.demo)]);
+    await expect(page.locator('#other_users_edit')).toHaveValues([String(FIXTURE.ids.users.restricted)]);
+    await expect(page.locator('#other_usergroups_view')).toHaveValues([String(FIXTURE.ids.groups.demo)]);
+    await expect(page.locator('#other_usergroups_edit')).toHaveValues([String(FIXTURE.ids.groups.restricted)]);
     await expect(page.locator('#private_enabled')).toBeChecked();
     await expect(page.locator('#private_group_enabled')).toBeChecked();
 
@@ -210,6 +216,10 @@ test('account create submits through the JS form and persists the account', asyn
     await expect(page.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.secondary));
     await expect(page.locator('#tags')).toHaveValues([String(FIXTURE.ids.tags.primary)]);
     await expect(page.locator('#other_users_view')).toHaveValues([String(FIXTURE.ids.users.restricted)]);
+    // A user has one account grant; assigning view replaces their edit grant.
+    await expect(page.locator('#other_users_edit')).toHaveValues([]);
+    await expect(page.locator('#other_usergroups_view')).toHaveValues([String(FIXTURE.ids.groups.demo)]);
+    await expect(page.locator('#other_usergroups_edit')).toHaveValues([String(FIXTURE.ids.groups.restricted)]);
     await expect(page.locator('#private_enabled')).not.toBeChecked();
     await expect(page.locator('#private_group_enabled')).not.toBeChecked();
 

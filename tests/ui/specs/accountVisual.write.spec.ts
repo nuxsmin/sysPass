@@ -1,5 +1,6 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import path from 'node:path';
+import { mkdirSync } from 'node:fs';
 import { validateCreateEnvelope } from '../src/account-create-contract';
 import { accountCreateContract } from '../src/contracts';
 import { FIXTURE } from '../src/fixture';
@@ -110,6 +111,54 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
     await custom.fill('synthetic value');
     await page.locator('a[href="#permission-panel"]').click();
     await expect(page.locator('#other_users_view + .selectize-control')).toBeVisible();
+    for (const [id, name] of [
+      ['other_users_view', 'Users - View'], ['other_users_edit', 'Users - Edit'],
+      ['other_usergroups_view', 'Groups - View'], ['other_usergroups_edit', 'Groups - Edit'],
+      ['owner_id', 'Owner'], ['main_usergroup_id', 'Main Group'],
+    ] as const) {
+      await expect(page.locator(`#${id}-selectized`)).toHaveAccessibleName(name);
+    }
+    for (const id of ['private_enabled', 'private_group_enabled']) {
+      await expect(page.locator(`#${id}`)).toHaveAccessibleName(/Private/);
+    }
+    const reviewDir = process.env.SP_ACCOUNT_REVIEW_DIR;
+    if (reviewDir) mkdirSync(reviewDir, { recursive: true });
+    for (const width of [375, 768, 1440, 720]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const panel of ['customfield', 'permission']) {
+        await page.locator(`a[href="#${panel}-panel"]`).click();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${panel} at ${width}px`).toBe(true);
+        await expect(page.locator(`#${panel}-panel td.descField`).first()).toBeVisible();
+        if (panel === 'permission') {
+          await expect(page.locator('label[for="owner_id-selectized"]')).toBeVisible();
+          await expect(page.locator('label[for="main_usergroup_id-selectized"]')).toBeVisible();
+        }
+        if (reviewDir) {
+          await page.locator(`#${panel}-panel`).screenshot({
+            path: path.join(reviewDir, `after-${panel}-${width}.png`), animations: 'disabled',
+            mask: [page.locator(`#${panel}-panel input`), page.locator(`#${panel}-panel textarea`)],
+          });
+        }
+      }
+    }
+    const labels = page.locator('#permission-panel .tag-list-box > label');
+    const originalLabels = await labels.allTextContents();
+    await labels.evaluateAll(nodes => nodes.forEach(node => { node.textContent = 'Long translated access permission label for a user or group'; }));
+    for (const width of [375, 768, 1440, 720]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `long permission labels at ${width}px`).toBe(true);
+    }
+    await labels.evaluateAll((nodes, originals) => nodes.forEach((node, i) => { node.textContent = originals[i]; }), originalLabels);
+    await page.locator('a[href="#customfield-panel"]').click();
+    const customDescription = page.locator('#customfield-panel td.descField').first();
+    const originalDescription = await customDescription.textContent();
+    await customDescription.evaluate(node => { node.textContent = 'A long translated custom field description for a synthetic account'; });
+    for (const width of [375, 768, 1440, 720]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `long custom field label at ${width}px`).toBe(true);
+    }
+    await customDescription.evaluate((node, original) => { node.textContent = original; }, originalDescription);
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator('a[href="#customfield-panel"]').click();
     await expect(custom).toHaveValue('synthetic value');
     await page.locator('a[href="#account-panel"]').click();
