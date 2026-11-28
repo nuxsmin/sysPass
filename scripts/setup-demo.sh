@@ -288,12 +288,14 @@ TABLE_COUNT="$("$DOCKER" exec -e MYSQL_PWD="$DB_PASS" "$DB_CONTAINER_NAME" \
   mysql -N -B -u"$DB_USER" \
   -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$DB_NAME' AND table_name = 'Config'")"
 
+mkdir -p "$ROOT/app/config" "$ROOT/app/cache"
+rm -rf "$ROOT/app/cache/container"
+rm -f "$ROOT/app/cache/actions.cache" "$ROOT/app/cache/config.cache" "$ROOT/app/cache/colors.cache"
+
 if [ "$RESET_DB" -eq 1 ] || [ "$TABLE_COUNT" = "0" ]; then
   echo "Installing sysPass with the CLI"
-  mkdir -p "$ROOT/app/config" "$ROOT/app/cache"
   cp "$ROOT/tests/res/config/config.xml" "$ROOT/app/config/config.xml"
   chmod 0640 "$ROOT/app/config/config.xml"
-  rm -f "$ROOT/app/cache/config.cache" "$ROOT/app/cache/colors.cache"
 
   compose run --rm -T --no-deps --remove-orphans \
     -e ADMIN_LOGIN="$ADMIN_LOGIN" \
@@ -308,7 +310,7 @@ if [ "$RESET_DB" -eq 1 ] || [ "$TABLE_COUNT" = "0" ]; then
     -e FORCE_INSTALL=1 \
     -e INSTALL=1 \
     --entrypoint php \
-    app -d display_errors=0 -d log_errors=1 cli.php sp:install --no-ansi --no-interaction
+    app -d display_errors=0 -d log_errors=1 cli.php sp:install --no-ansi --no-interaction < /dev/null
 
   SCHEMA_TABLE_COUNT="$("$DOCKER" exec -e MYSQL_PWD="$DB_PASS" "$DB_CONTAINER_NAME" \
     mysql -N -B -u"$DB_USER" \
@@ -325,7 +327,7 @@ if [ "$RESET_DB" -eq 1 ] || [ "$TABLE_COUNT" = "0" ]; then
     mysql_exec "$DB_NAME" < "$ROOT/tests/res/datasets/syspass.sql"
     # The fixture admin's serialized preferences specify Spanish. Both locale
     # strings have the same length, so the serialized string length stays valid.
-    mysql_exec "$DB_NAME" -e "UPDATE \`User\` SET preferences = REPLACE(preferences, 0x733a353a2265735f4553223b, 0x733a353a22656e5f5553223b) WHERE id = 1"
+    mysql_exec "$DB_NAME" -e "UPDATE \`User\` SET preferences = REPLACE(preferences, 0x733a353a2265735f4553223b, 0x733a353a22656e5f5553223b) WHERE id = 1" < /dev/null
   fi
 else
   echo "Database already provisioned; keeping existing data (use --reset to recreate)"
@@ -346,7 +348,7 @@ compose run --rm -T --no-deps \
   -e APP_DEBUG="$APP_DEBUG" \
   -e APP_SESSION_TIMEOUT="$APP_SESSION_TIMEOUT" \
   --entrypoint php \
-  app scripts/configure-demo.php
+  app scripts/configure-demo.php < /dev/null
 
 compose up -d --force-recreate app api web
 
