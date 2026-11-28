@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 use SP\Core\Context\Stateless;
 use SP\Core\Context\StatelessMasterKeyStore;
+use SP\Core\Events\EventDispatcher;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Crypt\Adapters\HashServiceAdapter;
@@ -37,6 +38,7 @@ use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Infrastructure\Crypt\MasterPasswordRequestLock;
 use SP\Infrastructure\Database\MysqlHandler;
 use SP\Infrastructure\Database\PDOWrapper;
+use SP\Infrastructure\Database\PreparedSql;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
 use SP\Infrastructure\Totp\TotpRecoveryStorage;
 
@@ -63,7 +65,13 @@ $lock = new MasterPasswordRequestLock($config, $wrapper);
 $keys = new StatelessMasterKeyStore(new Stateless());
 $keys->set('synthetic old master password');
 $enrollments = new TotpEnrollmentStorage($storage, $keys, $lock, new Crypt());
-$recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $enrollments);
+$recovery = new TotpRecoveryStorage(
+    $storage,
+    $lock,
+    new HashServiceAdapter(),
+    $enrollments,
+    new PreparedSql(new EventDispatcher())
+);
 
 $lock->acquire();
 try {

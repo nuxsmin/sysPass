@@ -45,6 +45,7 @@ use SP\Domain\Totp\Ports\TotpAdministratorReset;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\Totp\Services\TotpRecoveryCode;
+use SP\Infrastructure\Database\PreparedSql;
 
 final readonly class TotpRecoveryStorage implements
     TotpRecoveryRepository,
@@ -60,13 +61,14 @@ final readonly class TotpRecoveryStorage implements
         private DbStorageHandler $storage,
         private MasterPasswordRequestLock $requestLock,
         private HashService $hash,
-        private TotpEnrollmentStorage $enrollments
+        private TotpEnrollmentStorage $enrollments,
+        private PreparedSql $preparedSql
     ) {
     }
 
     public function resetByAdministrator(int $actorId, int $targetId, string $verifiedLogin, string $ipAddress): bool
     {
-        return $this->transaction(function (PDO $connection) use ($actorId, $targetId, $verifiedLogin, $ipAddress): bool {
+        return $this->transaction('reset_by_administrator', function (PDO $connection) use ($actorId, $targetId, $verifiedLogin, $ipAddress): bool {
             $first = $this->lockResetUser($connection, min($actorId, $targetId));
             $second = $this->lockResetUser($connection, max($actorId, $targetId));
             [$actor, $target] = $actorId < $targetId ? [$first, $second] : [$second, $first];
@@ -87,7 +89,7 @@ final readonly class TotpRecoveryStorage implements
 
     public function inspectOfflineReset(int $targetId): ?OfflineTotpResetCase
     {
-        return $this->transaction(function (PDO $connection) use ($targetId): ?OfflineTotpResetCase {
+        return $this->transaction('inspect_offline_reset', function (PDO $connection) use ($targetId): ?OfflineTotpResetCase {
             $source = $this->lockOfflineResetSource($connection, $targetId, $this->lockOfflineResetUser($connection, $targetId));
 
             return $source === null ? null : new OfflineTotpResetCase($targetId, $source['login'], $source, $this->hash);
@@ -96,7 +98,7 @@ final readonly class TotpRecoveryStorage implements
 
     public function resetLastAdministrator(OfflineTotpResetCase $case, ?int $uid, ?string $userNamespace): bool
     {
-        return $this->transaction(function (PDO $connection) use ($case, $uid, $userNamespace): bool {
+        return $this->transaction('reset_last_administrator', function (PDO $connection) use ($case, $uid, $userNamespace): bool {
             $user = $this->lockOfflineResetUser($connection, $case->userId);
             if ($this->hasOfflineResetReceipt($connection, $case->userId, $case->operationId)) {
                 return true;
@@ -123,9 +125,9 @@ final readonly class TotpRecoveryStorage implements
 
     public function offlineResetWasCommitted(int $targetId, string $operationId): bool
     {
-        return $this->transaction(function (PDO $connection) use ($targetId, $operationId): bool {
+        return $this->transaction('check_offline_reset_committed', function (PDO $connection) use ($targetId, $operationId): bool {
             // Wait for an earlier reset of this User to settle before reading its receipt.
-            $this->execute($connection, 'SELECT id FROM `User` WHERE id = ? FOR UPDATE', [$targetId])->closeCursor();
+            $this->execute($connection, 'lock_receipt_user', 'SELECT id FROM `User` WHERE id = ? FOR UPDATE', [$targetId])->closeCursor();
 
             return $this->hasOfflineResetReceipt($connection, $targetId, $operationId);
         }, audit: true);
@@ -135,6 +137,7 @@ final readonly class TotpRecoveryStorage implements
     {
         $rows = $this->execute(
             $connection,
+            'read_reset_receipt',
             "SELECT description FROM EventLog WHERE action = 'totp.reset' AND userId IS NULL AND login IS NULL
              AND description LIKE ? LIMIT 2",
             ['%"operationId":"' . $operationId . '"%']
@@ -157,6 +160,7 @@ final readonly class TotpRecoveryStorage implements
     {
         return $this->execute(
             $connection,
+            'lock_offline_reset_user',
             'SELECT login, name, ssoLogin, isLdap, isDisabled, isAdminApp, lastUpdate, userProfileId, userGroupId,
                     pass, hashSalt, mPass, mKey, lastUpdateMPass
              FROM `User` WHERE id = ? FOR UPDATE',
@@ -179,6 +183,7 @@ final readonly class TotpRecoveryStorage implements
         }
         $enrollment = $this->execute(
             $connection,
+            'lock_offline_enrollment',
             'SELECT payload, protectedKey FROM TotpEnrollment WHERE userId = ? FOR UPDATE',
             [$targetId]
         )->fetch(PDO::FETCH_ASSOC);
@@ -186,11 +191,21 @@ final readonly class TotpRecoveryStorage implements
         if ($enrollment === false) {
             return null;
         }
-        $codesRevoked = $this->execute($connection, 'SELECT userId FROM TotpRecoverySet LIMIT 1 FOR UPDATE', [])->fetchColumn() === false
-            && $this->execute($connection, 'SELECT userId FROM TotpRecoveryVerifier LIMIT 1 FOR UPDATE', [])->fetchColumn() === false;
+        $codesRevoked = $this->execute(
+            $connection,
+            'check_recovery_sets_revoked',
+            'SELECT userId FROM TotpRecoverySet LIMIT 1 FOR UPDATE',
+            []
+        )->fetchColumn() === false && $this->execute(
+            $connection,
+            'check_verifiers_revoked',
+            'SELECT userId FROM TotpRecoveryVerifier LIMIT 1 FOR UPDATE',
+            []
+        )->fetchColumn() === false;
         $active = $codesRevoked && $this->enrollments->decode($targetId, $enrollment['payload'], $enrollment['protectedKey'])->active;
         $webState = $this->execute(
             $connection,
+            'lock_offline_web_state',
             'SELECT resetMarker, attemptWindow, attempts, lastTotpStep FROM TotpWebState WHERE userId = ? FOR UPDATE',
             [$targetId]
         )->fetch(PDO::FETCH_ASSOC);
@@ -204,6 +219,7 @@ final readonly class TotpRecoveryStorage implements
     {
         $row = $this->execute(
             $connection,
+            'lock_reset_user',
             'SELECT login, isDisabled, isAdminApp FROM `User` WHERE id = ? FOR UPDATE',
             [$userId]
         )->fetch(PDO::FETCH_ASSOC);
@@ -227,21 +243,23 @@ final readonly class TotpRecoveryStorage implements
         array $attribution
     ): void {
         $this->lockAndReadVersion($connection, $targetId);
-        $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$targetId]);
-        $this->execute($connection, 'DELETE FROM TotpRecoverySet WHERE userId = ?', [$targetId]);
-        if ($this->execute($connection, 'DELETE FROM TotpEnrollment WHERE userId = ?', [$targetId])->rowCount() !== 1) {
+        $this->execute($connection, 'delete_user_verifiers', 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$targetId]);
+        $this->execute($connection, 'delete_user_recovery_set', 'DELETE FROM TotpRecoverySet WHERE userId = ?', [$targetId]);
+        if ($this->execute($connection, 'delete_enrollment', 'DELETE FROM TotpEnrollment WHERE userId = ?', [$targetId])->rowCount() !== 1) {
             throw $this->writeFailed();
         }
 
         $marker = random_bytes(16);
         $this->execute(
             $connection,
+            'update_session_generation',
             'INSERT INTO TotpWebSessionGeneration (userId, generation) VALUES (?, ?)
              ON DUPLICATE KEY UPDATE generation = VALUES(generation)',
             [$targetId, bin2hex($marker)]
         );
         $this->execute(
             $connection,
+            'write_reset_marker',
             'INSERT INTO TotpWebState (userId, resetMarker) VALUES (?, ?) ON DUPLICATE KEY UPDATE resetMarker = VALUES(resetMarker)',
             [$targetId, $marker]
         );
@@ -252,6 +270,7 @@ final readonly class TotpRecoveryStorage implements
         ] + $attribution, JSON_THROW_ON_ERROR);
         if ($this->execute(
             $connection,
+            'write_reset_audit',
             "INSERT INTO EventLog (date, login, userId, ipAddress, action, description, level)
              VALUES (?, ?, ?, ?, 'totp.reset', ?, 'INFO')",
             [time(), $actorLogin, $actorId, $ipAddress, $details]
@@ -262,9 +281,9 @@ final readonly class TotpRecoveryStorage implements
 
     public function revokeRestoredCodes(): void
     {
-        $this->transaction(function (PDO $connection): void {
-            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier', []);
-            $this->execute($connection, 'DELETE FROM TotpRecoverySet', []);
+        $this->transaction('revoke_restored_codes', function (PDO $connection): void {
+            $this->execute($connection, 'delete_all_verifiers', 'DELETE FROM TotpRecoveryVerifier', []);
+            $this->execute($connection, 'delete_all_recovery_sets', 'DELETE FROM TotpRecoverySet', []);
             if (!$this->recoveryTablesAreEmpty($connection)) {
                 throw $this->writeFailed();
             }
@@ -273,13 +292,14 @@ final readonly class TotpRecoveryStorage implements
 
     public function restoredCodesAreRevoked(): bool
     {
-        return $this->transaction($this->recoveryTablesAreEmpty(...));
+        return $this->transaction('check_restored_codes_revoked', $this->recoveryTablesAreEmpty(...));
     }
 
     private function recoveryTablesAreEmpty(PDO $connection): bool
     {
         $empty = $this->execute(
             $connection,
+            'check_recovery_tables_empty',
             'SELECT NOT EXISTS (SELECT 1 FROM TotpRecoveryVerifier) AND NOT EXISTS (SELECT 1 FROM TotpRecoverySet)',
             []
         )->fetchColumn();
@@ -292,7 +312,7 @@ final readonly class TotpRecoveryStorage implements
 
     public function currentVersion(int $userId): ?TotpRecoveryVersion
     {
-        return $this->transaction(function (PDO $connection) use ($userId): ?TotpRecoveryVersion {
+        return $this->transaction('current_version', function (PDO $connection) use ($userId): ?TotpRecoveryVersion {
             if (!$this->lockEnrollment($connection, $userId)) {
                 return null;
             }
@@ -306,6 +326,7 @@ final readonly class TotpRecoveryStorage implements
             $initial = TotpRecoveryVersion::initial($userId);
             $this->execute(
                 $connection,
+                'insert_recovery_set',
                 'INSERT INTO TotpRecoverySet (userId, enrollmentGeneration, setGeneration) VALUES (?, ?, ?)',
                 [$userId, $initial->enrollmentGeneration, $initial->setGeneration]
             );
@@ -318,6 +339,7 @@ final readonly class TotpRecoveryStorage implements
     {
         $generation = $this->execute(
             $this->storage->getConnection(),
+            'read_session_generation',
             'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ?',
             [$userId]
         )->fetchColumn();
@@ -329,6 +351,7 @@ final readonly class TotpRecoveryStorage implements
     {
         $marker = $this->execute(
             $this->storage->getConnection(),
+            'read_reset_marker',
             'SELECT resetMarker FROM TotpWebState WHERE userId = ?',
             [$userId]
         )->fetchColumn();
@@ -340,6 +363,7 @@ final readonly class TotpRecoveryStorage implements
     {
         return $this->execute(
             $this->storage->getConnection(),
+            'check_enrollment',
             'SELECT userId FROM TotpEnrollment WHERE userId = ?',
             [$userId]
         )->fetchColumn() !== false;
@@ -347,17 +371,19 @@ final readonly class TotpRecoveryStorage implements
 
     public function reserveAttempt(int $userId): bool
     {
-        return $this->transaction(function (PDO $connection) use ($userId): bool {
+        return $this->transaction('reserve_attempt', function (PDO $connection) use ($userId): bool {
             if (!$this->lockEnabledUser($connection, $userId)) {
                 return false;
             }
             $this->execute(
                 $connection,
+                'initialize_web_state',
                 'INSERT INTO TotpWebState (userId) VALUES (?) ON DUPLICATE KEY UPDATE userId = VALUES(userId)',
                 [$userId]
             );
             $state = $this->execute(
                 $connection,
+                'lock_attempt_state',
                 'SELECT attemptWindow, attempts, UNIX_TIMESTAMP() AS currentTime
                  FROM TotpWebState WHERE userId = ? FOR UPDATE',
                 [$userId]
@@ -377,6 +403,7 @@ final readonly class TotpRecoveryStorage implements
             }
             if ($this->execute(
                 $connection,
+                'update_attempt_state',
                 'UPDATE TotpWebState SET attemptWindow = ?, attempts = ? WHERE userId = ?',
                 [$window, $attempts + 1, $userId]
             )->rowCount() !== 1) {
@@ -389,13 +416,14 @@ final readonly class TotpRecoveryStorage implements
 
     public function consumeTotpStep(TotpRecoveryVersion $version, int $step): bool
     {
-        return $this->transaction(function (PDO $connection) use ($version, $step): bool {
+        return $this->transaction('consume_totp_step', function (PDO $connection) use ($version, $step): bool {
             if (!$this->matches($connection, $version)) {
                 return false;
             }
             $userId = $version->userId;
             $state = $this->execute(
                 $connection,
+                'lock_step_state',
                 'SELECT lastTotpStep, resetMarker FROM TotpWebState WHERE userId = ? FOR UPDATE',
                 [$userId]
             )->fetch(PDO::FETCH_ASSOC);
@@ -408,6 +436,7 @@ final readonly class TotpRecoveryStorage implements
 
             return $this->execute(
                 $connection,
+                'update_totp_step',
                 'UPDATE TotpWebState SET lastTotpStep = ? WHERE userId = ?',
                 [$step, $userId]
             )->rowCount() === 1;
@@ -429,7 +458,7 @@ final readonly class TotpRecoveryStorage implements
         $version = TotpRecoveryVersion::initial($userId);
         [$codes, $verifiers] = $this->prepareCodes($version);
 
-        return $this->transaction(function (PDO $connection) use (
+        return $this->transaction('confirm_reset', function (PDO $connection) use (
             $userId,
             $marker,
             $primaryVerifiedAt,
@@ -446,6 +475,7 @@ final readonly class TotpRecoveryStorage implements
             }
             $current = $this->execute(
                 $connection,
+                'lock_reset_marker',
                 'SELECT resetMarker FROM TotpWebState WHERE userId = ? FOR UPDATE',
                 [$userId]
             )->fetchColumn();
@@ -459,17 +489,20 @@ final readonly class TotpRecoveryStorage implements
             }
             $this->execute(
                 $connection,
+                'insert_enrollment',
                 'INSERT INTO TotpEnrollment (userId, payload, protectedKey) VALUES (?, ?, ?)',
                 [$userId, $payload, $key]
             );
             $this->execute(
                 $connection,
+                'insert_recovery_set',
                 'INSERT INTO TotpRecoverySet (userId, enrollmentGeneration, setGeneration) VALUES (?, ?, ?)',
                 [$userId, $version->enrollmentGeneration, $version->setGeneration]
             );
             $this->insertVerifiers($connection, $userId, $verifiers);
             if ($this->execute(
                 $connection,
+                'confirm_reset_marker',
                 'UPDATE TotpWebState SET resetMarker = NULL,
                  lastTotpStep = GREATEST(COALESCE(lastTotpStep, 0), ?) WHERE userId = ?',
                 [$confirmedStep, $userId]
@@ -493,6 +526,7 @@ final readonly class TotpRecoveryStorage implements
         try {
             $verifier = $this->execute(
                 $connection,
+                'read_verifier',
                 'SELECT v.verifier FROM TotpRecoveryVerifier v INNER JOIN TotpRecoverySet s USING (userId)
                  WHERE v.userId = ? AND v.slot = ? AND s.enrollmentGeneration = ? AND s.setGeneration = ?',
                 [$expected->userId, $slot, $expected->enrollmentGeneration, $expected->setGeneration]
@@ -504,13 +538,14 @@ final readonly class TotpRecoveryStorage implements
             return false;
         }
 
-        return $this->transaction(function (PDO $connection) use ($expected, $slot, $verifier): bool {
+        return $this->transaction('consume', function (PDO $connection) use ($expected, $slot, $verifier): bool {
             if (!$this->matches($connection, $expected)) {
                 return false;
             }
 
             $deleted = $this->execute(
                 $connection,
+                'consume_verifier',
                 'DELETE FROM TotpRecoveryVerifier WHERE userId = ? AND slot = ? AND verifier = ?',
                 [$expected->userId, $slot, $verifier]
             )->rowCount();
@@ -529,14 +564,15 @@ final readonly class TotpRecoveryStorage implements
         $next = $proof->version->nextSet();
         [$codes, $verifiers] = $this->prepareCodes($next);
 
-        return $this->transaction(function (PDO $connection) use ($userId, $sessionBinding, $proof, $next, $codes, $verifiers): ?array {
+        return $this->transaction('regenerate', function (PDO $connection) use ($userId, $sessionBinding, $proof, $next, $codes, $verifiers): ?array {
             if (!$this->allowsMutation($connection, $userId, $sessionBinding, $proof, TotpMutationPurpose::Regenerate)) {
                 return null;
             }
-            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
+            $this->execute($connection, 'delete_user_verifiers', 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
             $this->insertVerifiers($connection, $userId, $verifiers);
             if ($this->execute(
                 $connection,
+                'update_set_generation',
                 'UPDATE TotpRecoverySet SET setGeneration = ? WHERE userId = ?',
                 [$next->setGeneration, $userId]
             )->rowCount() !== 1) {
@@ -584,7 +620,7 @@ final readonly class TotpRecoveryStorage implements
         $next = TotpRecoveryVersion::initial($userId);
         [$codes, $verifiers] = $confirmedStep !== null ? $this->prepareCodes($next) : [[], []];
 
-        return $this->transaction(function (PDO $connection) use (
+        return $this->transaction('replace', function (PDO $connection) use (
             $userId,
             $sessionBinding,
             $proof,
@@ -601,6 +637,7 @@ final readonly class TotpRecoveryStorage implements
             if ($confirmedStep !== null) {
                 $state = $this->execute(
                     $connection,
+                    'lock_reset_marker',
                     'SELECT resetMarker FROM TotpWebState WHERE userId = ? FOR UPDATE',
                     [$userId]
                 )->fetchColumn();
@@ -612,20 +649,23 @@ final readonly class TotpRecoveryStorage implements
                 }
                 $this->execute(
                     $connection,
+                    'advance_totp_step',
                     'UPDATE TotpWebState SET lastTotpStep = GREATEST(COALESCE(lastTotpStep, 0), ?) WHERE userId = ?',
                     [$confirmedStep, $userId]
                 );
             }
             if ($this->execute(
                 $connection,
+                'update_enrollment',
                 'UPDATE TotpEnrollment SET payload = ?, protectedKey = ? WHERE userId = ?',
                 [$payload, $key, $userId]
             )->rowCount() !== 1) {
                 throw $this->writeFailed();
             }
-            $this->execute($connection, 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
+            $this->execute($connection, 'delete_user_verifiers', 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
             if ($this->execute(
                 $connection,
+                'update_recovery_version',
                 'UPDATE TotpRecoverySet SET enrollmentGeneration = ?, setGeneration = ? WHERE userId = ?',
                 [$next->enrollmentGeneration, $next->setGeneration, $userId]
             )->rowCount() !== 1) {
@@ -663,6 +703,7 @@ final readonly class TotpRecoveryStorage implements
         foreach ($verifiers as $slot => $verifier) {
             $this->execute(
                 $connection,
+                'insert_verifier',
                 'INSERT INTO TotpRecoveryVerifier (userId, slot, verifier) VALUES (?, ?, ?)',
                 [$userId, $slot, $verifier]
             );
@@ -681,6 +722,7 @@ final readonly class TotpRecoveryStorage implements
         }
         $this->execute(
             $connection,
+            'lock_verifier_slots',
             'SELECT slot FROM TotpRecoveryVerifier WHERE userId = ? ORDER BY slot FOR UPDATE',
             [$userId]
         )->closeCursor();
@@ -707,7 +749,7 @@ final readonly class TotpRecoveryStorage implements
 
     private function lockEnabledUser(PDO $connection, int $userId): bool
     {
-        $user = $this->execute($connection, 'SELECT isDisabled FROM `User` WHERE id = ? FOR UPDATE', [$userId]);
+        $user = $this->execute($connection, 'lock_enabled_user', 'SELECT isDisabled FROM `User` WHERE id = ? FOR UPDATE', [$userId]);
         $disabled = $user->fetchColumn();
 
         return $disabled !== false && (int)$disabled === 0;
@@ -717,6 +759,7 @@ final readonly class TotpRecoveryStorage implements
     {
         return $this->execute(
             $connection,
+            'lock_enrollment',
             'SELECT userId FROM TotpEnrollment WHERE userId = ? FOR UPDATE',
             [$userId]
         )->fetchColumn() !== false;
@@ -726,6 +769,7 @@ final readonly class TotpRecoveryStorage implements
     {
         $row = $this->execute(
             $connection,
+            'lock_recovery_version',
             'SELECT enrollmentGeneration, setGeneration FROM TotpRecoverySet WHERE userId = ? FOR UPDATE',
             [$userId]
         )->fetch(PDO::FETCH_ASSOC);
@@ -745,8 +789,13 @@ final readonly class TotpRecoveryStorage implements
      * @param callable(PDO): T $operation
      * @return T
      */
-    private function transaction(callable $operation, ?PDO $connection = null, bool $webState = false, bool $audit = false): mixed
-    {
+    private function transaction(
+        string $name,
+        callable $operation,
+        ?PDO $connection = null,
+        bool $webState = false,
+        bool $audit = false
+    ): mixed {
         $connection ??= $this->storage->getConnection();
         $this->assertCanStart($connection);
         try {
@@ -756,7 +805,7 @@ final readonly class TotpRecoveryStorage implements
             $this->requestLock->protectWrite($connection);
             $this->assertTransactionalTables($connection, $webState, $audit);
             $result = $operation($connection);
-            if (!$connection->commit()) {
+            if (!$this->preparedSql->commit($connection, 'totp.recovery.' . $name)) {
                 throw $this->writeFailed();
             }
 
@@ -765,7 +814,11 @@ final readonly class TotpRecoveryStorage implements
             throw $this->writeFailed();
         } finally {
             if ($connection->inTransaction()) {
-                $connection->rollBack();
+                try {
+                    $this->preparedSql->rollBack($connection, 'totp.recovery.' . $name);
+                } catch (PDOException) {
+                    throw $this->writeFailed();
+                }
             }
         }
     }
@@ -784,11 +837,12 @@ final readonly class TotpRecoveryStorage implements
             }
         }
         foreach ($tables as $table) {
-            $this->execute($connection, "SELECT 1 FROM `$table` LIMIT 0 FOR UPDATE", [])->closeCursor();
+            $this->execute($connection, 'lock_table_metadata', "SELECT 1 FROM `$table` LIMIT 0 FOR UPDATE", [])->closeCursor();
         }
         $placeholders = implode(', ', array_fill(0, count($tables), '?'));
         $engines = $this->execute(
             $connection,
+            'read_table_engines',
             'SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()
              AND TABLE_NAME IN (' . $placeholders . ')',
             $tables
@@ -801,10 +855,18 @@ final readonly class TotpRecoveryStorage implements
     }
 
     /** @param list<int|string|null> $parameters */
-    private function execute(PDO $connection, string $sql, #[\SensitiveParameter] array $parameters): PDOStatement
-    {
-        $statement = $connection->prepare($sql);
-        if ($statement === false || !$statement->execute($parameters)) {
+    private function execute(
+        PDO $connection,
+        string $operation,
+        string $sql,
+        #[\SensitiveParameter] array $parameters
+    ): PDOStatement {
+        try {
+            $statement = $this->preparedSql->execute($connection, 'totp.recovery.' . $operation, $sql, $parameters);
+        } catch (PDOException) {
+            throw $this->writeFailed();
+        }
+        if ($statement === false) {
             throw $this->writeFailed();
         }
 

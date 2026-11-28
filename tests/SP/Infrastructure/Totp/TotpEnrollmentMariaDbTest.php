@@ -57,6 +57,7 @@ use SP\Domain\Config\Services\Config;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\CryptInterface;
+use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\SPException;
@@ -96,6 +97,7 @@ use SP\Infrastructure\Database\DatabaseFileFactory;
 use SP\Infrastructure\Database\DatabaseUtil;
 use SP\Infrastructure\Database\MysqlFileParser;
 use SP\Infrastructure\Database\PDOWrapper;
+use SP\Infrastructure\Database\PreparedSql;
 use SP\Infrastructure\Database\QueryFactoryAdapter;
 use SP\Infrastructure\File\ArchiveHandlerFactory;
 use SP\Infrastructure\File\FileHandlerFactory;
@@ -123,12 +125,14 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
 
     private Context $context;
     private ConfigFileService $config;
+    private PreparedSql $preparedSql;
     private ?string $restoreSessionRoot = null;
     private ?RestoreIngress $restoreIngress = null;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->preparedSql = new PreparedSql($this->createStub(EventDispatcherInterface::class));
         $this->context = new Stateless();
         $this->context->initialize();
         $this->context->setUserData(new UserDto(id: 1, login: 'synthetic'));
@@ -215,7 +219,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             } finally {
                 $writer->rollBack();
             }
-            $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments);
+            $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
             $hash = $this->createMock(HashService::class);
             $hash->expects(self::once())->method('checkHashKey')->willReturnCallback(
                 static function (string $input, string $verifier) use ($competing, $writer): bool {
@@ -228,7 +232,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                     return true;
                 }
             );
-            $consumer = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments);
+            $consumer = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments, $this->preparedSql);
             self::assertFalse($consumer->consume($version, $codes[0]));
             self::assertNull($enrollments->find(2));
             self::assertNotNull($recovery->resetMarker(2));
@@ -271,7 +275,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $lock = new MasterPasswordRequestLock($config, new PDOWrapper());
         $keys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $config);
         $enrollments = new TotpEnrollmentStorage($storage, $keys, $lock, new Crypt());
-        $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $enrollments);
+        $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
         $lock->acquire();
         try {
             $keys->set(self::OLD);
@@ -358,7 +362,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $this->installWebSchema($pdo);
         $marker = random_bytes(16);
         $pdo->prepare('INSERT INTO TotpWebState (userId, resetMarker) VALUES (1, ?)')->execute([$marker]);
-        $otherSession = new TotpRecoveryStorage($this->storage($pdo), $lock, new HashServiceAdapter(), $enrollments);
+        $otherSession = new TotpRecoveryStorage($this->storage($pdo), $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
         $lock->acquire();
         try {
             $keys->set(self::OLD);
@@ -641,7 +645,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                             $this->awaitLockingRead($connection, $threadId, 'SELECT isDisabled FROM `User`%FOR UPDATE');
                         }
                     );
-                    $winner = new TotpRecoveryStorage($this->storage($pdo), $fence, new HashServiceAdapter(), $enrollments);
+                    $winner = new TotpRecoveryStorage($this->storage($pdo), $fence, new HashServiceAdapter(), $enrollments, $this->preparedSql);
                     self::assertNotNull($winner->regenerate(1, 'session-a', $proof));
                 }
             );
@@ -718,6 +722,16 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     public function recoveryRollbackPreservesTheOldSetAndDoesNotSpendTheCode(): void
     {
         [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $observed = [];
+        $events = $this->createStub(EventDispatcherInterface::class);
+        $events->method('notify')->willReturnCallback(
+            static function (string $name, Event $event) use (&$observed, $pdo): never {
+                $data = $event->getEventMessage()?->getExtra('telemetry');
+                $observed[] = [$name, $data['operation'], $data['outcome'], $pdo->inTransaction()];
+                throw new \RuntimeException('synthetic observer failure');
+            }
+        );
+        $this->preparedSql = new PreparedSql($events);
         $recovery = $this->recovery($pdo, $lock, $enrollments);
         $lock->acquire();
         try {
@@ -734,6 +748,10 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $grant = self::mutation($version);
             $this->assertRejected(static fn() => $recovery->regenerate(...$grant), 'Unable to update TOTP recovery storage');
             self::assertFalse($pdo->inTransaction());
+            self::assertSame([
+                ['database.query', 'totp.recovery.insert_verifier', 'failure', true],
+                ['database.transaction.rollback', 'totp.recovery.regenerate', 'success', false],
+            ], array_slice($observed, -2));
             self::assertEquals($version, $recovery->currentVersion(1));
             $pdo->exec('DROP TRIGGER reject_verifier_insert');
 
@@ -744,7 +762,12 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $pdo->exec('DROP TRIGGER reject_verifier_delete');
             self::assertTrue($recovery->consume($version, $codes[0]));
             self::assertTrue($recovery->consume($version, $codes[9]));
-            self::assertNotNull($recovery->regenerate(...$grant));
+            $replacementCodes = $recovery->regenerate(...$grant);
+            self::assertCount(10, $replacementCodes ?? []);
+            self::assertSame(
+                ['database.transaction.commit', 'totp.recovery.regenerate', 'success', false],
+                end($observed)
+            );
             self::assertNull($recovery->regenerate(...$grant));
             [$userId, $session, $proof] = $grant;
             self::assertFalse($recovery->replace($userId, $session, $proof, new TotpEnrollment(1, true, 'replacement seed')));
@@ -803,7 +826,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database, 'root', getenv('DB_PASS') ?: '');
         $writer->exec('SET innodb_lock_wait_timeout = 1');
-        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments);
+        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
         $lock->acquire();
         try {
             $keys->set(self::OLD);
@@ -836,7 +859,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                     return true;
                 }
             );
-            $overlapping = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments);
+            $overlapping = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments, $this->preparedSql);
             self::assertFalse($overlapping->consume($version, $codes[0]));
             $pdo->exec('DELETE FROM User WHERE id = 1');
             self::assertNull($competing->currentVersion(1));
@@ -863,7 +886,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $recovery = $this->recovery($pdo, $lock, $enrollments);
         $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database, 'root', getenv('DB_PASS') ?: '');
-        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments);
+        $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
 
         $lock->acquire();
         try {
@@ -886,7 +909,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                     return true;
                 }
             );
-            $consumer = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments);
+            $consumer = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments, $this->preparedSql);
             self::assertFalse($consumer->consume($version, $codes[0]));
 
             $updated = $recovery->currentVersion(1);
@@ -1253,7 +1276,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $enrollments->create($second);
         $requestLock = $this->createStub(RequestLockPort::class);
         $requestLock->method('isActive')->willReturn(true);
-        $recovery = new TotpRecoveryStorage($storage, $requestLock, new HashServiceAdapter(), $enrollments);
+        $recovery = new TotpRecoveryStorage($storage, $requestLock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
         $initial = $recovery->currentVersion(1);
         self::assertNotNull($initial);
         $codes = $recovery->regenerate(...self::mutation($initial));
@@ -1293,7 +1316,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $config->setConfigVersion(Version::getVersionStringNormalized());
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $config->getDbName(), 'root', getenv('DB_PASS') ?: '');
         $writer->exec('SET innodb_lock_wait_timeout = 1');
-        $competing = new TotpRecoveryStorage($this->storage($writer), $requestLock, new HashServiceAdapter(), $enrollments);
+        $competing = new TotpRecoveryStorage($this->storage($writer), $requestLock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
         $queries = new QueryFactoryAdapter();
         $queryFactory = $this->createStub(QueryFactoryInterface::class);
         $regenerated = false;
@@ -1400,7 +1423,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
 
         // Import again so revocation receives the same unmodified snapshot.
         $restore();
-        $restoredRecovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $validatedEnrollments);
+        $restoredRecovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $validatedEnrollments, $this->preparedSql);
         $tester = new CommandTester(new RevokeRestoredCodesCommand($validatedKeys, $restoredRecovery, new NullLogger(), $configFile));
         $lock->acquire();
         try {
@@ -1452,7 +1475,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $case = $restoredRecovery->inspectOfflineReset(1);
             self::assertNotNull($case);
             $competingStorage = $this->storage($writer);
-            $competingRecovery = new TotpRecoveryStorage($competingStorage, $lock, new HashServiceAdapter(), $validatedEnrollments);
+            $competingRecovery = new TotpRecoveryStorage($competingStorage, $lock, new HashServiceAdapter(), $validatedEnrollments, $this->preparedSql);
             $versionDuringConfirmation = $competingRecovery->currentVersion(1);
             self::assertNotNull($versionDuringConfirmation);
             self::assertNotNull($competingRecovery->regenerate(...self::mutation($versionDuringConfirmation)));
@@ -1897,7 +1920,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     {
         $this->installRecoverySchema($pdo);
 
-        return new TotpRecoveryStorage($this->storage($pdo), $lock, new HashServiceAdapter(), $enrollments);
+        return new TotpRecoveryStorage($this->storage($pdo), $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
     }
 
     private function installRecoverySchema(PDO $pdo): void

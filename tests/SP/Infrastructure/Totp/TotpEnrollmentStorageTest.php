@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use SP\Domain\Core\Crypt\Crypt;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Crypt\Ports\HashService;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
@@ -38,6 +39,7 @@ use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
+use SP\Infrastructure\Database\PreparedSql;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
 use SP\Infrastructure\Totp\TotpRecoveryStorage;
 
@@ -53,7 +55,8 @@ final class TotpEnrollmentStorageTest extends TestCase
         $hash->expects(self::never())->method('checkHashKey');
         $lock = $this->createStub(MasterPasswordRequestLock::class);
         $enrollments = new TotpEnrollmentStorage($storage, $this->createStub(MasterKeyStore::class), $lock, new Crypt());
-        $recovery = new TotpRecoveryStorage($storage, $lock, $hash, $enrollments);
+        $preparedSql = new PreparedSql($this->createStub(EventDispatcherInterface::class));
+        $recovery = new TotpRecoveryStorage($storage, $lock, $hash, $enrollments, $preparedSql);
         $version = new TotpRecoveryVersion(42, 'g' . str_repeat('a', 22), 'g' . str_repeat('b', 22));
 
         foreach (['', 'v1-00-' . str_repeat('a', 32), 'v1-11-' . str_repeat('a', 32),
