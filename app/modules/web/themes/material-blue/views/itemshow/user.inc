@@ -476,7 +476,7 @@ $isView = (bool)$_getvar('isView');
 
             <input type="hidden" name="isLdap"
                    value="<?php
-                   echo $user->isLdap(); ?>"/>
+                   echo $user->isLdap() ? '1' : '0'; ?>"/>
             <input type="hidden" name="isAjax" value="1">
         </form>
     </div>
