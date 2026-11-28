@@ -68,6 +68,25 @@ $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $
 $lock->acquire();
 try {
     fwrite(STDOUT, $pdo->query('SELECT CONNECTION_ID()')->fetchColumn() . "\n");
+    if (($argv[1] ?? '') === 'revoke') {
+        fgets(STDIN);
+        $recovery->revokeRestoredCodes();
+        fwrite(STDOUT, "committed\n");
+
+        return;
+    }
+    if (in_array($argv[1] ?? '', ['web-reset', 'offline-reset'], true)) {
+        fgets(STDIN);
+        if ($argv[1] === 'offline-reset') {
+            $case = $recovery->inspectOfflineReset(2);
+            $committed = $case !== null && $recovery->resetLastAdministrator($case, null, null);
+        } else {
+            $committed = $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1');
+        }
+        fwrite(STDOUT, $committed ? "committed\n" : "denied\n");
+
+        return;
+    }
     [$enrollmentGeneration, $setGeneration, $primary, $factor, $confirmedStep] = json_decode(
         (string) fgets(STDIN),
         true,

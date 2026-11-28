@@ -36,6 +36,7 @@ use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use Throwable;
 
 use function SP\__u;
@@ -46,6 +47,7 @@ final class WebLoginSession
         private readonly SessionContext $session,
         private readonly ?PendingLoginPolicy $policy = null,
         private readonly ?CsrfHandler $csrf = null,
+        private readonly ?WebTotpRecoveryRepository $totpState = null,
     ) {
     }
 
@@ -60,6 +62,7 @@ final class WebLoginSession
                 throw SPException::error(__u('Login already pending'));
             }
 
+            $generation = $this->totpState?->sessionGeneration($userId);
             $step = $this->policy?->requiredStep(
                 $userId, $provider, fn(callable $inspect): bool => $this->inspectWithKey($loadKey, $inspect)
             );
@@ -73,6 +76,7 @@ final class WebLoginSession
                 SessionLifecycleHandler::regenerate();
                 $this->session->setSidStartTime(time());
                 $this->session->setPendingLogin(new PendingLogin($userId, $provider, $step));
+                $this->session->setTotpSessionGeneration($generation);
                 $this->session->setCSRF(bin2hex(random_bytes(32)));
 
                 return LoginResponseDto::pending(self::urlFor($step));
@@ -82,7 +86,7 @@ final class WebLoginSession
             throw $e;
         }
 
-        return $this->finish($loadKey, $loadUser);
+        return $this->finish($userId, $generation, $loadKey, $loadUser);
     }
 
     /** @param callable(): bool $inspect */
@@ -120,10 +124,14 @@ final class WebLoginSession
             throw SPException::error(__u('Wrong login'));
         }
 
-        return $this->finish($loadKey, $loadUser, $pending, $verifyFactor);
+        $generation = $this->session instanceof Session ? $this->session->getTotpSessionGeneration() : null;
+
+        return $this->finish($userId, $generation, $loadKey, $loadUser, $pending, $verifyFactor);
     }
 
     private function finish(
+        int $userId,
+        ?string $generation,
         callable $loadKey,
         callable $loadUser,
         ?PendingLogin $pending = null,
@@ -146,6 +154,9 @@ final class WebLoginSession
                     $verifyFactor();
                 }
             });
+            if ($this->totpState !== null && $generation !== $this->totpState->sessionGeneration($userId)) {
+                throw SPException::error(__u('Your session has changed. Sign in again.'));
+            }
             CryptSession::reKey($this->session, $vault);
             $response = $loadUser();
             $this->csrf?->initialize();
@@ -154,6 +165,7 @@ final class WebLoginSession
             }
             $this->session->setStartActivity(time());
             $this->session->setLastActivity(time());
+            $this->session->setTotpSessionGeneration($generation);
             $this->session->setAuthCompleted(true);
 
             return $response;

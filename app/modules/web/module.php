@@ -35,6 +35,7 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Html\Ports\CssMinifyService;
 use SP\Domain\Html\Ports\JsMinifyService;
+use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Infrastructure\File\FileCache;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
@@ -81,6 +82,7 @@ return [
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     WebLoginSession::class => autowire(WebLoginSession::class)
         ->constructorParameter('policy', get(PendingLoginPolicy::class))
+        ->constructorParameter('totpState', get(WebTotpRecoveryRepository::class))
         ->constructorParameter('csrf', get(CsrfHandler::class)),
     CsrfHandler::class => autowire(Csrf::class)
         ->constructorParameter('context', get(Context::class)),

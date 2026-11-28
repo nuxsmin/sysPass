@@ -589,6 +589,7 @@ CREATE TABLE `Track`
 DROP TABLE IF EXISTS `TotpRecoveryVerifier`;
 DROP TABLE IF EXISTS `TotpRecoverySet`;
 DROP TABLE IF EXISTS `TotpEnrollment`;
+DROP TABLE IF EXISTS `TotpWebSessionGeneration`;
 DROP TABLE IF EXISTS `TotpWebState`;
 DROP TABLE IF EXISTS `User`;
 /*!40101 SET @saved_cs_client = @@character_set_client */;
@@ -640,6 +641,14 @@ CREATE TABLE `TotpWebState`
     `lastTotpStep`  BIGINT UNSIGNED   NULL,
     PRIMARY KEY (`userId`),
     CONSTRAINT `fk_TotpWebState_userId` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE `TotpWebSessionGeneration`
+(
+    `userId` SMALLINT UNSIGNED NOT NULL,
+    `generation` VARBINARY(32) NOT NULL,
+    PRIMARY KEY (`userId`),
+    CONSTRAINT `fk_TotpWebSessionGeneration_userId` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
 CREATE TABLE `TotpEnrollment`

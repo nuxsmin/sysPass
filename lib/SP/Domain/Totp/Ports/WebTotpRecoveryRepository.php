@@ -13,6 +13,8 @@ interface WebTotpRecoveryRepository
 {
     public function resetMarker(int $userId): ?string;
 
+    public function sessionGeneration(int $userId): ?string;
+
     public function hasEnrollment(int $userId): bool;
 
     /** Reserve an attempt durably before any second-factor verifier work. */

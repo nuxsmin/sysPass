@@ -16,7 +16,6 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Question\Question;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 use function SP\__;
@@ -50,40 +49,33 @@ final class RevokeRestoredCodesCommand extends CommandBase
         }
 
         try {
-            $question = new Question(__('Current master password of the restored installation'));
-            $question->setHidden(true)->setHiddenFallback(false)->setTrimmable(false)
-                ->setNormalizer(static fn(?string $answer): string => rtrim($answer ?? '', "\r\n"));
-            try {
-                $password = $style->askQuestion($question);
-                if (!is_string($password) || $password === '') {
-                    $style->error(__('The current master password is required. Keep general access closed.'));
+            $result = RestoredMasterPassword::withUnlockedKey(
+                $style,
+                $this->keys,
+                function () use ($input, $style): int {
+                    if ($input->getOption('verify-only')) {
+                        if (!$this->recovery->restoredCodesAreRevoked()) {
+                            $style->error(__('Recovery sets or verifiers remain. Keep general access closed.'));
 
-                    return self::FAILURE;
-                }
-                $this->keys->set($password);
-                unset($password);
-
-                if ($input->getOption('verify-only')) {
-                    if (!$this->recovery->restoredCodesAreRevoked()) {
-                        $style->error(__('Recovery sets or verifiers remain. Keep general access closed.'));
-
-                        return self::FAILURE;
+                            return self::FAILURE;
+                        }
+                    } else {
+                        $this->recovery->revokeRestoredCodes();
                     }
-                } else {
-                    $this->recovery->revokeRestoredCodes();
+
+                    return self::SUCCESS;
                 }
-            } finally {
-                unset($password);
-                $this->keys->clear();
-            }
+            );
         } catch (Throwable) {
             $style->error(__('Unable to authorize or complete recovery-code revocation or verification. Keep general access closed.'));
 
             return self::FAILURE;
         }
 
-        $style->success(__('No TOTP recovery sets or verifiers remain. Keep general access closed until restricted administrator sign-in is verified.'));
+        if ($result === self::SUCCESS) {
+            $style->success(__('No TOTP recovery sets or verifiers remain. Keep general access closed until restricted administrator sign-in is verified.'));
+        }
 
-        return self::SUCCESS;
+        return $result;
     }
 }

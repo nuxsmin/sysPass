@@ -62,6 +62,14 @@ final class TotpEnrollmentStorage implements TotpEnrollmentRepository, TotpEnrol
         return $row === false ? null : $this->decrypt($userId, $row['payload'], $row['protectedKey'], $password);
     }
 
+    public function decode(
+        int $userId,
+        #[\SensitiveParameter] string $payload,
+        #[\SensitiveParameter] string $protectedKey
+    ): TotpEnrollment {
+        return $this->decrypt($userId, $payload, $protectedKey, $this->masterKeyStore->get());
+    }
+
     public function create(#[\SensitiveParameter] TotpEnrollment $enrollment): void
     {
         [$payload, $key] = $this->encode($enrollment);

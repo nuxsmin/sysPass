@@ -61,6 +61,7 @@ use SP\Domain\ItemPreset\Models\SessionTimeout;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\User\Models\ProfileData;
+use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
 use SP\Modules\Web\Controllers\Error\DatabaseConnectionController;
@@ -163,6 +164,7 @@ final class Init extends HttpModuleBase
         private readonly UserProfileService  $userProfileService,
         private readonly UriContextInterface $uriContext,
         private readonly MasterPasswordRequestLock $masterPasswordRequestLock,
+        private readonly WebTotpRecoveryRepository $totpState,
         private readonly ?SessionHandlerInterface $sessionHandler = null,
     ) {
         parent::__construct(
@@ -252,6 +254,13 @@ final class Init extends HttpModuleBase
         if (!$partialInit) {
             $this->masterPasswordRequestLock->acquire();
         }
+        if (!$partialInit
+            || $controller === CheckReleaseController::class || $controller === CheckNoticesController::class
+            || ($controller === GetEnvironmentController::class
+                && $this->configData->isInstalled() && !$this->checkUpgradeNeeded())
+        ) {
+            $this->invalidateResetSession();
+        }
 
         // Initialize event handlers
         $this->initEventHandlers($partialInit);
@@ -305,6 +314,19 @@ final class Init extends HttpModuleBase
 
         if ($controller !== $allowed && $controller !== LogoutController::class) {
             Session::close();
+            throw new UnauthorizedPageException(SPException::INFO);
+        }
+    }
+
+    private function invalidateResetSession(): void
+    {
+        if (!$this->context instanceof Session) {
+            return;
+        }
+        $userId = $this->context->getPendingLogin()?->userId
+            ?? ($this->context->getAuthCompleted() ? $this->context->getUserData()->id : null);
+        if ($userId !== null && $this->context->getTotpSessionGeneration() !== $this->totpState->sessionGeneration($userId)) {
+            $this->context->invalidate();
             throw new UnauthorizedPageException(SPException::INFO);
         }
     }

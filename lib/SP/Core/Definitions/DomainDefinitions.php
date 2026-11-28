@@ -140,6 +140,8 @@ final class DomainDefinitions
         'SP\Domain\Totp\Ports\TotpRecoveryService' => 'SP\Domain\Totp\Services\TotpRecovery',
         'SP\Domain\Totp\Ports\TotpSeedConfirmation' => 'SP\Domain\Totp\Services\TotpConfirmation',
         'SP\Domain\Totp\Ports\RestoredRecoveryCodeRepository' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\OfflineTotpAdministratorReset' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpAdministratorReset' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
         'SP\Domain\Crypt\Ports\MasterPasswordStorageGuard' => 'SP\Infrastructure\Crypt\MasterPasswordStorageGuard',
         'SP\Domain\Crypt\Ports\MasterPasswordRequestLock' => 'SP\Infrastructure\Crypt\MasterPasswordRequestLock',
         'SP\Domain\Crypt\Ports\TemporaryMasterPassService' => 'SP\Domain\Crypt\Services\TemporaryMasterPass',

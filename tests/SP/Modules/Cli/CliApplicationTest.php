@@ -62,5 +62,6 @@ final class CliApplicationTest extends CliTestCase
         self::assertTrue($application->has('sp:backup'));
         self::assertTrue($application->has('sp:crypt:update-master-password'));
         self::assertTrue($application->has('sp:totp:revoke-restored-codes'));
+        self::assertTrue($application->has('sp:totp:reset-last-administrator'));
     }
 }

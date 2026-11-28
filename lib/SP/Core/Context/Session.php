@@ -86,6 +86,7 @@ class Session extends ContextBase implements SessionContext
         if ($this->isInitialized()) {
             $this->setContextKey('pendingLogin', null);
             $this->setContextKey('totpRecoveryProof', null);
+            $this->setContextKey('totpSessionGeneration', null);
             $this->setContextKey('totpCandidate', null);
             $this->setContextKey('vault', null);
             $this->setContextKey('tempmasterpass', null);
@@ -107,6 +108,16 @@ class Session extends ContextBase implements SessionContext
     public function getPendingLogin(): ?PendingLogin
     {
         return $this->getContextKey('pendingLogin');
+    }
+
+    public function getTotpSessionGeneration(): ?string
+    {
+        return $this->getContextKey('totpSessionGeneration');
+    }
+
+    public function setTotpSessionGeneration(?string $generation): void
+    {
+        $this->setContextKey('totpSessionGeneration', $generation);
     }
 
     public function setPendingLogin(PendingLogin $pending): void

@@ -74,6 +74,14 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
         ], ['userId'], 'User', 'id', 'Incompatible TOTP Web state table');
     }
 
+    public function assertWebSessionGenerationValid(): void
+    {
+        $this->assertTable('TotpWebSessionGeneration', [
+            ['userId', 'smallint', true, null],
+            ['generation', 'varbinary', false, 32],
+        ], ['userId'], 'User', 'id', 'Incompatible TOTP Web session generation table');
+    }
+
     /**
      * @param list<array{string, string, bool, ?int, 4?:bool}> $expectedColumns
      * @param list<string> $primaryKey

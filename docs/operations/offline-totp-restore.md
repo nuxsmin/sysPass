@@ -20,5 +20,29 @@ A database snapshot can contain recovery codes that were spent or replaced after
    `--verify-only` leaves recovery sets and verifiers untouched. The CLI may initialize its request-lock coordination row or upgrade the master-password hash during authorization.
 
    Keep access closed on any failure, interruption or ambiguous exit. Correct the problem while the gate stays closed, rerun revocation and verify again. A retry after a committed delete is safe while there are no other writers. A missing or unreadable table is a failure.
-6. **Hand off to restricted administrator sign-in.** With general ingress and other writers still excluded, expose a Web route only to the designated administrator through an operator-controlled access path. Use a fresh browser session and verify that an enabled administrator completes primary authentication and the Web TOTP challenge. Confirm that a pre-restore session ID cannot resume an authenticated or pending session. Keep the external gate closed if the deployed build lacks the Web TOTP challenge or the administrator completes only primary authentication. If the administrator cannot complete the challenge because the authenticator is unavailable, keep the gate closed and follow the [last-administrator recovery procedure](../plans/totp-plugin-retirement.md#access-after-restore) once that flow is available. The revocation command grants no application session.
+6. **Hand off to restricted administrator sign-in.** With general ingress and other writers still excluded, expose a Web route only to the designated administrator through an operator-controlled HTTPS access path. Use a fresh browser session and verify that an enabled administrator completes primary authentication and the Web TOTP challenge. Confirm that both authenticated and pending pre-restore session IDs fail to resume. Keep the external gate closed if the deployed build lacks the Web TOTP challenge or the administrator completes only primary authentication. If no enabled administrator can sign in because their authenticator is unavailable, use the procedure below while the gate stays closed.
 7. **Reopen under operator control.** After successful revocation verification, session invalidation and restricted administrator sign-in, release the external gate and restore normal workers and traffic. If any check fails or quiescence was lost during restore, keep general access closed and re-establish the prerequisites before retrying.
+
+## Last-administrator recovery
+
+Use this path after revocation verification, with the deployment still isolated and a build that supports restricted Web re-enrollment. Independently verify the designated administrator's identity and account through your organization's process. Record the restore and verification in the operator record. Keep identity documents and secrets out of the CLI and application audit.
+
+```sh
+php cli.php sp:totp:reset-last-administrator --offline USER_ID
+```
+
+Supply the restored installation's current master password at the hidden prompt. Check the displayed stable User ID and login against the independently verified account. Record the displayed operation ID and case revision in the external operator record before confirming. Enter the confirmation only after confirming that no enabled application administrator can sign in because of TOTP. The reset and audit commit together. An account or enrollment change after inspection requires a fresh inspection and confirmation.
+
+After an ambiguous exit, keep access closed and check whether the exact operation committed. Supply the restored master password again at the hidden prompt.
+
+```sh
+php cli.php sp:totp:reset-last-administrator --offline --operation=OPERATION_ID USER_ID
+```
+
+Successful verification confirms the recorded reset without changing the enrollment or adding another audit row. Resume restricted sign-in if the User is still pending enrollment. If verification fails, check the restore and target state before starting a fresh operation.
+
+The administrator now signs in through the configured primary provider, sets up a new authenticator and confirms a fresh code through the restricted HTTPS entry point. Verify that the session is fully authenticated and the new recovery codes are shown once. Record successful administrator access before reopening. If enrollment is abandoned, start another fresh sign-in while general ingress remains closed.
+
+Once administrator access is restored and Web recovery is enabled, an application administrator can reset another independently verified User from `index.php?r=login/recovery`. Enter the verified User ID and login and explicitly confirm invalidation of their authenticator and recovery codes.
+
+The reset also invalidates that User's existing authenticated and pending Web sessions. They must sign in again and confirm a new authenticator. Clearing the enrollment requirement leaves the old sessions invalid.

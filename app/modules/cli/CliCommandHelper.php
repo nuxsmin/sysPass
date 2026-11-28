@@ -30,6 +30,7 @@ use SP\Modules\Cli\Commands\CommandBase;
 use SP\Modules\Cli\Commands\Crypt\UpdateMasterPasswordCommand;
 use SP\Modules\Cli\Commands\InstallCommand;
 use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
+use SP\Modules\Cli\Commands\Totp\ResetLastAdministratorCommand;
 
 /**
  * A helper to instantiate CLI commands
@@ -45,13 +46,15 @@ final class CliCommandHelper
         InstallCommand $installCommand,
         BackupCommand $backupCommand,
         UpdateMasterPasswordCommand $updateMasterPasswordCommand,
-        RevokeRestoredCodesCommand $revokeRestoredCodesCommand
+        RevokeRestoredCodesCommand $revokeRestoredCodesCommand,
+        ResetLastAdministratorCommand $resetLastAdministratorCommand
     ) {
         $this->commands = [
             $installCommand,
             $backupCommand,
             $updateMasterPasswordCommand,
             $revokeRestoredCodesCommand,
+            $resetLastAdministratorCommand,
         ];
     }
 

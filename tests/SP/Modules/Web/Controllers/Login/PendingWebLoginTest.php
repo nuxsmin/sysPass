@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\Login;
 
 use Defuse\Crypto\Key;
+use GuzzleHttp\ClientInterface;
 use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -62,6 +63,7 @@ use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
 use SP\Domain\Totp\Ports\TotpSeedConfirmation;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
+use SP\Domain\Totp\Ports\TotpAdministratorReset;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
@@ -650,6 +652,125 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::assertSame($firstRequest ? 'OK' : 'ERROR', $body['status']);
             self::assertSame($firstRequest ? $issued : null, $body['data']['codes'] ?? null);
         }
+    }
+
+    #[TestWith([true, true, true, true])]
+    #[TestWith([false, true, true, true])]
+    #[TestWith([true, false, true, true])]
+    #[TestWith([true, true, false, true])]
+    #[TestWith([true, true, true, false])]
+    #[TestWith([true, true, true, true, false])]
+    #[TestWith([true, true, true, true, null])]
+    public function testAdministratorResetRequiresEnabledFeatureHttpsCsrfAndConfirmation(
+        bool $enabled,
+        bool $https,
+        bool $csrf,
+        bool $confirmed,
+        ?bool $administrator = true,
+    ): void {
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        if ($administrator === null) {
+            $session->clearAuthentication();
+        } else {
+            (new WebLoginSession($session))->completePending(
+                $session->getPendingLogin(),
+                7,
+                AuthType::Database,
+                static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+                function () use ($session, $administrator): LoginResponseDto {
+                    $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => $administrator]));
+                    $session->setUserProfile($this->getUserProfile());
+
+                    return new LoginResponseDto(LoginStatus::OK);
+                },
+                static function (): void {},
+            );
+        }
+        $agent = 'synthetic agent';
+        $address = '127.0.0.1';
+        $token = Hash::signMessage(sha1($agent . $address), $this->getConfigData()['getPasswordSalt']);
+        $session->setCSRF($token);
+        $session->setSessionTimeout(600);
+        Session::close();
+
+        $allowed = $enabled && $https && $csrf && $confirmed && $administrator === true;
+        $reset = $this->createMock(TotpAdministratorReset::class);
+        $expectation = $reset->expects($allowed ? self::once() : self::never())->method('resetByAdministrator');
+        if ($allowed) {
+            $expectation->with(7, 8, 'verified-user', $address)->willReturn(true);
+        }
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], [
+                'action' => 'reset-user',
+                'csrf' => $csrf ? $token : 'invalid',
+                'targetId' => '8',
+                'verifiedLogin' => 'verified-user',
+                'confirmReset' => $confirmed ? 'yes' : '',
+            ], [], [
+                'HTTP_USER_AGENT' => $agent,
+                'REMOTE_ADDR' => $address,
+                'HTTPS' => $https ? 'on' : 'off',
+            ]),
+            [
+                Context::class => new Session(),
+                SessionHandlerInterface::class => null,
+                TotpAdministratorReset::class => $reset,
+                'webTotpRecoveryEnabled' => $enabled,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $body = json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($allowed ? 'OK' : 'ERROR', $body['status']);
+    }
+
+    #[TestWith([false, 'login/recovery'])]
+    #[TestWith([true, 'login/challenge'])]
+    #[TestWith([false, 'bootstrap/getEnvironment'])]
+    #[TestWith([false, 'status/checkRelease'])]
+    #[TestWith([false, 'status/checkNotices'])]
+    public function testAResetInvalidatesAnExistingSessionEvenAfterEnrollment(bool $pending, string $route): void
+    {
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        if (!$pending) {
+            (new WebLoginSession($session))->completePending(
+                $session->getPendingLogin(),
+                7,
+                AuthType::Database,
+                static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+                function () use ($session): LoginResponseDto {
+                    $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => true]));
+                    $session->setUserProfile($this->getUserProfile());
+
+                    return new LoginResponseDto(LoginStatus::OK);
+                },
+                static function (): void {},
+            );
+        }
+        $oldId = session_id();
+        $session->setSessionTimeout(600);
+        Session::close();
+
+        $state = $this->createStub(WebTotpRecoveryRepository::class);
+        $state->method('sessionGeneration')->willReturn(random_bytes(16));
+        $state->method('resetMarker')->willReturn(null);
+        $http = $this->createMock(ClientInterface::class);
+        $http->expects(self::never())->method('request');
+        self::assertSame(403, $this->dispatch($route, [
+            ClientInterface::class => $http,
+            WebTotpRecoveryRepository::class => $state,
+        ]));
+        session_id($oldId);
+        $reopened = new Session();
+        $reopened->initialize();
+        self::assertFalse($reopened->getAuthCompleted());
+        self::assertNull($reopened->getPendingLogin());
+        self::assertNull($reopened->getVault());
     }
 
     public function testCompletionRotatesIdAndTransfersVault(): void

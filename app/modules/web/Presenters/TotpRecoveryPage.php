@@ -50,6 +50,9 @@ final readonly class TotpRecoveryPage
             $content = '<p>' . self::escape($message) . '</p>'
                 . self::link('index.php?r=login/recovery', __('Manage authenticator recovery'))
                 . self::link('index.php', __('Continue to sysPass'));
+        } elseif (isset($data['resetPending'])) {
+            $content = '<p>' . self::escape(__('Authenticator and recovery codes revoked. The User must enroll again at sign-in.'))
+                . '</p>' . self::link('index.php?r=login/recovery', __('Back to recovery options'));
         } elseif (isset($data['url'])) {
             $content = self::link('index.php', __('Continue to sysPass'));
         } elseif (isset($data['seed'])) {
@@ -88,6 +91,16 @@ final readonly class TotpRecoveryPage
         }
         if (in_array('start', $actions, true)) {
             $forms .= self::form($route, $csrf, 'start', __('Replace authenticator'));
+        }
+        if (in_array('reset-user', $actions, true)) {
+            $forms .= self::form($route, $csrf, 'reset-user', __('Reset verified User’s authenticator'),
+                '<p><label>' . self::escape(__('User ID'))
+                . ' <input type="number" name="targetId" min="1" max="65535" required></label></p>'
+                . '<p><label>' . self::escape(__('Verified login'))
+                . ' <input name="verifiedLogin" maxlength="50" required></label></p>'
+                . '<p><label><input type="checkbox" name="confirmReset" value="yes" required> '
+                . self::escape(__('I independently verified this User and confirm the reset of their authenticator and recovery codes.'))
+                . '</label></p>');
         }
 
         return $forms . self::link('index.php', __('Continue to sysPass'));

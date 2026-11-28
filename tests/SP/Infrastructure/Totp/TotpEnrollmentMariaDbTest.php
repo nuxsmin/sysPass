@@ -28,15 +28,22 @@ namespace SP\Tests\Infrastructure\Totp;
 
 use Aura\SqlQuery\QueryFactory;
 use Aura\SqlQuery\QueryInterface;
+use Klein\Response;
+use ParagonIE\ConstantTime\Base32;
 use PDO;
 use PDOException;
 use PDOStatement;
 use PharData;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use SessionHandlerInterface;
+use SP\Core\Context\Session;
+use SP\Core\Context\SessionLifecycleHandler;
+use SP\Core\Context\Stateless;
 use SP\Core\Context\StatelessMasterKeyStore;
 use SP\Core\Crypt\ValidatedMasterKeyStore;
 use SP\Core\PhpExtensionChecker;
@@ -47,6 +54,7 @@ use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Config\Services\Config;
+use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Events\EventDispatcherInterface;
@@ -62,6 +70,7 @@ use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Crypt\Services\MasterPass;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
 use SP\Domain\Database\Enums\DbStorageDriver;
+use SP\Domain\Database\Ports\DatabaseInterface;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Database\Ports\QueryFactoryInterface;
 use SP\Domain\Export\Dtos\BackupFile as BackupFileDto;
@@ -74,8 +83,10 @@ use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\UseCases\ResetTotpOfflineUseCase;
 use SP\Domain\Upgrade\Services\Upgrade;
 use SP\Domain\Upgrade\Services\UpgradeDatabase;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Infrastructure\Common\Repositories\SimpleRepository;
 use SP\Infrastructure\Config\Repositories\Config as ConfigRepository;
 use SP\Infrastructure\Crypt\MasterPasswordRequestLock;
@@ -92,18 +103,251 @@ use SP\Infrastructure\Totp\TotpEnrollmentSchema;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
 use SP\Infrastructure\Totp\TotpRecoveryStorage;
 use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
+use SP\Modules\Cli\Commands\Totp\ResetLastAdministratorCommand;
+use SP\Tests\Generators\ConfigDataGenerator;
 use SP\Tests\Infrastructure\Crypt\IsolatedMasterPasswordDatabase;
+use SP\Tests\IntegrationTestCase;
 use SP\Tests\Stubs\InMemoryFileHandler;
-use SP\Tests\UnitaryTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 #[Group('integration')]
-final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
+final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
 {
-    use IsolatedMasterPasswordDatabase;
+    use IsolatedMasterPasswordDatabase {
+        tearDown as private tearDownDatabase;
+    }
 
     private const OLD = 'synthetic old master password';
     private const NEW = 'synthetic new master password';
+    private const ADMIN_PASSWORD = 'synthetic administrator password';
+
+    private Context $context;
+    private ConfigFileService $config;
+    private ?string $restoreSessionRoot = null;
+    private ?RestoreIngress $restoreIngress = null;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->context = new Stateless();
+        $this->context->initialize();
+        $this->context->setUserData(new UserDto(id: 1, login: 'synthetic'));
+        $this->config = self::createStub(ConfigFileService::class);
+        $this->config->method('getConfigData')->willReturn(ConfigDataGenerator::factory()->buildConfigData());
+    }
+
+    protected function tearDown(): void
+    {
+        try {
+            $this->restoreIngress?->close();
+            if ($this->restoreSessionRoot !== null) {
+                SessionLifecycleHandler::destroyIfActive();
+                foreach (['before', 'after'] as $namespace) {
+                    $path = $this->restoreSessionRoot . '/' . $namespace;
+                    foreach (glob($path . '/sess_*') as $file) {
+                        unlink($file);
+                    }
+                    rmdir($path);
+                }
+                rmdir($this->restoreSessionRoot);
+            }
+        } finally {
+            $this->tearDownDatabase();
+        }
+    }
+
+    #[Test]
+    public function administratorResetRequiresCurrentAuthorityAndCommitsWithItsAudit(): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $this->installWebSchema($pdo);
+        $pdo->exec("ALTER TABLE User ADD login VARCHAR(50), ADD isAdminApp TINYINT DEFAULT 0");
+        $pdo->exec("UPDATE User SET login = 'administrator', isAdminApp = 1 WHERE id = 1");
+        $pdo->exec("UPDATE User SET login = 'target' WHERE id = 2");
+        $pdo->exec("UPDATE User SET login = 'ordinary' WHERE id = 3");
+        $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . '/schemas/dbstructure.sql');
+        foreach ($schema->parse() as $statement) {
+            if (str_starts_with($statement, 'CREATE TABLE `EventLog`')) {
+                $pdo->exec($statement);
+            }
+        }
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $enrollment = new TotpEnrollment(2, true, 'synthetic previous seed');
+            $enrollments->create($enrollment);
+            $version = $recovery->currentVersion(2);
+            self::assertNotNull($version);
+            $codes = $recovery->regenerate(...self::mutation($version));
+            self::assertNotNull($codes);
+            $version = $recovery->currentVersion(2);
+            self::assertNotNull($version);
+            $before = $this->rows($pdo, 'TotpRecoveryVerifier');
+            $pdo->exec('UPDATE User SET isDisabled = 1 WHERE id = 2');
+            self::assertCount(10, $before);
+            self::assertFalse($recovery->resetByAdministrator(3, 2, 'target', '127.0.0.1'));
+            self::assertFalse($recovery->resetByAdministrator(1, 1, 'administrator', '127.0.0.1'));
+            self::assertFalse($recovery->resetByAdministrator(1, 2, 'different', '127.0.0.1'));
+
+            $pdo->exec("CREATE TRIGGER fail_reset_audit BEFORE INSERT ON EventLog
+                FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic failure'");
+            $this->assertRejected(
+                static fn() => $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1'),
+                'Unable to update TOTP recovery storage'
+            );
+            self::assertEquals($enrollment, $enrollments->find(2));
+            self::assertNull($recovery->resetMarker(2));
+            self::assertNull($recovery->sessionGeneration(2));
+            self::assertSame($before, $this->rows($pdo, 'TotpRecoveryVerifier'));
+            $pdo->exec('DROP TRIGGER fail_reset_audit');
+
+            $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
+            $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database, 'root', getenv('DB_PASS') ?: '');
+            $writer->beginTransaction();
+            try {
+                $writer->query('SELECT id FROM User WHERE id = 2 FOR UPDATE')->closeCursor();
+                $this->assertRejected(
+                    static fn() => $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1'),
+                    'Unable to update TOTP recovery storage'
+                );
+                self::assertNull($recovery->resetMarker(2));
+            } finally {
+                $writer->rollBack();
+            }
+            $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments);
+            $hash = $this->createMock(HashService::class);
+            $hash->expects(self::once())->method('checkHashKey')->willReturnCallback(
+                static function (string $input, string $verifier) use ($competing, $writer): bool {
+                    self::assertTrue((new HashServiceAdapter())->checkHashKey($input, $verifier));
+                    self::assertTrue($competing->resetByAdministrator(1, 2, 'target', '127.0.0.1'));
+                    self::assertSame(1, (int)$writer->query('SELECT isDisabled FROM User WHERE id = 2')->fetchColumn());
+                    // An enabled account must also reject the verifier from before the reset.
+                    $writer->exec('UPDATE User SET isDisabled = 0 WHERE id = 2');
+
+                    return true;
+                }
+            );
+            $consumer = new TotpRecoveryStorage($this->storage($pdo), $lock, $hash, $enrollments);
+            self::assertFalse($consumer->consume($version, $codes[0]));
+            self::assertNull($enrollments->find(2));
+            self::assertNotNull($recovery->resetMarker(2));
+            self::assertSame(bin2hex($recovery->resetMarker(2)), $recovery->sessionGeneration(2));
+            self::assertTrue($recovery->restoredCodesAreRevoked());
+            self::assertNull($recovery->regenerate(...self::mutation($version)));
+            self::assertSame(1, (int)$pdo->query("SELECT userId FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
+            self::assertFalse($recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1'));
+            self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    #[TestWith(['web-reset'])]
+    #[TestWith(['offline-reset'])]
+    public function activeResetFencesRegenerationAndMasterPasswordRotation(string $mode): void
+    {
+        $pdo = $this->isolatedDatabase();
+        $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . '/schemas/dbstructure.sql');
+        foreach ($schema->parse() as $statement) {
+            $pdo->exec($statement);
+        }
+        $pdo->exec("INSERT INTO UserGroup (id, name) VALUES (1, 'synthetic')");
+        $pdo->exec("INSERT INTO UserProfile (id, name, profile) VALUES (1, 'synthetic', '{}')");
+        $pdo->exec("INSERT INTO User (id, name, login, pass, hashSalt, userGroupId, userProfileId, isAdminApp) VALUES
+            (1, 'operator', 'operator', '', '', 1, 1, 1), (2, 'target', 'target', '', '', 1, 1, 1)");
+        $oldHash = Hash::hashMasterKey(self::OLD);
+        $pdo->prepare("INSERT INTO Config (parameter, value) VALUES ('masterPwd', ?), ('masterPasswordActivityLock', '1')")
+            ->execute([$oldHash]);
+        $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $dsn = 'mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database;
+        $barrier = new PDO($dsn, 'root', getenv('DB_PASS') ?: '');
+        $pdo->exec('SET innodb_lock_wait_timeout = 1');
+        $config = (new ConfigData())->setDbHost((string)getenv('DB_SERVER'))->setDbName($database)
+            ->setDbPort(3306)->setDbUser('root')->setDbPass(getenv('DB_PASS') ?: '')->setInstalled(true);
+        $storage = $this->storage($pdo);
+        $lock = new MasterPasswordRequestLock($config, new PDOWrapper());
+        $keys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $config);
+        $enrollments = new TotpEnrollmentStorage($storage, $keys, $lock, new Crypt());
+        $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $enrollments);
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $enrollments->create(new TotpEnrollment(2, true, 'synthetic recovery seed'));
+            $version = $recovery->currentVersion(2);
+            self::assertNotNull($version);
+            if ($mode === 'offline-reset') {
+                $recovery->revokeRestoredCodes();
+            }
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+
+        $worker = proc_open(
+            [PHP_BINARY, '-d', 'display_errors=stderr', __DIR__ . '/RecoveryMutationWorker.inc', $mode],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($worker);
+        [$input, $output, $errors] = $pipes;
+        stream_set_timeout($output, 25);
+        stream_set_blocking($errors, false);
+        try {
+            // Block the audit insert after the reset has changed enrollment, codes, and session generation.
+            $barrier->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+            $barrier->beginTransaction();
+            $barrier->query('SELECT id FROM EventLog WHERE id >= 1 FOR UPDATE')->closeCursor();
+            fwrite($input, $database . "\n");
+            $threadId = (int)fgets($output);
+            self::assertGreaterThan(0, $threadId, (string)stream_get_contents($errors));
+            fwrite($input, "start\n");
+            $this->awaitLockingRead($pdo, $threadId, 'INSERT INTO EventLog%');
+            self::assertNull($recovery->sessionGeneration(2));
+
+            $lock->acquire();
+            try {
+                $this->assertRejected(
+                    static fn() => $recovery->regenerate(...self::mutation($version)),
+                    'Unable to update TOTP recovery storage'
+                );
+                self::assertFalse($pdo->inTransaction());
+            } finally {
+                $lock->release();
+            }
+            $rotation = $this->masterPasswordRotation(
+                $storage, $lock, $enrollments, $this->createStub(AccountMasterPasswordService::class)
+            );
+            $this->assertRejected(
+                static fn() => $rotation->changeMasterPassword(new UpdateMasterPassRequest(self::OLD, self::NEW, $oldHash)),
+                'Master password activity is busy'
+            );
+            self::assertFalse($pdo->inTransaction());
+            $barrier->rollBack();
+            self::assertSame("committed\n", fgets($output), (string)stream_get_contents($errors));
+        } finally {
+            if ($barrier->inTransaction()) {
+                $barrier->rollBack();
+            }
+            proc_terminate($worker);
+            foreach ($pipes as $pipe) {
+                fclose($pipe);
+            }
+            proc_close($worker);
+        }
+        $lock->acquire();
+        try {
+            self::assertNull($recovery->regenerate(...self::mutation($version)));
+            self::assertNotNull($recovery->sessionGeneration(2));
+            self::assertSame(bin2hex($recovery->resetMarker(2)), $recovery->sessionGeneration(2));
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
+            self::assertTrue($rotation->checkMasterPassword(self::OLD));
+        } finally {
+            $lock->release();
+        }
+    }
 
     #[Test]
     public function webAttemptsAreSharedAndResetConfirmationConsumesTheMarker(): void
@@ -958,12 +1202,22 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertSame(UpgradeDatabase::TOTP_SCHEMA_VERSION, $config->getDatabaseVersion());
         self::assertSame('320.0', $config->getAppVersion());
         $pdo->exec('ALTER TABLE TotpRecoveryVerifier DROP CONSTRAINT unexpected_slot_check');
-        $upgrade->upgrade('320.0', $config);
+        $pdo->exec('CREATE TABLE TotpWebSessionGeneration (
+            userId SMALLINT UNSIGNED PRIMARY KEY, generation VARBINARY(32) NOT NULL) ENGINE=InnoDB');
+        $this->assertRejected(static fn() => $upgrade->upgrade('320.0', $config), 'Incompatible TOTP Web session generation table');
         self::assertSame(UpgradeDatabase::TOTP_WEB_SCHEMA_VERSION, $config->getDatabaseVersion());
+        $pdo->exec('DROP TABLE TotpWebSessionGeneration');
+        $pdo->exec('INSERT INTO User (id) VALUES (1)');
+        $marker = random_bytes(16);
+        $pdo->prepare('INSERT INTO TotpWebState (userId, resetMarker) VALUES (1, ?)')->execute([$marker]);
+        $upgrade->upgrade('320.0', $config);
+        self::assertSame(UpgradeDatabase::TOTP_WEB_SESSION_SCHEMA_VERSION, $config->getDatabaseVersion());
         self::assertSame(Version::getVersionStringNormalized(), $config->getAppVersion());
         $schema->assertValid();
         $schema->assertRecoveryValid();
         $schema->assertWebStateValid();
+        $schema->assertWebSessionGenerationValid();
+        self::assertSame(bin2hex($marker), $pdo->query('SELECT generation FROM TotpWebSessionGeneration WHERE userId = 1')->fetchColumn());
 
         // Retry after the DDL and its database version were persisted, with app progress still lagging.
         $config->setAppVersion('320.0')->setConfigVersion('320.0');
@@ -972,6 +1226,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
     }
 
     #[Test]
+    #[RunInSeparateProcess]
     public function offlineRevocationClearsCodesRevivedByRestoringOneBackupSnapshot(): void
     {
         $pdo = $this->isolatedDatabase();
@@ -981,7 +1236,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             $pdo->exec($statement);
         }
         $pdo->exec("INSERT INTO UserGroup (id, name) VALUES (1, 'synthetic')");
-        $pdo->exec("INSERT INTO UserProfile (id, name, profile) VALUES (1, 'synthetic', 'profile')");
+        $pdo->exec("INSERT INTO UserProfile (id, name, profile) VALUES (1, 'synthetic', '{}')");
         $pdo->exec("INSERT INTO User (id, name, userGroupId, login, pass, userProfileId, hashSalt) VALUES
             (1, 'first', 1, 'first', 'synthetic hash', 1, 'synthetic salt'),
             (2, 'second', 1, 'second', 'synthetic hash', 1, 'synthetic salt')");
@@ -1010,6 +1265,14 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertNotNull($inactive);
         self::assertNotNull($recovery->regenerate(...self::mutation($inactive)));
         $pdo->exec("UPDATE User SET isDisabled = 1 WHERE id = 2");
+        $pdo->exec("UPDATE User SET isAdminApp = 1 WHERE id = 1");
+        $previousGeneration = bin2hex(str_repeat("\r\f", 8));
+        $pdo->prepare('INSERT INTO TotpWebSessionGeneration (userId, generation) VALUES (2, ?)')->execute([$previousGeneration]);
+        $crypt = new Crypt();
+        $wrappingPassword = self::ADMIN_PASSWORD . 'first' . $this->passwordSalt;
+        $wrappingKey = $crypt->makeSecuredKey($wrappingPassword);
+        $pdo->prepare('UPDATE User SET pass = ?, mPass = ?, mKey = ?, lastUpdateMPass = 1 WHERE id = 1')
+            ->execute([Hash::hashKey(self::ADMIN_PASSWORD), $crypt->encrypt(self::OLD, $wrappingKey, $wrappingPassword), $wrappingKey]);
         $pdo->exec("INSERT INTO Config (parameter, value) VALUES ('syntheticSitePolicy', 'mandatory')");
         $insertConfig = $pdo->prepare('INSERT INTO Config (parameter, value) VALUES (?, ?)');
         $oldHash = Hash::hashMasterKey(self::OLD);
@@ -1024,6 +1287,10 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         $config->setDbUser('root');
         $config->setDbPass((string)getenv('DB_PASS'));
         $config->setInstalled(true);
+        $config->setAuthBasicEnabled(false);
+        $config->setPasswordSalt($this->passwordSalt);
+        $config->setDatabaseVersion(Version::getVersionStringNormalized());
+        $config->setConfigVersion(Version::getVersionStringNormalized());
         $writer = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $config->getDbName(), 'root', getenv('DB_PASS') ?: '');
         $writer->exec('SET innodb_lock_wait_timeout = 1');
         $competing = new TotpRecoveryStorage($this->storage($writer), $requestLock, new HashServiceAdapter(), $enrollments);
@@ -1079,8 +1346,30 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertSame(2, substr_count($sql, 'INSERT INTO `TotpEnrollment`'));
         self::assertStringContainsString('CREATE TABLE `TotpRecoverySet`', $sql);
         self::assertStringContainsString('CREATE TABLE `TotpRecoveryVerifier`', $sql);
+        self::assertStringContainsString('CREATE TABLE `TotpWebSessionGeneration`', $sql);
         self::assertStringNotContainsString($codes[1], $sql);
         $lock = new MasterPasswordRequestLock($config, new PDOWrapper());
+        $webDependencies = [
+            ConfigFileService::class => $configFile,
+            DatabaseInterface::class => $database,
+            DbStorageHandler::class => $storage,
+            RequestLockPort::class => $lock,
+            SessionHandlerInterface::class => null,
+            \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => \DI\get(TotpRecoveryStorage::class),
+            'webTotpRecoveryEnabled' => true,
+        ];
+        $this->restoreSessionRoot = sys_get_temp_dir() . '/sp-totp-sessions-' . bin2hex(random_bytes(8));
+        mkdir($this->restoreSessionRoot . '/before', 0700, true);
+        mkdir($this->restoreSessionRoot . '/after', 0700);
+        session_save_path($this->restoreSessionRoot . '/before');
+        $oldSessionIds = $this->authenticateBeforeRestore($webDependencies, $first->seed);
+        $this->restoreIngress = new RestoreIngress($this->restoreSessionRoot . '/ingress');
+        $this->assertIngressClosed(false);
+        $this->assertIngressClosed(true);
+        // Model the operator switching all workers to a clean backend before importing.
+        session_id('');
+        session_save_path($this->restoreSessionRoot . '/after');
+
         $validatedKeys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $config);
         $validatedEnrollments = new TotpEnrollmentStorage($storage, $validatedKeys, $lock, new Crypt());
         $rotation = $this->masterPasswordRotation(
@@ -1101,6 +1390,7 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         };
         $restore();
         self::assertSame($before, $this->rows($pdo));
+        self::assertSame($previousGeneration, $recovery->sessionGeneration(2));
         self::assertEquals($first, $enrollments->find(1));
         self::assertEquals($second, $enrollments->find(2));
         self::assertEquals($version, $recovery->currentVersion(1));
@@ -1118,6 +1408,17 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
             self::assertSame(1, $tester->execute(['--offline' => true]));
             self::assertSame(19, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
             self::assertFalse($restoredRecovery->restoredCodesAreRevoked());
+            $reset = new CommandTester(new ResetLastAdministratorCommand(
+                $validatedKeys, $restoredRecovery, new ResetTotpOfflineUseCase($restoredRecovery), new NullLogger(), $configFile
+            ));
+            $reset->setInputs([self::OLD, 'RESET 1 first']);
+            self::assertSame(1, $reset->execute(['userId' => '1', '--offline' => true]));
+            self::assertNull($restoredRecovery->resetMarker(1));
+
+            $this->interruptRevocationProcess($pdo, $writer);
+            self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoverySet')->fetchColumn());
+            self::assertSame(19, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
+            $this->assertIngressClosed(false);
 
             $pdo->exec("CREATE TRIGGER interrupt_revocation BEFORE DELETE ON TotpRecoverySet FOR EACH ROW
                 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic interruption'");
@@ -1143,6 +1444,265 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertEquals($first, $enrollments->find(1));
         self::assertEquals($second, $enrollments->find(2));
         self::assertSame('mandatory', $pdo->query("SELECT value FROM Config WHERE parameter = 'syntheticSitePolicy'")->fetchColumn());
+
+        $lock->acquire();
+        try {
+            $arguments = ['userId' => '1', '--offline' => true];
+            $validatedKeys->set(self::OLD);
+            $case = $restoredRecovery->inspectOfflineReset(1);
+            self::assertNotNull($case);
+            $competingStorage = $this->storage($writer);
+            $competingRecovery = new TotpRecoveryStorage($competingStorage, $lock, new HashServiceAdapter(), $validatedEnrollments);
+            $versionDuringConfirmation = $competingRecovery->currentVersion(1);
+            self::assertNotNull($versionDuringConfirmation);
+            self::assertNotNull($competingRecovery->regenerate(...self::mutation($versionDuringConfirmation)));
+            self::assertFalse($restoredRecovery->resetLastAdministrator($case, null, null));
+            $restoredRecovery->revokeRestoredCodes();
+            self::assertTrue($restoredRecovery->restoredCodesAreRevoked());
+            $competingRotation = $this->masterPasswordRotation(
+                $competingStorage, $lock, $validatedEnrollments, $this->createStub(AccountMasterPasswordService::class)
+            );
+            $this->assertRejected(
+                static fn() => $competingRotation->changeMasterPassword(new UpdateMasterPassRequest(self::OLD, self::NEW, $oldHash)),
+                'Master password activity is busy'
+            );
+            self::assertFalse($writer->inTransaction());
+            $case = $restoredRecovery->inspectOfflineReset(1);
+            self::assertNotNull($case);
+            $pdo->exec("UPDATE User SET name = 'changed identity' WHERE id = 1");
+            self::assertFalse($restoredRecovery->resetLastAdministrator($case, null, null));
+            $pdo->exec("UPDATE User SET name = 'first' WHERE id = 1");
+            $case = $restoredRecovery->inspectOfflineReset(1);
+            self::assertNotNull($case);
+            [$payload, $protectedKey] = $validatedEnrollments->encode(new TotpEnrollment(1, true, 'changed enrollment seed'));
+            $updateEnrollment = $pdo->prepare('UPDATE TotpEnrollment SET payload = ?, protectedKey = ? WHERE userId = 1');
+            $updateEnrollment->execute([$payload, $protectedKey]);
+            self::assertFalse($restoredRecovery->resetLastAdministrator($case, null, null));
+            $updateEnrollment->execute([$before[0]['payload'], $before[0]['protectedKey']]);
+            self::assertNull($restoredRecovery->resetMarker(1));
+            self::assertFalse($restoredRecovery->offlineResetWasCommitted(1, $case->operationId));
+            $validatedKeys->clear();
+
+            $reset->setInputs([self::NEW]);
+            self::assertSame(1, $reset->execute($arguments));
+            $reset->setInputs([self::OLD, 'RESET 2 second']);
+            self::assertSame(1, $reset->execute($arguments));
+            self::assertNull($restoredRecovery->resetMarker(1));
+            $reset->setInputs([self::OLD]);
+            self::assertSame(1, $reset->execute(['userId' => '2', '--offline' => true]));
+
+            $pdo->exec("CREATE TRIGGER reject_offline_audit BEFORE INSERT ON EventLog
+                FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic audit failure'");
+            $reset->setInputs([self::OLD, 'RESET 1 first']);
+            self::assertSame(1, $reset->execute($arguments));
+            self::assertEquals($first, $enrollments->find(1));
+            self::assertNull($restoredRecovery->resetMarker(1));
+            $pdo->exec('DROP TRIGGER reject_offline_audit');
+
+            $reset->setInputs([self::OLD, 'RESET 1 first']);
+            self::assertSame(0, $reset->execute($arguments));
+            self::assertNull($enrollments->find(1));
+            $marker = $restoredRecovery->resetMarker(1);
+            self::assertNotNull($marker);
+            $audit = $pdo->query("SELECT userId, login, description FROM EventLog WHERE action = 'totp.reset'")->fetch(PDO::FETCH_ASSOC);
+            self::assertNull($audit['userId']);
+            self::assertNull($audit['login']);
+            $details = json_decode($audit['description'], true, 512, JSON_THROW_ON_ERROR);
+            self::assertSame('master_password', $details['authorization']);
+            self::assertTrue($restoredRecovery->restoredCodesAreRevoked());
+            self::assertStringNotContainsString(self::OLD, $reset->getDisplay());
+            $operation = $arguments + ['--operation' => $details['operationId']];
+            self::assertStringContainsString($details['operationId'], $reset->getDisplay());
+            self::assertStringContainsString($details['caseRevision'], $reset->getDisplay());
+            $reset->setInputs([self::NEW]);
+            self::assertSame(1, $reset->execute($operation));
+            $reset->setInputs([self::OLD]);
+            self::assertSame(0, $reset->execute($operation));
+            $reset->setInputs([self::OLD]);
+            self::assertSame(1, $reset->execute(['userId' => '2', '--offline' => true, '--operation' => $details['operationId']]));
+            self::assertSame($marker, $restoredRecovery->resetMarker(1));
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
+        } finally {
+            $lock->release();
+        }
+        $this->restoreIngress->setPhase('restricted');
+        $this->assertIngressClosed(false);
+        $this->verifyRestoredWebAdministrator($webDependencies, $oldSessionIds, $restoredRecovery, $enrollments);
+        $authenticatedId = session_id();
+        $lock->acquire();
+        try {
+            $enrolled = $enrollments->find(1);
+            $reset->setInputs([self::OLD]);
+            self::assertSame(0, $reset->execute($operation));
+            self::assertEquals($enrolled, $enrollments->find(1));
+            self::assertNull($restoredRecovery->resetMarker(1));
+            self::assertSame(2, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
+        } finally {
+            $lock->release();
+        }
+        $this->restoreIngress->setPhase('open');
+        session_id('');
+        $general = $this->restoreIngress->request(
+            'login/login', [], false, fn(string $route, ?array $form) => $this->dispatchRestoreWebRequest($webDependencies, $route, $form)
+        );
+        self::assertIsArray($general);
+        self::assertNotNull($general[0]->getPendingLogin());
+        $pendingId = session_id();
+
+        // Exercise a Web reset after reopening against the administrator's existing sessions.
+        $pdo->exec('UPDATE User SET isDisabled = 0, isAdminApp = 1 WHERE id = 2');
+        $lock->acquire();
+        try {
+            self::assertTrue($restoredRecovery->resetByAdministrator(2, 1, 'first', '127.0.0.1'));
+        } finally {
+            $lock->release();
+        }
+        foreach ([$authenticatedId => 'login/recovery', $pendingId => 'login/challenge'] as $staleId => $route) {
+            session_id($staleId);
+            [$stale, $response] = $this->restoreWebRequest($webDependencies, $route);
+            self::assertSame(403, (int)$response->code());
+            self::assertFalse($stale->getAuthCompleted());
+            self::assertNull($stale->getPendingLogin());
+            self::assertNull($stale->getVault());
+        }
+    }
+
+    /** @return array{string, string} */
+    private function authenticateBeforeRestore(array $dependencies, string $seed): array
+    {
+        [$pending, $response] = $this->restoreWebRequest($dependencies, 'login/login', []);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('index.php?r=login/challenge', $body['data']['url'] ?? null, (string)$response->body());
+        self::assertNotNull($pending->getPendingLogin());
+        $pendingId = session_id();
+
+        session_id('');
+        [$challenge] = $this->restoreWebRequest($dependencies, 'login/login', []);
+        [$authenticated] = $this->restoreWebRequest($dependencies, 'login/challenge', [
+            'action' => 'authenticator',
+            'csrf' => $challenge->getCSRF(),
+            'totpCode' => self::authenticatorCode($seed),
+        ]);
+        self::assertTrue($authenticated->getAuthCompleted());
+        self::assertTrue($authenticated->isLoggedIn());
+        self::assertNotNull($authenticated->getTotpRecoveryProof());
+
+        return [$pendingId, session_id()];
+    }
+
+    private function verifyRestoredWebAdministrator(
+        array $dependencies,
+        array $oldSessionIds,
+        TotpRecoveryStorage $recovery,
+        TotpEnrollmentStorage $enrollments
+    ): void {
+        $generation = $recovery->sessionGeneration(1);
+        self::assertNotNull($generation);
+        foreach ($oldSessionIds as $oldId) {
+            session_id($oldId);
+            [$replayed] = $this->restoreWebRequest($dependencies, 'login/recovery');
+            self::assertFalse($replayed->isLoggedIn());
+            self::assertFalse($replayed->getAuthCompleted());
+            self::assertNull($replayed->getPendingLogin());
+            self::assertNull($replayed->getTotpRecoveryProof());
+            self::assertNotSame($oldId, session_id());
+        }
+
+        session_id('');
+        [$pending, $response] = $this->restoreWebRequest($dependencies, 'login/login', []);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('index.php?r=login/enrollment', $body['data']['url'] ?? null, (string)$response->body());
+        self::assertFalse($pending->getAuthCompleted());
+        $pendingId = session_id();
+        $token = $pending->getCSRF();
+        [$staged, $response] = $this->restoreWebRequest($dependencies, 'login/enrollment', [
+            'action' => 'start',
+            'csrf' => $token,
+        ]);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $body['status'], (string)$response->body());
+        self::assertFalse($staged->getAuthCompleted());
+        self::assertNotNull($recovery->resetMarker(1));
+        $this->assertIngressClosed(false);
+
+        $seed = Base32::decodeUpper($body['data']['seed']);
+        [$authenticated, $response] = $this->restoreWebRequest($dependencies, 'login/enrollment', [
+            'action' => 'confirm',
+            'csrf' => $token,
+            'totpCode' => self::authenticatorCode($seed),
+        ]);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $body['status'], (string)$response->body());
+        self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+        self::assertCount(10, $body['data']['codes']);
+        self::assertTrue($authenticated->getAuthCompleted());
+        self::assertTrue($authenticated->isLoggedIn());
+        self::assertTrue($authenticated->getUserData()->isAdminApp);
+        self::assertNull($authenticated->getPendingLogin());
+        self::assertNull($recovery->resetMarker(1));
+        self::assertSame($generation, $recovery->sessionGeneration(1));
+        self::assertSame($generation, $authenticated->getTotpSessionGeneration());
+        self::assertEquals(new TotpEnrollment(1, true, $seed), $enrollments->find(1));
+        self::assertNotSame($pendingId, session_id());
+
+        [$administrator, $response] = $this->restoreWebRequest($dependencies, 'login/recovery', [
+            'action' => 'reset-user',
+            'csrf' => $authenticated->getCSRF(),
+            'targetId' => '2',
+            'verifiedLogin' => 'second',
+            'confirmReset' => 'yes',
+        ]);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $body['status'], (string)$response->body());
+        self::assertTrue($administrator->getAuthCompleted());
+        self::assertNotNull($recovery->resetMarker(2));
+        self::assertNull($enrollments->find(2));
+    }
+
+    /** @return array{Session, Response} */
+    private function restoreWebRequest(array $dependencies, string $route, ?array $post = null): array
+    {
+        if ($this->restoreIngress === null) {
+            return $this->dispatchRestoreWebRequest($dependencies, $route, $post);
+        }
+        $result = $this->restoreIngress->request(
+            $route, $post, true, fn(string $r, ?array $form) => $this->dispatchRestoreWebRequest($dependencies, $r, $form)
+        );
+        self::assertIsArray($result);
+
+        return $result;
+    }
+
+    private function assertIngressClosed(bool $operator): void
+    {
+        self::assertSame(503, $this->restoreIngress->request('login/login', [], $operator));
+    }
+
+    /** @return array{Session, Response} */
+    private function dispatchRestoreWebRequest(array $dependencies, string $route, ?array $post): array
+    {
+        $session = new Session();
+        $request = self::buildRequest($post === null ? 'get' : 'post', 'index.php', ['r' => $route],
+            $post === null ? [] : $post + ['user' => 'first', 'pass' => self::ADMIN_PASSWORD],
+            [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'synthetic restore operator', 'HTTPS' => 'on']);
+        $container = $this->buildContainer($request, [Context::class => $session] + $dependencies);
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+
+        return [$session, $container->get(Response::class)];
+    }
+
+    private static function authenticatorCode(string $seed): string
+    {
+        $digest = hash_hmac('sha1', pack('J', intdiv(time(), 30)), $seed, true);
+        $bits = unpack('N', substr($digest, ord($digest[19]) & 0xf, 4))[1];
+
+        return sprintf('%06d', ($bits & 0x7fffffff) % 1_000_000);
     }
 
     #[Test]
@@ -1264,6 +1824,39 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
         self::assertSame(0, $exitCode);
     }
 
+    private function interruptRevocationProcess(PDO $pdo, PDO $blocker): void
+    {
+        $worker = proc_open(
+            [PHP_BINARY, '-d', 'display_errors=stderr', __DIR__ . '/RecoveryMutationWorker.inc', 'revoke'],
+            [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
+            $pipes
+        );
+        self::assertIsResource($worker);
+        [$input, $output, $errors] = $pipes;
+        stream_set_timeout($output, 10);
+        stream_set_blocking($errors, false);
+        try {
+            $blocker->beginTransaction();
+            $blocker->query('SELECT userId FROM TotpRecoverySet WHERE userId = 1 FOR UPDATE')->closeCursor();
+            fwrite($input, $pdo->query('SELECT DATABASE()')->fetchColumn() . "\n");
+            $threadId = (int)fgets($output);
+            self::assertGreaterThan(0, $threadId, (string)stream_get_contents($errors));
+            fwrite($input, "start\n");
+            $this->awaitLockingRead($blocker, $threadId, 'DELETE FROM TotpRecoverySet');
+            self::assertTrue(proc_terminate($worker, 9));
+            self::assertSame('', stream_get_contents($output));
+        } finally {
+            if ($blocker->inTransaction()) {
+                $blocker->rollBack();
+            }
+            proc_terminate($worker);
+            foreach ($pipes as $pipe) {
+                fclose($pipe);
+            }
+            proc_close($worker);
+        }
+    }
+
     /** @param resource $input */
     private function startReplacement(
         $input,
@@ -1317,9 +1910,11 @@ final class TotpEnrollmentMariaDbTest extends UnitaryTestCase
 
     private function installWebSchema(PDO $pdo): void
     {
-        $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . '/schemas/40026112801.sql');
-        foreach ($schema->parse('$$') as $statement) {
-            $pdo->exec($statement);
+        foreach (['40026112801', '40026112802'] as $version) {
+            $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . "/schemas/$version.sql");
+            foreach ($schema->parse('$$') as $statement) {
+                $pdo->exec($statement);
+            }
         }
     }
 

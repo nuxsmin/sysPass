@@ -22,6 +22,8 @@ use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
+use SP\Domain\Totp\UseCases\Dtos\ResetTotpByAdministratorCommand;
+use SP\Domain\Totp\UseCases\ResetTotpByAdministratorUseCase;
 use Throwable;
 
 use function SP\__u;
@@ -37,6 +39,7 @@ final readonly class WebTotpRecovery
         private TotpRecoveryService $recovery,
         private MasterKeyStore $keys,
         private CryptInterface $crypt,
+        private ResetTotpByAdministratorUseCase $administratorReset,
     ) {
     }
 
@@ -78,11 +81,9 @@ final readonly class WebTotpRecovery
 
     public function manage(Session $session): ActionResponse
     {
-        $userId = $session->getUserData()->id;
-        $proof = $session->getTotpRecoveryProof();
-        if (!$this->enabled || !$session->isLoggedIn() || !$session->getAuthCompleted()
-            || $userId === null || $proof === null
-        ) {
+        $user = $session->getUserData();
+        $userId = $user->id;
+        if (!$this->enabled || !$session->isLoggedIn() || !$session->getAuthCompleted() || $userId === null) {
             return $this->denied();
         }
         if ($this->request->isHttps() !== true) {
@@ -92,21 +93,29 @@ final readonly class WebTotpRecovery
         $binding = $this->binding();
         try {
             if ($this->request->getMethod() === Method::GET) {
-                $actions = [];
+                $actions = $user->isAdminApp === true ? ['reset-user'] : [];
+                $proof = $session->getTotpRecoveryProof();
                 $now = time();
-                if ($proof->permits($userId, $binding, TotpMutationPurpose::Regenerate, $now)) {
+                if ($proof?->permits($userId, $binding, TotpMutationPurpose::Regenerate, $now)) {
                     $actions[] = 'regenerate';
                 }
-                if ($proof->permits($userId, $binding, TotpMutationPurpose::Replace, $now)) {
+                if ($proof?->permits($userId, $binding, TotpMutationPurpose::Replace, $now)) {
                     array_push($actions, 'start', 'confirm');
                 }
 
                 return $actions === [] ? $this->denied()
                     : ActionResponse::ok('', ['actions' => $actions, 'csrf' => $session->getCSRF()]);
             }
+            if (!$this->validPost($session)) {
+                return $this->denied();
+            }
             $action = $this->request->analyzeString('action');
+            if ($action === 'reset-user') {
+                return $user->isAdminApp === true ? $this->resetUser($userId) : $this->denied();
+            }
+            $proof = $session->getTotpRecoveryProof();
             $purpose = $action === 'regenerate' ? TotpMutationPurpose::Regenerate : TotpMutationPurpose::Replace;
-            if (!$this->validPost($session) || !$proof->permits($userId, $binding, $purpose, time())) {
+            if ($proof === null || !$proof->permits($userId, $binding, $purpose, time())) {
                 return $this->denied();
             }
             if ($action === 'start') {
@@ -133,6 +142,28 @@ final readonly class WebTotpRecovery
         } catch (Throwable) {
             return $this->denied();
         }
+    }
+
+    private function resetUser(int $actorId): ActionResponse
+    {
+        $targetId = filter_var($this->request->analyzeUnsafeString('targetId'), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 65535],
+        ]);
+        $login = $this->request->analyzeUnsafeString('verifiedLogin');
+        if ($targetId === false || $login === null || $login === '' || mb_strlen($login) > 50
+            || $this->request->analyzeString('confirmReset') !== 'yes'
+        ) {
+            return $this->denied();
+        }
+
+        $peer = $this->request->getServer('REMOTE_ADDR');
+        $this->administratorReset->execute(new ResetTotpByAdministratorCommand(
+            $actorId,
+            $targetId,
+            $login,
+            filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer,
+        ));
+        return ActionResponse::ok('', ['resetPending' => true]);
     }
 
     private function finishChallenge(Session $session, PendingLogin $pending, bool $usingRecoveryCode): ActionResponse
