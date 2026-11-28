@@ -49,7 +49,9 @@ use SP\Core\UI\ThemeContext;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Ports\AccountAclService;
 use SP\Domain\Auth\Ports\LdapConnectionHandler;
+use SP\Domain\Client\Models\Client;
 use SP\Domain\Common\Models\Model;
+use SP\Domain\Common\Models\Simple;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
@@ -283,6 +285,13 @@ abstract class IntegrationTestCase extends TestCase
 
         if (isset($this->databaseMapperResolvers[$mapClassName])) {
             return $this->databaseMapperResolvers[$mapClassName];
+        }
+
+        if ($mapClassName === Simple::class
+            && isset($this->databaseMapperResolvers[Client::class])
+            && str_contains($queryData->getQuery()->getStatement(), '`Client`.`id` = :eligibleClientId')
+        ) {
+            return $this->databaseMapperResolvers[Client::class];
         }
 
         return new QueryResult([], 1, 100);

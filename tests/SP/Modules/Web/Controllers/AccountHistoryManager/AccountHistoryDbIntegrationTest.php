@@ -110,7 +110,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             $pdo->prepare('UPDATE Account SET isPrivate = ?, isPrivateGroup = ? WHERE id = ?')
                 ->execute([$isPrivate, $isPrivateGroup, $accountId]);
             $denied = $this->dispatchAsUser('get', 'account/viewHistory/' . $historyId, $viewer, $profile, [], [], $cache);
-            self::assertStringContainsString(self::DENIED_ACCOUNT, $denied['body']);
+            self::assertStringContainsString(self::DENIED_PAGE, $denied['body']);
             self::assertStringNotContainsString('Synthetic History Privacy', $denied['body']);
             foreach (['viewPassHistory', 'copyPassHistory'] as $action) {
                 $pass = $this->dispatchAsUser('post', 'account/' . $action . '/' . $historyId, $viewer, $profile);
@@ -178,7 +178,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             0
         );
         $resLivePrivDenied = $this->dispatchAsUser('get', 'account/viewHistory/' . $stalePermissiveHistId, $user, $viewHistProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resLivePrivDenied['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resLivePrivDenied['body']);
         self::assertStringNotContainsString('Old Public Snap', $resLivePrivDenied['body']);
 
         //    2b. Snapshot was restrictive (otherUser, isPrivate=1), live Account is now non-private shared with user -> ALLOWED
@@ -213,31 +213,31 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('Deleted Priv Owner Snap', $resOwnDeleted['body']);
 
         $resOtherDeletedPriv = $this->dispatchAsUser('get', 'account/viewHistory/' . $deletedOtherPrivHistId, $user, $viewHistProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resOtherDeletedPriv['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resOtherDeletedPriv['body']);
         self::assertStringNotContainsString('Deleted Other Priv Snap', $resOtherDeletedPriv['body']);
 
         $resOtherDeletedGrp = $this->dispatchAsUser('get', 'account/viewHistory/' . $deletedOtherPrivGrpHistId, $user, $viewHistProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resOtherDeletedGrp['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resOtherDeletedGrp['body']);
         self::assertStringNotContainsString('Deleted Other PrivGroup Snap', $resOtherDeletedGrp['body']);
 
         // 3a. Missing deletion snapshot (only isModify=1 exists, no live Account): fail closed even for AdminApp!
         $orphanModifyOnlyHistId = $this->seedAccountHistory($pdo, null, 9004, 'Orphan Modify Snap', $user->id, 5, 'p9004', 1, 0);
         $resOrphanAdmin = $this->dispatchAsUser('get', 'account/viewHistory/' . $orphanModifyOnlyHistId, $appAdminUser, $appAdminProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resOrphanAdmin['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resOrphanAdmin['body']);
         self::assertStringNotContainsString('Orphan Modify Snap', $resOrphanAdmin['body']);
 
         // 3b. Ambiguous deletion snapshots (2 isDeleted=1 rows for same accountId): fail closed even for owner/AdminApp!
         $ambigDel1 = $this->seedAccountHistory($pdo, null, 9005, 'Ambiguous Del One', $user->id, 5, 'p9005a', 0, 1);
         $this->seedAccountHistory($pdo, null, 9005, 'Ambiguous Del Two', $user->id, 5, 'p9005b', 0, 1);
         $resAmbigAdmin = $this->dispatchAsUser('get', 'account/viewHistory/' . $ambigDel1, $appAdminUser, $appAdminProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resAmbigAdmin['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resAmbigAdmin['body']);
         self::assertStringNotContainsString('Ambiguous Del One', $resAmbigAdmin['body']);
 
         // 3c. Corrupt deletion snapshot (empty pass with parentId=0): fail closed even for AdminApp!
         $corruptDelId = $this->seedAccountHistory($pdo, null, 9006, 'Corrupt Empty Pass Snap', $user->id, 5, '', 0, 1);
         $pdo->prepare('UPDATE AccountHistory SET pass = ?, `key` = ? WHERE id = ?')->execute(['', '', $corruptDelId]);
         $resCorruptAdmin = $this->dispatchAsUser('get', 'account/viewHistory/' . $corruptDelId, $appAdminUser, $appAdminProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resCorruptAdmin['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resCorruptAdmin['body']);
         self::assertStringNotContainsString('Corrupt Empty Pass Snap', $resCorruptAdmin['body']);
     }
 

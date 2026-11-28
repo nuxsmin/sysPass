@@ -995,7 +995,7 @@ class AccountTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             AccountView::class,
-            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()])
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()->mutate(['parentId' => 0])])
         );
 
         $this->addDatabaseMapperResolver(
@@ -1537,7 +1537,7 @@ class AccountTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             AccountView::class,
-            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()])
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()->mutate(['parentId' => 0])])
         );
 
         $this->addDatabaseMapperResolver(
@@ -1589,7 +1589,7 @@ class AccountTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             AccountView::class,
-            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()])
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()->mutate(['parentId' => 0])])
         );
 
         $container = $this->buildContainer(
@@ -1614,7 +1614,7 @@ class AccountTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             AccountView::class,
-            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()])
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()->mutate(['parentId' => 0])])
         );
 
         $container = $this->buildContainer(
@@ -1635,7 +1635,7 @@ class AccountTest extends IntegrationTestCase
     {
         $this->addDatabaseMapperResolver(
             AccountView::class,
-            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()])
+            new QueryResult([AccountDataGenerator::factory()->buildAccountDataView()->mutate(['parentId' => 0])])
         );
 
         $container = $this->buildContainer(
@@ -2218,7 +2218,7 @@ class AccountTest extends IntegrationTestCase
 
         $accountView = AccountDataGenerator::factory()
             ->buildAccountDataView()
-            ->mutate(['id' => 100]);
+            ->mutate(['id' => 100, 'parentId' => 0]);
 
         $this->addDatabaseMapperResolver(
             AccountView::class,

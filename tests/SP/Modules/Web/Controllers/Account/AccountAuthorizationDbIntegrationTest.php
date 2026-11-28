@@ -67,6 +67,7 @@ use function SP\Tests\getDbHandler;
 final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private const MASTER_PASS = '12345678900';
+    private const DENIED_PAGE = "You don't have permission to access this page";
     private const DENIED_ACCOUNT = "You don't have permission to access this account";
 
     protected function getConfigData(): array
@@ -95,7 +96,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $allowed = $this->dispatchAsUser('get', 'account/view/' . $allowedId, $viewer, $profile, [], [], [], $cache);
         self::assertStringContainsString('Cache Allowed Account', $allowed['body']);
         $denied = $this->dispatchAsUser('get', 'account/view/' . $deniedId, $viewer, $profile, [], [], [], $cache);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $denied['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $denied['body']);
         self::assertStringNotContainsString('Cache Denied Account', $denied['body']);
     }
 
@@ -145,7 +146,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             $pdo->prepare('UPDATE Account SET isPrivate = ?, isPrivateGroup = ? WHERE id = ?')
                 ->execute([$private, $privateGroup, $accountId]);
             $denied = $this->dispatchAsUser('get', 'account/view/' . $accountId, $viewer, $profile, [], [], [], $cache);
-            self::assertStringContainsString(self::DENIED_ACCOUNT, $denied['body']);
+            self::assertStringContainsString(self::DENIED_PAGE, $denied['body']);
             self::assertStringNotContainsString('Cache Transition Account', $denied['body']);
         }
     }
@@ -245,13 +246,13 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         self::assertStringContainsString('Admin RO User Target', $viewRes['body']);
 
         $editFormUserRes = $this->dispatchAsUser('get', 'account/edit/' . $userAccountId, $roUser, $profile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $editFormUserRes['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $editFormUserRes['body']);
 
         $deleteFormUserRes = $this->dispatchAsUser('get', 'account/delete/' . $userAccountId, $roUser, $profile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $deleteFormUserRes['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $deleteFormUserRes['body']);
 
         $editFormGroupRes = $this->dispatchAsUser('get', 'account/edit/' . $groupAccountId, $roUser, $profile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $editFormGroupRes['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $editFormGroupRes['body']);
 
         // 2. SaveEdit / SaveEditPass / SaveEditRestore / SaveDelete must also deny read-only grants
         $saveEditUser = $this->dispatchAsUser(
@@ -396,7 +397,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             [],
             ['isAccountFullGroupAccess' => false]
         );
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $deniedEditForm['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $deniedEditForm['body']);
 
         $deniedSave = $this->dispatchAsUser(
             'post',
@@ -502,7 +503,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
 
         foreach ([[$owner, $mismatching], [$peer, $mismatching]] as [$actor, $id]) {
             $view = $this->dispatchAsUser('get', 'account/view/' . $id, $actor, $profile);
-            self::assertStringContainsString(self::DENIED_ACCOUNT, $view['body']);
+            self::assertStringContainsString(self::DENIED_PAGE, $view['body']);
             self::assertStringNotContainsString('Both Flags Mismatch', $view['body']);
             $edit = $this->dispatchAsUser('post', 'account/saveEdit/' . $id, $actor, $profile, [], [
                 'name' => 'Denied Privacy Change', 'client_id' => '1', 'category_id' => '1',
@@ -549,16 +550,16 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
                 $id = $acc['id'];
 
                 $viewRes = $this->dispatchAsUser('get', 'account/view/' . $id, $actor, $profile);
-                self::assertStringContainsString(self::DENIED_ACCOUNT, $viewRes['body'], "$label viewing $accLabel");
+                self::assertStringContainsString(self::DENIED_PAGE, $viewRes['body'], "$label viewing $accLabel");
                 self::assertStringNotContainsString($acc['name'], $viewRes['body'], "$label name leak on $accLabel");
                 self::assertStringNotContainsString($acc['login'], $viewRes['body'], "$label login leak on $accLabel");
 
                 $editRes = $this->dispatchAsUser('get', 'account/edit/' . $id, $actor, $profile);
-                self::assertStringContainsString(self::DENIED_ACCOUNT, $editRes['body'], "$label edit form on $accLabel");
+                self::assertStringContainsString(self::DENIED_PAGE, $editRes['body'], "$label edit form on $accLabel");
                 self::assertStringNotContainsString($acc['name'], $editRes['body'], "$label edit name leak on $accLabel");
 
                 $delRes = $this->dispatchAsUser('get', 'account/delete/' . $id, $actor, $profile);
-                self::assertStringContainsString(self::DENIED_ACCOUNT, $delRes['body'], "$label delete form on $accLabel");
+                self::assertStringContainsString(self::DENIED_PAGE, $delRes['body'], "$label delete form on $accLabel");
                 self::assertStringNotContainsString($acc['name'], $delRes['body'], "$label delete name leak on $accLabel");
 
                 $viewPassRes = $this->dispatchAsUser('post', 'account/viewPass/' . $id, $actor, $profile);

@@ -183,14 +183,38 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     #[InjectCrypt]
     public function createFiltersClientsWithoutClientManagementAccess(): void
     {
+        $user = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())
+            ->mutate([
+                'id' => 999,
+                'userGroupId' => 5,
+                'userProfileId' => 3,
+                'login' => 'no_client_mgr',
+                'name' => 'No Client Manager',
+                'isAdminApp' => false,
+                'isAdminAcc' => false,
+                'preferences' => new UserPreferences(['lang' => 'en_US']),
+            ]);
+        $profile = (new ProfileData())->setAccAdd(true)->setMgmCustomers(false);
+
+        $context = self::createStub(SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('getUserData')->willReturn($user);
+        $context->method('getUserProfile')->willReturn($profile);
+        $context->method('getCSRF')->willReturn(null);
+
         $result = $this->dispatch('get', 'account/create', [], [], [
+            Context::class => $context,
+            SessionContext::class => $context,
             AclInterface::class => $this->denyAclFor(AclActionsInterface::CLIENT),
         ]);
 
         $this->assertResponseWasDispatched($result);
         self::assertSame(1, preg_match('/<select\b[^>]*id="client_id"[^>]*>([\s\S]*?)<\/select>/', $result['body'], $matches));
         self::assertStringContainsString('Microsoft', $matches[1]);
+        self::assertStringContainsString('Amazon', $matches[1]);
         self::assertStringNotContainsString('Google', $matches[1]);
+        self::assertStringNotContainsString('Apple', $matches[1]);
     }
 
     /**
@@ -709,7 +733,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
             [
                 'name' => 'Unauthorized Private Create',
                 'login' => 'unauth-priv',
-                'client_id' => '1',
+                'client_id' => '3',
                 'category_id' => '1',
                 'private_enabled' => 'on',
                 'password' => 'secret',
