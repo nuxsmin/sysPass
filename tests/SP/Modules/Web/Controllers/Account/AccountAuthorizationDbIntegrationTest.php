@@ -1196,6 +1196,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $adminUser = UserDto::fromModel(UserDataGenerator::factory()->buildUserData()->mutate([
             'id' => 1,
             'userGroupId' => 1,
+            'lastUpdateMPass' => 1528236611,
             'isAdminApp' => true,
             'isAdminAcc' => true,
         ]));

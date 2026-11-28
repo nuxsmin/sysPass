@@ -513,6 +513,7 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
                 'isLdap' => (bool) $row['isLdap'],
                 'isMigrate' => (bool) $row['isMigrate'],
                 'lastUpdate' => $row['lastUpdate'] !== null ? (string) $row['lastUpdate'] : null,
+                'lastUpdateMPass' => (int) ($row['lastUpdateMPass'] ?? 1528236611),
             ])
         );
 

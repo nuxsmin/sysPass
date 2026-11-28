@@ -190,6 +190,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
                 'userProfileId' => 3,
                 'login' => 'no_client_mgr',
                 'name' => 'No Client Manager',
+                'lastUpdateMPass' => 1528236611,
                 'isAdminApp' => false,
                 'isAdminAcc' => false,
                 'preferences' => new UserPreferences(['lang' => 'en_US']),
