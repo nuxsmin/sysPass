@@ -20,6 +20,22 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/config\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Previous login password"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Enter either your previous password or your Master Password, not both"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "If you received a temporary password, select Temporary Master Password."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Master Password type"
+
 #: app/modules/api/Controllers/AccountController.php:74
 msgid "Account displayed"
 msgstr "Account displayed"

@@ -19,6 +19,22 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "以前のログインパスワード"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "以前のログインパスワードまたはマスターパスワードのいずれかを入力してください。両方は入力しないでください。"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "一時パスワードを受け取った場合は、一時マスターパスワードを選択してください。"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "マスターパスワードの種類"
+
 #: app/modules/web/themes/material-blue/views/configManager/encryption.inc
 msgid "Copy this temporary password now. It will not be shown again."
 msgstr "この一時パスワードを今すぐコピーしてください。再表示されません。"

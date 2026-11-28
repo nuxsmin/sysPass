@@ -20,6 +20,22 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/config\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Contrasenya d'accés anterior"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Introduïu la contrasenya d'accés anterior o la contrasenya mestra, però no totes dues."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Si heu rebut una contrasenya temporal, seleccioneu Contrasenya mestra temporal."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Tipus de contrasenya mestra"
+
 #: app/modules/web/themes/material-blue/views/configManager/encryption.inc
 msgid "Copy this temporary password now. It will not be shown again."
 msgstr "Copieu ara aquesta contrasenya temporal. No es tornarà a mostrar."

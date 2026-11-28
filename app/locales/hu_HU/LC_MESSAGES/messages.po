@@ -22,6 +22,22 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Korábbi bejelentkezési jelszó"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Adja meg a korábbi bejelentkezési jelszavát vagy a mesterjelszót, de ne mindkettőt."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Ha ideiglenes jelszót kapott, válassza az Ideiglenes mesterjelszó lehetőséget."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Mesterjelszó típusa"
+
 #: app/modules/web/themes/material-blue/views/configManager/encryption.inc
 msgid "Copy this temporary password now. It will not be shown again."
 msgstr "Másolja ki most az ideiglenes jelszót. Nem jelenik meg újra."

@@ -20,6 +20,22 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Vorig aanmeldwachtwoord"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Voer uw vorige aanmeldwachtwoord of uw hoofdwachtwoord in, niet beide."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Als u een tijdelijk wachtwoord hebt ontvangen, selecteert u Tijdelijk hoofdwachtwoord."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Type hoofdwachtwoord"
+
 #: app/modules/web/themes/material-blue/views/configManager/encryption.inc
 msgid "Copy this temporary password now. It will not be shown again."
 msgstr "Kopieer dit tijdelijke wachtwoord nu. Het wordt niet opnieuw weergegeven."

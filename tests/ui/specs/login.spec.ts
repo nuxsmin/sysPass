@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import { expect, test } from '../src/session';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
