@@ -162,7 +162,11 @@ final readonly class LdapAuth implements LdapAuthService
         }
 
         $ldapAuthData->setDn($attributes->get('dn'));
-        $ldapAuthData->setExpire($attributes->get('expire'));
+        $expire = $attributes->get('expire', 0);
+        if (!is_int($expire) && (!is_string($expire) || !ctype_digit($expire))) {
+            throw LdapException::error(__u('Invalid LDAP account status'));
+        }
+        $ldapAuthData->setExpire((int)$expire);
         $ldapAuthData->setInGroup(
             $this->ldap->isUserInGroup(
                 $attributes['dn'],

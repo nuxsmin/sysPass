@@ -134,7 +134,7 @@ final class LdapActions implements LdapActionsService
                 array_map(
                     static function ($value) {
                         if (is_array($value)) {
-                            return $value['dn'];
+                            return $value['dn'] ?? null;
                         }
 
                         return null;
@@ -211,7 +211,7 @@ final class LdapActions implements LdapActionsService
 
         foreach ($attributes as $attribute => $map) {
             if (is_array($results[$attribute])) {
-                if ((int)$results[$attribute]['count'] > 1) {
+                if ((int)($results[$attribute]['count'] ?? count($results[$attribute])) > 1) {
                     // Store the whole array
                     $attributeCollection->set(
                         $map,
@@ -219,7 +219,7 @@ final class LdapActions implements LdapActionsService
                     );
                 } else {
                     // Store first value
-                    $attributeCollection->set($map, trim($results[$attribute][0]));
+                    $attributeCollection->set($map, trim((string)($results[$attribute][0] ?? '')));
                 }
             } else {
                 $attributeCollection->set($map, trim((string)$results[$attribute]));

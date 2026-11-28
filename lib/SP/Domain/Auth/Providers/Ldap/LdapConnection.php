@@ -108,9 +108,15 @@ final class LdapConnection implements LdapConnectionHandler
         }
 
         try {
+            $server = $ldapParams->getServer();
+            $schemeEnd = strpos($server, '://');
+            if ($schemeEnd !== false) {
+                $server = strtolower(substr($server, 0, $schemeEnd)) . substr($server, $schemeEnd)
+                    . ':' . $ldapParams->getPort();
+            }
             $this->ldap->setOptions(
                 [
-                    'host' => $ldapParams->getPort(),
+                    'host' => $server,
                     'port' => $ldapParams->getPort(),
                     'useStartTls' => $ldapParams->isTlsEnabled(),
                     'username' => $ldapParams->getBindDn(),

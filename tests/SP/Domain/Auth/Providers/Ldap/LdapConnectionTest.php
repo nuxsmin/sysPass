@@ -29,6 +29,7 @@ namespace SP\Tests\Domain\Auth\Providers\Ldap;
 use Laminas\Ldap\Ldap;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use SP\Domain\Core\Context\ContextException;
@@ -53,6 +54,39 @@ class LdapConnectionTest extends UnitaryTestCase
     private EventDispatcherInterface|MockObject $eventDispatcher;
     private Ldap|MockObject                     $ldap;
     private LdapParams                          $ldapParams;
+
+    #[TestWith(['ldap://directory.example:1389', 'ldap://directory.example:1389', 1389])]
+    #[TestWith(['ldaps://directory.example:1636', 'ldaps://directory.example:1636', 1636])]
+    #[TestWith(['directory.example:1389', 'directory.example', 1389])]
+    #[TestWith(['ldaps://directory.example', 'ldaps://directory.example:636', 636])]
+    #[TestWith(['ldap://directory.example', 'ldap://directory.example:389', 389])]
+    #[TestWith(['LDAPS://directory.example:1636', 'ldaps://directory.example:1636', 1636])]
+    #[TestWith(['LDAP://directory.example', 'ldap://directory.example:389', 389])]
+    #[TestWith(['directory.example', 'directory.example', 389])]
+    public function testConfiguredUrlPreservesPort(string $server, string $expectedHost, int $port): void
+    {
+        $params = LdapParams::fromArray([
+            'server' => $server, 'type' => LdapTypeEnum::STD->value,
+            'bindUser' => 'cn=synthetic', 'bindPass' => 'synthetic',
+            'searchBase' => null, 'group' => null, 'tlsEnabled' => false,
+            'filterUserObject' => null, 'filterGroupObject' => null,
+            'filterUserAttributes' => null, 'filterGroupAttributes' => null,
+        ]);
+        $this->ldap->expects(self::once())->method('setOptions')->with(self::callback(
+            static fn(array $options): bool => $options['host'] === $expectedHost && $options['port'] === $port
+        ));
+        $this->ldapConnection->connect($params);
+    }
+
+    #[Test]
+    public function configuredHostAndPortArePassedToLdap(): void
+    {
+        $this->ldap->expects(self::once())->method('setOptions')->with(self::callback(
+            fn(array $options): bool => $options['host'] === $this->ldapParams->getServer()
+                && $options['port'] === $this->ldapParams->getPort()
+        ));
+        $this->ldapConnection->connect($this->ldapParams);
+    }
 
     /**
      * @throws LdapException

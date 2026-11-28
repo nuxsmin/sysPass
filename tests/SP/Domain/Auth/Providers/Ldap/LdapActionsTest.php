@@ -155,6 +155,19 @@ class LdapActionsTest extends UnitaryTestCase
         self::assertEquals($expected, $out);
     }
 
+    #[Test]
+    public function getAttributesAcceptsLaminasListsWithoutCount(): void
+    {
+        $this->ldap->method('search')->willReturn(new ArrayIterator([[
+            'dn' => 'uid=synthetic,dc=example,dc=test',
+            'memberof' => ['cn=one', 'cn=two'],
+            'mail' => ['synthetic@example.test'],
+        ]]));
+        $out = $this->ldapActions->getAttributes('filter');
+        self::assertSame(['cn=one', 'cn=two'], $out->get('group'));
+        self::assertSame('synthetic@example.test', $out->get('mail'));
+    }
+
     /**
      * @return array
      */

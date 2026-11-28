@@ -55,6 +55,22 @@ class LdapAuthTest extends UnitaryTestCase
     private ConfigDataInterface|MockObject      $configData;
     private LdapAuth                            $ldapAuth;
 
+    #[Test]
+    public function malformedAccountStatusIsDenied(): void
+    {
+        $user = new UserLoginDto();
+        $user->setLoginUser('synthetic-user');
+        $user->setLoginPass('synthetic-password');
+        $actions = $this->createStub(LdapActionsService::class);
+        $attributes = $this->buildAttributes();
+        $attributes->set('expire', 'invalid');
+        $actions->method('getAttributes')->willReturn($attributes);
+        $this->ldap->method('getUserDnFilter')->willReturn('filter');
+        $this->ldap->method('actions')->willReturn($actions);
+        $this->ldap->expects(self::once())->method('connect');
+        self::assertFalse($this->ldapAuth->authenticate($user)->isOk());
+    }
+
     /**
      * @throws Exception
      */
