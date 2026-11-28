@@ -30,10 +30,15 @@ use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Auth\Dtos\LoginResponseDto;
+use SP\Domain\Auth\Models\AttributeCollection;
+use SP\Domain\Auth\Ports\LdapActionsService;
+use SP\Domain\Auth\Ports\LdapService;
 use SP\Domain\Auth\Ports\LoginService;
+use SP\Domain\Auth\Ports\LoginUserService;
 use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Auth\Services\Login as RealLoginService;
 use SP\Domain\Auth\Services\LoginStatus;
@@ -45,10 +50,13 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Dtos\TrackRequest;
 use SP\Domain\Security\Ports\TrackService;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\Ports\UserService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
@@ -61,6 +69,122 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 final class LoginTest extends IntegrationTestCase
 {
+    #[Test]
+    #[TestWith(['ldap', true])]
+    #[TestWith(['ldap', false])]
+    #[TestWith(['browser', true])]
+    #[TestWith(['browser', false])]
+    public function authoritativeExternalLoginValidatesExistingOrNewUser(string $provider, bool $exists): void
+    {
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLdapEnabled' => $provider === 'ldap',
+            'isLdapDatabaseEnabled' => false,
+            'isAuthBasicEnabled' => $provider === 'browser',
+            'isAuthBasicAutoLoginEnabled' => $provider === 'browser',
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($configData);
+
+        $storedUser = $exists ? new User([
+            'id' => 123,
+            'login' => 'synthetic-user',
+            'pass' => Hash::hashKey('synthetic-password'),
+        ]) : null;
+        $repository = $this->createMock(UserRepository::class);
+        $repository->expects(self::once())->method('checkExistsByLogin')->with('synthetic-user')->willReturn($exists);
+        $repository->method('getByLogin')->with('synthetic-user')->willReturnCallback(
+            static function () use (&$storedUser): QueryResult {
+                return new QueryResult($storedUser === null ? [] : [$storedUser]);
+            }
+        );
+        $repository->expects($exists ? self::never() : self::once())->method('create')
+            ->willReturnCallback(static function (User $user) use (&$storedUser): QueryResult {
+                self::assertSame('synthetic-user', $user->getLogin());
+                self::assertEmpty($user->getMPass());
+                self::assertEmpty($user->getMKey());
+                $storedUser = $user->mutate(['id' => 123]);
+
+                return new QueryResult(null, 1, 123);
+            });
+        $repository->expects($exists && $provider === 'ldap' ? self::once() : self::never())
+            ->method('updateOnLogin')
+            ->willReturnCallback(static function (User $user) use (&$storedUser): int {
+                self::assertSame(123, $user->getId());
+                $storedUser = $user;
+
+                return 1;
+            });
+        $track = $this->createStub(TrackService::class);
+        $track->method('buildTrackRequest')->willReturnCallback(static fn(string $src) => new TrackRequest(time(), $src, '127.0.0.1'));
+        $track->method('checkTracking')->willReturn(false);
+        $loginUser = $this->createMock(LoginUserService::class);
+        $loginUser->expects(self::once())->method('checkUser')->willReturnCallback(static function (UserDto $user): never {
+            self::assertSame(123, $user->id);
+            self::assertSame('synthetic-user', $user->login);
+            throw AuthException::info('User disabled', null, LoginStatus::USER_DISABLED->value);
+        });
+        $definitions = [
+            ConfigFileService::class => $configFile,
+            UserRepository::class => $repository,
+            TrackService::class => $track,
+            LoginUserService::class => $loginUser,
+        ];
+
+        if ($provider === 'ldap') {
+            $actions = $this->createStub(LdapActionsService::class);
+            $actions->method('getAttributes')->willReturn(new AttributeCollection([
+                'dn' => 'uid=synthetic-user,dc=example,dc=test', 'fullname' => 'Synthetic User',
+                'mail' => 'synthetic@example.test', 'expire' => 0, 'group' => [],
+            ]));
+            $ldap = $this->createMock(LdapService::class);
+            $ldap->expects(self::exactly(2))->method('connect');
+            $ldap->method('getServer')->willReturn('ldap.example.test');
+            $ldap->method('getUserDnFilter')->willReturn('synthetic-filter');
+            $ldap->method('actions')->willReturn($actions);
+            $ldap->method('isUserInGroup')->willReturn(true);
+            $definitions[LdapService::class] = $ldap;
+        }
+
+        $result = $this->dispatchRoute(
+            'post',
+            'login/login',
+            [],
+            $provider === 'browser' ? ['user' => '', 'pass' => ''] : ['user' => 'synthetic-user', 'pass' => 'synthetic-password'],
+            $definitions,
+            $provider === 'browser' ? [
+                'REMOTE_USER' => 'synthetic-user',
+                'PHP_AUTH_USER' => 'synthetic-user',
+                'PHP_AUTH_PW' => 'synthetic-password',
+            ] : []
+        );
+        self::assertSame(200, $result['code'], $result['body']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $json['status']);
+        self::assertSame('User disabled', $json['description']);
+    }
+
+    #[Test]
+    public function browserAutoLoginRejectsBasicCredentialsWithoutTrustedPrincipal(): void
+    {
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isAuthBasicEnabled' => true, 'isAuthBasicAutoLoginEnabled' => true,
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($configData);
+        $track = $this->createMock(TrackService::class);
+        $track->method('buildTrackRequest')->willReturnCallback(static fn(string $src) => new TrackRequest(time(), $src, '127.0.0.1'));
+        $track->expects(self::once())->method('add')->willReturn(1);
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('checkExistsByLogin');
+        $result = $this->dispatchRoute('post', 'login/login', [], ['user' => '', 'pass' => ''],
+            [ConfigFileService::class => $configFile, TrackService::class => $track, UserService::class => $users],
+            ['REMOTE_USER' => '', 'PHP_AUTH_USER' => 'synthetic-user', 'PHP_AUTH_PW' => 'synthetic-password']);
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $json['status']);
+        self::assertSame('Wrong login', $json['description']);
+    }
+
     #[Test]
     #[RunInSeparateProcess]
     #[BodyChecker('outputCheckerIndex')]
