@@ -40,6 +40,7 @@
       <exclude>./SP/Domain/Export/Services/XmlTrait.php</exclude>
       <exclude>./SP/Infrastructure/Crypt/CliRotationProbe.php</exclude>
       <exclude>./SP/Infrastructure/Crypt/IsolatedMasterPasswordDatabase.php</exclude>
+      <exclude>./SP/Infrastructure/Totp/RestoreIngress.php</exclude>
     </testsuite>
     <testsuite name="modules">
       <directory suffix=".php">./SP/Modules/Web</directory>
