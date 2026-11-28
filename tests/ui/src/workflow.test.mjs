@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -14,7 +16,7 @@ function readWorkflow() {
   return readFileSync(WORKFLOW, 'utf8');
 }
 
-test('the UI smoke workflow declares pull requests, master pushes, manual dispatch and a daily schedule', () => {
+test('the UI smoke workflow declares pull requests, main pushes, manual dispatch and a daily schedule', () => {
   const triggers = parseTriggers(readWorkflow());
 
   assert.deepEqual(Object.keys(triggers).sort(), [
@@ -23,8 +25,8 @@ test('the UI smoke workflow declares pull requests, master pushes, manual dispat
     'schedule',
     'workflow_dispatch',
   ]);
-  assert.deepEqual(triggers.pull_request.branches, ['master', 'feat/*']);
-  assert.deepEqual(triggers.push.branches, ['master']);
+  assert.deepEqual(triggers.pull_request.branches, ['main', 'feat/*']);
+  assert.deepEqual(triggers.push.branches, ['main']);
   assert.equal(triggers.workflow_dispatch.inputs.diagnostic_retry.type, 'boolean');
   assert.equal(triggers.workflow_dispatch.inputs.diagnostic_retry.default, 'false');
   assert.ok(triggers.schedule.length > 0, 'a schedule trigger is required');

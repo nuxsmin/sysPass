@@ -161,7 +161,10 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         self::assertSame('prior-app-archive', file_get_contents($priorApp));
         self::assertSame('prior-db-archive', file_get_contents($priorDb));
         self::assertSame('priorhash123', $configData->getBackupHash());
-        self::assertSame(['.', '..', '.syspass-backup.lock', basename($priorApp), basename($priorDb)], scandir($this->tempDir));
+        self::assertEqualsCanonicalizing(
+            ['.', '..', '.syspass-backup.lock', basename($priorApp), basename($priorDb)],
+            scandir($this->tempDir)
+        );
     }
 
     #[Test]
@@ -272,7 +275,10 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         self::assertSame('prior-app-archive', file_get_contents($priorApp));
         self::assertSame('prior-db-archive', file_get_contents($priorDb));
         self::assertFileDoesNotExist($newDbGz);
-        self::assertSame(['.', '..', '.syspass-backup.lock', basename($priorApp), basename($priorDb)], scandir($this->tempDir));
+        self::assertEqualsCanonicalizing(
+            ['.', '..', '.syspass-backup.lock', basename($priorApp), basename($priorDb)],
+            scandir($this->tempDir)
+        );
         self::assertSame('priorhash123', $configData->getBackupHash());
     }
 
@@ -528,7 +534,7 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
         }
         self::assertSame(Command::SUCCESS, $status, $command->getDisplay());
         self::assertSame('configured backup', file_get_contents($defaultArchive));
-        self::assertSame(['.', '..', basename($defaultApp), basename($defaultArchive)], scandir($default));
+        self::assertEqualsCanonicalizing(['.', '..', basename($defaultApp), basename($defaultArchive)], scandir($default));
         self::assertFileDoesNotExist($priorArchive);
         self::assertSame('stale-bootstrap-hash', $configData->getBackupHash());
 
@@ -698,9 +704,8 @@ final class BackupExportAtomicityTest extends UnitaryTestCase
             $unrelated = (string)$files->getAppBackupFileCompressed();
             self::assertSame('unrelated archive', file_get_contents($unrelated));
             $expected[] = basename($unrelated);
-            sort($expected);
         }
-        self::assertSame($expected, scandir($this->tempDir));
+        self::assertEqualsCanonicalizing($expected, scandir($this->tempDir));
     }
 
     private function backupPaths(string $hash): BackupFiles
