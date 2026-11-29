@@ -48,7 +48,7 @@ $accountView = $_getvar('accountData');
             echo $_getvar('title')['name']; ?>
         </div>
         <div id="account-panel">
-        <table class="data">
+        <table class="data" style="box-shadow: none">
             <tr>
                 <td class="descField"><?php
                     echo __('Name'); ?></td>
