@@ -61,7 +61,7 @@ Prefer enabled MCP servers over CLI equivalents for operations they cover. Use t
 
 ## Development Workflows
 
-- When creating or modifying an owned PHP or JavaScript file, or a substantial owned shell script, CSS file or documentation file that may be distributed independently, add or update its copyright comment to match [index.php](index.php), using the file's comment syntax. Preserve existing third-party attribution.
+- When creating or modifying an owned PHP, JavaScript, .inc, TypeScript, SCSS, XSD or SQL file, or a substantial owned shell script, CSS file or documentation file that may be distributed independently, add or update its copyright comment to match [index.php](index.php), using the file's comment syntax. JavaScript includes .js and .mjs files. Preserve existing third-party attribution.
 - Before changing behavior or fixing a bug, read [Testing](docs/agents/testing.md) and follow its red-green workflow. Read it before verification of refactors as well.
 - Before creating a commit, read [Commits](docs/agents/commits.md). Use Conventional Commits; create or amend commits only when explicitly requested.
 
