@@ -80,7 +80,9 @@ This candidate retains an **encrypted pending TOTP seed**, not the master key, a
 
 The confirmed-enrollment schema stores the protected seed and active state. Build `26112702` adds the recovery repository and its two backup-managed tables. An existing enrollment obtains an initial generation on first access through the repository, so the upgrade leaves encrypted enrollment rows intact. The repository commits consumption and regeneration on the write-fenced connection and returns plaintext codes only after a successful commit. [ADR-0013](../adr/0013-integrate-totp-and-retire-plugins.md) establishes single-use recovery codes, replacement on regeneration, and a prompt to replace the authenticator or codes after recovery login.
 
-Before wiring callers, enforce the per-User attempt limit, primary and factor proof checks under the mutation lock, atomic recovery state invalidation on enrollment replacement or reset, and the offline restore procedure. These are integration gates for using the repository in Web or CLI flows.
+The [Web recovery controller logic](../../app/modules/web/Controllers/Login/WebTotpRecovery.php) uses the shared per-User attempt limiter before recovery verification and completes the restricted login only after the verifier has been consumed. The same flow handles reset re-enrollment and post-recovery changes. Reset confirmation commits activation, removal of the reset marker, and creation of the recovery set together. The [recovery presenter](../../app/modules/web/Presenters/TotpRecoveryPage.php) sets `Cache-Control: no-store` for the resulting HTML and JSON responses.
+
+The [normal Web configuration](../../app/modules/web/module.php) disables recovery. Enablement depends on the complete offline restore and administrator reopening exercise and explicit maintainer security review tracked in [#2167](https://github.com/nuxsmin/sysPass/issues/2167).
 
 ### Storage and issuance
 
@@ -105,7 +107,7 @@ A recovery-code login permits the authenticated session required by ADR-0013 and
 2. On the chosen action, recheck the User, session, proof freshness and both generations. Under the existing write fence and a database transaction, acquire locks in the same order for consumption, regeneration, replacement and reset. Start with the User and enrollment, then lock the recovery set and affected verifier rows. A committed regeneration advances the set generation. A committed replacement advances the enrollment generation and revokes the prior set. Either change makes a second request with the same proof stale, even if session cleanup fails after commit. Starting a replacement does not use the grant. Confirming it must still pass every check within the proof window.
 3. Clear proof after a successful change, logout or later session regeneration. A pre-commit failure may be retried while the proof remains fresh and both generations match. After an ambiguous outcome, check durable generations before retrying. If the change committed and the response was lost, obtain fresh authorized proof. Use the current confirmed authenticator when available, or the reviewed recovery path when it is unavailable. Do not restore a spent code or redisplay issued codes.
 
-The current session completion flag carries no factor or freshness evidence. The current regeneration helper also needs a way to report failure before any proof is attached to the resulting session. [Session prerequisites](#evidence-and-gates).
+The session completion flag carries no factor or freshness evidence. The Web flow sets a separate proof after the factor commits and session rotation succeeds. It returns the recovery options after saving the session. [Session prerequisites](#evidence-and-gates).
 
 #### Backup restore
 

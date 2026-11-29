@@ -45,7 +45,7 @@ if ($provider === 'ldap') {
     if (!$ready) {
         throw new RuntimeException('Unable to initialize synthetic LDAP directory');
     }
-    foreach (['admin', 'restricted'] as $account) {
+    foreach (['admin', 'demo', 'restricted'] as $account) {
         $credential = $fixture['credentials'][$account];
         if (!ldap_add($directory, 'uid=' . $credential['login'] . ',dc=example,dc=test', [
             'objectClass' => ['inetOrgPerson'], 'uid' => $credential['login'],
@@ -66,6 +66,7 @@ try {
     if ($enrollments->find($enrollment->userId) != $enrollment) {
         throw new RuntimeException('Synthetic TOTP enrollment did not round-trip');
     }
+    $enrollments->create(new TotpEnrollment($fixture['ids']['users']['demo'], false, $fixture['totpSeed']));
     $disable = $container->get(DbStorageHandler::class)->getConnection()
         ->prepare('UPDATE User SET isDisabled = 1 WHERE id = ?');
     $disable->execute([$fixture['ids']['users']['restricted']]);

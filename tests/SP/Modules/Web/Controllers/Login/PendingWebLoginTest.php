@@ -316,12 +316,15 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([true, true, true])]
     #[TestWith([true, true, false, true])]
     #[TestWith([true, false, false, false, false])]
+    #[TestWith([true, true, false, false, true, 'denied'])]
+    #[TestWith([true, true, false, false, true, 'unavailable'])]
     public function testRecoveryRouteRequiresAdmissionAndCommitBeforeSession(
         bool $enabled,
         bool $admitted,
         bool $failedTransition,
         bool $useAuthenticator = false,
         bool $https = true,
+        string $verification = 'valid',
     ): void {
         $pending = $this->beginPending(PendingLoginStep::Challenge);
         $token = $pending->getCSRF();
@@ -344,7 +347,13 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 return true;
         };
         $recovery->expects($admitted && !$useAuthenticator ? self::once() : self::never())
-            ->method('consume')->with($version, $code)->willReturnCallback($commit);
+            ->method('consume')->with($version, $code)->willReturnCallback(
+                static fn(): bool => match ($verification) {
+                    'denied' => false,
+                    'unavailable' => throw new \RuntimeException('synthetic verifier storage failure'),
+                    default => $commit(),
+                },
+            );
         $enrollments = self::createStub(TotpEnrollmentRepository::class);
         $enrollments->method('find')->willReturn(new TotpEnrollment(7, true, 'synthetic seed bytes'));
         $confirmation = self::createStub(TotpSeedConfirmation::class);
@@ -397,11 +406,13 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $response = $container->get(Response::class);
         $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
-        $success = $admitted && !$failedTransition;
+        $committed = $admitted && $verification === 'valid';
+        $success = $committed && !$failedTransition;
         self::assertSame($success ? 'OK' : 'ERROR', $body['status']);
         self::assertSame('no-store', $response->headers()->get('Cache-Control'));
         self::assertStringNotContainsString($code, (string)$response->body());
-        self::assertSame($admitted, $consumed);
+        self::assertStringNotContainsString($code, serialize($_SESSION));
+        self::assertSame($committed, $consumed);
         self::assertSame($success, $session->getAuthCompleted());
         if ($success) {
             self::assertNotSame($oldId, session_id());
@@ -530,6 +541,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             }
             $response = $container->get(Response::class);
             self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+            self::assertStringNotContainsString($issued[0], serialize($_SESSION));
             if ($browser) {
                 self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
                 if ($action === 'start') {
@@ -648,7 +660,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 continue;
             }
             $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
-            self::assertSame('no-store', $response->headers()->get('Cache-Control'), $body['description']);
+            self::assertSame('no-store', $response->headers()->get('Cache-Control'));
             self::assertSame($firstRequest ? 'OK' : 'ERROR', $body['status']);
             self::assertSame($firstRequest ? $issued : null, $body['data']['codes'] ?? null);
         }

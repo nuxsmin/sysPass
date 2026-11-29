@@ -28,7 +28,7 @@ test('the test server rejects an untrusted identity header', async ({ playwright
   }
 });
 
-async function submitPrimary(page: Page, credential: FixtureCredential, success = false): Promise<{ status: string; description: string } | null> {
+async function submitPrimary(page: Page, credential: FixtureCredential, step?: 'challenge' | 'enrollment'): Promise<{ status: string; description: string } | null> {
   const login = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === 'login/login');
   await page.goto('/index.php?r=login/index&loggedOut=1');
   await page.waitForFunction("typeof sysPassApp !== 'undefined' && sysPassApp.config?.PKI?.AVAILABLE === true");
@@ -39,15 +39,15 @@ async function submitPrimary(page: Page, credential: FixtureCredential, success 
   await page.locator('#btnLogin').click();
   const response = await login;
   expect(response.status()).toBe(200);
-  if (success) {
+  if (step) {
     try {
-      await page.waitForURL(/r=login(?:%2F|\/)challenge/);
+      await page.waitForURL(new RegExp(`r=login(?:%2F|/)${step}`));
     } catch {
       const reason = await page.evaluate(() => {
         const text = document.querySelector('#toast-container')?.textContent ?? '';
         return ['Wrong login', 'Attempts exceeded', 'Internal error', 'User disabled'].find(message => text.includes(message)) ?? 'no recognized login error';
       });
-      throw new Error(`Challenge navigation failed: ${reason}`);
+      throw new Error(`Navigation to ${step} failed: ${reason}`);
     }
     return null;
   }
@@ -55,7 +55,36 @@ async function submitPrimary(page: Page, credential: FixtureCredential, success 
 }
 
 async function primaryLogin(page: Page): Promise<void> {
-  await submitPrimary(page, ADMIN_CREDENTIALS, true);
+  await submitPrimary(page, ADMIN_CREDENTIALS, 'challenge');
+}
+
+function authenticatorCode(seed: string | Buffer): string {
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const digest = createHmac('sha1', seed).update(counter).digest();
+  const offset = digest[digest.length - 1]! & 15;
+  return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1000000).padStart(6, '0');
+}
+
+function decodeSeed(seed: string): Buffer {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = [...seed].map(letter => alphabet.indexOf(letter).toString(2).padStart(5, '0')).join('');
+  return Buffer.from((bits.match(/.{8}/g) ?? []).map(byte => parseInt(byte, 2)));
+}
+
+async function submitRecoveryForm(page: Page, button: string, fields: Record<string, string> = {}, credential?: FixtureCredential): Promise<void> {
+  const form = page.locator('form').filter({ has: page.getByRole('button', { name: button, exact: true }) });
+  if (credential && provider !== 'browser') {
+    await form.locator('input[name="user"]').fill(credential.login);
+    await form.locator('input[name="pass"]').fill(credential.password);
+  }
+  for (const [name, value] of Object.entries(fields)) {
+    await form.locator(`input[name="${name}"]`).fill(value);
+  }
+  const posted = page.waitForResponse(response => response.request().method() === 'POST');
+  await form.getByRole('button', { name: button, exact: true }).click();
+  const cacheControl = (await posted).headers()['cache-control'] ?? '';
+  expect(cacheControl.split(',').map(directive => directive.trim())).toContain('no-store');
 }
 
 test('rejects an incorrect primary password', async ({ page }) => {
@@ -147,7 +176,9 @@ test('trusted HTTP full-session logout stays signed out without TOTP', async ({ 
   }
 });
 
-test('primary authentication leaves an enrolled user in a restricted challenge', async ({ page }) => {
+test('challenge, recovery-code sign-in, and reset re-enrollment protect Web access', async ({ page, browser, baseURL }) => {
+  test.setTimeout(90_000);
+  if (!baseURL) throw new Error('Missing runner-owned origin');
   await primaryLogin(page);
   await expect(page.getByRole('heading', { name: 'Authenticator recovery' })).toBeVisible();
   await expect(page.locator('input[name="totpCode"]')).toBeVisible();
@@ -177,11 +208,7 @@ test('primary authentication leaves an enrolled user in a restricted challenge',
   const before = await page.context().cookies();
   const oldSession = before.find(cookie => cookie.name === 'PHPSESSID');
   expect(oldSession).toBeDefined();
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const digest = createHmac('sha1', FIXTURE.totpSeed).update(counter).digest();
-  const offset = digest[digest.length - 1]! & 15;
-  const code = String((digest.readUInt32BE(offset) & 0x7fffffff) % 1000000).padStart(6, '0');
+  const code = authenticatorCode(FIXTURE.totpSeed);
   if (provider !== 'browser') {
     await page.locator('form').filter({ has: page.locator('input[name="totpCode"]') }).locator('input[name="user"]').fill(ADMIN_CREDENTIALS.login);
     await page.locator('form').filter({ has: page.locator('input[name="totpCode"]') }).locator('input[name="pass"]').fill(ADMIN_CREDENTIALS.password);
@@ -218,6 +245,64 @@ test('primary authentication leaves an enrolled user in a restricted challenge',
   } finally {
     await oldContext.close();
   }
+
+  await page.getByRole('link', { name: 'Manage authenticator recovery' }).click();
+  await submitRecoveryForm(page, 'Regenerate recovery codes');
+  await expect(page.locator('li code')).toHaveCount(10);
+  const [recoveryCode] = await page.locator('li code').allTextContents();
+  if (!recoveryCode) throw new Error('Missing synthetic recovery code');
+  await page.goto('/index.php?r=login/recovery');
+  await expect(page.locator('li code')).toHaveCount(0);
+  await page.locator('input[name="confirmReset"]').check();
+  await submitRecoveryForm(page, 'Reset verified User’s authenticator', {
+    targetId: String(FIXTURE.ids.users.demo), verifiedLogin: DEMO_CREDENTIALS.login,
+  });
+  await expect(page.getByText(/must enroll again at sign-in/)).toBeVisible();
+
+  const newContext = (credential: FixtureCredential) => browser.newContext({
+    baseURL,
+    ...(provider === 'browser' ? { httpCredentials: { username: credential.login, password: credential.password } } : {}),
+  });
+  const recoveryContext = await newContext(ADMIN_CREDENTIALS);
+  const replayContext = await newContext(ADMIN_CREDENTIALS);
+  const enrollmentContext = await newContext(DEMO_CREDENTIALS);
+  try {
+    const recoveryPage = await recoveryContext.newPage();
+    await primaryLogin(recoveryPage);
+    await submitRecoveryForm(recoveryPage, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
+    await expect(recoveryPage.getByText(/signed in with a recovery code/)).toBeVisible();
+    expect(await recoveryPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
+
+    const replayPage = await replayContext.newPage();
+    await primaryLogin(replayPage);
+    await submitRecoveryForm(replayPage, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
+    await expect(replayPage.getByRole('alert')).toBeVisible();
+    expect(await replayPage.evaluate(async () => (await fetch('/index.php?r=login/recovery')).status)).toBe(403);
+
+    await recoveryPage.getByRole('link', { name: 'Manage authenticator recovery' }).click();
+    await expect(recoveryPage.getByRole('button', { name: 'Regenerate recovery codes' })).toBeVisible();
+    await submitRecoveryForm(recoveryPage, 'Replace authenticator');
+    const replacementSeed = await recoveryPage.locator('main code').textContent();
+    if (!replacementSeed) throw new Error('Missing synthetic replacement seed');
+    await submitRecoveryForm(recoveryPage, 'Confirm authenticator', { totpCode: authenticatorCode(decodeSeed(replacementSeed)) });
+    await expect(recoveryPage.locator('li code')).toHaveCount(10);
+
+    const enrollmentPage = await enrollmentContext.newPage();
+    await submitPrimary(enrollmentPage, DEMO_CREDENTIALS, 'enrollment');
+    expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
+    await submitRecoveryForm(enrollmentPage, 'Set up a new authenticator', {}, DEMO_CREDENTIALS);
+    const resetSeed = await enrollmentPage.locator('main code').textContent();
+    if (!resetSeed) throw new Error('Missing synthetic enrollment seed');
+    expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
+    await submitRecoveryForm(enrollmentPage, 'Confirm authenticator', { totpCode: authenticatorCode(decodeSeed(resetSeed)) }, DEMO_CREDENTIALS);
+    await expect(enrollmentPage.locator('li code')).toHaveCount(10);
+    expect(await enrollmentPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
+    await enrollmentPage.goto('/index.php?r=login/enrollment');
+    await expect(enrollmentPage.locator('li code')).toHaveCount(0);
+  } finally {
+    await Promise.all([recoveryContext.close(), replayContext.close(), enrollmentContext.close()]);
+  }
+
   if (provider === 'browser') {
     let loginRequestsAfterLogout = 0;
     page.on('request', request => {

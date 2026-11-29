@@ -21,14 +21,20 @@ the run-owned network. The runner removes it with the other run resources.
 AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
 
-This partial selection creates a synthetic administrator enrollment in the
-runner-owned database and enables the recovery definitions only in a temporary
-module file mounted into that run. The test router checks the synthetic Basic
+This partial selection creates an active administrator enrollment and an
+inactive demo enrollment in the runner-owned database. It enables the recovery
+definitions in a temporary module file mounted into that run. The test router checks the synthetic Basic
 credentials before providing the server identity for the browser selection.
 It simulates HTTPS termination only for recovery endpoints; the login page and
 its assets use loopback HTTP. The selected spec exercises the sign-in form,
 encrypted primary credentials, disabled-user and wrong-password denial, and
-the TOTP challenge. The trusted HTTP selection also checks automatic login,
+the TOTP challenge. It uses an issued recovery code in a fresh session, checks
+replay denial in another session, and confirms authenticator replacement. It
+also resets the demo User and checks that primary authentication and seed
+generation leave access restricted until the new authenticator is confirmed.
+The spec checks `Cache-Control: no-store` on the recovery form responses and
+checks that revisiting issuance routes does not show issued codes again.
+The trusted HTTP selection also checks automatic login,
 disabled-user denial, sign-out from a pending challenge and full-session
 sign-out with and without TOTP. These sign-out paths return to a login page
 that suppresses auto-login until the user starts a new sign-in.
