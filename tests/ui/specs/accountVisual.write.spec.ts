@@ -101,7 +101,15 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
     expect(choices.module).toBeTruthy();
     const created = await page.request.post('/index.php?r=customField/saveCreate', {
       headers: { 'X-CSRF': security.csrf },
-      form: { name: 'Synthetic visual field', type: choices.type!, module: choices.module!, sk: security.sk, isAjax: '1' },
+      form: {
+        name: 'Synthetic visual field',
+        type: choices.type!,
+        module: choices.module!,
+        help: 'Synthetic custom field help',
+        encrypted: '1',
+        sk: security.sk,
+        isAjax: '1',
+      },
     });
     expect((await created.json()).status).toBe('OK');
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -129,6 +137,9 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
         await page.locator(`a[href="#${panel}-panel"]`).click();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${panel} at ${width}px`).toBe(true);
         await expect(page.locator(`#${panel}-panel td.descField`).first()).toBeVisible();
+        const borderWidths = await page.locator(`#${panel}-panel td.descField`).evaluateAll(nodes =>
+          nodes.map(node => getComputedStyle(node).borderRightWidth));
+        expect(borderWidths.every(bw => bw === '0px'), `${panel} descField border-right at ${width}px: ${JSON.stringify(borderWidths)}`).toBe(true);
         if (panel === 'permission') {
           await expect(page.locator('label[for="owner_id-selectized"]')).toBeVisible();
           await expect(page.locator('label[for="main_usergroup_id-selectized"]')).toBeVisible();
@@ -151,13 +162,13 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
     await labels.evaluateAll((nodes, originals) => nodes.forEach((node, i) => { node.textContent = originals[i] ?? null; }), originalLabels);
     await page.locator('a[href="#customfield-panel"]').click();
     const customDescription = page.locator('#customfield-panel td.descField').first();
-    const originalDescription = await customDescription.textContent();
+    const originalDescriptionHtml = await customDescription.innerHTML();
     await customDescription.evaluate(node => { node.textContent = 'A long translated custom field description for a synthetic account'; });
     for (const width of [375, 768, 1440, 720]) {
       await page.setViewportSize({ width, height: 900 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `long custom field label at ${width}px`).toBe(true);
     }
-    await customDescription.evaluate((node, original) => { node.textContent = original; }, originalDescription);
+    await customDescription.evaluate((node, original) => { node.innerHTML = original; }, originalDescriptionHtml);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator('a[href="#customfield-panel"]').click();
     await expect(custom).toHaveValue('synthetic value');
@@ -191,6 +202,71 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
     await page.goto(`/index.php?r=account/edit/${envelope.itemId}`, { waitUntil: 'domcontentloaded' });
     await page.locator('a[href="#customfield-panel"]').click();
     await expect(page.locator('#customfield-panel input[name^="customfield["]')).toHaveValue('synthetic value');
+
+    await page.goto(`/index.php?r=account/view/${envelope.itemId}`, { waitUntil: 'domcontentloaded' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    for (const panel of ['customfield', 'permission', 'detail'] as const) {
+      const tab = page.locator(`a[href="#${panel}-panel"]`);
+      await tab.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.locator(`#${panel}-panel`)).toHaveClass(/is-active/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `view ${panel} at 1440px`).toBe(true);
+
+      const desktopLayout = await page.locator(`#${panel}-panel`).evaluate((panelEl) => {
+        const rows = Array.from(panelEl.querySelectorAll('table.data > tbody > tr'));
+        return rows.map((row) => {
+          const desc = row.querySelector('td.descField') as HTMLElement | null;
+          const val = row.querySelector('td.valField') as HTMLElement | null;
+          const descStyle = desc ? getComputedStyle(desc) : null;
+          const descRect = desc?.getBoundingClientRect();
+          const valRect = val?.getBoundingClientRect();
+          return {
+            borderRightWidth: descStyle?.borderRightWidth ?? null,
+            textAlign: descStyle?.textAlign ?? null,
+            alignedSideBySide: Boolean(descRect && valRect && descRect.right <= valRect.left + 1),
+          };
+        });
+      });
+      expect(desktopLayout.length).toBeGreaterThan(0);
+      for (const row of desktopLayout) {
+        expect(row.borderRightWidth, `view ${panel} desktop borderRightWidth`).toBe('0px');
+        expect(row.textAlign, `view ${panel} desktop label alignment`).toBe('right');
+        expect(row.alignedSideBySide, `view ${panel} label/value side-by-side`).toBe(true);
+      }
+
+      if (panel === 'customfield') {
+        await expect(page.locator('#customfield-panel td.descField i.sp-color-text--success')).toBeVisible();
+        const helpSummary = page.locator('#customfield-panel details.custom-field-help summary');
+        await expect(helpSummary).toBeVisible();
+        await helpSummary.focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#customfield-panel details.custom-field-help > div')).toBeVisible();
+        await page.keyboard.press('Enter');
+      }
+
+      if (panel === 'permission') {
+        const permGroups = page.locator('#permission-panel .account-permissions .tag-list-box');
+        await expect(permGroups).toHaveCount(4);
+      }
+
+      if (panel === 'detail') {
+        await expect(page.locator('#detail-panel td.valField.sp-tabular').first()).toBeVisible();
+      }
+    }
+
+    await page.setViewportSize({ width: 375, height: 900 });
+    for (const panel of ['customfield', 'permission', 'detail'] as const) {
+      await page.locator(`a[href="#${panel}-panel"]`).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `view ${panel} at 375px`).toBe(true);
+      if (panel === 'detail') {
+        await expect(page.locator('#detail-panel td.descField').first()).toBeHidden();
+        await expect(page.locator('#detail-panel td.valField .lowres-title').first()).toBeVisible();
+      } else {
+        await expect(page.locator(`#${panel}-panel td.descField`).first()).toBeVisible();
+        const mobileBorder = await page.locator(`#${panel}-panel td.descField`).first().evaluate(node => getComputedStyle(node).borderRightWidth);
+        expect(mobileBorder).toBe('0px');
+      }
+    }
     await page.setViewportSize({ width: 1440, height: 900 });
     tracker.dispose();
     tracker = new ActionTracker(page, context, { sessionEstablished: false });

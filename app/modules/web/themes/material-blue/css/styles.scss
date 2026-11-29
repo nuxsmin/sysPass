@@ -261,6 +261,10 @@
       box-shadow: none;
     }
 
+    .mdl-tabs__panel td.descField {
+      border-right: 0;
+    }
+
     #account-panel > table {
       display: block;
       padding: var(--sp-space-4);
