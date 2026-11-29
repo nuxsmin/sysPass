@@ -1660,14 +1660,14 @@ var JSEncryptExports = {};
         return x.modPowInt(this.e, this.n);
     }
 
-// Return the PKCS#1 RSA encryption of "text" as an even-length hex string
+// Return the PKCS#1 RSA encryption of "text" as a modulus-width hex string
     function RSAEncrypt(text) {
-        var m = pkcs1pad2(text, (this.n.bitLength() + 7) >> 3);
+        var modulusBytes = (this.n.bitLength() + 7) >> 3;
+        var m = pkcs1pad2(text, modulusBytes);
         if (m == null) return null;
         var c = this.doPublic(m);
         if (c == null) return null;
-        var h = c.toString(16);
-        if ((h.length & 1) == 0) return h; else return "0" + h;
+        return c.toString(16).padStart(modulusBytes * 2, "0");
     }
 
 // Return the PKCS#1 RSA encryption of "text" as a Base64-encoded string
