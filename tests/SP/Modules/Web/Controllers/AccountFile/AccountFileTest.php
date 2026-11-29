@@ -384,15 +384,21 @@ class AccountFileTest extends IntegrationTestCase
         self::assertSame('1.5 KB', trim($pdfRow->filterXPath('.//*[contains(@class, "sp-file-row__size")]')->text()));
         self::assertCount(1, $pdfRow->filterXPath('.//*[contains(@class, "sp-file-row__media")]//*[local-name()="svg" and contains(@class, "bi-file-earmark")]'));
         self::assertCount(0, $pdfRow->filterXPath('.//button[@data-onclick="file/view"]'));
-        self::assertCount(1, $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]'));
+        $pdfDownloadBtn = $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]');
+        self::assertCount(1, $pdfDownloadBtn);
+        self::assertSame('Download File: ' . $longName, $pdfDownloadBtn->attr('aria-label'));
         self::assertCount(1, $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/delete"]'));
 
         $txtRow = $rows->eq(1);
         self::assertSame('notes.txt', trim($txtRow->filterXPath('.//*[contains(@class, "sp-file-row__name")]')->text()));
         self::assertSame('512 B', trim($txtRow->filterXPath('.//*[contains(@class, "sp-file-row__size")]')->text()));
         self::assertCount(1, $txtRow->filterXPath('.//*[contains(@class, "sp-file-row__media")]//*[local-name()="svg" and contains(@class, "bi-file-earmark")]'));
-        self::assertCount(1, $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/view"]'));
-        self::assertCount(1, $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]'));
+        $txtViewBtn = $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/view"]');
+        self::assertCount(1, $txtViewBtn);
+        self::assertSame('View File: notes.txt', $txtViewBtn->attr('aria-label'));
+        $txtDownloadBtn = $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]');
+        self::assertCount(1, $txtDownloadBtn);
+        self::assertSame('Download File: notes.txt', $txtDownloadBtn->attr('aria-label'));
         self::assertCount(1, $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/delete"]'));
 
         $imgFile = File::buildFromSimpleModel(
@@ -454,5 +460,186 @@ class AccountFileTest extends IntegrationTestCase
             0,
             $crawler->filterXPath('//ul[@id="files-list"]//span[contains(@class, "btn-action")]')
         );
+    }
+
+    #[Test]
+    public function viewImageRendersAccessiblePreviewDialogValidDataUriAndEscapedFilename(): void
+    {
+        $untrustedName = 'report "q1" <script>alert(1)</script> very-long-attachment-filename.png';
+        $payload = 'PNG_SYNTHETIC_BYTES';
+
+        $file = File::buildFromSimpleModel(
+            FileDataGenerator::factory()->buildFileData()->mutate([
+                'id' => 301,
+                'accountId' => 100,
+                'name' => $untrustedName,
+                'type' => 'image/png',
+                'extension' => 'png',
+                'content' => $payload,
+            ])
+        );
+
+        $this->addDatabaseMapperResolver(File::class, new QueryResult([$file]));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'accountFile/view/301']),
+            $this->accessibleAccount()
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $decoded = json_decode($output, true);
+        self::assertIsArray($decoded);
+        self::assertSame('OK', $decoded['status']);
+
+        $html = $decoded['data']['html'] ?? '';
+        self::assertStringNotContainsString('<script>', $html);
+        self::assertStringNotContainsString("src=\"data:'", $html);
+
+        $crawler = new Crawler($html);
+        $dialog = $crawler->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $dialog);
+        self::assertSame('dialog', $dialog->attr('role'));
+        self::assertSame('true', $dialog->attr('aria-modal'));
+        self::assertSame('box-popup-title', $dialog->attr('aria-labelledby'));
+        self::assertStringContainsString('sp-attachment-preview', (string)$dialog->attr('class'));
+        self::assertStringContainsString('image', (string)$dialog->attr('class'));
+
+        $title = $crawler->filterXPath('//div[@id="box-popup"]//div[@class="title" and @id="box-popup-title"]');
+        self::assertCount(1, $title);
+        self::assertSame($untrustedName, $title->text());
+
+        $closeBtn = $crawler->filterXPath('//div[@id="box-popup"]//button[@type="button" and contains(@class, "btn-popup-close")]');
+        self::assertCount(1, $closeBtn);
+        self::assertSame('Close preview', $closeBtn->attr('aria-label'));
+        self::assertSame('Close preview', $closeBtn->attr('title'));
+
+        $img = $crawler->filterXPath('//div[@id="box-popup"]//img');
+        self::assertCount(1, $img);
+        self::assertSame($untrustedName, $img->attr('alt'));
+        self::assertSame('data:image/png;base64,' . trim(chunk_split(base64_encode($payload))), trim((string)$img->attr('src')));
+    }
+
+    #[Test]
+    public function viewTextRendersAccessiblePreviewDialogWithEscapedFilenameAndPreContent(): void
+    {
+        $untrustedName = 'notes <unsafe> "2026".txt';
+
+        $file = File::buildFromSimpleModel(
+            FileDataGenerator::factory()->buildFileData()->mutate([
+                'id' => 302,
+                'accountId' => 100,
+                'name' => $untrustedName,
+                'type' => 'text/plain',
+                'extension' => 'txt',
+                'content' => "Line 1 <ok>\nLine 2",
+            ])
+        );
+
+        $this->addDatabaseMapperResolver(File::class, new QueryResult([$file]));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'accountFile/view/302']),
+            $this->accessibleAccount()
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $decoded = json_decode($output, true);
+        self::assertIsArray($decoded);
+        self::assertSame('OK', $decoded['status']);
+
+        $html = $decoded['data']['html'] ?? '';
+        self::assertStringNotContainsString('<unsafe>', $html);
+        self::assertStringNotContainsString('<ok>', $html);
+
+        $crawler = new Crawler($html);
+        $dialog = $crawler->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $dialog);
+        self::assertSame('dialog', $dialog->attr('role'));
+        self::assertSame('true', $dialog->attr('aria-modal'));
+        self::assertSame('box-popup-title', $dialog->attr('aria-labelledby'));
+        self::assertStringContainsString('sp-attachment-preview--text', (string)$dialog->attr('class'));
+
+        $title = $crawler->filterXPath('//div[@id="box-popup"]//div[@class="title" and @id="box-popup-title"]');
+        self::assertCount(1, $title);
+        self::assertSame($untrustedName, $title->text());
+
+        $closeBtn = $crawler->filterXPath('//div[@id="box-popup"]//button[@type="button" and contains(@class, "btn-popup-close")]');
+        self::assertCount(1, $closeBtn);
+        self::assertSame('Close preview', $closeBtn->attr('aria-label'));
+
+        $pre = $crawler->filterXPath('//div[@id="box-popup"]//pre');
+        self::assertCount(1, $pre);
+        self::assertStringContainsString('Line 1 <ok>', $pre->text());
+    }
+
+    #[Test]
+    public function viewUnsupportedMimeReturnsWarningWithoutPreviewHtml(): void
+    {
+        $file = File::buildFromSimpleModel(
+            FileDataGenerator::factory()->buildFileData()->mutate([
+                'id' => 303,
+                'accountId' => 100,
+                'name' => 'archive.zip',
+                'type' => 'application/zip',
+                'extension' => 'zip',
+                'content' => 'PK...',
+            ])
+        );
+
+        $this->addDatabaseMapperResolver(File::class, new QueryResult([$file]));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'accountFile/view/303']),
+            $this->accessibleAccount()
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $decoded = json_decode($output, true);
+        self::assertIsArray($decoded);
+        self::assertSame('WARNING', $decoded['status']);
+        self::assertSame('File not supported for preview', $decoded['description']);
+        self::assertNull($decoded['data']);
+    }
+
+    #[Test]
+    public function viewUnavailableAttachmentReturnsErrorWithoutHtml(): void
+    {
+        $this->addDatabaseMapperResolver(File::class, new QueryResult([]));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'accountFile/view/999']),
+            $this->accessibleAccount()
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $decoded = json_decode($output, true);
+        self::assertIsArray($decoded);
+        self::assertSame('ERROR', $decoded['status']);
+        self::assertSame('You don\'t have permission to access this account', $decoded['description']);
+        self::assertNull($decoded['data']);
     }
 }

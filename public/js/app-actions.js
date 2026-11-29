@@ -153,11 +153,14 @@ sysPass.Actions = function (log) {
      * @param {Object} callback
      * @param {function} callback.open
      * @param {function} callback.close
+     * @param {Element} callback.trigger
      */
     const showFloatingBox = function (response, callback) {
         response = response || "";
 
-        if (typeof document !== "undefined" && document.activeElement && document.activeElement !== document.body) {
+        if (callback && callback.trigger && typeof callback.trigger.focus === "function") {
+            lastPopupTrigger = callback.trigger;
+        } else if (typeof document !== "undefined" && document.activeElement && document.activeElement !== document.body) {
             lastPopupTrigger = document.activeElement;
         } else {
             lastPopupTrigger = null;
@@ -170,6 +173,7 @@ sysPass.Actions = function (log) {
             },
             closeOnBgClick: false,
             enableEscapeKey: true,
+            autoFocusLast: false,
             callbacks: {
                 open: function () {
                     const $boxPopup = $("#box-popup");
@@ -288,45 +292,160 @@ sysPass.Actions = function (log) {
     };
 
     /**
-     * Mostrar una imagen
+     * Mostrar una vista previa de archivo adjunto
      *
      * @param $obj
      * @param response
      */
     const showImageBox = function ($obj, response) {
-        const $content = $("<div id=\"box-popup\" class=\"image\">" + response + "</div>");
-        const $image = $content.find("img");
+        const triggerEl = ($obj && $obj.length > 0 && $obj[0]) ? $obj[0] : null;
+        const lang = (sysPassApp.config && sysPassApp.config.LANG) || {};
+        const closeLabel = lang[77] || "Close preview";
+        const errorLabel = lang[1] || "There was an error";
 
-        if ($image.length === 0) {
-            return showFloatingBox(response);
+        let $parsed;
+        if (typeof response === "string") {
+            $parsed = $("<div>").html(response);
+        } else if (response && typeof response === "object") {
+            $parsed = $("<div>").append(response);
+        } else {
+            return showFloatingBox(response, {trigger: triggerEl});
         }
 
-        $image.hide();
+        let $boxPopup = $parsed.find("#box-popup").first();
+        const $img = ($boxPopup.length > 0 ? $boxPopup : $parsed).find("img").first();
+        const $pre = ($boxPopup.length > 0 ? $boxPopup : $parsed).find("pre").first();
 
-        $.magnificPopup.open({
-            items: {
-                src: $content,
-                type: "inline"
+        if ($boxPopup.length === 0) {
+            if ($img.length === 0 && $pre.length === 0) {
+                return showFloatingBox(response, {trigger: triggerEl});
+            }
+
+            const $legacyTitle = $parsed.find(".title").first();
+            const titleText = ($legacyTitle.length > 0 ? $legacyTitle.text() : ($img.attr("alt") || "")).trim();
+            const isImage = $img.length > 0;
+
+            $boxPopup = $("<div>")
+                .attr("id", "box-popup")
+                .addClass("sp-dialog sp-attachment-preview")
+                .addClass(isImage ? "image sp-attachment-preview--image" : "sp-attachment-preview--text")
+                .attr("role", "dialog")
+                .attr("aria-modal", "true")
+                .attr("aria-labelledby", "box-popup-title");
+
+            const $header = $("<div>").addClass("sp-attachment-preview__header");
+            const $title = $("<div>")
+                .addClass("title")
+                .attr("id", "box-popup-title")
+                .attr("role", "heading")
+                .attr("aria-level", "2")
+                .text(titleText);
+
+            const $closeBtn = $("<button>")
+                .attr("type", "button")
+                .addClass("btn-popup-close sp-attachment-preview__close")
+                .attr("title", closeLabel)
+                .attr("aria-label", closeLabel)
+                .append($("<i>").addClass("material-icons").attr("aria-hidden", "true").text("close"));
+
+            $header.append($title, $closeBtn);
+
+            const $body = $("<div>").addClass("sp-attachment-preview__body");
+            if (isImage) {
+                $img.detach().addClass("sp-attachment-preview__img");
+                $body.append($img);
+            } else {
+                $pre.detach().addClass("sp-attachment-preview__pre");
+                $body.append($pre);
+            }
+
+            $boxPopup.append($header, $body);
+        } else {
+            $boxPopup.detach();
+            $boxPopup
+                .addClass("sp-dialog sp-attachment-preview")
+                .attr("role", "dialog")
+                .attr("aria-modal", "true");
+
+            if (!$boxPopup.attr("aria-labelledby")) {
+                $boxPopup.attr("aria-labelledby", "box-popup-title");
+            }
+
+            const $title = $boxPopup.find(".title").first();
+            if ($title.length > 0 && !$title.attr("id")) {
+                $title.attr("id", "box-popup-title");
+            }
+
+            if ($img.length > 0 && !$img.hasClass("sp-attachment-preview__img")) {
+                $img.addClass("sp-attachment-preview__img");
+            }
+
+            if ($pre.length > 0 && !$pre.hasClass("sp-attachment-preview__pre")) {
+                $pre.addClass("sp-attachment-preview__pre");
+            }
+        }
+
+        if ($img.length > 0 && typeof $img.one === "function") {
+            $img.one("error", function () {
+                const $body = $boxPopup.find(".sp-attachment-preview__body").first();
+                $img.hide();
+                if ($body.length > 0 && $body.find(".sp-attachment-preview__error").length === 0) {
+                    const $err = $("<p>")
+                        .addClass("sp-attachment-preview__error")
+                        .attr("role", "alert")
+                        .text(errorLabel);
+                    $body.append($err);
+                }
+            });
+        }
+
+        const updateScrollableBody = function () {
+            const $popup = $("#box-popup");
+            const $body = ($popup && $popup.length > 0 && typeof $popup.find === "function")
+                ? $popup.find(".sp-attachment-preview__body").first()
+                : null;
+            const bodyEl = ($body && $body.length > 0) ? $body[0] : null;
+
+            if (!bodyEl) {
+                return;
+            }
+
+            const isScrollable = (bodyEl.scrollHeight > bodyEl.clientHeight + 1)
+                || (bodyEl.scrollWidth > bodyEl.clientWidth + 1);
+
+            if (isScrollable) {
+                $body.attr("tabindex", "0")
+                    .attr("role", "region")
+                    .attr("aria-labelledby", "box-popup-title");
+            } else if (typeof $body.removeAttr === "function") {
+                $body.removeAttr("tabindex")
+                    .removeAttr("role")
+                    .removeAttr("aria-labelledby");
+            }
+        };
+
+        return showFloatingBox($boxPopup, {
+            trigger: triggerEl,
+            open: function () {
+                updateScrollableBody();
+
+                if ($img.length > 0 && typeof $img.one === "function") {
+                    $img.one("load", updateScrollableBody);
+                }
+
+                if (typeof window !== "undefined") {
+                    const $window = $(window);
+                    if ($window && typeof $window.off === "function" && typeof $window.on === "function") {
+                        $window.off("resize.spPreviewScroll").on("resize.spPreviewScroll", updateScrollableBody);
+                    }
+                }
             },
-            callbacks: {
-                open: function () {
-                    const $popup = this;
-
-                    $image.on("click", function () {
-                        $popup.close();
-                    });
-
-                    setTimeout(function () {
-                        const image = sysPassApp.util.resizeImage($image);
-
-                        $content.css({
-                            backgroundColor: "#fff",
-                            width: image.width,
-                            height: "auto"
-                        });
-
-                        $image.show("slow");
-                    }, 500);
+            close: function () {
+                if (typeof window !== "undefined") {
+                    const $window = $(window);
+                    if ($window && typeof $window.off === "function") {
+                        $window.off("resize.spPreviewScroll");
+                    }
                 }
             }
         });
@@ -1581,8 +1700,16 @@ sysPass.Actions = function (log) {
                 });
 
             sysPassApp.requests.getActionCall(opts, function (response) {
+                if (!response || typeof response !== "object") {
+                    return;
+                }
+
                 if (response.status !== 0) {
                     return sysPassApp.msg.out(response);
+                }
+
+                if (!response.data || typeof response.data.html !== "string") {
+                    return sysPassApp.msg.error(sysPassApp.config.LANG[1]);
                 }
 
                 showImageBox($obj, response.data.html);

@@ -1654,5 +1654,611 @@ test("account.save prevents duplicate concurrent submissions and restores submit
     assert.equal(submitBtn.classesRemoved.includes("is-loading"), true);
 });
 
+function createDomStubEnvironment() {
+    class StubNode {
+        constructor(tagName) {
+            this.tagName = tagName.toUpperCase();
+            this.attrs = {};
+            this.classes = new Set();
+            this.style = {};
+            this.children = [];
+            this.parentNode = null;
+            this.listeners = {};
+            this.textContent = "";
+            this.hidden = false;
+            this.focusedCount = 0;
+            this.offsetWidth = 100;
+            this.offsetHeight = 36;
+            this.scrollHeight = 100;
+            this.clientHeight = 100;
+            this.scrollWidth = 100;
+            this.clientWidth = 100;
+        }
+        getAttribute(name) {
+            return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+        }
+        setAttribute(name, value) {
+            const val = String(value);
+            this.attrs[name] = val;
+            if (name === "class") {
+                this.classes = new Set(val.split(/\s+/).filter(Boolean));
+            }
+        }
+        removeAttribute(name) {
+            delete this.attrs[name];
+        }
+        hasAttribute(name) {
+            return Object.prototype.hasOwnProperty.call(this.attrs, name);
+        }
+        appendChild(child) {
+            if (child.parentNode) {
+                child.parentNode.children = child.parentNode.children.filter((c) => c !== child);
+            }
+            child.parentNode = this;
+            this.children.push(child);
+            return child;
+        }
+        detachSelf() {
+            if (this.parentNode) {
+                this.parentNode.children = this.parentNode.children.filter((c) => c !== this);
+                this.parentNode = null;
+            }
+        }
+        contains(target) {
+            if (!target) return false;
+            if (target === this) return true;
+            return this.children.some((c) => c.contains(target));
+        }
+        getClientRects() {
+            return this.hidden ? [] : [{width: this.offsetWidth, height: this.offsetHeight}];
+        }
+        focus() {
+            this.focusedCount += 1;
+            activeEl = this;
+        }
+        matchesSelector(sel) {
+            if (sel === "#box-popup") return this.attrs.id === "box-popup";
+            if (sel === "img") return this.tagName === "IMG";
+            if (sel === "pre") return this.tagName === "PRE";
+            if (sel === "h2") return this.tagName === "H2";
+            if (sel === ".title") return this.classes.has("title");
+            if (sel === ".btn-popup-close") return this.classes.has("btn-popup-close");
+            if (sel === ".sp-attachment-preview__body") return this.classes.has("sp-attachment-preview__body");
+            if (sel === ".sp-attachment-preview__error") return this.classes.has("sp-attachment-preview__error");
+            return false;
+        }
+        findAll(sel) {
+            const result = [];
+            const visit = (node) => {
+                for (const child of node.children) {
+                    if (child.matchesSelector(sel)) {
+                        result.push(child);
+                    }
+                    visit(child);
+                }
+            };
+            visit(this);
+            return result;
+        }
+        querySelectorAll(sel) {
+            const parts = sel.split(",").map((s) => s.trim());
+            const result = [];
+            const visit = (node) => {
+                for (const child of node.children) {
+                    const isButton = child.tagName === "BUTTON" && !child.hasAttribute("disabled");
+                    const hasTabIndex = child.hasAttribute("tabindex") && child.getAttribute("tabindex") !== "-1";
+                    if (parts.some((p) => (p.startsWith("button") && isButton) || (p.includes("[tabindex]") && hasTabIndex))) {
+                        result.push(child);
+                    }
+                    visit(child);
+                }
+            };
+            visit(this);
+            return result;
+        }
+    }
 
+    let activeEl = null;
+    let bodyNode = new StubNode("body");
 
+    function parseSimpleHtml(html) {
+        const root = new StubNode("div");
+        const stack = [root];
+        const tokenRe = /<\/([a-zA-Z0-9]+)\s*>|<([a-zA-Z0-9]+)([^>]*?)\s*(\/?)>|([^<]+)/g;
+        let m;
+        while ((m = tokenRe.exec(html)) !== null) {
+            if (m[1]) {
+                if (stack.length > 1) stack.pop();
+            } else if (m[2]) {
+                const node = new StubNode(m[2]);
+                const attrRe = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+                let a;
+                while ((a = attrRe.exec(m[3])) !== null) {
+                    const val = (a[2] || "").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+                    node.setAttribute(a[1], val);
+                }
+                stack[stack.length - 1].appendChild(node);
+                if (!m[4] && node.tagName !== "IMG") {
+                    stack.push(node);
+                }
+            } else if (m[5]) {
+                const txt = m[5].replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+                stack[stack.length - 1].textContent += txt;
+            }
+        }
+        return root.children;
+    }
+
+    function wrap(nodes) {
+        const list = Array.isArray(nodes) ? nodes : (nodes ? [nodes] : []);
+        const api = Object.assign(list, {
+            find(sel) {
+                const found = [];
+                for (const n of list) {
+                    found.push(...n.findAll(sel));
+                }
+                return wrap(found);
+            },
+            first() {
+                return wrap(list[0] ? [list[0]] : []);
+            },
+            attr(name, val) {
+                if (val === undefined) return list[0] ? list[0].getAttribute(name) : undefined;
+                for (const n of list) n.setAttribute(name, val);
+                return api;
+            },
+            removeAttr(name) {
+                for (const n of list) n.removeAttribute(name);
+                return api;
+            },
+            addClass(cls) {
+                for (const n of list) {
+                    for (const c of cls.split(/\s+/).filter(Boolean)) n.classes.add(c);
+                    n.attrs.class = Array.from(n.classes).join(" ");
+                }
+                return api;
+            },
+            hasClass(cls) {
+                return Boolean(list[0] && list[0].classes.has(cls));
+            },
+            html(val) {
+                if (val === undefined) return "";
+                for (const n of list) {
+                    n.children = [];
+                    for (const child of parseSimpleHtml(String(val))) {
+                        n.appendChild(child);
+                    }
+                }
+                return api;
+            },
+            text(val) {
+                if (val === undefined) return list[0] ? list[0].textContent : "";
+                for (const n of list) n.textContent = String(val);
+                return api;
+            },
+            append(...items) {
+                if (!list[0]) return api;
+                for (const item of items) {
+                    const children = Array.isArray(item) ? item : [item];
+                    for (const c of children) list[0].appendChild(c);
+                }
+                return api;
+            },
+            detach() {
+                for (const n of list) n.detachSelf();
+                return api;
+            },
+            hide() {
+                for (const n of list) {
+                    n.hidden = true;
+                    n.style.display = "none";
+                }
+                return api;
+            },
+            show() {
+                for (const n of list) {
+                    n.hidden = false;
+                    delete n.style.display;
+                }
+                return api;
+            },
+            css(props) {
+                if (typeof props === "object") {
+                    for (const n of list) Object.assign(n.style, props);
+                }
+                return api;
+            },
+            on(ev, fn) {
+                for (const n of list) {
+                    n.listeners[ev] = n.listeners[ev] || [];
+                    n.listeners[ev].push(fn);
+                }
+                return api;
+            },
+            one(ev, fn) {
+                return api.on(ev, fn);
+            },
+            off(ev) {
+                for (const n of list) {
+                    if (!ev) n.listeners = {};
+                    else delete n.listeners[ev];
+                }
+                return api;
+            },
+            trigger(ev, payload) {
+                for (const n of list) {
+                    for (const [k, fns] of Object.entries(n.listeners)) {
+                        if (k === ev || k.startsWith(ev + ".")) {
+                            fns.forEach((fn) => fn.call(n, payload));
+                        }
+                    }
+                }
+                return api;
+            }
+        });
+        return api;
+    }
+
+    return {
+        StubNode,
+        wrap,
+        getActive: () => activeEl,
+        setActive: (n) => { activeEl = n; },
+        getBody: () => bodyNode,
+        resetBody: () => { bodyNode = new StubNode("body"); activeEl = bodyNode; }
+    };
+}
+
+test("file.view opens stabilized preview dialog via Magnific Popup with Close preview button, zero resizeImage, focus containment, and focus restoration", async function () {
+    const context = setup();
+    const dom = createDomStubEnvironment();
+    const mfpCalls = [];
+    let currentContent = null;
+    let resizeCalls = 0;
+
+    globalThis.sysPassApp.config.LANG[77] = "Close preview";
+    globalThis.sysPassApp.util.resizeImage = function () {
+        resizeCalls += 1;
+        return {width: 48, height: 48};
+    };
+
+    const origDocument = globalThis.document;
+    globalThis.document = Object.assign({}, origDocument, {
+        get body() { return dom.getBody(); },
+        get activeElement() { return dom.getActive(); },
+        contains(el) {
+            return dom.getBody().contains(el) || (currentContent ? currentContent[0].contains(el) : false);
+        }
+    });
+
+    const bgOverlay = dom.wrap([new dom.StubNode("div")]);
+    const wrapEl = dom.wrap([new dom.StubNode("div")]);
+
+    globalThis.$ = function (sel) {
+        if (sel && typeof sel === "object") {
+            return Array.isArray(sel) ? sel : dom.wrap([sel]);
+        }
+        if (sel === "#box-popup") {
+            return currentContent && currentContent[0].getAttribute("id") === "box-popup"
+                ? currentContent
+                : dom.wrap([]);
+        }
+        const tagMatch = /^<([a-zA-Z0-9]+)>$/.exec(String(sel));
+        if (tagMatch) {
+            return dom.wrap([new dom.StubNode(tagMatch[1])]);
+        }
+        return dom.wrap([]);
+    };
+    globalThis.$.contains = function (parent, target) {
+        return parent && typeof parent.contains === "function" ? parent.contains(target) : false;
+    };
+
+    const mfpInstance = {
+        bgOverlay,
+        wrap: wrapEl
+    };
+    globalThis.$.magnificPopup = {
+        instance: mfpInstance,
+        open(opts) {
+            mfpCalls.push(opts);
+            currentContent = opts.items.src;
+            if (opts.callbacks && opts.callbacks.open) {
+                opts.callbacks.open.call(mfpInstance);
+            }
+        },
+        close() {
+            context.record.magnificClosed += 1;
+            const prevOpts = mfpCalls[mfpCalls.length - 1];
+            if (prevOpts && prevOpts.callbacks && prevOpts.callbacks.close) {
+                prevOpts.callbacks.close.call(mfpInstance);
+            }
+            currentContent = null;
+        }
+    };
+
+    const invokeBtn = new dom.StubNode("button");
+    invokeBtn.setAttribute("type", "button");
+    dom.getBody().appendChild(invokeBtn);
+    invokeBtn.focus();
+
+    const $obj = dom.wrap([invokeBtn]);
+    $obj.data = function (key) {
+        if (key === "action-route") return "accountFile/view";
+        if (key === "item-id") return 55;
+        return undefined;
+    };
+
+    // Repeated open/close cycles
+    for (let cycle = 1; cycle <= 2; cycle++) {
+        context.actions.file.view($obj);
+        assert.equal(context.record.calls.length, cycle);
+        assert.equal(context.record.calls[cycle - 1].opts.url, "/index.php?r=accountFile/view/55");
+
+        const html = '<div id="box-popup" class="image sp-dialog sp-attachment-preview sp-attachment-preview--image" role="dialog" aria-modal="true" aria-labelledby="box-popup-title">'
+            + '<div class="sp-attachment-preview__header">'
+            + '<div class="title" id="box-popup-title" role="heading" aria-level="2">small-&lt;test&gt;.png</div>'
+            + '<button type="button" class="btn-popup-close sp-attachment-preview__close" title="Close preview" aria-label="Close preview"><i class="material-icons" aria-hidden="true">close</i></button>'
+            + '</div>'
+            + '<div class="sp-attachment-preview__body"><img class="sp-attachment-preview__img" alt="small-&lt;test&gt;.png" src="data:image/png;base64,QUJD"/></div>'
+            + '</div>';
+
+        context.record.calls[cycle - 1].callback({status: 0, data: {html}});
+
+        assert.equal(resizeCalls, 0);
+        assert.equal(mfpCalls.length, cycle);
+        const openOpts = mfpCalls[cycle - 1];
+        assert.equal(openOpts.showCloseBtn, false);
+        assert.equal(openOpts.enableEscapeKey, true);
+        assert.equal(openOpts.closeOnBgClick, false);
+        assert.equal(openOpts.autoFocusLast, false);
+
+        const $popup = $("#box-popup");
+        assert.equal($popup.length, 1);
+        assert.equal($popup.attr("role"), "dialog");
+        assert.equal($popup.attr("aria-modal"), "true");
+        assert.equal($popup.attr("aria-labelledby"), "box-popup-title");
+        assert.equal($popup[0].style.width, undefined);
+
+        const closeBtn = $popup.find(".btn-popup-close")[0];
+        assert.ok(closeBtn);
+        assert.equal(closeBtn.getAttribute("aria-label"), "Close preview");
+        assert.equal(dom.getActive(), closeBtn);
+
+        // Non-overflowing body does not add extra tabindex
+        assert.equal($popup.find(".sp-attachment-preview__body").attr("tabindex"), null);
+
+        // Tab and Shift+Tab trap focus inside popup
+        let tabPrevented = false;
+        $popup.trigger("keydown", {
+            key: "Tab",
+            shiftKey: false,
+            preventDefault() { tabPrevented = true; }
+        });
+        assert.equal(tabPrevented, true);
+        assert.equal(dom.getActive(), closeBtn);
+
+        // Escape dismisses popup
+        let prevented = false;
+        let stopped = false;
+        $popup.trigger("keydown", {
+            key: "Escape",
+            preventDefault() { prevented = true; },
+            stopPropagation() { stopped = true; }
+        });
+        assert.equal(prevented, true);
+        assert.equal(stopped, true);
+        assert.equal(context.record.magnificClosed, cycle);
+
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        assert.equal(dom.getActive(), invokeBtn);
+    }
+});
+
+test("file.view ignores non-OK/warning responses and missing HTML cleanly without opening popup", function () {
+    const context = setup();
+    let opened = 0;
+    globalThis.$.magnificPopup = {
+        open() { opened += 1; },
+        close() {}
+    };
+
+    const $obj = makeElement({"action-route": "accountFile/view", "item-id": 88});
+    context.actions.file.view($obj);
+
+    // Unsupported preview type (WARNING = 2)
+    context.record.calls[0].callback({status: 2, description: "File not supported for preview", data: null});
+    assert.equal(opened, 0);
+    assert.equal(context.record.out.length, 1);
+    assert.equal(context.record.out[0].status, 2);
+
+    // Unavailable / denied attachment (ERROR = 1)
+    context.actions.file.view($obj);
+    context.record.calls[1].callback({status: 1, description: "You don't have permission to access this account", data: null});
+    assert.equal(opened, 0);
+    assert.equal(context.record.out.length, 2);
+
+    // Malformed / missing data.html
+    context.actions.file.view($obj);
+    assert.doesNotThrow(() => {
+        context.record.calls[2].callback(null);
+        context.record.calls[2].callback({status: 0, data: null});
+    });
+    assert.equal(opened, 0);
+    assert.equal(context.record.errors.length, 1);
+});
+
+test("file.view normalizes legacy fragments safely without HTML injection and handles broken image error", function () {
+    const context = setup();
+    const dom = createDomStubEnvironment();
+    let currentContent = null;
+    globalThis.sysPassApp.config.LANG[77] = "Close preview";
+
+    globalThis.$ = function (sel) {
+        if (sel && typeof sel === "object") {
+            return Array.isArray(sel) ? sel : dom.wrap([sel]);
+        }
+        if (sel === "#box-popup") {
+            return currentContent || dom.wrap([]);
+        }
+        const tagMatch = /^<([a-zA-Z0-9]+)>$/.exec(String(sel));
+        if (tagMatch) {
+            return dom.wrap([new dom.StubNode(tagMatch[1])]);
+        }
+        return dom.wrap([]);
+    };
+    const mfpInstance = {
+        bgOverlay: dom.wrap([new dom.StubNode("div")]),
+        wrap: dom.wrap([new dom.StubNode("div")])
+    };
+    globalThis.$.magnificPopup = {
+        instance: mfpInstance,
+        open(opts) {
+            currentContent = opts.items.src;
+            if (opts.callbacks && opts.callbacks.open) opts.callbacks.open.call(mfpInstance);
+        },
+        close() {}
+    };
+
+    const $obj = makeElement({"action-route": "accountFile/view", "item-id": 91});
+    context.actions.file.view($obj);
+    context.record.calls[0].callback({
+        status: 0,
+        data: {
+            html: '<img src="data:image/png;base64,BAD" alt="legacy &lt;tag&gt;.png"/><div class="title">legacy &lt;tag&gt;.png</div>'
+        }
+    });
+
+    const $popup = $("#box-popup");
+    assert.equal($popup.length, 1);
+    assert.equal($popup.attr("role"), "dialog");
+    assert.equal($popup.find(".title").text(), "legacy <tag>.png");
+    assert.equal($popup.find(".btn-popup-close").attr("aria-label"), "Close preview");
+
+    // Simulate broken image decode error
+    $popup.find("img").trigger("error");
+    assert.equal($popup.find("img")[0].hidden, true);
+    const errEl = $popup.find(".sp-attachment-preview__error")[0];
+    assert.ok(errEl);
+    assert.equal(errEl.textContent, "There was an error");
+});
+
+test("file.view re-evaluates scrollable body accessibility on window resize and unbinds listener on close", function () {
+    const context = setup();
+    const dom = createDomStubEnvironment();
+    let currentContent = null;
+    const origDocument = globalThis.document;
+    const origWindow = globalThis.window;
+    const hasOwnWindow = Object.prototype.hasOwnProperty.call(globalThis, "window");
+    const windowNode = new dom.StubNode("window");
+
+    globalThis.sysPassApp.config.LANG[77] = "Close preview";
+    globalThis.window = windowNode;
+    globalThis.document = Object.assign({}, origDocument, {
+        get body() { return dom.getBody(); },
+        get activeElement() { return dom.getActive(); },
+        contains(el) {
+            return dom.getBody().contains(el) || (currentContent ? currentContent[0].contains(el) : false);
+        }
+    });
+
+    globalThis.$ = function (sel) {
+        if (sel && typeof sel === "object") {
+            return Array.isArray(sel) ? sel : dom.wrap([sel]);
+        }
+        if (sel === "#box-popup") {
+            return currentContent && currentContent[0].getAttribute("id") === "box-popup"
+                ? currentContent
+                : dom.wrap([]);
+        }
+        const tagMatch = /^<([a-zA-Z0-9]+)>$/.exec(String(sel));
+        if (tagMatch) {
+            return dom.wrap([new dom.StubNode(tagMatch[1])]);
+        }
+        return dom.wrap([]);
+    };
+
+    const mfpCalls = [];
+    const mfpInstance = {
+        bgOverlay: dom.wrap([new dom.StubNode("div")]),
+        wrap: dom.wrap([new dom.StubNode("div")])
+    };
+    globalThis.$.magnificPopup = {
+        instance: mfpInstance,
+        open(opts) {
+            mfpCalls.push(opts);
+            currentContent = opts.items.src;
+            if (opts.callbacks && opts.callbacks.open) {
+                opts.callbacks.open.call(mfpInstance);
+            }
+        },
+        close() {
+            context.record.magnificClosed += 1;
+            const prevOpts = mfpCalls[mfpCalls.length - 1];
+            if (prevOpts && prevOpts.callbacks && prevOpts.callbacks.close) {
+                prevOpts.callbacks.close.call(mfpInstance);
+            }
+            currentContent = null;
+        }
+    };
+
+    try {
+        const $obj = makeElement({"action-route": "accountFile/view", "item-id": 77});
+        context.actions.file.view($obj);
+
+        const html = '<div id="box-popup" class="image sp-dialog sp-attachment-preview sp-attachment-preview--image" role="dialog" aria-modal="true" aria-labelledby="box-popup-title">'
+            + '<div class="sp-attachment-preview__header">'
+            + '<div class="title" id="box-popup-title" role="heading" aria-level="2">portrait.png</div>'
+            + '<button type="button" class="btn-popup-close sp-attachment-preview__close" title="Close preview" aria-label="Close preview"><i class="material-icons" aria-hidden="true">close</i></button>'
+            + '</div>'
+            + '<div class="sp-attachment-preview__body"><img class="sp-attachment-preview__img" alt="portrait.png" src="data:image/png;base64,QUJD"/></div>'
+            + '</div>';
+
+        context.record.calls[0].callback({status: 0, data: {html}});
+
+        const $body = $("#box-popup").find(".sp-attachment-preview__body").first();
+        const bodyEl = $body[0];
+
+        // Initially non-overflowing
+        assert.equal($body.attr("tabindex"), null);
+        assert.equal($body.attr("role"), null);
+        assert.equal($body.attr("aria-labelledby"), null);
+
+        // Listener registered under resize.spPreviewScroll
+        assert.ok(Array.isArray(windowNode.listeners["resize.spPreviewScroll"]));
+        assert.equal(windowNode.listeners["resize.spPreviewScroll"].length, 1);
+
+        // Simulate viewport shrink / zoom causing vertical overflow
+        bodyEl.scrollHeight = 500;
+        bodyEl.clientHeight = 200;
+        $(window).trigger("resize");
+
+        assert.equal($body.attr("tabindex"), "0");
+        assert.equal($body.attr("role"), "region");
+        assert.equal($body.attr("aria-labelledby"), "box-popup-title");
+
+        // Simulate viewport growth removing overflow
+        bodyEl.scrollHeight = 150;
+        bodyEl.clientHeight = 200;
+        $(window).trigger("resize");
+
+        assert.equal($body.attr("tabindex"), null);
+        assert.equal($body.attr("role"), null);
+        assert.equal($body.attr("aria-labelledby"), null);
+
+        // Closing popup unbinds resize.spPreviewScroll handler
+        $.magnificPopup.close();
+        assert.equal(windowNode.listeners["resize.spPreviewScroll"], undefined);
+        assert.doesNotThrow(() => {
+            bodyEl.scrollHeight = 500;
+            $(window).trigger("resize");
+        });
+        assert.equal($body.attr("tabindex"), null);
+    } finally {
+        globalThis.document = origDocument;
+        if (hasOwnWindow) {
+            globalThis.window = origWindow;
+        } else {
+            delete globalThis.window;
+        }
+    }
+});

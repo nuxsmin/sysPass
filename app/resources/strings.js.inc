@@ -4,7 +4,7 @@
  *
  * @author    nuxsmin
  * @link      https://syspass.org
- * @copyright 2012-2018, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -100,5 +100,6 @@ return [
     73 => __('API Token'),
     74 => __('Copy and store this token now. It will not be shown again.'),
     75 => __('Copy Token'),
-    76 => __('Hide Password')
+    76 => __('Hide Password'),
+    77 => __('Close preview')
 ];
