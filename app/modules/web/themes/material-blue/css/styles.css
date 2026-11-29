@@ -970,6 +970,235 @@ body.userpassreset footer a:visited {
   color: var(--sp-on-accent) !important;
   border-color: var(--sp-accent);
 }
+#content .sp-account-page #data-files {
+  padding: var(--sp-space-4);
+  box-sizing: border-box;
+}
+#content .sp-account-page #data-files > .data {
+  padding: 0;
+  box-sizing: border-box;
+}
+#content .sp-account-page #data-files #list-account-files:empty {
+  display: none;
+}
+#content .sp-account-page #data-files #files-wrap {
+  margin-bottom: var(--sp-space-4);
+}
+#content .sp-account-page #data-files #files-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background-color: var(--sp-background);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-md);
+  overflow: hidden;
+}
+#content .sp-account-page #data-files #files-list:empty {
+  display: none;
+}
+#content .sp-account-page #data-files .sp-file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-space-3);
+  min-height: 56px;
+  height: auto;
+  padding: var(--sp-space-2) var(--sp-space-3);
+  box-sizing: border-box;
+  font-family: var(--sp-font-sans);
+  transition: background-color var(--sp-motion-quick) ease;
+}
+#content .sp-account-page #data-files .sp-file-row + .sp-file-row {
+  border-top: 1px solid var(--sp-border);
+}
+#content .sp-account-page #data-files .sp-file-row:hover {
+  background-color: var(--sp-surface);
+}
+#content .sp-account-page #data-files .sp-file-row__media {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sp-radius-sm);
+  border: 1px solid var(--sp-border);
+  background-color: var(--sp-surface);
+  color: var(--sp-muted);
+  overflow: hidden;
+}
+#content .sp-account-page #data-files .sp-file-row__thumb {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+#content .sp-account-page #data-files button.sp-file-row__media {
+  padding: 0;
+  cursor: pointer;
+}
+#content .sp-account-page #data-files button.sp-file-row__media:focus-visible {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+#content .sp-account-page #data-files .sp-file-row__icon {
+  font-size: 20px;
+  color: var(--sp-muted);
+}
+#content .sp-account-page #data-files .sp-file-row__info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-space-1) var(--sp-space-4);
+}
+#content .sp-account-page #data-files .sp-file-row__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sp-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#content .sp-account-page #data-files .sp-file-row__size {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sp-muted);
+  white-space: nowrap;
+}
+#content .sp-account-page #data-files .sp-file-row__actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-space-1);
+}
+#content .sp-account-page #data-files .sp-file-row__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--sp-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--sp-motion-quick) ease, border-color var(--sp-motion-quick) ease;
+}
+#content .sp-account-page #data-files .sp-file-row__action i {
+  opacity: 1;
+  font-size: 20px;
+  color: inherit;
+}
+#content .sp-account-page #data-files .sp-file-row__action:hover {
+  background-color: var(--sp-surface-alt);
+}
+#content .sp-account-page #data-files .sp-file-row__action.sp-file-row__action--danger:hover {
+  background-color: var(--sp-error-bg);
+}
+#content .sp-account-page #data-files .sp-file-row__action:focus-visible {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+#content .sp-account-page #data-files .noRes {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 var(--sp-space-4);
+  padding: var(--sp-space-4);
+  background-color: var(--sp-surface);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-md);
+  color: var(--sp-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+#content .sp-account-page #data-files p.error.round {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 var(--sp-space-4);
+  font-size: 14px;
+}
+#content .sp-account-page #data-files #box-upload-files {
+  margin-top: var(--sp-space-2);
+}
+#content .sp-account-page #data-files .sp-file-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-space-1);
+  width: 100%;
+  min-height: 96px;
+  padding: var(--sp-space-4);
+  box-sizing: border-box;
+  border: 1.5px dashed #7889A0;
+  border-radius: var(--sp-radius-md);
+  background-color: var(--sp-surface);
+  color: var(--sp-text);
+  text-align: center;
+  opacity: 1;
+  cursor: pointer;
+  transition: border-color var(--sp-motion-quick) ease, background-color var(--sp-motion-quick) ease;
+}
+#content .sp-account-page #data-files .sp-file-dropzone:hover, #content .sp-account-page #data-files .sp-file-dropzone.is-dragover {
+  border-color: var(--sp-accent);
+  background-color: var(--sp-surface-alt);
+}
+#content .sp-account-page #data-files .sp-file-dropzone:hover .sp-file-dropzone__icon, #content .sp-account-page #data-files .sp-file-dropzone.is-dragover .sp-file-dropzone__icon {
+  color: var(--sp-accent);
+}
+#content .sp-account-page #data-files .sp-file-dropzone:focus-visible {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 2px;
+  border-color: var(--sp-accent);
+  background-color: var(--sp-surface-alt);
+}
+#content .sp-account-page #data-files .sp-file-dropzone:focus-visible .sp-file-dropzone__icon {
+  color: var(--sp-accent);
+}
+#content .sp-account-page #data-files .sp-file-dropzone.is-uploading {
+  border-color: var(--sp-accent);
+  background-color: var(--sp-surface);
+}
+#content .sp-account-page #data-files .sp-file-dropzone__icon {
+  font-size: 28px;
+  color: var(--sp-muted);
+  pointer-events: none;
+  transition: color var(--sp-motion-quick) ease;
+}
+#content .sp-account-page #data-files .sp-file-dropzone__title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sp-text);
+  pointer-events: none;
+}
+#content .sp-account-page #data-files .sp-file-dropzone__hint {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sp-muted);
+  pointer-events: none;
+}
+#content .sp-account-page #data-files .sp-file-dropzone__status {
+  margin-top: var(--sp-space-1);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--sp-accent);
+  pointer-events: none;
+}
+#content .sp-account-page #data-files .sp-file-dropzone__status[hidden] {
+  display: none;
+}
 #content .public-link.sp-account-page #title.titleNormal {
   padding-left: var(--sp-space-4);
   text-align: left;
@@ -3336,6 +3565,30 @@ body.logout .sp-auth-signin a {
   #content .sp-account-page.sp-account-editpass-page .sp-account-context__list {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sp-space-2);
+  }
+  #content .sp-account-page #data-files {
+    padding: var(--sp-space-3);
+  }
+  #content .sp-account-page #data-files .sp-file-row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  #content .sp-account-page #data-files .sp-file-row__info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  #content .sp-account-page #data-files .sp-file-row__actions {
+    flex: 0 0 100%;
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: var(--sp-space-1);
+  }
+  #content .sp-account-page #data-files .sp-file-row__action {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
   }
   #content input, #box-popup input {
     width: 100%;

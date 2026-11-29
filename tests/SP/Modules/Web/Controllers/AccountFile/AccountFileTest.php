@@ -330,6 +330,105 @@ class AccountFileTest extends IntegrationTestCase
         self::assertEquals(2, $filter, $output);
     }
 
+    #[Test]
+    public function listFilesRendersAccessibleRowsFullLongFilenamesAndScopedActions(): void
+    {
+        $longName = 'very-long-production-database-credentials-and-recovery-bundle-export-'
+            . str_repeat('segment-', 8)
+            . '2026.pdf';
+
+        $pdfFile = File::buildFromSimpleModel(
+            FileDataGenerator::factory()->buildFileData()->mutate([
+                'id' => 201,
+                'accountId' => 100,
+                'name' => $longName,
+                'extension' => 'pdf',
+                'thumb' => 'no_thumb',
+                'size' => 1536,
+            ])
+        );
+
+        $txtFile = File::buildFromSimpleModel(
+            FileDataGenerator::factory()->buildFileData()->mutate([
+                'id' => 202,
+                'accountId' => 100,
+                'name' => 'notes.txt',
+                'extension' => 'txt',
+                'thumb' => 'no_thumb',
+                'size' => 512,
+            ])
+        );
+
+        $this->addDatabaseMapperResolver(File::class, new QueryResult([$pdfFile, $txtFile]));
+
+        $container = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'accountFile/list/100', 'del' => 1]),
+            $this->accessibleAccount()
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($container);
+        } finally {
+            $output = (string)ob_get_clean();
+        }
+
+        $crawler = new Crawler($output);
+
+        self::assertCount(1, $crawler->filterXPath('//div[@id="files-wrap"]/ul[@id="files-list"]'));
+        $rows = $crawler->filterXPath('//div[@id="files-wrap"]/ul[@id="files-list"]/li[contains(@class, "sp-file-row")]');
+        self::assertCount(2, $rows);
+
+        $pdfRow = $rows->eq(0);
+        self::assertSame($longName, trim($pdfRow->filterXPath('.//*[contains(@class, "sp-file-row__name")]')->text()));
+        self::assertSame('1.5 KB', trim($pdfRow->filterXPath('.//*[contains(@class, "sp-file-row__size")]')->text()));
+        self::assertCount(1, $pdfRow->filterXPath('.//*[contains(@class, "sp-file-row__media")]//*[local-name()="svg" and contains(@class, "bi-file-earmark")]'));
+        self::assertCount(0, $pdfRow->filterXPath('.//button[@data-onclick="file/view"]'));
+        self::assertCount(1, $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]'));
+        self::assertCount(1, $pdfRow->filterXPath('.//button[@type="button" and @data-onclick="file/delete"]'));
+
+        $txtRow = $rows->eq(1);
+        self::assertSame('notes.txt', trim($txtRow->filterXPath('.//*[contains(@class, "sp-file-row__name")]')->text()));
+        self::assertSame('512 B', trim($txtRow->filterXPath('.//*[contains(@class, "sp-file-row__size")]')->text()));
+        self::assertCount(1, $txtRow->filterXPath('.//*[contains(@class, "sp-file-row__media")]//*[local-name()="svg" and contains(@class, "bi-file-earmark")]'));
+        self::assertCount(1, $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/view"]'));
+        self::assertCount(1, $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]'));
+        self::assertCount(1, $txtRow->filterXPath('.//button[@type="button" and @data-onclick="file/delete"]'));
+
+        $imgFile = File::buildFromSimpleModel(
+            FileDataGenerator::factory()->buildFileData()->mutate([
+                'id' => 203,
+                'accountId' => 100,
+                'name' => 'diagram.png',
+                'extension' => 'png',
+                'thumb' => 'iVBORw0KGgo=',
+                'size' => 2048,
+            ])
+        );
+
+        $this->addDatabaseMapperResolver(File::class, new QueryResult([$imgFile]));
+        $readOnlyContainer = $this->buildContainer(
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'accountFile/list/100', 'del' => 0]),
+            $this->accessibleAccount()
+        );
+
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($readOnlyContainer);
+        } finally {
+            $readOnlyOutput = (string)ob_get_clean();
+        }
+
+        $readOnlyCrawler = new Crawler($readOnlyOutput);
+        $imgRow = $readOnlyCrawler->filterXPath('//ul[@id="files-list"]/li[contains(@class, "sp-file-row")]')->eq(0);
+        self::assertCount(1, $imgRow->filterXPath('.//*[contains(@class, "sp-file-row__media")]//img[contains(@class, "sp-file-row__thumb") and @alt=""]'));
+        self::assertCount(1, $imgRow->filterXPath('.//button[contains(@class, "sp-file-row__media") and @data-onclick="file/view"]'));
+        self::assertSame('2 KB', trim($imgRow->filterXPath('.//*[contains(@class, "sp-file-row__size")]')->text()));
+        self::assertCount(2, $imgRow->filterXPath('.//button[@type="button" and @data-onclick="file/view"]'));
+        self::assertCount(1, $imgRow->filterXPath('.//button[@type="button" and @data-onclick="file/download"]'));
+        self::assertCount(0, $imgRow->filterXPath('.//button[@data-onclick="file/delete"]'));
+    }
+
     /**
      * @param string $output
      * @return void
@@ -337,10 +436,23 @@ class AccountFileTest extends IntegrationTestCase
     private function outputCheckerList(string $output): void
     {
         $crawler = new Crawler($output);
-        $filter = $crawler->filterXPath(
-            '//div[@id="files-wrap"]/ul//li'
-        )->extract(['class']);
+        $list = $crawler->filterXPath('//div[@id="files-wrap"]/ul[@id="files-list"]');
+        self::assertCount(1, $list);
 
-        self::assertCount(2, $filter);
+        $rows = $crawler->filterXPath('//div[@id="files-wrap"]/ul[@id="files-list"]/li[contains(@class, "sp-file-row")]');
+        self::assertCount(2, $rows);
+
+        self::assertSame(
+            $rows->count(),
+            $crawler->filterXPath('//ul[@id="files-list"]//button[@type="button" and @data-onclick="file/download" and string-length(@aria-label) > 0]')->count()
+        );
+        self::assertCount(
+            0,
+            $crawler->filterXPath('//ul[@id="files-list"]//i[contains(@class, "btn-action")]')
+        );
+        self::assertCount(
+            0,
+            $crawler->filterXPath('//ul[@id="files-list"]//span[contains(@class, "btn-action")]')
+        );
     }
 }

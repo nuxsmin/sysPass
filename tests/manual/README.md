@@ -15,6 +15,8 @@ TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_MANUAL_CHECKS=1 \
 ```
 
 Set `SP_UI_CHROMIUM_EXECUTABLE` when using the documented local Chromium fallback.
+The account Files checks can be selected with `SP_UI_TIER=WRITE`,
+`SP_UI_MANUAL_CHECKS=1`, and `SP_UI_SPECS=accountFilesPanel.manual.spec.ts`.
 Set `SP_UI_STABILIZATION_SCREENSHOTS=1` to capture synthetic views under
 `/tmp/syspass-stabilization/`. Browser zoom can be skipped by headless Chromium;
 the CSS scaling check is not a substitute for testing real browser zoom.

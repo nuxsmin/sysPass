@@ -178,7 +178,7 @@ sysPass.Requests = function (sysPassApp) {
             return this;
         };
 
-        return {done: noop, fail: noop, then: noop};
+        return {done: noop, fail: noop, then: noop, always: noop};
     };
 
     /**

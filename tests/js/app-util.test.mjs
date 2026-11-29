@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
@@ -109,12 +111,59 @@ function setupFileUploadTest() {
     let doneCalls = 0;
 
     const handlers = {};
+    const dropClasses = new Set();
+    const dropAttrs = {};
+    const statusClasses = new Set();
+    const statusAttrs = { hidden: "hidden", "data-uploading-text": "Uploading files..." };
+    let statusText = "";
+    let inputVal = "C:\\fakepath\\note.txt";
+    let inputClickCount = 0;
+
+    const statusEl = {
+        length: 1,
+        attr: function (name, value) {
+            if (arguments.length === 1) {
+                return statusAttrs[name];
+            }
+            statusAttrs[name] = value;
+            return this;
+        },
+        removeAttr: function (name) {
+            delete statusAttrs[name];
+            return this;
+        },
+        text: function (value) {
+            if (arguments.length === 0) {
+                return statusText;
+            }
+            statusText = value;
+            return this;
+        },
+        addClass: function (name) {
+            statusClasses.add(name);
+            return this;
+        },
+        removeClass: function (name) {
+            statusClasses.delete(name);
+            return this;
+        }
+    };
+
     const inputEl = {
         on: function (event, cb) {
             handlers["input:" + event] = cb;
             return this;
         },
-        click: function () {}
+        click: function () {
+            inputClickCount += 1;
+        },
+        val: function (value) {
+            if (arguments.length === 0) {
+                return inputVal;
+            }
+            inputVal = value;
+            return this;
+        }
     };
     const formEl = {
         hide: function () {
@@ -125,12 +174,40 @@ function setupFileUploadTest() {
         }
     };
     const dropEl = {
+        parent: function () { return this; },
         data: function (key) {
             return key === "item-id" ? 42 : undefined;
         },
         on: function (event, cb) {
-            handlers["drop:" + event] = cb;
+            event.split(/\s+/).forEach(function (ev) {
+                handlers["drop:" + ev] = cb;
+            });
             return this;
+        },
+        addClass: function (name) {
+            dropClasses.add(name);
+            return this;
+        },
+        removeClass: function (name) {
+            dropClasses.delete(name);
+            return this;
+        },
+        attr: function (name, value) {
+            if (arguments.length === 1) {
+                return dropAttrs[name];
+            }
+            dropAttrs[name] = value;
+            return this;
+        },
+        removeAttr: function (name) {
+            delete dropAttrs[name];
+            return this;
+        },
+        find: function (selector) {
+            if (selector === ".sp-file-upload-status") {
+                return statusEl;
+            }
+            return { length: 0 };
         }
     };
 
@@ -153,8 +230,10 @@ function setupFileUploadTest() {
             getRequestOpts: function () {
                 return {};
             },
-            getActionCall: function (opts, callback) {
-                calls.push({ opts: opts, callback: callback });
+            getActionCall: function (opts, callback, callbackError) {
+                const call = { opts: opts, callback: callback, callbackError: callbackError };
+                calls.push(call);
+                return { always: function (handler) { call.always = handler; } };
             }
         },
         actions: {
@@ -204,6 +283,7 @@ function setupFileUploadTest() {
                 MAX_SIZE: 1000
             },
             LANG: {
+                1: "There was an error",
                 17: "Too many files",
                 18: "File too large",
                 19: "Invalid mime"
@@ -225,6 +305,13 @@ function setupFileUploadTest() {
     };
 
     return {
+        handlers,
+        dropClasses,
+        dropAttrs,
+        statusAttrs,
+        getStatusText: () => statusText,
+        getInputVal: () => inputVal,
+        getInputClickCount: () => inputClickCount,
         triggerUpload,
         calls,
         okMessages,
@@ -282,4 +369,82 @@ test("fileUpload sendFile handles status 10 by calling actions.main.logout", fun
     assert.deepEqual(ctx.okMessages, []);
     assert.deepEqual(ctx.errorMessages, []);
     assert.deepEqual(ctx.warnMessages, []);
+});
+
+test("fileUpload activates file picker on Enter and Space keyboard events", function () {
+    const ctx = setupFileUploadTest();
+    assert.equal(typeof ctx.handlers["drop:keydown"], "function");
+
+    let enterPrevented = false;
+    ctx.handlers["drop:keydown"]({
+        key: "Enter",
+        preventDefault: function () { enterPrevented = true; }
+    });
+    assert.equal(enterPrevented, true);
+    assert.equal(ctx.getInputClickCount(), 1);
+
+    let spacePrevented = false;
+    ctx.handlers["drop:keydown"]({
+        key: " ",
+        preventDefault: function () { spacePrevented = true; }
+    });
+    assert.equal(spacePrevented, true);
+    assert.equal(ctx.getInputClickCount(), 2);
+
+    let tabPrevented = false;
+    ctx.handlers["drop:keydown"]({
+        key: "Tab",
+        preventDefault: function () { tabPrevented = true; }
+    });
+    assert.equal(tabPrevented, false);
+    assert.equal(ctx.getInputClickCount(), 2);
+});
+
+test("fileUpload tracks dragenter, dragleave, and drop states cleanly", function () {
+    const ctx = setupFileUploadTest();
+    const makeEvent = function (files) {
+        return {
+            stopPropagation: function () {},
+            preventDefault: function () {},
+            originalEvent: files ? { dataTransfer: { files: files } } : undefined
+        };
+    };
+
+    ctx.handlers["drop:dragenter"](makeEvent());
+    ctx.handlers["drop:dragenter"](makeEvent());
+    assert.equal(ctx.dropClasses.has("is-dragover"), true);
+
+    ctx.handlers["drop:dragleave"](makeEvent());
+    assert.equal(ctx.dropClasses.has("is-dragover"), true);
+
+    ctx.handlers["drop:dragleave"](makeEvent());
+    assert.equal(ctx.dropClasses.has("is-dragover"), false);
+
+    ctx.handlers["drop:dragover"](makeEvent());
+    assert.equal(ctx.dropClasses.has("is-dragover"), true);
+
+    ctx.handlers["drop:drop"](makeEvent([{ name: "drop.txt", size: 10, type: "text/plain" }]));
+    assert.equal(ctx.dropClasses.has("is-dragover"), false);
+    assert.equal(ctx.calls.length, 1);
+});
+
+test("fileUpload resets input value and clears uploading busy state on completion or failure", function () {
+    const ctx = setupFileUploadTest();
+    ctx.triggerUpload();
+
+    assert.equal(ctx.getInputVal(), "");
+    assert.equal(ctx.dropClasses.has("is-uploading"), true);
+    assert.equal(ctx.dropAttrs["aria-busy"], "true");
+    assert.equal(ctx.getStatusText(), "Uploading files...");
+    assert.equal(ctx.statusAttrs.hidden, undefined);
+
+    assert.equal(ctx.calls[0].callbackError, undefined);
+    assert.equal(typeof ctx.calls[0].always, "function");
+    ctx.calls[0].always();
+
+    assert.equal(ctx.dropClasses.has("is-uploading"), false);
+    assert.equal(ctx.dropAttrs["aria-busy"], undefined);
+    assert.equal(ctx.getStatusText(), "");
+    assert.equal(ctx.statusAttrs.hidden, "hidden");
+    assert.deepEqual(ctx.errorMessages, []);
 });

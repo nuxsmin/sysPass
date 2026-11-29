@@ -2171,10 +2171,27 @@ class AccountTest extends IntegrationTestCase
         self::assertSame('accountFile/upload', $dropzone->attr('data-action-route'));
         self::assertSame('100', $dropzone->attr('data-item-id'));
         self::assertSame('TXT,PNG', $dropzone->attr('data-files-ext'));
+        self::assertSame('button', $dropzone->attr('role'));
+        self::assertSame('0', $dropzone->attr('tabindex'));
+        self::assertSame('drop-account-files-label', $dropzone->attr('aria-labelledby'));
+        self::assertSame('drop-account-files-hint', $dropzone->attr('aria-describedby'));
+        self::assertStringContainsString(
+            'Drop files here (max. 5) or click to select',
+            $dropzone->filterXPath('.//*[@id="drop-account-files-label"]')->text()
+        );
+        self::assertStringContainsString(
+            'Maximum file size:',
+            $dropzone->filterXPath('.//*[@id="drop-account-files-hint"]')->text()
+        );
+        self::assertCount(
+            1,
+            $crawler->filterXPath('//div[@id="box-upload-files"]/*[contains(@class, "sp-file-upload-status") and @role="status" and @aria-live="polite"]')
+        );
+        self::assertCount(0, $crawler->filterXPath('//div[@id="box-upload-files"]//*[contains(@class, "mdl-tooltip")]'));
 
         self::assertCount(
             1,
-            $crawler->filterXPath('//div[@id="box-upload-files"]//form[@id="fileUploadForm"]//input[@id="inFile"]')
+            $crawler->filterXPath('//div[@id="box-upload-files"]//form[@id="fileUploadForm"]//input[@id="inFile" and not(@tabindex)]')
         );
     }
 
