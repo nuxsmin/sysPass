@@ -2,6 +2,40 @@
 
 # UI Smoke Suite
 
+## Synthetic TOTP and trusted HTTP authentication
+
+For the dedicated authentication scenario, run the following after the usual
+prerequisites:
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_SPECS=totp-auth.spec.ts \
+  ./scripts/ui-smoke.sh
+```
+
+Set `SP_UI_TOTP_PROVIDER=local` or `SP_UI_TOTP_PROVIDER=ldap` to exercise
+those primary providers; the default is `browser` (trusted HTTP). Run each
+selection separately. The LDAP selection also needs the pinned
+`osixia/openldap:1.5.0` image and creates a disposable synthetic directory on
+the run-owned network. The runner removes it with the other run resources.
+
+AI sessions source `.ai-cli/env.sh` and run the same command through
+`.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
+
+This partial selection creates a synthetic administrator enrollment in the
+runner-owned database and enables the recovery definitions only in a temporary
+module file mounted into that run. The test router checks the synthetic Basic
+credentials before providing the server identity for the browser selection.
+It simulates HTTPS termination only for recovery endpoints; the login page and
+its assets use loopback HTTP. The selected spec exercises the sign-in form,
+encrypted primary credentials, disabled-user and wrong-password denial, and
+the TOTP challenge. The trusted HTTP selection also checks automatic login,
+disabled-user denial, sign-out from a pending challenge and full-session
+sign-out with and without TOTP. These sign-out paths return to a login page
+that suppresses auto-login until the user starts a new sign-in.
+The selection does not verify TLS or an actual external HTTP authentication
+deployment. The fixture is restricted to the dedicated spec.
+It does not enable recovery in the repository's normal Web configuration.
+
 This is the contributor, triage and qualification runbook for the isolated
 browser smoke harness. It documents the current implementation, not a target
 design. Optional work that has not landed is marked **not yet available**.

@@ -88,6 +88,16 @@ class LdapConnectionTest extends UnitaryTestCase
         $this->ldapConnection->connect($this->ldapParams);
     }
 
+    #[Test]
+    public function configuredSearchBaseIsPassedToTheConnection(): void
+    {
+        $this->ldapParams->setSearchBase('ou=synthetic,dc=example,dc=test');
+        $this->ldap->expects(self::once())->method('setOptions')->with(self::callback(
+            static fn(array $options): bool => ($options['baseDn'] ?? null) === 'ou=synthetic,dc=example,dc=test'
+        ));
+        $this->ldapConnection->connect($this->ldapParams);
+    }
+
     /**
      * @throws LdapException
      */
@@ -115,6 +125,19 @@ class LdapConnectionTest extends UnitaryTestCase
     {
         $this->expectConnectError();
 
+        $this->ldapConnection->connect($this->ldapParams);
+    }
+
+    #[Test]
+    public function failedBindPreservesTheExceptionCodeAfterUnbind(): void
+    {
+        $this->ldap->method('bind')->willThrowException(
+            new \Laminas\Ldap\Exception\LdapException(null, 'synthetic bind failure', 49)
+        );
+        $this->ldap->method('getLastError')->willReturn('synthetic bind failure');
+        $this->ldap->method('getLastErrorCode')->willReturn(0);
+        $this->expectException(LdapException::class);
+        $this->expectExceptionCode(49);
         $this->ldapConnection->connect($this->ldapParams);
     }
 

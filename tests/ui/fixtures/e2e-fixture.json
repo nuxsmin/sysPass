@@ -1,4 +1,5 @@
 {
+  "totpSeed": "synthetic-totp-seed!",
   "credentials": {
     "admin": {
       "login": "E2E_Admin",

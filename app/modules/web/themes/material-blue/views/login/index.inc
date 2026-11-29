@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -48,6 +48,7 @@ use function SP\__;
         <form method="post" name="frmLogin" id="frmLogin" class="form-action"
               data-onsubmit="main/login"
               data-route="login/login">
+            <input type="hidden" name="loggedOut" value="<?php echo $_getvar('loggedOut') ? '1' : '0'; ?>">
             <fieldset id="box-data">
                 <div class="form-control">
                     <div class="mdl-textfield mdl-js-textfield">

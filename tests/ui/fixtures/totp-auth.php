@@ -1,0 +1,90 @@
+<?php
+/* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+declare(strict_types=1);
+
+use SP\Domain\Config\Ports\ConfigFileService;
+use SP\Domain\Crypt\Ports\MasterKeyStore;
+use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
+use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Totp\Dtos\TotpEnrollment;
+use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
+
+$root = dirname(__DIR__, 3);
+$runRoot = getenv('SP_UI_RUN_ROOT');
+$runId = getenv('SP_UI_RUN_ID');
+$database = getenv('DATABASE_NAME');
+$tempRoot = getenv('SP_UI_TEMP_ROOT');
+if (!is_string($runRoot) || !is_string($tempRoot) || realpath($tempRoot) !== $tempRoot
+    || dirname($runRoot) !== $tempRoot || !preg_match('/^sp-ui-smoke\.[A-Za-z0-9]+$/D', basename($runRoot))
+    || realpath($runRoot) !== $runRoot || !is_string($runId)
+    || trim((string)@file_get_contents($runRoot . '/owner')) !== $runId
+    || !is_string($database) || !preg_match('/^sp_ui_[0-9a-f]{12}$/D', $database)
+    || getenv('DATABASE_HOST') !== 'db') {
+    throw new RuntimeException('TOTP fixture requires a runner-owned disposable instance');
+}
+
+define('APP_ROOT', $root);
+define('APP_MODULE', 'cli');
+$container = require $root . '/lib/Base.php';
+$fixture = json_decode((string)file_get_contents(__DIR__ . '/e2e-fixture.json'), true, flags: JSON_THROW_ON_ERROR);
+$provider = getenv('SP_UI_TOTP_PROVIDER') ?: 'browser';
+if (!in_array($provider, ['browser', 'local', 'ldap'], true)) {
+    throw new RuntimeException('Invalid synthetic authentication provider');
+}
+if ($provider === 'ldap') {
+    $directory = ldap_connect('ldap://ldap:389');
+    ldap_set_option($directory, LDAP_OPT_PROTOCOL_VERSION, 3);
+    $ready = false;
+    for ($attempt = 0; $attempt < 45; $attempt++) {
+        if (@ldap_bind($directory, 'cn=admin,dc=example,dc=test', 'synthetic-only')) {
+            $ready = true;
+            break;
+        }
+        sleep(1);
+    }
+    if (!$ready) {
+        throw new RuntimeException('Unable to initialize synthetic LDAP directory');
+    }
+    foreach (['admin', 'restricted'] as $account) {
+        $credential = $fixture['credentials'][$account];
+        if (!ldap_add($directory, 'uid=' . $credential['login'] . ',dc=example,dc=test', [
+            'objectClass' => ['inetOrgPerson'], 'uid' => $credential['login'],
+            'cn' => 'Synthetic ' . $account, 'sn' => $account, 'userPassword' => $credential['password'],
+        ])) {
+            throw new RuntimeException('Unable to add synthetic LDAP user');
+        }
+    }
+    ldap_unbind($directory);
+}
+$lock = $container->get(MasterPasswordRequestLock::class);
+$lock->acquire();
+try {
+    $container->get(MasterKeyStore::class)->set($fixture['credentials']['admin']['masterPassword']);
+    $enrollments = $container->get(TotpEnrollmentRepository::class);
+    $enrollment = new TotpEnrollment($fixture['ids']['users']['admin'], true, $fixture['totpSeed']);
+    $enrollments->create($enrollment);
+    if ($enrollments->find($enrollment->userId) != $enrollment) {
+        throw new RuntimeException('Synthetic TOTP enrollment did not round-trip');
+    }
+    $disable = $container->get(DbStorageHandler::class)->getConnection()
+        ->prepare('UPDATE User SET isDisabled = 1 WHERE id = ?');
+    $disable->execute([$fixture['ids']['users']['restricted']]);
+    if ($disable->rowCount() !== 1) {
+        throw new RuntimeException('Unable to disable synthetic restricted user');
+    }
+    $configFiles = $container->get(ConfigFileService::class);
+    $config = $configFiles->getConfigData()
+        ->setAuthBasicEnabled($provider === 'browser')
+        ->setAuthBasicAutoLoginEnabled($provider === 'browser')
+        ->setLdapEnabled($provider === 'ldap')
+        ->setLdapDatabaseEnabled(false);
+    if ($provider === 'ldap') {
+        $config->setLdapServer('ldap')->setLdapType(1)->setLdapBindUser('cn=admin,dc=example,dc=test')
+            ->setLdapBindPass('synthetic-only')->setLdapBase('dc=example,dc=test')
+            ->setLdapGroup('*')->setLdapTlsEnabled(false);
+    }
+    $configFiles->save($config);
+} finally {
+    $lock->release();
+}
+echo "Synthetic TOTP and HTTP authentication fixture ready\n";

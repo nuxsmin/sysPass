@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { expect, test } from '../src/session';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -156,7 +157,7 @@ test('sign-out keeps the notification separate and retains its redirect', async 
   }
 
   await toast.locator('.toast-close-button').click();
-  await expect(page).toHaveURL(/r=login$/);
+  await expect(page).toHaveURL(/r=login&loggedOut=1$/);
 });
 
 test('anonymous login page loads with its current boot contract', async ({ baseURL, isolatedPage: { context, page } }) => {

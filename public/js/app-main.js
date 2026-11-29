@@ -261,7 +261,7 @@ sysPass.Main = function () {
 
         if (getUrlVars("r") === "login/logout") {
             msg.sticky(oPublic.config.LANG[61], function () {
-                oPublic.util.redirect("index.php?r=login");
+                oPublic.util.redirect("index.php?r=login&loggedOut=1");
             });
 
             return true;

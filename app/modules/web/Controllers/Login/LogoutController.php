@@ -54,7 +54,7 @@ final class LogoutController extends ControllerBase
                 $this->session->invalidate();
             }
 
-            $this->router->response()->redirect('index.php?r=login');
+            $this->router->response()->redirect('index.php?r=login&loggedOut=1');
 
             return ActionResponse::ok('');
         }

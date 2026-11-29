@@ -93,7 +93,7 @@ final class LdapConnection implements LdapConnectionHandler
             throw LdapException::error(
                 __u('LDAP connection error'),
                 $this->ldap->getLastError(),
-                $this->ldap->getLastErrorCode()
+                $e->getCode() !== 0 ? $e->getCode() : $this->ldap->getLastErrorCode()
             );
         }
     }
@@ -118,6 +118,7 @@ final class LdapConnection implements LdapConnectionHandler
                 [
                     'host' => $server,
                     'port' => $ldapParams->getPort(),
+                    'baseDn' => $ldapParams->getSearchBase(),
                     'useStartTls' => $ldapParams->isTlsEnabled(),
                     'username' => $ldapParams->getBindDn(),
                     'password' => $ldapParams->getBindPass(),

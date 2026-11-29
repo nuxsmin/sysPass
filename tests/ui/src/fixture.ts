@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,7 @@ export interface FixtureCredential {
 }
 
 export interface UiFixture {
+  totpSeed: string;
   credentials: {
     admin: FixtureCredential;
     demo: FixtureCredential;

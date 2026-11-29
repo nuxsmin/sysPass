@@ -40,6 +40,7 @@ final class IndexController extends ControllerBase
         $this->layoutHelper->getCustomLayout('index', 'login');
 
         $this->view->assign('mailEnabled', $this->configData->isMailEnabled());
+        $this->view->assign('loggedOut', $this->request->analyzeBool('loggedOut', false));
 
         $this->prepareSignedUriOnView();
 
