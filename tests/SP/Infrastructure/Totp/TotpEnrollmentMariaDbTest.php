@@ -189,6 +189,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertNotNull($version);
             $before = $this->rows($pdo, 'TotpRecoveryVerifier');
             $pdo->exec('UPDATE User SET isDisabled = 1 WHERE id = 2');
+            $targetBeforeReset = $pdo->query('SELECT * FROM User WHERE id = 2')->fetch(PDO::FETCH_ASSOC);
             self::assertCount(10, $before);
             self::assertFalse($recovery->resetByAdministrator(3, 2, 'target', '127.0.0.1'));
             self::assertFalse($recovery->resetByAdministrator(1, 1, 'administrator', '127.0.0.1'));
@@ -222,10 +223,10 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $competing = new TotpRecoveryStorage($this->storage($writer), $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
             $hash = $this->createMock(HashService::class);
             $hash->expects(self::once())->method('checkHashKey')->willReturnCallback(
-                static function (string $input, string $verifier) use ($competing, $writer): bool {
+                static function (string $input, string $verifier) use ($competing, $writer, $targetBeforeReset): bool {
                     self::assertTrue((new HashServiceAdapter())->checkHashKey($input, $verifier));
                     self::assertTrue($competing->resetByAdministrator(1, 2, 'target', '127.0.0.1'));
-                    self::assertSame(1, (int)$writer->query('SELECT isDisabled FROM User WHERE id = 2')->fetchColumn());
+                    self::assertSame($targetBeforeReset, $writer->query('SELECT * FROM User WHERE id = 2')->fetch(PDO::FETCH_ASSOC));
                     // An enabled account must also reject the verifier from before the reset.
                     $writer->exec('UPDATE User SET isDisabled = 0 WHERE id = 2');
 
@@ -1522,8 +1523,11 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertNull($restoredRecovery->resetMarker(1));
             $pdo->exec('DROP TRIGGER reject_offline_audit');
 
+            $usersBeforeReset = $pdo->query('SELECT * FROM User ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
             $reset->setInputs([self::OLD, 'RESET 1 first']);
             self::assertSame(0, $reset->execute($arguments));
+            self::assertSame($usersBeforeReset, $pdo->query('SELECT * FROM User ORDER BY id')->fetchAll(PDO::FETCH_ASSOC));
+            self::assertSame('mandatory', $pdo->query("SELECT value FROM Config WHERE parameter = 'syntheticSitePolicy'")->fetchColumn());
             self::assertNull($enrollments->find(1));
             $marker = $restoredRecovery->resetMarker(1);
             self::assertNotNull($marker);
