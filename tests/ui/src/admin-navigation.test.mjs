@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -57,13 +59,6 @@ const EXPECTED = [
     ],
   },
   {
-    name: 'plugin',
-    trigger: '#btn-1101',
-    route: 'plugin/index',
-    content: ['class="datagrid-header-title"', 'id="data-table-tblPlugins"'],
-    selectors: ['.datagrid-header-title', '#data-table-tblPlugins'],
-  },
-  {
     name: 'configManager',
     trigger: '#btn-config',
     route: 'configManager/index',
@@ -87,7 +82,7 @@ test('admin navigation wiring is its own reporting-only selection', () => {
   assert.equal(TIER_B_SPECS.includes('adminNavigation.wiring.spec.ts'), false);
 });
 
-test('the inventory contains only the five ACL-gated administrator menu entries', () => {
+test('the inventory contains only the four ACL-gated administrator menu entries', () => {
   assert.deepEqual(
     ADMIN_NAVIGATION_CASES.map(({ name, trigger, route }) => ({ name, trigger, route })),
     EXPECTED.map(({ name, trigger, route }) => ({ name, trigger, route })),
@@ -98,6 +93,7 @@ test('the inventory contains only the five ACL-gated administrator menu entries'
   assert.equal(routes.includes('account/index'), false);
   assert.equal(routes.includes('account/create'), false);
   assert.equal(routes.includes('notification/index'), false);
+  assert.equal(routes.includes('plugin/index'), false);
   assert.equal(routes.includes('userSettingsManager/index'), false);
   assert.equal(new Set(routes).size, routes.length);
 });

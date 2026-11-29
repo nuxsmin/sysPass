@@ -55,7 +55,7 @@ TESTS_UI_ENABLED=true SP_UI_TIER=WIRING ./scripts/ui-smoke.sh
 The runner provisions the same isolated, runner-owned seeded instance used by
 the seeded tiers and retains evidence under `summaries/tier-wiring/`.
 
-Coverage is limited to the five ACL-gated administrator menu entries declared by
+Coverage is limited to the ACL-gated administrator menu entries declared by
 `LayoutHelper::getMenu` and dispatched by the `.btn-menu` handler in
 `public/js/app-triggers.js` through `getContent` in `public/js/app-actions.js`:
 
@@ -64,7 +64,6 @@ Coverage is limited to the five ACL-gated administrator menu entries declared by
 | `#btn-5002` | `accessManager/index` |
 | `#btn-5001` | `itemManager/index` |
 | `#btn-5003` | `securityManager/index` |
-| `#btn-1101` | `plugin/index` |
 | `#btn-config` | `configManager/index` |
 
 Each case clicks the actual shell menu control, requires exactly one GET Action

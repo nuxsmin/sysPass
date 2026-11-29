@@ -351,20 +351,6 @@ final class LayoutHelper extends HelperBase
             $actions[] = $actionSecurityManager;
         }
 
-        if ($acl->checkUserAccess(AclActionsInterface::PLUGIN)) {
-            $actionPlugins = new DataGridAction();
-            $actionPlugins->setId(AclActionsInterface::PLUGIN);
-            $actionPlugins->setTitle(__('Plugins'));
-            $actionPlugins->setIcon($icons->getIconByName('extension'));
-            $actionPlugins->setData([
-                                        'historyReset' => 1,
-                                        'view' => 'plugin',
-                                        'route' => $this->acl->getRouteFor(AclActionsInterface::PLUGIN),
-                                    ]);
-
-            $actions[] = $actionPlugins;
-        }
-
         if ($acl->checkUserAccess(AclActionsInterface::CONFIG)) {
             $actionConfigManager = new DataGridAction();
             $actionConfigManager->setId('config');
