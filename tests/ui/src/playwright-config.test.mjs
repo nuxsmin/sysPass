@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -65,6 +66,7 @@ test('admin navigation wiring is its own reporting-only selection', () => {
 test('write wiring is its own reporting-only selection', () => {
   assert.deepEqual(specsForTier('write'), [
     'accountCreate.write.spec.ts',
+    'accountVisual.write.spec.ts',
     'accountEdit.write.spec.ts',
     'accountDelete.write.spec.ts',
     'accountListFiles.write.spec.ts',

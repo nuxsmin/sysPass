@@ -49,6 +49,7 @@ use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
@@ -145,13 +146,19 @@ final class Login extends LoginBase implements LoginService
 //            $this->context->setTrasientKey('user_master_pass_last_update', time());
 //        }
 
+            if ($userDataDto->preferences === null) {
+                $userDataDto = $userDataDto->mutate(['preferences' => new UserPreferences()]);
+            }
             $this->context->setUserData($userDataDto);
             $this->context->setUserProfile(
                 $this->userProfileService
                     ->getById($userDataDto->userProfileId)
                     ->hydrate(ProfileData::class)
             );
-            $this->context->setLocale($userDataDto->preferences->getLang());
+            $locale = $userDataDto->preferences?->getLang();
+            if ($locale !== null && $locale !== '') {
+                $this->context->setLocale($locale);
+            }
 
             $this->eventDispatcher->notify(
                 'login.session.load',

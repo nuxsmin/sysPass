@@ -21,6 +21,38 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "Selecionar todas as linhas"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "Selecionar linha"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Senha de acesso anterior"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Digite sua senha de acesso anterior ou sua senha mestra, não ambas."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Se você recebeu uma senha temporária, selecione Senha mestra temporária."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Tipo de senha mestra"
+
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "Copie esta senha temporária agora. Ela não será exibida novamente."
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "Senha temporária gerada, mas não foi possível enviar o e-mail."
+
 #: app/modules/api/Controllers/AccountController.php:70
 msgid "Account displayed"
 msgstr "Conta exibida"
@@ -1123,12 +1155,12 @@ msgstr "Encrypted"
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
 msgid "Yes"
-msgstr "Yes"
+msgstr "Sim"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
 msgid "No"
-msgstr "No"
+msgstr "Não"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:124
 #: app/modules/web/Controllers/ConfigManagerController.php:192
@@ -7284,3 +7316,7 @@ msgstr "Define o idioma padrão do sysPass e da conta de administrador inicial a
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "Um administrador deve verificar um backup completo e inserir o código de segurança upgradekey de config.xml antes de atualizar."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "Você não tem permissão para acessar esta página. Entre em contato com o administrador se acredita que deveria ter acesso."

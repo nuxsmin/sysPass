@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import { expect, test } from '../src/session';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,6 +16,75 @@ import { ADMIN_CREDENTIALS } from '../src/fixture';
 import { loginThroughUi } from '../src/login';
 
 const LOGIN_ROUTE = 'login/index';
+
+test('real failed logins preserve layout and allow keyboard dismissal', async ({ isolatedPage: { page } }) => {
+  await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && sysPassApp.config?.PKI?.AVAILABLE === true");
+  await page.locator('#user').fill('synthetic-invalid-user');
+  await page.locator('#pass').fill('synthetic-invalid-password');
+  const card = page.locator('#box-login');
+  const initial = (await card.boundingBox())!.y;
+  const submit = async () => {
+    const response = page.waitForResponse((r) => new URL(r.url()).searchParams.get('r') === 'login/login');
+    await page.locator('#btnLogin').click();
+    expect((await (await response).json()).status).toBe('ERROR');
+  };
+  await submit();
+  const toasts = page.locator('#toast-container .toast-error');
+  await expect(toasts).toHaveCount(1);
+  await expect(toasts.first()).toContainText('Wrong login');
+  await expect(toasts.first()).toHaveAttribute('aria-live', 'assertive');
+  expect((await card.boundingBox())!.y).toBeCloseTo(initial, 1);
+  await submit();
+  await expect(toasts).toHaveCount(2);
+  expect((await card.boundingBox())!.y).toBeCloseTo(initial, 1);
+  const close = toasts.first().locator('button');
+  await close.focus();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(toasts).toHaveCount(1);
+  expect((await card.boundingBox())!.y).toBeCloseTo(initial, 1);
+});
+
+test('mobile viewport resize keeps login fields reachable', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ ...(baseURL !== undefined ? { baseURL } : {}), viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const page = await context.newPage();
+  try {
+    await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#user').focus();
+    await expect(page.locator('#user')).toBeFocused();
+    await page.setViewportSize({ width: 375, height: 500 });
+    await page.locator('#pass').scrollIntoViewIfNeeded();
+    await page.locator('#pass').focus();
+    await expect(page.locator('#pass')).toBeFocused();
+    await expect(page.locator('#pass')).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally {
+    await context.close();
+  }
+});
+
+test('notifications do not move the login composition', async ({ isolatedPage: { page } }) => {
+  await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });
+  for (const [width, height] of [[375, 812], [768, 812], [1440, 900], [375, 500]] as const) {
+    await page.setViewportSize({ width, height });
+    const card = page.locator('#box-login');
+    const logo = page.locator('.sp-auth-logo');
+    const before = { card: await card.boundingBox(), logo: await logo.boundingBox() };
+    await page.evaluate(() => {
+      const toast = document.createElement('div');
+      toast.id = 'toast-container';
+      toast.className = 'toast-top-center';
+      toast.innerHTML = '<div class="toast toast-error" role="alert">' + 'Long translated message '.repeat(30) + '</div>';
+      document.body.appendChild(toast);
+    });
+    expect((await card.boundingBox())!.y).toBeCloseTo(before.card!.y, 1);
+    expect((await logo.boundingBox())!.y).toBeCloseTo(before.logo!.y, 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator('#toast-container').evaluate((element) => element.remove());
+    expect((await card.boundingBox())!.y).toBeCloseTo(before.card!.y, 1);
+  }
+});
 
 test('login logo is centered and balanced at supported viewport sizes', async ({ isolatedPage: { page } }) => {
   await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });

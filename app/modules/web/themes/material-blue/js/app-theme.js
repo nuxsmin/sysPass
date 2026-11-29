@@ -3,7 +3,7 @@
  *
  * @author nuxsmin
  * @link http://syspass.org
- * @copyright 2012-2017, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -86,7 +86,7 @@ sysPass.Theme = function (log) {
 
             // Poner la clave en los input y actualizar MDL
             delete $target[0].dataset.encryptedPass;
-            $target.removeAttr("data-length").val(password);
+            $target.removeAttr("data-length").removeAttr("aria-invalid").val(password);
             $dstParent
                 .addClass(mdl.CssClasses_.IS_DIRTY)
                 .removeClass(mdl.CssClasses_.IS_INVALID);
@@ -324,6 +324,40 @@ sysPass.Theme = function (log) {
                 return rawVal;
             };
 
+            const describedBy = $this.attr("aria-describedby");
+            const $requiredError = describedBy
+                ? $form.find("#" + describedBy + ".sp-password-required-error")
+                : $this.closest(".sp-flow-field").find(".sp-password-required-error");
+
+            const syncPrimaryRequiredState = function (showRequired) {
+                const rawVal = $this.val() || "";
+                const isRequired = $this.attr("required") !== undefined || Boolean($this[0] && $this[0].required);
+                const isMissing = rawVal === "";
+
+                if (!isRequired) {
+                    return;
+                }
+
+                if (showRequired && isMissing) {
+                    const requiredMsg = $requiredError.attr("data-required-msg")
+                        || $this.attr("data-required-msg")
+                        || "Required";
+                    $this.parent().addClass("is-invalid is-touched");
+                    $this.attr("aria-invalid", "true");
+                    if ($requiredError.length > 0) {
+                        $requiredError.text(requiredMsg).removeAttr("hidden");
+                    }
+                } else if (!isMissing || !showRequired) {
+                    if (!isMissing) {
+                        $this.parent().removeClass("is-invalid");
+                        $this.removeAttr("aria-invalid");
+                    }
+                    if ($requiredError.length > 0) {
+                        $requiredError.text("").attr("hidden", "hidden");
+                    }
+                }
+            };
+
             const syncPasswordRepeatState = function (forceCheck) {
                 if ($passwordRepeat.length === 0) {
                     return;
@@ -333,6 +367,9 @@ sysPass.Theme = function (log) {
                 const primaryPlain = getPlainPassword($this);
                 const repeatPlain = getPlainPassword($passwordRepeat);
                 const mismatchMsg = $passwordRepeat.attr("data-mismatch-msg") || "Passwords do not match";
+                const requiredMsg = $passwordRepeat.attr("data-required-msg")
+                    || $errorNode.attr("data-required-msg")
+                    || mismatchMsg;
                 const repeatEl = $passwordRepeat[0];
                 const setValidity = function (message) {
                     if (repeatEl && typeof repeatEl.setCustomValidity === "function") {
@@ -348,13 +385,17 @@ sysPass.Theme = function (log) {
                     return;
                 }
 
-                if ((repeatPlain !== "" && repeatPlain !== primaryPlain)
-                    || (forceCheck && repeatPlain === "" && primaryPlain !== "")
-                ) {
+                if (repeatPlain !== "" && repeatPlain !== primaryPlain) {
                     $repeatWrap.addClass("is-invalid");
                     $passwordRepeat.attr("aria-invalid", "true");
                     $errorNode.text(mismatchMsg).removeAttr("hidden");
                     setValidity(mismatchMsg);
+                } else if (forceCheck && repeatPlain === "") {
+                    const msg = primaryPlain !== "" ? mismatchMsg : requiredMsg;
+                    $repeatWrap.addClass("is-invalid is-touched");
+                    $passwordRepeat.attr("aria-invalid", "true");
+                    $errorNode.text(msg).removeAttr("hidden");
+                    setValidity(primaryPlain !== "" ? mismatchMsg : "");
                 } else {
                     $repeatWrap.removeClass("is-invalid");
                     $passwordRepeat.removeAttr("aria-invalid");
@@ -374,7 +415,21 @@ sysPass.Theme = function (log) {
                     this.dataset.pass = rawVal;
                     delete this.dataset.encryptedPass;
                 }
+                syncPrimaryRequiredState(false);
                 syncPasswordRepeatState(false);
+            });
+
+            $this.on("blur", function () {
+                const rawVal = $this.val() || "";
+                const encryptedLen = parseInt($this.attr("data-length"), 10);
+                if (this.dataset.pass === undefined && (Number.isNaN(encryptedLen) || encryptedLen !== rawVal.length)) {
+                    this.dataset.pass = rawVal;
+                }
+                syncPrimaryRequiredState(true);
+            });
+
+            $this.on("invalid", function () {
+                syncPrimaryRequiredState(true);
             });
 
             if ($passwordRepeat.length > 0) {
@@ -395,6 +450,9 @@ sysPass.Theme = function (log) {
                     }
                     syncPasswordRepeatState(false);
                 });
+                $passwordRepeat.on("invalid", function () {
+                    syncPasswordRepeatState(true);
+                });
             }
 
             const $passwordActions = $this.parent().next();
@@ -408,6 +466,9 @@ sysPass.Theme = function (log) {
                 .on("click", function () {
                     randomPassword($this);
                     $form.find(".sp-password-match-error").text("").attr("hidden", "hidden");
+                    if ($requiredError.length > 0) {
+                        $requiredError.text("").attr("hidden", "hidden");
+                    }
 
                     $this.blur();
                 });
@@ -434,10 +495,14 @@ sysPass.Theme = function (log) {
             $passwordActions
                 .find(".reset")
                 .on("click", function () {
-                    $this.val("").removeAttr("data-length");
+                    $this.val("").removeAttr("data-length").removeAttr("aria-invalid");
                     $this[0].dataset.pass = "";
                     delete $this[0].dataset.encryptedPass;
                     $this.parent().removeClass("is-dirty is-invalid is-touched");
+
+                    if ($requiredError.length > 0) {
+                        $requiredError.text("").attr("hidden", "hidden");
+                    }
 
                     if ($passwordRepeat.length > 0) {
                         $passwordRepeat.val("").removeAttr("data-length").removeAttr("aria-invalid");
@@ -531,7 +596,7 @@ sysPass.Theme = function (log) {
             }
 
             // Evento de click para el icono de calendario
-            $parent.next("i").on("click", function () {
+            $parent.next("i, .sp-datepicker-trigger").on("click", function () {
                 $this.trigger("dateIconClick");
             });
 

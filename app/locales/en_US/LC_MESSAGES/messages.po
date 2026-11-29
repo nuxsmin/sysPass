@@ -20,6 +20,30 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/config\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "Select all rows"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "Select row"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Previous login password"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Enter either your previous password or your Master Password, not both"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "If you received a temporary password, select Temporary Master Password."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Master Password type"
+
 #: app/modules/api/Controllers/AccountController.php:74
 msgid "Account displayed"
 msgstr "Account displayed"
@@ -7245,3 +7269,7 @@ msgstr "Sets the default language for sysPass and the initial administrator acco
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "You don't have permission to access this page. Contact your administrator if you believe you should have access."

@@ -103,7 +103,7 @@ final class ViewLinkController extends AccountControllerBase
                 ErrorUtil::showErrorInView(
                     $this->view,
                     ErrorUtil::ERR_EXCEPTION,
-                    true,
+                    false,
                     'account-link'
                 );
 
@@ -118,7 +118,7 @@ final class ViewLinkController extends AccountControllerBase
                 ErrorUtil::showErrorInView(
                     $this->view,
                     ErrorUtil::ERR_EXCEPTION,
-                    true,
+                    false,
                     'account-link'
                 );
 
@@ -167,7 +167,7 @@ final class ViewLinkController extends AccountControllerBase
                 ErrorUtil::showErrorInView(
                     $this->view,
                     ErrorUtil::ERR_PAGE_NO_PERMISSION,
-                    true,
+                    false,
                     'account-link'
                 );
 
@@ -244,7 +244,7 @@ final class ViewLinkController extends AccountControllerBase
             ErrorUtil::showErrorInView(
                 $this->view,
                 ErrorUtil::ERR_PAGE_NO_PERMISSION,
-                true,
+                false,
                 'account-link'
             );
         }

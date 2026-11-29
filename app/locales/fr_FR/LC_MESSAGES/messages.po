@@ -22,6 +22,38 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "Sélectionner toutes les lignes"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "Sélectionner la ligne"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Ancien mot de passe de connexion"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Saisissez votre ancien mot de passe de connexion ou votre mot de passe maître, mais pas les deux."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Si vous avez reçu un mot de passe temporaire, sélectionnez Mot de passe maître temporaire."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Type de mot de passe maître"
+
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "Copiez ce mot de passe temporaire maintenant. Il ne sera plus affiché."
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "Le mot de passe temporaire a été généré, mais l’envoi de l’e-mail a échoué."
+
 #: app/modules/api/Controllers/AccountController.php:70
 msgid "Account displayed"
 msgstr "Compte affiché"
@@ -7667,3 +7699,7 @@ msgstr "Définit la langue par défaut de sysPass et du compte administrateur in
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "Un administrateur doit vérifier une sauvegarde complète et saisir le code de sécurité upgradekey depuis config.xml avant de mettre à jour."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "Vous n'avez pas l'autorisation d'accéder à cette page. Contactez votre administrateur si vous pensez que vous devriez y avoir accès."

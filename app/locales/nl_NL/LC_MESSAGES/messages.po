@@ -20,6 +20,38 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "Alle rijen selecteren"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "Rij selecteren"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Vorig aanmeldwachtwoord"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Voer uw vorige aanmeldwachtwoord of uw hoofdwachtwoord in, niet beide."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Als u een tijdelijk wachtwoord hebt ontvangen, selecteert u Tijdelijk hoofdwachtwoord."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Type hoofdwachtwoord"
+
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "Kopieer dit tijdelijke wachtwoord nu. Het wordt niet opnieuw weergegeven."
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "Het tijdelijke wachtwoord is aangemaakt, maar de e-mail kon niet worden verzonden."
+
 #: app/modules/api/Controllers/AccountController.php:70
 #, fuzzy
 msgid "Account displayed"
@@ -7663,3 +7695,7 @@ msgstr "Stelt de standaardtaal in voor sysPass en het eerste beheerdersaccount n
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "Een beheerder moet voor het bijwerken een volledige back-up controleren en de beveiligingscode upgradekey uit config.xml invoeren."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "U heeft geen toestemming om deze pagina te openen. Neem contact op met uw beheerder als u denkt dat u toegang zou moeten hebben."

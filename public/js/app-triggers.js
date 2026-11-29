@@ -3,7 +3,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2020, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -244,6 +244,22 @@ sysPass.Triggers = function (log) {
                 }
 
                 sysPassApp.requests.getActionCall(lastHistory, lastHistory.callback);
+            } else {
+                const $accountPage = $(this).closest('.sp-account-page');
+                const $editPassForm = $accountPage.find('#frmEditPass[data-item-id]');
+
+                if ($editPassForm.length > 0 && $editPassForm.attr('data-item-id')) {
+                    const itemId = $editPassForm.attr('data-item-id');
+
+                    if (sysPassApp.actions && typeof sysPassApp.actions.getContent === 'function') {
+                        sysPassApp.actions.getContent({r: ['account/view', itemId]}, 'account');
+                    } else {
+                        window.location.assign(window.location.pathname + '?r=account/view/' + encodeURIComponent(itemId));
+                    }
+                } else if ($accountPage.find('#frmAccount[data-action-route="account/saveCreate"]').length > 0) {
+                    // A directly loaded create page has no in-app navigation history.
+                    window.location.assign(window.location.pathname);
+                }
             }
         }).on("submit", ".form-action", function (e) {
             e.preventDefault();
@@ -494,6 +510,11 @@ sysPass.Triggers = function (log) {
         },
         account: function () {
             log.info("views:account");
+
+            const $publicLink = $("#actions.public-link");
+            if ($publicLink.length > 0) {
+                sysPassApp.theme.passwordDetect($publicLink);
+            }
 
             const $listFiles = $("#list-account-files");
 

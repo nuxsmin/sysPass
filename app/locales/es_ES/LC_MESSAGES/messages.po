@@ -20,6 +20,38 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "Seleccionar todas las filas"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "Seleccionar fila"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Contraseña de acceso anterior"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Introduzca su contraseña de acceso anterior o su contraseña maestra, no ambas."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Si ha recibido una contraseña temporal, seleccione Contraseña maestra temporal."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Tipo de contraseña maestra"
+
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "Copie ahora esta contraseña temporal. No se mostrará de nuevo."
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "Contraseña temporal generada, pero no se pudo enviar el correo electrónico."
+
 #: app/modules/api/Controllers/AccountController.php:95
 msgid "Account displayed"
 msgstr "Cuenta visualizada"
@@ -7967,3 +7999,7 @@ msgstr "Establece el idioma predeterminado de sysPass y de la cuenta de administ
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "Un administrador debe verificar una copia de seguridad completa e introducir el código de seguridad upgradekey de config.xml antes de actualizar."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "No tiene permiso para acceder a esta página. Póngase en contacto con su administrador si cree que debería tener acceso."

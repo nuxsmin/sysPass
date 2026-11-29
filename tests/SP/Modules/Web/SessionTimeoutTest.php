@@ -293,6 +293,33 @@ final class SessionTimeoutTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function exhaustedPublicLinkRendersOnePage(): void
+    {
+        $link = \SP\Tests\Generators\PublicLinkDataGenerator::factory()->buildPublicLink()->mutate([
+            'hash' => 'abc123',
+            'dateExpire' => time() + 3600,
+            'countViews' => 1,
+            'maxCountViews' => 1,
+        ]);
+        $service = self::createStub(PublicLinkService::class);
+        $service->method('getByHash')->willReturn($link);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/viewLink/abc123']),
+            [Context::class => $this->createAnonymousContext(), PublicLinkService::class => $service]
+        );
+
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $output = ob_get_clean();
+        }
+        self::assertSame(1, substr_count(strtolower($output), '<!doctype html'));
+        self::assertStringNotContainsString('getIconWarning', $output);
+        self::assertStringNotContainsString('getIconBack', $output);
+    }
+
+    #[Test]
     public function unauthenticatedPublicLinkRemainsAccessibleWithoutRedirect(): void
     {
         $expiredLink = \SP\Tests\Generators\PublicLinkDataGenerator::factory()

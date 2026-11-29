@@ -83,11 +83,6 @@ use function SP\__;
             </a>
             <span for="app-info"
                   class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large"><?php echo __('Help :: FAQ :: Changelog'); ?></span>
-            &nbsp;::&nbsp;
-            <a id="app-project" href="<?php echo $_getvar('app_blog_url'); ?>"
-               target="_blank">cygnux.org</a>
-            <span for="app-project"
-                  class="mdl-tooltip mdl-tooltip--top mdl-tooltip--large"><?php echo __('A cygnux.org project'); ?></span>
         </div>
         <!-- Close Project -->
     </div>

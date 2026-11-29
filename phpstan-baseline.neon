@@ -5047,18 +5047,6 @@ parameters:
 			path: lib/SP/Domain/User/Ports/UserToUserGroupService.php
 
 		-
-			message: '#^Function __u not found\.$#'
-			identifier: function.notFound
-			count: 2
-			path: lib/SP/Domain/User/Services/UpdatedMasterPassException.php
-
-		-
-			message: '#^Parameter \#2 \$type of method SP\\Domain\\Core\\Exceptions\\SPException\:\:__construct\(\) expects int, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: lib/SP/Domain/User/Services/UpdatedMasterPassException.php
-
-		-
 			message: '#^Method SP\\Domain\\User\\Services\\User\:\:__construct\(\) has parameter \$userRepository with generic interface SP\\Domain\\User\\Ports\\UserRepository but does not specify its types\: T$#'
 			identifier: missingType.generics
 			count: 1

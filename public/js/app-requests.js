@@ -178,7 +178,7 @@ sysPass.Requests = function (sysPassApp) {
             return this;
         };
 
-        return {done: noop, fail: noop, then: noop};
+        return {done: noop, fail: noop, then: noop, always: noop};
     };
 
     /**
@@ -249,6 +249,12 @@ sysPass.Requests = function (sysPassApp) {
                 }
 
                 if (loggingOut || textStatus === "abort") {
+                    return;
+                }
+
+                if (typeof callbackError !== "function" && opts.type === "html" && jqXHR.status === 403 &&
+                    jqXHR.getResponseHeader("X-SysPass-Access-Denied") === "1") {
+                    $("#content").html(jqXHR.responseText);
                     return;
                 }
 

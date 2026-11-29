@@ -178,12 +178,18 @@ class AccountHistoryManagerTest extends IntegrationTestCase
     public function restoreModified()
     {
         $this->databaseQueryResolver = function (QueryData $queryData): QueryResult {
-            if (str_contains($queryData->getQuery()->getStatement(), "SELECT\n    `Account`.`id`\nFROM\n    `Account`")) {
+            $statement = $queryData->getQuery()->getStatement();
+
+            if (str_contains($statement, "SELECT\n    `Account`.`id`\nFROM\n    `Account`")) {
                 return new QueryResult([new Simple(['id' => 1])]);
             }
 
+            if (str_contains($statement, '`Client`.`id` = :eligibleClientId')) {
+                return new QueryResult([ClientGenerator::factory()->buildClient()]);
+            }
+
             /** @noinspection SqlWithoutWhere */
-            if (str_starts_with($queryData->getQuery()->getStatement(), 'UPDATE `Account`')) {
+            if (str_starts_with($statement, 'UPDATE `Account`')) {
                 return new QueryResult([], 1);
             }
 
@@ -191,7 +197,13 @@ class AccountHistoryManagerTest extends IntegrationTestCase
                 $accountHistory = AccountDataGenerator::factory()
                                                       ->buildAccountHistoryData()
                                                       ->mutate(
-                                                          ['isModify' => 1, 'isDeleted' => 0, 'parentId' => 0]
+                                                          [
+                                                              'isModify' => 1,
+                                                              'isDeleted' => 0,
+                                                              'parentId' => 0,
+                                                              'clientId' => 1,
+                                                              'categoryId' => 1,
+                                                          ]
                                                       );
 
                 return new QueryResult([$accountHistory]);
@@ -230,8 +242,14 @@ class AccountHistoryManagerTest extends IntegrationTestCase
     public function restoreDeleted()
     {
         $this->databaseQueryResolver = function (QueryData $queryData): QueryResult {
+            $statement = $queryData->getQuery()->getStatement();
+
+            if (str_contains($statement, '`Client`.`id` = :eligibleClientId')) {
+                return new QueryResult([ClientGenerator::factory()->buildClient()]);
+            }
+
             /** @noinspection SqlWithoutWhere */
-            if (str_starts_with($queryData->getQuery()->getStatement(), 'UPDATE `Account`')) {
+            if (str_starts_with($statement, 'UPDATE `Account`')) {
                 return new QueryResult([], 1);
             }
 
@@ -243,6 +261,8 @@ class AccountHistoryManagerTest extends IntegrationTestCase
                                                           'accountId' => 1,
                                                           'userId' => 1,
                                                           'userGroupId' => 1,
+                                                          'clientId' => 1,
+                                                          'categoryId' => 1,
                                                           'isModify' => 0,
                                                           'isDeleted' => 1,
                                                           'isPrivate' => 0,

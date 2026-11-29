@@ -24,6 +24,38 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "Alle Zeilen auswählen"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "Zeile auswählen"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Vorheriges Anmeldepasswort"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Geben Sie entweder Ihr vorheriges Anmeldepasswort oder Ihr Hauptpasswort ein, nicht beides."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Wenn Sie ein temporäres Passwort erhalten haben, wählen Sie Temporäres Hauptpasswort."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Hauptpassworttyp"
+
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "Kopieren Sie dieses temporäre Passwort jetzt. Es wird nicht erneut angezeigt."
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "Das temporäre Passwort wurde erstellt, aber die E-Mail konnte nicht gesendet werden."
+
 #: app/modules/api/Controllers/AccountController.php:70
 msgid "Account displayed"
 msgstr "Konto angezeigt"
@@ -7651,3 +7683,7 @@ msgstr "Legt die Standardsprache für sysPass und das anfängliche Administrator
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "Ein Administrator muss vor dem Update eine vollständige Sicherung prüfen und den Sicherheitscode upgradekey aus config.xml eingeben."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "Sie haben keine Berechtigung, auf diese Seite zuzugreifen. Wenden Sie sich an Ihren Administrator, wenn Sie glauben, dass Sie Zugriff haben sollten."

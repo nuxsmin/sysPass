@@ -1,8 +1,24 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
 
 globalThis.sysPass = {};
+
+test("HTML page denial renders the server denial view without leaking the error response", function () {
+    const ctx = setupRequests();
+    const opts = ctx.requests.getRequestOpts();
+    opts.type = "html";
+    ctx.requests.getActionCall(opts, function () {});
+    const denial = '<section role="alert">Access denied</section>';
+    ctx.record.ajaxCalls[0].config.error({
+        status: 403,
+        responseText: denial,
+        getResponseHeader: function (name) { return name === "X-SysPass-Access-Denied" ? "1" : null; }
+    }, "error", "Forbidden");
+    assert.deepEqual(ctx.record.contentHtml, [denial]);
+    assert.deepEqual(ctx.record.errorToasts, []);
+});
 
 const require = createRequire(import.meta.url);
 require("../../public/js/app-requests.js");
