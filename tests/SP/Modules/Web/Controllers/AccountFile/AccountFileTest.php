@@ -33,6 +33,8 @@ use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Account\Models\File;
 use SP\Domain\Account\Ports\AccountService;
+use SP\Domain\Core\Events\Event;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Tests\Generators\AccountDataGenerator;
 use SP\Infrastructure\Database\QueryData;
 use SP\Domain\Database\Dtos\QueryResult;
@@ -231,6 +233,39 @@ class AccountFileTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    #[BodyChecker('outputCheckerUpload')]
+    public function uploadEvaluatesTheSavedFileEvent(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'upload-test-');
+        file_put_contents($file, 'synthetic file');
+        $accounts = $this->createStub(AccountService::class);
+        $accounts->method('isVisible')->willReturn(true);
+        $accounts->method('getByIdEnriched')->willReturn(
+            AccountDataGenerator::factory()->buildAccountDataView()->mutate(['id' => 100])
+        );
+        $accounts->method('withUsers')->willReturnArgument(0);
+        $accounts->method('withUserGroups')->willReturnArgument(0);
+        $dispatcher = $this->createMock(EventDispatcherInterface::class);
+        $dispatcher->expects(self::once())->method('notify')
+            ->with('upload.accountFile', self::isInstanceOf(Event::class))
+            ->willReturnCallback(static function (string $name, Event $event): void {
+                self::assertNotNull($event->getEventMessage());
+            });
+        try {
+            $request = self::buildRequest('post', 'index.php', ['r' => 'accountFile/upload/100'], [], [
+                'inFile' => ['name' => 'fixture.txt', 'tmp_name' => $file, 'size' => filesize($file), 'type' => 'text/plain']
+            ]);
+            $container = $this->buildContainer($request, [
+                AccountService::class => $accounts,
+                EventDispatcherInterface::class => $dispatcher,
+            ]);
+            self::runApp($container);
+        } finally {
+            unlink($file);
+        }
     }
 
     /**
