@@ -253,3 +253,77 @@ test('bulk User delete displays a synthetic ERROR and reloads the active tab', a
     tracker.dispose();
   }
 });
+
+test('User delete removes a disposable user through the rendered row', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = String(Date.now());
+  const login = `e2e_delete_${suffix}`;
+  const name = `Synthetic Delete ${suffix}`;
+  const password = `Synthetic-${suffix}-aB1!`;
+  let id: string | null = null;
+  let security: { sk: string; csrf: string } | null = null;
+  const refreshes: PlaywrightRequest[] = [];
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accessManager/index') refreshes.push(request);
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    await page.waitForFunction("typeof sysPassApp !== 'undefined' && sysPassApp.config && sysPassApp.config.PKI && sysPassApp.config.PKI.AVAILABLE === true");
+    security = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+    });
+    const encrypted = await page.evaluate((secret) => String((0, eval)('sysPassApp').config.PKI.CRYPTO.encrypt(secret) || ''), password);
+    expect(Boolean(encrypted) && encrypted !== password).toBe(true);
+    const create = await page.request.post('/index.php?r=user/saveCreate', {
+      headers: { 'X-CSRF': security.csrf },
+      form: { name, login, email: `${login}@example.invalid`, usergroup_id: String(FIXTURE.ids.groups.restricted), userprofile_id: String(FIXTURE.ids.profiles.restricted), isLdap: '0', password: encrypted, password_repeat: encrypted, sk: security.sk, isAjax: '1' },
+    });
+    expect(create.status()).toBe(200);
+    expect((await create.json()).status).toBe('OK');
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    const grid = page.locator('#data-table-tblUsers');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    expect(tabIndex).toBeTruthy();
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    const row = grid.locator('tr', { hasText: login });
+    await expect(row).toHaveCount(1);
+    id = await row.getAttribute('data-item-id');
+    expect(id).toMatch(/^\d+$/);
+    const control = row.locator('[data-onclick="appMgmt/delete"]');
+    await expect(control).toHaveAttribute('data-action-route', 'user/delete');
+    await expect(control).toHaveAttribute('data-item-id', id!);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    await control.click();
+    await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
+    page.on('request', onRequest);
+    const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `user/delete/${id}`);
+    const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'accessManager/index');
+    await page.locator('#orrsDiag #positive').click();
+    const response = await responsePromise;
+    expect(new URL(response.url()).searchParams.get('isAjax')).toBe('1');
+    expect(response.status()).toBe(200);
+    const result = await response.json();
+    expect(result.status).toBe('OK');
+    expect(result.description).toBe('User deleted');
+    await expect.poll(() => refreshes.length).toBe(1);
+    expect(new URL(refreshes[0]!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    expect((await refreshPromise).status()).toBe(200);
+    await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+    await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+    await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+    const read = await page.request.get(`/index.php?r=user/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    expect(body.data.html).not.toContain(`data-item-id="${id}"`);
+    expect(body.data.html).not.toContain(login);
+    id = null;
+  } finally {
+    page.off('request', onRequest);
+    if (id && security) await page.request.get(`/index.php?r=user/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    tracker.dispose();
+  }
+});

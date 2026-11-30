@@ -44037,16 +44037,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-DELETE-ROW-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING-2",
+        "EV-USER-DELETE-ROW-SUCCESS",
+        "EV-USER-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "863ad5a967ad9570eaf86a9346649b265b05f70f"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -44075,16 +44078,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-DELETE-ROW-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE-2",
+        "EV-USER-DELETE-ROW-SUCCESS",
+        "EV-USER-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "863ad5a967ad9570eaf86a9346649b265b05f70f"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -59234,6 +59240,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-USER-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 257
+      },
+      "case": "User delete removes a disposable user through the rendered row",
+      "layer": "browser_wiring",
+      "assertions": "Creates a disposable synthetic user; rendered row confirmation dispatches the live GET for its ID, checks HTTP 200 OK and User deleted toast, refreshes the active tab, and independently searches for absence of the user ID and login.",
+      "mocking": "Live backend with synthetic fixture and independent authorized user search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -112061,6 +112085,44 @@
       "case_titles": [
         "User delete reconciles the ERROR outcome"
       ]
+    },
+    {
+      "id": "EV-USER-DELETE-ROW-SUCCESS",
+      "type": "source_inspection",
+      "commit": "863ad5a967ad9570eaf86a9346649b265b05f70f",
+      "test_id": "TEST-USER-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 257
+      },
+      "detail": "Creates a disposable synthetic user; rendered row confirmation dispatches the live GET for its ID, checks HTTP 200 OK and User deleted toast, refreshes the active tab, and independently searches for absence of the user ID and login.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-DELETE-ROW-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "863ad5a967ad9570eaf86a9346649b265b05f70f",
+      "test_id": "TEST-USER-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 257
+      },
+      "detail": "Creates a disposable synthetic user; rendered row confirmation dispatches the live GET for its ID, checks HTTP 200 OK and User deleted toast, refreshes the active tab, and independently searches for absence of the user ID and login.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User delete removes a disposable user through the rendered row"
+      ]
     }
   ],
   "gaps": [
@@ -119865,26 +119927,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
@@ -125783,6 +125825,25 @@
       "artifact_sha256": "a0d76d9afd697b9909263d785da2d2467a4526c70899c8bb3809cdc5284c42d8",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.VeU4ip-20261130T172150Z/junit.xml",
       "case_artifact_sha256": "fbf5fd4a2731a665adaa9218453b18772d88cac53ee4a7e0e20e24b87daef5fe"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; five browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.mpxgHu-20261130T173528Z/run-summary.json",
+      "commit": "863ad5a967ad9570eaf86a9346649b265b05f70f",
+      "external_run_id": "sp-ui-smoke.mpxgHu-20261130T173528Z",
+      "artifact_sha256": "e3cdb4b894c7a12695feb46bc09da05d19b26d22f7bccf9358c596e02d74e591",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.mpxgHu-20261130T173528Z/junit.xml",
+      "case_artifact_sha256": "68714695e025be11617426d508c7da496a0863ffa15a1fb12c5e38a3346d0e7d"
     }
   ],
   "unmapped_routes": [
