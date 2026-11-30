@@ -61,7 +61,8 @@ return [
                    ]),
     BootstrapInterface::class => autowire(Bootstrap::class),
     ModuleInterface::class => autowire(Init::class)
-        ->constructorParameter('sessionHandler', get(SessionHandlerInterface::class)),
+        ->constructorParameter('sessionHandler', get(SessionHandlerInterface::class))
+        ->constructorParameter('totpRecoveryEnabled', get('webTotpRecoveryEnabled')),
     CssController::class => autowire(
         CssController::class
     )->constructorParameter('minify', get(CssMinifyService::class)),
@@ -82,6 +83,7 @@ return [
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     WebLoginSession::class => autowire(WebLoginSession::class)
         ->constructorParameter('policy', get(PendingLoginPolicy::class))
+        ->constructorParameter('totpRecoveryEnabled', get('webTotpRecoveryEnabled'))
         ->constructorParameter('totpState', get(WebTotpRecoveryRepository::class))
         ->constructorParameter('csrf', get(CsrfHandler::class)),
     CsrfHandler::class => autowire(Csrf::class)

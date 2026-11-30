@@ -87,6 +87,7 @@ class Session extends ContextBase implements SessionContext
             $this->setContextKey('pendingLogin', null);
             $this->setContextKey('totpRecoveryProof', null);
             $this->setContextKey('totpSessionGeneration', null);
+            $this->setContextKey('totpRecoveryEnabledAtLogin', null);
             $this->setContextKey('totpCandidate', null);
             $this->setContextKey('completionCookieDigest', null);
             $this->setContextKey('vault', null);
@@ -114,6 +115,16 @@ class Session extends ContextBase implements SessionContext
     public function getTotpSessionGeneration(): ?string
     {
         return $this->getContextKey('totpSessionGeneration');
+    }
+
+    public function wasEstablishedWithTotpRecovery(): bool
+    {
+        return $this->getContextKey('totpRecoveryEnabledAtLogin') === true;
+    }
+
+    public function setTotpRecoveryEnabledAtLogin(bool $enabled): void
+    {
+        $this->setContextKey('totpRecoveryEnabledAtLogin', $enabled);
     }
 
     public function setTotpSessionGeneration(?string $generation): void

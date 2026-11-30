@@ -172,6 +172,7 @@ final class Init extends HttpModuleBase
         private readonly MasterPasswordRequestLock $masterPasswordRequestLock,
         private readonly WebTotpRecoveryRepository $totpState,
         private readonly ?SessionHandlerInterface $sessionHandler = null,
+        private readonly bool $totpRecoveryEnabled = false,
     ) {
         parent::__construct(
             $dependencies,
@@ -206,6 +207,7 @@ final class Init extends HttpModuleBase
         $this->isIndex = $controller === 'index';
 
         $this->context->initialize();
+        $this->invalidatePreRecoverySession();
         $this->checkPendingLoginRoute($controller);
 
         $isReload = $this->request->checkReload();
@@ -311,6 +313,17 @@ final class Init extends HttpModuleBase
         // Do not keep the PHP's session opened
         if (!in_array($controller, self::NO_SESSION_CLOSE, true)) {
             Session::close();
+        }
+    }
+
+    private function invalidatePreRecoverySession(): void
+    {
+        if ($this->totpRecoveryEnabled && $this->context instanceof Session
+            && !$this->context->wasEstablishedWithTotpRecovery()
+            && ($this->context->getPendingLogin() !== null || $this->context->getAuthCompleted() || $this->context->isLoggedIn())
+        ) {
+            $this->context->invalidate();
+            throw new UnauthorizedPageException(SPException::INFO);
         }
     }
 

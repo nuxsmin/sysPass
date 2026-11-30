@@ -48,6 +48,7 @@ final class WebLoginSession
         private readonly ?PendingLoginPolicy $policy = null,
         private readonly ?CsrfHandler $csrf = null,
         private readonly ?WebTotpRecoveryRepository $totpState = null,
+        private readonly bool $totpRecoveryEnabled = false,
     ) {
     }
 
@@ -77,6 +78,7 @@ final class WebLoginSession
                 $this->session->setSidStartTime(time());
                 $this->session->setPendingLogin(new PendingLogin($userId, $provider, $step));
                 $this->session->setTotpSessionGeneration($generation);
+                $this->session->setTotpRecoveryEnabledAtLogin($this->totpRecoveryEnabled);
                 $this->session->setCSRF(bin2hex(random_bytes(32)));
 
                 return LoginResponseDto::pending(self::urlFor($step));
@@ -168,6 +170,7 @@ final class WebLoginSession
             $this->session->setStartActivity(time());
             $this->session->setLastActivity(time());
             $this->session->setTotpSessionGeneration($generation);
+            $this->session->setTotpRecoveryEnabledAtLogin($this->totpRecoveryEnabled);
             if ($completionCookie !== null) {
                 $this->session->requireCompletionCookie($completionCookie);
             }

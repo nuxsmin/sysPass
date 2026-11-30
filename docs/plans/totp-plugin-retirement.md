@@ -84,6 +84,14 @@ The [Web recovery controller logic](../../app/modules/web/Controllers/Login/WebT
 
 The [normal Web configuration](../../app/modules/web/module.php) disables recovery. Enablement depends on the complete offline restore and administrator reopening exercise and explicit maintainer security review tracked in [#2167](https://github.com/nuxsmin/sysPass/issues/2167).
 
+### Invalidating Web sessions at enablement
+
+An enabled Web node rejects authenticated and pending sessions established before enablement, including sessions from versions that did not record the recovery policy. The login flow records the enabled policy on new sessions, and [Web initialization](../../app/modules/web/Init.php) checks it before dispatch, including on partial-initialization routes. The marker records the policy under which sign-in took place. Users without an applicable TOTP enrollment may still complete sign-in under optional policy.
+
+Keep general Web ingress closed during enablement. Drain the previous processes, retire their session stores or move all nodes to a fresh session namespace, refresh the compiled configuration, and verify every node enforces the enabled policy before reopening. A node with recovery disabled continues to accept ordinary sessions, so mixed-policy nodes cannot serve general traffic during the change.
+
+[ADR-0013](../adr/0013-integrate-totp-and-retire-plugins.md) also requires Web session invalidation on upgrade. Retire the old session stores or switch every node to a fresh namespace before reopening after an upgrade, even when recovery stays enabled. Apply the same procedure when re-enabling recovery after a rollback. The Boolean marker records the login policy and carries no release or rollout version. The rollout check complements the separate [offline restore procedure](../operations/offline-totp-restore.md).
+
 ### Storage and issuance
 
 - Store verifiers in feature-scoped InnoDB storage owned by the TOTP enrollment, with cascading deletion. Bind each verifier to the User, enrollment generation, recovery-code set generation, and slot. Regeneration advances the set generation. Enrollment replacement or reset invalidates the previous codes and proof by changing the enrollment generation or removing the enrollment.

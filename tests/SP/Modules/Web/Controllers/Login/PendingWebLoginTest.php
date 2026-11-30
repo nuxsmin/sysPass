@@ -229,6 +229,82 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame($code, $this->dispatch($route));
     }
 
+    #[TestWith([false, 'bootstrap/getEnvironment', 200])]
+    #[TestWith([true, 'bootstrap/getEnvironment', 403])]
+    #[TestWith([false, 'login/challenge', 200])]
+    #[TestWith([true, 'login/challenge', 403])]
+    public function testPreEnablementSessionsRespectNodePolicy(bool $enabled, string $route, int $status): void
+    {
+        if ($route === 'login/challenge') {
+            $session = $this->beginPending(PendingLoginStep::Challenge, recoveryEnabled: false);
+        } else {
+            $session = new Session();
+            $session->initialize();
+            (new WebLoginSession($session))->afterPrimary(
+                7,
+                AuthType::Database,
+                static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+                function () use ($session): LoginResponseDto {
+                    $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+                    $session->setUserProfile($this->getUserProfile());
+
+                    return new LoginResponseDto(LoginStatus::OK);
+                },
+            );
+            self::assertTrue($session->getAuthCompleted());
+        }
+        Session::close();
+
+        $reopened = new Session();
+        self::assertSame($status, $this->dispatch($route, [
+            Context::class => $reopened,
+            'webTotpRecoveryEnabled' => $enabled,
+        ]));
+        if ($enabled) {
+            self::assertFalse($reopened->getAuthCompleted());
+            self::assertNull($reopened->getPendingLogin());
+            self::assertNull($reopened->getVault());
+        }
+    }
+
+    #[TestWith([null])]
+    #[TestWith([false])]
+    public function testSessionAcceptedOnDisabledNodeIsDeniedOnEnabledNode(?bool $rolloutMarker): void
+    {
+        $session = new Session();
+        $session->initialize();
+        $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+        $session->setUserProfile($this->getUserProfile());
+        CryptSession::saveSessionKey('synthetic master key', $session);
+        $session->setAuthCompleted(true);
+        if ($rolloutMarker === null) {
+            // Create a legacy session without going through the new login path.
+            self::assertStringNotContainsString('totpRecoveryEnabledAtLogin', session_encode());
+        } else {
+            $session->setTotpRecoveryEnabledAtLogin($rolloutMarker);
+        }
+        $sessionId = session_id();
+        Session::close();
+
+        $disabledNode = new Session();
+        self::assertSame(200, $this->dispatch('bootstrap/getEnvironment', [
+            Context::class => $disabledNode,
+            'webTotpRecoveryEnabled' => false,
+        ]));
+        self::assertTrue($disabledNode->isLoggedIn());
+        self::assertTrue($disabledNode->getAuthCompleted());
+        self::assertSame($sessionId, session_id());
+
+        $enabledNode = new Session();
+        self::assertSame(403, $this->dispatch('bootstrap/getEnvironment', [
+            Context::class => $enabledNode,
+            'webTotpRecoveryEnabled' => true,
+        ]));
+        self::assertFalse($enabledNode->isLoggedIn());
+        self::assertFalse($enabledNode->getAuthCompleted());
+        self::assertNull($enabledNode->getVault());
+    }
+
     public function testPendingEnrollmentCanLogOut(): void
     {
         $session = $this->beginPending(PendingLoginStep::Enrollment);
@@ -619,7 +695,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     public function testRecoveryManagementClearsProofAndDisclosesCommittedCodesOnce(bool $browser): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
-        (new WebLoginSession($session))->completePending(
+        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
             AuthType::Database,
@@ -705,7 +781,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if ($administrator === null) {
             $session->clearAuthentication();
         } else {
-            (new WebLoginSession($session))->completePending(
+            (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
                 $session->getPendingLogin(),
                 7,
                 AuthType::Database,
@@ -1041,13 +1117,17 @@ final class PendingWebLoginTest extends IntegrationTestCase
         return $_COOKIE[SessionLifecycleHandler::completionCookieName()] = bin2hex(random_bytes(32));
     }
 
-    private function beginPending(PendingLoginStep $step, ?SessionHandlerInterface $handler = null): Session
+    private function beginPending(
+        PendingLoginStep $step,
+        ?SessionHandlerInterface $handler = null,
+        bool $recoveryEnabled = true,
+    ): Session
     {
         $session = new Session($handler);
         $session->initialize();
         $policy = self::createStub(PendingLoginPolicy::class);
         $policy->method('requiredStep')->willReturn($step);
-        $result = (new WebLoginSession($session, $policy))->afterPrimary(
+        $result = (new WebLoginSession($session, $policy, totpRecoveryEnabled: $recoveryEnabled))->afterPrimary(
             7,
             AuthType::Database,
             static fn() => self::fail('A pending login attempted to load the master key'),
