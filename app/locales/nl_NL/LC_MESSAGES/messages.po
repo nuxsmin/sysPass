@@ -7699,3 +7699,19 @@ msgstr "Een beheerder moet voor het bijwerken een volledige back-up controleren 
 #: app/modules/web/themes/material-blue/views/_partials/error.inc
 msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
 msgstr "U heeft geen toestemming om deze pagina te openen. Neem contact op met uw beheerder als u denkt dat u toegang zou moeten hebben."
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification method"
+msgstr "Verificatiemethode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification code"
+msgstr "Verificatiecode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Authenticator code"
+msgstr "Authenticatorcode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Recovery code"
+msgstr "Herstelcode"

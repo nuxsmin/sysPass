@@ -1,4 +1,5 @@
 <?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 /**
  * @var callable $_getvar
  * @var TemplateInterface $this
@@ -65,6 +66,7 @@ echo $_getvar('page'); ?>" data-theme="light">
     include $this->includePartial('footer'); ?>
 </div> <!-- Close wrap -->
 <?php
+if (!$_getvar('suppressScripts')) :
 foreach ($_getvar('jsLinks') as $jsLink) : ?>
     <script type="text/javascript" src="<?php
     echo $jsLink; ?>"></script>
@@ -78,6 +80,7 @@ endforeach; ?>
         sysPassApp.log.info("ready");
     });
 </script>
+<?php endif; ?>
 
 </body> <!-- Close BODY...almost done..go..go..go -->
 </html> <!-- Close HTML...ufff too much work!! :)) -->

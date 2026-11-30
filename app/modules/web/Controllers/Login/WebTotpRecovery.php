@@ -192,9 +192,12 @@ final readonly class WebTotpRecovery
             return $this->sessions->completePending(
                 $pending, $userId, $provider, $loadKey, $loadUser,
                 function () use ($userId, $usingRecoveryCode, &$version, &$factorAt): void {
+                    $code = $this->request->analyzeUnsafeString('verificationCode')
+                        ?? $this->request->analyzeUnsafeString($usingRecoveryCode ? 'recoveryCode' : 'totpCode')
+                        ?? '';
                     $version = $usingRecoveryCode
-                        ? $this->recovery->recover($userId, $this->request->analyzeUnsafeString('recoveryCode') ?? '')
-                        : $this->recovery->verifyAuthenticator($userId, $this->request->analyzeUnsafeString('totpCode') ?? '');
+                        ? $this->recovery->recover($userId, $code)
+                        : $this->recovery->verifyAuthenticator($userId, $code);
                     if ($version === null) {
                         throw SPException::error(__u('Recovery verification failed'));
                     }

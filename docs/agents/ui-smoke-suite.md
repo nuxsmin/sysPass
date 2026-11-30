@@ -34,6 +34,11 @@ also resets the demo User and checks that primary authentication and seed
 generation leave access restricted until the new authenticator is confirmed.
 The spec checks `Cache-Control: no-store` on the recovery form responses and
 checks that revisiting issuance routes does not show issued codes again.
+It also checks that the challenge uses the sign-in panel and background.
+The challenge has one set of primary credentials and a verification-method
+selector; the scenario exercises both authenticator and recovery codes.
+For responses issuing recovery codes or authenticator seeds, it also checks
+that the page contains no scripts and that the script restriction is present.
 The trusted HTTP selection also checks automatic login,
 disabled-user denial, sign-out from a pending challenge and full-session
 sign-out with and without TOTP. These sign-out paths return to a login page

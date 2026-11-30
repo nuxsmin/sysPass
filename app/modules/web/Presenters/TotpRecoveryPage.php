@@ -9,13 +9,18 @@ use Klein\Response;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseStatus;
 use SP\Domain\Http\Ports\RequestService;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Presenters\Helpers\LayoutHelper;
 
 use function SP\__;
 
 final readonly class TotpRecoveryPage
 {
-    public function __construct(private RequestService $request)
-    {
+    public function __construct(
+        private RequestService $request,
+        private LayoutHelper $layout,
+        private TemplateInterface $view,
+    ) {
     }
 
     public function respond(
@@ -62,10 +67,7 @@ final readonly class TotpRecoveryPage
                     ($route === 'login/enrollment' ? self::credentials() : '') . self::factor('totpCode'));
         } elseif (isset($data['actions'])) {
             $content = match ($route) {
-                'login/challenge' => self::form($route, $csrf, 'authenticator', __('Sign in with authenticator'),
-                    self::credentials() . self::factor('totpCode'))
-                    . self::form($route, $csrf, 'recover', __('Sign in with a recovery code'),
-                        self::credentials() . self::factor('recoveryCode')),
+                'login/challenge' => self::challengeForm($route, $csrf),
                 'login/enrollment' => self::form($route, $csrf, 'start', __('Set up a new authenticator'), self::credentials()),
                 'login/recovery' => self::managementForms($route, $csrf, $data['actions']),
             };
@@ -74,10 +76,22 @@ final readonly class TotpRecoveryPage
                 . self::link('index.php?r=login/logout', __('Return to sign-in'));
         }
 
+        $this->view->setLayout('main');
+        $this->view->addContentTemplate('recovery', 'login');
+        $this->layout->setPage('login');
+        $this->layout->initBody();
+        header_remove('Cache-Control');
+        header_remove('Pragma');
+        $this->view->assign('recoveryHeading', $heading);
+        $this->view->assign('recoveryContent', $content);
+        $containsSecrets = isset($data['codes']) || isset($data['seed']);
+        $this->view->assign('suppressScripts', $containsSecrets);
+        if ($containsSecrets) {
+            $response->header('Content-Security-Policy', "script-src 'none'");
+        }
         $response->header('Content-Type', 'text/html; charset=utf-8')
-            ->body('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                . '<title>' . $heading . '</title></head><body><main><h1>' . $heading . '</h1>'
-                . $content . '</main></body></html>')->lock();
+            ->header('Cache-Control', 'no-store')
+            ->body($this->view->render())->lock();
 
         return $result;
     }
@@ -104,6 +118,23 @@ final readonly class TotpRecoveryPage
         }
 
         return $forms . self::link('index.php', __('Continue to sysPass'));
+    }
+
+    private static function challengeForm(string $route, ?string $csrf): string
+    {
+        if ($csrf === null) {
+            return '';
+        }
+
+        return '<form method="post" action="index.php?r=' . self::escape($route) . '">'
+            . '<input type="hidden" name="csrf" value="' . self::escape($csrf) . '">'
+            . self::credentials()
+            . '<p><label>' . self::escape(__('Verification method'))
+            . ' <select name="action"><option value="authenticator">' . self::escape(__('Authenticator code'))
+            . '</option><option value="recover">' . self::escape(__('Recovery code')) . '</option></select></label></p>'
+            . '<p><label>' . self::escape(__('Verification code'))
+            . ' <input name="verificationCode" autocomplete="one-time-code" required></label></p>'
+            . '<p><button type="submit">' . self::escape(__('Sign in')) . '</button></p></form>';
     }
 
     private static function form(

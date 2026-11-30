@@ -352,7 +352,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
             return;
         }
         self::assertStringContainsString('method="post"', (string)$response->body());
-        self::assertStringContainsString('name="recoveryCode"', (string)$response->body());
+        self::assertSame(1, substr_count((string)$response->body(), 'name="verificationCode"'));
+        self::assertStringContainsString('<select name="action">', (string)$response->body());
+        self::assertStringContainsString('<option value="authenticator">', (string)$response->body());
+        self::assertStringContainsString('<option value="recover">', (string)$response->body());
         self::assertStringContainsString('name="oldpass"', (string)$response->body());
         self::assertStringContainsString('name="mpass"', (string)$response->body());
         self::assertStringContainsString($token, (string)$response->body());
