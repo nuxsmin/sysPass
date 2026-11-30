@@ -724,7 +724,8 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const
   });
 }
 
-test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic WARNING outcome', async ({
+for (const outcome of ['WARNING', 'ERROR', 'cancel'] as const) {
+test(outcome === 'cancel' ? 'bulk AccountHistoryManager delete cancellation preserves selected history' : `bulk AccountHistoryManager delete sends items[] and reconciles a synthetic ${outcome} outcome`, async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
@@ -733,10 +734,14 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
   const rev1 = `${sharedToken}-R1`;
   const rev2 = `${sharedToken}-R2`;
   const rev3 = `${sharedToken}-R3`;
-  const message = 'Synthetic bulk account history warning';
-  const envelope = { status: 'WARNING', description: message, messages: [], data: null };
+  const message = `Synthetic bulk account history ${outcome.toLowerCase()}`;
+  const envelope = { status: outcome, description: message, messages: [], data: null };
   const refreshes: PlaywrightRequest[] = [];
+  let deleteRequests = 0;
   const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accountHistoryManager/delete') {
+      deleteRequests++;
+    }
     if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') {
       refreshes.push(request);
     }
@@ -810,11 +815,32 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
     await page.locator('#toast-container').evaluateAll((nodes) =>
       nodes.forEach((node) => node.remove()),
     );
+    page.on('request', onRequest);
     await panel.locator('#menu-tblAccountsHistory-menu-lower-right').click();
     await control.click();
     await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
 
-    page.on('request', onRequest);
+    if (outcome === 'cancel') {
+      const dialog = page.locator('#orrsDiag');
+      const since = Date.now();
+      await dialog.locator('#negative').click();
+      await expect(dialog).toBeHidden();
+      await tracker.waitForQuiet(since);
+      expect(deleteRequests).toBe(0);
+      expect(refreshes).toHaveLength(0);
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+      for (const id of historyIds) {
+        await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+      }
+      const read = await page.request.get(
+        `/index.php?r=accountHistoryManager/search&search=${encodeURIComponent(sharedToken)}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
+      );
+      expect(read.status()).toBe(200);
+      const body = (await read.json()) as { status: string; data: { html: string } };
+      expect(body.status).toBe('OK');
+      for (const id of historyIds) expect(body.data.html).toContain(`data-item-id="${id}"`);
+      return;
+    }
     const requestPromise = page.waitForRequest(
       (request) =>
         request.method() === 'GET' &&
@@ -847,7 +873,7 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
     expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
     expect((await refreshPromise).status()).toBe(200);
 
-    await expect(page.locator('.toast-warning').filter({ hasText: message })).toBeVisible();
+    await expect(page.locator(outcome === 'ERROR' ? '.toast-error' : '.toast-warning').filter({ hasText: message })).toBeVisible();
     await expect(page.locator('.toast-success')).toHaveCount(0);
 
     const searchRead = await page.request.get(
@@ -874,3 +900,4 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
     tracker.dispose();
   }
 });
+}

@@ -43023,18 +43023,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-BULK-ACCOUNTHISTORYMANAGER-DELETE-SENDS"
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-BULK-ACCOUNTHISTORYMANAGER-DELETE-SENDS",
+        "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION"
       ],
       "evidence_ids": [
         "EV-P1-REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-BULK-ACCOUNTHISTORYMANAGER-DELETE-SENDS-CURRENT"
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-BULK-ACCOUNTHISTORYMANAGER-DELETE-SENDS-CURRENT",
+        "EV-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION",
+        "EV-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d3e2fd25545a5f29a9ba5ec680535f62595aaf03"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -43059,16 +43061,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2",
+        "EV-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL",
+        "EV-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d3e2fd25545a5f29a9ba5ec680535f62595aaf03"
     },
     {
       "id": "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING",
@@ -59132,6 +59137,40 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 728
+      },
+      "case": "bulk AccountHistoryManager delete cancellation preserves selected history",
+      "layer": "browser_wiring",
+      "assertions": "Rendered menu opens confirmation; negative dismisses it, no delete or refresh request and no success toast occur, and both selected rows remain selected and independently readable.",
+      "mocking": "Live synthetic fixture; cancellation sends no delete.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 728
+      },
+      "case": "bulk AccountHistoryManager delete sends items[] and reconciles a synthetic ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered menu confirms selected IDs in items[], receives an intercepted HTTP 200 ERROR envelope, shows the error toast without success, refreshes the active tab and independently reads both preserved rows.",
+      "mocking": "Synthetic HTTP 200 ERROR response; independent live read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -111777,6 +111816,78 @@
       },
       "detail": "The rendered row confirmation dispatches the target GET. The case checks HTTP 200, OK, the exact Account removed description, a visible success toast with the same text, and an active-tab refresh with the target row removed.",
       "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL",
+      "type": "source_inspection",
+      "commit": "d3e2fd25545a5f29a9ba5ec680535f62595aaf03",
+      "test_id": "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 728
+      },
+      "detail": "Rendered menu opens confirmation; negative dismisses it, no delete or refresh request and no success toast occur, and both selected rows remain selected and independently readable.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "d3e2fd25545a5f29a9ba5ec680535f62595aaf03",
+      "test_id": "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-DELETE-SELECTION-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 728
+      },
+      "detail": "Rendered menu opens confirmation; negative dismisses it, no delete or refresh request and no success toast occur, and both selected rows remain selected and independently readable.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk AccountHistoryManager delete cancellation preserves selected history"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION",
+      "type": "source_inspection",
+      "commit": "d3e2fd25545a5f29a9ba5ec680535f62595aaf03",
+      "test_id": "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 728
+      },
+      "detail": "Rendered menu confirms selected IDs in items[], receives an intercepted HTTP 200 ERROR envelope, shows the error toast without success, refreshes the active tab and independently reads both preserved rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "d3e2fd25545a5f29a9ba5ec680535f62595aaf03",
+      "test_id": "TEST-ACCOUNT-HISTORY-DELETE-SELECTION-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-DELETE-SELECTION-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 728
+      },
+      "detail": "Rendered menu confirms selected IDs in items[], receives an intercepted HTTP 200 ERROR envelope, shows the error toast without success, refreshes the active tab and independently reads both preserved rows.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk AccountHistoryManager delete sends items[] and reconciles a synthetic ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -119091,32 +119202,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The same rendered control asserts the narrower simulated warning outcome. Generalized or real server rejection remains unverified.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -125502,6 +125593,25 @@
       "artifact_sha256": "68719c13a86a473b3e932571ba8da62ae7e5615766bf523672ab3ca717f58691",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.r5CJEb-20261130T164949Z/junit.xml",
       "case_artifact_sha256": "c1f57ed1058691c0a71d94fa1a033c5d7a4cfa6ea1ad9a272891a85946aff001"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-DELETE-SELECTION-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 13 browser cases passed first attempt and 357 harness tests passed. Synthetic fixture; partial WRITE selection. Docker containers, network and temporary directory absent after cleanup; anonymous database volume identity was not captured.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.rldnrB-20261130T165815Z/run-summary.json",
+      "commit": "d3e2fd25545a5f29a9ba5ec680535f62595aaf03",
+      "external_run_id": "sp-ui-smoke.rldnrB-20261130T165815Z",
+      "artifact_sha256": "3e9d01779d306b05f9d28b8009f246e092007b496d19cc52f02b89b79e3c3a0c",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.rldnrB-20261130T165815Z/junit.xml",
+      "case_artifact_sha256": "32b93401d9174d86cac757e1b9e3aabed6f0e7b96ff728fe9c71a44deb0bae43"
     }
   ],
   "unmapped_routes": [

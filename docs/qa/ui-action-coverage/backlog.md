@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / accounts
 
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The same rendered control asserts the narrower simulated warning outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING, REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
-- Blockers — —
-- Acceptance — The same rendered control asserts the narrower simulated warning outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountHistoryManager/delete
 
 Resolve the exact missing evidence described for this scenario.
