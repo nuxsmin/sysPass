@@ -4,20 +4,139 @@
 
 Unknown results require an assertion audit before test implementation. Existing tests may close these tasks without a new test. Each backend requirement is shared across its UI bindings. Priorities reproduce the original ADR inventory where assigned.
 
-## P1 / security_review / browser_wiring / administration
+## P1 / security_review / browser_wiring / accounts
 
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-BROWSER-WIRING-IMPROVE-FIXTURE · Cancel, rejection, success for plugin/delete
+### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/editPass
 
 Resolve the exact missing evidence described for this scenario.
 
-Use the rendered control and assert dispatch, resulting UI and user feedback. Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.
+Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
 
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING, REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION-BROWSER-WIRING, REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/DeleteController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls. Record inspectable assertion evidence against each requirement ID.
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS
+- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/EditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
+- Blockers — —
+- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/editPass
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS
+- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/EditPassController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveEditPass
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
+- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveEditPass
+
+Resolve the exact missing evidence described for this scenario.
+
+Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
+- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
+- Blockers — —
+- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection, transport for accountFile/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Assert the distinct client response path and preservation of independently readable state.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
+- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Assert the distinct client response path and preservation of independently readable state. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
+- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for accountHistoryManager/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW
+- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING, REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountHistoryManager/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW
+- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for accountHistoryManager/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+The same rendered control asserts the narrower simulated warning outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
+- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING, REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
+- Blockers — —
+- Acceptance — The same rendered control asserts the narrower simulated warning outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountHistoryManager/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
+- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
+
+## P1 / security_review / browser_wiring / administration
 
 ### TASK-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for user/delete
 
@@ -708,20 +827,115 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / browser_write / administration
+## P1 / security_review / browser_wiring / shell
 
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-BROWSER-WRITE-IMPROVE-FIXTURE · Read back for plugin/delete
+### TASK-UI-NAV-USER-PASS-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/editPass
 
 Resolve the exact missing evidence described for this scenario.
 
-Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.
+Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
 
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Plugin/DeleteController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls. Record inspectable assertion evidence against each requirement ID.
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-NAV-USER-PASS-B-DRAWER
+- Traceability — REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-USER-PASS-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/editPass
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-NAV-USER-PASS-B-DRAWER
+- Traceability — REQ-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-USER-PASS-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/editPass
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-NAV-USER-PASS-B-HEADER
+- Traceability — REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-USER-PASS-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/editPass
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-NAV-USER-PASS-B-HEADER
+- Traceability — REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+## P1 / security_review / browser_write / accounts
+
+### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveEditPass
+
+Resolve the exact missing evidence described for this scenario.
+
+Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
+- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
+- Blockers — —
+- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFile/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+After the rendered binding writes, read back the resulting state through an independent authorized request.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
+- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountHistoryManager/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+After the rendered binding writes, read back the resulting state through an independent authorized request.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW
+- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
+- Blockers — —
+- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountHistoryManager/delete
+
+Resolve the exact missing evidence described for this scenario.
+
+The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
+- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
+
+## P1 / security_review / browser_write / administration
 
 ### TASK-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for user/delete
 
@@ -1021,246 +1235,6 @@ After the rendered binding writes, read back the resulting state through an inde
 - Sources — app/modules/web/Controllers/User/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/userEditPass.write.spec.ts
 - Blockers — —
 - Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / security_review / browser_wiring / accounts
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/editPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/EditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
-- Blockers — —
-- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/editPass
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/EditPassController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
-- Blockers — —
-- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection, transport for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Assert the distinct client response path and preservation of independently readable state.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Assert the distinct client response path and preservation of independently readable state. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING, REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The same rendered control asserts the narrower simulated warning outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING, REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
-- Blockers — —
-- Acceptance — The same rendered control asserts the narrower simulated warning outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / security_review / browser_wiring / shell
-
-### TASK-UI-NAV-USER-PASS-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/editPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-USER-PASS-B-DRAWER
-- Traceability — REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-USER-PASS-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/editPass
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-USER-PASS-B-DRAWER
-- Traceability — REQ-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-USER-PASS-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/editPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-USER-PASS-B-HEADER
-- Traceability — REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-USER-PASS-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/editPass
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-USER-PASS-B-HEADER
-- Traceability — REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/EditPassController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / security_review / browser_write / accounts
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
-- Blockers — —
-- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-After the rendered binding writes, read back the resulting state through an independent authorized request.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-After the rendered binding writes, read back the resulting state through an independent authorized request.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
-- Blockers — —
-- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / security_review / php_controller / administration
 
@@ -1646,97 +1620,6 @@ Checks affected rows and independently reads exact survivors across single and b
 - Sources — app/modules/web/Controllers/Notification/DeleteController.php, public/js/app-actions.js, tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php
 - Blockers — —
 - Acceptance — Checks affected rows and independently reads exact survivors across single and batch repository operations. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for plugin/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.plugin, delete.plugin.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE
-- Traceability — REQ-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.plugin, delete.plugin.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for plugin/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE
-- Traceability — REQ-ACT-GET-PLUGIN-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-PLUGIN-DELETE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DISABLE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Preservation for plugin/disable
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/disable. No independent database read verifies the required preservation for this action in the identified cases.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE
-- Traceability — REQ-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB, GAP-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/DisableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/disable. No independent database read verifies the required preservation for this action in the identified cases. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DISABLE-PHP-DB-RESOLVE-UNDEFINED-CONTRACT · Audit for plugin/disable
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE
-- Traceability — REQ-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB, GAP-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/DisableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-ENABLE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Preservation for plugin/enable
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/enable. No independent database read verifies the required preservation for this action in the identified cases.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE
-- Traceability — REQ-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB, GAP-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/EnableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/enable. No independent database read verifies the required preservation for this action in the identified cases. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-ENABLE-PHP-DB-RESOLVE-UNDEFINED-CONTRACT · Audit for plugin/enable
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE
-- Traceability — REQ-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB, GAP-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/EnableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-RESET-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for plugin/reset
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/reset. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.plugin.reset. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET
-- Traceability — REQ-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB, REQ-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB, GAP-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB, GAP-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/ResetController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/reset. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.plugin.reset. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for tag/delete
 
@@ -2827,71 +2710,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route notification/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-PLUGIN-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, success for plugin/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate successful response assertion was found for the exact GET route plugin/delete. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE
-- Traceability — REQ-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate successful response assertion was found for the exact GET route plugin/delete. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for plugin/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE
-- Traceability — REQ-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DISABLE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, success for plugin/disable
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate successful response assertion was found for the exact GET route plugin/disable. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/disable. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE
-- Traceability — REQ-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/DisableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate successful response assertion was found for the exact GET route plugin/disable. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/disable. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-ENABLE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, success for plugin/enable
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate successful response assertion was found for the exact GET route plugin/enable. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/enable. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE
-- Traceability — REQ-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/EnableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate successful response assertion was found for the exact GET route plugin/enable. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/enable. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-RESET-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, success for plugin/reset
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate successful response assertion was found for the exact GET route plugin/reset. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/reset. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET
-- Traceability — REQ-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/ResetController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate successful response assertion was found for the exact GET route plugin/reset. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route plugin/reset. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-TAG-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/delete
 
 Resolve the exact missing evidence described for this scenario.
@@ -3587,46 +3405,230 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route login/logout. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
+## P1 / functional / browser_wiring / accounts
+
+### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/copy
+
+Resolve the exact missing evidence described for this scenario.
+
+The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
+- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
+- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveCopy
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
+- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveCopy
+
+Resolve the exact missing evidence described for this scenario.
+
+The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
+- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection, validation for account/saveCreate
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
+- Traceability — REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING, REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING, GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js, tests/ui/specs/accountCreate.write.spec.ts
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/mark
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
+- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFavorite/mark
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
+- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/unmark
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
+- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFavorite/unmark
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
+- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection, transport for accountFile/upload
+
+Resolve the exact missing evidence described for this scenario.
+
+The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Assert the distinct client response path and preservation of independently readable state.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
+- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Assert the distinct client response path and preservation of independently readable state. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/upload
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
+- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveEditRestore
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
+- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveEditRestore
+
+Resolve the exact missing evidence described for this scenario.
+
+The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
+- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/requestAccess
+
+Resolve the exact missing evidence described for this scenario.
+
+The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
+- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/requestAccess
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
+- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveRequest
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_failure_test`, `open`
+- Scope — UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST
+- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveRequestController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveRequest
+
+Resolve the exact missing evidence described for this scenario.
+
+The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST
+- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/SaveRequestController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
+
 ## P1 / functional / browser_wiring / administration
-
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-BROWSER-WIRING-IMPROVE-FIXTURE · Rejection, success for plugin/disable
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION-BROWSER-WIRING, REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/DisableController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-BROWSER-WIRING-IMPROVE-FIXTURE · Rejection, success for plugin/enable
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION-BROWSER-WIRING, REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/EnableController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-BROWSER-WIRING-IMPROVE-FIXTURE · Cancel, rejection, success for plugin/reset
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback. Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.
-
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING, REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION-BROWSER-WIRING, REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION-BROWSER-WIRING, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/ResetController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USER-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for user/create
 
@@ -4928,46 +4930,193 @@ Changes the account-link preference via the rendered settings form, checks POST 
 - Blockers — —
 - Acceptance — Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
+## P1 / functional / browser_wiring / shell
+
+### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for login/logout
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-NAV-LOGOUT-B-DRAWER
+- Traceability — REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/ui/specs/login.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-NAV-LOGOUT-B-DRAWER
+- Traceability — REQ-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-LOGOUT-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for login/logout
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-NAV-LOGOUT-B-HEADER
+- Traceability — REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/ui/specs/login.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-LOGOUT-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-NAV-LOGOUT-B-HEADER
+- Traceability — REQ-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-NEW-ACCOUNT-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/create
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed WIRING/WRITE and other committed browser specs for account/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-NAV-NEW-ACCOUNT-B-DRAWER
+- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
+- Blockers — —
+- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for account/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-NEW-ACCOUNT-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/create
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-NAV-NEW-ACCOUNT-B-DRAWER
+- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-NEW-ACCOUNT-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/create
+
+Resolve the exact missing evidence described for this scenario.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `add_ui_wiring_test`, `open`
+- Scope — UI-NAV-NEW-ACCOUNT-B-HEADER
+- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/ui/specs/shell.spec.ts
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-NAV-NEW-ACCOUNT-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/create
+
+Confirm intended feedback and resulting state with a maintainer before writing a test.
+
+Use the rendered control and assert dispatch, resulting UI and user feedback.
+
+- Category and status — `resolve_undefined_contract`, `open`
+- Scope — UI-NAV-NEW-ACCOUNT-B-HEADER
+- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING
+- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
+- Blockers — —
+- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+
+## P1 / functional / browser_write / accounts
+
+### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveCopy
+
+Resolve the exact missing evidence described for this scenario.
+
+The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
+- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFavorite/mark
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
+- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFavorite/unmark
+
+Resolve the exact missing evidence described for this scenario.
+
+Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
+- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
+- Blockers — —
+- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFile/upload
+
+Resolve the exact missing evidence described for this scenario.
+
+After the rendered binding writes, read back the resulting state through an independent authorized request.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
+- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
+- Blockers — —
+- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveEditRestore
+
+Resolve the exact missing evidence described for this scenario.
+
+The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
+- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveRequest
+
+Resolve the exact missing evidence described for this scenario.
+
+The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
+
+- Category and status — `add_ui_write_test`, `open`
+- Scope — UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST
+- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE
+- Sources — app/modules/web/Controllers/Account/SaveRequestController.php, public/js/app-actions.js
+- Blockers — —
+- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
+
 ## P1 / functional / browser_write / administration
-
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-BROWSER-WRITE-IMPROVE-FIXTURE · Read back for plugin/disable
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.
-
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Plugin/DisableController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-BROWSER-WRITE-IMPROVE-FIXTURE · Read back for plugin/enable
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.
-
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Plugin/EnableController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-BROWSER-WRITE-IMPROVE-FIXTURE · Read back for plugin/reset
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.
-
-- Category and status — `improve_fixture`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET
-- Traceability — REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Plugin/ResetController.php, public/js/app-actions.js
-- Blockers — BLOCK-PLUGIN
-- Acceptance — Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for user/saveCreate
 
@@ -5320,415 +5469,6 @@ Changes the account-link preference via the rendered settings form, checks POST 
 - Blockers — —
 - Acceptance — Changes the account-link preference via the rendered settings form, checks POST fields and OK, and independently fetches fresh settings to verify the checkbox persisted. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / functional / browser_wiring / accounts
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/copy
-
-Resolve the exact missing evidence described for this scenario.
-
-The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-COPY-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveCopy
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveCopy
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection, validation for account/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
-- Traceability — REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING, REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING, GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js, tests/ui/specs/accountCreate.write.spec.ts
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/mark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFavorite/mark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/mark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/unmark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFavorite/unmark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection, transport for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Assert the distinct client response path and preservation of independently readable state.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Assert the distinct client response path and preservation of independently readable state. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveEditRestore
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveEditRestore
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/requestAccess
-
-Resolve the exact missing evidence described for this scenario.
-
-The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/requestAccess
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/RequestAccessController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveRequest
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveRequestController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveRequest
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveRequestController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / functional / browser_wiring / shell
-
-### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-LOGOUT-B-DRAWER
-- Traceability — REQ-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/ui/specs/login.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-LOGOUT-B-DRAWER
-- Traceability — REQ-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-LOGOUT-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for login/logout
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js, tests/ui/specs/login.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-LOGOUT-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for login/logout
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-LOGOUT-B-HEADER
-- Traceability — REQ-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Login/LogoutController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-NEW-ACCOUNT-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for account/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-NEW-ACCOUNT-B-DRAWER
-- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for account/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-NEW-ACCOUNT-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/create
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-NEW-ACCOUNT-B-DRAWER
-- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-NEW-ACCOUNT-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-NEW-ACCOUNT-B-HEADER
-- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/ui/specs/shell.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-NEW-ACCOUNT-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/create
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-NEW-ACCOUNT-B-HEADER
-- Traceability — REQ-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/CreateController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / functional / browser_write / accounts
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveCopy
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFavorite/mark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFavorite/MarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/mark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFavorite/unmark
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK
-- Traceability — REQ-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-After the rendered binding writes, read back the resulting state through an independent authorized request.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveEditRestore
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveRequest
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST
-- Traceability — REQ-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveRequestController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / functional / browser_write / shell
 
 ### TASK-UI-NAV-LOGOUT-B-DRAWER-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for login/logout
@@ -5771,45 +5511,6 @@ Checks repository checked update and reads back the checked flag. This verifies 
 - Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php
 - Blockers — —
 - Acceptance — Checks repository checked update and reads back the checked flag. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DISABLE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for plugin/disable
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE
-- Traceability — REQ-ACT-GET-PLUGIN-DISABLE-PERSISTENCE-PHP-DB, GAP-ACT-GET-PLUGIN-DISABLE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/DisableController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-ENABLE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for plugin/enable
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE
-- Traceability — REQ-ACT-GET-PLUGIN-ENABLE-PERSISTENCE-PHP-DB, GAP-ACT-GET-PLUGIN-ENABLE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/EnableController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-RESET-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for plugin/reset
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET
-- Traceability — REQ-ACT-GET-PLUGIN-RESET-PERSISTENCE-PHP-DB, GAP-ACT-GET-PLUGIN-RESET-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Plugin/ResetController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for track/unlock
 
@@ -6308,45 +6009,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT
 - Traceability — REQ-ACT-GET-NOTIFICATION-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-EDIT-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Notification/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-DISABLE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for plugin/disable
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE
-- Traceability — REQ-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/DisableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-ENABLE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for plugin/enable
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE
-- Traceability — REQ-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/EnableController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-RESET-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for plugin/reset
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET
-- Traceability — REQ-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/ResetController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
@@ -7075,19 +6737,6 @@ Literal GET request reaches notification/search through the Web bootstrap. check
 - Blockers — —
 - Acceptance — Literal GET request reaches notification/search through the Web bootstrap. checkSearch (line 141) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-PLUGIN-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for plugin/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches plugin/search through the Web bootstrap. checkSearch (line 124) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PLUGIN-SEARCH-REJECTION-PHP-HTTP, REQ-ACT-GET-PLUGIN-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/SearchController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Plugin/PluginOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/Plugin/PluginTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches plugin/search through the Web bootstrap. checkSearch (line 124) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-TAG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for tag/search
 
 Resolve the exact missing evidence described for this scenario.
@@ -7219,19 +6868,6 @@ Assert the response contract and action-specific observable result. The inline r
 - Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for plugin/index
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX, UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER
-- Traceability — REQ-ACT-GET-PLUGIN-INDEX-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PLUGIN-INDEX-REJECTION-PHP-HTTP, REQ-ACT-GET-PLUGIN-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-INDEX-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-INDEX-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Plugin/PluginOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/Plugin/PluginTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-SECURITYMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for securityManager/index
 
@@ -8225,58 +7861,6 @@ No reviewed case activates this rendered control and asserts the mapped request 
 - Blockers — —
 - Acceptance — No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for plugin/search
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER
-- Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/SearchController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for plugin/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER
-- Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/SearchController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for plugin/search
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH
-- Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/SearchController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for plugin/search
-
-Resolve the exact missing evidence described for this scenario.
-
-No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH
-- Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/SearchController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for tag/search
 
 Resolve the exact missing evidence described for this scenario.
@@ -8653,45 +8237,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Scope — UI-NAV-ADMIN-MENU-B-ITEMMANAGER-INDEX-DRAWER
 - Traceability — REQ-UI-NAV-ADMIN-MENU-B-ITEMMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-ADMIN-MENU-B-ITEMMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/ItemManager/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for plugin/index
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX
-- Traceability — REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-REJECTION-BROWSER-WIRING, GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for plugin/index
-
-Resolve the exact missing evidence described for this scenario.
-
-The selected smoke and wiring cases use their configured in-shell trigger, and discovery observes markup. No case clicks this drawer control and asserts the resulting request and rendered page.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER
-- Traceability — REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — The selected smoke and wiring cases use their configured in-shell trigger, and discovery observes markup. No case clicks this drawer control and asserts the resulting request and rendered page. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for plugin/index
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER
-- Traceability — REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
@@ -10481,19 +10026,6 @@ GET request through the test route helper; its delegated body checker verifies e
 - Blockers — —
 - Acceptance — GET request through the test route helper; its delegated body checker verifies exact decoded array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-PLUGIN-VIEW-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, rejection for plugin/view
-
-Resolve the exact missing evidence described for this scenario.
-
-No reviewed case verifies the applicable rejection response for this exact routed action and method. No reviewed case establishes the applicable authorization decision for this exact request boundary. Different-method, nominal and direct-call evidence remain separate.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW
-- Traceability — REQ-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP, GAP-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/ViewController.php, app/modules/web/Presenters/Helpers/Grid/PluginGrid.php
-- Blockers — —
-- Acceptance — No reviewed case verifies the applicable rejection response for this exact routed action and method. No reviewed case establishes the applicable authorization decision for this exact request boundary. Different-method, nominal and direct-call evidence remain separate. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-PUBLICLINK-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for publicLink/search
 
 Resolve the exact missing evidence described for this scenario.
@@ -10772,32 +10304,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Scope — UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW
 - Traceability — REQ-UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW-REJECTION-BROWSER-WIRING, GAP-UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/AuthToken/ViewController.php, app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for plugin/view
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed handler and browser cases do not assert this exact user action and resulting UI state. Related handler tests, direct requests and other bindings do not establish it.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW
-- Traceability — REQ-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS-BROWSER-WIRING, GAP-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/ViewController.php, app/modules/web/Presenters/Helpers/Grid/PluginGrid.php
-- Blockers — —
-- Acceptance — The reviewed handler and browser cases do not assert this exact user action and resulting UI state. Related handler tests, direct requests and other bindings do not establish it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for plugin/view
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW
-- Traceability — REQ-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION-BROWSER-WIRING, GAP-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Plugin/ViewController.php, app/modules/web/Presenters/Helpers/Grid/PluginGrid.php
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
@@ -11178,19 +10684,6 @@ The reviewed action and tests do not establish the specific non-authorization fa
 - Sources — app/modules/web/Controllers/Bootstrap/GetEnvironmentController.php, public/js/app-main.js
 - Blockers — —
 - Acceptance — The reviewed action and tests do not establish the specific non-authorization failure trigger and expected response for this broad rejection row. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PLUGIN-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for plugin/view
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches plugin/view through the Web bootstrap. checkView (line 139) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW
-- Traceability — REQ-ACT-GET-PLUGIN-VIEW-SUCCESS-PHP-HTTP, GAP-ACT-GET-PLUGIN-VIEW-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Plugin/ViewController.php, app/modules/web/Presenters/Helpers/Grid/PluginGrid.php, tests/SP/Modules/Web/Controllers/Plugin/PluginTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches plugin/view through the Web bootstrap. checkView (line 139) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-USER-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for user/view
 

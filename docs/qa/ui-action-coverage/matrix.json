@@ -13856,8 +13856,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-INDEX",
       "category": "success",
       "expected_outcome": "PLAIN_TEXT",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-INDEX-REJECTION",
@@ -13866,8 +13866,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-INDEX",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-INDEX-AUTHORIZATION",
@@ -13876,8 +13876,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-INDEX",
       "category": "authorization",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS",
@@ -17726,8 +17726,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "success",
       "expected_outcome": "JSON",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-ENABLE-REJECTION",
@@ -17736,8 +17736,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION",
@@ -17746,8 +17746,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "authorization",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-ENABLE-PERSISTENCE",
@@ -17756,8 +17756,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "persistence",
       "expected_outcome": "Only intended state changes.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-ENABLE-PRESERVATION",
@@ -17766,8 +17766,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "preservation",
       "expected_outcome": "Rejected write preserves relevant state.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-ENABLE-AUDIT",
@@ -17776,8 +17776,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "audit",
       "expected_outcome": null,
-      "applicability": "undetermined",
-      "rationale": "Audit obligation requires controller and service review."
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DISABLE-SUCCESS",
@@ -17786,8 +17786,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "success",
       "expected_outcome": "JSON",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DISABLE-REJECTION",
@@ -17796,8 +17796,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION",
@@ -17806,8 +17806,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "authorization",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DISABLE-PERSISTENCE",
@@ -17816,8 +17816,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "persistence",
       "expected_outcome": "Only intended state changes.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DISABLE-PRESERVATION",
@@ -17826,8 +17826,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "preservation",
       "expected_outcome": "Rejected write preserves relevant state.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DISABLE-AUDIT",
@@ -17836,8 +17836,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "audit",
       "expected_outcome": null,
-      "applicability": "undetermined",
-      "rationale": "Audit obligation requires controller and service review."
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-RESET-SUCCESS",
@@ -17846,8 +17846,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "success",
       "expected_outcome": "JSON",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-RESET-REJECTION",
@@ -17856,8 +17856,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-RESET-AUTHORIZATION",
@@ -17866,8 +17866,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "authorization",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-RESET-PERSISTENCE",
@@ -17876,8 +17876,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "persistence",
       "expected_outcome": "Only intended state changes.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-RESET-PRESERVATION",
@@ -17886,8 +17886,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "preservation",
       "expected_outcome": "Rejected write preserves relevant state.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-RESET-AUDIT",
@@ -17896,8 +17896,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "audit",
       "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for edit.plugin.reset.",
-      "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DELETE-SUCCESS",
@@ -17906,8 +17906,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "success",
       "expected_outcome": "JSON",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DELETE-REJECTION",
@@ -17916,8 +17916,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DELETE-AUTHORIZATION",
@@ -17926,8 +17926,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "authorization",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DELETE-PERSISTENCE",
@@ -17936,8 +17936,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "persistence",
       "expected_outcome": "Only intended state changes.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DELETE-PRESERVATION",
@@ -17946,8 +17946,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "preservation",
       "expected_outcome": "Rejected write preserves relevant state.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-DELETE-AUDIT",
@@ -17956,8 +17956,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "audit",
       "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for delete.plugin, delete.plugin.selection.",
-      "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-NOTIFICATION-CREATE-SUCCESS",
@@ -19076,8 +19076,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-SEARCH",
       "category": "success",
       "expected_outcome": "JSON",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-SEARCH-REJECTION",
@@ -19086,8 +19086,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-SEARCH",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION",
@@ -19096,8 +19096,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-SEARCH",
       "category": "authorization",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-EVENTLOG-SEARCH-SUCCESS",
@@ -20696,8 +20696,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-VIEW",
       "category": "success",
       "expected_outcome": "JSON",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-VIEW-REJECTION",
@@ -20706,8 +20706,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-VIEW",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-VIEW-AUTHORIZATION",
@@ -20716,8 +20716,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-VIEW",
       "category": "authorization",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-ACT-GET-PUBLICLINK-SEARCH-SUCCESS",
@@ -20946,8 +20946,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-INDEX",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS",
@@ -20956,8 +20956,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-INDEX",
       "category": "success",
       "expected_outcome": "200 + render target in `#content`",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION",
@@ -20966,8 +20966,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-INDEX",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-SUCCESS",
@@ -24076,8 +24076,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "success",
       "expected_outcome": "JSON `OK`; reload or refresh",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION",
@@ -24086,8 +24086,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "rejection",
       "expected_outcome": "JSON `ERROR` via `msg.out`; delete refreshes regardless",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK",
@@ -24096,8 +24096,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-ENABLE",
       "category": "read_back",
       "expected_outcome": "Independent read verifies the intended write.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-CANCEL",
@@ -24116,8 +24116,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "success",
       "expected_outcome": "JSON `OK`; reload or refresh",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION",
@@ -24126,8 +24126,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "rejection",
       "expected_outcome": "JSON `ERROR` via `msg.out`; delete refreshes regardless",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK",
@@ -24136,8 +24136,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DISABLE",
       "category": "read_back",
       "expected_outcome": "Independent read verifies the intended write.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-CANCEL",
@@ -24156,8 +24156,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "success",
       "expected_outcome": "JSON `OK`; reload or refresh",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION",
@@ -24166,8 +24166,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "rejection",
       "expected_outcome": "JSON `ERROR` via `msg.out`; delete refreshes regardless",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK",
@@ -24176,8 +24176,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "read_back",
       "expected_outcome": "Independent read verifies the intended write.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL",
@@ -24186,8 +24186,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-RESET",
       "category": "cancel",
       "expected_outcome": "Cancel leaves the record unchanged without a mutation request.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS",
@@ -24196,8 +24196,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "success",
       "expected_outcome": "JSON `OK`; reload or refresh",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION",
@@ -24206,8 +24206,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "rejection",
       "expected_outcome": "JSON `ERROR` via `msg.out`; delete refreshes regardless",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK",
@@ -24216,8 +24216,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "read_back",
       "expected_outcome": "Independent read verifies the intended write.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL",
@@ -24226,8 +24226,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-DELETE",
       "category": "cancel",
       "expected_outcome": "Cancel leaves the record unchanged without a mutation request.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-SUCCESS",
@@ -25276,8 +25276,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-SEARCH",
       "category": "success",
       "expected_outcome": "200 + JSON `data.html` into the grid target",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION",
@@ -25286,8 +25286,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-SEARCH",
       "category": "rejection",
       "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS",
@@ -25296,8 +25296,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-SEARCH",
       "category": "success",
       "expected_outcome": "200 + JSON `data.html` into the grid target",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION",
@@ -25306,8 +25306,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-SEARCH",
       "category": "rejection",
       "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-SUCCESS",
@@ -26356,8 +26356,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-VIEW",
       "category": "success",
       "expected_outcome": "Render the selected row details in a popup.",
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION",
@@ -26366,8 +26366,8 @@
       "backend_action_id": "ACT-GET-PLUGIN-VIEW",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "applicability": "not_applicable",
+      "rationale": "Maintainer removed this plugin management scenario from the coverage backlog in anticipation of retirement with PR #2174 (https://github.com/nuxsmin/sysPass/pull/2174)."
     },
     {
       "id": "SCN-UI-NEW-PUBLICLINK-GRID-SEARCH-B-PUBLICLINK-SEARCH-SUCCESS",
@@ -27414,8 +27414,8 @@
       "scenario_id": "SCN-ACT-GET-PLUGIN-INDEX-SUCCESS",
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PLUGINTEST-PHP-INDEX"
@@ -27424,17 +27424,15 @@
         "EV-TEST-PLUGINTEST-PHP-INDEX",
         "EV-TEST-PLUGINTEST-PHP-INDEX-CURRENT"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-INDEX-REJECTION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-INDEX-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL"
@@ -27443,17 +27441,15 @@
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL",
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-INDEX-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-INDEX-AUTHORIZATION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-INDEX-AUTHORIZATION",
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL"
@@ -27462,9 +27458,7 @@
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL",
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP",
@@ -34999,8 +34993,8 @@
       "scenario_id": "SCN-ACT-GET-PLUGIN-ENABLE-SUCCESS",
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35009,17 +35003,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-ENABLE-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35028,17 +35020,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION",
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35047,17 +35037,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-ENABLE-PERSISTENCE-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-ENABLE-PERSISTENCE",
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE"
@@ -35066,17 +35054,15 @@
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE",
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-ENABLE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-ENABLE-PRESERVATION",
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35085,17 +35071,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-ENABLE-AUDIT",
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
-      "applicability": "undetermined",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35105,17 +35089,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB-5"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DISABLE-SUCCESS",
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35123,17 +35105,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DISABLE-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35141,17 +35121,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION",
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35159,17 +35137,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DISABLE-PERSISTENCE-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DISABLE-PERSISTENCE",
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE"
@@ -35178,17 +35154,15 @@
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE",
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DISABLE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DISABLE-PRESERVATION",
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35196,17 +35170,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DISABLE-AUDIT",
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
-      "applicability": "undetermined",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35215,17 +35187,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-RESET-SUCCESS",
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35234,17 +35204,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-RESET-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35253,17 +35221,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-RESET-AUTHORIZATION",
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35272,17 +35238,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-RESET-PERSISTENCE-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-RESET-PERSISTENCE",
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE"
@@ -35291,17 +35255,15 @@
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE",
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-RESET-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-RESET-PRESERVATION",
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35310,17 +35272,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-RESET-AUDIT",
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35331,17 +35291,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB-6"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DELETE-SUCCESS",
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35350,17 +35308,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DELETE-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35369,17 +35325,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DELETE-AUTHORIZATION",
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35388,17 +35342,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DELETE-PERSISTENCE-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DELETE-PERSISTENCE",
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE"
@@ -35407,17 +35359,15 @@
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE",
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-PLUGINENABLEDISABLESINGLEDELETEUPDATEDBWHILERESETANDBATCHDELETECHARACTERIZEDBSTATE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DELETE-PRESERVATION",
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35426,17 +35376,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB-4"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB",
       "scenario_id": "SCN-ACT-GET-PLUGIN-DELETE-AUDIT",
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -35448,9 +35396,7 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB-7"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP",
@@ -37567,8 +37513,8 @@
       "scenario_id": "SCN-ACT-GET-PLUGIN-SEARCH-SUCCESS",
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PLUGINTEST-PHP-SEARCH"
@@ -37577,17 +37523,15 @@
         "EV-AUDITED-TEST-PLUGINTEST-PHP-SEARCH",
         "EV-AUDITED-TEST-PLUGINTEST-PHP-SEARCH-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-SEARCH-REJECTION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-SEARCH-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL"
@@ -37596,17 +37540,15 @@
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL",
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION",
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL"
@@ -37615,9 +37557,7 @@
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL",
         "EV-AUDITED-TEST-PLUGINOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDPLUGININDEXSEARCHVIEWANDDELETEUNDERREALACL-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP",
@@ -40720,8 +40660,8 @@
       "scenario_id": "SCN-ACT-GET-PLUGIN-VIEW-SUCCESS",
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
-      "applicability": "applicable",
-      "assessment_status": "partial",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PLUGINTEST-PHP-VIEW"
@@ -40730,17 +40670,15 @@
         "EV-AUDITED-TEST-PLUGINTEST-PHP-VIEW",
         "EV-AUDITED-TEST-PLUGINTEST-PHP-VIEW-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-VIEW-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-VIEW-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -40748,17 +40686,15 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP",
       "scenario_id": "SCN-ACT-GET-PLUGIN-VIEW-AUTHORIZATION",
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -40766,9 +40702,7 @@
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP",
@@ -41170,22 +41104,20 @@
       "scenario_id": "SCN-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -41195,23 +41127,19 @@
         "EV-AUDIT-REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING-4",
         "EV-AUDIT-REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING-5"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-NAV-ADMIN-MENU-B-CONFIGMANAGER-INDEX-SUCCESS-BROWSER-WIRING",
@@ -46547,46 +46475,40 @@
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK",
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE-2",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE-3"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-CANCEL-BROWSER-WIRING",
@@ -46607,46 +46529,40 @@
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK",
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE-2",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE-3"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-CANCEL-BROWSER-WIRING",
@@ -46667,128 +46583,112 @@
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK",
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE-2",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE-3"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL",
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING-3"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK",
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE-2",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE-3"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL",
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
-      "applicability": "applicable",
-      "assessment_status": "blocked",
-      "execution_status": "blocked",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
+      "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING-3"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-SUCCESS-BROWSER-WIRING",
@@ -48625,8 +48525,8 @@
       "scenario_id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -48635,17 +48535,15 @@
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-4"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -48654,17 +48552,15 @@
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-4"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -48673,17 +48569,15 @@
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-4"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -48692,9 +48586,7 @@
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING-4"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -50208,31 +50100,27 @@
       "scenario_id": "SCN-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "missing",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS-BROWSER-WIRING-2"
       ],
-      "gap_ids": [
-        "GAP-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-UI-NEW-PUBLICLINK-GRID-SEARCH-B-PUBLICLINK-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -111536,36 +111424,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-PLUGIN-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-INDEX-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-INDEX-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-INDEX-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-INDEX-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-CONFIGMANAGER-INDEX-SUCCESS-PHP-HTTP"
@@ -115236,246 +115094,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate successful response assertion was found for the exact GET route plugin/enable. Repository and other-method evidence is separate.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-ENABLE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-ENABLE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route plugin/enable. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-ENABLE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-ENABLE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-ENABLE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/enable. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-ENABLE-AUDIT-PHP-DB"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DISABLE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate successful response assertion was found for the exact GET route plugin/disable. Repository and other-method evidence is separate.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DISABLE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DISABLE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route plugin/disable. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DISABLE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DISABLE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DISABLE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/disable. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DISABLE-AUDIT-PHP-DB"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-RESET-SUCCESS-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate successful response assertion was found for the exact GET route plugin/reset. Repository and other-method evidence is separate.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-RESET-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-RESET-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route plugin/reset. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-RESET-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-RESET-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-RESET-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/reset. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-RESET-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits edit.plugin.reset. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate successful response assertion was found for the exact GET route plugin/delete. Repository and other-method evidence is separate.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route plugin/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent SQL checks enabled flag, plugin row or plugin-data reset according to the route. The case dispatches POST, so it establishes only shared-controller persistence for the UI GET action. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for plugin/delete. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.plugin, delete.plugin.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
@@ -116582,36 +116200,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches plugin/search through the Web bootstrap. checkSearch (line 124) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-SEARCH-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-SEARCH-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Exact GET receives the denial page or ERROR envelope under the blank-profile case and the controller spy is not allowed to read plugins. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -118156,36 +117744,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-PLUGIN-VIEW-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-VIEW-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches plugin/view through the Web bootstrap. checkView (line 139) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-VIEW-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No reviewed case verifies the applicable rejection response for this exact routed action and method.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PLUGIN-VIEW-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No reviewed case establishes the applicable authorization decision for this exact request boundary. Different-method, nominal and direct-call evidence remain separate.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP"
@@ -118359,36 +117917,6 @@
       "id": "GAP-UI-NAV-ADMIN-MENU-B-SECURITYMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-NAV-ADMIN-MENU-B-SECURITYMANAGER-INDEX-DRAWER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The selected smoke and wiring cases use their configured in-shell trigger, and discovery observes markup. No case clicks this drawer control and asserts the resulting request and rendered page.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-ADMIN-MENU-B-PLUGIN-INDEX-DRAWER-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
@@ -121166,174 +120694,6 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-ENABLE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "improve_fixture",
-      "description": "Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DISABLE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "improve_fixture",
-      "description": "Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "improve_fixture",
-      "description": "Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-RESET-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "improve_fixture",
-      "description": "Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-PLUGIN-STATE-B-PLUGIN-DELETE-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "improve_fixture",
-      "description": "Browser verification needs an installed synthetic plugin with this state. The seeded plugin index and discovery do not expose the row mutation controls.",
-      "blocking_ids": [
-        "BLOCK-PLUGIN"
-      ],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
@@ -122284,46 +121644,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
@@ -122807,26 +122127,6 @@
       "id": "GAP-UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed handler and browser cases do not assert this exact user action and resulting UI state. Related handler tests, direct requests and other bindings do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
