@@ -108,6 +108,46 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         }
     }
 
+    /**
+     * @param array{string, string} $names
+     * @return array{
+     *     session: SessionContext,
+     *     groupNames: array<int, string>,
+     *     expectedFields: list<array{moduleId: int, itemId: int, definitionId: int, data: string, key: null}>
+     * }
+     */
+    private function createDelegatedBatchFixture(array $names): array
+    {
+        $profile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $profile);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 2, 2);
+        $groups = $this->fixtures->get(UserGroupRepository::class);
+        $memberships = $this->fixtures->get(UserToUserGroupRepository::class);
+        $fields = $this->fixtures->get(CustomFieldDataService::class);
+        $groupNames = [];
+        $expectedFields = [];
+        foreach ($names as $name) {
+            $id = $groups->create(new UserGroup(['name' => $name]))->getLastId();
+            $groupNames[$id] = $name;
+            $memberships->add($id, [3]);
+            $field = [
+                'moduleId' => AclActionsInterface::GROUP, 'itemId' => $id, 'definitionId' => 2, 'data' => $name, 'key' => null,
+            ];
+            $fields->create(new CustomFieldData($field));
+            $expectedFields[] = $field;
+        }
+
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($profile);
+        $session->method('getCSRF')->willReturn(null);
+
+        return ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields];
+    }
+
     private function setAccountOwnership(int $id, int $userId, int $groupId, int $private): void
     {
         $accounts = $this->fixtures->get(AccountRepository::class);
@@ -852,34 +892,10 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function deniedBatchDeletionPreservesGroupsMembershipsAndCustomFieldsUnderContention(): void
     {
-        $profile = (new ProfileData())->setMgmGroups(true);
-        $this->setProfile(2, $profile);
-        $this->setOrdinaryFixtureUser(2, 2, 2);
-        $this->setOrdinaryFixtureUser(3, 2, 2);
-        $groups = $this->fixtures->get(UserGroupRepository::class);
-        $memberships = $this->fixtures->get(UserToUserGroupRepository::class);
-        $fields = $this->fixtures->get(CustomFieldDataService::class);
-        $groupNames = [];
-        $expectedFields = [];
-        foreach (['Synthetic removable group', 'Synthetic referenced group'] as $name) {
-            $id = $groups->create(new UserGroup(['name' => $name]))->getLastId();
-            $groupNames[$id] = $name;
-            $memberships->add($id, [3]);
-            $field = [
-                'moduleId' => AclActionsInterface::GROUP, 'itemId' => $id, 'definitionId' => 2, 'data' => $name, 'key' => null,
-            ];
-            $fields->create(new CustomFieldData($field));
-            $expectedFields[] = $field;
-        }
+        ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
+            $this->createDelegatedBatchFixture(['Synthetic removable group', 'Synthetic referenced group']);
         [$removableId, $referencedId] = array_keys($groupNames);
         $this->setAccountOwnership(1, 1, $referencedId, 0);
-
-        $session = $this->createStub(SessionContext::class);
-        $session->method('isLoggedIn')->willReturn(true);
-        $session->method('getAuthCompleted')->willReturn(true);
-        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
-        $session->method('getUserProfile')->willReturn($profile);
-        $session->method('getCSRF')->willReturn(null);
 
         $other = getDbHandler()->getConnection();
         $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
@@ -935,6 +951,80 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
             self::assertSame(3, (int)$lockProbes[$removableId]->fetchColumn());
             $lockProbes[$referencedId]->execute([$referencedId]);
             self::assertSame(1, (int)$lockProbes[$referencedId]->fetchColumn());
+        } finally {
+            $other->rollBack();
+        }
+    }
+
+    #[Test]
+    public function batchDeletionRestoresRowsAndReleasesLocksWhenCleanupFails(): void
+    {
+        ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
+            $this->createDelegatedBatchFixture(['Synthetic rollback group one', 'Synthetic rollback group two']);
+        $ids = array_keys($groupNames);
+        $groups = $this->fixtures->get(UserGroupRepository::class);
+        $memberships = $this->fixtures->get(UserToUserGroupRepository::class);
+
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $memberLock = $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = 3 FOR UPDATE');
+        $fieldLock = $other->prepare(
+            'SELECT itemId FROM CustomFieldData WHERE itemId = ? AND definitionId = 2 AND moduleId = '
+            . AclActionsInterface::GROUP . ' FOR UPDATE'
+        );
+        $failureMessage = 'Synthetic failure after group custom-field cleanup';
+        $cleanup = \DI\decorate(
+            function (CustomFieldDataService $production) use (
+                $ids, $groups, $memberships, $other, $memberLock, $fieldLock, $failureMessage
+            ): CustomFieldDataService {
+                $observer = $this->createMock(CustomFieldDataService::class);
+                $observer->expects(self::once())->method('delete')->willReturnCallback(
+                    static function (array $deletedIds, int $module) use (
+                        $production, $ids, $groups, $memberships, $other, $memberLock, $fieldLock, $failureMessage
+                    ): never {
+                        self::assertEqualsCanonicalizing($ids, $deletedIds);
+                        self::assertSame(AclActionsInterface::GROUP, $module);
+                        $production->delete($deletedIds, $module);
+                        foreach ($ids as $id) {
+                            self::assertSame(0, $groups->getById($id)->getNumRows());
+                            self::assertSame(0, $memberships->getById($id)->getNumRows());
+                            self::assertSame([], $production->getBy($module, $id));
+                        }
+                        self::assertSame(1205, self::probeLock($other, $memberLock, $ids[0]));
+                        self::assertSame(1205, self::probeLock($other, $fieldLock, $ids[0]));
+                        throw QueryException::error($failureMessage);
+                    }
+                );
+                return $observer;
+            }
+        );
+        $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+            Context::class => $session,
+            SessionContext::class => $session,
+            CustomFieldDataService::class => $cleanup,
+        ]);
+        $this->assertResponseWasDispatched($response);
+        $json = $this->decodeJson($response['body']);
+        self::assertSame('ERROR', $json['status'] ?? null);
+        self::assertSame($failureMessage, $json['description'] ?? null);
+
+        $other->beginTransaction();
+        try {
+            // Locking reads verify the restored rows are also unlocked by the failed request.
+            $restoredGroups = $other->prepare('SELECT id, name FROM UserGroup WHERE id IN (?, ?) ORDER BY id FOR UPDATE');
+            $restoredGroups->execute($ids);
+            self::assertSame($groupNames, $restoredGroups->fetchAll(\PDO::FETCH_KEY_PAIR));
+            $restoredMembers = $other->prepare(
+                'SELECT userGroupId, userId FROM UserToUserGroup WHERE userGroupId IN (?, ?) ORDER BY userGroupId FOR UPDATE'
+            );
+            $restoredMembers->execute($ids);
+            self::assertSame([[$ids[0], 3], [$ids[1], 3]], $restoredMembers->fetchAll(\PDO::FETCH_NUM));
+            $restoredFields = $other->prepare(
+                'SELECT moduleId, itemId, definitionId, data, `key` FROM CustomFieldData
+                 WHERE itemId IN (?, ?) AND moduleId = ? ORDER BY itemId, definitionId FOR UPDATE'
+            );
+            $restoredFields->execute([...$ids, AclActionsInterface::GROUP]);
+            self::assertSame($expectedFields, $restoredFields->fetchAll(\PDO::FETCH_ASSOC));
         } finally {
             $other->rollBack();
         }
