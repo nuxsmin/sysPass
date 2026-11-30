@@ -219,8 +219,10 @@ test('bulk User Group delete displays a synthetic ERROR and reloads the active t
     await expect(page.locator('.toast-success')).toHaveCount(0);
     const read = await page.request.get(`/index.php?r=userGroup/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
     expect(read.status()).toBe(200);
-    const body = await read.text();
-    for (const name of names) expect(body).toContain(name);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    for (const id of ids) expect(body.data.html).toContain(`data-item-id="${id}"`);
+    for (const name of names) expect(body.data.html).toContain(name);
   } finally {
     page.off('request', onRequest);
     await page.unroute('**/index.php?**');
@@ -292,6 +294,65 @@ test('User Group delete removes a disposable group through the rendered row', as
   } finally {
     page.off('request', onRequest);
     if (id && security) await page.request.get(`/index.php?r=userGroup/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    tracker.dispose();
+  }
+});
+
+test('bulk User Group delete cancellation preserves selected groups', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const ids = [String(FIXTURE.ids.groups.demo), String(FIXTURE.ids.groups.restricted)];
+  const names = [FIXTURE.names.demoGroup, FIXTURE.names.restrictedGroup];
+  let deletes = 0;
+  let refreshes = 0;
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() !== 'GET') return;
+    const action = parseActionRoute(request.url());
+    if (action === 'userGroup/delete') deletes++;
+    if (action === 'accessManager/index') refreshes++;
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    const security = await page.evaluate(() => (0, eval)('sysPassApp').sk.get());
+    const grid = page.locator('#data-table-tblGroups');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    for (const [index, id] of ids.entries()) {
+      const row = grid.locator(`tr[data-item-id="${id}"]`);
+      await expect(row).toContainText(names[index]!);
+      await row.locator('label.mdl-checkbox').click();
+      await expect(row).toHaveClass(/is-selected/);
+    }
+    const control = panel.locator('[data-onclick="appMgmt/delete"][data-selection="#data-table-tblGroups"]');
+    await expect(control).toHaveAttribute('data-action-route', 'userGroup/delete');
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    page.on('request', onRequest);
+    await panel.locator('#menu-tblGroups-menu-lower-right').click();
+    await control.click();
+    const dialog = page.locator('#orrsDiag');
+    await expect(dialog.locator('#alert-text')).toBeVisible();
+    const cancel = dialog.locator('#negative');
+    const label = await cancel.innerText();
+    expect(label.trim().length).toBeGreaterThan(0);
+    const since = Date.now();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+    await tracker.waitForQuiet(since);
+    expect(deletes).toBe(0);
+    expect(refreshes).toBe(0);
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+    const read = await page.request.get(`/index.php?r=userGroup/search&sk=${encodeURIComponent(security)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    for (const [index, id] of ids.entries()) {
+      expect(body.data.html).toContain(`data-item-id="${id}"`);
+      expect(body.data.html).toContain(names[index]!);
+    }
+  } finally {
+    page.off('request', onRequest);
     tracker.dispose();
   }
 });

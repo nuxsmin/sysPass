@@ -44297,18 +44297,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPDELETE-WRITE-SPEC-TS-BULK-USER-GROUP-DELETE-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-USERGROUPDELETE-WRITE-SPEC-TS-BULK-USER-GROUP-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED"
       ],
       "evidence_ids": [
         "EV-TEST-USERGROUPDELETE-WRITE-SPEC-TS-BULK-USER-GROUP-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-USERGROUPDELETE-WRITE-SPEC-TS-BULK-USER-GROUP-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-USERGROUPDELETE-WRITE-SPEC-TS-BULK-USER-GROUP-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED",
+        "EV-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d176cbb14af292ae009296b0d1e509c960ce50e3"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -44333,16 +44335,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2",
+        "EV-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED",
+        "EV-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d176cbb14af292ae009296b0d1e509c960ce50e3"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-SUCCESS-BROWSER-WIRING",
@@ -59384,6 +59389,40 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 301
+      },
+      "case": "bulk User Group delete cancellation preserves selected groups",
+      "layer": "browser_wiring",
+      "assertions": "Rendered selection confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, both rows remain selected and both groups remain independently readable.",
+      "mocking": "Live fixture; no delete is sent.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 146
+      },
+      "case": "bulk User Group delete displays a synthetic ERROR and reloads the active tab",
+      "layer": "browser_wiring",
+      "assertions": "Rendered selection confirmation sends both IDs in items[]; intercepted HTTP 200 ERROR displays an error toast, refreshes the active tab and an independent search finds both group IDs.",
+      "mocking": "Intercepted synthetic ERROR with live independent read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -112469,6 +112508,78 @@
       "case_titles": [
         "User Group delete removes a disposable group through the rendered row"
       ]
+    },
+    {
+      "id": "EV-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "d176cbb14af292ae009296b0d1e509c960ce50e3",
+      "test_id": "TEST-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 301
+      },
+      "detail": "Rendered selection confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, both rows remain selected and both groups remain independently readable.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "d176cbb14af292ae009296b0d1e509c960ce50e3",
+      "test_id": "TEST-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-DELETE-SELECTION-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 301
+      },
+      "detail": "Rendered selection confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, both rows remain selected and both groups remain independently readable.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk User Group delete cancellation preserves selected groups"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "d176cbb14af292ae009296b0d1e509c960ce50e3",
+      "test_id": "TEST-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 146
+      },
+      "detail": "Rendered selection confirmation sends both IDs in items[]; intercepted HTTP 200 ERROR displays an error toast, refreshes the active tab and an independent search finds both group IDs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "d176cbb14af292ae009296b0d1e509c960ce50e3",
+      "test_id": "TEST-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-DELETE-SELECTION-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 146
+      },
+      "detail": "Rendered selection confirmation sends both IDs in items[]; intercepted HTTP 200 ERROR displays an error toast, refreshes the active tab and an independent search finds both group IDs.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk User Group delete displays a synthetic ERROR and reloads the active tab"
+      ]
     }
   ],
   "gaps": [
@@ -120283,32 +120394,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -126186,6 +126277,25 @@
       "artifact_sha256": "61383316b54e98e7444fc3335b608427b990580fdb22fcaebd81d7220652080d",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.VjNaN8-20261130T180424Z/junit.xml",
       "case_artifact_sha256": "87135372938416fe23a0bbc31c2e683ce535fe5bd0d8ecb095b3186008431928"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-DELETE-SELECTION-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; five browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.95c5Qr-20261130T182016Z/run-summary.json",
+      "commit": "d176cbb14af292ae009296b0d1e509c960ce50e3",
+      "external_run_id": "sp-ui-smoke.95c5Qr-20261130T182016Z",
+      "artifact_sha256": "0550e8f22f740789791f1a220a4a36c5d49bc487b576eac33e4e61ad4f2fa1f6",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.95c5Qr-20261130T182016Z/junit.xml",
+      "case_artifact_sha256": "8130b90d3a4a481e6933ac622063bcd9cdaf03da432c14c13a3d08924e1529b0"
     }
   ],
   "unmapped_routes": [

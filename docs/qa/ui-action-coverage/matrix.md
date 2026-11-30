@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 42 additional entries, 232 binding records and 160 resolved controller mappings out of 160 action records.
 
-1348 scenarios, 1348 verification requirements and 445 assertion-mapped test cases.
+1348 scenarios, 1348 verification requirements and 447 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 118 | 1190 | 9.9% | 118 | 444 | 2 | 485 | 141 | 0 | 76 | 82 | 0 |
-| Execution-verified requirements | 118 | 1190 | 9.9% | 118 | 444 | 2 | 485 | 141 | 0 | 76 | 82 | 0 |
+| All requirements | 120 | 1190 | 10.1% | 120 | 443 | 2 | 484 | 141 | 0 | 76 | 82 | 0 |
+| Execution-verified requirements | 120 | 1190 | 10.1% | 120 | 443 | 2 | 484 | 141 | 0 | 76 | 82 | 0 |
 | module / accounts | 75 | 231 | 32.5% | 75 | 83 | 0 | 50 | 23 | 0 | 17 | 2 | 0 |
 | module / accounts/shared | 0 | 24 | 0.0% | 0 | 20 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 37 | 685 | 5.4% | 37 | 226 | 0 | 365 | 57 | 0 | 37 | 57 | 0 |
+| module / administration | 39 | 685 | 5.7% | 39 | 225 | 0 | 364 | 57 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,10 +47,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 5 | 79 | 6.3% | 5 | 23 | 2 | 19 | 30 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 1 | 141 | 0.7% | 1 | 76 | 0 | 37 | 27 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 67 | 691 | 9.7% | 67 | 239 | 2 | 321 | 62 | 0 | 0 | 50 | 0 |
+| priority / P1 | 69 | 691 | 10.0% | 69 | 238 | 2 | 320 | 62 | 0 | 0 | 50 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
-| testing_layer / browser_wiring | 77 | 423 | 18.2% | 77 | 50 | 2 | 223 | 71 | 0 | 60 | 30 | 0 |
+| testing_layer / browser_wiring | 79 | 423 | 18.7% | 79 | 49 | 2 | 222 | 71 | 0 | 60 | 30 | 0 |
 | testing_layer / browser_write | 8 | 72 | 11.1% | 8 | 13 | 0 | 51 | 0 | 0 | 16 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -61,7 +61,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 2 | 70 | 2.9% | 2 | 0 | 0 | 62 | 6 | 0 | 0 | 5 | 0 |
 | scenario_type / authorization | 2 | 153 | 1.3% | 2 | 100 | 0 | 51 | 0 | 0 | 0 | 7 | 0 |
-| scenario_type / cancel | 8 | 28 | 28.6% | 8 | 0 | 0 | 20 | 0 | 0 | 0 | 12 | 0 |
+| scenario_type / cancel | 9 | 28 | 32.1% | 9 | 0 | 0 | 19 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_success | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 2 | 69 | 2.9% | 2 | 49 | 0 | 18 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 2 | 69 | 2.9% | 2 | 26 | 0 | 41 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 8 | 72 | 11.1% | 8 | 13 | 0 | 51 | 0 | 0 | 16 | 4 | 0 |
-| scenario_type / rejection | 14 | 330 | 4.2% | 14 | 77 | 0 | 113 | 126 | 0 | 30 | 26 | 0 |
+| scenario_type / rejection | 15 | 330 | 4.5% | 15 | 76 | 0 | 113 | 126 | 0 | 30 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | php_http / success | 6 | 153 | 3.9% | 6 | 142 | 0 | 5 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 3 | 153 | 2.0% | 3 | 57 | 0 | 30 | 63 | 0 | 0 | 7 | 0 |
 | browser_wiring / success | 20 | 178 | 11.2% | 20 | 28 | 2 | 120 | 8 | 0 | 30 | 8 | 0 |
-| browser_wiring / rejection | 11 | 177 | 6.2% | 11 | 20 | 0 | 83 | 63 | 0 | 30 | 9 | 0 |
+| browser_wiring / rejection | 12 | 177 | 6.8% | 12 | 19 | 0 | 83 | 63 | 0 | 30 | 9 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,7 +103,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 125 | 0 | 0 | 0 | 388 | 0 |
+| browser_wiring | 126 | 0 | 0 | 0 | 387 | 0 |
 | browser_write | 17 | 0 | 0 | 0 | 75 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -204,7 +204,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USER-DELETE | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USER-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USER-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USER-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USER-DELETE-AUDIT-PHP-DB |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USER-DELETE | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USER-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USER-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USER-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USER-DELETE-AUDIT-PHP-DB |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USERGROUP-DELETE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB |
-| UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USERGROUP-DELETE | partial | missing / undefined | missing | partial | partial | P1 | GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING |
+| UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USERGROUP-DELETE | partial | missing / undefined | missing | covered | partial | P1 | GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USERPROFILE-DELETE | partial | missing / undefined | missing | partial | partial | P1 | GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-READ-BACK-BROWSER-WRITE GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USERPROFILE-DELETE | partial | missing / undefined | missing | partial | partial | P1 | GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION-READ-BACK-BROWSER-WRITE GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION-CANCEL-BROWSER-WIRING |
 | UI-ADM-USER-EDITPASS | administration | UI-ADM-USER-EDITPASS-B-USER-EDITPASS · `#data-table-tblUsers [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`; `#frmUpdUsrPass` | ACT-GET-USER-EDITPASS | partial | partial | covered | missing | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING |
@@ -806,6 +806,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USERGROUP-DELETE-ROW-CANCEL-REVIEWED | [tests/ui/specs/userGroupDelete.write.spec.ts:93](../../../tests/ui/specs/userGroupDelete.write.spec.ts#L93) | WRITE | Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same group ID and name in the grid and independent authorized search. |
 | TEST-USERGROUP-DELETE-ROW-REJECTION-REVIEWED | [tests/ui/specs/userGroupDelete.write.spec.ts:15](../../../tests/ui/specs/userGroupDelete.write.spec.ts#L15) | WRITE | Rendered row confirmation dispatches the group ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved group ID and name. |
 | TEST-USERGROUP-DELETE-ROW-SUCCESS | [tests/ui/specs/userGroupDelete.write.spec.ts:231](../../../tests/ui/specs/userGroupDelete.write.spec.ts#L231) | WRITE | Creates a disposable synthetic group; rendered row confirmation dispatches the live GET for its ID, checks HTTP 200 OK and Group deleted toast, refreshes the active tab, and independently searches for absence of the group ID and name. |
+| TEST-USERGROUP-DELETE-SELECTION-CANCEL-REVIEWED | [tests/ui/specs/userGroupDelete.write.spec.ts:301](../../../tests/ui/specs/userGroupDelete.write.spec.ts#L301) | WRITE | Rendered selection confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, both rows remain selected and both groups remain independently readable. |
+| TEST-USERGROUP-DELETE-SELECTION-REJECTION-REVIEWED | [tests/ui/specs/userGroupDelete.write.spec.ts:146](../../../tests/ui/specs/userGroupDelete.write.spec.ts#L146) | WRITE | Rendered selection confirmation sends both IDs in items[]; intercepted HTTP 200 ERROR displays an error toast, refreshes the active tab and an independent search finds both group IDs. |
 
 ## Execution
 
@@ -860,6 +862,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.CRwmhP-20261130T174916Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.CRwmhP-20261130T174916Z/run-summary.json | Explicit spec selection on dirty checkout; seven browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory. |
 | sp-ui-smoke.4dE1I5-20261130T175648Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.4dE1I5-20261130T175648Z/run-summary.json | Explicit spec selection on dirty checkout; 3 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory. |
 | sp-ui-smoke.VjNaN8-20261130T180424Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.VjNaN8-20261130T180424Z/run-summary.json | Explicit spec selection on dirty checkout; four browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory. |
+| sp-ui-smoke.95c5Qr-20261130T182016Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.95c5Qr-20261130T182016Z/run-summary.json | Explicit spec selection on dirty checkout; five browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory. |
 
 ## Blockers and limits
 
