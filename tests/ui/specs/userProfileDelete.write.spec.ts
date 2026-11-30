@@ -267,3 +267,62 @@ test('User Profile delete removes a disposable profile through the rendered row'
     tracker.dispose();
   }
 });
+
+test('bulk User Profile delete cancellation preserves selected profiles', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const ids = [String(FIXTURE.ids.profiles.demo), String(FIXTURE.ids.profiles.restricted)];
+  const names = [FIXTURE.names.demoProfile, FIXTURE.names.restrictedProfile];
+  let deletes = 0;
+  let refreshes = 0;
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() !== 'GET') return;
+    const action = parseActionRoute(request.url());
+    if (action === 'userProfile/delete') deletes++;
+    if (action === 'accessManager/index') refreshes++;
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    const security = await page.evaluate(() => (0, eval)('sysPassApp').sk.get());
+    const grid = page.locator('#data-table-tblProfiles');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    for (const [index, id] of ids.entries()) {
+      const row = grid.locator(`tr[data-item-id="${id}"]`);
+      await expect(row).toContainText(names[index]!);
+      await row.locator('label.mdl-checkbox').click();
+      await expect(row).toHaveClass(/is-selected/);
+    }
+    const control = panel.locator('[data-onclick="appMgmt/delete"][data-selection="#data-table-tblProfiles"]');
+    await expect(control).toHaveAttribute('data-action-route', 'userProfile/delete');
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    page.on('request', onRequest);
+    await panel.locator('#menu-tblProfiles-menu-lower-right').click();
+    await control.click();
+    const dialog = page.locator('#orrsDiag');
+    await expect(dialog.locator('#alert-text')).toBeVisible();
+    const cancel = dialog.locator('#negative');
+    const label = await cancel.innerText();
+    expect(label.trim().length).toBeGreaterThan(0);
+    const since = Date.now();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+    await tracker.waitForQuiet(since);
+    expect(deletes).toBe(0);
+    expect(refreshes).toBe(0);
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+    const read = await page.request.get(`/index.php?r=userProfile/search&sk=${encodeURIComponent(security)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    for (const [index, id] of ids.entries()) {
+      expect(body.data.html).toContain(`data-item-id="${id}"`);
+      expect(body.data.html).toContain(names[index]!);
+    }
+  } finally {
+    page.off('request', onRequest);
+    tracker.dispose();
+  }
+});
