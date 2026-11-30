@@ -1252,8 +1252,85 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[RunInSeparateProcess]
-    public function offlineRevocationClearsCodesRevivedByRestoringOneBackupSnapshot(): void
+    public function changingOnlyTheEmptyTargetSetRequiresFreshOfflineResetConfirmation(): void
+    {
+        [$pdo, $lock, $recovery] = $this->offlineResetFixture();
+        $lock->acquire();
+        try {
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            $case = $recovery->inspectOfflineReset(1);
+            self::assertNotNull($case);
+
+            $pdo->prepare('UPDATE TotpRecoverySet SET setGeneration = ? WHERE userId = 1')
+                ->execute([$version->nextSet()->setGeneration]);
+            self::assertNotEquals($version, $recovery->currentVersion(1));
+            self::assertSame([], $this->rows($pdo, 'TotpRecoveryVerifier'));
+            self::assertFalse($recovery->resetLastAdministrator($case, null, null));
+            self::assertNull($recovery->resetMarker(1));
+            self::assertFalse($recovery->offlineResetWasCommitted(1, $case->operationId));
+
+            $freshCase = $recovery->inspectOfflineReset(1);
+            self::assertNotNull($freshCase);
+            self::assertTrue($recovery->resetLastAdministrator($freshCase, null, null));
+            self::assertTrue($recovery->offlineResetWasCommitted(1, $freshCase->operationId));
+        } finally {
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function anotherUsersRemainingVerifierBlocksOfflineReset(): void
+    {
+        [$pdo, $lock, $recovery] = $this->offlineResetFixture();
+        $lock->acquire();
+        try {
+            $targetVersion = $recovery->currentVersion(1);
+            self::assertNotNull($targetVersion);
+            $case = $recovery->inspectOfflineReset(1);
+            self::assertNotNull($case);
+
+            $otherVersion = $recovery->currentVersion(2);
+            self::assertNotNull($otherVersion);
+            self::assertNotNull($recovery->regenerate(...self::mutation($otherVersion)));
+            $pdo->exec('DELETE FROM TotpRecoveryVerifier WHERE userId = 2 AND slot <> 1');
+            self::assertSame([2], array_map('intval', array_column($this->rows($pdo, 'TotpRecoveryVerifier'), 'userId')));
+            self::assertEquals($targetVersion, $recovery->currentVersion(1));
+            self::assertNull($recovery->inspectOfflineReset(1));
+            self::assertFalse($recovery->resetLastAdministrator($case, null, null));
+            self::assertNull($recovery->resetMarker(1));
+            self::assertFalse($recovery->offlineResetWasCommitted(1, $case->operationId));
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** @return array{PDO, MasterPasswordRequestLock, TotpRecoveryStorage} */
+    private function offlineResetFixture(): array
+    {
+        $pdo = $this->restoreDatabaseWithUsers();
+        $insertConfig = $pdo->prepare('INSERT INTO Config (parameter, value) VALUES (?, ?)');
+        $insertConfig->execute(['masterPwd', Hash::hashMasterKey(self::OLD)]);
+        $config = (new ConfigData())->setDbHost((string)getenv('DB_SERVER'))
+            ->setDbName($pdo->query('SELECT DATABASE()')->fetchColumn())
+            ->setDbUser('root')->setDbPass((string)getenv('DB_PASS'))->setInstalled(true);
+        $lock = new MasterPasswordRequestLock($config, new PDOWrapper());
+        $keys = $this->createStub(MasterKeyStore::class);
+        $keys->method('get')->willReturn(self::OLD);
+        $enrollments = new TotpEnrollmentStorage($this->storage($pdo), $keys, $lock, new Crypt());
+        $lock->acquire();
+        try {
+            $pdo->exec('UPDATE User SET isAdminApp = 1 WHERE id = 1');
+            $enrollments->create(new TotpEnrollment(1, true, 'active synthetic seed'));
+            $enrollments->create(new TotpEnrollment(2, false, 'inactive synthetic seed'));
+        } finally {
+            $lock->release();
+        }
+
+        return [$pdo, $lock, $this->recovery($pdo, $lock, $enrollments)];
+    }
+
+    private function restoreDatabaseWithUsers(): PDO
     {
         $pdo = $this->isolatedDatabase();
         $pdo->exec('SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED');
@@ -1266,6 +1343,15 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $pdo->exec("INSERT INTO User (id, name, userGroupId, login, pass, userProfileId, hashSalt) VALUES
             (1, 'first', 1, 'first', 'synthetic hash', 1, 'synthetic salt'),
             (2, 'second', 1, 'second', 'synthetic hash', 1, 'synthetic salt')");
+
+        return $pdo;
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function offlineRevocationClearsCodesRevivedByRestoringOneBackupSnapshot(): void
+    {
+        $pdo = $this->restoreDatabaseWithUsers();
         $storage = $this->storage($pdo);
         $events = $this->createStub(EventDispatcherInterface::class);
         $database = new Database($storage, $events);
@@ -1516,7 +1602,32 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertNull($restoredRecovery->resetMarker(1));
             self::assertFalse($restoredRecovery->offlineResetWasCommitted(1, $case->operationId));
             $validatedKeys->clear();
+        } finally {
+            $lock->release();
+        }
 
+        // The operator tries restricted sign-in before falling back to the CLI.
+        $this->restoreIngress->setPhase('restricted');
+        $this->assertIngressClosed(false);
+        session_id('');
+        [$challenge] = $this->restoreWebRequest($webDependencies, 'login/login', []);
+        self::assertNotNull($challenge->getPendingLogin());
+        [$denied, $response] = $this->restoreWebRequest($webDependencies, 'login/challenge', [
+            'action' => 'authenticator',
+            'csrf' => $challenge->getCSRF(),
+            'totpCode' => 'invalid',
+        ]);
+        self::assertSame('ERROR', json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR)['status']);
+        self::assertFalse($denied->getAuthCompleted());
+        $this->restoreIngress->setPhase('closed');
+        $this->assertIngressClosed(true);
+        self::assertCount(1, $this->rows($pdo, 'TotpRecoverySet'));
+        self::assertSame([], $this->rows($pdo, 'TotpRecoveryVerifier'));
+
+        $lock->acquire();
+        try {
+            $tester->setInputs([self::OLD]);
+            self::assertSame(1, $tester->execute(['--offline' => true, '--verify-only' => true]));
             $reset->setInputs([self::NEW]);
             self::assertSame(1, $reset->execute($arguments));
             $reset->setInputs([self::OLD, 'RESET 2 second']);
@@ -1531,6 +1642,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertSame(1, $reset->execute($arguments));
             self::assertEquals($first, $enrollments->find(1));
             self::assertNull($restoredRecovery->resetMarker(1));
+            self::assertCount(1, $this->rows($pdo, 'TotpRecoverySet'));
             $pdo->exec('DROP TRIGGER reject_offline_audit');
 
             $usersBeforeReset = $pdo->query('SELECT * FROM User ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);

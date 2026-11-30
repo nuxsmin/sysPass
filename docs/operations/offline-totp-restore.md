@@ -27,6 +27,8 @@ A database snapshot can contain recovery codes that were spent or replaced after
 
 Use this path after revocation verification, with the deployment still isolated and a build that supports restricted Web re-enrollment. Independently verify the designated administrator's identity and account through your organization's process. Record the restore and verification in the operator record. Keep identity documents and secrets out of the CLI and application audit.
 
+After an unsuccessful restricted sign-in, close the restricted entry point and drain in-flight requests before running the reset. A failed TOTP check can recreate recovery-set metadata without issuing any codes. The reset can proceed with that metadata if revocation was already verified and isolation held. It refuses to proceed while any recovery verifier remains. The standalone `--verify-only` command still requires both tables to be empty. If revocation verification is missing, another write may have occurred, or the state is uncertain, re-establish exclusion and repeat revocation and verification before resetting. Keep general ingress closed throughout.
+
 ```sh
 php cli.php sp:totp:reset-last-administrator --offline USER_ID
 ```

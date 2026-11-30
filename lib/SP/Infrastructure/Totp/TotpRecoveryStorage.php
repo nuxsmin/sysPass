@@ -191,12 +191,9 @@ final readonly class TotpRecoveryStorage implements
         if ($enrollment === false) {
             return null;
         }
+        // A failed restricted challenge may recreate set metadata without issuing codes.
+        $version = $this->lockAndReadVersion($connection, $targetId);
         $codesRevoked = $this->execute(
-            $connection,
-            'check_recovery_sets_revoked',
-            'SELECT userId FROM TotpRecoverySet LIMIT 1 FOR UPDATE',
-            []
-        )->fetchColumn() === false && $this->execute(
             $connection,
             'check_verifiers_revoked',
             'SELECT userId FROM TotpRecoveryVerifier LIMIT 1 FOR UPDATE',
@@ -211,7 +208,7 @@ final readonly class TotpRecoveryStorage implements
         )->fetch(PDO::FETCH_ASSOC);
 
         return $target->mayResetOffline($active, $codesRevoked, isset($webState['resetMarker']))
-            ? $user + $enrollment + ['webState' => $webState]
+            ? $user + $enrollment + ['webState' => $webState, 'recoveryVersion' => $version]
             : null;
     }
 
