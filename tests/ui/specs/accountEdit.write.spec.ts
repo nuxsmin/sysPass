@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 import { accountCreateContract } from '../src/contracts';
 import { FIXTURE, RESTRICTED_CREDENTIALS } from '../src/fixture';
@@ -597,109 +598,133 @@ test('account password edit displays a synthetic error without navigating', asyn
   }
 });
 
-test('account edit displays a synthetic warning without navigating or persisting', async ({ sessionPage: { page, context, session } }) => {
-  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
-  const message = 'Synthetic edit warning';
-  let saves = 0;
-  let navigations = 0;
-  try {
-    const id = await createAccount(page, tracker, session);
-    const envelope = { status: 'WARNING', description: message, messages: [], data: { itemId: id, nextAction: 'account/view' } };
-    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
-    const oldName = await page.locator('#name').inputValue();
-    const newName = `Synthetic warning edit ${Date.now()}`;
-    await page.locator('#name').fill(newName);
-    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
-    page.on('request', (request) => {
-      if (request.method() === 'POST' && matchesSave(request.url(), id)) saves++;
-      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/view/${id}`) navigations++;
-    });
-    await page.route('**/index.php?**', async (route) => {
-      if (route.request().method() === 'POST' && matchesSave(route.request().url(), id)) {
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope) });
-      } else await route.continue();
-    });
-    const since = Date.now();
-    const responsePromise = page.waitForResponse((response) => response.request().method() === 'POST' && matchesSave(response.url(), id));
-    await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
-    const response = await responsePromise;
-    expect(response.status()).toBe(200);
-    expect(await response.json()).toEqual(envelope);
-    expect(new URLSearchParams(response.request().postData() ?? '').get('name')).toBe(newName);
-    await expect(page.locator('.toast-warning').filter({ hasText: message })).toBeVisible();
-    await expect(page.locator('.toast-success')).toHaveCount(0);
-    await tracker.waitForQuiet(since);
-    expect(saves).toBe(1);
-    expect(navigations).toBe(0);
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-action-route', 'account/saveEdit');
-    await expect(page.locator('#name')).toHaveValue(newName);
-    const read = await page.request.get(`/index.php?r=account/view/${id}`);
-    expect(read.status()).toBe(200);
-    const markup = await read.text();
-    expect(markup).toContain(oldName);
-    expect(markup).not.toContain(newName);
-  } finally {
-    await page.unroute('**/index.php?**');
-    tracker.dispose();
-  }
-});
+for (const outcome of ['WARNING', 'ERROR'] as const) {
+  test(`account edit displays a synthetic ${outcome.toLowerCase()} without navigating or persisting`, async ({ sessionPage: { page, context, session } }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    try {
+      const id = await createAccount(page, tracker, session);
+      const editUrl = `/index.php?r=account/edit/${id}`;
+      const viewRoute = `account/view/${id}`;
+      await page.goto(editUrl, { waitUntil: 'domcontentloaded' });
+      const form = page.locator('#frmAccount');
+      await expect(form).toHaveAttribute('data-action-route', 'account/saveEdit');
+      await expect(form).toHaveAttribute('data-item-id', String(id));
+      const renderedEditUrl = page.url();
+      const nameField = form.locator('#name');
+      const oldName = await nameField.inputValue();
+      expect(oldName).not.toBe('');
+      const newName = `Synthetic proposed ${outcome.toLowerCase()} edit ${Date.now()}`;
+      const assertPersistedName = async () => {
+        const read = await page.request.get(`/index.php?r=${viewRoute}`);
+        expect(read.status()).toBe(200);
+        const markup = await read.text();
+        expect(markup.includes(oldName), 'the account view contains the original name').toBe(true);
+        expect(markup.includes(newName), 'the account view excludes the proposed name').toBe(false);
+      };
+      await assertPersistedName();
+      await nameField.fill(newName);
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
 
-test('account edit displays a synthetic error without navigating or persisting', async ({ sessionPage: { page, context, session } }) => {
-  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
-  try {
-    const id = await createAccount(page, tracker, session);
-    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
-    const oldName = await page.locator('#name').inputValue();
-    const newName = `Synthetic edit ${Date.now()}`;
-    await page.locator('#name').fill(newName);
-    await page.route('**/index.php?**', async (route) => {
-      const request = route.request();
-      if (request.method() === 'POST' && matchesSave(request.url(), id)) {
-        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ERROR', description: 'Synthetic edit failure', messages: [], data: null }) });
-      } else await route.continue();
-    });
-    const responsePromise = page.waitForResponse((response) => response.request().method() === 'POST' && matchesSave(response.url(), id));
-    await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
-    const response = await responsePromise;
-    expect(response.status()).toBe(200);
-    expect(await response.json()).toEqual({ status: 'ERROR', description: 'Synthetic edit failure', messages: [], data: null });
-    expect(new URLSearchParams(response.request().postData() ?? '').get('name')).toBe(newName);
-    await expect(page.locator('.toast-error').filter({ hasText: 'Synthetic edit failure' })).toBeVisible();
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-action-route', 'account/saveEdit');
-    await expect(page.locator('#name')).toHaveValue(newName);
-    const read = await page.request.get(`/index.php?r=account/view/${id}`);
-    expect(read.status()).toBe(200);
-    expect(await read.text()).toContain(oldName);
-  } finally {
-    await page.unroute('**/index.php?**');
-    tracker.dispose();
-  }
-});
+      const message = `Synthetic edit ${outcome.toLowerCase()}`;
+      const envelope = {
+        status: outcome,
+        description: message,
+        messages: [],
+        data: outcome === 'WARNING' ? { itemId: id, nextAction: 'account/view' } : null,
+      };
+      const isSaveRequest = (request: PlaywrightRequest) =>
+        request.method() === 'POST' && matchesSave(request.url(), id);
+      await page.route('**/index.php?**', async (route) => {
+        if (isSaveRequest(route.request())) {
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope) });
+        } else await route.continue();
+      });
+
+      let saves = 0;
+      let viewRequests = 0;
+      const observeRequest = (request: PlaywrightRequest) => {
+        if (isSaveRequest(request)) saves++;
+        if (request.method() === 'GET' && parseActionRoute(request.url()) === 'account/view') viewRequests++;
+      };
+      page.on('request', observeRequest);
+      try {
+        const since = Date.now();
+        const responsePromise = page.waitForResponse((response) => isSaveRequest(response.request()));
+        await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
+        const response = await responsePromise;
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toEqual(envelope);
+        expect(new URLSearchParams(response.request().postData() ?? '').get('name')).toBe(newName);
+        await expect(page.locator(`.toast-${outcome.toLowerCase()}`).filter({ hasText: message })).toBeVisible();
+        await tracker.waitForQuiet(since);
+        await expect(page.locator('.toast-success')).toHaveCount(0);
+        await expect(page).toHaveURL(renderedEditUrl);
+        await expect(form).toHaveAttribute('data-item-id', String(id));
+        await expect(nameField).toHaveValue(newName);
+        expect(saves).toBe(1);
+        expect(viewRequests).toBe(0);
+      } finally {
+        page.off('request', observeRequest);
+      }
+      await assertPersistedName();
+    } finally {
+      await page.unroute('**/index.php?**');
+      tracker.dispose();
+    }
+  });
+}
 
 test('account edit dispatches and persists the changed name', async ({ sessionPage: { page, context, session } }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   try {
     const id = await createAccount(page, tracker, session);
-    const since = Date.now();
     await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
+    const form = page.locator('#frmAccount');
+    await expect(form).toHaveAttribute('data-onsubmit', 'account/save');
+    await expect(form).toHaveAttribute('data-action-route', 'account/saveEdit');
+    await expect(form).toHaveAttribute('data-item-id', String(id));
     const name = `Synthetic edit ${Date.now()}`;
-    await page.locator('#name').fill(name);
-    const responsePromise = page.waitForResponse((response) => response.request().method() === 'POST' && matchesSave(response.url(), id));
-    await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
-    const response = await responsePromise;
-    expect(response.status()).toBe(200);
-    expect(new URLSearchParams(response.request().postData() ?? '').get('name')).toBe(name);
-    const envelope = await response.json();
-    expect(envelope.status).toBe('OK');
-    expect(envelope.data.itemId).toBe(id);
-    expect(envelope.data.nextAction).toBe('account/view');
-    await tracker.waitForActions(['account/view'], since, Date.now() + 15_000);
+    await form.locator('#name').fill(name);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+
+    const isSaveRequest = (request: PlaywrightRequest) =>
+      request.method() === 'POST' && matchesSave(request.url(), id);
+    let saves = 0;
+    const countSave = (request: PlaywrightRequest) => {
+      if (isSaveRequest(request)) saves++;
+    };
+    page.on('request', countSave);
+    try {
+      const since = Date.now();
+      const saveResponse = page.waitForResponse((response) => isSaveRequest(response.request()));
+      const viewResponse = page.waitForResponse((response) =>
+        response.request().method() === 'GET'
+        && new URL(response.url()).searchParams.get('r') === `account/view/${id}`
+      );
+      await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
+      const [saved, viewed] = await Promise.all([saveResponse, viewResponse]);
+      expect(saved.status()).toBe(200);
+      expect(new URLSearchParams(saved.request().postData() ?? '').get('name')).toBe(name);
+      expect(await saved.json()).toEqual({
+        status: 'OK',
+        description: 'Account updated',
+        data: { itemId: id, nextAction: 'account/view' },
+      });
+      expect(viewed.status()).toBe(200);
+      await expect(page.locator('.toast-success').filter({ hasText: 'Account updated' })).toBeVisible();
+      await expect(form).toHaveAttribute('data-action-route', '');
+      await expect(form).toHaveAttribute('data-item-id', String(id));
+      await expect(form.locator('#name')).toHaveValue(name);
+      await expect(form.locator('#name')).not.toBeEditable();
+      await tracker.waitForQuiet(since);
+      expect(saves).toBe(1);
+    } finally {
+      page.off('request', countSave);
+    }
+
     const read = await page.request.get(`/index.php?r=account/view/${id}`);
     expect(read.status()).toBe(200);
-    expect(await read.text()).toContain(name);
+    expect((await read.text()).includes(name), 'the independent account view contains the saved name').toBe(true);
   } finally {
     tracker.dispose();
   }
@@ -785,6 +810,79 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     } catch (error) {
       if (failure === undefined) throw error;
     }
+    tracker.dispose();
+  }
+});
+
+test('account edit recovers from a transport failure without retrying or navigating', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false, quietWindowMs: 1000 });
+  try {
+    const id = await createAccount(page, tracker, session);
+    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
+    const form = page.locator('#frmAccount');
+    await expect(form).toHaveAttribute('data-action-route', 'account/saveEdit');
+    await expect(form).toHaveAttribute('data-item-id', String(id));
+    const editUrl = page.url();
+    const nameField = form.locator('#name');
+    const loginField = form.locator('#login');
+    const originalName = await nameField.inputValue();
+    const proposedName = `Synthetic transport edit ${Date.now()}`;
+    const proposedLogin = `transport-edit-${Date.now()}`;
+    await nameField.fill(proposedName);
+    await loginField.fill(proposedLogin);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+
+    const isSaveRequest = (request: PlaywrightRequest) =>
+      request.method() === 'POST' && matchesSave(request.url(), id);
+    await page.route('**/index.php?**', async (route) => {
+      if (isSaveRequest(route.request())) {
+        await route.abort('failed');
+      } else await route.continue();
+    });
+
+    let mutations = 0;
+    let viewRequests = 0;
+    const observeRequest = (request: PlaywrightRequest) => {
+      const action = parseActionRoute(request.url());
+      if (request.method() === 'POST' && action?.startsWith('account/save')) mutations++;
+      if (request.method() === 'GET' && action === 'account/view') viewRequests++;
+    };
+    page.on('request', observeRequest);
+    try {
+      const since = Date.now();
+      const failedSave = page.waitForEvent('requestfailed', { predicate: isSaveRequest });
+      const submit = page.locator('.item-actions button[type="submit"][form="frmAccount"]').first();
+      await submit.click();
+      const request = await failedSave;
+      const fields = new URLSearchParams(request.postData() ?? '');
+      expect(fields.get('name')).toBe(proposedName);
+      expect(fields.get('login')).toBe(proposedLogin);
+      await expect(page.locator('.toast-error').filter({ hasText: 'There was an error' })).toBeVisible();
+      await expect(submit).toBeEnabled();
+      await expect(submit).not.toHaveAttribute('aria-busy', 'true');
+      await expect(form).not.toHaveAttribute('data-submitting', '1');
+
+      await tracker.waitForQuiet(since);
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+      await expect(page).toHaveURL(editUrl);
+      await expect(form).toHaveAttribute('data-action-route', 'account/saveEdit');
+      await expect(form).toHaveAttribute('data-item-id', String(id));
+      await expect(nameField).toHaveValue(proposedName);
+      await expect(loginField).toHaveValue(proposedLogin);
+      expect(mutations).toBe(1);
+      expect(viewRequests).toBe(0);
+    } finally {
+      page.off('request', observeRequest);
+    }
+
+    const read = await page.request.get(`/index.php?r=account/view/${id}`);
+    expect(read.status()).toBe(200);
+    const markup = await read.text();
+    expect(originalName).not.toBe('');
+    expect(markup.includes(originalName), 'the account view retains the original name').toBe(true);
+    expect(markup.includes(proposedName), 'the account view excludes the intercepted edit').toBe(false);
+  } finally {
+    await page.unroute('**/index.php?**');
     tracker.dispose();
   }
 });

@@ -384,7 +384,7 @@ class AccountTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
-        if ($serviceMethod === 'delete') {
+        if ($serviceMethod === 'delete' || $route === 'account/saveEdit/100') {
             $response = $container->get(\Klein\Response::class);
             self::assertSame(302, $response->code());
             self::assertStringContainsString('r=login', (string)$response->headers()->get('Location'));

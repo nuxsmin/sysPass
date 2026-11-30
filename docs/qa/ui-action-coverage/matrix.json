@@ -26745,9 +26745,9 @@
       "binding_id": "UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEEDIT",
       "category": "transport",
-      "expected_outcome": null,
+      "expected_outcome": "An aborted saveEdit POST shows generic error feedback, retains the edit form and its entered values, and re-enables Submit. The browser stays on the edit form and sends no automatic retry.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "Maintainer confirmed the transport contract after reviewing the current form binding and shared request error handler."
     },
     {
       "id": "SCN-UI-ACC-DELETE-B-SEARCH-WARNING",
@@ -29151,21 +29151,24 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSACCOUNTCHANGES",
-        "TEST-ACCOUNTTEST-PHP-SAVEEDIT"
+        "TEST-ACCOUNTTEST-PHP-SAVEEDIT",
+        "TEST-ACCOUNT-EDIT-ROUTED-AUDIT"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSACCOUNTCHANGES",
         "EV-TEST-ACCOUNTTEST-PHP-SAVEEDIT",
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSACCOUNTCHANGES-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-SAVEEDIT-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-SAVEEDIT-CURRENT",
+        "EV-ACCOUNT-EDIT-ROUTED-AUDIT-HTTP-ASSERTIONS",
+        "EV-ACCOUNT-EDIT-ROUTED-AUDIT-HTTP-ASSERTIONS-FOCUSED-RUN",
+        "EV-ACCOUNT-EDIT-ROUTED-AUDIT-HTTP-ASSERTIONS-WEB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -29173,18 +29176,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT"
+        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT",
+        "TEST-ACCOUNT-EDIT-HTTP-VALIDATION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT",
-        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT-RUN"
+        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-VALIDATION-HTTP-ASSERTIONS",
+        "EV-ACCOUNT-EDIT-HTTP-VALIDATION-HTTP-ASSERTIONS-FOCUSED-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-VALIDATION-HTTP-ASSERTIONS-WEB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -29192,12 +29198,13 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTACCOUNTEDITACCESSANDDOESNOTMUTATEDATA",
         "TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
-        "TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED"
+        "TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED",
+        "TEST-ACCOUNT-EDIT-HTTP-DENIALS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTACCOUNTEDITACCESSANDDOESNOTMUTATEDATA",
@@ -29207,11 +29214,16 @@
         "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-RUN",
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTACCOUNTEDITACCESSANDDOESNOTMUTATEDATA-CURRENT",
         "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-CURRENT",
+        "EV-ACCOUNT-EDIT-HTTP-DENIALS-HTTP-ASSERTIONS",
+        "EV-ACCOUNT-EDIT-HTTP-UNAUTHENTICATED-HTTP-ASSERTIONS",
+        "EV-ACCOUNT-EDIT-HTTP-DENIALS-HTTP-ASSERTIONS-FOCUSED-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-DENIALS-HTTP-ASSERTIONS-WEB-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-UNAUTHENTICATED-HTTP-ASSERTIONS-FOCUSED-RUN",
+        "EV-ACCOUNT-EDIT-HTTP-UNAUTHENTICATED-HTTP-ASSERTIONS-WEB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -29219,7 +29231,7 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSACCOUNTCHANGES",
@@ -29229,11 +29241,13 @@
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSACCOUNTCHANGES",
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSACCOUNTCHANGES-CURRENT",
         "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPRESERVESOMITTEDFIELDSCLEARSSINGLECUSTOMFIELDSKIPSNOOPANDSELECTIVELYREVOKESPUBLICLINKS",
-        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPRESERVESOMITTEDFIELDSCLEARSSINGLECUSTOMFIELDSKIPSNOOPANDSELECTIVELYREVOKESPUBLICLINKS-RUN"
+        "EV-AUDITED-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPRESERVESOMITTEDFIELDSCLEARSSINGLECUSTOMFIELDSKIPSNOOPANDSELECTIVELYREVOKESPUBLICLINKS-RUN",
+        "EV-ACCOUNT-SAVEEDIT-PERSISTENCE-EXTENDED-ASSERTIONS",
+        "EV-ACCOUNT-SAVEEDIT-PERSISTENCE-EXTENDED-ASSERTIONS-FOCUSED-RUN",
+        "EV-ACCOUNT-SAVEEDIT-PERSISTENCE-EXTENDED-ASSERTIONS-WEB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -29241,7 +29255,7 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTACCOUNTEDITACCESSANDDOESNOTMUTATEDATA",
@@ -29251,11 +29265,13 @@
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTACCOUNTEDITACCESSANDDOESNOTMUTATEDATA",
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTACCOUNTEDITACCESSANDDOESNOTMUTATEDATA-CURRENT",
         "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT",
-        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT-RUN"
+        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT-RUN",
+        "EV-ACCOUNT-SAVEEDIT-PRESERVATION-EXTENDED-ASSERTIONS",
+        "EV-ACCOUNT-SAVEEDIT-PRESERVATION-EXTENDED-ASSERTIONS-FOCUSED-RUN",
+        "EV-ACCOUNT-SAVEEDIT-PRESERVATION-EXTENDED-ASSERTIONS-WEB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB",
@@ -29263,17 +29279,21 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-EDIT-ROUTED-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB-3",
+        "EV-TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+        "EV-TEST-ACCOUNT-EDIT-ROUTED-AUDIT-FOCUSED-RUN",
+        "EV-TEST-ACCOUNT-EDIT-ROUTED-AUDIT-WEB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-SUCCESS-PHP-HTTP",
@@ -42593,18 +42613,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS-CURRENT",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-SUCCESS-ASSERTIONS",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-SUCCESS-ASSERTIONS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING",
@@ -42612,18 +42633,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-REJECTION-ASSERTIONS",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-REJECTION-ASSERTIONS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE",
@@ -42631,18 +42653,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS-CURRENT",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-READ-BACK-ASSERTIONS",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-READ-BACK-ASSERTIONS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -50691,18 +50714,19 @@
       "layer": "browser_wiring",
       "assertion": "Assert the distinct client response path and preservation of independently readable state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-WARNING-WARNING"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-WARNING-WARNING",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-WARNING-WARNING-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-WARNING-WARNING-CURRENT",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-WARNING-ASSERTIONS",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-WARNING-ASSERTIONS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-WARNING-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING",
@@ -50767,13 +50791,19 @@
       "layer": "browser_wiring",
       "assertion": "Assert user feedback, form state and whether any mutation request follows.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-EDIT-TRANSPORT"
+      ],
+      "evidence_ids": [
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-REQUEST",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-FORM",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-ASSERTIONS",
+        "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING",
@@ -52011,11 +52041,11 @@
       "id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS",
       "locator": {
         "path": "tests/ui/specs/accountEdit.write.spec.ts",
-        "line": 681
+        "line": 677
       },
       "case": "account edit dispatches and persists",
       "layer": "browser_wiring",
-      "assertions": "Observed edit POST succeeds, changed name verified through an independent read.",
+      "assertions": "Clicks the rendered submit control and checks the form binding, one real POST for the edited account with the proposed name, and the full HTTP 200 OK envelope. Checks the success toast, the follow-up GET for the same account, and the rendered read-only view showing the edited name. An independent authorized view request also returns the saved name.",
       "mocking": "Live isolated fixture path in test source.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -52029,12 +52059,12 @@
       "id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR",
       "locator": {
         "path": "tests/ui/specs/accountEdit.write.spec.ts",
-        "line": 648
+        "line": 602
       },
       "case": "account edit displays a synthetic error",
       "layer": "browser_wiring",
-      "assertions": "Intercepted ERROR, no success navigation, verifies preserved state through independent read.",
-      "mocking": "Intercepted mutation response; independent read uses fixture backend.",
+      "assertions": "Checks the rendered edit form route and item ID, exactly one POST with the proposed name, the intercepted HTTP 200 ERROR envelope and matching toast, no success toast or view request, and retention of the edit URL and proposed input. Independent authorized view reads before and after submit contain the original name and exclude the proposed name.",
+      "mocking": "Intercepted mutation response with independent reads against the synthetic fixture backend.",
       "real_persistence": false,
       "independent_read_back": true,
       "selection": "WRITE",
@@ -52498,12 +52528,12 @@
       "id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-WARNING-WARNING",
       "locator": {
         "path": "tests/ui/specs/accountEdit.write.spec.ts",
-        "line": 600
+        "line": 602
       },
       "case": "account edit displays a synthetic warning [warning]",
       "layer": "browser_wiring",
-      "assertions": "Intercepted WARNING, retains edit form and verifies the persisted name is unchanged.",
-      "mocking": "Intercepted mutation response",
+      "assertions": "Checks the rendered edit form route and item ID, exactly one POST with the proposed name, the intercepted HTTP 200 WARNING envelope and matching toast, no success toast or view request, and retention of the edit URL and proposed input. Independent authorized view reads before and after submit contain the original name and exclude the proposed name. The warning carries a nextAction that the browser does not follow.",
+      "mocking": "Intercepted mutation response with independent reads against the synthetic fixture backend.",
       "real_persistence": false,
       "independent_read_back": true,
       "selection": "WRITE",
@@ -52553,7 +52583,7 @@
       },
       "case": "unauthenticatedAccountMutationsAreRejected",
       "layer": "php_http",
-      "assertions": "Provider includes saveDelete; asserts session rejection and the mutation service is never called. Provider includes saveEdit; asserts session rejection and the mutation service is never called. Provider includes saveEditPass; asserts session rejection and the mutation service is never called. Provider includes saveEditRestore; asserts session rejection and the mutation service is never called.",
+      "assertions": "Provider includes saveDelete; asserts session rejection and the mutation service is never called. Provider includes saveEdit; asserts session rejection and the mutation service is never called. Provider includes saveEditPass; asserts session rejection and the mutation service is never called. Provider includes saveEditRestore; asserts session rejection and the mutation service is never called. The saveEdit data set checks a 302 login redirect.",
       "mocking": "In-process web bootstrap with stubbed dependencies.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -56082,11 +56112,11 @@
       "id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
-        "line": 657
+        "line": 846
       },
       "case": "nonOwnerAndAccAdminCannotChangePrivacyFlagsOnEdit",
       "layer": "php_http",
-      "assertions": "Asserts ERROR and unchanged persisted name and privacy fields for unauthorized flag changes. Owner controls check successful set and clear.",
+      "assertions": "Each denied privacy flag edit by a shared editor or account admin returns ERROR. Independent SQL compares the selected account metadata and related rows before and after each rejection, including seeded edit grant, tag, history and public-link rows. Owner controls set and clear both privacy flags.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -56104,7 +56134,7 @@
       },
       "case": "saveEditPreservesOmittedFieldsClearsSingleCustomFieldSkipsNoOpAndSelectivelyRevokesPublicLinks",
       "layer": "php_http",
-      "assertions": "Independent SQL checks omitted metadata, custom field clearing, history delta, grants and selective public-link revocation; no-op preserves history count.",
+      "assertions": "Independent SQL verifies the edited name; unchanged omitted URL, notes, privacy flag and exact tag IDs; selective custom field clearing; one new history row with the prior name; and no history write on a no-op. A permission-only edit adds a read-only grant and history while retaining the same public link. Content edits revoke links for the target and its linked child. A tag edit revokes the target link. The unrelated account retains its link IDs.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -59064,6 +59094,75 @@
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1682
+      },
+      "case": "saveEditPersistsAuditEventForEditedAccount",
+      "layer": "php_db",
+      "assertions": "Dispatches a name change as the owner through Web bootstrap and checks HTTP 200 and the OK response with item ID and account/view. Independent EventLog reads preserve prior edit.account rows and find exactly one new INFO row with the fixture user ID and login and a description containing only the update message, edited account name and client.",
+      "mocking": "Synthetic session and logging configuration. Real account repositories and database event logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDIT-HTTP-VALIDATION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1751
+      },
+      "case": "saveEditReturnsValidationErrorForMissingName",
+      "layer": "php_http",
+      "assertions": "The authorized owner submits an empty name and receives HTTP 400 with ERROR, the required-name message and null data.",
+      "mocking": "Synthetic session with real Web routing, account repositories and ACL.",
+      "real_persistence": true,
+      "independent_read_back": false,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDIT-HTTP-DENIALS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1772
+      },
+      "case": "saveEditReturnsErrorsForActionResourceAndCsrfDenials",
+      "layer": "php_http",
+      "assertions": "An owner without the edit action and an actor with only a read grant receive HTTP 200 with distinct ERROR descriptions and null data. An authorized owner with an initialized CSRF token and no token header receives HTTP 500 with the invalid-token ERROR and null data.",
+      "mocking": "Synthetic session with real Web routing, account repositories and ACL.",
+      "real_persistence": true,
+      "independent_read_back": false,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDIT-TRANSPORT",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 817
+      },
+      "case": "account edit recovers from a transport failure without retrying or navigating",
+      "layer": "browser_wiring",
+      "assertions": "Clicks the rendered submit control and observes a failed POST for the target account with the proposed name and login. Checks the generic error toast, enabled Submit and cleared busy state, retained URL, binding and input values, and no account-view GET or subsequent account save POST through the action quiet window. An independent authorized view still contains the original name and excludes the proposed name.",
+      "mocking": "Playwright aborts the targeted POST before it reaches the synthetic fixture backend. The independent account view uses that backend.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
       ]
     }
   ],
@@ -110739,6 +110838,610 @@
       },
       "detail": "The Web bootstrap renders action failures as ERROR and handles session expiry separately. JSON serialization preserves the controller response status.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1682
+      },
+      "detail": "Reviewed the new test in the worktree based on the recorded commit. Dispatches a name change as the owner through Web bootstrap and checks HTTP 200 and the OK response with item ID and account/view. Independent EventLog reads preserve prior edit.account rows and find exactly one new INFO row with the fixture user ID and login and a description containing only the update message, edited account name and client.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-EDIT-ROUTED-AUDIT-FOCUSED-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1682
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-AUDIT-FOCUSED",
+      "detail": "The routed saveEdit audit case passed. 1 test, 9 assertions, 1 PHPUnit notice.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsAuditEventForEditedAccount"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-EDIT-ROUTED-AUDIT-WEB-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1682
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-AUDIT-WEB",
+      "detail": "The routed saveEdit audit case passed. 110 tests, 1176 assertions, 109 PHPUnit notices, 1 skipped. The master-password concurrency case requires its dedicated fixture.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsAuditEventForEditedAccount"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-PERSISTENCE-EXTENDED-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPRESERVESOMITTEDFIELDSCLEARSSINGLECUSTOMFIELDSKIPSNOOPANDSELECTIVELYREVOKESPUBLICLINKS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 761
+      },
+      "detail": "Reviewed the extended assertions in the worktree based on the recorded commit. Independent SQL verifies the edited name; unchanged omitted URL, notes, privacy flag and exact tag IDs; selective custom field clearing; one new history row with the prior name; and no history write on a no-op. A permission-only edit adds a read-only grant and history while retaining the same public link. Content edits revoke links for the target and its linked child. A tag edit revokes the target link. The unrelated account retains its link IDs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-PRESERVATION-EXTENDED-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 846
+      },
+      "detail": "Reviewed the extended assertions in the worktree based on the recorded commit. Each denied privacy flag edit by a shared editor or account admin returns ERROR. Independent SQL compares the selected account metadata and related rows before and after each rejection, including seeded edit grant, tag, history and public-link rows. Owner controls set and clear both privacy flags.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-PERSISTENCE-EXTENDED-ASSERTIONS-FOCUSED-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPRESERVESOMITTEDFIELDSCLEARSSINGLECUSTOMFIELDSKIPSNOOPANDSELECTIVELYREVOKESPUBLICLINKS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 761
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-STATE-FOCUSED",
+      "detail": "The extended saveEdit persistence assertions passed in the requested MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesOmittedFieldsClearsSingleCustomFieldSkipsNoOpAndSelectivelyRevokesPublicLinks"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-PERSISTENCE-EXTENDED-ASSERTIONS-WEB-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPRESERVESOMITTEDFIELDSCLEARSSINGLECUSTOMFIELDSKIPSNOOPANDSELECTIVELYREVOKESPUBLICLINKS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 761
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-STATE-WEB",
+      "detail": "The extended saveEdit persistence assertions passed in the requested MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesOmittedFieldsClearsSingleCustomFieldSkipsNoOpAndSelectivelyRevokesPublicLinks"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-PRESERVATION-EXTENDED-ASSERTIONS-FOCUSED-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 846
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-STATE-FOCUSED",
+      "detail": "The extended saveEdit preservation assertions passed in the requested MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "nonOwnerAndAccAdminCannotChangePrivacyFlagsOnEdit"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-PRESERVATION-EXTENDED-ASSERTIONS-WEB-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-NONOWNERANDACCADMINCANNOTCHANGEPRIVACYFLAGSONEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 846
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-STATE-WEB",
+      "detail": "The extended saveEdit preservation assertions passed in the requested MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "nonOwnerAndAccAdminCannotChangePrivacyFlagsOnEdit"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-ROUTED-AUDIT-HTTP-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1682
+      },
+      "detail": "A real owner edit returns HTTP 200 and the exact OK JSON with Account updated, the edited item ID and account/view as the next action.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-VALIDATION-HTTP-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-VALIDATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1751
+      },
+      "detail": "The authorized owner submits an empty name and receives HTTP 400 with ERROR, the required-name message and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-DENIALS-HTTP-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-DENIALS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1772
+      },
+      "detail": "An owner without the edit action and an actor with only a read grant receive HTTP 200 with distinct ERROR descriptions and null data. An authorized owner with an initialized CSRF token and no token header receives HTTP 500 with the invalid-token ERROR and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-UNAUTHENTICATED-HTTP-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "detail": "The saveEdit data set asserts HTTP 302 to login, an empty response body and no account service update.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-ROUTED-AUDIT-HTTP-ASSERTIONS-FOCUSED-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1682
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-FOCUSED",
+      "detail": "The routed saveEdit HTTP success assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsAuditEventForEditedAccount"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-ROUTED-AUDIT-HTTP-ASSERTIONS-WEB-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-ROUTED-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1682
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-WEB",
+      "detail": "The routed saveEdit HTTP success assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsAuditEventForEditedAccount"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-VALIDATION-HTTP-ASSERTIONS-FOCUSED-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-VALIDATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1751
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-FOCUSED",
+      "detail": "The routed saveEdit HTTP rejection assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditReturnsValidationErrorForMissingName"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-VALIDATION-HTTP-ASSERTIONS-WEB-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-VALIDATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1751
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-WEB",
+      "detail": "The routed saveEdit HTTP rejection assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditReturnsValidationErrorForMissingName"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-DENIALS-HTTP-ASSERTIONS-FOCUSED-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-DENIALS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1772
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-FOCUSED",
+      "detail": "The routed saveEdit HTTP authorization assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditReturnsErrorsForActionResourceAndCsrfDenials"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-DENIALS-HTTP-ASSERTIONS-WEB-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-HTTP-DENIALS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1772
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-WEB",
+      "detail": "The routed saveEdit HTTP authorization assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditReturnsErrorsForActionResourceAndCsrfDenials"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-UNAUTHENTICATED-HTTP-ASSERTIONS-FOCUSED-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-FOCUSED",
+      "detail": "The routed saveEdit HTTP authorization assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedAccountMutationsAreRejected with data set \"saveEdit\""
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDIT-HTTP-UNAUTHENTICATED-HTTP-ASSERTIONS-WEB-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-WEB",
+      "detail": "The routed saveEdit HTTP authorization assertions passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedAccountMutationsAreRejected with data set \"saveEdit\""
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-REJECTION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 602
+      },
+      "detail": "Checks the rendered edit form route and item ID, exactly one POST with the proposed name, the intercepted HTTP 200 ERROR envelope and matching toast, no success toast or view request, and retention of the edit URL and proposed input. Independent authorized view reads before and after submit contain the original name and exclude the proposed name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-WARNING-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-WARNING-WARNING",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-WARNING-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 602
+      },
+      "detail": "Checks the rendered edit form route and item ID, exactly one POST with the proposed name, the intercepted HTTP 200 WARNING envelope and matching toast, no success toast or view request, and retention of the edit URL and proposed input. Independent authorized view reads before and after submit contain the original name and exclude the proposed name. The warning carries a nextAction that the browser does not follow.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-REJECTION-ASSERTIONS-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 602
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-FAILURES",
+      "detail": "The targeted Chromium case passed on its first attempt. The intercepted response verifies browser wiring and independent read-back.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account edit displays a synthetic error without navigating or persisting"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-WARNING-ASSERTIONS-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-WARNING-WARNING",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-WARNING-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 602
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-FAILURES",
+      "detail": "The targeted Chromium case passed on its first attempt. The intercepted response verifies browser wiring and independent read-back.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account edit displays a synthetic warning without navigating or persisting"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 677
+      },
+      "detail": "Clicks the rendered submit control and checks the form binding, one real POST for the edited account with the proposed name, and the full HTTP 200 OK envelope. Checks the success toast, the follow-up GET for the same account, and the rendered read-only view showing the edited name. An independent authorized view request also returns the saved name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-SUCCESS-ASSERTIONS-RUN",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 677
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-SUCCESS",
+      "detail": "The real saveEdit success case passed on its first Chromium attempt, including the success feedback and resulting account view.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account edit dispatches and persists the changed name"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-REQUEST",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-requests.js",
+        "line": 245
+      },
+      "detail": "The shared request handler shows a generic error toast for a network failure without a session-expiry response. The request wrapper has no retry in this path.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-FORM",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 895
+      },
+      "detail": "The account save binding preserves the current form and resets the submitting state on a failed request. Navigation requires a successful response with an item ID and next action.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-TRANSPORT",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 817
+      },
+      "detail": "Clicks the rendered submit control and observes a failed POST for the target account with the proposed name and login. Checks the generic error toast, enabled Submit and cleared busy state, retained URL, binding and input values, and no account-view GET or subsequent account save POST through the action quiet window. An independent authorized view still contains the original name and excludes the proposed name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-TRANSPORT-RUN",
+      "type": "local_test_execution",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNT-EDIT-TRANSPORT",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-TRANSPORT",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 817
+      },
+      "detail": "The targeted Chromium transport case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account edit recovers from a transport failure without retrying or navigating"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-READ-BACK-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 725
+      },
+      "detail": "After the rendered submit control sends the live saveEdit POST and the success flow completes, page.request sends a separate authorized GET to account/view for the same fixture ID. The GET must return HTTP 200 with the newly saved name in its response body.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDIT-BROWSER-READ-BACK-ASSERTIONS-RUN",
+      "type": "local_test_execution",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-TRANSPORT",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 725
+      },
+      "detail": "The retained JUnit report for the latest isolated accountEdit spec run confirms the unchanged success case, including its independent GET assertions, passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account edit dispatches and persists the changed name"
+      ]
     }
   ],
   "gaps": [
@@ -111709,66 +112412,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts ERROR and unchanged persisted name and privacy fields for unauthorized flag changes. Owner controls check successful set and clear. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent SQL checks omitted metadata, custom field clearing, history delta, grants and selective public-link revocation; no-op preserves history count. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts ERROR and unchanged persisted name and privacy fields for unauthorized flag changes. Owner controls check successful set and clear. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The controller emits edit.account. Routed P0 HTTP and DB cases check envelopes and account state. The event log suite verifies its own reads and does not read back the event emitted after this write.",
       "blocking_ids": [],
       "security": true
     },
@@ -118413,36 +119056,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
@@ -122351,16 +122964,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-WARNING-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-WARNING-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Assert the distinct client response path and preservation of independently readable state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING"
@@ -122386,16 +122989,6 @@
         "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
-      "description": "Assert user feedback, form state and whether any mutation request follows.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
       "description": "Assert user feedback, form state and whether any mutation request follows.",
       "blocking_ids": [],
       "security": false
@@ -124941,6 +125534,168 @@
       "artifact": null,
       "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
       "notes": "PHP 8.3.12 and MariaDB 10.3 on a private Docker bridge with synthetic fixtures, dirty checkout. 37 assertions; includes the repository cleanup case."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-SAVEEDIT-AUDIT-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage --filter saveEditPersistsAuditEventForEditedAccount tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "notes": "PHP 8.3.12, PHPUnit 12.5.43 and MariaDB 10.3.39 with a fresh synthetic fixture on the Docker bridge and the test in the worktree. 1 test, 9 assertions, 1 PHPUnit notice."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-SAVEEDIT-AUDIT-WEB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 109,
+        "failed": 0,
+        "skipped": 1,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "notes": "PHP 8.3.12, PHPUnit 12.5.43 and MariaDB 10.3.39 with a fresh synthetic fixture on the Docker bridge and the test in the worktree. 110 tests, 1176 assertions, 109 PHPUnit notices, 1 skipped. The master-password concurrency case requires its dedicated fixture."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-SAVEEDIT-STATE-INITIAL",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage --filter 'saveEditPreservesOmittedFieldsClearsSingleCustomFieldSkipsNoOpAndSelectivelyRevokesPublicLinks|nonOwnerAndAccAdminCannotChangePrivacyFlagsOnEdit' tests/SP/Modules/Web/Controllers/Account",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "notes": "PHP 8.3.12, PHPUnit 12.5.43 and MariaDB 10.3.39 on the Docker bridge with disposable synthetic fixtures and worktree changes. 2 tests, 73 assertions, 1 failure, 1 PHPUnit notice. The unrelated-link assertion used an account that the fixture linked to the target as a child."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-SAVEEDIT-STATE-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage --filter 'saveEditPreservesOmittedFieldsClearsSingleCustomFieldSkipsNoOpAndSelectivelyRevokesPublicLinks|nonOwnerAndAccAdminCannotChangePrivacyFlagsOnEdit' tests/SP/Modules/Web/Controllers/Account",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "notes": "PHP 8.3.12, PHPUnit 12.5.43 and MariaDB 10.3.39 on the Docker bridge with disposable synthetic fixtures and worktree changes. 2 tests, 81 assertions, 2 PHPUnit notices after asserting child revocation and seeding a separate unrelated link."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-SAVEEDIT-STATE-WEB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 109,
+        "failed": 0,
+        "skipped": 1,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "notes": "PHP 8.3.12, PHPUnit 12.5.43 and MariaDB 10.3.39 on the Docker bridge with disposable synthetic fixtures and worktree changes. 110 tests, 1183 assertions, 109 PHPUnit notices, 1 skipped. The master-password concurrency case requires its dedicated fixture."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage --filter '~saveEditPersistsAuditEventForEditedAccount|saveEditReturnsValidationErrorForMissingName|saveEditReturnsErrorsForActionResourceAndCsrfDenials|unauthenticatedAccountMutationsAreRejected.*\"saveEdit\"~' tests/SP/Modules/Web/Controllers/Account",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "notes": "PHP 8.3.12, PHPUnit 12.5.43 and MariaDB 10.3.39 on the Docker bridge with a fresh synthetic fixture and worktree changes. 4 tests, 25 assertions, 4 PHPUnit notices. Includes the named unauthenticated saveEdit data set."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-SAVEEDIT-HTTP-WEB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 111,
+        "failed": 0,
+        "skipped": 1,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4",
+      "notes": "PHP 8.3.12, PHPUnit 12.5.43 and MariaDB 10.3.39 on the Docker bridge with a fresh synthetic fixture and worktree changes. 112 tests, 1197 assertions, 111 PHPUnit notices, 1 skipped. The master-password concurrency case requires its dedicated fixture."
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEdit.write.spec.ts selection on the dirty checkout with system Chromium and runner-owned synthetic Docker fixtures. All 16 browser cases passed on the first attempt with no retries. All 357 harness tests passed. The summary labels the selection partial because it is a subset of WRITE. Removal of the run containers, network and temporary directory was verified.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.h28NgR-20261130T115742Z/run-summary.json",
+      "artifact_sha256": "4001521b4c5e66bee3aaa7c59157c2aec08c372fc0359c4bbc09beee8360cabe",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.h28NgR-20261130T115742Z/junit.xml",
+      "case_artifact_sha256": "a3b20cc34137a30e4b2184b015e131413d5fc3765f1efdaf9b6baa900fc5f6b5",
+      "external_run_id": "sp-ui-smoke.h28NgR-20261130T115742Z",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEdit.write.spec.ts selection on the dirty checkout with system Chromium and a fresh synthetic Docker fixture. All 16 browser cases passed on the first attempt and all 357 harness tests passed. The summary labels the selection partial because it is a subset of WRITE. Removal of the run containers, network, database volume and temporary directory was verified.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LxbMlu-20261130T120446Z/run-summary.json",
+      "artifact_sha256": "3384bd9da6180bcc849c8ae7abd20b3932538ac8f7080c1b6a85e17f067852c7",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LxbMlu-20261130T120446Z/junit.xml",
+      "case_artifact_sha256": "bb3a40d8e311f7e18069cbeb521b7d3f85b39d2ca9556d0a2573657399e65a95",
+      "external_run_id": "sp-ui-smoke.LxbMlu-20261130T120446Z",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-SAVEEDIT-TRANSPORT",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEdit.write.spec.ts selection on the dirty checkout with system Chromium and a fresh synthetic Docker fixture. All 17 browser cases passed on the first attempt and all 357 harness tests passed. The summary labels this selection partial because it is a subset of WRITE. Cleanup of the run containers, network, database volume and temporary directory was verified.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.9rR6JS-20261130T122315Z/run-summary.json",
+      "artifact_sha256": "c31b9692d76f76d5d784a75098d0a975b873a8e22d9ec61de15d0dad96aad5cd",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.9rR6JS-20261130T122315Z/junit.xml",
+      "case_artifact_sha256": "bd323887d2cc00a6dd79d0ed21704fb280919ef97dfa7d078ba31d77c1964200",
+      "external_run_id": "sp-ui-smoke.9rR6JS-20261130T122315Z",
+      "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
     }
   ],
   "unmapped_routes": [

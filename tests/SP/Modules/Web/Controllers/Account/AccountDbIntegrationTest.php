@@ -781,6 +781,20 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         );
 
         $initialHistoryCount = (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = 1');
+        $tags = $pdo->prepare('SELECT tagId FROM AccountToTag WHERE accountId = 1 ORDER BY tagId');
+        $tags->execute();
+        $tagsBefore = $tags->fetchAll(\PDO::FETCH_COLUMN);
+        self::assertNotEmpty($tagsBefore);
+        self::assertSame(1, (int)$this->fetchValue('SELECT parentId FROM Account WHERE id = 2'));
+        self::assertGreaterThan(0, (int)$this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE itemId = 2'));
+        $pdo->exec(
+            "INSERT INTO PublicLink (itemId, hash, data, userId, typeId, notify, dateAdd, dateExpire)
+             VALUES (3, 'synthetic-unrelated-edit-link', 'data', 1, 1, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP() + 3600)"
+        );
+        $unrelatedLinks = $pdo->prepare('SELECT id FROM PublicLink WHERE itemId = 3 ORDER BY id');
+        $unrelatedLinks->execute();
+        $unrelatedLinksBefore = $unrelatedLinks->fetchAll(\PDO::FETCH_COLUMN);
+        self::assertNotEmpty($unrelatedLinksBefore);
 
         // 1. Partial POST omitting url, notes, tags, private_enabled, and customfield[1] preserves them
         //    while clearing only customfield[10] = '' deletes definitionId=10 and keeps definitionId=1
@@ -798,22 +812,26 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         );
         $this->assertJsonOk($partialRes, 'Account updated');
 
+        self::assertSame('Google Partial', $this->fetchValue('SELECT name FROM Account WHERE id = 1'));
         self::assertSame('https://orig.example.test', $this->fetchValue('SELECT url FROM Account WHERE id = 1'));
         self::assertSame('orig-notes', $this->fetchValue('SELECT notes FROM Account WHERE id = 1'));
         self::assertSame(1, (int)$this->fetchValue('SELECT isPrivate FROM Account WHERE id = 1'));
-        self::assertGreaterThan(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountToTag WHERE accountId = 1'));
+        $tags->execute();
+        self::assertSame($tagsBefore, $tags->fetchAll(\PDO::FETCH_COLUMN));
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM CustomFieldData WHERE itemId = 1 AND moduleId = 1 AND definitionId = 1'));
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM CustomFieldData WHERE itemId = 1 AND moduleId = 1 AND definitionId = 10'));
-        // Name is a content field, so PublicLink was revoked
-        self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE itemId = 1'));
+        // Content edits revoke links for both the edited account and its linked child.
+        self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE itemId IN (1, 2)'));
 
         // Re-seed PublicLink for no-op and permissions-only checks
         $pdo->exec(
             "INSERT INTO PublicLink (itemId, hash, data, userId, typeId, notify, dateAdd, dateExpire)
              VALUES (1, 'hash-account-1-v2', 'data', 1, 1, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP() + 3600)"
         );
+        $retainedLinkId = $pdo->lastInsertId();
         $historyAfterPartial = (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = 1');
         self::assertSame($initialHistoryCount + 1, $historyAfterPartial);
+        self::assertSame('Google', $this->fetchValue('SELECT name FROM AccountHistory WHERE accountId = 1 ORDER BY id DESC LIMIT 1'));
 
         // 2. Identical no-op saveEdit creates 0 new history rows and keeps PublicLink
         $noopRes = $this->dispatch(
@@ -829,7 +847,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         );
         $this->assertJsonOk($noopRes, 'Account updated');
         self::assertSame($historyAfterPartial, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = 1'));
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE itemId = 1'));
+        self::assertSame($retainedLinkId, (string)$this->fetchValue('SELECT id FROM PublicLink WHERE itemId = 1'));
 
         // 3. Privacy/permission-only saveEdit creates history and does NOT revoke PublicLink
         $permOnlyRes = $this->dispatch(
@@ -848,9 +866,12 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         );
         $this->assertJsonOk($permOnlyRes, 'Account updated');
         self::assertSame(0, (int)$this->fetchValue('SELECT isPrivate FROM Account WHERE id = 1'));
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountToUser WHERE accountId = 1 AND userId = 2'));
+        self::assertSame(
+            '0',
+            (string)$this->fetchValue('SELECT isEdit FROM AccountToUser WHERE accountId = 1 AND userId = 2')
+        );
         self::assertSame($historyAfterPartial + 1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = 1'));
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE itemId = 1'));
+        self::assertSame($retainedLinkId, (string)$this->fetchValue('SELECT id FROM PublicLink WHERE itemId = 1'));
 
         // 4. Explicit clearing via tags_update=1 + empty tags removes all tags & revokes PublicLink
         $clearTagsRes = $this->dispatch(
@@ -868,6 +889,8 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonOk($clearTagsRes, 'Account updated');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountToTag WHERE accountId = 1'));
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE itemId = 1'));
+        $unrelatedLinks->execute();
+        self::assertSame($unrelatedLinksBefore, $unrelatedLinks->fetchAll(\PDO::FETCH_COLUMN));
 
         // 5. saveEditPass revokes PublicLink as a content/secret mutation
         $pdo->exec(

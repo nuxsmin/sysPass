@@ -860,7 +860,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $accountId = $this->seedAccount($pdo, 'Privacy Lock Target', $owner->id, 5, 'priv-lock');
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 1)')
             ->execute([$accountId, $sharedEditor->id]);
-
+        $before = $this->seedPrivacyEditRelatedState($pdo, $accountId, $owner->id);
         foreach ([$sharedEditor, $accAdmin] as $actor) {
             $res = $this->dispatchAsUser(
                 'post',
@@ -877,7 +877,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             );
             $json = $this->decodeJson($res['body']);
             self::assertSame('ERROR', $json['status'] ?? null);
-            self::assertStringNotContainsString('Integrity constraint', $res['body']);
+            self::assertSame($before, $this->accountDeleteState($accountId));
             self::assertSame(0, (int)$this->fetchValue('SELECT isPrivate FROM Account WHERE id = ' . $accountId));
             self::assertSame('Privacy Lock Target', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accountId));
 
@@ -896,7 +896,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             );
             $jsonGrp = $this->decodeJson($resGrp['body']);
             self::assertSame('ERROR', $jsonGrp['status'] ?? null);
-            self::assertStringNotContainsString('Integrity constraint', $resGrp['body']);
+            self::assertSame($before, $this->accountDeleteState($accountId));
             self::assertSame(0, (int)$this->fetchValue('SELECT isPrivateGroup FROM Account WHERE id = ' . $accountId));
         }
 
@@ -1676,5 +1676,132 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         ]);
 
         return (int)$pdo->lastInsertId();
+    }
+
+    #[Test]
+    public function saveEditPersistsAuditEventForEditedAccount(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccEdit(true);
+        $owner = $this->seedUser($pdo, 'edit_audit_owner', 5, $profile);
+        $name = 'Synthetic Edited Audit Target';
+        $id = $this->seedAccount($pdo, 'Synthetic Original Audit Target', $owner->id, 5, 'edit-audit-target');
+
+        $auditQuery = $pdo->prepare(
+            "SELECT id, userId, login, level, description FROM EventLog WHERE action = 'edit.account' ORDER BY id"
+        );
+        $auditQuery->execute();
+        $auditBefore = $auditQuery->fetchAll(PDO::FETCH_ASSOC);
+
+        $response = $this->dispatchAsUser(
+            'post',
+            'account/saveEdit/' . $id,
+            $owner,
+            $profile,
+            [],
+            [
+                'name' => $name,
+                'login' => 'edit-audit-target',
+                'client_id' => '1',
+                'category_id' => '1',
+            ],
+            ['isLogEnabled' => true, 'getLogEvents' => ['edit.account']]
+        );
+
+        self::assertSame(200, $response['code']);
+        self::assertSame(
+            [
+                'status' => 'OK',
+                'description' => 'Account updated',
+                'data' => ['itemId' => $id, 'nextAction' => 'account/view'],
+            ],
+            $this->decodeJson($response['body'])
+        );
+
+        $auditQuery->execute();
+        $auditAfter = $auditQuery->fetchAll(PDO::FETCH_ASSOC);
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertTrue(
+            $auditBefore === array_slice($auditAfter, 0, count($auditBefore)),
+            'Existing edit audit rows should be unchanged'
+        );
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(
+            implode(PHP_EOL, ['Account updated', 'Account: ' . $name, 'Client: Google']) === $event['description'],
+            'The edit audit description should contain only the update message, edited account name and client'
+        );
+    }
+
+    private function seedPrivacyEditRelatedState(PDO $pdo, int $id, int $ownerId): array
+    {
+        $this->seedAccountHistory($pdo, $id, 'Earlier Privacy Lock Target', $ownerId, 5);
+        $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (?, 1)')->execute([$id]);
+        $pdo->prepare(
+            "INSERT INTO PublicLink (itemId, hash, userId, typeId, dateAdd, dateExpire)
+             VALUES (?, 'synthetic-denied-edit-link', ?, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP() + 600)"
+        )->execute([$id, $ownerId]);
+
+        return $this->accountDeleteState($id);
+    }
+
+    #[Test]
+    public function saveEditReturnsValidationErrorForMissingName(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccEdit(true);
+        $owner = $this->seedUser($pdo, 'edit_validation_owner', 5, $profile);
+        $id = $this->seedAccount($pdo, 'Synthetic Validation Target', $owner->id, 5, 'edit-validation');
+
+        $response = $this->dispatchAsUser('post', 'account/saveEdit/' . $id, $owner, $profile, [], [
+            'name' => '',
+            'client_id' => '1',
+            'category_id' => '1',
+        ]);
+
+        self::assertSame(400, $response['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'An account name needed', 'data' => null],
+            $this->decodeJson($response['body'])
+        );
+    }
+
+    #[Test]
+    public function saveEditReturnsErrorsForActionResourceAndCsrfDenials(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $viewOnly = (new ProfileData())->setAccView(true);
+        $edit = (new ProfileData())->setAccView(true)->setAccEdit(true);
+        $owner = $this->seedUser($pdo, 'edit_http_owner', 5, $edit);
+        $reader = $this->seedUser($pdo, 'edit_http_reader', 6, $edit);
+        $id = $this->seedAccount($pdo, 'Synthetic HTTP Authorization Target', $owner->id, 5, 'edit-http');
+        $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 0)')
+            ->execute([$id, $reader->id]);
+
+        foreach ([
+            'action' => [$owner, $viewOnly, null, 200, "You don't have permission to do this operation"],
+            'resource' => [$reader, $edit, null, 200, self::DENIED_ACCOUNT],
+            'csrf' => [$owner, $edit, $this->buildSessionContext($owner, $edit, 'synthetic-edit-csrf'), 500,
+                'Invalid request token'],
+        ] as $boundary => [$actor, $profile, $session, $code, $description]) {
+            $response = $this->dispatchAsUser(
+                'post',
+                'account/saveEdit/' . $id,
+                $actor,
+                $profile,
+                [],
+                ['name' => 'Synthetic Proposed Edit', 'client_id' => '1', 'category_id' => '1'],
+                sessionContext: $session
+            );
+
+            self::assertSame($code, $response['code'], $boundary);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($response['body']),
+                $boundary
+            );
+        }
     }
 }
