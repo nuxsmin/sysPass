@@ -1,0 +1,1187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "sysPass UI action coverage matrix",
+  "description": "Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9-]+$"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40}$"
+        },
+        "assessed_at": {
+          "type": "string"
+        },
+        "working_tree_dirty": {
+          "type": "boolean"
+        },
+        "working_tree_status": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "local_changes": {
+          "type": "string"
+        },
+        "baseline_inventory": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "scope": {
+          "type": "string"
+        },
+        "execution_environment": {
+          "type": "string"
+        },
+        "runtime_started_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "repository",
+        "branch",
+        "commit",
+        "assessed_at",
+        "working_tree_dirty",
+        "working_tree_status",
+        "local_changes",
+        "baseline_inventory",
+        "scope",
+        "execution_environment",
+        "runtime_started_at"
+      ],
+      "additionalProperties": false
+    },
+    "interactions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "parent_inventory_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "module": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "handler": {
+            "type": "string"
+          },
+          "acl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "success": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3",
+              null
+            ]
+          },
+          "historical_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "original": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "source": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "path",
+                  "line"
+                ],
+                "additionalProperties": false
+              },
+              "trigger": {
+                "type": "string"
+              },
+              "dispatch": {
+                "type": "string"
+              },
+              "expected_failure": {
+                "type": "string"
+              },
+              "test_references": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "source",
+              "trigger",
+              "dispatch",
+              "expected_failure",
+              "test_references",
+              "note"
+            ],
+            "additionalProperties": false
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "binding_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "user",
+              "client",
+              "configuration",
+              "background",
+              "retired"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "parent_inventory_id",
+          "module",
+          "context",
+          "handler",
+          "acl",
+          "success",
+          "failure",
+          "priority",
+          "historical_status",
+          "original",
+          "sources",
+          "binding_ids",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "interaction_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "trigger": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "handler": {
+            "type": "string"
+          },
+          "backend_action_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "observed_at_runtime": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "preconditions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "request_sequence": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "success": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failure": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancellation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtime_observation": {
+            "type": "object",
+            "properties": {
+              "run_id": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9-]+$"
+              },
+              "contexts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "count": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "run_id",
+              "contexts",
+              "count"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "interaction_id",
+          "trigger",
+          "event",
+          "context",
+          "handler",
+          "backend_action_ids",
+          "sources",
+          "observed_at_runtime",
+          "preconditions",
+          "request_sequence",
+          "success",
+          "failure",
+          "cancellation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "backend_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "route": {
+            "type": "string"
+          },
+          "http_method": {
+            "type": "string",
+            "enum": [
+              "GET",
+              "POST"
+            ]
+          },
+          "controller": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "route_parameters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "request_fields": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "response_type": {
+            "type": "string"
+          },
+          "authorization": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mutation": {
+            "type": "boolean"
+          },
+          "service": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "audit_effects": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "persistence_effect": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_acl_checks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "observed_envelope_factories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "observed_use_case_receivers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parameter_observation_scope": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "route",
+          "http_method",
+          "controller",
+          "source",
+          "route_parameters",
+          "request_fields",
+          "response_type",
+          "authorization",
+          "mutation",
+          "service",
+          "audit_effects",
+          "persistence_effect",
+          "observed_acl_checks",
+          "observed_envelope_factories",
+          "observed_use_case_receivers",
+          "parameter_observation_scope"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "interaction_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "binding_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "backend_action_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "category": {
+            "type": "string"
+          },
+          "expected_outcome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "applicability": {
+            "type": "string",
+            "enum": [
+              "applicable",
+              "excluded",
+              "not_applicable",
+              "undetermined"
+            ]
+          },
+          "rationale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "interaction_id",
+          "binding_id",
+          "backend_action_id",
+          "category",
+          "expected_outcome",
+          "applicability",
+          "rationale"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verification_requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "scenario_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "php_unit",
+              "php_db",
+              "php_controller",
+              "php_http",
+              "javascript",
+              "browser_smoke",
+              "browser_wiring",
+              "browser_write",
+              "security",
+              "environment"
+            ]
+          },
+          "assertion": {
+            "type": "string"
+          },
+          "applicability": {
+            "type": "string",
+            "enum": [
+              "applicable",
+              "excluded",
+              "not_applicable",
+              "undetermined"
+            ]
+          },
+          "assessment_status": {
+            "type": "string",
+            "enum": [
+              "covered",
+              "partial",
+              "execution_only",
+              "missing",
+              "undefined",
+              "blocked",
+              "excluded",
+              "not_applicable",
+              "unknown"
+            ]
+          },
+          "execution_status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped",
+              "not_run",
+              "blocked",
+              "unknown"
+            ]
+          },
+          "test_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "gap_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "scenario_id",
+          "layer",
+          "assertion",
+          "applicability",
+          "assessment_status",
+          "execution_status",
+          "test_ids",
+          "evidence_ids",
+          "gap_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "locator": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "case": {
+            "type": "string"
+          },
+          "layer": {
+            "type": "string",
+            "enum": [
+              "php_unit",
+              "php_db",
+              "php_controller",
+              "php_http",
+              "javascript",
+              "browser_smoke",
+              "browser_wiring",
+              "browser_write",
+              "security",
+              "environment"
+            ]
+          },
+          "assertions": {
+            "type": "string"
+          },
+          "mocking": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "real_persistence": {
+            "type": "boolean"
+          },
+          "independent_read_back": {
+            "type": "boolean"
+          },
+          "selection": {
+            "type": "string"
+          },
+          "requirement_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "locator",
+          "case",
+          "layer",
+          "assertions",
+          "mocking",
+          "real_persistence",
+          "independent_read_back",
+          "selection",
+          "requirement_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "source_inspection",
+              "runtime_discovery",
+              "local_test_execution",
+              "ci_test_execution",
+              "coverage_report",
+              "historical_reference"
+            ]
+          },
+          "commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "test_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "requirement_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "locator": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "detail": {
+            "type": "string"
+          },
+          "assertion_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "case_execution_status": {
+            "type": "string"
+          },
+          "case_titles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "commit",
+          "test_id",
+          "requirement_ids",
+          "run_id",
+          "locator",
+          "detail",
+          "assertion_status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "requirement_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "blocking_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "security": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "requirement_ids",
+          "category",
+          "description",
+          "blocking_ids",
+          "security"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "run_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "run_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "binding_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "authority": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "binding_id",
+          "layers",
+          "authority",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reconciliation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "interaction_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9-]+$"
+            }
+          },
+          "classification": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "path",
+                "line"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "interaction_ids",
+          "classification",
+          "detail",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "command": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "failed",
+              "skipped",
+              "not_run",
+              "blocked",
+              "unknown"
+            ]
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "counts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "passed": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              },
+              "skipped": {
+                "type": "integer"
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "passed",
+              "failed",
+              "skipped",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "notes": {
+            "type": "string"
+          },
+          "artifact": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "external_run_id": {
+            "type": "string"
+          },
+          "artifact_sha256": {
+            "type": "string"
+          },
+          "case_artifact": {
+            "type": "string"
+          },
+          "case_artifact_sha256": {
+            "type": "string"
+          },
+          "inventory_sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "command",
+          "status",
+          "exit_code",
+          "counts",
+          "notes",
+          "artifact",
+          "commit"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "unmapped_routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9-]+$"
+          },
+          "route": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "line"
+            ],
+            "additionalProperties": false
+          },
+          "classification": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "route",
+          "source",
+          "classification",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "metadata",
+    "interactions",
+    "bindings",
+    "backend_actions",
+    "scenarios",
+    "verification_requirements",
+    "tests",
+    "evidence",
+    "gaps",
+    "blockers",
+    "exclusions",
+    "reconciliation",
+    "runs",
+    "unmapped_routes"
+  ],
+  "additionalProperties": false
+}
