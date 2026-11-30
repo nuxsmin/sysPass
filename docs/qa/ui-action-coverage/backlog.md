@@ -4,21 +4,6 @@
 
 Unknown results require an assertion audit before test implementation. Existing tests may close these tasks without a new test. Each backend requirement is shared across its UI bindings. Priorities reproduce the original ADR inventory where assigned.
 
-## P1 / security_review / browser_wiring / accounts
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / browser_wiring / administration
 
 ### TASK-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for user/delete
@@ -804,19 +789,6 @@ After the rendered binding writes, read back the resulting state through an inde
 - Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/ui/specs/accountManagerDelete.write.spec.ts
 - Blockers — —
 - Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / security_review / browser_write / administration
 

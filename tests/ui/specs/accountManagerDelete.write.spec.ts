@@ -724,8 +724,8 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const
   });
 }
 
-for (const outcome of ['WARNING', 'ERROR', 'cancel'] as const) {
-test(outcome === 'cancel' ? 'bulk AccountHistoryManager delete cancellation preserves selected history' : `bulk AccountHistoryManager delete sends items[] and reconciles a synthetic ${outcome} outcome`, async ({
+for (const outcome of ['WARNING', 'ERROR', 'cancel', 'OK'] as const) {
+test(outcome === 'cancel' ? 'bulk AccountHistoryManager delete cancellation preserves selected history' : outcome === 'OK' ? 'bulk AccountHistoryManager delete removes selected history' : `bulk AccountHistoryManager delete sends items[] and reconciles a synthetic ${outcome} outcome`, async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
@@ -796,7 +796,7 @@ test(outcome === 'cancel' ? 'bulk AccountHistoryManager delete cancellation pres
     );
     await expect(control).toHaveAttribute('data-action-route', 'accountHistoryManager/delete');
 
-    await page.route('**/index.php?**', async (route) => {
+    if (outcome !== 'OK') await page.route('**/index.php?**', async (route) => {
       const request = route.request();
       if (
         request.method() === 'GET' &&
@@ -865,7 +865,13 @@ test(outcome === 'cancel' ? 'bulk AccountHistoryManager delete cancellation pres
 
     const response = await responsePromise;
     expect(response.status()).toBe(200);
-    expect(await response.json()).toEqual(envelope);
+    const result = await response.json();
+    if (outcome === 'OK') {
+      expect(result.status).toBe('OK');
+      expect(result.description).toBe('Accounts removed');
+    } else {
+      expect(result).toEqual(envelope);
+    }
 
     await expect.poll(() => refreshes.length).toBe(1);
     const [refresh] = refreshes;
@@ -873,8 +879,14 @@ test(outcome === 'cancel' ? 'bulk AccountHistoryManager delete cancellation pres
     expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
     expect((await refreshPromise).status()).toBe(200);
 
-    await expect(page.locator(outcome === 'ERROR' ? '.toast-error' : '.toast-warning').filter({ hasText: message })).toBeVisible();
-    await expect(page.locator('.toast-success')).toHaveCount(0);
+    if (outcome === 'OK') {
+      await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+      await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+      for (const id of historyIds) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+    } else {
+      await expect(page.locator(outcome === 'ERROR' ? '.toast-error' : '.toast-warning').filter({ hasText: message })).toBeVisible();
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+    }
 
     const searchRead = await page.request.get(
       `/index.php?r=accountHistoryManager/search&search=${encodeURIComponent(sharedToken)}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
@@ -883,8 +895,13 @@ test(outcome === 'cancel' ? 'bulk AccountHistoryManager delete cancellation pres
     const searchBody = (await searchRead.json()) as { status: string; data: { html: string } };
     expect(searchBody.status).toBe('OK');
     for (const [index, id] of historyIds.entries()) {
-      expect(searchBody.data.html).toContain(`data-item-id="${id}"`);
-      expect(searchBody.data.html).toContain([rev1, rev2][index]!);
+      if (outcome === 'OK') {
+        expect(searchBody.data.html).not.toContain(`data-item-id="${id}"`);
+        expect(searchBody.data.html).not.toContain([rev1, rev2][index]!);
+      } else {
+        expect(searchBody.data.html).toContain(`data-item-id="${id}"`);
+        expect(searchBody.data.html).toContain([rev1, rev2][index]!);
+      }
     }
   } finally {
     page.off('request', onRequest);
