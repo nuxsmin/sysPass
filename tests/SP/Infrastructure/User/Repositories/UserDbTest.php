@@ -55,6 +55,15 @@ final class UserDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function updateStillRejectsAnotherUsersEmail(): void
+    {
+        $user = $this->user->getById(3)->getData(UserModel::class);
+        $user = $user->mutate(['email' => 'user_b@syspass.org']);
+        $this->expectException(\SP\Domain\Core\Exceptions\DuplicatedItemException::class);
+        $this->user->update($user);
+    }
+
+    #[Test]
     public function checkExistsByLoginMatchesTheSsoLoginOfAUser(): void
     {
         $this->executeSql("UPDATE User SET ssoLogin = 'sso_only' WHERE id = 4");

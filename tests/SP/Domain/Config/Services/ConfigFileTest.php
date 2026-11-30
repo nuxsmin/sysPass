@@ -677,6 +677,29 @@ class ConfigFileTest extends UnitaryTestCase
     }
 
     #[Test]
+    public function testLocalUserDefaultsAcceptOnlyExplicitPositiveIds(): void
+    {
+        $tempFile = tempnam(sys_get_temp_dir(), 'sp_config_onboarding_');
+        self::assertNotFalse($tempFile);
+
+        try {
+            file_put_contents(
+                $tempFile,
+                '<config><installed>1</installed><localUserDefaultGroup>7</localUserDefaultGroup>'
+                . '<localUserDefaultProfile>1invalid</localUserDefaultProfile></config>'
+            );
+            $cacheMiss = $this->createStub(FileCacheService::class);
+            $cacheMiss->method('exists')->willReturn(false);
+            $storage = new XmlFileStorage(new FileHandler($tempFile, 'r'));
+            $data = (new ConfigFile($storage, $cacheMiss, $this->context))->getConfigData();
+            self::assertSame(7, $data->getLocalUserDefaultGroup());
+            self::assertNull($data->getLocalUserDefaultProfile());
+        } finally {
+            unlink($tempFile);
+        }
+    }
+
+    #[Test]
     public function testLegacyXmlOmittingBasicAuthFlagsPreservesDefaultEnabledBehavior(): void
     {
         $tempFile = tempnam(sys_get_temp_dir(), 'sp_config_legacy_');

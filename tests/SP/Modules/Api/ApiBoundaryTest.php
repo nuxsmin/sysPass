@@ -550,6 +550,101 @@ final class ApiBoundaryTest extends TestCase
         self::assertSame(0, $nullRes['json']['result']['resultCode'] ?? null);
     }
 
+    #[Test]
+    public function groupManagerCanAddOrdinaryMemberButCannotAddAdministratorThroughApi(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmGroups(true);
+        $stmt = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (:name, :profile)');
+        $stmt->execute(['name' => 'Synthetic API group manager', 'profile' => Serde::serialize($profile)]);
+        $profileId = (int)$pdo->lastInsertId();
+        $managerId = $this->insertUser($pdo, 'api_group_manager', $profileId, false);
+        $memberId = $this->insertUser($pdo, 'api_group_member', $profileId, false);
+        $pdo->exec("INSERT INTO UserGroup (name) VALUES ('Synthetic API group')");
+        $groupId = (int)$pdo->lastInsertId();
+        $pdo->exec("INSERT INTO UserGroup (name) VALUES ('Synthetic other group')");
+        $otherGroupId = (int)$pdo->lastInsertId();
+        $stmt = $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)');
+        $stmt->execute([$memberId, $otherGroupId]);
+        $pdo->prepare('UPDATE Account SET userId = 1, userGroupId = ? WHERE id = 1')->execute([$groupId]);
+        $token = $this->seedTokenForUser($managerId, AclActionsInterface::GROUP_EDIT);
+        $request = [
+            'jsonrpc' => '2.0', 'method' => 'userGroup/edit', 'id' => 81,
+            'params' => ['authToken' => $token->getToken(), 'id' => $groupId,
+                'name' => 'Synthetic renamed group', 'usersId' => [$memberId]],
+        ];
+        $response = $this->dispatchJsonRpc($request);
+        self::assertSame(0, $response['json']['result']['resultCode'] ?? null);
+        $request['params']['name'] = 'Unauthorized change';
+        $request['params']['usersId'][] = 1;
+        $response = $this->dispatchJsonRpc($request);
+        self::assertArrayHasKey('error', $response['json']);
+        $stmt = $pdo->prepare('SELECT name FROM UserGroup WHERE id = ?');
+        $stmt->execute([$groupId]);
+        self::assertSame('Synthetic renamed group', $stmt->fetchColumn());
+        $stmt = $pdo->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ?');
+        $stmt->execute([$groupId]);
+        self::assertSame([$memberId], array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
+
+        $pdo->prepare('UPDATE UserProfile SET profile = ? WHERE id = ?')
+            ->execute([Serde::serialize(new ProfileData()), $profileId]);
+        $request['params']['usersId'] = [];
+        $response = $this->dispatchJsonRpc($request);
+        self::assertArrayHasKey('error', $response['json']);
+        $stmt->execute([$groupId]);
+        self::assertSame([$memberId], array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN)));
+    }
+
+    #[Test]
+    public function groupManagerCanCreateAndDeleteOrdinaryGroupsThroughApi(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profiles = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
+        $profiles->execute(['Synthetic group lifecycle manager', Serde::serialize((new ProfileData())->setMgmGroups(true))]);
+        $profileId = (int)$pdo->lastInsertId();
+        $managerId = $this->insertUser($pdo, 'api_group_lifecycle', $profileId, false);
+        $memberId = $this->insertUser($pdo, 'api_group_lifecycle_member', $profileId, false);
+        $create = $this->seedTokenForUser($managerId, AclActionsInterface::GROUP_CREATE);
+        $delete = $this->seedTokenForUser($managerId, AclActionsInterface::GROUP_DELETE);
+        $name = 'Synthetic API lifecycle group';
+        $findGroup = $pdo->prepare('SELECT id FROM UserGroup WHERE name = ?');
+
+        $request = [
+            'jsonrpc' => '2.0', 'method' => 'userGroup/create', 'id' => 82,
+            'params' => ['authToken' => $create->getToken(), 'name' => $name, 'usersId' => [1]],
+        ];
+        self::assertArrayHasKey('error', $this->dispatchJsonRpc($request)['json']);
+        $findGroup->execute([$name]);
+        self::assertFalse($findGroup->fetchColumn());
+
+        $request['params']['usersId'] = [$memberId];
+        self::assertSame(0, $this->dispatchJsonRpc($request)['json']['result']['resultCode'] ?? null);
+        $findGroup->execute([$name]);
+        $groupId = (int)$findGroup->fetchColumn();
+        self::assertGreaterThan(0, $groupId);
+        $members = $pdo->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? ORDER BY userId');
+        $members->execute([$groupId]);
+        self::assertSame([$memberId], array_map('intval', $members->fetchAll(PDO::FETCH_COLUMN)));
+
+        $pdo->exec("INSERT INTO UserGroup (name) VALUES ('Synthetic API administrator membership')");
+        $protectedId = (int)$pdo->lastInsertId();
+        $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (1, ?)')->execute([$protectedId]);
+        $request = [
+            'jsonrpc' => '2.0', 'method' => 'userGroup/delete', 'id' => 83,
+            'params' => ['authToken' => $delete->getToken(), 'id' => $protectedId],
+        ];
+        self::assertArrayHasKey('error', $this->dispatchJsonRpc($request)['json']);
+        $members->execute([$protectedId]);
+        self::assertSame([1], array_map('intval', $members->fetchAll(PDO::FETCH_COLUMN)));
+
+        $request['params']['id'] = $groupId;
+        self::assertSame(0, $this->dispatchJsonRpc($request)['json']['result']['resultCode'] ?? null);
+        $findGroup->execute([$name]);
+        self::assertFalse($findGroup->fetchColumn());
+        $members->execute([$groupId]);
+        self::assertSame([], $members->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     private function seedTokenForUser(int $userId, int $actionId): AuthTokenModel
     {
         $databaseConnectionData = DatabaseConnectionData::getFromEnvironment();

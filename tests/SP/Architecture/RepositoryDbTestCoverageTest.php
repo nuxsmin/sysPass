@@ -149,7 +149,6 @@ final class RepositoryDbTestCoverageTest extends TestCase
             'getAll',
             'getUserEmail',
             'getUserEmailById',
-            'update',
             'updateLastLoginById',
             'updateMasterPassById',
             'updatePreferencesById',

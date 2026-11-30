@@ -59,9 +59,7 @@ final readonly class UpdateUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserCommand::class));
         }
 
-        if (!$this->authorization->canGrant($command->model)
-            || !$this->authorization->canManage((int)$command->model->getId())
-        ) {
+        if (!$this->authorization->canUpdate($command->model)) {
             throw UserAuthorizationException::denied();
         }
         $this->userService->update($command->model);

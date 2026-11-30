@@ -190,9 +190,9 @@ final class UserGroup extends Service implements UserGroupService
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function getUsage(int $id): array
+    public function getUsage(int $id, bool $typesOnly = false): array
     {
-        return $this->userGroupRepository->getUsage($id)->getDataAsArray();
+        return $this->userGroupRepository->getUsage($id, $typesOnly)->getDataAsArray();
     }
 
     /**

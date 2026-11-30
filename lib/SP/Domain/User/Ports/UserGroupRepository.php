@@ -49,7 +49,7 @@ interface UserGroupRepository extends Repository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function getUsage(int $userGroupId): QueryResult;
+    public function getUsage(int $userGroupId, bool $typesOnly = false): QueryResult;
 
     /**
      * Returns the users that are using the given group id

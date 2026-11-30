@@ -14,6 +14,7 @@ use SP\Domain\User\Models\UserGroup;
 interface UserManagementAuthorizationService
 {
     public function canGrant(User $user): bool;
+    public function canUpdate(User $user): bool;
     public function canManage(int $id): bool;
     public function canChangePassword(int $id): bool;
     public function canGrantProfile(UserProfile $userProfile): bool;

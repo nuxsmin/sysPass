@@ -162,7 +162,15 @@ class ConfigFile implements ConfigFileService
 
                     if ($type instanceof ReflectionNamedType && $type->isBuiltin()) {
                         $value = match ($type->getName()) {
-                            'int' => (int)$items[$propertyName],
+                            'int' => match ($propertyName) {
+                                ConfigDataInterface::LOCAL_USER_DEFAULT_GROUP,
+                                ConfigDataInterface::LOCAL_USER_DEFAULT_PROFILE =>
+                                    filter_var($items[$propertyName], FILTER_VALIDATE_INT, [
+                                        'options' => ['min_range' => 1],
+                                        'flags' => FILTER_NULL_ON_FAILURE,
+                                    ]),
+                                default => (int)$items[$propertyName],
+                            },
                             'bool' => (bool)$items[$propertyName],
                             'array' => (array)$items[$propertyName],
                             default => (string)$items[$propertyName]

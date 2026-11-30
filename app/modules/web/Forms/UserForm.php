@@ -59,6 +59,11 @@ final class UserForm extends FormBase implements FormInterface
         switch ($action) {
             case AclActionsInterface::USER_CREATE:
                 $this->analyzeRequestData();
+                $user = $this->getItemData();
+                $this->userData = $user->mutate([
+                    'userGroupId' => $user->getUserGroupId() ?? $this->configData->getLocalUserDefaultGroup(),
+                    'userProfileId' => $user->getUserProfileId() ?? $this->configData->getLocalUserDefaultProfile(),
+                ]);
                 $this->checkCommon();
                 $this->checkPass();
                 break;

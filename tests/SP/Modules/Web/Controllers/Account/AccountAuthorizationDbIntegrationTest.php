@@ -32,7 +32,9 @@ use PHPUnit\Framework\Attributes\Test;
 use SP\Core\Acl\Acl;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Dtos\AccountCacheDto;
+use SP\Domain\Account\Models\Account;
 use SP\Domain\Account\Models\AccountItem;
+use SP\Domain\Account\Ports\AccountRepository;
 use SP\Domain\Account\Ports\AccountAclService;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Common\Adapters\Serde;
@@ -50,6 +52,10 @@ use SP\Infrastructure\File\FileCache;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
+use SP\Domain\User\Models\User;
+use SP\Domain\User\Models\UserProfile;
+use SP\Domain\User\Ports\UserRepository;
+use SP\Domain\User\Ports\UserProfileRepository;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
@@ -70,6 +76,15 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     private const DENIED_PAGE = "You don't have permission to access this page";
     private const DENIED_ACCOUNT = "You don't have permission to access this account";
 
+    private \Psr\Container\ContainerInterface $fixtures;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->fixtures = $this->buildContainer(self::buildRequest('get', 'index.php'));
+    }
+
     protected function getConfigData(): array
     {
         return array_merge(
@@ -83,14 +98,41 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     }
 
     #[Test]
+    public function groupManagersCanGrantAndRemoveSecondaryMembershipAndItsAccountAccess(): void
+    {
+        $management = (new ProfileData())->setMgmGroups(true);
+        $view = (new ProfileData())->setAccView(true);
+        $manager = $this->seedUser('membership_manager', 5, $management);
+        $recipient = $this->seedUser('membership_recipient', 5, $view);
+        $accountId = $this->seedAccount('Synthetic membership account', 1, 6, 'membership-test');
+        $accountRoute = 'account/view/' . $accountId;
+        $groupRoute = 'userGroup/saveEdit/6';
+
+        $before = $this->dispatchAsUser('get', $accountRoute, $recipient, $view);
+        self::assertStringContainsString(self::DENIED_PAGE, $before['body']);
+        $added = $this->dispatchAsUser('post', $groupRoute, $manager, $management, [], [
+            'name' => 'Synthetic membership group', 'users' => [$recipient->id],
+        ]);
+        $this->assertJsonOk($added, 'Group updated');
+        $after = $this->dispatchAsUser('get', $accountRoute, $recipient, $view);
+        self::assertStringContainsString('Synthetic membership account', $after['body']);
+
+        $removed = $this->dispatchAsUser('post', $groupRoute, $manager, $management, [], [
+            'name' => 'Synthetic membership group', 'users' => [],
+        ]);
+        $this->assertJsonOk($removed, 'Group updated');
+        $afterRemoval = $this->dispatchAsUser('get', $accountRoute, $recipient, $view);
+        self::assertStringContainsString(self::DENIED_PAGE, $afterRemoval['body']);
+    }
+
+    #[Test]
     public function sharedFileCacheCannotReuseAnotherAccountsPermission(): void
     {
-        $pdo = getDbHandler()->getConnection();
         $profile = (new ProfileData())->setAccView(true);
-        $viewer = $this->seedUser($pdo, 'cross_cache_viewer', 5, $profile);
-        $owner = $this->seedUser($pdo, 'cross_cache_owner', 6, $profile);
-        $allowedId = $this->seedAccount($pdo, 'Cache Allowed Account', $viewer->id, 5, 'allowed');
-        $deniedId = $this->seedAccount($pdo, 'Cache Denied Account', $owner->id, 6, 'denied', 1, 0);
+        $viewer = $this->seedUser('cross_cache_viewer', 5, $profile);
+        $owner = $this->seedUser('cross_cache_owner', 6, $profile);
+        $allowedId = $this->seedAccount('Cache Allowed Account', $viewer->id, 5, 'allowed');
+        $deniedId = $this->seedAccount('Cache Denied Account', $owner->id, 6, 'denied', 1, 0);
         $cache = new FileCache();
 
         $allowed = $this->dispatchAsUser('get', 'account/view/' . $allowedId, $viewer, $profile, [], [], [], $cache);
@@ -105,9 +147,9 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     {
         $pdo = getDbHandler()->getConnection();
         $profile = (new ProfileData())->setAccView(true)->setAccGlobalSearch(true);
-        $viewer = $this->seedUser($pdo, 'stale_search_viewer', 5, $profile);
-        $owner = $this->seedUser($pdo, 'stale_search_owner', 6, $profile);
-        $id = $this->seedAccount($pdo, 'Stale Search Account', $owner->id, 6, 'private-synthetic-login');
+        $viewer = $this->seedUser('stale_search_viewer', 5, $profile);
+        $owner = $this->seedUser('stale_search_owner', 6, $profile);
+        $id = $this->seedAccount('Stale Search Account', $owner->id, 6, 'private-synthetic-login');
         $pdo->prepare('UPDATE Account SET dateEdit = DATE_SUB(NOW(), INTERVAL 1 HOUR) WHERE id = ?')->execute([$id]);
         $context = $this->buildSessionContext($viewer, $profile);
         $context->setAccountsCache([$id => new AccountCacheDto($id, [new AccountItem(['id' => $viewer->id, 'isEdit' => 0])], [])]);
@@ -128,9 +170,9 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     {
         $pdo = getDbHandler()->getConnection();
         $profile = (new ProfileData())->setAccView(true);
-        $owner = $this->seedUser($pdo, 'cache_transition_owner', 5, $profile);
-        $viewer = $this->seedUser($pdo, 'cache_transition_viewer', 6, $profile);
-        $accountId = $this->seedAccount($pdo, 'Cache Transition Account', $owner->id, 5, 'synthetic');
+        $owner = $this->seedUser('cache_transition_owner', 5, $profile);
+        $viewer = $this->seedUser('cache_transition_viewer', 6, $profile);
+        $accountId = $this->seedAccount('Cache Transition Account', $owner->id, 5, 'synthetic');
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 0)')
             ->execute([$accountId, $viewer->id]);
         $timestamp = time() - 20;
@@ -156,10 +198,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     {
         $pdo = getDbHandler()->getConnection();
         $profile = (new ProfileData())->setAccView(true)->setAccAdd(true)->setAccEdit(true);
-        $user = $this->seedUser($pdo, 'web_client_visibility', 5, $profile);
+        $user = $this->seedUser('web_client_visibility', 5, $profile);
         $pdo->exec("INSERT INTO Client (name, hash, description, isGlobal) VALUES ('Hidden Synthetic Client', 'hidden-client-hash', '', 0)");
         $clientId = (int)$pdo->lastInsertId();
-        $hiddenId = $this->seedAccount($pdo, 'Hidden Client Owner', 1, 1, 'hidden-client-owner');
+        $hiddenId = $this->seedAccount('Hidden Client Owner', 1, 1, 'hidden-client-owner');
         $pdo->prepare('UPDATE Account SET clientId = ? WHERE id = ?')->execute([$clientId, $hiddenId]);
 
         $response = $this->dispatchAsUser('post', 'account/saveCreate', $user, $profile, [], [
@@ -178,7 +220,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         self::assertSame($this->decodeJson($missing['body'])['description'] ?? null, $this->decodeJson($response['body'])['description'] ?? null);
 
         $managerProfile = (new ProfileData())->setAccView(true)->setAccAdd(true)->setMgmCustomers(true);
-        $manager = $this->seedUser($pdo, 'web_client_manager', 6, $managerProfile);
+        $manager = $this->seedUser('web_client_manager', 6, $managerProfile);
         $managerCreate = $this->dispatchAsUser('post', 'account/saveCreate', $manager, $managerProfile, [], [
             'name' => 'Manager Client Selection', 'login' => 'manager-client-selection',
             'client_id' => (string)$clientId, 'category_id' => '1',
@@ -229,9 +271,9 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ->setAccEditPass(true)
             ->setAccDelete(true);
 
-        $roUser = $this->seedUser($pdo, 'web_ro_user', 5, $profile);
-        $userAccountId = $this->seedAccount($pdo, 'Admin RO User Target', 1, 1, 'ro-user-login');
-        $groupAccountId = $this->seedAccount($pdo, 'Admin RO Group Target', 1, 1, 'ro-group-login');
+        $roUser = $this->seedUser('web_ro_user', 5, $profile);
+        $userAccountId = $this->seedAccount('Admin RO User Target', 1, 1, 'ro-user-login');
+        $groupAccountId = $this->seedAccount('Admin RO Group Target', 1, 1, 'ro-group-login');
 
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 0)')
             ->execute([$userAccountId, $roUser->id]);
@@ -343,14 +385,14 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ->setAccEdit(true);
 
         // User primary group = 5, secondary group = 4 & 6
-        $user = $this->seedUser($pdo, 'web_prec_user', 5, $profile);
+        $user = $this->seedUser('web_prec_user', 5, $profile);
         $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')
             ->execute([$user->id, 4]);
         $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')
             ->execute([$user->id, 6]);
 
         // Case 1: Secondary UserToUserGroup(6) main group outranks AccountToUser(isEdit=0)
-        $precAccountId = $this->seedAccount($pdo, 'Precedence Account', 1, 6, 'prec-login');
+        $precAccountId = $this->seedAccount('Precedence Account', 1, 6, 'prec-login');
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 0)')
             ->execute([$precAccountId, $user->id]);
         $pdo->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId, isEdit) VALUES (?, ?, 1)')
@@ -383,7 +425,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $this->assertJsonOk($precSaveEdit, 'Account updated');
 
         // Case 2: Secondary AccountToUserGroup(4, isEdit=1) via UserToUserGroup(4) with isAccountFullGroupAccess=false vs true
-        $secGroupAccountId = $this->seedAccount($pdo, 'Secondary Group FullAccess Account', 1, 1, 'secgrp-login');
+        $secGroupAccountId = $this->seedAccount('Secondary Group FullAccess Account', 1, 1, 'secgrp-login');
         $pdo->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId, isEdit) VALUES (?, ?, 1)')
             ->execute([$secGroupAccountId, 4]);
 
@@ -450,7 +492,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
 
         // Case 3: Direct main-group secondary membership (Account.userGroupId=6 in UserToUserGroup)
         // grants view and edit even with isAccountFullGroupAccess=false
-        $mainGrpSecAccountId = $this->seedAccount($pdo, 'Main Group Via Secondary Membership', 1, 6, 'maingrp-sec');
+        $mainGrpSecAccountId = $this->seedAccount('Main Group Via Secondary Membership', 1, 6, 'maingrp-sec');
         $mainGrpEditForm = $this->dispatchAsUser(
             'get',
             'account/edit/' . $mainGrpSecAccountId,
@@ -469,10 +511,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     {
         $pdo = getDbHandler()->getConnection();
         $profile = (new ProfileData())->setAccView(true)->setAccEdit(true)->setAccGlobalSearch(true);
-        $owner = $this->seedUser($pdo, 'web_both_private_owner', 5, $profile);
-        $peer = $this->seedUser($pdo, 'web_both_private_peer', 6, $profile);
-        $matching = $this->seedAccount($pdo, 'Both Flags Matching', $owner->id, 5, 'matching', 1, 1);
-        $mismatching = $this->seedAccount($pdo, 'Both Flags Mismatch', $owner->id, 6, 'mismatch', 1, 1);
+        $owner = $this->seedUser('web_both_private_owner', 5, $profile);
+        $peer = $this->seedUser('web_both_private_peer', 6, $profile);
+        $matching = $this->seedAccount('Both Flags Matching', $owner->id, 5, 'matching', 1, 1);
+        $mismatching = $this->seedAccount('Both Flags Mismatch', $owner->id, 6, 'mismatch', 1, 1);
         foreach ([$matching, $mismatching] as $id) {
             $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (?, 1)')->execute([$id]);
             $pdo->prepare('INSERT INTO AccountToFavorite (accountId, userId) VALUES (?, ?)')->execute([$id, $owner->id]);
@@ -524,10 +566,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ->setAccEdit(true)
             ->setAccDelete(true);
 
-        $privAccountId = $this->seedAccount($pdo, 'Admin Private Secret', 1, 6, 'priv-secret-login', 1, 0);
-        $privGrpAccountId = $this->seedAccount($pdo, 'Group6 PrivateGroup Secret', 1, 6, 'privgrp-secret-login', 0, 1);
+        $privAccountId = $this->seedAccount('Admin Private Secret', 1, 6, 'priv-secret-login', 1, 0);
+        $privGrpAccountId = $this->seedAccount('Group6 PrivateGroup Secret', 1, 6, 'privgrp-secret-login', 0, 1);
 
-        $sharedUser = $this->seedUser($pdo, 'web_shared_priv', 5, $profile);
+        $sharedUser = $this->seedUser('web_shared_priv', 5, $profile);
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 1)')
             ->execute([$privAccountId, $sharedUser->id]);
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 1)')
@@ -535,8 +577,8 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')
             ->execute([$sharedUser->id, 6]);
 
-        $adminAppUser = $this->seedUser($pdo, 'web_admin_app', 5, $profile, true, false);
-        $adminAccUser = $this->seedUser($pdo, 'web_admin_acc', 5, $profile, false, true);
+        $adminAppUser = $this->seedUser('web_admin_app', 5, $profile, true, false);
+        $adminAccUser = $this->seedUser('web_admin_acc', 5, $profile, false, true);
 
         foreach ([
             'shared user' => $sharedUser,
@@ -589,7 +631,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         }
 
         // Verify same primary userGroupId user CAN access isPrivateGroup=1 without AccountToUser
-        $samePrimaryGroupUser = $this->seedUser($pdo, 'web_same_primary_grp', 6, $profile);
+        $samePrimaryGroupUser = $this->seedUser('web_same_primary_grp', 6, $profile);
         $sameGrpView = $this->dispatchAsUser('get', 'account/view/' . $privGrpAccountId, $samePrimaryGroupUser, $profile);
         $this->assertResponseWasDispatched($sameGrpView);
         self::assertStringContainsString('Group6 PrivateGroup Secret', $sameGrpView['body']);
@@ -611,13 +653,13 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ->setAccView(true)
             ->setAccEdit(true);
 
-        $user = $this->seedUser($pdo, 'web_multi_grp_user', 5, $profile);
+        $user = $this->seedUser('web_multi_grp_user', 5, $profile);
         $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')
             ->execute([$user->id, 4]);
         $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')
             ->execute([$user->id, 6]);
 
-        $accountId = $this->seedAccount($pdo, 'Multi Group Edit Target', 1, 1, 'multi-grp-login');
+        $accountId = $this->seedAccount('Multi Group Edit Target', 1, 1, 'multi-grp-login');
         $pdo->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId, isEdit) VALUES (?, ?, 0)')
             ->execute([$accountId, 4]);
         $pdo->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId, isEdit) VALUES (?, ?, 1)')
@@ -664,11 +706,11 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ->setAccPrivate(true)
             ->setAccPrivateGroup(true);
 
-        $owner = $this->seedUser($pdo, 'web_priv_owner', 5, $ownerProfile);
-        $sharedEditor = $this->seedUser($pdo, 'web_priv_shared_editor', 6, $ownerProfile);
-        $accAdmin = $this->seedUser($pdo, 'web_priv_acc_admin', 6, $ownerProfile, false, true);
+        $owner = $this->seedUser('web_priv_owner', 5, $ownerProfile);
+        $sharedEditor = $this->seedUser('web_priv_shared_editor', 6, $ownerProfile);
+        $accAdmin = $this->seedUser('web_priv_acc_admin', 6, $ownerProfile, false, true);
 
-        $accountId = $this->seedAccount($pdo, 'Privacy Lock Target', $owner->id, 5, 'priv-lock');
+        $accountId = $this->seedAccount('Privacy Lock Target', $owner->id, 5, 'priv-lock');
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 1)')
             ->execute([$accountId, $sharedEditor->id]);
 
@@ -761,11 +803,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ->setAccEdit(true)
             ->setAccGlobalSearch(true);
 
-        $searcher = $this->seedUser($pdo, 'web_gsearch_user', 5, $profile);
+        $searcher = $this->seedUser('web_gsearch_user', 5, $profile);
 
         // Accessible account with tags, notes, login, url
         $accessibleId = $this->seedAccount(
-            $pdo,
             'Visible Search Account',
             $searcher->id,
             5,
@@ -778,9 +819,8 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (?, 2)')->execute([$accessibleId]);
 
         // Inaccessible non-private account with parentId > 0, tag 1, file attachment, and expired password
-        $parentId = $this->seedAccount($pdo, 'Hidden Parent Source', 1, 1, 'hidden-parent-login');
+        $parentId = $this->seedAccount('Hidden Parent Source', 1, 1, 'hidden-parent-login');
         $nonPrivId = $this->seedAccount(
-            $pdo,
             'Hidden Inaccessible Account',
             1,
             1,
@@ -800,7 +840,6 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         )->execute([$nonPrivId]);
 
         $this->seedAccount(
-            $pdo,
             'Hidden Private Should Exclude',
             1,
             1,
@@ -811,7 +850,6 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             'gsearch-secret-notes-token'
         );
         $this->seedAccount(
-            $pdo,
             'Hidden PrivateGroup Should Exclude',
             1,
             1,
@@ -965,11 +1003,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             ->setAccEdit(true)
             ->setAccEditPass(true);
 
-        $user = $this->seedUser($pdo, 'web_child_creator', 5, $profile);
+        $user = $this->seedUser('web_child_creator', 5, $profile);
 
-        $privateParentId = $this->seedAccount($pdo, 'Private Parent Account', 1, 1, 'priv-parent-login', 1, 0);
+        $privateParentId = $this->seedAccount('Private Parent Account', 1, 1, 'priv-parent-login', 1, 0);
         $sharedParentId = $this->seedAccount(
-            $pdo,
             'Shared Parent Account',
             1,
             1,
@@ -980,7 +1017,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             'parent notes',
             'parent-secret-pass'
         );
-        $otherOwnedId = $this->seedAccount($pdo, 'Other Owned Account', $user->id, 5, 'other-owned-login');
+        $otherOwnedId = $this->seedAccount('Other Owned Account', $user->id, 5, 'other-owned-login');
 
         // 1. Rejects creating child linked to inaccessible parent
         $deniedCreate = $this->dispatchAsUser(
@@ -1094,8 +1131,8 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         self::assertSame('ERROR', $this->decodeJson($selfLinkRes['body'])['status'] ?? null);
 
         // Make user admin owner of sharedParentId momentarily? No, user cannot edit sharedParentId, so test cycle with user's own parent->child
-        $userParentId = $this->seedAccount($pdo, 'User Owned Parent', $user->id, 5, 'u-parent');
-        $userChildId = $this->seedAccount($pdo, 'User Owned Child', $user->id, 5, 'u-child', 0, 0, 'https://example.test', 'notes', 'p', $userParentId);
+        $userParentId = $this->seedAccount('User Owned Parent', $user->id, 5, 'u-parent');
+        $userChildId = $this->seedAccount('User Owned Child', $user->id, 5, 'u-child', 0, 0, 'https://example.test', 'notes', 'p', $userParentId);
         self::assertGreaterThan(0, $userChildId);
         $cycleRes = $this->dispatchAsUser(
             'post',
@@ -1367,34 +1404,27 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     }
 
     private function seedUser(
-        PDO         $pdo,
         string      $login,
         int         $userGroupId,
         ProfileData $profile,
         bool        $isAdminApp = false,
         bool        $isAdminAcc = false
     ): UserDto {
-        $profileStmt = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
-        $profileStmt->execute(['Profile ' . $login, Serde::serialize($profile)]);
-        $profileId = (int)$pdo->lastInsertId();
-
-        $userStmt = $pdo->prepare(
-            'INSERT INTO User (name, userGroupId, login, pass, email, userProfileId, isAdminApp, isAdminAcc, isDisabled, hashSalt, isChangePass, isChangedPass, isLdap, isMigrate, lastUpdateMPass, preferences)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, 0, 0, 0, 0, 1528236611, ?)'
-        );
-        $userStmt->execute([
-            'Synthetic ' . $login,
-            $userGroupId,
-            $login,
-            Hash::hashKey('synthetic-pass-' . $login),
-            $login . '@example.test',
-            $profileId,
-            $isAdminApp ? 1 : 0,
-            $isAdminAcc ? 1 : 0,
-            sha1($login),
-            Serde::serialize(new UserPreferences(['lang' => 'en_US'])),
-        ]);
-        $userId = (int)$pdo->lastInsertId();
+        $profileId = $this->fixtures->get(UserProfileRepository::class)->create(
+            (new UserProfile(['name' => 'Profile ' . $login]))->dehydrate($profile)
+        )->getLastId();
+        $userId = $this->fixtures->get(UserRepository::class)->create(new User([
+            'name' => 'Synthetic ' . $login,
+            'login' => $login,
+            'email' => $login . '@example.test',
+            'pass' => Hash::hashKey('synthetic-pass-' . $login),
+            'userGroupId' => $userGroupId,
+            'userProfileId' => $profileId,
+            'isAdminApp' => $isAdminApp,
+            'isAdminAcc' => $isAdminAcc,
+            'lastUpdateMPass' => 1528236611,
+            'preferences' => Serde::serialize(new UserPreferences(['lang' => 'en_US'])),
+        ]))->getLastId();
 
         return UserDto::fromModel(UserDataGenerator::factory()->buildUserData())->mutate([
             'id' => $userId,
@@ -1417,7 +1447,6 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     }
 
     private function seedAccount(
-        PDO    $pdo,
         string $name,
         int    $userId,
         int    $userGroupId,
@@ -1434,27 +1463,26 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $key = $crypt->makeSecuredKey(self::MASTER_PASS);
         $encPass = $crypt->encrypt($plainPass, $key, self::MASTER_PASS);
 
-        $stmt = $pdo->prepare(
-            'INSERT INTO Account (userGroupId, userId, userEditId, clientId, name, categoryId, login, url, pass, `key`, notes, dateAdd, isPrivate, isPrivateGroup, passDate, passDateChange, parentId)
-             VALUES (?, ?, ?, 1, ?, 1, ?, ?, ?, ?, ?, NOW(), ?, ?, UNIX_TIMESTAMP(), ?, ?)'
-        );
-        $stmt->execute([
-            $userGroupId,
-            $userId,
-            $userId,
-            $name,
-            $login,
-            $url,
-            $encPass,
-            $key,
-            $notes,
-            $isPrivate,
-            $isPrivateGroup,
-            $passDateChange,
-            $parentId,
-        ]);
-
-        return (int)$pdo->lastInsertId();
+        return $this->fixtures->get(AccountRepository::class)->create(new Account([
+            'userGroupId' => $userGroupId,
+            'userId' => $userId,
+            'userEditId' => $userId,
+            'clientId' => 1,
+            'categoryId' => 1,
+            'name' => $name,
+            'login' => $login,
+            'url' => $url,
+            'pass' => $encPass,
+            'key' => $key,
+            'notes' => $notes,
+            'isPrivate' => $isPrivate,
+            'isPrivateGroup' => $isPrivateGroup,
+            'passDate' => time(),
+            'passDateChange' => $passDateChange,
+            'parentId' => $parentId,
+            'otherUserGroupEdit' => 0,
+            'otherUserEdit' => 0,
+        ]))->getLastId();
     }
 
     private function seedAccountHistory(

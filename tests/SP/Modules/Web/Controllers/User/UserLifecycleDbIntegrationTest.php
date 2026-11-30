@@ -40,7 +40,7 @@ use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed HTTP characterization tests for User, UserGroup, UserProfile, and UserSettingsGeneral:
- * - User\SaveEditController failing on real DB NOT NULL `pass` column (`UserRepository::update()` sets pass = NULL)
+ * - User edits with an unchanged login and email, preserving stored credentials
  * - UserForm::isDemo() calling undefined UserDto::getIsAdminApp() in demo mode on user id=2
  * - User\DeleteController and UserProfile\DeleteController cascades on UserToUserGroup & ItemPreset
  * - UserGroupViewBase / UserProfileViewBase `$this->view->isView === true` omitting disabled/readonly/usedBy
@@ -59,19 +59,13 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->configOverrides = [];
     }
 
-    /**
-     * Characterization:
-     * 1) UserRepository::checkDuplicatedOnUpdate() omits outer parentheses around its OR clauses after `WHERE id <> :id`,
-     *    so any non-LDAP edit preserving the user's own email matches row 3 itself -> `'Duplicated user login/email'`.
-     * 2) Even with a fresh unused email, UserForm omits `pass` during USER_EDIT, so UserRepository::update() binds NULL
-     *    to NOT NULL `User.pass` -> QueryException (`'Error while updating the user'`).
-     * 3) When `isDemoEnabled = true` and `$id = 2`, UserForm::isDemo() calls undefined `$userData->getIsAdminApp()`
-     *    before reaching DB persistence, producing HTTP 500 Internal error.
-     */
     #[Test]
-    public function userSaveEditFailsOnNotNullPassConstraintAndCrashesOnDemoUserTwo(): void
+    public function userSaveEditPreservesCredentialsAndDemoUserTwoStillErrors(): void
     {
-        $selfDupEdit = $this->dispatch('post', 'user/saveEdit/3', [], [
+        $pdo = getDbHandler()->getConnection();
+        $query = 'SELECT pass, hashSalt, mPass, mKey FROM User WHERE id = 3';
+        $credentials = $pdo->query($query)->fetch(\PDO::FETCH_ASSOC);
+        $editResult = $this->dispatch('post', 'user/saveEdit/3', [], [
             'name' => 'Updated User A',
             'login' => 'user_a',
             'email' => 'user_a@syspass.org',
@@ -79,23 +73,9 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             'usergroup_id' => 2,
         ]);
 
-        $selfDupJson = json_decode($selfDupEdit['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('ERROR', $selfDupJson['status']);
-        self::assertSame('Duplicated user login/email', $selfDupJson['description']);
-        self::assertSame('User A', $this->fetchValue('SELECT name FROM User WHERE id = 3'));
-
-        $editResult = $this->dispatch('post', 'user/saveEdit/3', [], [
-            'name' => 'Updated User A',
-            'login' => 'user_a',
-            'email' => 'unique_user_a@syspass.org',
-            'userprofile_id' => 1,
-            'usergroup_id' => 2,
-        ]);
-
-        $editJson = json_decode($editResult['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('ERROR', $editJson['status']);
-        self::assertStringContainsString('SQLSTATE[HY093]', $editJson['description']);
-        self::assertSame('User A', $this->fetchValue('SELECT name FROM User WHERE id = 3'));
+        $this->assertJsonOk($editResult, 'User updated');
+        self::assertSame('Updated User A', $this->fetchValue('SELECT name FROM User WHERE id = 3'));
+        self::assertSame($credentials, $pdo->query($query)->fetch(\PDO::FETCH_ASSOC));
 
         $this->configOverrides = ['isDemoEnabled' => true];
 

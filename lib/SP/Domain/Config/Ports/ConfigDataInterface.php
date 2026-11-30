@@ -113,6 +113,8 @@ interface ConfigDataInterface extends JsonSerializable
     public const AUTH_BASIC_AUTO_LOGIN_ENABLED = 'authBasicAutoLoginEnabled';
     public const SSO_DEFAULT_GROUP             = 'ssoDefaultGroup';
     public const SSO_DEFAULT_PROFILE           = 'ssoDefaultProfile';
+    public const LOCAL_USER_DEFAULT_GROUP      = 'localUserDefaultGroup';
+    public const LOCAL_USER_DEFAULT_PROFILE    = 'localUserDefaultProfile';
     public const MAIL_RECIPIENTS               = 'mailRecipients';
     public const MAIL_EVENTS                   = 'mailEvents';
     public const DATABASE_VERSION              = 'databaseVersion';
@@ -447,6 +449,14 @@ interface ConfigDataInterface extends JsonSerializable
     public function isAuthBasicAutoLoginEnabled(): bool;
 
     public function setAuthBasicAutoLoginEnabled(?bool $authBasicAutoLoginEnabled): ConfigDataInterface;
+
+    public function getLocalUserDefaultProfile(): ?int;
+
+    public function setLocalUserDefaultProfile(?int $id): ConfigDataInterface;
+
+    public function getLocalUserDefaultGroup(): ?int;
+
+    public function setLocalUserDefaultGroup(?int $id): ConfigDataInterface;
 
     public function getSsoDefaultGroup(): ?int;
 

@@ -80,30 +80,31 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function getUsage(int $userGroupId): QueryResult
+    public function getUsage(int $userGroupId, bool $typesOnly = false): QueryResult
     {
+        $union = $typesOnly ? 'union' : 'unionAll';
         $query = $this->queryFactory
             ->newSelect()
             ->from(UserModel::TABLE)
             ->cols(['userGroupId AS id', '"User" AS ref'])
             ->where('userGroupId = :userGroupIdUser')
-            ->unionAll()
+            ->$union()
             ->from(UserToUserGroupModel::TABLE)
             ->cols(['userGroupId AS id', '"UserGroup" AS ref'])
             ->where('userGroupId = :userGroupIdUserToUserGroup')
-            ->unionAll()
+            ->$union()
             ->from(AccountToUserGroupModel::TABLE)
             ->cols(['userGroupId AS id', '"AccountToUserGroup" AS ref'])
             ->where('userGroupId = :userGroupIdAccountToUserGroup')
-            ->unionAll()
+            ->$union()
             ->from(AccountModel::TABLE)
             ->cols(['userGroupId AS id', '"Account" AS ref'])
             ->where('userGroupId = :userGroupIdAccount')
-            ->unionAll()
+            ->$union()
             ->from(ItemPreset::TABLE)
             ->cols(['userGroupId AS id', '"ItemPreset" AS ref'])
             ->where('userGroupId = :userGroupIdItemPreset')
-            ->unionAll()
+            ->$union()
             ->from(AccountHistoryModel::TABLE)
             ->cols(['userGroupId AS id', '"AccountHistory" AS ref'])
             ->where('userGroupId = :userGroupIdAccountHistory')

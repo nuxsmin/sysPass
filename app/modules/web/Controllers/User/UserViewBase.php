@@ -83,7 +83,10 @@ abstract class UserViewBase extends ControllerBase
     {
         return $userId
             ? $this->getUserUseCase->execute(new GetUserCommand($userId))->model
-            : new User();
+            : new User([
+                'userGroupId' => $this->configData->getLocalUserDefaultGroup(),
+                'userProfileId' => $this->configData->getLocalUserDefaultProfile(),
+            ]);
     }
 
     /**

@@ -103,7 +103,7 @@ interface UserGroupService
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function getUsage(int $id): array;
+    public function getUsage(int $id, bool $typesOnly = false): array;
 
     /**
      * Returns the items that are using the given group id

@@ -333,6 +333,8 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     {
         $this->sessionUser = $this->makeUserDto(30, false);
         $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
+        $this->configOverrides['getLocalUserDefaultGroup'] = 1;
+        $this->configOverrides['getLocalUserDefaultProfile'] = 1;
         $service = $this->createMock(UserService::class);
         $service->method('getById')->willReturn(new User(['id' => 30, 'userProfileId' => 1, 'userGroupId' => 1]));
         $service->expects(self::once())->method('create')->willReturn(101);
@@ -370,7 +372,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function userManagerCannotCreateUserInAnotherGroup(): void
+    public function userManagerCannotCreateUserWithUnconfiguredGroup(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false);
         $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
@@ -447,22 +449,6 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function groupManagerCannotAddThemselvesToAnotherGroup(): void
-    {
-        $this->sessionUser = $this->makeUserDto(30, false);
-        $this->sessionProfile = (new ProfileData())->setMgmGroups(true);
-        $users = $this->createStub(UserService::class);
-        $users->method('getById')->willReturn(new User(['id' => 30, 'userProfileId' => 1, 'userGroupId' => 1]));
-        $groupService = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
-        $groupService->method('getUsage')->willReturn([(object)['ref' => 'AccountToUserGroup']]);
-        $groupService->expects(self::never())->method('update');
-        $response = $this->dispatchWeb('post', 'userGroup/saveEdit/2', [
-            'name' => 'Other group', 'users' => [30],
-        ], [UserService::class => $users, \SP\Domain\User\Ports\UserGroupService::class => $groupService]);
-        self::assertSame('ERROR', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
-    }
-
-    #[Test]
     public function groupManagerCannotAddAdministratorToNewGroup(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false);
@@ -499,6 +485,26 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function profileManagerCanRenameAdministratorProfileWithoutChangingPermissions(): void
+    {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $this->sessionProfile = (new ProfileData())->setMgmProfiles(true);
+        $users = $this->createStub(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User => new User([
+            'id' => $id, 'userProfileId' => 1, 'userGroupId' => 1, 'isAdminApp' => $id === 1,
+        ]));
+        $profiles = $this->createMock(UserProfileService::class);
+        $profiles->method('getById')->willReturn((new UserProfile())->dehydrate($this->sessionProfile));
+        $profiles->method('getUsersForProfile')->willReturn([(object)['id' => 1]]);
+        $profiles->expects(self::once())->method('update');
+        $response = $this->dispatchWeb('post', 'userProfile/saveEdit/1', [
+            'profile_name' => 'Renamed', 'profile_profiles' => '1',
+        ], [UserService::class => $users, UserProfileService::class => $profiles,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)]);
+        self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
     public function profileManagerCanEditProfileAssignedToOrdinaryUserWithDatabaseShapedRows(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false);
@@ -516,6 +522,89 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         ], [UserService::class => $users, UserProfileService::class => $profiles,
             CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)]);
         self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
+    public function profileManagerCanRetainExistingPermissionTheyDoNotHold(): void
+    {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $this->sessionProfile = (new ProfileData())->setMgmProfiles(true);
+        $users = $this->createStub(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User => new User([
+            'id' => $id, 'userProfileId' => $id === 30 ? 1 : 2, 'userGroupId' => $id === 30 ? 1 : 2,
+        ]));
+        $profiles = $this->createMock(UserProfileService::class);
+        $profiles->method('getById')->willReturnCallback(fn(int $id): UserProfile => (new UserProfile())->dehydrate(
+            $id === 1 ? $this->sessionProfile : (new ProfileData())->setConfigGeneral(true)
+        ));
+        $profiles->method('getUsersForProfile')->willReturn([(object)['id' => 31]]);
+        $profiles->expects(self::once())->method('update');
+        $response = $this->dispatchWeb('post', 'userProfile/saveEdit/2', [
+            'profile_name' => 'Managed', 'profile_config' => '1',
+        ], [UserService::class => $users, UserProfileService::class => $profiles,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)]);
+        self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
+    public function profileManagerCannotAddUnheldPermissionToAssignedProfile(): void
+    {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $this->sessionProfile = (new ProfileData())->setMgmProfiles(true);
+        $users = $this->createStub(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User => new User([
+            'id' => $id, 'userProfileId' => $id === 30 ? 1 : 2, 'userGroupId' => 1,
+        ]));
+        $profiles = $this->createMock(UserProfileService::class);
+        $profiles->method('getById')->willReturnCallback(fn(int $id): UserProfile => (new UserProfile())->dehydrate(
+            $id === 1 ? $this->sessionProfile : (new ProfileData())->setConfigGeneral(true)
+        ));
+        $profiles->method('getUsersForProfile')->willReturn([(object)['id' => 31]]);
+        $profiles->expects(self::never())->method('update');
+        $response = $this->dispatchWeb('post', 'userProfile/saveEdit/2', [
+            'profile_name' => 'Managed', 'profile_config' => '1', 'profile_configback' => '1',
+        ], [UserService::class => $users, UserProfileService::class => $profiles]);
+        self::assertSame('ERROR', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
+    public function groupManagerCanRenameReferencedGroupWithoutChangingMembers(): void
+    {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $this->sessionProfile = (new ProfileData())->setMgmGroups(true);
+        $users = $this->createStub(UserService::class);
+        $users->method('getById')->willReturn(new User(['id' => 30, 'userProfileId' => 1, 'userGroupId' => 1]));
+        $members = $this->createStub(\SP\Domain\User\Ports\UserToUserGroupService::class);
+        $members->method('getUsersByGroupId')->willReturn([31]);
+        $groups = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
+        $groups->method('getUsage')->willReturn([(object)['ref' => 'AccountHistory']]);
+        $groups->expects(self::once())->method('update');
+        $response = $this->dispatchWeb('post', 'userGroup/saveEdit/55', [
+            'name' => 'Renamed', 'users' => [31],
+        ], [UserService::class => $users, \SP\Domain\User\Ports\UserToUserGroupService::class => $members,
+            \SP\Domain\User\Ports\UserGroupService::class => $groups,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)]);
+        self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
+    public function groupManagerCannotRemoveAdministratorFromGroup(): void
+    {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $this->sessionProfile = (new ProfileData())->setMgmGroups(true);
+        $users = $this->createStub(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User => new User([
+            'id' => $id, 'userProfileId' => 1, 'userGroupId' => 1, 'isAdminApp' => $id === 1,
+        ]));
+        $members = $this->createStub(\SP\Domain\User\Ports\UserToUserGroupService::class);
+        $members->method('getUsersByGroupId')->willReturn([1]);
+        $groups = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
+        $groups->expects(self::never())->method('update');
+        $response = $this->dispatchWeb('post', 'userGroup/saveEdit/55', [
+            'name' => 'Managed', 'users' => [],
+        ], [UserService::class => $users, \SP\Domain\User\Ports\UserToUserGroupService::class => $members,
+            \SP\Domain\User\Ports\UserGroupService::class => $groups]);
+        self::assertSame('ERROR', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
     }
 
     #[Test]
@@ -562,7 +651,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function groupManagerCannotEditWhenMemberHasUnrelatedSecondaryGroup(): void
+    public function groupManagerCanKeepMemberWithUnrelatedSecondaryGroupAndDeleteGroup(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false);
         $this->sessionProfile = (new ProfileData())->setMgmGroups(true);
@@ -578,19 +667,20 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             : []);
         $groupService = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
         $groupService->method('getUsage')->willReturn([(object)['ref' => 'UserGroup']]);
-        $groupService->expects(self::never())->method('update');
-        $groupService->expects(self::never())->method('delete');
+        $groupService->expects(self::once())->method('update');
+        $groupService->expects(self::once())->method('delete');
         $dependencies = [UserService::class => $users, \SP\Domain\User\Ports\UserToUserGroupService::class => $members,
-            \SP\Domain\User\Ports\UserGroupService::class => $groupService];
+            \SP\Domain\User\Ports\UserGroupService::class => $groupService,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)];
         foreach ([['userGroup/saveEdit/55', ['name' => 'Updated', 'users' => [31]]],
                   ['userGroup/delete/55', []]] as [$route, $payload]) {
             $response = $this->dispatchWeb('post', $route, $payload, $dependencies);
-            self::assertSame('ERROR', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+            self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
         }
     }
 
     #[Test]
-    public function groupManagerCannotModifyOrDeleteGroupWithProtectedReferences(): void
+    public function groupManagerCannotDeleteGroupWithProtectedReferences(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false);
         $this->sessionProfile = (new ProfileData())->setMgmGroups(true);
@@ -599,14 +689,12 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         foreach (['User', 'Account', 'AccountToUserGroup', 'ItemPreset', 'AccountHistory'] as $reference) {
             $groups = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
             $groups->method('getUsage')->willReturn([(object)['ref' => $reference]]);
-            $groups->expects(self::never())->method('update');
             $groups->expects(self::never())->method('delete');
-            $dependencies = [UserService::class => $users, \SP\Domain\User\Ports\UserGroupService::class => $groups];
-            foreach ([['userGroup/saveEdit/55', ['name' => 'Updated', 'users' => [30]]],
-                      ['userGroup/delete/55', []]] as [$route, $payload]) {
-                $response = $this->dispatchWeb('post', $route, $payload, $dependencies);
-                self::assertSame('ERROR', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
-            }
+            $response = $this->dispatchWeb('post', 'userGroup/delete/55', [], [
+                UserService::class => $users,
+                \SP\Domain\User\Ports\UserGroupService::class => $groups,
+            ]);
+            self::assertSame('ERROR', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
         }
     }
 
@@ -756,7 +844,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     public function userManagerCanAssignProfileWithSubsetOfPermissions(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false);
-        $this->sessionProfile = (new ProfileData())->setMgmUsers(true)->setAccView(true);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true)->setMgmGroups(true)->setMgmProfiles(true)->setAccView(true);
         $users = $this->createMock(UserService::class);
         $users->method('getById')->willReturn(new User(['id' => 30, 'userProfileId' => 1, 'userGroupId' => 1]));
         $users->expects(self::once())->method('create')->willReturn(101);
@@ -766,6 +854,28 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             'name' => 'Ordinary', 'login' => 'ordinary', 'email' => 'ordinary@example.test',
             'usergroup_id' => '1', 'userprofile_id' => '2',
             'password' => 'SyntheticPass1!', 'password_repeat' => 'SyntheticPass1!',
+        ], [UserService::class => $users, UserProfileService::class => $profiles,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)]);
+        self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
+    public function userManagerCanEditOrdinaryUserWithoutChangingExistingAuthority(): void
+    {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
+        $users = $this->createMock(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User => new User([
+            'id' => $id, 'userProfileId' => $id === 30 ? 1 : 2, 'userGroupId' => $id === 30 ? 1 : 2,
+        ]));
+        $users->expects(self::once())->method('update');
+        $profiles = $this->createStub(UserProfileService::class);
+        $profiles->method('getById')->willReturnCallback(fn(int $id): UserProfile => (new UserProfile())->dehydrate(
+            $id === 1 ? $this->sessionProfile : (new ProfileData())->setConfigGeneral(true)
+        ));
+        $response = $this->dispatchWeb('post', 'user/saveEdit/31', [
+            'name' => 'Ordinary', 'login' => 'ordinary', 'email' => 'ordinary@example.test',
+            'usergroup_id' => '2', 'userprofile_id' => '2',
         ], [UserService::class => $users, UserProfileService::class => $profiles,
             CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)]);
         self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);

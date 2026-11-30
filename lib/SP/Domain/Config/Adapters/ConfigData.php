@@ -1008,6 +1008,30 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
         return $this;
     }
 
+    public function getLocalUserDefaultProfile(): ?int
+    {
+        return $this->get(ConfigDataInterface::LOCAL_USER_DEFAULT_PROFILE);
+    }
+
+    public function setLocalUserDefaultProfile(?int $id): ConfigDataInterface
+    {
+        $this->set(ConfigDataInterface::LOCAL_USER_DEFAULT_PROFILE, $id);
+
+        return $this;
+    }
+
+    public function getLocalUserDefaultGroup(): ?int
+    {
+        return $this->get(ConfigDataInterface::LOCAL_USER_DEFAULT_GROUP);
+    }
+
+    public function setLocalUserDefaultGroup(?int $id): ConfigDataInterface
+    {
+        $this->set(ConfigDataInterface::LOCAL_USER_DEFAULT_GROUP, $id);
+
+        return $this;
+    }
+
     public function getSsoDefaultGroup(): ?int
     {
         return $this->get(ConfigDataInterface::SSO_DEFAULT_GROUP);

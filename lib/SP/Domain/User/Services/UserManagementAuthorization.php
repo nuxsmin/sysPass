@@ -8,6 +8,7 @@
 namespace SP\Domain\User\Services;
 
 use SP\Domain\Core\Context\Context;
+use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserProfile;
@@ -20,12 +21,16 @@ use SP\Domain\User\Ports\UserGroupService;
 
 final readonly class UserManagementAuthorization implements UserManagementAuthorizationService
 {
+    /**
+     * @param UserGroupService<UserGroup> $userGroups
+     */
     public function __construct(
         private Context $context,
         private UserService $users,
         private UserProfileService $profiles,
         private UserToUserGroupService $groups,
-        private UserGroupService $userGroups
+        private UserGroupService $userGroups,
+        private ConfigDataInterface $config
     ) {
     }
 
@@ -36,10 +41,18 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
             return true;
         }
 
-        return $actorProfile !== null && $actorProfile->isMgmUsers()
-            && !$user->isAdminApp() && !$user->isAdminAcc()
-            && $this->isInActorGroup($user)
-            && $this->profileIsWithinActorPermissions($user->getUserProfileId(), $actorProfile);
+        $groupId = $user->getUserGroupId();
+        $profileId = $user->getUserProfileId();
+        if ($actorProfile === null || !$actorProfile->isMgmUsers()
+            || $user->isAdminApp() || $user->isAdminAcc()
+            || $groupId === null || $groupId <= 0 || $profileId === null || $profileId <= 0
+        ) {
+            return false;
+        }
+        return ($actorProfile->isMgmGroups() || $groupId === $this->config->getLocalUserDefaultGroup())
+            && ($actorProfile->isMgmProfiles()
+                ? $this->profileIsWithinActorPermissions($profileId, $actorProfile)
+                : $profileId === $this->config->getLocalUserDefaultProfile());
     }
 
     public function canManage(int $id): bool
@@ -55,9 +68,31 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
 
         $user = $this->users->getById($id);
 
-        return !$user->isAdminApp() && !$user->isAdminAcc()
-            && $this->isInActorGroup($user)
-            && $this->profileIsWithinActorPermissions($user->getUserProfileId(), $actorProfile);
+        return !$user->isAdminApp() && !$user->isAdminAcc();
+    }
+
+    public function canUpdate(User $user): bool
+    {
+        [$admin, $profile] = $this->currentActor();
+        if ($admin) {
+            return true;
+        }
+        $id = $user->getId();
+        if ($profile === null || !$profile->isMgmUsers() || $id === null || $id <= 0
+            || $user->isAdminApp() || $user->isAdminAcc()
+        ) {
+            return false;
+        }
+        $existing = $this->users->getById($id);
+        if ($existing->isAdminApp() || $existing->isAdminAcc()) {
+            return false;
+        }
+        $groupId = $user->getUserGroupId();
+        if ($existing->getUserGroupId() !== $groupId && (!$profile->isMgmGroups() || $groupId === null || $groupId <= 0)) {
+            return false;
+        }
+        return $existing->getUserProfileId() === $user->getUserProfileId()
+            || ($profile->isMgmProfiles() && $this->profileIsWithinActorPermissions($user->getUserProfileId(), $profile));
     }
 
     public function canChangePassword(int $id): bool
@@ -66,65 +101,37 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
             $actor = $this->users->getById($id);
             return !$actor->isDisabled();
         }
-        [$admin, $profile] = $this->currentActor();
-        if ($admin) {
-            return true;
-        }
-        if ($profile === null || !$profile->isMgmUsers()) {
-            return false;
-        }
-        $target = $this->users->getById($id);
-        return !$target->isAdminApp() && !$target->isAdminAcc();
-    }
-
-    private function isInActorGroup(User $user, ?int $managedGroupId = null): bool
-    {
-        $actor = $this->users->getById((int)$this->context->getUserData()->id);
-        if ($actor->getUserGroupId() === null || $user->getUserGroupId() !== $actor->getUserGroupId()) {
-            return false;
-        }
-        if ($user->getId() === null || $user->getId() <= 0) {
-            return true;
-        }
-        $actorGroups = [$actor->getUserGroupId()];
-        foreach ($this->groups->getGroupsForUser((int)$actor->getId()) as $group) {
-            $actorGroups[] = $group->getUserGroupId();
-        }
-        foreach ($this->groups->getGroupsForUser($user->getId()) as $group) {
-            if ($managedGroupId !== null && $group->getUserGroupId() === $managedGroupId) {
-                continue;
-            }
-            if ($group->getUserGroupId() === null || !in_array($group->getUserGroupId(), $actorGroups, true)) {
-                return false;
-            }
-        }
-        return true;
+        return $this->canManage($id);
     }
 
     public function canEditProfile(UserProfile $profile): bool
     {
-        [$admin, $actorProfile] = $this->currentActor();
+        [$admin, $actorProfile, $accountAdmin] = $this->currentActor();
         if ($admin) {
             return true;
         }
         $id = $profile->getId();
-        if ($actorProfile === null || !$actorProfile->isMgmProfiles() || $id === null || $id <= 0
-            || !$this->profileWithinPermissions($profile, $actorProfile)
-            || !$this->profileIsWithinActorPermissions($id, $actorProfile)
-        ) {
+        if ($actorProfile === null || !$actorProfile->isMgmProfiles() || $id === null || $id <= 0) {
             return false;
         }
-        foreach ($this->profiles->getUsersForProfile($id) as $assigned) {
-            $userId = (int)($assigned->id ?? 0);
-            if ($userId <= 0) {
-                return false;
-            }
-            $user = $this->users->getById($userId);
-            if ($user->isAdminApp() || $user->isAdminAcc() || !$this->isInActorGroup($user)) {
-                return false;
-            }
+        $previous = $this->profiles->getById($id)->hydrate(ProfileData::class);
+        $requested = $profile->hydrate(ProfileData::class);
+        if (!$previous instanceof ProfileData || !$requested instanceof ProfileData) {
+            return false;
         }
-        return true;
+        if ($requested->__serialize() === $previous->__serialize()) {
+            return true;
+        }
+
+        $assignedUsers = $this->profiles->getUsersForProfile($id);
+        $userIds = array_map(static fn(object $assigned): int => (int)($assigned->id ?? 0), $assignedUsers);
+        return $this->containsNoAdministrators($userIds)
+            && $this->profileWithinPermissions(
+                $requested,
+                $actorProfile,
+                $assignedUsers === [] ? null : $previous,
+                $accountAdmin
+            );
     }
 
     public function canEditGroup(UserGroup $group): bool
@@ -133,20 +140,19 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
         if ($admin) {
             return true;
         }
-        $actor = $this->users->getById((int)$this->context->getUserData()->id);
         $id = $group->getId();
         if ($profile === null || !$profile->isMgmGroups() || $id === null || $id <= 0) {
             return false;
         }
-        if ($id !== $actor->getUserGroupId()) {
-            foreach ($this->userGroups->getUsage($id) as $usage) {
-                if (($usage->ref ?? null) !== 'UserGroup') {
-                    return false;
-                }
-            }
+        $newUsers = $group->getUsers();
+        if ($newUsers === null) {
+            return true;
         }
-        $users = array_unique(array_merge($this->groups->getUsersByGroupId($id), $group->getUsers() ?? []));
-        return $this->canManageGroupMembers($users, $profile, $id);
+        $oldUsers = $this->groups->getUsersByGroupId($id);
+        return $this->containsNoAdministrators(array_merge(
+            array_diff($newUsers, $oldUsers),
+            array_diff($oldUsers, $newUsers)
+        ));
     }
 
     public function canCreateGroup(UserGroup $group): bool
@@ -156,24 +162,38 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
             return true;
         }
         return $profile !== null && $profile->isMgmGroups()
-            && $this->canManageGroupMembers($group->getUsers() ?? [], $profile);
+            && $this->containsNoAdministrators($group->getUsers() ?? []);
     }
 
     public function canDeleteGroup(int $id): bool
     {
-        return $this->canEditGroup(new UserGroup(['id' => $id]));
+        [$admin, $profile] = $this->currentActor();
+        if ($admin) {
+            return true;
+        }
+        if ($profile === null || !$profile->isMgmGroups() || $id <= 0) {
+            return false;
+        }
+        $actor = $this->users->getById((int)$this->context->getUserData()->id);
+        if ($id !== $actor->getUserGroupId()) {
+            foreach ($this->userGroups->getUsage($id, true) as $usage) {
+                if (($usage->ref ?? null) !== 'UserGroup') {
+                    return false;
+                }
+            }
+        }
+        return $this->containsNoAdministrators($this->groups->getUsersByGroupId($id));
     }
 
-    private function canManageGroupMembers(array $users, ProfileData $profile, ?int $managedGroupId = null): bool
+    /** @param array<int|string> $users */
+    private function containsNoAdministrators(array $users): bool
     {
         foreach ($users as $userId) {
             if (!is_numeric($userId) || (int)$userId <= 0) {
                 return false;
             }
             $user = $this->users->getById((int)$userId);
-            if ($user->isAdminApp() || $user->isAdminAcc() || !$this->isInActorGroup($user, $managedGroupId)
-                || !$this->profileIsWithinActorPermissions($user->getUserProfileId(), $profile)
-            ) {
+            if ($user->isAdminApp() || $user->isAdminAcc()) {
                 return false;
             }
         }
@@ -186,7 +206,8 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
             return false;
         }
 
-        return $this->profileWithinPermissions($this->profiles->getById($profileId), $actorProfile);
+        $profile = $this->profiles->getById($profileId)->hydrate(ProfileData::class);
+        return $profile instanceof ProfileData && $this->profileWithinPermissions($profile, $actorProfile);
     }
 
     public function canGrantProfile(UserProfile $userProfile): bool
@@ -200,19 +221,26 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
             return false;
         }
 
-        return $this->profileWithinPermissions($userProfile, $actorProfile);
+        $profile = $userProfile->hydrate(ProfileData::class);
+        return $profile instanceof ProfileData && $this->profileWithinPermissions($profile, $actorProfile);
     }
 
-    private function profileWithinPermissions(UserProfile $userProfile, ProfileData $actorProfile): bool
-    {
-        $profile = $userProfile->hydrate(ProfileData::class);
-        if (!$profile instanceof ProfileData) {
-            return false;
-        }
-
+    private function profileWithinPermissions(
+        ProfileData $profile,
+        ProfileData $actorProfile,
+        ?ProfileData $previous = null,
+        bool $accountAdmin = false
+    ): bool {
         $actorPermissions = $actorProfile->__serialize();
+        $previousPermissions = $previous?->__serialize() ?? [];
         foreach ($profile->__serialize() as $key => $value) {
-            if (is_bool($value) && $value && ($actorPermissions[$key] ?? false) !== true) {
+            $position = strrpos($key, "\0");
+            $name = $position === false ? $key : substr($key, $position + 1);
+            if (is_bool($value) && $value && ($previousPermissions[$key] ?? false) !== true
+                && ($actorPermissions[$key] ?? false) !== true
+                && !($name === 'accView' && $actorProfile->isAccEdit())
+                && !($name === 'accPublicLinks' && $actorProfile->isMgmPublicLinks())
+            ) {
                 return false;
             }
             if (!is_bool($value) && $value !== [] && $value !== null) {
@@ -220,30 +248,65 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
             }
         }
 
+        $requestedActions = $this->compositeActions($profile);
+        $previousActions = $this->compositeActions($previous ?? new ProfileData());
+        $actorActions = $this->compositeActions($actorProfile);
+        $actorActions['history_password'] = $accountAdmin || $actorActions['history_password'];
+        foreach ($requestedActions as $action => $granted) {
+            if ($granted && !$previousActions[$action] && !$actorActions[$action]) {
+                return false;
+            }
+        }
+
         return true;
     }
 
-    /** @return array{bool, ?ProfileData} */
+    /** @return array<string, bool> */
+    private function compositeActions(ProfileData $profile): array
+    {
+        return [
+            'history_password' => $profile->isAccViewHistory() && $profile->isAccViewPass(),
+            'history_restore' => $profile->isAccViewHistory() && $profile->isAccEdit(),
+            'account_copy' => $profile->isAccAdd() && $profile->isAccView(),
+            'global_discovery' => $profile->isAccGlobalSearch() && ($profile->isAccView() || $profile->isAccEdit()),
+            'edit_permissions' => $profile->isAccEdit() && $profile->isAccPermission(),
+            'edit_private' => $profile->isAccEdit() && $profile->isAccPrivate(),
+            'edit_private_group' => $profile->isAccEdit() && $profile->isAccPrivateGroup(),
+            'create_permissions' => $profile->isAccAdd() && $profile->isAccPermission(),
+            'create_private' => $profile->isAccAdd() && $profile->isAccPrivate(),
+            'create_private_group' => $profile->isAccAdd() && $profile->isAccPrivateGroup(),
+        ];
+    }
+
+    /** @return array{bool, ?ProfileData, bool} */
     private function currentActor(): array
     {
         $id = $this->context->getUserData()->id;
         if ($id === null || $id <= 0) {
-            return [false, null];
+            return [false, null, false];
         }
 
         $actor = $this->users->getById($id);
         if ($actor->isDisabled()) {
-            return [false, null];
+            return [false, null, false];
         }
         if ($actor->isAdminApp()) {
-            return [true, null];
+            return [true, null, false];
         }
         $profileId = $actor->getUserProfileId();
         if ($profileId === null || $profileId <= 0) {
-            return [false, null];
+            return [false, null, false];
         }
         $profile = $this->profiles->getById($profileId)->hydrate(ProfileData::class);
 
-        return [false, $profile instanceof ProfileData ? $profile : null];
+        $accountAdmin = $actor->isAdminAcc() === true;
+        if ($profile instanceof ProfileData && $accountAdmin) {
+            // The stored accViewPass flag also controls password custom-field visibility.
+            $profile->setAccView(true)->setAccViewHistory(true)
+                ->setAccEdit(true)->setAccEditPass(true)->setAccAdd(true)->setAccDelete(true)
+                ->setAccFiles(true)->setAccPermission(true)->setMgmAccounts(true);
+        }
+
+        return [false, $profile instanceof ProfileData ? $profile : null, $accountAdmin];
     }
 }

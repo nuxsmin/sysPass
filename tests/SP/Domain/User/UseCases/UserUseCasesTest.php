@@ -74,6 +74,7 @@ final class UserUseCasesTest extends TestCase
         $this->eventEmitter = new InMemoryEventEmitter();
         $this->authorization = $this->createStub(UserManagementAuthorizationService::class);
         $this->authorization->method('canGrant')->willReturn(true);
+        $this->authorization->method('canUpdate')->willReturn(true);
         $this->authorization->method('canManage')->willReturn(true);
         $this->authorization->method('canChangePassword')->willReturn(true);
     }

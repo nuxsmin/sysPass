@@ -67,6 +67,15 @@ final class UserGroupDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function getUsageCanReturnOnlyDistinctReferenceTypes(): void
+    {
+        $rows = $this->userGroup->getUsage(2, true)->getDataAsArray();
+        $types = array_map(static fn($row) => $row->ref, $rows);
+        sort($types);
+        self::assertSame(['AccountToUserGroup', 'User', 'UserGroup'], $types);
+    }
+
+    #[Test]
     public function getUsageReturnsNoRowsForAnUnusedGroup(): void
     {
         self::assertSame(0, $this->userGroup->getUsage(5)->getNumRows());

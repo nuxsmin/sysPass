@@ -73,7 +73,8 @@ final class User extends BaseRepository implements UserRepository
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols($user->toArray(null, ['id', 'hashSalt', 'userGroupName', 'userProfileName']))
+            ->cols($user->toArray(['name', 'login', 'ssoLogin', 'email', 'notes', 'userGroupId', 'userProfileId',
+                'isAdminApp', 'isAdminAcc', 'isDisabled', 'isChangePass', 'isLdap']))
             ->set('lastUpdate', 'NOW()')
             ->where('id = :id', ['id' => $user->getId()]);
 
@@ -99,9 +100,9 @@ final class User extends BaseRepository implements UserRepository
             ->from(UserModel::TABLE)
             ->where('id <> :id')
             ->where(
-                'UPPER(:login) = UPPER(login) 
+                '(UPPER(:login) = UPPER(login)
                 OR (UPPER(:ssoLogin) = UPPER(ssoLogin) AND ssoLogin IS NOT NULL AND ssoLogin <> \'\')
-                OR (UPPER(:email) = UPPER(email) AND email IS NOT NULL AND email <> \'\')'
+                OR (UPPER(:email) = UPPER(email) AND email IS NOT NULL AND email <> \'\'))'
             )
             ->bindValues(
                 [

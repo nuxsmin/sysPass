@@ -288,7 +288,8 @@ final class UserTest extends IntegrationTestCase
                     $c->get(\SP\Domain\Core\Context\Context::class), $actorService,
                     $c->get(\SP\Domain\User\Ports\UserProfileService::class),
                     $c->get(\SP\Domain\User\Ports\UserToUserGroupService::class),
-                    $c->get(\SP\Domain\User\Ports\UserGroupService::class)
+                    $c->get(\SP\Domain\User\Ports\UserGroupService::class),
+                    $c->get(\SP\Domain\Config\Ports\ConfigDataInterface::class)
                 )
             )]
         );

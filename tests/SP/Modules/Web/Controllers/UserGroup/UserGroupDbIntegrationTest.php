@@ -27,10 +27,14 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\UserGroup;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Account\Models\Account;
+use SP\Domain\Account\Ports\AccountRepository;
+use SP\Domain\Account\Ports\AccountToUserRepository;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Exceptions\QueryException;
@@ -39,6 +43,14 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
+use SP\Domain\User\Models\User;
+use SP\Domain\User\Models\UserGroup;
+use SP\Domain\User\Models\UserPreferences;
+use SP\Domain\User\Models\UserProfile;
+use SP\Domain\User\Ports\UserGroupRepository;
+use SP\Domain\User\Ports\UserProfileRepository;
+use SP\Domain\User\Ports\UserRepository;
+use SP\Domain\User\Ports\UserToUserGroupRepository;
 use SP\Tests\DatabaseIntegrationTestCase;
 
 use function SP\Tests\getDbHandler;
@@ -51,14 +63,461 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private const DENIED_MESSAGE = 'You don\'t have permission to do this operation';
 
+    private \Psr\Container\ContainerInterface $fixtures;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->fixtures = $this->buildContainer(self::buildRequest('get', 'index.php'));
+    }
+
+    private function setProfile(int $id, ProfileData $profile): void
+    {
+        $profiles = $this->fixtures->get(UserProfileRepository::class);
+        $profiles->update($profiles->getById($id)->getData(UserProfile::class)->dehydrate($profile));
+    }
+
+    private function setOrdinaryFixtureUser(int $id, ?int $profileId, ?int $groupId, bool $accountAdmin = false): void
+    {
+        $users = $this->fixtures->get(UserRepository::class);
+        $user = $users->getById($id)->getData(User::class);
+        $users->update($user->mutate([
+            'userProfileId' => $profileId ?? $user->getUserProfileId(),
+            'userGroupId' => $groupId ?? $user->getUserGroupId(),
+            'isAdminApp' => false, 'isAdminAcc' => $accountAdmin, 'isDisabled' => false,
+        ]));
+    }
+
+    private function setAccountOwnership(int $id, int $userId, int $groupId, int $private): void
+    {
+        $accounts = $this->fixtures->get(AccountRepository::class);
+        $account = $accounts->getById($id)->getData(Account::class);
+        $accounts->update($id, $account->mutate([
+            'userId' => $userId, 'userGroupId' => $groupId, 'isPrivate' => $private, 'isPrivateGroup' => 0,
+        ]), true, true);
+    }
+
+    private array $onboardingDefaults = [];
+
+    protected function getConfigData(): array
+    {
+        return array_merge(parent::getConfigData(), $this->onboardingDefaults);
+    }
+
+    #[Test]
+    public function profileManagerCannotGrantCompositeHistoryPasswordAction(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true)->setAccViewPass(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewHistory(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], [
+            'profile_name' => 'Synthetic profile', 'profile_accviewhistory' => '1', 'profile_accviewpass' => '1',
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        self::assertFalse(Serde::deserialize($pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn())->isAccViewPass());
+    }
+
+    public static function combinedActionCases(): array
+    {
+        return [
+            'restore' => [(new ProfileData())->setAccEdit(true), (new ProfileData())->setAccViewHistory(true), ['profile_accedit' => '1', 'profile_accviewhistory' => '1']],
+            'global discovery' => [(new ProfileData())->setAccView(true), (new ProfileData())->setAccGlobalSearch(true), ['profile_accview' => '1', 'profile_accglobalsearch' => '1']],
+            'creation with permission control' => [(new ProfileData())->setAccAdd(true), (new ProfileData())->setAccPermission(true), ['profile_accadd' => '1', 'profile_accpermissions' => '1']],
+            'creation with private access' => [(new ProfileData())->setAccAdd(true), (new ProfileData())->setAccPrivate(true), ['profile_accadd' => '1', 'profile_accprivate' => '1']],
+            'copy' => [(new ProfileData())->setAccView(true), (new ProfileData())->setAccAdd(true), ['profile_accview' => '1', 'profile_accadd' => '1']],
+        ];
+    }
+
+    #[DataProvider('combinedActionCases')]
+    #[Test]
+    public function profileManagerCannotGrantCombinedActionTheyLack(ProfileData $managerProfile, ProfileData $previous, array $fields): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile->setMgmProfiles(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, $previous);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $before = $pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn();
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], ['profile_name' => 'Synthetic profile'] + $fields,
+            [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        self::assertSame($before, $pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn());
+    }
+
+    #[Test]
+    public function profileManagerCanGrantCombinedHistoryActionTheyHold(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true)->setAccViewHistory(true)->setAccViewPass(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewHistory(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], [
+            'profile_name' => 'Synthetic profile', 'profile_accviewhistory' => '1', 'profile_accviewpass' => '1',
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Profile updated');
+        self::assertTrue(Serde::deserialize($pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn())->isAccViewPass());
+    }
+
+    #[Test]
+    public function profileManagerCanGrantViewWhenTheirEditPermissionAlreadyIncludesView(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true)->setAccEdit(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, new ProfileData());
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], [
+            'profile_name' => 'Synthetic profile', 'profile_accview' => '1',
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Profile updated');
+        self::assertTrue(Serde::deserialize($pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn())->isAccView());
+    }
+
+    public static function unassignedProfileEditCases(): array
+    {
+        return ['rename' => [false], 'grant unheld permission' => [true]];
+    }
+
+    #[DataProvider('unassignedProfileEditCases')]
+    #[Test]
+    public function profileManagerCanRenameUnassignedProfileWithoutChangingPermissions(bool $addPermission): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewPass(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $fields = ['profile_name' => 'Renamed synthetic profile', 'profile_accviewpass' => '1'];
+        if ($addPermission) {
+            $fields['profile_accview'] = '1';
+        }
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], $fields,
+            [Context::class => $session, SessionContext::class => $session]);
+        if ($addPermission) {
+            $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        } else {
+            $this->assertJsonOk($response, 'Profile updated');
+        }
+        $row = $pdo->query('SELECT name, profile FROM UserProfile WHERE id = 3')->fetch(\PDO::FETCH_ASSOC);
+        if (!$addPermission) {
+            self::assertSame('Renamed synthetic profile', $row['name']);
+        }
+        self::assertTrue(Serde::deserialize($row['profile'])->isAccViewPass());
+        self::assertFalse(Serde::deserialize($row['profile'])->isAccView());
+    }
+
+    #[Test]
+    public function accountAdministratorCanDelegateEffectiveAccountView(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, new ProfileData());
+        $this->setOrdinaryFixtureUser(2, 2, 2, true);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false, isAdminAcc: true));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], ['profile_name' => 'Synthetic profile', 'profile_accview' => '1'],
+            [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Profile updated');
+        self::assertTrue(Serde::deserialize($pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn())->isAccView());
+    }
+
+    #[Test]
+    public function accountAdministratorNeedsProfilePermissionToGrantPasswordCustomFieldVisibility(): void
+    {
+        $manager = (new ProfileData())->setMgmProfiles(true);
+        $this->setProfile(2, $manager);
+        $this->setProfile(3, new ProfileData());
+        $this->setOrdinaryFixtureUser(2, 2, 2, true);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(
+            id: 2,
+            userGroupId: 2,
+            userProfileId: 2,
+            isAdminApp: false,
+            isAdminAcc: true
+        ));
+        $session->method('getUserProfile')->willReturn($manager);
+        $overrides = [Context::class => $session, SessionContext::class => $session];
+        $payload = ['profile_name' => 'Synthetic profile', 'profile_accviewpass' => '1'];
+
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], $payload, $overrides);
+        $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        $query = 'SELECT profile FROM UserProfile WHERE id = 3';
+        self::assertFalse(Serde::deserialize($this->fetchValue($query))->isAccViewPass());
+
+        $this->setProfile(2, (clone $manager)->setAccViewPass(true));
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], $payload, $overrides);
+        $this->assertJsonOk($response, 'Profile updated');
+        self::assertTrue(Serde::deserialize($this->fetchValue($query))->isAccViewPass());
+
+        // An account administrator can still grant history access to a profile
+        // that already has password custom-field visibility.
+        $this->setProfile(2, $manager);
+        $payload['profile_accviewhistory'] = '1';
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], $payload, $overrides);
+        $this->assertJsonOk($response, 'Profile updated');
+        $updated = Serde::deserialize($this->fetchValue($query));
+        self::assertTrue($updated->isAccViewPass());
+        self::assertTrue($updated->isAccViewHistory());
+    }
+
+    #[Test]
+    public function groupManagerCanCreateEmptyGroupForUserWithExistingAccountActions(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewPass(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, null);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userGroup/saveCreate', [], ['name' => 'Synthetic empty group', 'users' => [3]],
+            [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Group added');
+        $stmt = $pdo->query("SELECT id FROM UserGroup WHERE name = 'Synthetic empty group'");
+        $groupId = (int)$stmt->fetchColumn();
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = ?');
+        $stmt->execute([$groupId]);
+        self::assertSame(1, (int)$stmt->fetchColumn());
+    }
+
+    #[Test]
+    public function groupManagerCanAddUserWithExistingAccountActionsToEmptyGroup(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewPass(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, null);
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create(new UserGroup(['name' => 'Synthetic existing empty group']))->getLastId();
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userGroup/saveEdit/' . $groupId, [], ['name' => 'Synthetic existing empty group', 'users' => [3]],
+            [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Group updated');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = ?');
+        $stmt->execute([$groupId]);
+        self::assertSame(1, (int)$stmt->fetchColumn());
+    }
+
+    #[Test]
+    public function primaryGroupChangeRequiresCurrentGroupManagementPermission(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmUsers(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewPass(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $users = $this->fixtures->get(UserRepository::class);
+        $users->updateMasterPassById(3, 'synthetic-mpass', 'synthetic-key');
+        $users->updatePreferencesById(3, new UserPreferences(['lang' => 'en_US']));
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create(new UserGroup(['name' => 'Synthetic empty primary group']))->getLastId();
+        $credentials = $pdo->query('SELECT pass, hashSalt, mPass, mKey, preferences FROM User WHERE id = 3')->fetch(\PDO::FETCH_ASSOC);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $payload = [
+            'name' => 'User A', 'login' => 'user_a', 'email' => 'user_a@syspass.org',
+            'usergroup_id' => (string)$groupId, 'userprofile_id' => '3',
+        ];
+        $overrides = [Context::class => $session, SessionContext::class => $session];
+        $this->assertJsonDenied($this->dispatch('post', 'user/saveEdit/3', [], $payload, $overrides), self::DENIED_MESSAGE);
+        self::assertSame(2, (int)$pdo->query('SELECT userGroupId FROM User WHERE id = 3')->fetchColumn());
+        $managerProfile->setMgmGroups(true);
+        $this->setProfile(2, $managerProfile);
+        $response = $this->dispatch('post', 'user/saveEdit/3', [], $payload, $overrides);
+        $this->assertJsonOk($response, 'User updated');
+        self::assertSame($groupId, (int)$pdo->query('SELECT userGroupId FROM User WHERE id = 3')->fetchColumn());
+        self::assertSame($credentials, $pdo->query('SELECT pass, hashSalt, mPass, mKey, preferences FROM User WHERE id = 3')->fetch(\PDO::FETCH_ASSOC));
+    }
+
+    protected function buildContainer(\Klein\Request $request, array $definitionsOverride = []): \Psr\Container\ContainerInterface
+    {
+        $definitionsOverride[\SP\Domain\Account\Ports\AccountAclService::class] = \DI\autowire(\SP\Domain\Account\Services\AccountAcl::class);
+        return parent::buildContainer($request, $definitionsOverride);
+    }
+
+    #[Test]
+    public function profileManagerCannotEnableEditTogetherWithExistingUnheldPermissionControl(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true)->setAccEdit(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccPermission(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], [
+            'profile_name' => 'Synthetic profile', 'profile_accedit' => '1', 'profile_accpermissions' => '1',
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        self::assertFalse(Serde::deserialize($pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn())->isAccEdit());
+    }
+
+    #[Test]
+    public function profileManagerCanGrantHeldPermissionWithoutAccountAccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true)->setAccView(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, new ProfileData());
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $accountId = (int)$pdo->query('SELECT MIN(id) FROM Account')->fetchColumn();
+        self::assertGreaterThan(0, $accountId);
+        $this->setAccountOwnership($accountId, 3, 2, 1);
+
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $payload = [
+            'profile_name' => 'Synthetic delegated profile', 'profile_accview' => '1',
+        ];
+        $overrides = [Context::class => $session, SessionContext::class => $session];
+        $this->setProfile(2, (clone $managerProfile)->setAccView(false));
+        $this->assertJsonDenied(
+            $this->dispatch('post', 'userProfile/saveEdit/3', [], $payload, $overrides),
+            self::DENIED_MESSAGE
+        );
+        $this->setProfile(2, $managerProfile);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], $payload, $overrides);
+        $this->assertJsonOk($response);
+        self::assertTrue(Serde::deserialize($pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn())->isAccView());
+    }
+
+    #[Test]
+    public function profileAssignmentRequiresCurrentManagementAndDelegatedPermissions(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmUsers(true)->setAccView(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, new ProfileData());
+        $newProfileId = $this->fixtures->get(UserProfileRepository::class)->create(
+            (new UserProfile(['name' => 'Synthetic view profile']))->dehydrate((new ProfileData())->setAccView(true))
+        )->getLastId();
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $accountId = (int)$pdo->query('SELECT MIN(id) FROM Account')->fetchColumn();
+        $this->setAccountOwnership($accountId, 3, 2, 1);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $payload = [
+            'name' => 'User A', 'login' => 'user_a', 'email' => 'user_a@syspass.org',
+            'usergroup_id' => '2', 'userprofile_id' => (string)$newProfileId,
+        ];
+        $overrides = [Context::class => $session, SessionContext::class => $session];
+        $this->assertJsonDenied($this->dispatch('post', 'user/saveEdit/3', [], $payload, $overrides), self::DENIED_MESSAGE);
+        $managerProfile->setMgmProfiles(true);
+        $this->setProfile(2, (clone $managerProfile)->setAccView(false));
+        $this->assertJsonDenied($this->dispatch('post', 'user/saveEdit/3', [], $payload, $overrides), self::DENIED_MESSAGE);
+        self::assertSame(3, (int)$pdo->query('SELECT userProfileId FROM User WHERE id = 3')->fetchColumn());
+        $this->setProfile(2, $managerProfile);
+        $this->assertJsonOk($this->dispatch('post', 'user/saveEdit/3', [], $payload, $overrides), 'User updated');
+        self::assertSame($newProfileId, (int)$pdo->query('SELECT userProfileId FROM User WHERE id = 3')->fetchColumn());
+    }
+
+    #[Test]
+    public function profileManagerCanGrantAccountViewWhenAllPotentialAccountsAreVisible(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmProfiles(true)->setAccView(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, new ProfileData());
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userProfile/saveEdit/3', [], [
+            'profile_name' => 'Synthetic delegated profile', 'profile_accview' => '1',
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Profile updated');
+        self::assertTrue(Serde::deserialize($pdo->query('SELECT profile FROM UserProfile WHERE id = 3')->fetchColumn())->isAccView());
+    }
+
     #[Test]
     public function delegatedManagerCanEditAndDeleteGroupAfterMembershipIsPersisted(): void
     {
-        $pdo = getDbHandler()->getConnection();
         $profile = (new ProfileData())->setMgmGroups(true);
-        $pdo->prepare('UPDATE UserProfile SET profile = ? WHERE id = 2')->execute([Serde::serialize($profile)]);
-        $pdo->exec('UPDATE User SET userProfileId = 2, userGroupId = 2, isAdminApp = 0, isAdminAcc = 0, isDisabled = 0 WHERE id IN (2, 3)');
-        $pdo->exec('DELETE FROM UserToUserGroup WHERE userId = 3');
+        $this->setProfile(2, $profile);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 2, 2);
 
         $session = $this->createStub(SessionContext::class);
         $session->method('isLoggedIn')->willReturn(true);
@@ -81,6 +540,206 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         ], $overrides));
         $this->assertJsonOk($this->dispatch('post', 'userGroup/delete/' . $groupId, [], [], $overrides));
         self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = $groupId"));
+    }
+
+    #[Test]
+    public function managerCanAddMemberToAnotherGroupWhenManagerOwnsItsAccount(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $profile);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 2, 2);
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create(new UserGroup(['name' => 'Synthetic permitted group']))->getLastId();
+        $accountId = (int)$pdo->query('SELECT MIN(id) FROM Account')->fetchColumn();
+        $this->setAccountOwnership($accountId, 2, $groupId, 0);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($profile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userGroup/saveEdit/' . $groupId, [], [
+            'name' => 'Synthetic permitted group', 'users' => [3],
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Group updated');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = ?');
+        $stmt->execute([$groupId]);
+        self::assertSame(1, (int)$stmt->fetchColumn());
+    }
+
+    #[Test]
+    public function managerCanCreateEmptyGroupWithUserWhoHasAdditionalManagementActions(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setMgmUsers(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 1);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userGroup/saveCreate', [], [
+            'name' => 'Synthetic empty group', 'users' => [3],
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Group added');
+        $groupId = (int)$pdo->query("SELECT id FROM UserGroup WHERE name = 'Synthetic empty group'")->fetchColumn();
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = ?');
+        $stmt->execute([$groupId]);
+        self::assertSame(1, (int)$stmt->fetchColumn());
+    }
+
+    #[Test]
+    public function managerCanDeleteUnreferencedGroupWithMemberWhoHasAdditionalPermissions(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewPass(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 1);
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create(new UserGroup(['name' => 'Synthetic disposable group']))->getLastId();
+        $this->fixtures->get(UserToUserGroupRepository::class)->add($groupId, [3]);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'userGroup/delete/' . $groupId, [], [], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'Group deleted');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM UserGroup WHERE id = ?');
+        $stmt->execute([$groupId]);
+        self::assertSame(0, (int)$stmt->fetchColumn());
+    }
+
+    #[Test]
+    public function userManagerCanDeleteOrdinaryUserWithAdditionalPermissions(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmUsers(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, (new ProfileData())->setAccViewPass(true));
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $targetId = $this->fixtures->get(UserRepository::class)->create(new User([
+            'name' => 'Synthetic user', 'userGroupId' => 1, 'login' => 'synthetic-user',
+            'pass' => 'synthetic-pass', 'email' => 'synthetic@example.test', 'userProfileId' => 3,
+        ]))->getLastId();
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'user/delete/' . $targetId, [], [], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonOk($response, 'User deleted');
+        $stmt = $pdo->prepare('SELECT COUNT(*) FROM User WHERE id = ?');
+        $stmt->execute([$targetId]);
+        self::assertSame(0, (int)$stmt->fetchColumn());
+    }
+
+    #[Test]
+    public function userManagerCanOnboardAndResetOrdinaryUserUsingConfiguredDefaults(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmUsers(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, new ProfileData());
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create(new UserGroup(['name' => 'Synthetic new user group']))->getLastId();
+        $this->onboardingDefaults = [
+            'getLocalUserDefaultGroup' => $groupId,
+            'getLocalUserDefaultProfile' => 3,
+        ];
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $payload = [
+            'name' => 'Synthetic user', 'login' => 'synthetic-new', 'email' => 'synthetic-new@example.test',
+            'password' => 'SyntheticPass1!', 'password_repeat' => 'SyntheticPass1!',
+        ];
+        $overrides = [Context::class => $session, SessionContext::class => $session];
+        foreach (['usergroup_id' => '2', 'userprofile_id' => '2'] as $name => $value) {
+            $this->assertJsonDenied(
+                $this->dispatch('post', 'user/saveCreate', [], $payload + [$name => $value], $overrides),
+                self::DENIED_MESSAGE
+            );
+        }
+        $response = $this->dispatch('post', 'user/saveCreate', [], $payload, $overrides);
+        $this->assertJsonOk($response, 'User added');
+        $stmt = $pdo->prepare('SELECT userGroupId, userProfileId, isAdminApp, isAdminAcc FROM User WHERE login = ?');
+        $stmt->execute(['synthetic-new']);
+        self::assertSame([$groupId, 3, 0, 0], array_map('intval', $stmt->fetch(\PDO::FETCH_NUM)));
+
+        $created = $pdo->query("SELECT id, pass FROM User WHERE login = 'synthetic-new'")->fetch(\PDO::FETCH_ASSOC);
+        $reset = $this->dispatch('post', 'user/saveEditPass/' . $created['id'], [], [
+            'password' => 'SyntheticReset1!', 'password_repeat' => 'SyntheticReset1!',
+        ], $overrides);
+        $this->assertJsonOk($reset, 'Password updated');
+        $updated = $pdo->query("SELECT pass, isChangedPass FROM User WHERE login = 'synthetic-new'")->fetch(\PDO::FETCH_ASSOC);
+        self::assertNotSame($created['pass'], $updated['pass']);
+        self::assertSame(1, (int)$updated['isChangedPass']);
+    }
+
+    #[Test]
+    public function userManagerWithoutOnboardingDefaultsCannotChooseGroupOrProfile(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmUsers(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, new ProfileData());
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create(new UserGroup(['name' => 'Synthetic restricted user group']))->getLastId();
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'user/saveCreate', [], [
+            'name' => 'Synthetic user', 'login' => 'synthetic-new', 'email' => 'synthetic-new@example.test',
+            'usergroup_id' => (string)$groupId, 'userprofile_id' => '3',
+            'password' => 'SyntheticPass1!', 'password_repeat' => 'SyntheticPass1!',
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM User WHERE login = 'synthetic-new'")->fetchColumn());
+    }
+
+    #[Test]
+    public function userManagerCannotGrantPrimaryGroupControlFromEditableShare(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $managerProfile = (new ProfileData())->setMgmUsers(true)->setAccPermission(true);
+        $recipientProfile = (new ProfileData())->setAccPermission(true);
+        $this->setProfile(2, $managerProfile);
+        $this->setProfile(3, $recipientProfile);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 3, 2);
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create(new UserGroup(['name' => 'Synthetic account group']))->getLastId();
+        $accountId = (int)$pdo->query('SELECT MIN(id) FROM Account')->fetchColumn();
+        $this->setAccountOwnership($accountId, 1, $groupId, 0);
+        $grants = $this->fixtures->get(AccountToUserRepository::class);
+        $grants->deleteByAccountId($accountId);
+        $grants->addByType($accountId, [2], true);
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($managerProfile);
+        $session->method('getCSRF')->willReturn(null);
+        $response = $this->dispatch('post', 'user/saveEdit/3', [], [
+            'name' => 'User A', 'login' => 'user_a', 'email' => 'user_a@syspass.org',
+            'usergroup_id' => (string)$groupId, 'userprofile_id' => '3',
+        ], [Context::class => $session, SessionContext::class => $session]);
+        $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        self::assertSame(2, (int)$pdo->query('SELECT userGroupId FROM User WHERE id = 3')->fetchColumn());
     }
 
     /**
