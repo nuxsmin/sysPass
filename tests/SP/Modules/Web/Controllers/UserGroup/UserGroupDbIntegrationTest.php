@@ -95,6 +95,19 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         ]));
     }
 
+    private static function probeLock(\PDO $connection, \PDOStatement $statement, int $groupId): ?int
+    {
+        $connection->beginTransaction();
+        try {
+            $statement->execute([$groupId]);
+            return null;
+        } catch (\PDOException $exception) {
+            return (int)($exception->errorInfo[1] ?? 0);
+        } finally {
+            $connection->rollBack();
+        }
+    }
+
     private function setAccountOwnership(int $id, int $userId, int $groupId, int $private): void
     {
         $accounts = $this->fixtures->get(AccountRepository::class);
@@ -694,15 +707,7 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         $lock = $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = 3 FOR UPDATE');
         $lockResults = [];
         $probeMembershipLock = static function () use ($other, $lock, $groupId, &$lockResults): void {
-            $other->beginTransaction();
-            try {
-                $lock->execute([$groupId]);
-                $lockResults[] = 'acquired';
-            } catch (\PDOException $exception) {
-                $lockResults[] = $exception->errorInfo[1] ?? null;
-            } finally {
-                $other->rollBack();
-            }
+            $lockResults[] = self::probeLock($other, $lock, $groupId);
         };
 
         $groups = \DI\decorate(
@@ -785,26 +790,15 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
             $other->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId) VALUES (1, ?)'),
             $other->prepare("INSERT INTO ItemPreset (type, userGroupId, hash) VALUES ('account', ?, 'synthetic-batch-gap')"),
         ];
-        $probe = static function (\PDOStatement $statement, int $groupId) use ($other): ?int {
-            $other->beginTransaction();
-            try {
-                $statement->execute([$groupId]);
-                return null;
-            } catch (\PDOException $exception) {
-                return (int)($exception->errorInfo[1] ?? 0);
-            } finally {
-                $other->rollBack();
-            }
-        };
         foreach ($probes as $index => $statement) {
-            self::assertNull($probe($statement, $groupIds[$index]), 'The fixture insert must succeed before the request');
+            self::assertNull(self::probeLock($other, $statement, $groupIds[$index]), 'The fixture insert must succeed before the request');
         }
 
         $groupCount = $other->prepare('SELECT COUNT(*) FROM UserGroup WHERE id IN (?, ?)');
         $fieldCount = $other->prepare('SELECT COUNT(*) FROM CustomFieldData WHERE itemId IN (?, ?) AND moduleId = ?');
         $checkedGroupIds = [];
         $groups = \DI\decorate(
-            function (UserGroupRepository $production) use ($groupIds, $probes, $probe, &$checkedGroupIds): UserGroupRepository {
+            function (UserGroupRepository $production) use ($groupIds, $probes, $other, &$checkedGroupIds): UserGroupRepository {
                 $observer = $this->createMock(UserGroupRepository::class);
                 $observer->method('getUsageTypesForUpdate')->willReturnCallback(
                     static function (int $id) use ($production, &$checkedGroupIds): array {
@@ -813,12 +807,12 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
                     }
                 );
                 $observer->expects(self::once())->method('deleteByIdBatch')
-                    ->willReturnCallback(static function (array $ids) use ($production, $groupIds, $probes, $probe, &$checkedGroupIds): QueryResult {
+                    ->willReturnCallback(static function (array $ids) use ($production, $groupIds, $probes, $other, &$checkedGroupIds): QueryResult {
                         self::assertEqualsCanonicalizing($groupIds, $ids);
                         self::assertEqualsCanonicalizing($groupIds, $checkedGroupIds);
                         // Probe the empty ranges before the DELETE can acquire its own locks.
-                        self::assertSame(1205, $probe($probes[0], $groupIds[0]), 'Account sharing reference range');
-                        self::assertSame(1205, $probe($probes[1], $groupIds[1]), 'Item preset reference range');
+                        self::assertSame(1205, self::probeLock($other, $probes[0], $groupIds[0]), 'Account sharing reference range');
+                        self::assertSame(1205, self::probeLock($other, $probes[1], $groupIds[1]), 'Item preset reference range');
                         return $production->deleteByIdBatch($ids);
                     });
                 return $observer;
@@ -853,6 +847,97 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(0, (int)$groupCount->fetchColumn());
         $fieldCount->execute([...$groupIds, AclActionsInterface::GROUP]);
         self::assertSame(0, (int)$fieldCount->fetchColumn());
+    }
+
+    #[Test]
+    public function deniedBatchDeletionPreservesGroupsMembershipsAndCustomFieldsUnderContention(): void
+    {
+        $profile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $profile);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 2, 2);
+        $groups = $this->fixtures->get(UserGroupRepository::class);
+        $memberships = $this->fixtures->get(UserToUserGroupRepository::class);
+        $fields = $this->fixtures->get(CustomFieldDataService::class);
+        $groupNames = [];
+        $expectedFields = [];
+        foreach (['Synthetic removable group', 'Synthetic referenced group'] as $name) {
+            $id = $groups->create(new UserGroup(['name' => $name]))->getLastId();
+            $groupNames[$id] = $name;
+            $memberships->add($id, [3]);
+            $field = [
+                'moduleId' => AclActionsInterface::GROUP, 'itemId' => $id, 'definitionId' => 2, 'data' => $name, 'key' => null,
+            ];
+            $fields->create(new CustomFieldData($field));
+            $expectedFields[] = $field;
+        }
+        [$removableId, $referencedId] = array_keys($groupNames);
+        $this->setAccountOwnership(1, 1, $referencedId, 0);
+
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($profile);
+        $session->method('getCSRF')->willReturn(null);
+
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $lockProbes = [
+            $removableId => $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = 3 FOR UPDATE'),
+            $referencedId => $other->prepare('SELECT id FROM Account WHERE userGroupId = ? AND id = 1 FOR UPDATE'),
+        ];
+        $lockResults = [];
+        $observer = \DI\decorate(
+            function (UserGroupRepository $production) use ($referencedId, $other, $lockProbes, &$lockResults): UserGroupRepository {
+                $repository = $this->createMock(UserGroupRepository::class);
+                $repository->expects(self::exactly(2))->method('getUsageTypesForUpdate')->willReturnCallback(
+                    static function (int $id) use ($production, $referencedId, $other, $lockProbes, &$lockResults): array {
+                        $usage = $production->getUsageTypesForUpdate($id);
+                        if ($id === $referencedId) {
+                            foreach ($lockProbes as $groupId => $statement) {
+                                $lockResults[] = self::probeLock($other, $statement, $groupId);
+                            }
+                        }
+
+                        return $usage;
+                    }
+                );
+                $repository->method('deleteByIdBatch')->willReturnCallback($production->deleteByIdBatch(...));
+                return $repository;
+            }
+        );
+        $ids = [$removableId, $referencedId];
+        $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+            Context::class => $session,
+            SessionContext::class => $session,
+            UserGroupRepository::class => $observer,
+        ]);
+        $this->assertJsonDenied($response, self::DENIED_MESSAGE);
+        self::assertSame([1205, 1205], $lockResults, 'Both fixture rows should stay locked until the batch is denied');
+
+        $savedGroups = $other->prepare('SELECT id, name FROM UserGroup WHERE id IN (?, ?) ORDER BY id');
+        $savedGroups->execute($ids);
+        self::assertSame($groupNames, $savedGroups->fetchAll(\PDO::FETCH_KEY_PAIR));
+        $savedMembers = $other->prepare('SELECT userGroupId, userId FROM UserToUserGroup WHERE userGroupId IN (?, ?) ORDER BY userGroupId');
+        $savedMembers->execute($ids);
+        self::assertEquals([[$removableId, 3], [$referencedId, 3]], $savedMembers->fetchAll(\PDO::FETCH_NUM));
+        $savedFields = $other->prepare(
+            'SELECT moduleId, itemId, definitionId, data, `key` FROM CustomFieldData
+             WHERE itemId IN (?, ?) AND moduleId = ? ORDER BY itemId, definitionId'
+        );
+        $savedFields->execute([...$ids, AclActionsInterface::GROUP]);
+        self::assertSame($expectedFields, $savedFields->fetchAll(\PDO::FETCH_ASSOC));
+
+        $other->beginTransaction();
+        try {
+            $lockProbes[$removableId]->execute([$removableId]);
+            self::assertSame(3, (int)$lockProbes[$removableId]->fetchColumn());
+            $lockProbes[$referencedId]->execute([$referencedId]);
+            self::assertSame(1, (int)$lockProbes[$referencedId]->fetchColumn());
+        } finally {
+            $other->rollBack();
+        }
     }
 
     #[Test]
