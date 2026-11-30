@@ -43,6 +43,7 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\CustomField\Models\CustomFieldData;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\User\Dtos\UserDto;
@@ -751,6 +752,107 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
             $other->rollBack();
         }
         self::assertSame([1205, 1205], $lockResults, 'Lock probes after the usage read and after cleanup');
+    }
+
+    #[Test]
+    public function batchDeletionLocksEmptyProtectedReferenceRanges(): void
+    {
+        $profile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $profile);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $repository = $this->fixtures->get(UserGroupRepository::class);
+        $groupIds = [
+            $repository->create(new UserGroup(['name' => 'Synthetic batch group one']))->getLastId(),
+            $repository->create(new UserGroup(['name' => 'Synthetic batch group two']))->getLastId(),
+        ];
+        foreach ($groupIds as $groupId) {
+            $this->fixtures->get(CustomFieldDataService::class)->create(new CustomFieldData([
+                'moduleId' => AclActionsInterface::GROUP, 'itemId' => $groupId, 'definitionId' => 2,
+                'data' => 'Synthetic batch cleanup field',
+            ]));
+        }
+
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($profile);
+        $session->method('getCSRF')->willReturn(null);
+
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $probes = [
+            $other->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId) VALUES (1, ?)'),
+            $other->prepare("INSERT INTO ItemPreset (type, userGroupId, hash) VALUES ('account', ?, 'synthetic-batch-gap')"),
+        ];
+        $probe = static function (\PDOStatement $statement, int $groupId) use ($other): ?int {
+            $other->beginTransaction();
+            try {
+                $statement->execute([$groupId]);
+                return null;
+            } catch (\PDOException $exception) {
+                return (int)($exception->errorInfo[1] ?? 0);
+            } finally {
+                $other->rollBack();
+            }
+        };
+        foreach ($probes as $index => $statement) {
+            self::assertNull($probe($statement, $groupIds[$index]), 'The fixture insert must succeed before the request');
+        }
+
+        $groupCount = $other->prepare('SELECT COUNT(*) FROM UserGroup WHERE id IN (?, ?)');
+        $fieldCount = $other->prepare('SELECT COUNT(*) FROM CustomFieldData WHERE itemId IN (?, ?) AND moduleId = ?');
+        $checkedGroupIds = [];
+        $groups = \DI\decorate(
+            function (UserGroupRepository $production) use ($groupIds, $probes, $probe, &$checkedGroupIds): UserGroupRepository {
+                $observer = $this->createMock(UserGroupRepository::class);
+                $observer->method('getUsageTypesForUpdate')->willReturnCallback(
+                    static function (int $id) use ($production, &$checkedGroupIds): array {
+                        $checkedGroupIds[] = $id;
+                        return $production->getUsageTypesForUpdate($id);
+                    }
+                );
+                $observer->expects(self::once())->method('deleteByIdBatch')
+                    ->willReturnCallback(static function (array $ids) use ($production, $groupIds, $probes, $probe, &$checkedGroupIds): QueryResult {
+                        self::assertEqualsCanonicalizing($groupIds, $ids);
+                        self::assertEqualsCanonicalizing($groupIds, $checkedGroupIds);
+                        // Probe the empty ranges before the DELETE can acquire its own locks.
+                        self::assertSame(1205, $probe($probes[0], $groupIds[0]), 'Account sharing reference range');
+                        self::assertSame(1205, $probe($probes[1], $groupIds[1]), 'Item preset reference range');
+                        return $production->deleteByIdBatch($ids);
+                    });
+                return $observer;
+            }
+        );
+        $fields = \DI\decorate(
+            function (CustomFieldDataService $production) use ($groupIds, $groupCount, $fieldCount): CustomFieldDataService {
+                $observer = $this->createMock(CustomFieldDataService::class);
+                $observer->expects(self::once())->method('delete')
+                    ->willReturnCallback(static function (array $ids, int $module) use ($production, $groupIds, $groupCount, $fieldCount): void {
+                        self::assertEqualsCanonicalizing($groupIds, $ids);
+                        self::assertSame(AclActionsInterface::GROUP, $module);
+                        $production->delete($ids, $module);
+                        $groupCount->execute($ids);
+                        self::assertSame(2, (int)$groupCount->fetchColumn(), 'Deletion is still uncommitted');
+                        $fieldCount->execute([...$ids, $module]);
+                        self::assertSame(2, (int)$fieldCount->fetchColumn(), 'Cleanup is still uncommitted');
+                    });
+                return $observer;
+            }
+        );
+
+        $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $groupIds], [
+            Context::class => $session,
+            SessionContext::class => $session,
+            UserGroupRepository::class => $groups,
+            CustomFieldDataService::class => $fields,
+        ]);
+        $this->assertJsonOk($response, 'Groups deleted');
+
+        $groupCount->execute($groupIds);
+        self::assertSame(0, (int)$groupCount->fetchColumn());
+        $fieldCount->execute([...$groupIds, AclActionsInterface::GROUP]);
+        self::assertSame(0, (int)$fieldCount->fetchColumn());
     }
 
     #[Test]

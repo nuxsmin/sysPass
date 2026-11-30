@@ -50,16 +50,19 @@ use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\DatabaseConnectionData;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
+use SP\Domain\User\Ports\UserGroupRepository;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Api\Adapters\ApiRequestAdapter;
 use SP\Modules\Api\Bootstrap;
 use SP\Tests\DatabaseTrait;
 
 use function DI\create;
+use function DI\decorate;
 use function SP\Tests\getDbHandler;
 
 defined('APP_MODULE') || define('APP_MODULE', 'api');
@@ -645,6 +648,83 @@ final class ApiBoundaryTest extends TestCase
         self::assertSame([], $members->fetchAll(PDO::FETCH_COLUMN));
     }
 
+    #[Test]
+    public function jsonRpcGroupDeletionHoldsMembershipLockThroughCleanup(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profiles = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
+        $profiles->execute(['Synthetic API deletion manager', Serde::serialize((new ProfileData())->setMgmGroups(true))]);
+        $profileId = (int)$pdo->lastInsertId();
+        $managerId = $this->insertUser($pdo, 'api_delete_manager', $profileId, false);
+        $memberId = $this->insertUser($pdo, 'api_delete_member', $profileId, false);
+        $token = $this->seedTokenForUser($managerId, AclActionsInterface::GROUP_DELETE);
+        $pdo->exec("INSERT INTO UserGroup (name) VALUES ('Synthetic API locking group')");
+        $groupId = (int)$pdo->lastInsertId();
+        $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')->execute([$memberId, $groupId]);
+        $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, 2, ?)')
+            ->execute([AclActionsInterface::GROUP, $groupId, 'Synthetic API cleanup field']);
+
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $membership = $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = ? FOR UPDATE');
+        $assertMembershipLocked = static function () use ($other, $membership, $groupId, $memberId): void {
+            $other->beginTransaction();
+            try {
+                $membership->execute([$groupId, $memberId]);
+                self::fail('The membership should stay locked until group deletion and cleanup commit');
+            } catch (\PDOException $exception) {
+                self::assertSame(1205, $exception->errorInfo[1] ?? null);
+            } finally {
+                $other->rollBack();
+            }
+        };
+
+        $response = $this->dispatchJsonRpc([
+            'jsonrpc' => '2.0', 'method' => 'userGroup/delete', 'id' => 84,
+            'params' => ['authToken' => $token->getToken(), 'id' => $groupId],
+        ], [
+            UserGroupRepository::class => decorate(
+                function (UserGroupRepository $production) use ($groupId, $assertMembershipLocked): UserGroupRepository {
+                    $observer = $this->createMock(UserGroupRepository::class);
+                    $observer->method('getById')->willReturnCallback($production->getById(...));
+                    $observer->method('getUsageByUsers')->willReturnCallback($production->getUsageByUsers(...));
+                    $observer->expects(self::once())->method('getUsageTypesForUpdate')->with($groupId)->willReturnCallback(
+                        static function (int $id) use ($production, $assertMembershipLocked): array {
+                            $usage = $production->getUsageTypesForUpdate($id);
+                            $assertMembershipLocked();
+                            return $usage;
+                        }
+                    );
+                    $observer->expects(self::once())->method('delete')->with($groupId)
+                        ->willReturnCallback($production->delete(...));
+                    return $observer;
+                }
+            ),
+            CustomFieldDataService::class => decorate(
+                function (CustomFieldDataService $production) use ($groupId, $assertMembershipLocked): CustomFieldDataService {
+                    $observer = $this->createMock(CustomFieldDataService::class);
+                    $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
+                        ->willReturnCallback(static function (array $ids, int $module) use ($production, $assertMembershipLocked): void {
+                            $production->delete($ids, $module);
+                            $assertMembershipLocked();
+                        });
+                    return $observer;
+                }
+            ),
+        ]);
+
+        self::assertSame(0, $response['json']['result']['resultCode'] ?? null, $response['json']['error']['message'] ?? '');
+        self::assertSame('Group deleted', $response['json']['result']['resultMessage'] ?? null);
+        $group = $other->prepare('SELECT id FROM UserGroup WHERE id = ?');
+        $group->execute([$groupId]);
+        self::assertFalse($group->fetchColumn());
+        $field = $other->prepare('SELECT 1 FROM CustomFieldData WHERE moduleId = ? AND itemId = ?');
+        $field->execute([AclActionsInterface::GROUP, $groupId]);
+        self::assertFalse($field->fetchColumn());
+        $membership->execute([$groupId, $memberId]);
+        self::assertFalse($membership->fetchColumn());
+    }
+
     private function seedTokenForUser(int $userId, int $actionId): AuthTokenModel
     {
         $databaseConnectionData = DatabaseConnectionData::getFromEnvironment();
@@ -733,17 +813,19 @@ final class ApiBoundaryTest extends TestCase
 
     /**
      * @param array<string, mixed> $payload
+     * @param array<class-string, mixed> $definitionsOverride
      * @return array{code: int, body: string, json: ?array<string, mixed>}
      */
-    private function dispatchJsonRpc(array $payload): array
+    private function dispatchJsonRpc(array $payload, array $definitionsOverride = []): array
     {
-        return $this->dispatchRawBody(json_encode($payload, JSON_THROW_ON_ERROR));
+        return $this->dispatchRawBody(json_encode($payload, JSON_THROW_ON_ERROR), $definitionsOverride);
     }
 
     /**
+     * @param array<class-string, mixed> $definitionsOverride
      * @return array{code: int, body: string, json: ?array<string, mixed>}
      */
-    private function dispatchRawBody(string $rawBody): array
+    private function dispatchRawBody(string $rawBody, array $definitionsOverride = []): array
     {
         $databaseConnectionData = DatabaseConnectionData::getFromEnvironment();
         $requestFile = tempnam(TMP_PATH, 'api-boundary-');
@@ -797,6 +879,7 @@ final class ApiBoundaryTest extends TestCase
                         Response::class => create(Response::class),
                     ]
                 ))
+                ->addDefinitions($definitionsOverride)
                 ->build();
 
             ob_start();
