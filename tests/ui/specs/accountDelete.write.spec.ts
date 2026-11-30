@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 
 import {
@@ -328,3 +330,141 @@ test('account delete displays an error and reconciles search without reporting s
     tracker.dispose();
   }
 });
+
+for (const [binding, outcome, title] of [
+  ['detail', 'success', 'detail delete confirms, posts once, refreshes search and removes the account'],
+  ['detail', 'error', 'detail delete displays an intercepted error and reconciles search'],
+  ['detail', 'cancel', 'detail delete cancellation preserves the account without dispatch'],
+  ['search', 'cancel', 'search-row delete cancellation preserves the account without dispatch'],
+] as const) {
+  test(title, async ({ sessionPage: { page, context, session } }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    const posts: PlaywrightRequest[] = [];
+    const refreshes: PlaywrightRequest[] = [];
+    const record = (request: PlaywrightRequest): void => {
+      const url = new URL(request.url());
+      if (!url.pathname.endsWith('/index.php')) return;
+      if (request.method() === 'POST') posts.push(request);
+      const action = url.searchParams.get('r');
+      if (request.method() === 'GET' && (action === 'account/index' || action === 'account/search')) {
+        refreshes.push(request);
+      }
+    };
+
+    try {
+      await openSeededShell(page, tracker, session);
+      const { itemId, name } = await createDisposableAccount(page, tracker);
+      const row = page.locator('#search-rows .account-label').filter({ hasText: name });
+      if (binding === 'detail') {
+        const response = await page.goto(`/index.php?r=account/view/${itemId}`, {
+          waitUntil: 'domcontentloaded',
+        });
+        expect(response?.status()).toBe(200);
+        // Delete is rendered on the editable Account detail, reached from its read-only view.
+        const edit = page.locator('.item-actions [data-onclick="account/edit"]');
+        await expect(edit).toHaveAttribute('data-item-id', String(itemId));
+        const editResponse = page.waitForResponse((response) =>
+          response.request().method() === 'GET' &&
+          new URL(response.url()).searchParams.get('r') === `account/edit/${itemId}`,
+        );
+        await edit.click();
+        expect((await editResponse).status()).toBe(200);
+        await page.locator('#actions-menu-account').click();
+      } else {
+        await openSeededShell(page, tracker, session);
+        await page.locator('#search').fill(name);
+        await page.locator('#search').press('Enter');
+        await expect(row).toHaveCount(1);
+        await row.locator('.account-actions button.mdl-button').click();
+      }
+
+      const parent = binding === 'detail' ? page.locator('.item-actions') : row;
+      const control = parent.locator(`[data-onclick="${DELETE_HANDLER}"]`);
+      await expect(control).toHaveAttribute('data-action-route', SAVE_DELETE_ROUTE);
+      await expect(control).toHaveAttribute('data-item-id', String(itemId));
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+
+      const action = `${SAVE_DELETE_ROUTE}/${itemId}`;
+      const isDelete = (request: PlaywrightRequest): boolean =>
+        request.method() === 'POST' &&
+        new URL(request.url()).pathname.endsWith('/index.php') &&
+        new URLSearchParams(request.postData() ?? '').get('r') === action;
+      const error = { status: 'ERROR', description: 'Synthetic detail delete failure', messages: [], data: null };
+      if (outcome === 'error') {
+        await page.route('**/index.php', async (route) => {
+          if (isDelete(route.request())) {
+            await route.fulfill({ status: 200, json: error });
+          } else {
+            await route.continue();
+          }
+        });
+      }
+
+      page.on('request', record);
+      const since = Date.now();
+      await control.click();
+      const dialog = page.locator('#orrsDiag');
+      await expect(dialog.locator('#alert-text')).toBeVisible();
+      await tracker.waitForQuiet(since);
+      expect(posts).toHaveLength(0);
+      expect(refreshes).toHaveLength(0);
+
+      if (outcome === 'cancel') {
+        await dialog.locator('#negative').click();
+        await expect(dialog).toBeHidden();
+        await expect(control).toHaveCount(1);
+        await tracker.waitForQuiet(Date.now());
+        expect(posts).toHaveLength(0);
+        expect(refreshes).toHaveLength(0);
+        await expect(page.locator('.toast-success')).toHaveCount(0);
+      } else {
+        const deleted = page.waitForResponse((response) => isDelete(response.request()));
+        const refreshed = page.waitForResponse((response) =>
+          response.request().method() === 'GET' && parseActionRoute(response.url()) === 'account/index',
+        );
+        await dialog.locator('#positive').click();
+        const response = await deleted;
+        expect(response.status()).toBe(200);
+        const envelope = await response.json();
+        if (outcome === 'success') {
+          expect(validateDeleteEnvelope(envelope)).toEqual({ ok: true });
+          await expect(page.locator('.toast-success')).toBeVisible();
+        } else {
+          expect(envelope).toEqual(error);
+          await expect(page.locator('.toast-error').filter({ hasText: error.description })).toBeVisible();
+        }
+        expect((await refreshed).status()).toBe(200);
+        await expect(page.locator('#frmSearch')).toBeVisible();
+        await expect(control).toHaveCount(0);
+        await tracker.waitForQuiet(since);
+        if (outcome === 'error') {
+          await expect(page.locator('.toast-success')).toHaveCount(0);
+        }
+        expect(refreshes).toHaveLength(1);
+        expect(validateDeleteDispatch({
+          requests: posts.map((request) => ({
+            method: request.method(),
+            url: request.url(),
+            headers: request.headers(),
+            body: request.postData(),
+          })),
+          itemId,
+        })).toEqual({ ok: true });
+      }
+
+      const read = await page.request.get('/index.php', { params: { r: 'account/search', search: name } });
+      expect(read.status()).toBe(200);
+      const envelope = await read.json();
+      if (outcome === 'success') {
+        expect(validateDeleteAbsence({ envelope, name, itemId })).toEqual({ ok: true });
+      } else {
+        expect(envelope.status).toBe('OK');
+        expect(envelope.data.html).toContain(name);
+        expect(envelope.data.html).toContain(`data-item-id="${itemId}"`);
+      }
+    } finally {
+      page.off('request', record);
+      tracker.dispose();
+    }
+  });
+}

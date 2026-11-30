@@ -146,7 +146,8 @@ def validate(matrix):
         require(all(qid in tables['tests'][tid]['requirement_ids'] for tid in q['test_ids']),
                 f'Missing test backlink {qid}')
         require(all(e['test_id'] in q['test_ids'] for e in evidence if e['test_id']), f'Unrelated evidence {qid}')
-        current = [e for e in evidence if e['commit'] == matrix['metadata']['commit']]
+        assessment_commit = q.get('assessment_commit', matrix['metadata']['commit'])
+        current = [e for e in evidence if e['commit'] == assessment_commit]
         if status in ('covered', 'partial', 'execution_only'):
             require(q['test_ids'] and any(e['type'] == 'source_inspection' and e['assertion_status']
                                           for e in current), f'Assertion evidence missing for {qid}')
@@ -156,7 +157,7 @@ def validate(matrix):
         if q['execution_status'] == 'passed':
             require(any(e['type'] in ('local_test_execution', 'ci_test_execution')
                         and e['run_id']
-                        and tables['runs'][e['run_id']]['commit'] == matrix['metadata']['commit']
+                        and tables['runs'][e['run_id']]['commit'] == assessment_commit
                         and (
                             (tables['runs'][e['run_id']]['status'] == 'passed'
                              and tables['runs'][e['run_id']]['exit_code'] == 0)

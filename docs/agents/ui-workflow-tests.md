@@ -81,11 +81,16 @@ network, web server and run root, and removes them on success, failure,
 cancellation or interruption. It never reuses a developer instance, an external
 `E2E_BASE_URL` or a production database.
 
-Fixture reset removes only the stable fixture rows. The WRITE selection creates
-one synthetic Account per spec and the delete spec removes only the Account it
-created; neither spec deletes arbitrary Accounts created by earlier runs, so the
-target instance must be disposable. Never point either selection at developer
-or production data.
+Fixture reset removes only the stable fixture rows. Each account-delete scenario
+creates its own synthetic Account. Confirmed success removes that Account, and
+the cancellation and intercepted-error cases verify that their Accounts remain.
+The runner discards the instance after the selection. Never point either
+selection at developer or production data.
+
+The account-delete cases open the rendered row menu or the editable Account
+detail menu. Detail success and intercepted error return to the search page
+through `GET account/index`. Dismissing either confirmation leaves its current
+view open. The independent search requests check absence or preservation.
 
 Prerequisites are the same as the shared UI harness:
 
@@ -165,7 +170,7 @@ for the new names.
 | Artifact name looks like `ui-smoke` | Confirm the caller tier is `WIRING` or `WRITE`; those selections must use the `ui-workflow` artifact family. |
 | `ci-report` reports no summary or several summaries | Pass the single per-run directory or the selection's single retained root. Do not point a report at a parent that contains other selections. |
 | A WIRING or WRITE report is requested as Tier A or Tier B | Expected: selection completeness is independent. Re-run `ci-report` with the matching `--tier WIRING` or `--tier WRITE`. |
-| WRITE leaves an extra account | The create spec leaves its synthetic Account by design; the delete spec removes only the Account it created. The run instance must be disposable. Reset removes fixture rows only; do not reuse developer or production databases. |
+| WRITE leaves extra Accounts | The create, cancel and intercepted-error cases leave synthetic Accounts by design. The isolated runner discards them during cleanup. |
 
 ## Qualification criteria
 

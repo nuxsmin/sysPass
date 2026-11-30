@@ -384,7 +384,45 @@ class AccountTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
+        if ($serviceMethod === 'delete') {
+            $response = $container->get(\Klein\Response::class);
+            self::assertSame(302, $response->code());
+            self::assertStringContainsString('r=login', (string)$response->headers()->get('Location'));
+        }
+
         $this->expectOutputString('');
+    }
+
+    #[Test]
+    public function unauthenticatedDeleteWithJsonAcceptReturnsSessionEnvelope(): void
+    {
+        $accountService = $this->createMock(AccountService::class);
+        $accountService->expects(self::never())->method('delete');
+
+        $request = self::buildRequest(
+            'post',
+            'index.php',
+            [],
+            ['r' => 'account/saveDelete/100'],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [
+            Context::class => $this->getUnauthenticatedContext(),
+            AccountService::class => $accountService,
+        ]);
+
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response->body(), true, 512, JSON_THROW_ON_ERROR));
+        $this->expectOutputString($response->body());
     }
 
     /**

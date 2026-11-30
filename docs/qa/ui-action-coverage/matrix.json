@@ -4646,14 +4646,14 @@
       "trigger": "#search-rows [data-onclick=\"account/delete\"]",
       "event": "confirm",
       "context": "Delete an account",
-      "handler": "`account.delete` `public/js/app-actions.js:180-213` opens a JavaScript confirmation dialog; its positive button POSTs the advertised route",
+      "handler": "`account.delete` in `public/js/app-actions.js` confirms and then POSTs the advertised route.",
       "backend_action_ids": [
         "ACT-POST-ACCOUNT-SAVEDELETE"
       ],
       "sources": [
         {
           "path": "public/js/app-actions.js",
-          "line": 180
+          "line": 480
         }
       ],
       "observed_at_runtime": null,
@@ -4672,15 +4672,15 @@
       "interaction_id": "UI-ACC-DELETE",
       "trigger": ".item-actions [data-onclick=\"account/delete\"]",
       "event": "confirm",
-      "context": "Delete an account",
-      "handler": "`account.delete` `public/js/app-actions.js:180-213` opens a JavaScript confirmation dialog; its positive button POSTs the advertised route",
+      "context": "Delete an account from the editable detail view, reached via Edit on the account detail page",
+      "handler": "`account.delete` in `public/js/app-actions.js` confirms and then POSTs the advertised route.",
       "backend_action_ids": [
         "ACT-POST-ACCOUNT-SAVEDELETE"
       ],
       "sources": [
         {
           "path": "public/js/app-actions.js",
-          "line": 180
+          "line": 480
         }
       ],
       "observed_at_runtime": null,
@@ -4688,7 +4688,7 @@
       "request_sequence": [
         "Open client confirmation",
         "POST account/saveDelete/{id}",
-        "Refresh account search on received envelope"
+        "GET account/index to restore the search page on received OK or ERROR"
       ],
       "success": "200 + `OK` + `data: null`; refresh search",
       "failure": "200 + `ERROR`: display the error, refresh search to reconcile state, never report deletion success",
@@ -14825,9 +14825,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEDELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A parent with a linked child returns HTTP 500 and ERROR with null data. The parent, child and successful-delete audit rows are preserved.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "This assessment covers the defined linked-child rule. Ambiguous route input response contracts were not asserted."
     },
     {
       "id": "SCN-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION",
@@ -14835,7 +14835,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEDELETE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous browser POST redirects to login; anonymous JSON POST returns status 10. Action ACL, private-account and read-only grant denials return HTTP 200 and ERROR with null data without account mutation.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -29299,18 +29299,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS"
+        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
+        "TEST-ACCOUNT-DELETE-LINKED-CHILD"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
-        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS-RUN"
+        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS-RUN",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-MARIADB-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
@@ -29318,11 +29320,16 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
-        "TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED"
+        "TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED",
+        "TEST-ACCOUNT-DELETE-ACTION-ACL",
+        "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+        "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+        "TEST-ACCOUNT-DELETE-SESSION-JSON",
+        "TEST-ACCOUNT-DELETE-SESSION-BROWSER"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
@@ -29330,11 +29337,22 @@
         "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED",
         "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-RUN",
         "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED-CURRENT",
-        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-CURRENT",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-JSON",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-RUN",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-RUN",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-MARIADB-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
@@ -29342,20 +29360,23 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS"
+        "TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS",
+        "TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS",
         "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-CURRENT",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB-1",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB-2"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB-2",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-MARIADB-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB",
@@ -29363,18 +29384,29 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS"
+        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
+        "TEST-ACCOUNT-DELETE-ACTION-ACL",
+        "TEST-ACCOUNT-DELETE-LINKED-CHILD",
+        "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+        "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
-        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS-RUN"
+        "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS-RUN",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-MARIADB-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB",
@@ -29382,17 +29414,20 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB-3",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-MARIADB-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
@@ -42590,9 +42625,12 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG",
-        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-CURRENT"
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-CURRENT",
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-WRITE-FOLLOW-UP",
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-WRITE-FOLLOW-UP-SOURCE"
       ],
-      "gap_ids": []
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-SEARCH-REJECTION-BROWSER-WIRING",
@@ -42607,9 +42645,12 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR",
-        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR-CURRENT",
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR-WRITE-FOLLOW-UP",
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR-WRITE-FOLLOW-UP-SOURCE"
       ],
-      "gap_ids": []
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-SEARCH-READ-BACK-BROWSER-WRITE",
@@ -42624,9 +42665,12 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG",
-        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-CURRENT"
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-CURRENT",
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-WRITE-FOLLOW-UP",
+        "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-WRITE-FOLLOW-UP-SOURCE"
       ],
-      "gap_ids": []
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING",
@@ -42634,17 +42678,20 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-DELETE-SEARCH-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING-3",
+        "EV-TEST-ACCOUNT-DELETE-SEARCH-CANCEL",
+        "EV-TEST-ACCOUNT-DELETE-SEARCH-CANCEL-WRITE-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
@@ -42652,17 +42699,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-DELETE-DETAIL-SUCCESS",
+        "TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING-3",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-SUCCESS",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS-RUN",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-SUCCESS-WRITE-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING",
@@ -42670,17 +42723,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-DELETE-DETAIL-ERROR",
+        "TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING-3",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-ERROR",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS-RUN",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-ERROR-WRITE-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE",
@@ -42688,17 +42747,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-DELETE-DETAIL-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE-2",
-        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE-3"
+        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE-3",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-SUCCESS",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-SUCCESS-WRITE-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING",
@@ -42706,17 +42768,20 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-DELETE-DETAIL-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING-3",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-CANCEL",
+        "EV-TEST-ACCOUNT-DELETE-DETAIL-CANCEL-WRITE-FOLLOW-UP"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     },
     {
       "id": "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING",
@@ -51875,7 +51940,7 @@
       "id": "TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG",
       "locator": {
         "path": "tests/ui/specs/accountDelete.write.spec.ts",
-        "line": 107
+        "line": 109
       },
       "case": "account delete opens the dialog",
       "layer": "browser_wiring",
@@ -51894,7 +51959,7 @@
       "id": "TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR",
       "locator": {
         "path": "tests/ui/specs/accountDelete.write.spec.ts",
-        "line": 274
+        "line": 276
       },
       "case": "account delete displays an error",
       "layer": "browser_wiring",
@@ -58735,6 +58800,217 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-CONFIGGENERAL-DOWNLOADCONFIGBACKUP-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-DETAIL-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 335
+      },
+      "case": "detail delete confirms, posts once, refreshes search and removes the account",
+      "layer": "browser_wiring",
+      "assertions": "Uses rendered detail actions menu and confirmation; asserts zero POSTs before accepting, one form POST with correct ID and CSRF header, 200 OK with null data, success toast, one account/index reload, rendered search form and independent absence.",
+      "mocking": "Live isolated fixture.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-DETAIL-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 336
+      },
+      "case": "detail delete displays an intercepted error and reconciles search",
+      "layer": "browser_wiring",
+      "assertions": "Intercepts the actual detail delete POST with an HTTP 200 ERROR envelope; verifies one routed POST, error toast, no success toast, one account/index reload, rendered search form and independent presence.",
+      "mocking": "Intercepted HTTP 200 ERROR; separate authorized search uses the fixture backend.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-DETAIL-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 337
+      },
+      "case": "detail delete cancellation preserves the account without dispatch",
+      "layer": "browser_wiring",
+      "assertions": "Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence.",
+      "mocking": "Live isolated fixture.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-SEARCH-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 338
+      },
+      "case": "search-row delete cancellation preserves the account without dispatch",
+      "layer": "browser_wiring",
+      "assertions": "Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence.",
+      "mocking": "Live isolated fixture.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS",
+      "locator": {
+        "path": "tests/js/app-actions.test.mjs",
+        "line": 310
+      },
+      "case": "account detail delete reloads the search page after a received envelope",
+      "layer": "javascript",
+      "assertions": "After receiving OK or ERROR with no search form mounted, requests GET account/index. This checks the JS callback in isolation.",
+      "mocking": "Stubbed DOM and request transport.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "test:js",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 87
+      },
+      "case": "saveDeleteRemovesAccountAndRelatedRowsAndPersistsAuditEvent",
+      "layer": "php_db",
+      "assertions": "Dispatches through Web bootstrap; asserts 200 OK with null data, removes target, grants, tag, favorite, file, live custom field and public link; retains deleted history snapshot and archived field; checks another account is unchanged; reads one new delete.account INFO row for the actor and target.",
+      "mocking": "Synthetic session; real account repositories and enabled database event logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-ACTION-ACL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 167
+      },
+      "case": "saveDeleteRejectsAnOwnerWithoutTheDeleteAction",
+      "layer": "php_db",
+      "assertions": "Owner without the delete action receives HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "mocking": "Synthetic session; real ACL and MariaDB repositories.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-LINKED-CHILD",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "case": "saveDeleteRejectsAnAccountWithAChildAndPreservesBoth",
+      "layer": "php_db",
+      "assertions": "Parent with a linked child receives HTTP 500 ERROR with null data; verifies the child and its parent ID remain. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "mocking": "Synthetic session; real ACL and MariaDB repositories.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 390
+      },
+      "case": "readOnlyAccountToUserAndGroupAreDeniedOnEditFormAndAllSaveMutations",
+      "layer": "php_db",
+      "assertions": "Direct and group read-only grants each receive HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "mocking": "Synthetic session; real ACL and MariaDB repositories.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 685
+      },
+      "case": "privateAndPrivateGroupEnforceOwnerAndPrimaryGroupAcrossAllWebEndpoints",
+      "layer": "php_db",
+      "assertions": "Private and private-group accounts reject the tested actors with HTTP 200 ERROR and null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "mocking": "Synthetic session; real ACL and MariaDB repositories.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-SESSION-JSON",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 397
+      },
+      "case": "unauthenticatedDeleteWithJsonAcceptReturnsSessionEnvelope",
+      "layer": "php_http",
+      "assertions": "Form-body POST account/saveDelete/100 with JSON Accept returns 200 and exact session status 10 envelope; verifies delete service is never called.",
+      "mocking": "Synthetic anonymous session and mocked mutation service.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "case": "unauthenticatedAccountMutationsAreRejected#saveDelete",
+      "layer": "php_http",
+      "assertions": "Browser POST account/saveDelete/100 returns HTTP 302 to login and an empty body; verifies delete service is never called.",
+      "mocking": "Synthetic anonymous session and mocked mutation service.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -109446,6 +109722,586 @@
       },
       "detail": "The reviewed handler and browser cases do not assert this exact user action and resulting UI state. Related handler tests, direct requests and other bindings do not establish it.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-SUCCESS",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 335
+      },
+      "detail": "Uses rendered detail actions menu and confirmation; asserts zero POSTs before accepting, one form POST with correct ID and CSRF header, 200 OK with null data, success toast, one account/index reload, rendered search form and independent absence.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-ERROR",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 336
+      },
+      "detail": "Intercepts the actual detail delete POST with an HTTP 200 ERROR envelope; verifies one routed POST, error toast, no success toast, one account/index reload, rendered search form and independent presence.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-CANCEL",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 337
+      },
+      "detail": "Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SEARCH-CANCEL",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SEARCH-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 338
+      },
+      "detail": "Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/js/app-actions.test.mjs",
+        "line": 310
+      },
+      "detail": "After receiving OK or ERROR with no search form mounted, requests GET account/index. This checks the JS callback in isolation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS-RUN",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-JS-ACCOUNT-DETAIL-DELETE",
+      "locator": {
+        "path": "tests/js/app-actions.test.mjs",
+        "line": 310
+      },
+      "detail": "Case passed in the dirty checkout based on 3202dc44c7a6305f01acf98de7feacd4d0a0d015.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account detail delete reloads the search page after a received envelope"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 87
+      },
+      "detail": "Dispatches through Web bootstrap; asserts 200 OK with null data, removes target, grants, tag, favorite, file, live custom field and public link; retains deleted history snapshot and archived field; checks another account is unchanged; reads one new delete.account INFO row for the actor and target.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ACTION-ACL",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-ACTION-ACL",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 167
+      },
+      "detail": "Owner without the delete action receives HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-LINKED-CHILD",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "detail": "Parent with a linked child receives HTTP 500 ERROR with null data; verifies the child and its parent ID remain. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 390
+      },
+      "detail": "Direct and group read-only grants each receive HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 685
+      },
+      "detail": "Private and private-group accounts reject the tested actors with HTTP 200 ERROR and null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-JSON",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-JSON",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 397
+      },
+      "detail": "Form-body POST account/saveDelete/100 with JSON Accept returns 200 and exact session status 10 envelope; verifies delete service is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-RUN",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-JSON",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 397
+      },
+      "detail": "Case passed in the dirty checkout based on 3202dc44c7a6305f01acf98de7feacd4d0a0d015.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedDeleteWithJsonAcceptReturnsSessionEnvelope"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "detail": "Browser POST account/saveDelete/100 returns HTTP 302 to login and an empty body; verifies delete service is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-BOUNDARY",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "detail": "Case passed in the dirty checkout based on 3202dc44c7a6305f01acf98de7feacd4d0a0d015.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedAccountMutationsAreRejected#saveDelete"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 87
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveDeleteRemovesAccountAndRelatedRowsAndPersistsAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-ACTION-ACL",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 167
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveDeleteRejectsAnOwnerWithoutTheDeleteAction"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-LINKED-CHILD",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveDeleteRejectsAnAccountWithAChildAndPreservesBoth"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 390
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "readOnlyAccountToUserAndGroupAreDeniedOnEditFormAndAllSaveMutations"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 685
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "privateAndPrivateGroupEnforceOwnerAndPrimaryGroupAcrossAllWebEndpoints"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-JSON",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 397
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedDeleteWithJsonAcceptReturnsSessionEnvelope"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedAccountMutationsAreRejected#saveDelete"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-MARIADB-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-REPOSITORY",
+      "locator": {
+        "path": "tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php",
+        "line": 152
+      },
+      "detail": "Case passed through the Docker PHP wrapper against disposable fixture setup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "deleteRemovesTheAccountAndItsRelatedRows"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-WRITE-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-SEARCH-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 109
+      },
+      "detail": "Exact title passed on the first attempt in retained sanitized WRITE summary and JUnit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account delete opens the dialog and dispatches the advertised form-body route"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG-WRITE-FOLLOW-UP-SOURCE",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-SEARCH-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 109
+      },
+      "detail": "Opens confirmation, checks routed POST, OK, one search refresh and independent absence.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR-WRITE-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 276
+      },
+      "detail": "Exact title passed on the first attempt in retained sanitized WRITE summary and JUnit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account delete displays an error and reconciles search without reporting success"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR-WRITE-FOLLOW-UP-SOURCE",
+      "type": "source_inspection",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 276
+      },
+      "detail": "Intercepts POST with ERROR, checks error toast, no success toast, refresh and independent presence.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-SUCCESS-WRITE-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 335
+      },
+      "detail": "Exact title passed on the first attempt in retained sanitized WRITE summary and JUnit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "detail delete confirms, posts once, refreshes search and removes the account"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-ERROR-WRITE-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 336
+      },
+      "detail": "Exact title passed on the first attempt in retained sanitized WRITE summary and JUnit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "detail delete displays an intercepted error and reconciles search"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-DETAIL-CANCEL-WRITE-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-DETAIL-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 337
+      },
+      "detail": "Exact title passed on the first attempt in retained sanitized WRITE summary and JUnit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "detail delete cancellation preserves the account without dispatch"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SEARCH-CANCEL-WRITE-FOLLOW-UP",
+      "type": "local_test_execution",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "test_id": "TEST-ACCOUNT-DELETE-SEARCH-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
+      "locator": {
+        "path": "tests/ui/specs/accountDelete.write.spec.ts",
+        "line": 338
+      },
+      "detail": "Exact title passed on the first attempt in retained sanitized WRITE summary and JUnit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "search-row delete cancellation preserves the account without dispatch"
+      ]
     }
   ],
   "gaps": [
@@ -110476,56 +111332,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The controller emits edit.account. Routed P0 HTTP and DB cases check envelopes and account state. The event log suite verifies its own reads and does not read back the event emitted after this write.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Real POST delete is rejected under read-only user and group grants, and SQL verifies both account rows still exist. Validation beyond these role variants and related side effects remain open. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Repository-level cleanup and browser search absence are verified. Independent SQL after successful account/saveDelete HTTP dispatch has not been located. Manager delete is a different action.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Real POST delete is rejected under read-only user and group grants, and SQL verifies both account rows still exist. Validation beyond these role variants and related side effects remain open. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The controller emits delete.account. Routed P0 HTTP and DB cases check envelopes and account state. The event log suite verifies its own reads and does not read back the event emitted after this write.",
       "blocking_ids": [],
       "security": true
     },
@@ -117200,56 +118006,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
@@ -121213,7 +121969,7 @@
         "REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Assert user feedback, form state and whether any mutation request follows.",
+      "description": "Obtain the maintainer contract for WARNING feedback, resulting page state, follow-up requests and independent account read-back.",
       "blocking_ids": [],
       "security": true
     },
@@ -123649,6 +124405,85 @@
       "notes": "9 tests, 77 assertions and 9 PHPUnit notices; direct token policy test with mocks.",
       "artifact": null,
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920"
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-DELETE-BOUNDARY",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 71,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 in the ephemeral wrapper. 71 tests, 289 assertions, 71 PHPUnit notices. Dirty checkout; stub-backed Web bootstrap.",
+      "artifact": null,
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+    },
+    {
+      "id": "RUN-JS-ACCOUNT-DETAIL-DELETE",
+      "command": "node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Dirty checkout. Red: 53 passed, 1 failed because the detail callback did not request account/index. Green: all 54 passed after routing detail reconciliation to account/index.",
+      "artifact": null,
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 107,
+        "failed": 0,
+        "skipped": 1,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "notes": "PHP 8.3.12 and MariaDB 10.3 on a private Docker bridge with synthetic fixtures, dirty checkout. 1161 assertions and 107 PHPUnit notices. The master-password concurrency case requires its dedicated fixture and was skipped; all routed account-delete cases passed."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-DELETE-MARIADB-REPOSITORY",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015",
+      "notes": "PHP 8.3.12 and MariaDB 10.3 on a private Docker bridge with synthetic fixtures, dirty checkout. 37 assertions; includes the repository cleanup case."
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-DELETE-FOLLOW-UP",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 80,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Dirty checkout, system Chromium, runner-owned PHP and MariaDB 10.3 with synthetic fixtures. First-attempt passes: 80. Retries: 0. Account-delete cases passed: 6. Complete WRITE selection: True.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8XFwqY-20261130T102640Z/run-summary.json",
+      "artifact_sha256": "07a053da5b6892bb248e196d9e98a2ec3dffd9d4305d165ddbd258d06f370770",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8XFwqY-20261130T102640Z/junit.xml",
+      "case_artifact_sha256": "9ef8f9f891a76e65ca1e12143e77e8aa1dff1dba345c1e5948f21d98d650a7bc",
+      "external_run_id": "sp-ui-smoke.8XFwqY-20261130T102640Z",
+      "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
     }
   ],
   "unmapped_routes": [

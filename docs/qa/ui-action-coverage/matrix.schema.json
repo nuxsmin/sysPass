@@ -636,6 +636,10 @@
               "unknown"
             ]
           },
+          "assessment_commit": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
           "execution_status": {
             "type": "string",
             "enum": [

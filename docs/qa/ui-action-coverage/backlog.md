@@ -6,100 +6,20 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P0 / security_review / browser_wiring / accounts
 
-### TASK-UI-ACC-DELETE-B-DETAIL-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for account/saveDelete
-
-Resolve the exact missing evidence described for this scenario.
-
-Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-DELETE-B-DETAIL
-- Traceability — REQ-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING, REQ-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING, GAP-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING, GAP-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-DELETE-B-DETAIL-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveDelete
-
-Resolve the exact missing evidence described for this scenario.
-
-Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-DELETE-B-DETAIL
-- Traceability — REQ-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-DELETE-B-SEARCH-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel for account/saveDelete
-
-Resolve the exact missing evidence described for this scenario.
-
-Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-DELETE-B-SEARCH
-- Traceability — REQ-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING, GAP-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-DELETE-B-SEARCH-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Warning for account/saveDelete
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Assert user feedback, form state and whether any mutation request follows.
+Obtain the maintainer contract for WARNING feedback, resulting page state, follow-up requests and independent account read-back.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ACC-DELETE-B-SEARCH
 - Traceability — REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING, GAP-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — Assert user feedback, form state and whether any mutation request follows. Record inspectable assertion evidence against each requirement ID.
-
-## P0 / security_review / browser_write / accounts
-
-### TASK-UI-ACC-DELETE-B-DETAIL-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveDelete
-
-Resolve the exact missing evidence described for this scenario.
-
-Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-DELETE-B-DETAIL
-- Traceability — REQ-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Both delete specs locate a search result row and accept confirmation. They do not exercise detail-page deletion or dismissal. Direct request cleanup and presenter markup do not verify the rendered confirmation path. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Obtain the maintainer contract for WARNING feedback, resulting page state, follow-up requests and independent account read-back. Record inspectable assertion evidence against each requirement ID.
 
 ## P0 / security_review / php_db / accounts
-
-### TASK-ACT-POST-ACCOUNT-SAVEDELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence for account/saveDelete
-
-Resolve the exact missing evidence described for this scenario.
-
-Repository-level cleanup and browser search absence are verified. Independent SQL after successful account/saveDelete HTTP dispatch has not been located. Manager delete is a different action. The controller emits delete.account. Routed P0 HTTP and DB cases check envelopes and account state. The event log suite verifies its own reads and does not read back the event emitted after this write.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ACC-DELETE-B-DETAIL, UI-ACC-DELETE-B-SEARCH
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js, tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php
-- Blockers — —
-- Acceptance — Repository-level cleanup and browser search absence are verified. Independent SQL after successful account/saveDelete HTTP dispatch has not been located. Manager delete is a different action. The controller emits delete.account. Routed P0 HTTP and DB cases check envelopes and account state. The event log suite verifies its own reads and does not read back the event emitted after this write. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-ACCOUNT-SAVEDELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Preservation for account/saveDelete
-
-Resolve the exact missing evidence described for this scenario.
-
-Real POST delete is rejected under read-only user and group grants, and SQL verifies both account rows still exist. Validation beyond these role variants and related side effects remain open. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-DELETE-B-DETAIL, UI-ACC-DELETE-B-SEARCH
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Real POST delete is rejected under read-only user and group grants, and SQL verifies both account rows still exist. Validation beyond these role variants and related side effects remain open. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-ACCOUNT-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for account/saveEdit
 
@@ -128,19 +48,6 @@ Independent SQL checks omitted metadata, custom field clearing, history delta, g
 - Acceptance — Independent SQL checks omitted metadata, custom field clearing, history delta, grants and selective public-link revocation; no-op preserves history count. Extend the remaining requirement only where the cited assertions fall short. Asserts ERROR and unchanged persisted name and privacy fields for unauthorized flag changes. Owner controls check successful set and clear. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P0 / security_review / php_http / accounts
-
-### TASK-ACT-POST-ACCOUNT-SAVEDELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection for account/saveDelete
-
-Resolve the exact missing evidence described for this scenario.
-
-Real POST delete is rejected under read-only user and group grants, and SQL verifies both account rows still exist. Validation beyond these role variants and related side effects remain open. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-DELETE-B-DETAIL, UI-ACC-DELETE-B-SEARCH
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Real POST delete is rejected under read-only user and group grants, and SQL verifies both account rows still exist. Validation beyond these role variants and related side effects remain open. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-ACCOUNT-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveEdit
 

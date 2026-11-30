@@ -307,6 +307,24 @@ test("account pager sends the requested offset and preserves the active sort", f
     }
 });
 
+test("account detail delete reloads the search page after a received envelope", function () {
+    for (const status of [0, 1]) {
+        const missingForm = makeElement();
+        missingForm.length = 0;
+        const context = setup({elements: {"#frmSearch": missingForm}});
+        const control = makeElement({"action-route": "account/saveDelete", "item-id": 5});
+
+        context.actions.account.delete(control);
+        context.record.dialogs[0].positive.onClick();
+        context.record.calls[0].callback({status, data: null});
+
+        assert.equal(context.record.calls.length, 2);
+        const followUp = context.record.calls[1].opts;
+        assert.equal(followUp.method, "get");
+        assert.equal(followUp.url, "/index.php?r=account/index");
+    }
+});
+
 test("account.search reports an error envelope with null data once", function () {
     const context = setup();
 

@@ -509,6 +509,11 @@ sysPass.Actions = function (log) {
                                 return;
                             }
 
+                            if ($("#frmSearch").length === 0) {
+                                getContent({r: "account/index"}, "search");
+                                return;
+                            }
+
                             account.search($obj);
                         });
                     }

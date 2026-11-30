@@ -69,6 +69,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     private const MASTER_PASS = '12345678900';
     private const DENIED_PAGE = "You don't have permission to access this page";
     private const DENIED_ACCOUNT = "You don't have permission to access this account";
+    private const DELETE_LOG_CONFIG = ['isLogEnabled' => true, 'getLogEvents' => ['delete.account']];
 
     protected function getConfigData(): array
     {
@@ -80,6 +81,175 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
                 'getPublinksMaxViews' => 3,
             ]
         );
+    }
+
+    #[Test]
+    public function saveDeleteRemovesAccountAndRelatedRowsAndPersistsAuditEvent(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccDelete(true);
+        $owner = $this->seedUser($pdo, 'delete_owner', 5, $profile);
+        $name = 'Synthetic Routed Delete Target';
+        $id = $this->seedAccount($pdo, $name, $owner->id, 5, 'delete-target');
+        $neighbor = $this->seedAccount($pdo, 'Synthetic Retained Account', $owner->id, 5, 'retained');
+
+        $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, 1, 0)')->execute([$id]);
+        $pdo->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId, isEdit) VALUES (?, 6, 0)')->execute([$id]);
+        $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (?, 1)')->execute([$id]);
+        $pdo->prepare('INSERT INTO AccountToFavorite (accountId, userId) VALUES (?, ?)')->execute([$id, $owner->id]);
+        $pdo->prepare(
+            "INSERT INTO AccountFile (accountId, name, size, content, extension, type, thumb)
+             VALUES (?, 'fixture.txt', 4, 'test', 'txt', 'text/plain', '')"
+        )->execute([$id]);
+        $pdo->prepare(
+            "INSERT INTO PublicLink (itemId, hash, userId, typeId, dateAdd, dateExpire)
+             VALUES (?, 'synthetic-delete-link', ?, 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP() + 60)"
+        )->execute([$id, $owner->id]);
+        $module = AclActionsInterface::ACCOUNT;
+        $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted)
+             VALUES ('Synthetic delete field', ?, 1, 0)"
+        )->execute([$module]);
+        $definition = (int)$pdo->lastInsertId();
+        $pdo->prepare(
+            "INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, 'fixture')"
+        )->execute([$module, $id, $definition]);
+
+        $before = $this->accountDeleteState($id);
+        self::assertSame(8, array_sum($before));
+        self::assertSame(0, $before['AccountHistory']);
+        $neighborBefore = $this->accountDeleteState($neighbor);
+        $auditBefore = $this->deleteAuditRows();
+
+        $response = $this->dispatchAsUser(
+            'post',
+            'account/saveDelete/' . $id,
+            $owner,
+            $profile,
+            [],
+            [],
+            self::DELETE_LOG_CONFIG
+        );
+
+        self::assertSame(200, $response['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Account removed', 'data' => null],
+            $this->decodeJson($response['body'])
+        );
+        $expected = array_fill_keys(array_keys($before), 0);
+        $expected['AccountHistory'] = 1;
+        self::assertSame($expected, $this->accountDeleteState($id));
+        self::assertSame($neighborBefore, $this->accountDeleteState($neighbor));
+
+        $history = $pdo->prepare('SELECT id, name, isDeleted FROM AccountHistory WHERE accountId = ?');
+        $history->execute([$id]);
+        $snapshot = $history->fetch(PDO::FETCH_ASSOC);
+        self::assertSame($name, $snapshot['name']);
+        self::assertSame(1, (int)$snapshot['isDeleted']);
+        $archivedField = $pdo->prepare(
+            'SELECT data FROM CustomFieldData WHERE moduleId = ? AND itemId = ? AND definitionId = ?'
+        );
+        $archivedField->execute([AclActionsInterface::ACCOUNT_HISTORY_VIEW, $snapshot['id'], $definition]);
+        self::assertSame('fixture', $archivedField->fetchColumn());
+
+        $audit = $this->deleteAuditRows();
+        self::assertCount(count($auditBefore) + 1, $audit);
+        self::assertSame($auditBefore, array_slice($audit, 0, count($auditBefore)));
+        $event = $audit[count($auditBefore)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertStringContainsString('Account removed', $event['description']);
+        self::assertStringContainsString($name, $event['description']);
+    }
+
+    #[Test]
+    public function saveDeleteRejectsAnOwnerWithoutTheDeleteAction(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true);
+        $owner = $this->seedUser($pdo, 'delete_acl_owner', 5, $profile);
+        $id = $this->seedAccount($pdo, 'Synthetic ACL Delete Target', $owner->id, 5, 'acl-delete');
+        $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (?, 1)')->execute([$id]);
+
+        $this->assertDeleteRejectedWithoutWrites($id, $owner, $profile, "You don't have permission to do this operation");
+    }
+
+    #[Test]
+    public function saveDeleteRejectsAnAccountWithAChildAndPreservesBoth(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccDelete(true);
+        $owner = $this->seedUser($pdo, 'delete_parent_owner', 5, $profile);
+        $id = $this->seedAccount($pdo, 'Synthetic Delete Parent', $owner->id, 5, 'delete-parent');
+        $child = $this->seedAccount($pdo, 'Synthetic Delete Child', $owner->id, 5, 'delete-child', parentId: $id);
+        $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (?, 1)')->execute([$id]);
+        $childBefore = $this->accountDeleteState($child);
+
+        $this->assertDeleteRejectedWithoutWrites($id, $owner, $profile, 'Error while deleting the account', 500);
+        self::assertSame($childBefore, $this->accountDeleteState($child));
+        self::assertSame($id, (int)$this->fetchValue('SELECT parentId FROM Account WHERE id = ' . $child));
+    }
+
+    private function assertDeleteRejectedWithoutWrites(
+        int $id,
+        UserDto $actor,
+        ProfileData $profile,
+        string $description,
+        int $status = 200
+    ): void {
+        $before = $this->accountDeleteState($id);
+        self::assertSame(1, $before['Account']);
+        $auditBefore = $this->deleteAuditRows();
+        $response = $this->dispatchAsUser(
+            'post',
+            'account/saveDelete/' . $id,
+            $actor,
+            $profile,
+            [],
+            [],
+            self::DELETE_LOG_CONFIG
+        );
+
+        self::assertSame($status, $response['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => $description, 'data' => null],
+            $this->decodeJson($response['body'])
+        );
+        self::assertSame($before, $this->accountDeleteState($id));
+        self::assertSame($auditBefore, $this->deleteAuditRows());
+    }
+
+    /** @return array<string, int> */
+    private function accountDeleteState(int $id): array
+    {
+        $pdo = getDbHandler()->getConnection();
+        $counts = [];
+        foreach ([
+            'Account' => 'id',
+            'AccountToUser' => 'accountId',
+            'AccountToUserGroup' => 'accountId',
+            'AccountToTag' => 'accountId',
+            'AccountToFavorite' => 'accountId',
+            'AccountFile' => 'accountId',
+            'PublicLink' => 'itemId',
+            'AccountHistory' => 'accountId',
+            'CustomFieldData' => 'itemId',
+        ] as $table => $column) {
+            $filter = $table === 'CustomFieldData' ? ' AND moduleId = ' . AclActionsInterface::ACCOUNT : '';
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $column = ?" . $filter);
+            $stmt->execute([$id]);
+            $counts[$table] = (int)$stmt->fetchColumn();
+        }
+
+        return $counts;
+    }
+
+    private function deleteAuditRows(): array
+    {
+        return getDbHandler()->getConnection()->query(
+            "SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.account' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
     }
 
     #[Test]
@@ -324,12 +494,10 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         );
         $this->assertJsonDenied($restoreRes, self::DENIED_ACCOUNT);
 
-        $saveDeleteUser = $this->dispatchAsUser('post', 'account/saveDelete/' . $userAccountId, $roUser, $profile);
-        $this->assertJsonDenied($saveDeleteUser, self::DENIED_ACCOUNT);
+        $this->assertDeleteRejectedWithoutWrites($userAccountId, $roUser, $profile, self::DENIED_ACCOUNT);
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id = ' . $userAccountId));
 
-        $saveDeleteGroup = $this->dispatchAsUser('post', 'account/saveDelete/' . $groupAccountId, $roUser, $profile);
-        $this->assertJsonDenied($saveDeleteGroup, self::DENIED_ACCOUNT);
+        $this->assertDeleteRejectedWithoutWrites($groupAccountId, $roUser, $profile, self::DENIED_ACCOUNT);
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id = ' . $groupAccountId));
     }
 
@@ -583,8 +751,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
                 );
                 $this->assertJsonDenied($saveEditRes, self::DENIED_ACCOUNT);
 
-                $saveDeleteRes = $this->dispatchAsUser('post', 'account/saveDelete/' . $id, $actor, $profile);
-                $this->assertJsonDenied($saveDeleteRes, self::DENIED_ACCOUNT);
+                $this->assertDeleteRejectedWithoutWrites($id, $actor, $profile, self::DENIED_ACCOUNT);
             }
         }
 

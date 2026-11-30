@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 42 additional entries, 232 binding records and 160 resolved controller mappings out of 160 action records.
 
-1348 scenarios, 1348 verification requirements and 413 assertion-mapped test cases.
+1348 scenarios, 1348 verification requirements and 425 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 70 | 1247 | 5.6% | 70 | 480 | 2 | 528 | 153 | 14 | 76 | 25 | 0 |
-| Execution-verified requirements | 70 | 1247 | 5.6% | 70 | 480 | 2 | 528 | 153 | 14 | 76 | 25 | 0 |
-| module / accounts | 39 | 232 | 16.8% | 39 | 105 | 0 | 62 | 26 | 0 | 17 | 1 | 0 |
+| All requirements | 80 | 1247 | 6.4% | 80 | 476 | 2 | 522 | 153 | 14 | 76 | 25 | 0 |
+| Execution-verified requirements | 80 | 1247 | 6.4% | 80 | 476 | 2 | 522 | 153 | 14 | 76 | 25 | 0 |
+| module / accounts | 49 | 232 | 21.1% | 49 | 101 | 0 | 56 | 26 | 0 | 17 | 1 | 0 |
 | module / accounts/shared | 0 | 24 | 0.0% | 0 | 20 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 25 | 730 | 3.4% | 25 | 236 | 0 | 392 | 63 | 14 | 37 | 12 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -46,22 +46,22 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shared | 1 | 81 | 1.2% | 1 | 43 | 0 | 20 | 17 | 0 | 12 | 10 | 0 |
 | module / shell | 5 | 85 | 5.9% | 5 | 26 | 2 | 20 | 32 | 0 | 0 | 2 | 0 |
 | priority / unassigned | 1 | 146 | 0.7% | 1 | 77 | 0 | 40 | 28 | 0 | 22 | 10 | 0 |
-| priority / P0 | 7 | 29 | 24.1% | 7 | 13 | 0 | 7 | 2 | 0 | 0 | 0 | 0 |
+| priority / P0 | 17 | 29 | 58.6% | 17 | 9 | 0 | 1 | 2 | 0 | 0 | 0 | 0 |
 | priority / P1 | 40 | 729 | 5.5% | 40 | 255 | 2 | 349 | 69 | 14 | 0 | 12 | 0 |
 | priority / P2 | 19 | 236 | 8.1% | 19 | 80 | 0 | 85 | 52 | 0 | 0 | 0 | 0 |
 | priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
-| testing_layer / browser_wiring | 46 | 443 | 10.4% | 46 | 65 | 2 | 243 | 77 | 10 | 60 | 10 | 0 |
-| testing_layer / browser_write | 2 | 76 | 2.6% | 2 | 14 | 0 | 56 | 0 | 4 | 16 | 0 | 0 |
+| testing_layer / browser_wiring | 50 | 443 | 11.3% | 50 | 65 | 2 | 239 | 77 | 10 | 60 | 10 | 0 |
+| testing_layer / browser_write | 3 | 76 | 3.9% | 3 | 14 | 0 | 55 | 0 | 4 | 16 | 0 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| testing_layer / php_db | 9 | 229 | 3.9% | 9 | 83 | 0 | 129 | 8 | 0 | 0 | 5 | 0 |
-| testing_layer / php_http | 6 | 482 | 1.2% | 6 | 311 | 0 | 97 | 68 | 0 | 0 | 0 | 0 |
+| testing_layer / php_db | 12 | 229 | 5.2% | 12 | 81 | 0 | 128 | 8 | 0 | 0 | 5 | 0 |
+| testing_layer / php_http | 8 | 482 | 1.7% | 8 | 309 | 0 | 97 | 68 | 0 | 0 | 0 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / audit | 0 | 74 | 0.0% | 0 | 0 | 0 | 66 | 8 | 0 | 0 | 1 | 0 |
-| scenario_type / authorization | 0 | 160 | 0.0% | 0 | 104 | 0 | 56 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / cancel | 0 | 30 | 0.0% | 0 | 0 | 0 | 28 | 0 | 2 | 0 | 10 | 0 |
+| scenario_type / audit | 1 | 74 | 1.4% | 1 | 0 | 0 | 65 | 8 | 0 | 0 | 1 | 0 |
+| scenario_type / authorization | 1 | 160 | 0.6% | 1 | 103 | 0 | 56 | 0 | 0 | 0 | 0 | 0 |
+| scenario_type / cancel | 2 | 30 | 6.7% | 2 | 0 | 0 | 26 | 0 | 2 | 0 | 10 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_success | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -72,10 +72,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / duplicate | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / empty_state | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / persistence | 0 | 73 | 0.0% | 0 | 55 | 0 | 18 | 0 | 0 | 0 | 2 | 0 |
-| scenario_type / preservation | 0 | 73 | 0.0% | 0 | 28 | 0 | 45 | 0 | 0 | 0 | 2 | 0 |
-| scenario_type / read_back | 2 | 76 | 2.6% | 2 | 14 | 0 | 56 | 0 | 4 | 16 | 0 | 0 |
-| scenario_type / rejection | 2 | 346 | 0.6% | 2 | 89 | 0 | 117 | 134 | 4 | 30 | 10 | 0 |
+| scenario_type / persistence | 1 | 73 | 1.4% | 1 | 54 | 0 | 18 | 0 | 0 | 0 | 2 | 0 |
+| scenario_type / preservation | 1 | 73 | 1.4% | 1 | 27 | 0 | 45 | 0 | 0 | 0 | 2 | 0 |
+| scenario_type / read_back | 3 | 76 | 3.9% | 3 | 14 | 0 | 55 | 0 | 4 | 16 | 0 | 0 |
+| scenario_type / rejection | 4 | 346 | 1.2% | 4 | 88 | 0 | 116 | 134 | 4 | 30 | 10 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,15 +87,15 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 16 | 356 | 4.5% | 16 | 185 | 2 | 141 | 8 | 4 | 30 | 0 | 0 |
+| scenario_type / success | 17 | 356 | 4.8% | 17 | 185 | 2 | 140 | 8 | 4 | 30 | 0 | 0 |
 | scenario_type / transport | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | php_http / success | 5 | 160 | 3.1% | 5 | 146 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
-| php_http / rejection | 1 | 160 | 0.6% | 1 | 61 | 0 | 31 | 67 | 0 | 0 | 0 | 0 |
-| browser_wiring / success | 10 | 186 | 5.4% | 10 | 33 | 2 | 129 | 8 | 4 | 30 | 0 | 0 |
-| browser_wiring / rejection | 1 | 186 | 0.5% | 1 | 28 | 0 | 86 | 67 | 4 | 30 | 0 | 0 |
+| php_http / rejection | 2 | 160 | 1.2% | 2 | 60 | 0 | 31 | 67 | 0 | 0 | 0 | 0 |
+| browser_wiring / success | 11 | 186 | 5.9% | 11 | 33 | 2 | 128 | 8 | 4 | 30 | 0 | 0 |
+| browser_wiring / rejection | 2 | 186 | 1.1% | 2 | 28 | 0 | 85 | 67 | 4 | 30 | 0 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,11 +103,11 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 107 | 0 | 0 | 10 | 396 | 0 |
-| browser_write | 12 | 0 | 0 | 4 | 76 | 0 |
+| browser_wiring | 111 | 0 | 0 | 10 | 392 | 0 |
+| browser_write | 13 | 0 | 0 | 4 | 75 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
-| php_db | 93 | 0 | 0 | 0 | 141 | 0 |
+| php_db | 94 | 0 | 0 | 0 | 140 | 0 |
 | php_http | 317 | 0 | 0 | 0 | 165 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 42 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 226 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 222 | 222 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 1 | 232 | Catalogued bindings including excluded/background scope |
+| Full contract | 2 | 232 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -174,8 +174,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-CREDENTIAL-REVEAL | accounts | UI-ACC-CREDENTIAL-REVEAL-B-ACCOUNT-COPYPASSHISTORY · `.item-actions [data-onclick="account/viewPass"]`, `account/copyPass`; `.clip-pass-button` | ACT-GET-ACCOUNT-COPYPASSHISTORY | partial | missing | excluded | covered | partial | P3 | GAP-ACT-GET-ACCOUNT-COPYPASSHISTORY-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPYPASSHISTORY-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPYPASSHISTORY-AUTHORIZATION-PHP-HTTP |
 | UI-ACC-CREATE-SAVE | accounts | UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE · `.item-actions button[type="submit"][form="frmAccount"]` on the create form | ACT-POST-ACCOUNT-SAVECREATE | partial | partial | covered | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING GAP-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP |
 | UI-ACC-EDIT-SAVE | accounts | UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT · `#frmAccount` submit on the edit form | ACT-POST-ACCOUNT-SAVEEDIT | partial | partial | partial | partial | partial | P0 | GAP-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-WARNING-BROWSER-WIRING GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING |
-| UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-SEARCH · #search-rows [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | partial | partial | covered | partial | partial | P0 | GAP-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB GAP-UI-ACC-DELETE-B-SEARCH-CANCEL-BROWSER-WIRING GAP-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING |
-| UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-DETAIL · .item-actions [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | partial | partial | missing | missing | partial | P0 | GAP-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB GAP-UI-ACC-DELETE-B-DETAIL-SUCCESS-BROWSER-WIRING GAP-UI-ACC-DELETE-B-DETAIL-REJECTION-BROWSER-WIRING GAP-UI-ACC-DELETE-B-DETAIL-READ-BACK-BROWSER-WRITE GAP-UI-ACC-DELETE-B-DETAIL-CANCEL-BROWSER-WIRING |
+| UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-SEARCH · #search-rows [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | partial | partial | P0 | GAP-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING |
+| UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-DETAIL · .item-actions [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | covered | covered | P0 |  |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-GET-ACCOUNT-EDITPASS | partial | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-POST-ACCOUNT-SAVEEDITPASS | partial | partial | partial | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE |
 | UI-ACC-HISTORY-RESTORE | accounts | UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE · `.item-actions [data-onclick="account/saveEditRestore"]` | ACT-POST-ACCOUNT-SAVEEDITRESTORE | partial | partial | missing | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE |
@@ -381,8 +381,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-LOGINDBINTEGRATIONTEST-PHP-REPEATEDFAILEDLOGINSSHAREBUCKETANDTRIGGERTHROTTLEAFTERTENATTEMPTS | [tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php:80](../../../tests/SP/Modules/Web/Controllers/Login/LoginDbIntegrationTest.php#L80) | PHPUnit modules integration | Checks repeated rejection, throttle and SQL/repository tracking counts. |
 | TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONREQUESTFORMANDSAVEREQUEST | [tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php:68](../../../tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php#L68) | PHPUnit modules integration | Exercises anonymous/incomplete sessions at both request endpoints with fixture DB. |
 | TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH | [tests/ui/specs/accountCreate.write.spec.ts:42](../../../tests/ui/specs/accountCreate.write.spec.ts#L42) | WRITE | Actual submit, exactly one POST, selected fields and encrypted input contract, successful envelope. Missing name and visible validation are asserted. No explicit absence-of-POST assertion for this phase. |
-| TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG | [tests/ui/specs/accountDelete.write.spec.ts:107](../../../tests/ui/specs/accountDelete.write.spec.ts#L107) | WRITE | Opens confirmation, checks routed POST, OK, one search refresh and independent absence. |
-| TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR | [tests/ui/specs/accountDelete.write.spec.ts:274](../../../tests/ui/specs/accountDelete.write.spec.ts#L274) | WRITE | Intercepts POST with ERROR, checks error toast, no success toast, refresh and independent presence. |
+| TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-OPENS-THE-DIALOG | [tests/ui/specs/accountDelete.write.spec.ts:109](../../../tests/ui/specs/accountDelete.write.spec.ts#L109) | WRITE | Opens confirmation, checks routed POST, OK, one search refresh and independent absence. |
+| TEST-ACCOUNTDELETE-WRITE-SPEC-TS-ACCOUNT-DELETE-DISPLAYS-AN-ERROR | [tests/ui/specs/accountDelete.write.spec.ts:276](../../../tests/ui/specs/accountDelete.write.spec.ts#L276) | WRITE | Intercepts POST with ERROR, checks error toast, no success toast, refresh and independent presence. |
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPATCHES-AND-PERSISTS | [tests/ui/specs/accountEdit.write.spec.ts:681](../../../tests/ui/specs/accountEdit.write.spec.ts#L681) | WRITE | Observed edit POST succeeds, changed name verified through an independent read. |
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-EDIT-DISPLAYS-A-SYNTHETIC-ERROR | [tests/ui/specs/accountEdit.write.spec.ts:648](../../../tests/ui/specs/accountEdit.write.spec.ts#L648) | WRITE | Intercepted ERROR, no success navigation, verifies preserved state through independent read. |
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR | [tests/ui/specs/accountEdit.write.spec.ts:545](../../../tests/ui/specs/accountEdit.write.spec.ts#L545) | WRITE | Intercepted error verifies form dispatch, error display and no next navigation. No independent password read. |
@@ -774,6 +774,18 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php:153](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php#L153) | PHPUnit modules integration | Routed GET asserts denial without action permission and role-scoped OK search responses with row visibility assertions. This does not establish every non-authorization failure. |
 | TEST-CONFIGOPERATIONSBOUNDARYTEST-PHP-DOWNLOADSAREACCESSIBLECROSSUSERWITHSHAREDHASHANDMISSINGFILEPRODUCESHTTP500EMPTYBODY | [tests/SP/Modules/Web/Controllers/ConfigBackup/ConfigOperationsBoundaryTest.php:321](../../../tests/SP/Modules/Web/Controllers/ConfigBackup/ConfigOperationsBoundaryTest.php#L321) | PHPUnit modules integration | An exact GET after the fixture artifact is removed asserts HTTP 500 and an empty body. This characterizes the existing failure response. |
 | TEST-CONFIGOPERATIONSBOUNDARYTEST-PHP-DOWNLOADCONFIGBACKUPAUDITSUNSUPPORTEDTYPEBEFOREERRORANDEXPORTSUNREDACTEDSECRETS | [tests/SP/Modules/Web/Controllers/ConfigBackup/ConfigOperationsBoundaryTest.php:436](../../../tests/SP/Modules/Web/Controllers/ConfigBackup/ConfigOperationsBoundaryTest.php#L436) | PHPUnit modules integration | The unsupported-format GET asserts HTTP 500 with an empty body. The assessment does not retain downloaded configuration data. |
+| TEST-ACCOUNT-DELETE-DETAIL-SUCCESS | [tests/ui/specs/accountDelete.write.spec.ts:335](../../../tests/ui/specs/accountDelete.write.spec.ts#L335) | WRITE | Uses rendered detail actions menu and confirmation; asserts zero POSTs before accepting, one form POST with correct ID and CSRF header, 200 OK with null data, success toast, one account/index reload, rendered search form and independent absence. |
+| TEST-ACCOUNT-DELETE-DETAIL-ERROR | [tests/ui/specs/accountDelete.write.spec.ts:336](../../../tests/ui/specs/accountDelete.write.spec.ts#L336) | WRITE | Intercepts the actual detail delete POST with an HTTP 200 ERROR envelope; verifies one routed POST, error toast, no success toast, one account/index reload, rendered search form and independent presence. |
+| TEST-ACCOUNT-DELETE-DETAIL-CANCEL | [tests/ui/specs/accountDelete.write.spec.ts:337](../../../tests/ui/specs/accountDelete.write.spec.ts#L337) | WRITE | Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence. |
+| TEST-ACCOUNT-DELETE-SEARCH-CANCEL | [tests/ui/specs/accountDelete.write.spec.ts:338](../../../tests/ui/specs/accountDelete.write.spec.ts#L338) | WRITE | Dismisses rendered confirmation; verifies dialog closes, view/control remains, zero POSTs or search reloads, no success toast and independent presence. |
+| TEST-ACCOUNT-DELETE-DETAIL-RECONCILIATION-JS | [tests/js/app-actions.test.mjs:310](../../../tests/js/app-actions.test.mjs#L310) | test:js | After receiving OK or ERROR with no search form mounted, requests GET account/index. This checks the JS callback in isolation. |
+| TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:87](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L87) | integration | Dispatches through Web bootstrap; asserts 200 OK with null data, removes target, grants, tag, favorite, file, live custom field and public link; retains deleted history snapshot and archived field; checks another account is unchanged; reads one new delete.account INFO row for the actor and target. |
+| TEST-ACCOUNT-DELETE-ACTION-ACL | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:167](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L167) | integration | Owner without the delete action receives HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after. |
+| TEST-ACCOUNT-DELETE-LINKED-CHILD | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:179](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L179) | integration | Parent with a linked child receives HTTP 500 ERROR with null data; verifies the child and its parent ID remain. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after. |
+| TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:390](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L390) | integration | Direct and group read-only grants each receive HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after. |
+| TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:685](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L685) | integration | Private and private-group accounts reject the tested actors with HTTP 200 ERROR and null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after. |
+| TEST-ACCOUNT-DELETE-SESSION-JSON | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:397](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L397) | integration | Form-body POST account/saveDelete/100 with JSON Accept returns 200 and exact session status 10 envelope; verifies delete service is never called. |
+| TEST-ACCOUNT-DELETE-SESSION-BROWSER | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:372](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L372) | integration | Browser POST account/saveDelete/100 returns HTTP 302 to login and an empty body; verifies delete service is never called. |
 
 ## Execution
 
@@ -794,6 +806,11 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-PHP-MARIADB-MASTER-PASSWORD-API | `timeout 300s /home/nuxsmin/DEV/phpStormProjects/sysPass-uat/.ai-cli/bin/php vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/ui-action-coverage/master-password-api.xml --filter accountWriteExcludesConcurrentMasterPasswordRotation tests/SP/Modules/Api/Controllers/ConfigBoundaryDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/ui-action-coverage/master-password-api.xml | Dedicated master-password verification database and private network alias required by the suite. |
 | RUN-HARNESS-APPROVED | `cd tests/ui && node --test src/*.test.mjs (runner preflight)` | passed | 0 | {'passed': 357, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Approved runner preflight completed before browser provisioning; recorded separately from the earlier standalone attempt. |
 | RUN-PHP-CSRF | `.ai-cli/bin/ai-run --timeout 90 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --do-not-cache-result tests/SP/Core/Crypt/CsrfTest.php` | passed | 0 | {'passed': 9, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 9 tests, 77 assertions and 9 PHPUnit notices; direct token policy test with mocks. |
+| RUN-PHP-ACCOUNT-DELETE-BOUNDARY | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 71, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 in the ephemeral wrapper. 71 tests, 289 assertions, 71 PHPUnit notices. Dirty checkout; stub-backed Web bootstrap. |
+| RUN-JS-ACCOUNT-DETAIL-DELETE | `node tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 54, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Dirty checkout. Red: 53 passed, 1 failed because the detail callback did not request account/index. Green: all 54 passed after routing detail reconciliation to account/index. |
+| RUN-PHP-ACCOUNT-DELETE-MARIADB-WEB | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account` | passed | 0 | {'passed': 107, 'failed': 0, 'skipped': 1, 'unit': 'cases'} | — | PHP 8.3.12 and MariaDB 10.3 on a private Docker bridge with synthetic fixtures, dirty checkout. 1161 assertions and 107 PHPUnit notices. The master-password concurrency case requires its dedicated fixture and was skipped; all routed account-delete cases passed. |
+| RUN-PHP-ACCOUNT-DELETE-MARIADB-REPOSITORY | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | PHP 8.3.12 and MariaDB 10.3 on a private Docker bridge with synthetic fixtures, dirty checkout. 37 assertions; includes the repository cleanup case. |
+| sp-ui-smoke.8XFwqY-20261130T102640Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 80, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.8XFwqY-20261130T102640Z/run-summary.json | Dirty checkout, system Chromium, runner-owned PHP and MariaDB 10.3 with synthetic fixtures. First-attempt passes: 80. Retries: 0. Account-delete cases passed: 6. Complete WRITE selection: True. |
 
 ## Blockers and limits
 
