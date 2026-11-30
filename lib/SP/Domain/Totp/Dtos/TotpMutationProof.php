@@ -45,6 +45,20 @@ final readonly class TotpMutationProof
     ) {
     }
 
+    public function usedRecoveryCode(): bool
+    {
+        return $this->purpose === TotpMutationPurpose::Recovery;
+    }
+
+    public function afterSessionRotation(string $oldBinding, string $newBinding, int $now): ?self
+    {
+        if ($newBinding === '' || !$this->isBoundAndFresh($oldBinding, $now)) {
+            return null;
+        }
+
+        return new self($this->version, $newBinding, $this->purpose, $this->primaryVerifiedAt, $this->factorVerifiedAt);
+    }
+
     public function permits(
         int $userId,
         string $sessionBinding,
@@ -52,13 +66,18 @@ final readonly class TotpMutationProof
         int $now
     ): bool {
         return $userId === $this->version->userId
-            && $sessionBinding !== ''
-            && hash_equals($this->sessionBinding, $sessionBinding)
+            && $this->isBoundAndFresh($sessionBinding, $now)
             && match ($action) {
                 TotpMutationPurpose::Regenerate, TotpMutationPurpose::Replace =>
                     $this->purpose === $action || $this->purpose === TotpMutationPurpose::Recovery,
                 TotpMutationPurpose::Recovery => false,
-            }
+            };
+    }
+
+    private function isBoundAndFresh(string $sessionBinding, int $now): bool
+    {
+        return $sessionBinding !== ''
+            && hash_equals($this->sessionBinding, $sessionBinding)
             && $this->isFresh($this->primaryVerifiedAt, $now)
             && $this->isFresh($this->factorVerifiedAt, $now);
     }

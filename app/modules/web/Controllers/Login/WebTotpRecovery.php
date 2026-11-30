@@ -15,6 +15,7 @@ use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Auth\Ports\LoginService;
 use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Common\Dtos\ActionResponse;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
@@ -42,6 +43,7 @@ final readonly class WebTotpRecovery
         private CryptInterface $crypt,
         private ResetTotpByAdministratorUseCase $administratorReset,
         private SessionLifecycleHandler $sessionLifecycle,
+        private ConfigFileService $config,
         private ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
@@ -63,7 +65,7 @@ final readonly class WebTotpRecovery
                 'csrf' => $session->getCSRF(),
                 'factorOnly' => $session->getPendingKeyHandle() !== null,
                 'actions' => $pending->step === PendingLoginStep::Challenge ? ['authenticator', 'recover'] : ['start', 'confirm'],
-            ]);
+            ] + $this->credentialFields($session, $pending));
         }
 
         try {
@@ -107,7 +109,8 @@ final readonly class WebTotpRecovery
                     array_push($actions, 'start', 'confirm');
                 }
 
-                if ($actions === []) {
+                $hasEnrollment = $this->recovery->hasEnrollment($userId);
+                if ($actions === [] && !$hasEnrollment) {
                     return $this->denied();
                 }
                 $token = $session->getTotpRecoveryCsrf();
@@ -116,7 +119,12 @@ final readonly class WebTotpRecovery
                     $session->setTotpRecoveryCsrf($token);
                 }
 
-                return ActionResponse::ok('', ['actions' => $actions, 'csrf' => $token]);
+                return ActionResponse::ok('', [
+                    'actions' => $actions,
+                    'csrf' => $token,
+                    'hasEnrollment' => $hasEnrollment,
+                    'usedRecoveryCode' => $proof?->usedRecoveryCode() ?? false,
+                ]);
             }
             if (!$this->validPost($session->getTotpRecoveryCsrf())) {
                 return $this->denied();
@@ -224,7 +232,7 @@ final readonly class WebTotpRecovery
         ));
         $this->persistCompletedSession($session, $cookie);
 
-        return $this->challengeSuccess($response, $usingRecoveryCode);
+        return $this->challengeSuccess($response);
     }
 
     private function finishLocalChallenge(Session $session, PendingLogin $pending, bool $usingRecoveryCode): ActionResponse
@@ -236,7 +244,7 @@ final readonly class WebTotpRecovery
         try {
             $id = $pending->userId;
             $expected = $claim['version'];
-            $this->localChallenge->revalidate($id, $claim['revision']);
+            $this->localChallenge->revalidate($pending, $claim['revision']);
             $verified = null;
             $loadKey = fn() => $this->keys->set($claim['key']);
             $session->stageVault(function () use ($loadKey, $id, $expected, $usingRecoveryCode, &$verified): void {
@@ -258,7 +266,7 @@ final readonly class WebTotpRecovery
             $response = $this->localChallenge->persist($verified, function () use (
                 $session, $pending, $claim, $id, $loadKey, $cookie, $verified, $usingRecoveryCode, $factorAt
             ): LoginResponseDto {
-                $user = $this->localChallenge->revalidate($id, $claim['revision']);
+                $user = $this->localChallenge->revalidate($pending, $claim['revision']);
                 if ($claim['issued'] <= time() - UatPendingKeyStore::LIFETIME) {
                     throw SPException::error(__u('Recovery verification failed'));
                 }
@@ -280,7 +288,7 @@ final readonly class WebTotpRecovery
             $this->deliverCompletionCookie($cookie);
             $this->localChallenge->recordSuccess($id);
 
-            return $this->challengeSuccess($response, $usingRecoveryCode);
+            return $this->challengeSuccess($response);
         } catch (Throwable $failure) {
             try {
                 $session->invalidate();
@@ -291,17 +299,32 @@ final readonly class WebTotpRecovery
         }
     }
 
-    private function challengeSuccess(LoginResponseDto $response, bool $usingRecoveryCode): ActionResponse
+    private function challengeSuccess(LoginResponseDto $response): ActionResponse
     {
         return ActionResponse::ok('', [
             'url' => $response->getRedirect(),
-            'recovery' => 'index.php?r=login/recovery',
-            'actions' => $usingRecoveryCode ? ['regenerate', 'replace'] : ['regenerate'],
         ]);
     }
 
     private function startReset(Session $session, PendingLogin $pending): ActionResponse
     {
+        if ($session->getPendingKeyHandle() !== null) {
+            if ($this->localChallenge === null || ($marker = $this->recovery->resetMarker($pending->userId)) === null) {
+                return $this->denied();
+            }
+            $claim = $this->localChallenge->enrollment($session, $pending, consume: false);
+            $this->localChallenge->revalidate($pending, $claim['revision']);
+            $this->localChallenge->verifyTemporaryGrant($claim['temporaryGrant']);
+            $seed = null;
+            $session->stageVault(function () use ($session, $claim, $marker, &$seed): void {
+                $this->keys->set($claim['key']);
+                $seed = $this->startCandidate($session, $marker);
+            });
+            $this->persistSession($session);
+
+            return ActionResponse::ok('', ['seed' => $seed, 'factorOnly' => true]);
+        }
+
         $seed = null;
         $response = $this->login->doLogin(null, function (
             int $userId, AuthType $provider, callable $loadKey
@@ -326,7 +349,20 @@ final readonly class WebTotpRecovery
         }
         $this->persistSession($session);
 
-        return ActionResponse::ok('', ['seed' => $seed]);
+        return ActionResponse::ok('', ['seed' => $seed] + $this->credentialFields($session, $pending));
+    }
+
+    /** @return array{primaryRequired: bool, unlockRequired: bool} */
+    private function credentialFields(Session $session, PendingLogin $pending): array
+    {
+        $config = $this->config->getConfigData();
+        $automatic = $pending->provider === AuthType::Browser
+            && $config->isAuthBasicEnabled() && $config->isAuthBasicAutoLoginEnabled();
+
+        return [
+            'primaryRequired' => $session->getPendingKeyHandle() === null && !$automatic,
+            'unlockRequired' => $session->getPendingKeyHandle() === null && $session->isPendingUnlockRequired(),
+        ];
     }
 
     private function confirmReset(Session $session, PendingLogin $pending): ActionResponse
@@ -336,23 +372,28 @@ final readonly class WebTotpRecovery
             return $this->denied();
         }
 
+        if ($session->getPendingKeyHandle() !== null) {
+            return $this->confirmLocalReset($session, $pending, $candidate);
+        }
+
         $cookie = bin2hex(random_bytes(32));
         $codes = null;
         $response = $this->login->doLogin(null, function (
             int $userId, AuthType $provider, callable $loadKey, callable $loadUser
         ) use ($pending, $candidate, &$codes, $cookie): LoginResponseDto {
             $primaryAt = time();
+            $wrapper = null;
 
             return $this->sessions->completePending(
-                $pending, $userId, $provider, $loadKey, $loadUser,
-                function () use ($candidate, $userId, $primaryAt, &$codes): void {
-                    $codes = $this->recovery->confirmReset(
-                        $userId, $candidate['marker'], $primaryAt, $candidate['createdAt'],
-                        $this->candidateSeed($candidate), $this->request->analyzeUnsafeString('totpCode') ?? '',
-                    );
-                    if ($codes === null) {
-                        throw SPException::error(__u('Recovery verification failed'));
-                    }
+                $pending, $userId, $provider,
+                static function () use ($loadKey, &$wrapper): void {
+                    $loadKey(static function (callable $persist) use (&$wrapper): void {
+                        $wrapper = $persist;
+                    });
+                },
+                $loadUser,
+                function () use ($candidate, $userId, $primaryAt, &$codes, &$wrapper): void {
+                    $codes = $this->verifyReset($userId, $candidate, $primaryAt, $wrapper);
                 },
                 $cookie,
             );
@@ -364,6 +405,58 @@ final readonly class WebTotpRecovery
         $this->persistCompletedSession($session, $cookie);
 
         return ActionResponse::ok('', ['url' => $response->getRedirect(), 'codes' => $codes]);
+    }
+
+    /** @param array{binding:string, marker:string, createdAt:int, payload:string, key:string} $candidate */
+    private function confirmLocalReset(Session $session, PendingLogin $pending, #[\SensitiveParameter] array $candidate): ActionResponse
+    {
+        if ($this->localChallenge === null) {
+            return $this->denied();
+        }
+        $claim = $this->localChallenge->enrollment($session, $pending, consume: true);
+        $id = $pending->userId;
+        $cookie = bin2hex(random_bytes(32));
+        $codes = null;
+        $user = $this->localChallenge->revalidate($pending, $claim['revision']);
+        $this->localChallenge->verifyTemporaryGrant($claim['temporaryGrant']);
+        $this->localChallenge->verifyEnrollmentProvider($pending, $claim['ldapIdentity']);
+        $commit = function () use ($pending, $claim, &$user): void {
+            $user = $this->localChallenge->revalidate($pending, $claim['revision']);
+            if ($claim['wrapper'] !== null) {
+                $this->localChallenge->persistEnrollmentWrapper($user, $claim['wrapper'], $claim['temporaryGrant']);
+            }
+        };
+        $response = $this->sessions->completePending(
+            $pending,
+            $id,
+            $pending->provider,
+            fn() => $this->keys->set($claim['key']),
+            function () use (&$user): LoginResponseDto {
+                return $this->localChallenge->establish($user);
+            },
+            function () use ($id, $candidate, $claim, $commit, &$codes): void {
+                $codes = $this->verifyReset($id, $candidate, $claim['issued'], $commit);
+            },
+            $cookie,
+        );
+        $this->persistCompletedSession($session, $cookie);
+        $this->localChallenge->recordSuccess($id);
+
+        return ActionResponse::ok('', ['url' => $response->getRedirect(), 'codes' => $codes]);
+    }
+
+    /**
+     * @param array{binding:string, marker:string, createdAt:int, payload:string, key:string} $candidate
+     * @param (callable(): void)|null $wrapper
+     * @return list<string>
+     */
+    private function verifyReset(int $userId, #[\SensitiveParameter] array $candidate, int $primaryAt, ?callable $wrapper): array
+    {
+        return $this->recovery->confirmReset(
+            $userId, $candidate['marker'], $primaryAt, $candidate['createdAt'],
+            $this->candidateSeed($candidate), $this->request->analyzeUnsafeString('totpCode') ?? '',
+            $wrapper,
+        ) ?? throw SPException::error(__u('Recovery verification failed'));
     }
 
     private function startCandidate(Session $session, ?string $marker): string

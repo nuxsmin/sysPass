@@ -549,11 +549,11 @@ if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
   grep -q "'webTotpRecoveryEnabled' => true" "$RUN_ROOT/totp-module.php" \
     || fail "Unable to enable TOTP in the isolated module definition"
   TOTP_MODULE_MOUNT=(-v "$RUN_ROOT/totp-module.php:$REPO_ROOT/app/modules/web/module.php:ro")
-  if [ "${SP_UI_TOTP_PROVIDER:-browser}" = local ]; then
-    sed -i "s/'uatLocalTotpChallenge' => null/'uatLocalTotpChallenge' => get(LocalTotpChallenge::class)/" \
+  if [ "${SP_UI_TOTP_PROVIDER:-browser}" != browser ]; then
+    sed -i "s/'uatLocalTotpChallenge' => get('sessionTotpHandoff')/'uatLocalTotpChallenge' => get(LocalTotpChallenge::class)/" \
       "$RUN_ROOT/totp-module.php"
     grep -q "'uatLocalTotpChallenge' => get(LocalTotpChallenge::class)" "$RUN_ROOT/totp-module.php" \
-      || fail "Unable to enable the isolated local challenge"
+      || fail "Unable to enable the isolated pending-key handoff"
     TOTP_PENDING_VOLUME="sp-ui-totp-${RUN_HEX}"
     "$DOCKER_BIN" volume create --driver local --opt type=tmpfs --opt device=tmpfs \
       --opt "o=noswap,nodev,nosuid,noexec,size=1m,mode=0700,uid=$(id -u),gid=$(id -g)" \

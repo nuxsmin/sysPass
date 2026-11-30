@@ -37,4 +37,7 @@ interface LdapAuthService extends AuthService
 {
     public const ACCOUNT_NO_GROUPS = 702;
     public const ACCOUNT_EXPIRED   = 701;
+
+    /** Check eligibility using the directory service bind, without a user bind. */
+    public function isEligible(string $login, string $expectedDn, string $expectedDirectoryId): bool;
 }

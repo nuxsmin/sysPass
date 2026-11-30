@@ -30,6 +30,7 @@ use SP\Domain\Auth\Dtos\UserLoginDto;
 use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 
 /**
  * Class LoginMasterPass
@@ -43,6 +44,7 @@ interface LoginMasterPassService
      * @param UserDto $userDto
      * @throws AuthException
      * @throws ServiceException
+     * @throws UserMasterPassException
      */
     public function loadMasterPass(UserLoginDto $userLoginDto, UserDto $userDto, ?callable $defer = null): void;
 }

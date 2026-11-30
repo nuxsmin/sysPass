@@ -42,6 +42,7 @@ use SP\Domain\Crypt\Adapters\HashServiceAdapter;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 use SP\Domain\User\Models\UserMasterPassStatus;
 use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\Services\UserMasterPass;
@@ -587,6 +588,23 @@ class UserMasterPassTest extends UnitaryTestCase
         $this->expectException(ServiceException::class);
         $this->expectExceptionMessage('documented recovery procedure');
         $this->userMasterPass->updateOnLogin('synthetic master', new UserLoginDto('user', 'password'), 100);
+    }
+
+    #[Test]
+    public function preparedWrapperConflictHasStableErrorCode(): void
+    {
+        $expected = new UserDto(id: 100);
+        $this->userRepository->expects(self::once())->method('updateMasterPassById')
+            ->with(100, 'synthetic-wrapper', 'synthetic-key', $expected)
+            ->willReturn(0);
+        try {
+            $this->userMasterPass->persistPreparedWrapper($expected, 'synthetic-wrapper', 'synthetic-key');
+            self::fail('The conflicting wrapper update must fail');
+        } catch (SPException $failure) {
+            self::assertSame(UserMasterPassException::class, $failure::class);
+            self::assertSame(1701, $failure->getCode());
+            self::assertSame('User master password changed during login', $failure->getMessage());
+        }
     }
 
     /**

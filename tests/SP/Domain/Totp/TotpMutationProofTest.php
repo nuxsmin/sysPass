@@ -76,4 +76,18 @@ final class TotpMutationProofTest extends TestCase
         self::assertTrue($proof->permits(1, 'current-session', TotpMutationPurpose::Replace, 1001));
         self::assertFalse($proof->permits(1, 'current-session', TotpMutationPurpose::Regenerate, 1001));
     }
+
+    #[Test]
+    public function testRotationPreservesFreshnessAndRequiresTheOriginalBinding(): void
+    {
+        $proof = new TotpMutationProof(TotpRecoveryVersion::initial(1), 'before', TotpMutationPurpose::Recovery, 1000, 1001);
+
+        self::assertNull($proof->afterSessionRotation('wrong', 'after', 1121));
+        self::assertNull($proof->afterSessionRotation('before', 'after', 1300));
+        $rotated = $proof->afterSessionRotation('before', 'after', 1121);
+        self::assertNotNull($rotated);
+        self::assertFalse($rotated->permits(1, 'before', TotpMutationPurpose::Replace, 1121));
+        self::assertTrue($rotated->permits(1, 'after', TotpMutationPurpose::Replace, 1299));
+        self::assertFalse($rotated->permits(1, 'after', TotpMutationPurpose::Replace, 1300));
+    }
 }

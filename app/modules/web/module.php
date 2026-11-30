@@ -36,6 +36,9 @@ use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Html\Ports\CssMinifyService;
 use SP\Domain\Html\Ports\JsMinifyService;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
+use Psr\Container\ContainerInterface;
+use SP\Domain\Auth\Ports\LdapAuthService;
+use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Infrastructure\File\FileCache;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
@@ -79,7 +82,13 @@ return [
     SessionContext::class => get(Context::class),
     // Keep disabled until the full offline restore and maintainer review gates in #2167 pass.
     'webTotpRecoveryEnabled' => false,
-    'uatLocalTotpChallenge' => null,
+    'totpLdapEligibility' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
+        $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
+    LocalTotpChallenge::class => autowire()->constructorParameter('ldap', get('totpLdapEligibility')),
+    'sessionTotpHandoff' => autowire(LocalTotpChallenge::class)
+        ->constructorParameter('store', null)
+        ->constructorParameter('ldap', get('totpLdapEligibility')),
+    'uatLocalTotpChallenge' => get('sessionTotpHandoff'),
     PendingLoginPolicy::class => autowire(RecoveryPendingLoginPolicy::class)
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     WebTotpRecovery::class => autowire()

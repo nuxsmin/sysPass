@@ -36,17 +36,34 @@ The spec checks `Cache-Control: no-store` on the recovery form responses and
 checks that revisiting issuance routes does not show issued codes again.
 It also checks that the challenge uses the sign-in panel and background.
 The local selection enables a factor-only challenge for ordinary sign-in.
+The local and LDAP selections use the isolated pending-key mount during
+enrollment. The trusted HTTP selection exercises the sealed session fallback.
+All selections exercise missing, mismatched and consumed enrollment credentials.
+The mount-backed selections also simulate an expired pending key.
 It needs a Docker host that supports the Linux tmpfs `noswap` option.
 The runner mounts a private, non-swappable filesystem for the per-challenge
 keys and encrypted payloads. The browser scenario covers copied-session
 denial, missing ciphertext, concurrent submissions and an enrollment
 replaced during sign-in. As an unprivileged runner it also forces session
 rotation to fail and verifies that the accepted recovery code stays spent.
-The other selections and compatibility flows
-still show primary credentials when required. All selections exercise
-both authenticator and recovery codes.
-For responses issuing recovery codes or authenticator seeds, it also checks
-that the page contains no scripts and that the script restriction is present.
+The enrollment handoff lasts at most five minutes. The fallback stores an
+encrypted envelope in the restricted session and its random wrapping credential
+in a separate Secure, HttpOnly cookie. The envelope binds to the pending user,
+provider, session and reset generation. The primary sign-in form prompts for
+any required vault unlock credential. An encrypted wrapper update waits until
+TOTP confirmation, and a temporary unlock grant must still be current.
+Confirmation commits the wrapper update, enrollment and recovery codes in the
+same transaction. After primary sign-in, the LDAP selection tests both an
+entry missing from search results and a new entry at the original
+distinguished name. Confirmation is denied in both cases while the User's
+sysPass record is still enabled.
+All selections exercise
+both authenticator and recovery codes and open recovery management from
+Preferences after sign-in.
+For enrollment and replacement, the spec decodes the rendered QR image with
+the test-only jsQR dependency and confirms the displayed seed with a TOTP code.
+It also checks that the QR code and recovery-code pages contain no scripts and
+that the script restriction is present.
 The trusted HTTP selection also checks automatic login,
 disabled-user denial, sign-out from a pending challenge and full-session
 sign-out with and without TOTP. These sign-out paths return to a login page

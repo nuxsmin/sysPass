@@ -105,6 +105,7 @@ use SP\Infrastructure\Security\Repositories\Eventlog;
 use SP\Infrastructure\Totp\TotpEnrollmentSchema;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
 use SP\Infrastructure\Totp\TotpRecoveryStorage;
+use SP\Infrastructure\User\Repositories\User as UserRepository;
 use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
 use SP\Modules\Cli\Commands\Totp\ResetLastAdministratorCommand;
 use SP\Modules\Web\Controllers\Login\LocalTotpChallenge;
@@ -406,6 +407,50 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertTrue($recovery->consumeTotpStep($version, $step));
             self::assertFalse($otherSession->consumeTotpStep($version, $step));
             self::assertFalse($recovery->consumeTotpStep($version, $step - 1));
+        } finally {
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function resetConfirmationRollsBackTheEnrollmentAndVaultWrapperTogether(): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $this->installWebSchema($pdo);
+        $pdo->exec('ALTER TABLE User ADD pass VARCHAR(255), ADD mPass VARCHAR(255), ADD mKey VARCHAR(255),
+            ADD login VARCHAR(64), ADD ssoLogin VARCHAR(64), ADD lastUpdateMPass INT, ADD isMigrate TINYINT,
+            ADD isChangedPass TINYINT, ADD isChangePass TINYINT');
+        $pdo->exec("UPDATE User SET mPass = 'old-wrapper', mKey = 'old-key' WHERE id = 1");
+        $marker = random_bytes(16);
+        $pdo->prepare('INSERT INTO TotpWebState (userId, resetMarker) VALUES (1, ?)')->execute([$marker]);
+        $events = self::createStub(EventDispatcherInterface::class);
+        $users = new UserRepository(new Database($this->storage($pdo), $events, $lock), $this->context, $events, new QueryFactory('mysql'));
+        $expected = new UserDto(id: 1, mPass: 'old-wrapper', mKey: 'old-key');
+
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $entry = new TotpEnrollment(1, true, 'synthetic atomic seed');
+            $commit = static function () use ($users, $expected): void {
+                self::assertSame(1, $users->updateMasterPassById(1, 'new-wrapper', 'new-key', $expected));
+            };
+            $this->assertRejected(static fn() => $recovery->confirmReset(
+                $entry, $marker, time(), time(), intdiv(time(), 30),
+                static function () use ($commit): void {
+                    $commit();
+                    throw SPException::error('synthetic wrapper failure');
+                },
+            ), 'synthetic wrapper failure');
+            self::assertSame('old-wrapper', $pdo->query('SELECT mPass FROM User WHERE id = 1')->fetchColumn());
+            self::assertSame($marker, $recovery->resetMarker(1));
+            self::assertNull($enrollments->find(1));
+            self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
+
+            self::assertCount(10, $recovery->confirmReset($entry, $marker, time(), time(), intdiv(time(), 30), $commit));
+            self::assertSame('new-wrapper', $pdo->query('SELECT mPass FROM User WHERE id = 1')->fetchColumn());
+            self::assertNull($recovery->resetMarker(1));
+            self::assertEquals($entry, $enrollments->find(1));
         } finally {
             $lock->release();
         }
@@ -1611,23 +1656,26 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             'webTotpRecoveryEnabled' => true,
         ];
         $optionThree = is_dir(UatPendingKeyStore::DIRECTORY);
+        $handoff = \DI\autowire(LocalTotpChallenge::class)->constructorParameter('ldap', null)->constructorParameter(
+            'cookieWriter',
+            new \DI\Definition\ValueDefinition(
+                function (string $name, #[\SensitiveParameter] string $value): bool {
+                    self::assertSame(LocalTotpChallenge::cookieName(), $name);
+                    if ($value === '') {
+                        unset($this->restorePendingCookies[session_id()]);
+                    } else {
+                        $this->restorePendingCookies[session_id()] = $value;
+                    }
+
+                    return true;
+                }
+            )
+        );
         if ($optionThree) {
             $webDependencies['uatLocalTotpChallenge'] = \DI\get(LocalTotpChallenge::class);
-            $webDependencies[LocalTotpChallenge::class] = \DI\autowire()->constructorParameter(
-                'cookieWriter',
-                new \DI\Definition\ValueDefinition(
-                    function (string $name, #[\SensitiveParameter] string $value): bool {
-                        self::assertSame(LocalTotpChallenge::cookieName(), $name);
-                        if ($value === '') {
-                            unset($this->restorePendingCookies[session_id()]);
-                        } else {
-                            $this->restorePendingCookies[session_id()] = $value;
-                        }
-
-                        return true;
-                    }
-                )
-            );
+            $webDependencies[LocalTotpChallenge::class] = $handoff;
+        } else {
+            $webDependencies['sessionTotpHandoff'] = $handoff->constructorParameter('store', null);
         }
         $this->restoreSessionRoot = sys_get_temp_dir() . '/sp-totp-sessions-' . bin2hex(random_bytes(8));
         mkdir($this->restoreSessionRoot . '/before', 0700, true);
@@ -1927,6 +1975,9 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('index.php?r=login/enrollment', $body['data']['url'] ?? null, (string)$response->body());
         self::assertFalse($pending->getAuthCompleted());
+        if (is_dir(UatPendingKeyStore::DIRECTORY)) {
+            self::assertNotNull($pending->getPendingKeyHandle());
+        }
         $pendingId = session_id();
         $token = $pending->getCSRF();
         [$staged, $response] = $this->restoreWebRequest($dependencies, 'login/enrollment', [
@@ -2033,7 +2084,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $_COOKIE[$pendingCookie] = $this->restorePendingCookies[session_id()];
         }
         $session = new Session();
-        $factorOnly = $route === 'login/challenge' && isset($_COOKIE[$pendingCookie]);
+        $factorOnly = in_array($route, ['login/challenge', 'login/enrollment'], true) && isset($_COOKIE[$pendingCookie]);
         $request = self::buildRequest($post === null ? 'get' : 'post', 'index.php', ['r' => $route],
             $post === null || $factorOnly ? ($post ?? []) : $post + ['user' => 'first', 'pass' => self::ADMIN_PASSWORD],
             [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'synthetic restore operator', 'HTTPS' => 'on']);

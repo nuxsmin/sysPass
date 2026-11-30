@@ -132,7 +132,10 @@ class LdapActionsTest extends UnitaryTestCase
                        'a_filter',
                        null,
                        Ldap::SEARCH_SCOPE_SUB,
-                       [],
+                       [
+                           '*', 'entryUUID', 'objectGUID', 'userAccountControl', 'accountExpires', 'lockoutTime',
+                           'msDS-User-Account-Control-Computed',
+                       ],
                    )
             ->willReturn($iterator);
 
@@ -162,10 +165,50 @@ class LdapActionsTest extends UnitaryTestCase
             'dn' => 'uid=synthetic,dc=example,dc=test',
             'memberof' => ['cn=one', 'cn=two'],
             'mail' => ['synthetic@example.test'],
+            'entryUUID' => ['167be348-cc78-4bc0-ab55-ba9f51bf650c'],
+            'objectGUID' => ["\x00abcdefghijklmn\x20"],
+            'userAccountControl' => ['512'],
+            'accountExpires' => ['9223372036854775807'],
+            'msDS-User-Account-Control-Computed' => ['0'],
         ]]));
         $out = $this->ldapActions->getAttributes('filter');
         self::assertSame(['cn=one', 'cn=two'], $out->get('group'));
         self::assertSame('synthetic@example.test', $out->get('mail'));
+        self::assertSame('167be348-cc78-4bc0-ab55-ba9f51bf650c', $out->get('entryUuid'));
+        self::assertSame('006162636465666768696a6b6c6d6e20', $out->get('objectGuid'));
+        self::assertSame('512', $out->get('accountControl'));
+        self::assertSame('9223372036854775807', $out->get('accountExpires'));
+        self::assertSame('0', $out->get('computedAccountControl'));
+    }
+
+    #[Test]
+    public function readsIdentityAtTheBoundDnUsingBaseScope(): void
+    {
+        $dn = 'uid=synthetic,dc=example,dc=test';
+        $uuid = '167be348-cc78-4bc0-ab55-ba9f51bf650c';
+        $this->ldap->expects(self::once())->method('search')
+            ->with('(objectClass=*)', $dn, Ldap::SEARCH_SCOPE_BASE, ['entryUUID', 'objectGUID'])
+            ->willReturn(new ArrayIterator([['dn' => $dn, 'entryUUID' => [$uuid]]]));
+
+        $attributes = $this->ldapActions->getAttributesByDn($dn);
+
+        self::assertSame($dn, $attributes->get('dn'));
+        self::assertSame($uuid, $attributes->get('entryUuid'));
+    }
+
+    #[Test]
+    public function searchesTheBoundDnWithTheLoginFilterAndEligibilityAttributes(): void
+    {
+        $dn = 'uid=verified,dc=example,dc=test';
+        $filter = '(|(uid=shared-alias)(cn=shared-alias))';
+        $this->ldap->expects(self::once())->method('search')
+            ->with($filter, $dn, Ldap::SEARCH_SCOPE_BASE, [
+                '*', 'entryUUID', 'objectGUID', 'userAccountControl', 'accountExpires', 'lockoutTime',
+                'msDS-User-Account-Control-Computed',
+            ])
+            ->willReturn(new ArrayIterator([['dn' => $dn, 'accountExpires' => ['0']]]));
+
+        self::assertSame('0', $this->ldapActions->getAttributes($filter, $dn)->get('accountExpires'));
     }
 
     /**

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createHmac } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import jsQR from 'jsqr';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
@@ -58,6 +59,23 @@ async function submitPrimary(page: Page, credential: FixtureCredential, step?: '
 
 async function primaryLogin(page: Page): Promise<void> {
   await submitPrimary(page, ADMIN_CREDENTIALS, 'challenge');
+}
+
+async function openAuthenticatorRecovery(page: Page): Promise<void> {
+  await page.locator('#users-menu-lower-right').click();
+  await page.locator('#btnPrefs').click();
+  await page.locator('#content').getByRole('link', { name: 'Manage authenticator recovery' }).click();
+}
+
+async function postEnrollment(page: Page, csrf: string, action: 'start' | 'confirm', code = ''): Promise<string> {
+  return page.evaluate(async ({ csrf, action, code }) => {
+    const response = await fetch('/index.php?r=login/enrollment', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams({ csrf, action, totpCode: code }),
+    });
+    return response.ok ? (await response.json()).status : 'DENIED';
+  }, { csrf, action, code });
 }
 
 async function postLocalFactor(page: Page, csrf: string, code: string, action = 'authenticator'): Promise<string> {
@@ -117,6 +135,32 @@ function decodeSeed(seed: string): Buffer {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
   const bits = [...seed].map(letter => alphabet.indexOf(letter).toString(2).padStart(5, '0')).join('');
   return Buffer.from((bits.match(/.{8}/g) ?? []).map(byte => parseInt(byte, 2)));
+}
+
+async function scanAuthenticatorQr(page: Page): Promise<Buffer> {
+  const image = page.getByRole('img', { name: 'Authenticator setup QR code' });
+  await expect(image).toBeVisible();
+  const { pixels, width, height } = await image.evaluate(async (element: HTMLImageElement) => {
+    await element.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = element.naturalWidth;
+    canvas.height = element.naturalHeight;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Could not read authenticator QR image');
+    context.drawImage(element, 0, 0);
+    const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+    return { pixels: Array.from(data), width, height };
+  });
+  const result = jsQR(Uint8ClampedArray.from(pixels), width, height);
+  if (!result?.data.startsWith('otpauth://totp/')) {
+    throw new Error('Authenticator QR does not encode a TOTP URI');
+  }
+  const { searchParams } = new URL(result.data);
+  const seed = searchParams.get('secret');
+  if (seed === null || !/^[A-Z2-7]{32}$/.test(seed)) {
+    throw new Error('Authenticator QR does not encode a valid enrollment seed');
+  }
+  return decodeSeed(seed);
 }
 
 async function submitRecoveryForm(page: Page, button: string, fields: Record<string, string> = {}, credential?: FixtureCredential): Promise<Record<string, string>> {
@@ -231,13 +275,14 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   test.setTimeout(90_000);
   if (!baseURL) throw new Error('Missing runner-owned origin');
   await primaryLogin(page);
-  await expect(page.getByRole('heading', { name: 'Authenticator recovery' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Two-factor verification' })).toBeVisible();
   await expect(page.locator('#box-login')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 246, 252)');
   await expect(page.locator('.sp-auth-logo')).toHaveJSProperty('complete', true);
   await expect.poll(() => page.locator('.sp-auth-logo').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator('input[name="user"]')).toHaveCount(provider === 'local' ? 0 : 1);
-  await expect(page.locator('input[name="pass"]')).toHaveCount(provider === 'local' ? 0 : 1);
+  await expect(page.locator('input[name="user"]')).toHaveCount(provider === 'ldap' ? 1 : 0);
+  await expect(page.locator('input[name="pass"]')).toHaveCount(provider === 'ldap' ? 1 : 0);
+  await expect(page.getByText('Additional unlock credentials')).toHaveCount(0);
   await expect(page.locator('input[name="verificationCode"]')).toBeVisible();
   const denied = await page.evaluate(async () => {
     const response = await fetch('/index.php?r=bootstrap/getEnvironment', { redirect: 'manual' });
@@ -272,7 +317,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   }
   await page.locator('input[name="verificationCode"]').fill(code);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('link', { name: 'Continue to sysPass' })).toBeVisible();
+  await page.waitForURL(/r=index$/);
   const after = await page.context().cookies();
   expect(after.find(cookie => cookie.name === 'PHPSESSID')?.value !== oldSession!.value, 'Session ID should rotate').toBe(true);
   const completion = after.find(cookie => cookie.name === '__Secure-PHPSESSID-completion');
@@ -307,7 +352,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await oldContext.close();
   }
 
-  await page.getByRole('link', { name: 'Manage authenticator recovery' }).click();
+  await openAuthenticatorRecovery(page);
   const codeHeaders = await submitRecoveryForm(page, 'Regenerate recovery codes');
   expect(codeHeaders['content-security-policy']).toContain("script-src 'none'");
   await expect(page.locator('li code')).toHaveCount(10);
@@ -355,8 +400,10 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
       await recoveryPage.goto('/index.php?r=login/recovery');
     } else {
       await submitRecoveryForm(recoveryPage, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
+      await recoveryPage.waitForURL(/r=index$/);
+      await expect(recoveryPage.getByRole('status').filter({ hasText: 'You signed in with a recovery code' })).toBeVisible();
+      await openAuthenticatorRecovery(recoveryPage);
       await expect(recoveryPage.getByText(/signed in with a recovery code/)).toBeVisible();
-      await recoveryPage.getByRole('link', { name: 'Manage authenticator recovery' }).click();
     }
     expect(await recoveryPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
 
@@ -370,28 +417,96 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     const seedHeaders = await submitRecoveryForm(recoveryPage, 'Replace authenticator');
     expect(seedHeaders['content-security-policy']).toContain("script-src 'none'");
     await expect(recoveryPage.locator('script')).toHaveCount(0);
-    const replacementSeed = await recoveryPage.locator('main code').textContent();
-    if (!replacementSeed) throw new Error('Missing synthetic replacement seed');
+    await expect(recoveryPage.locator('main code')).toHaveCount(0);
+    const replacementSeed = await scanAuthenticatorQr(recoveryPage);
     const stalePage = await staleContext.newPage();
     if (provider === 'local') await primaryLogin(stalePage);
-    await submitRecoveryForm(recoveryPage, 'Confirm authenticator', { totpCode: authenticatorCode(decodeSeed(replacementSeed)) });
+    await submitRecoveryForm(recoveryPage, 'Confirm authenticator', { totpCode: authenticatorCode(replacementSeed) });
     await expect(recoveryPage.locator('li code')).toHaveCount(10);
     if (provider === 'local') {
-      await submitRecoveryForm(stalePage, 'Sign in', { verificationCode: authenticatorCode(decodeSeed(replacementSeed)) });
+      await submitRecoveryForm(stalePage, 'Sign in', { verificationCode: authenticatorCode(replacementSeed) });
       await expect(stalePage.getByRole('alert')).toBeVisible();
       expect(await stalePage.evaluate(async () => (await fetch('/index.php?r=login/recovery')).status)).toBe(403);
     }
 
     const enrollmentPage = await enrollmentContext.newPage();
     await submitPrimary(enrollmentPage, DEMO_CREDENTIALS, 'enrollment');
+    const pendingCsrf = await enrollmentPage.locator('input[name="csrf"]').inputValue();
+    {
+      const cookies = await enrollmentContext.cookies();
+      const pendingCookie = cookies.find(cookie => cookie.name === '__Secure-PHPSESSID-pending-totp');
+      if (!pendingCookie) throw new Error('Missing pending enrollment cookie');
+      const copied = await newContext(DEMO_CREDENTIALS);
+      try {
+        await copied.addCookies(cookies.filter(cookie => cookie.name === 'PHPSESSID'));
+        const candidate = await copied.newPage();
+        await candidate.goto('/index.php?r=login/enrollment');
+        expect(await postEnrollment(candidate, pendingCsrf, 'start')).toBe('ERROR');
+        await copied.addCookies([{ ...pendingCookie, value: '0'.repeat(64) }]);
+        expect(await postEnrollment(candidate, pendingCsrf, 'start')).toBe('ERROR');
+      } finally {
+        await copied.close();
+      }
+    }
+    if (provider !== 'browser') {
+      const runRoot = process.env.SP_UI_RUN_ROOT;
+      if (!runRoot) throw new Error('Missing isolated runner path');
+      await writeFile(join(runRoot, 'totp-expire-pending-enrollment'), '', { flag: 'wx' });
+      expect(await postEnrollment(enrollmentPage, pendingCsrf, 'start')).toBe('ERROR');
+      await enrollmentPage.goto('/index.php?r=login/logout');
+      await submitPrimary(enrollmentPage, DEMO_CREDENTIALS, 'enrollment');
+    }
+    await expect(enrollmentPage.locator('input[name="pass"]')).toHaveCount(0);
+    if (provider === 'ldap') {
+      const runRoot = process.env.SP_UI_RUN_ROOT;
+      if (!runRoot) throw new Error('Missing isolated runner path');
+      for (const change of ['hide', 'replace']) {
+        await submitRecoveryForm(enrollmentPage, 'Set up a new authenticator');
+        const unavailableSeed = await scanAuthenticatorQr(enrollmentPage);
+        const csrf = await enrollmentPage.locator('input[name="csrf"]').inputValue();
+        await writeFile(join(runRoot, 'totp-change-ldap-entry'), change, { flag: 'wx' });
+        expect(await postEnrollment(enrollmentPage, csrf, 'confirm', authenticatorCode(unavailableSeed))).toBe('ERROR');
+        expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
+        await enrollmentPage.goto('/index.php?r=login/logout');
+        await submitPrimary(enrollmentPage, DEMO_CREDENTIALS, 'enrollment');
+      }
+    }
+    await expect(enrollmentPage.getByText('Additional unlock credentials')).toHaveCount(0);
     expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
     await submitRecoveryForm(enrollmentPage, 'Set up a new authenticator', {}, DEMO_CREDENTIALS);
     await expect(enrollmentPage.locator('script')).toHaveCount(0);
-    const resetSeed = await enrollmentPage.locator('main code').textContent();
-    if (!resetSeed) throw new Error('Missing synthetic enrollment seed');
+    await expect(enrollmentPage.locator('input[name="pass"]')).toHaveCount(0);
+    await expect(enrollmentPage.locator('main code')).toHaveCount(0);
+    const resetSeed = await scanAuthenticatorQr(enrollmentPage);
     expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
-    await submitRecoveryForm(enrollmentPage, 'Confirm authenticator', { totpCode: authenticatorCode(decodeSeed(resetSeed)) }, DEMO_CREDENTIALS);
+    const confirmationCsrf = await enrollmentPage.locator('input[name="csrf"]').inputValue();
+    const confirmationCode = authenticatorCode(resetSeed);
+    const pendingEnrollmentCookies = await enrollmentContext.cookies();
+    {
+      const copied = await newContext(DEMO_CREDENTIALS);
+      try {
+        await copied.addCookies(pendingEnrollmentCookies.filter(cookie => cookie.name === 'PHPSESSID'));
+        const candidate = await copied.newPage();
+        await candidate.goto('/index.php?r=login/enrollment');
+        expect(await postEnrollment(candidate, confirmationCsrf, 'confirm', confirmationCode)).toBe('ERROR');
+      } finally {
+        await copied.close();
+      }
+    }
+    await submitRecoveryForm(enrollmentPage, 'Confirm authenticator', { totpCode: confirmationCode }, DEMO_CREDENTIALS);
     await expect(enrollmentPage.locator('li code')).toHaveCount(10);
+    expect(await postEnrollment(enrollmentPage, confirmationCsrf, 'confirm', confirmationCode)).toBe('DENIED');
+    {
+      const replay = await newContext(DEMO_CREDENTIALS);
+      try {
+        await replay.addCookies(pendingEnrollmentCookies);
+        const candidate = await replay.newPage();
+        await candidate.goto('/index.php?r=login/enrollment');
+        expect(await postEnrollment(candidate, confirmationCsrf, 'confirm', confirmationCode)).toBe('DENIED');
+      } finally {
+        await replay.close();
+      }
+    }
     expect(await enrollmentPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
     if (provider === 'local' && process.getuid?.() !== 0) {
       const [spent, unused] = await enrollmentPage.locator('li code').allTextContents();

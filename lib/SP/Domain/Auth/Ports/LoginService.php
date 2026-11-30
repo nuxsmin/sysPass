@@ -40,7 +40,7 @@ interface LoginService
      * Execute login process
      *
      * @param string|null $from Set the source routable action
-     * @param (callable(int, AuthType, callable(?callable=): void, callable(): LoginResponseDto, UserDto): LoginResponseDto)|null $afterPrimary
+     * @param (callable(int, AuthType, callable(?callable=): void, callable(): LoginResponseDto, UserDto, array{login:string,dn:string,directoryId:string}|null): LoginResponseDto)|null $afterPrimary
      *     A request-local continuation called after provider and User checks.
      *     It may defer completion or run preparation before establishing session authority.
      * @return LoginResponseDto

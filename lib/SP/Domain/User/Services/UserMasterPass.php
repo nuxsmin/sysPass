@@ -43,6 +43,7 @@ use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Dtos\UserMasterPassDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 use SP\Domain\User\Models\UserMasterPassStatus;
 use SP\Domain\User\Ports\UserMasterPassService;
 use SP\Domain\User\Ports\UserRepository;
@@ -184,15 +185,11 @@ final class UserMasterPass extends Service implements UserMasterPassService
                 // Capture only the encrypted wrapper and the expected row version.
                 $pass = $response->getCryptMasterPass();
                 $key = $response->getCryptSecuredKey();
-                $persist = function () use ($userId, $pass, $key, $expected): void {
-                    if ($this->userRepository->updateMasterPassById($userId, $pass, $key, $expected) !== 1) {
-                        throw ServiceException::error(__u('User master password changed during login'));
-                    }
-                };
+                $persist = fn() => $this->persistWrapper($userId, $pass, $key, $expected);
                 if ($defer === null) {
                     $persist();
                 } else {
-                    $defer($persist);
+                    $defer($persist, ['pass' => $pass, 'key' => $key]);
                 }
 
                 $this->masterKeyStore->set($userMasterPass);
@@ -201,10 +198,22 @@ final class UserMasterPass extends Service implements UserMasterPassService
             }
 
             return new UserMasterPassDto(UserMasterPassStatus::Invalid);
-        } catch (ServiceException $e) {
+        } catch (ServiceException|UserMasterPassException $e) {
             throw $e;
         } catch (Exception $e) {
             throw ServiceException::from($e);
+        }
+    }
+
+    public function persistPreparedWrapper(UserDto $expected, string $pass, string $key): void
+    {
+        $this->persistWrapper($expected->id, $pass, $key, $expected);
+    }
+
+    private function persistWrapper(int $userId, string $pass, string $key, ?UserDto $expected): void
+    {
+        if ($this->userRepository->updateMasterPassById($userId, $pass, $key, $expected) !== 1) {
+            throw UserMasterPassException::wrapperConflict();
         }
     }
 

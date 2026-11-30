@@ -207,6 +207,22 @@ final class TemporaryMasterPass extends Service implements TemporaryMasterPassSe
         }
     }
 
+    public function activeGrant(): ?string
+    {
+        try {
+            $expiry = (int)$this->configService->getByParam(self::PARAM_MAX_TIME);
+            $created = (int)$this->configService->getByParam(self::PARAM_TIME);
+            $attempts = (int)$this->configService->getByParam(self::PARAM_ATTEMPTS);
+            $hash = $this->configService->getByParam(self::PARAM_HASH);
+
+            return $created > 0 && $expiry > time() && $attempts < self::MAX_ATTEMPTS && $hash
+                ? hash('sha256', serialize([$created, $expiry, $hash]))
+                : null;
+        } catch (NoSuchItemException) {
+            return null;
+        }
+    }
+
     /**
      * @throws ServiceException
      */

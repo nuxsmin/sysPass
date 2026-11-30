@@ -96,6 +96,7 @@ final readonly class TotpRecovery implements TotpRecoveryService
         int $seedCreatedAt,
         #[\SensitiveParameter] string $seed,
         #[\SensitiveParameter] string $code,
+        ?callable $commitWrapper = null,
     ): ?array {
         $step = $this->confirmSeed($userId, $seed, $code);
         if ($step === null) {
@@ -107,7 +108,8 @@ final readonly class TotpRecovery implements TotpRecoveryService
             $marker,
             $primaryVerifiedAt,
             $seedCreatedAt,
-            $step
+            $step,
+            $commitWrapper,
         );
     }
 

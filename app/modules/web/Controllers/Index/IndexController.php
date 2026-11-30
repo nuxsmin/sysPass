@@ -24,6 +24,7 @@
 
 namespace SP\Modules\Web\Controllers\Index;
 
+use SP\Core\Context\Session;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
@@ -50,6 +51,8 @@ final class IndexController extends ControllerBase
         $this->checkLoggedIn();
 
         $this->layoutHelper->getFullLayout('main', $this->acl);
+        $this->view->assign('signedInWithRecoveryCode', $this->session instanceof Session
+            && ($this->session->getTotpRecoveryProof()?->usedRecoveryCode() ?? false));
 
         return ActionResponse::ok($this->render());
     }

@@ -41,6 +41,10 @@ use function SP\__;
 $userPreferences = $_getvar('userPreferences');
 ?>
 
+<?php if ($_getvar('showTotpRecovery')): ?>
+    <p><a href="index.php?r=login/recovery"><?= __('Manage authenticator recovery') ?></a></p>
+<?php endif; ?>
+
 <div id="title" class="titleNormal">
     <i class="material-icons">home</i>
     <?php

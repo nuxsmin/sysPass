@@ -54,12 +54,15 @@ final class WebLoginSession
     ) {
     }
 
+    /** @param array{login:string,dn:string,directoryId:string}|null $ldapIdentity */
     public function afterPrimary(
         int $userId,
         AuthType $provider,
         callable $loadKey,
         callable $loadUser,
         ?UserDto $user = null,
+        bool $unlockRequired = false,
+        ?array $ldapIdentity = null,
     ): LoginResponseDto {
         $primaryAt = time();
         try {
@@ -76,17 +79,21 @@ final class WebLoginSession
                 if (!$this->session instanceof Session || session_status() !== PHP_SESSION_ACTIVE) {
                     throw SPException::error(__u('Session cannot be initialized'));
                 }
-
                 $this->session->clearAuthentication();
                 SessionLifecycleHandler::regenerate();
                 $this->session->setSidStartTime(time());
                 $pending = new PendingLogin($userId, $provider, $step);
                 $this->session->setPendingLogin($pending);
+                $this->session->setPendingUnlockRequired($unlockRequired);
                 $this->session->setTotpSessionGeneration($generation);
                 $this->session->setTotpRecoveryEnabledAtLogin($this->totpRecoveryEnabled);
                 $this->session->setCSRF(bin2hex(random_bytes(32)));
                 if ($this->totpRecoveryEnabled && $user !== null) {
-                    $this->localChallenge?->issue($this->session, $pending, $user, $loadKey, $primaryAt);
+                    $this->localChallenge?->issue($this->session, $pending, $user, $loadKey, $primaryAt, $ldapIdentity);
+                    if ($step === PendingLoginStep::Enrollment && $this->session->getPendingKeyHandle() === null) {
+                        // Surface the credential prompt before redirecting to the restricted form.
+                        $this->inspectWithKey($loadKey, static fn(): bool => true);
+                    }
                 }
 
                 return LoginResponseDto::pending(self::urlFor($step));

@@ -482,6 +482,7 @@ final readonly class TotpRecoveryStorage implements
         int $primaryVerifiedAt,
         int $seedCreatedAt,
         int $confirmedStep,
+        ?callable $commitWrapper = null,
     ): ?array {
         if (!$enrollment->active || strlen($marker) !== 16) {
             return null;
@@ -501,7 +502,8 @@ final readonly class TotpRecoveryStorage implements
             $key,
             $version,
             $codes,
-            $verifiers
+            $verifiers,
+            $commitWrapper,
         ): ?array {
             if (!$this->lockEnabledUser($connection, $userId) || $this->lockEnrollmentRow($connection, $userId)) {
                 return null;
@@ -541,6 +543,11 @@ final readonly class TotpRecoveryStorage implements
                 [$confirmedStep, $userId]
             )->rowCount() !== 1) {
                 throw $this->writeFailed();
+            }
+
+            // The wrapper writer uses the same shared database connection and joins this transaction.
+            if ($commitWrapper !== null) {
+                $commitWrapper();
             }
 
             return array_values($codes);

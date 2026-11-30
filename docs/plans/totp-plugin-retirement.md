@@ -115,9 +115,25 @@ A recovery-code login permits the authenticated session required by ADR-0013 and
 
 1. After the recovery code is consumed and the authenticated session has been regenerated successfully, record non-secret proof in that session. Bind it to the User, session, enrollment generation and code-set generation verified by the recovery attempt. Require recent primary authentication independently. Each proof expires five minutes after its own successful verification, measured by the server. At the mutation, both proofs must be fresh. Session activity and starting enrollment do not extend either window.
 2. On the chosen action, recheck the User, session, proof freshness and both generations. Under the existing write fence and a database transaction, acquire locks in the same order for consumption, regeneration, replacement and reset. Start with the User and enrollment, then lock the recovery set and affected verifier rows. A committed regeneration advances the set generation. A committed replacement advances the enrollment generation and revokes the prior set. Either change makes a second request with the same proof stale, even if session cleanup fails after commit. Starting a replacement does not use the grant. Confirming it must still pass every check within the proof window.
-3. Clear proof after a successful change, logout or later session regeneration. A pre-commit failure may be retried while the proof remains fresh and both generations match. After an ambiguous outcome, check durable generations before retrying. If the change committed and the response was lost, obtain fresh authorized proof. Use the current confirmed authenticator when available, or the reviewed recovery path when it is unavailable. Do not restore a spent code or redisplay issued codes.
+3. Clear proof after a successful change or logout. Routine session ID rotation rebinds valid proof and the replacement candidate to the new ID without extending either deadline. A pre-commit failure may be retried while the proof remains fresh and both generations match. After an ambiguous outcome, check durable generations before retrying. If the change committed and the response was lost, obtain fresh authorized proof. Use the current confirmed authenticator when available, or the reviewed recovery path when it is unavailable. Do not restore a spent code or redisplay issued codes.
 
 The session completion flag carries no factor or freshness evidence. The Web flow sets a separate proof after the factor commits and session rotation succeeds. For challenge and reset-enrollment completion, it stores a digest of a fresh browser credential before marking authentication complete. The session lifecycle delivers the credential in a secure, HTTP-only cookie after the session save succeeds and expires it on session destruction. Subsequent requests require both the session ID and the completion cookie. If the session store leaves a record after reporting failure, that record lacks a delivered credential. Recovery-code consumption remains committed. [Session prerequisites](#evidence-and-gates).
+
+Reset enrollment runs any prepared vault-wrapper write on the same database
+connection and transaction that activates TOTP, creates the recovery set and
+clears the reset marker. A wrapper rejection rolls all four back. The LDAP
+handoff binds the login, distinguished name and immutable directory ID
+from primary authentication. It uses `entryUUID` for standard LDAP and
+`objectGUID` for Active Directory. Primary authentication verifies that
+the directory ID and distinguished name match on both sides of the password
+bind. The post-bind lookup reads the bound DN directly. At confirmation,
+the configured directory bind applies the login filter to that exact DN
+and checks the identity, current account status and group membership. For
+Active Directory, the bind must be able to read `userAccountControl`,
+`accountExpires` and enough account data to verify lockout status. The
+computed lockout flag takes precedence when available because AD may retain
+an earlier lockout timestamp. Confirmation fails when a required attribute
+is unavailable or the account has expired. The handoff stores no user password.
 
 #### Backup restore
 

@@ -30,6 +30,7 @@ interface WebTotpRecoveryRepository
         int $primaryVerifiedAt,
         int $seedCreatedAt,
         int $confirmedStep,
+        ?callable $commitWrapper = null,
     ): ?array;
 
     /** @return list<string>|null Codes returned only after commit. */

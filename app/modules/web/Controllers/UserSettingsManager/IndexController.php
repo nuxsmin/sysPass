@@ -31,6 +31,8 @@ use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Ports\LanguageList;
 use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Core\Context\Session;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Presenters\Helpers\TabsHelper;
@@ -54,7 +56,8 @@ final class IndexController extends ControllerBase implements ExtensibleTabContr
     public function __construct(
         WebControllerHelper $webControllerHelper,
         TabsHelper $tabsHelper,
-        private readonly LanguageList $languageList
+        private readonly LanguageList $languageList,
+        private readonly TotpRecoveryService $totpRecovery,
     ) {
         parent::__construct($webControllerHelper);
 
@@ -121,6 +124,10 @@ final class IndexController extends ControllerBase implements ExtensibleTabContr
                              )
         );
         $template->assign('userPreferences', $userPreferences);
+        $template->assign('showTotpRecovery', $this->session instanceof Session
+            && $this->session->wasEstablishedWithTotpRecovery()
+            && ($userData->isAdminApp === true
+                || ($userData->id !== null && $this->totpRecovery->hasEnrollment($userData->id))));
         $template->assign('route', 'userSettingsGeneral/save');
 
         return new DataTab(__('Preferences'), $template);

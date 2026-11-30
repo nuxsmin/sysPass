@@ -32,7 +32,10 @@ interface TotpRecoveryService
         #[\SensitiveParameter] string $code,
     ): ?array;
 
-    /** @return list<string>|null */
+    /**
+     * @param (callable(): void)|null $commitWrapper
+     * @return list<string>|null
+     */
     public function confirmReset(
         int $userId,
         string $marker,
@@ -40,5 +43,6 @@ interface TotpRecoveryService
         int $seedCreatedAt,
         #[\SensitiveParameter] string $seed,
         #[\SensitiveParameter] string $code,
+        ?callable $commitWrapper = null,
     ): ?array;
 }

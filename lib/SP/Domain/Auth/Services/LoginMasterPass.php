@@ -70,13 +70,14 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
     {
         $masterPass = $this->request->analyzeEncrypted('mpass');
         $oldPass = $this->request->analyzeEncrypted('oldpass');
+        $temporaryGrant = null;
         if ($defer !== null) {
             $register = $defer;
-            $defer = function (callable $persist) use ($register): void {
+            $defer = function (callable $persist, ?array $wrapper = null) use ($register, &$temporaryGrant): void {
                 $register(function () use ($persist): void {
                     $persist();
                     $this->notifyWrapperUpdated();
-                });
+                }, $wrapper, $temporaryGrant);
             };
         }
 
@@ -92,6 +93,10 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
             if ($this->request->analyzeString('masterpass_type', 'temporary') === 'master') {
                 $this->updateUsingMasterPass($masterPass, $userLoginDto, $userDto, $defer);
             } else {
+                // Enrollment can carry a verified grant forward without carrying the temporary password.
+                if ($defer !== null) {
+                    $temporaryGrant = $this->temporaryMasterPassService->activeGrant() ?? '';
+                }
                 $this->loadTemporary($masterPass, $userLoginDto, $userDto, $defer);
             }
         } elseif ($oldPass) {

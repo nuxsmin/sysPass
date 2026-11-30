@@ -5,6 +5,8 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Presenters;
 
+use BaconQrCode\Renderer\GDLibRenderer;
+use BaconQrCode\Writer;
 use Klein\Response;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseStatus;
@@ -28,6 +30,7 @@ final readonly class TotpRecoveryPage
         string $route,
         ?string $csrf,
         ActionResponse $result,
+        ?int $userId = null,
     ): ActionResponse {
         $response->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
         if (!str_contains($this->request->getHeader('Accept'), 'text/html')) {
@@ -35,7 +38,11 @@ final readonly class TotpRecoveryPage
         }
 
         $data = is_array($result->extra) ? $result->extra : [];
-        $heading = self::escape(__('Authenticator recovery'));
+        $heading = self::escape(match ($route) {
+            'login/challenge' => __('Two-factor verification'),
+            'login/enrollment' => __('Set up your authenticator'),
+            'login/recovery' => __('Authenticator recovery'),
+        });
         $content = '';
         if ($result->status === ResponseStatus::ERROR) {
             $message = is_string($result->subject) ? $result->subject : 'Recovery verification failed';
@@ -48,28 +55,24 @@ final readonly class TotpRecoveryPage
                 $content .= '<li><code>' . self::escape($code) . '</code></li>';
             }
             $content .= '</ul>' . self::link('index.php', __('Continue to sysPass'));
-        } elseif (isset($data['recovery'])) {
-            $message = in_array('replace', $data['actions'], true)
-                ? __('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes within five minutes.')
-                : __('You can regenerate your recovery codes within five minutes.');
-            $content = '<p>' . self::escape($message) . '</p>'
-                . self::link('index.php?r=login/recovery', __('Manage authenticator recovery'))
-                . self::link('index.php', __('Continue to sysPass'));
         } elseif (isset($data['resetPending'])) {
             $content = '<p>' . self::escape(__('Authenticator and recovery codes revoked. The User must enroll again at sign-in.'))
                 . '</p>' . self::link('index.php?r=login/recovery', __('Back to recovery options'));
         } elseif (isset($data['url'])) {
-            $content = self::link('index.php', __('Continue to sysPass'));
+            $response->redirect($data['url'], 303);
+
+            return $result;
         } elseif (isset($data['seed'])) {
-            $content = '<p>' . self::escape(__('Add this key to your authenticator, then enter the six-digit code.')) . '</p><p><code>'
-                . self::escape($data['seed']) . '</code></p>'
+            $content = '<p>' . self::escape(__('Scan this QR code with your authenticator, then enter the six-digit code.')) . '</p>'
+                . self::enrollmentQr($data['seed'], $userId)
                 . self::form($route, $csrf, 'confirm', __('Confirm authenticator'),
-                    ($route === 'login/enrollment' ? self::credentials() : '') . self::factor('totpCode'));
+                    ($route === 'login/enrollment' ? self::credentials($data) : '') . self::factor('totpCode'));
         } elseif (isset($data['actions'])) {
             $content = match ($route) {
-                'login/challenge' => self::challengeForm($route, $csrf, !empty($data['factorOnly'])),
-                'login/enrollment' => self::form($route, $csrf, 'start', __('Set up a new authenticator'), self::credentials()),
-                'login/recovery' => self::managementForms($route, $csrf, $data['actions']),
+                'login/challenge' => self::challengeForm($route, $csrf, $data),
+                'login/enrollment' => self::form($route, $csrf, 'start', __('Set up a new authenticator'),
+                    self::credentials($data)),
+                'login/recovery' => self::managementForms($route, $csrf, $data),
             };
         } else {
             $content = '<p>' . self::escape(__('Authenticator recovery is unavailable.')) . '</p>'
@@ -96,10 +99,31 @@ final readonly class TotpRecoveryPage
         return $result;
     }
 
-    /** @param list<string> $actions */
-    private static function managementForms(string $route, ?string $csrf, array $actions): string
+    private static function enrollmentQr(#[\SensitiveParameter] string $seed, ?int $userId): string
     {
-        $forms = '';
+        $label = rawurlencode('User ' . $userId);
+        $uri = 'otpauth://totp/sysPass:' . $label . '?' . http_build_query([
+            'secret' => $seed,
+            'issuer' => 'sysPass',
+            'algorithm' => 'SHA1',
+            'digits' => 6,
+            'period' => 30,
+        ], '', '&', PHP_QUERY_RFC3986);
+        $png = (new Writer(new GDLibRenderer(216)))->writeString($uri);
+
+        return '<p data-sensitive><img width="216" height="216" alt="' . self::escape(__('Authenticator setup QR code'))
+            . '" src="data:image/png;base64,' . base64_encode($png) . '"></p>';
+    }
+
+    private static function managementForms(string $route, ?string $csrf, array $data): string
+    {
+        $actions = $data['actions'];
+        $forms = !empty($data['usedRecoveryCode'])
+            ? '<p>' . self::escape(__('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes.')) . '</p>'
+            : '';
+        if (!empty($data['hasEnrollment']) && !in_array('regenerate', $actions, true)) {
+            $forms .= '<p>' . self::escape(__('Sign in again and open this page within five minutes to regenerate your recovery codes.')) . '</p>';
+        }
         if (in_array('regenerate', $actions, true)) {
             $forms .= self::form($route, $csrf, 'regenerate', __('Regenerate recovery codes'));
         }
@@ -120,7 +144,7 @@ final readonly class TotpRecoveryPage
         return $forms . self::link('index.php', __('Continue to sysPass'));
     }
 
-    private static function challengeForm(string $route, ?string $csrf, bool $factorOnly): string
+    private static function challengeForm(string $route, ?string $csrf, array $data): string
     {
         if ($csrf === null) {
             return '';
@@ -128,7 +152,7 @@ final readonly class TotpRecoveryPage
 
         return '<form method="post" action="index.php?r=' . self::escape($route) . '">'
             . '<input type="hidden" name="csrf" value="' . self::escape($csrf) . '">'
-            . ($factorOnly ? '' : self::credentials())
+            . self::credentials($data)
             . '<p><label>' . self::escape(__('Verification method'))
             . ' <select name="action"><option value="authenticator">' . self::escape(__('Authenticator code'))
             . '</option><option value="recover">' . self::escape(__('Recovery code')) . '</option></select></label></p>'
@@ -154,12 +178,17 @@ final readonly class TotpRecoveryPage
             . $fields . '<p><button type="submit">' . self::escape($label) . '</button></p></form>';
     }
 
-    private static function credentials(): string
+    private static function credentials(array $data): string
     {
-        return '<p><label>' . self::escape(__('User')) . ' <input name="user" autocomplete="username"></label></p>'
+        $credentials = empty($data['primaryRequired']) ? '' :
+            '<p><label>' . self::escape(__('User')) . ' <input name="user" autocomplete="username"></label></p>'
             . '<p><label>' . self::escape(__('Password'))
-            . ' <input name="pass" type="password" autocomplete="current-password"></label></p>'
-            . '<details><summary>' . self::escape(__('Additional unlock credentials')) . '</summary>'
+            . ' <input name="pass" type="password" autocomplete="current-password"></label></p>';
+        if (empty($data['unlockRequired'])) {
+            return $credentials;
+        }
+
+        return $credentials . '<details open><summary>' . self::escape(__('Additional unlock credentials')) . '</summary>'
             . '<p><label>' . self::escape(__('Previous Password'))
             . ' <input name="oldpass" type="password" autocomplete="off"></label></p>'
             . '<p><label>' . self::escape(__('Master Password type'))

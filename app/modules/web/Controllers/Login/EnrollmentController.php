@@ -61,6 +61,7 @@ final class EnrollmentController extends ControllerBase
         return $this->page->respond(
             $this->router->response(), 'login/enrollment', $csrf,
             $this->recovery->pending($this->session, $pending),
+            $pending->userId,
         );
     }
 }

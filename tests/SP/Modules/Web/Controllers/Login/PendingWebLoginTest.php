@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\Login;
 
+use BaconQrCode\Renderer\GDLibRenderer;
+use BaconQrCode\Writer;
+use ParagonIE\ConstantTime\Base32;
 use Defuse\Crypto\Key;
 use GuzzleHttp\ClientInterface;
 use Klein\Response;
@@ -46,7 +49,12 @@ use SP\Domain\Auth\Ports\LdapAuthService;
 use SP\Domain\Auth\Ports\LoginService;
 use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Auth\Providers\Ldap\LdapAuthData;
+use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Auth\Services\LoginStatus;
+use SP\Domain\User\Ports\UserMasterPassService;
+use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
+use SP\Modules\Web\Controllers\Login\LocalTotpChallenge;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Context\Context;
@@ -90,6 +98,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([AuthType::Ldap, true, false, true, true])]
     #[TestWith([AuthType::Browser, true, false, true, true])]
     #[TestWith([AuthType::Ldap, true, false, true, false, true])]
+    #[TestWith([AuthType::Ldap, true, false, true, false, false, LoginStatus::OLD_PASS_REQUIRED])]
+    #[TestWith([AuthType::Browser, true, false, true, false, false, LoginStatus::INVALID_MASTER_PASS])]
     public function testPrimaryProvidersUseWebSessionBoundary(
         AuthType $provider,
         bool $requiresChallenge = true,
@@ -97,6 +107,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         bool $existingUser = true,
         bool $identityChanged = false,
         bool $credentialChanged = false,
+        ?LoginStatus $unlockPrompt = null,
     ): void
     {
         $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
@@ -119,6 +130,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             default => $user,
         };
         $users->method('getByLogin')->with('synthetic-user')->willReturn($user, $resolvedUser);
+        $users->method('getById')->willReturn($user);
         $users->method('checkExistsByLogin')->willReturn($existingUser);
         $users->method('updateOnLogin')->willReturn(1);
         $users->expects($existingUser ? self::never() : self::once())->method('createOnLogin')->willReturn(7);
@@ -129,14 +141,18 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $ldap->method('authenticate')->willReturn((new LdapAuthData(true))->success());
         $session = new Session();
         $keyLoader = $this->createMock(LoginMasterPassService::class);
-        $keyLoader->expects($requiresChallenge ? self::never() : self::once())->method('loadMasterPass')
-            ->willReturnCallback(static function () use ($session): void {
+        $keyLoader->expects($requiresChallenge && $unlockPrompt === null ? self::never() : self::once())->method('loadMasterPass')
+            ->willReturnCallback(static function () use ($session, $unlockPrompt): void {
+                if ($unlockPrompt !== null) {
+                    throw AuthException::info('Synthetic unlock prompt', null, $unlockPrompt->value);
+                }
                 CryptSession::saveSessionKey('synthetic master key', $session);
             });
         $policy = $this->createMock(PendingLoginPolicy::class);
         $denied = $untrustedHeader || $identityChanged || $credentialChanged;
         $policy->expects($denied || !$requiresChallenge ? self::never() : self::once())
-            ->method('requiredStep')->with(7, $provider)->willReturn(PendingLoginStep::Challenge);
+            ->method('requiredStep')->with(7, $provider)
+            ->willReturn($unlockPrompt === null ? PendingLoginStep::Challenge : PendingLoginStep::Enrollment);
         $server = ['REMOTE_ADDR' => '127.0.0.1'];
         if ($untrustedHeader === true) {
             $server['HTTP_XAUTHORIZATION'] = 'Basic ' . base64_encode('synthetic-user:synthetic-password');
@@ -173,6 +189,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if ($requiresChallenge) {
             $definitions[PendingLoginPolicy::class] = $policy;
         }
+        if ($unlockPrompt !== null) {
+            $definitions['webTotpRecoveryEnabled'] = true;
+        }
         $container = $this->buildContainer($request, $definitions);
 
         ob_start();
@@ -184,6 +203,13 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $response = $container->get(Response::class);
         $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        if ($unlockPrompt !== null) {
+            self::assertSame('ERROR', $body['status']);
+            self::assertSame($unlockPrompt->value, $body['data']['loginStatus']);
+            self::assertNull($session->getPendingLogin());
+            self::assertNull($session->getVault());
+            return;
+        }
         if ($denied) {
             self::assertSame('ERROR', $body['status']);
             self::assertFalse($session->isLoggedIn());
@@ -336,10 +362,12 @@ final class PendingWebLoginTest extends IntegrationTestCase
     }
 
     #[TestWith([true])]
+    #[TestWith([true, true])]
     #[TestWith([false])]
-    public function testPendingChallengeRendersABrowserForm(bool $https): void
+    public function testPendingChallengeRendersABrowserForm(bool $https, bool $unlockRequired = false): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
+        $session->setPendingUnlockRequired($unlockRequired);
         $token = $session->getCSRF();
         Session::close();
         $container = $this->buildContainer(
@@ -372,8 +400,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertStringContainsString('<select name="action">', (string)$response->body());
         self::assertStringContainsString('<option value="authenticator">', (string)$response->body());
         self::assertStringContainsString('<option value="recover">', (string)$response->body());
-        self::assertStringContainsString('name="oldpass"', (string)$response->body());
-        self::assertStringContainsString('name="mpass"', (string)$response->body());
+        self::assertStringContainsString('Two-factor verification', (string)$response->body());
+        self::assertStringNotContainsString('Authenticator recovery', (string)$response->body());
+        self::assertSame($unlockRequired, str_contains((string)$response->body(), 'name="oldpass"'));
+        self::assertSame($unlockRequired, str_contains((string)$response->body(), 'name="mpass"'));
         self::assertStringContainsString($token, (string)$response->body());
     }
 
@@ -410,6 +440,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([true, true, false])]
     #[TestWith([true, true, true])]
     #[TestWith([true, true, false, true])]
+    #[TestWith([true, true, false, true, true, 'valid', true])]
     #[TestWith([true, false, false, false, false])]
     #[TestWith([true, true, false, false, true, 'denied'])]
     #[TestWith([true, true, false, false, true, 'unavailable'])]
@@ -422,6 +453,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         bool $useAuthenticator = false,
         bool $https = true,
         string $verification = 'valid',
+        bool $browser = false,
     ): void {
         $ambiguousSave = $verification === 'ambiguous';
         $cookieWriteFails = $verification === 'cookie-write-failed';
@@ -504,7 +536,11 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::buildRequest('post', 'index.php', ['r' => 'login/challenge'],
                 $useAuthenticator ? ['action' => 'authenticator', 'totpCode' => '123456']
                     : ['action' => 'recover', 'recoveryCode' => $code],
-                [], ['HTTP_X_CSRF' => $token, 'HTTPS' => $https ? 'on' : 'off']),
+                [], [
+                    'HTTP_X_CSRF' => $token,
+                    'HTTPS' => $https ? 'on' : 'off',
+                    'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
+                ]),
             [
                 Context::class => $session,
                 SessionHandlerInterface::class => $handler,
@@ -526,9 +562,17 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
 
         $response = $container->get(Response::class);
-        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
         $committed = $admitted && ($verification === 'valid' || $checkReplay);
         $success = $committed && !$failedTransition && !$checkReplay;
+        if ($browser) {
+            self::assertTrue($session->getAuthCompleted());
+            self::assertSame(303, $response->code());
+            self::assertSame('index.php', $response->headers()->get('Location'));
+            self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+
+            return;
+        }
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame($success ? 'OK' : 'ERROR', $body['status']);
         self::assertSame('no-store', $response->headers()->get('Cache-Control'));
         self::assertStringNotContainsString($code, (string)$response->body());
@@ -537,9 +581,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame($success, $session->getAuthCompleted());
         if ($success) {
             self::assertNotSame($oldId, session_id());
-            self::assertSame('index.php?r=login/recovery', $body['data']['recovery']);
+            self::assertSame('index.php', $body['data']['url']);
+            self::assertArrayNotHasKey('recovery', $body['data']);
             self::assertSame($version, $session->getTotpRecoveryProof()?->version);
-            self::assertSame($useAuthenticator ? ['regenerate'] : ['regenerate', 'replace'], $body['data']['actions']);
+            self::assertArrayNotHasKey('actions', $body['data']);
         } else {
             self::assertNull($session->getTotpRecoveryProof());
         }
@@ -587,13 +632,20 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $state->expects(self::once())->method('reserveAttempt')->with(7)->willReturn(true);
         $issued = ['v1-01-0123456789abcdef0123456789abcdef'];
         $confirmed = false;
+        $renderedQr = null;
         $state->expects(self::once())->method('confirmReset')
             ->willReturnCallback(static function (TotpEnrollment $enrollment, string $actual) use (
-                $marker, $issued, &$confirmed
+                $marker, $issued, &$confirmed, $browser, &$renderedQr
             ): array {
                 self::assertSame(7, $enrollment->userId);
                 self::assertTrue($enrollment->active);
                 self::assertSame($marker, $actual);
+                if ($browser) {
+                    $uri = 'otpauth://totp/sysPass:User%207?secret=' . Base32::encodeUpperUnpadded($enrollment->seed)
+                        . '&issuer=sysPass&algorithm=SHA1&digits=6&period=30';
+                    $expectedQr = (new Writer(new GDLibRenderer(216)))->writeString($uri);
+                    self::assertSame(hash('sha256', $expectedQr), $renderedQr);
+                }
                 $confirmed = true;
 
                 return $issued;
@@ -659,6 +711,12 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
                 if ($action === 'start') {
                     self::assertStringContainsString('name="totpCode"', (string)$response->body());
+                    self::assertStringContainsString('alt="Authenticator setup QR code"', (string)$response->body());
+                    self::assertStringContainsString('src="data:image/png;base64,iVBORw0KGgo', (string)$response->body());
+                    self::assertSame(1, preg_match('~src="data:image/png;base64,([^"]+)"~', (string)$response->body(), $image));
+                    $renderedQr = hash('sha256', base64_decode($image[1], true));
+                    self::assertStringNotContainsString('<code>', (string)$response->body());
+                    self::assertStringNotContainsString('Additional unlock credentials', (string)$response->body());
                     self::assertStringNotContainsString($issued[0], (string)$response->body());
                     self::assertFalse($session->getAuthCompleted());
                 } else {
@@ -742,10 +800,13 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $recovery = $this->createMock(TotpRecoveryRepository::class);
         $issued = ['v1-01-0123456789abcdef0123456789abcdef'];
         $recovery->expects(self::once())->method('regenerate')->with(7, $binding, $proof)->willReturn($issued);
-        foreach ($browser ? [null, true, false] : [true, false] as $firstRequest) {
+        $state = self::createStub(WebTotpRecoveryRepository::class);
+        $state->method('hasEnrollment')->willReturn(true);
+        foreach ($browser ? ['options', null, true, false] : ['options', true, false] as $firstRequest) {
+            $options = $firstRequest === 'options';
             $container = $this->buildContainer(
-                self::buildRequest('post', 'index.php', ['r' => 'login/recovery'],
-                    ['action' => 'regenerate', 'csrf' => $firstRequest === null ? 'invalid' : $token], [],
+                self::buildRequest($options ? 'get' : 'post', 'index.php', ['r' => 'login/recovery'],
+                    $options ? [] : ['action' => 'regenerate', 'csrf' => $firstRequest === null ? 'invalid' : $token], [],
                     [
                         'HTTP_X_CSRF' => $browser ? '' : $token,
                         'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
@@ -757,6 +818,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     Context::class => new Session(),
                     SessionHandlerInterface::class => null,
                     TotpRecoveryRepository::class => $recovery,
+                    WebTotpRecoveryRepository::class => $state,
                     'webTotpRecoveryEnabled' => true,
                 ],
             );
@@ -768,6 +830,18 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 Session::close();
             }
             $response = $container->get(Response::class);
+            if ($options) {
+                if ($browser) {
+                    self::assertStringContainsString('Regenerate recovery codes', (string)$response->body());
+                    self::assertStringContainsString('You signed in with a recovery code.', (string)$response->body());
+                } else {
+                    $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+                    self::assertSame('OK', $body['status']);
+                    self::assertContains('regenerate', $body['data']['actions']);
+                    self::assertTrue($body['data']['usedRecoveryCode']);
+                }
+                continue;
+            }
             if ($browser) {
                 self::assertSame('no-store', $response->headers()->get('Cache-Control'));
                 self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
@@ -832,6 +906,193 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame('OK', $this->requestRecovery('post', $resetForm + ['csrf' => $after['data']['csrf']], $reset)['status']);
     }
 
+    public function testRecoveryProofSurvivesHttpRotationOnlyUntilItsOriginalExpiry(): void
+    {
+        $this->startRecoveryAdministratorSession();
+        $reset = self::createStub(TotpAdministratorReset::class);
+        $version = TotpRecoveryVersion::initial(7);
+        $confirmation = self::createStub(TotpSeedConfirmation::class);
+        $confirmation->method('matchingStep')->willReturn(intdiv(time(), 30));
+        $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('reserveAttempt')->willReturn(true);
+        $seed = null;
+        $state->expects(self::once())->method('replaceAndIssue')->willReturnCallback(
+            static function (int $id, string $binding, TotpMutationProof $proof, TotpEnrollment $candidate) use (&$seed): array {
+                self::assertSame(7, $id);
+                self::assertSame(hash('sha256', session_id()), $binding);
+                self::assertSame($seed, Base32::encodeUpperUnpadded($candidate->seed));
+                return ['synthetic-replacement-code'];
+            }
+        );
+        $dependencies = [WebTotpRecoveryRepository::class => $state, TotpSeedConfirmation::class => $confirmation];
+
+        foreach ([180, 301] as $age) {
+            $session = new Session();
+            $session->initialize();
+            $oldId = session_id();
+            $token = bin2hex(random_bytes(32));
+            $session->setTotpRecoveryCsrf($token);
+            $session->setTotpRecoveryProof(new TotpMutationProof(
+                $version, hash('sha256', $oldId), TotpMutationPurpose::Recovery, time() - $age, time() - $age,
+            ));
+            Session::close();
+            if ($age === 180) {
+                $start = $this->requestRecovery('post', ['action' => 'start', 'csrf' => $token], $reset, $dependencies);
+                self::assertSame('OK', $start['status']);
+                $seed = $start['data']['seed'];
+            }
+            $session = new Session();
+            $session->initialize();
+            $session->setSidStartTime(time() - 180);
+            CryptSession::saveSessionKey('synthetic master key', $session);
+            Session::close();
+
+            $result = $this->requestRecovery('get', [], $reset);
+            self::assertNotSame($oldId, session_id());
+            self::assertSame('OK', $result['status']);
+            if ($age === 180) {
+                self::assertContains('regenerate', $result['data']['actions']);
+                self::assertContains('confirm', $result['data']['actions']);
+                self::assertSame($token, $result['data']['csrf']);
+                $confirmed = $this->requestRecovery('post', [
+                    'action' => 'confirm', 'csrf' => $token, 'totpCode' => '123456',
+                ], $reset, $dependencies);
+                self::assertSame('OK', $confirmed['status']);
+                self::assertSame(['synthetic-replacement-code'], $confirmed['data']['codes']);
+            } else {
+                self::assertNotContains('regenerate', $result['data']['actions']);
+                self::assertNotContains('confirm', $result['data']['actions']);
+                self::assertNotSame($token, $result['data']['csrf']);
+                $expired = $this->requestRecovery('post', [
+                    'action' => 'regenerate', 'csrf' => $result['data']['csrf'],
+                ], $reset, $dependencies);
+                self::assertSame('ERROR', $expired['status']);
+            }
+        }
+    }
+
+    #[TestWith(['none'])]
+    #[TestWith(['account-disabled'])]
+    #[TestWith(['grant-replaced'])]
+    #[TestWith(['directory-revoked'])]
+    public function testLdapEnrollmentHandoffDefersWrapperAndRevalidatesAuthorization(string $failure): void
+    {
+        $denied = $failure !== 'none';
+        $user = new UserModel(['id' => 7, 'login' => 'synthetic-user', 'isLdap' => true]);
+        $users = self::createStub(UserService::class);
+        $users->method('getById')->willReturnCallback(static function () use (&$user): UserModel {
+            return $user;
+        });
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLdapEnabled' => true,
+        ]));
+        $config = self::createStub(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('resetMarker')->willReturn(random_bytes(16));
+        $state->method('reserveAttempt')->willReturn(true);
+        $state->expects($denied ? self::never() : self::once())->method('confirmReset')->willReturnCallback(
+            static function (TotpEnrollment $entry, string $marker, int $primary, int $seedAt, int $step, callable $commit): array {
+                $commit();
+                return ['synthetic-code'];
+            }
+        );
+        $directory = $this->createMock(LdapAuthService::class);
+        $directory->expects(in_array($failure, ['none', 'directory-revoked'], true) ? self::once() : self::never())
+            ->method('isEligible')->with('submitted-alias', 'uid=original,dc=example,dc=test', '597ae2f6-16a6-1027-98f4-d28b5365dc14')
+            ->willReturn($failure !== 'directory-revoked');
+        $confirmation = self::createStub(TotpSeedConfirmation::class);
+        $confirmation->method('matchingStep')->willReturn(intdiv(time(), 30));
+        $wrappers = $this->createMock(UserMasterPassService::class);
+        $wrappers->expects($denied ? self::never() : self::once())->method('persistPreparedWrapper')
+            ->with(self::isInstanceOf(UserDto::class), 'encrypted-wrapper', 'protected-wrapper-key');
+        $grant = 'synthetic-temporary-grant';
+        $temporaryMasterPass = self::createStub(TemporaryMasterPassService::class);
+        $temporaryMasterPass->method('activeGrant')->willReturnCallback(static function () use (&$grant): string {
+            return $grant;
+        });
+
+        $csrf = null;
+        foreach (['login', 'start', 'confirm'] as $action) {
+            $session = new Session();
+            $login = $this->createMock(LoginService::class);
+            if ($action === 'login') {
+                $login->expects(self::once())->method('doLogin')->willReturnCallback(
+                    static fn(?string $from, callable $afterPrimary): LoginResponseDto => $afterPrimary(
+                        7,
+                        AuthType::Ldap,
+                        static function (callable $defer) use ($session): void {
+                            $defer(static fn() => self::fail('Persisted the wrapper at primary sign-in'), [
+                                'pass' => 'encrypted-wrapper', 'key' => 'protected-wrapper-key',
+                            ], 'synthetic-temporary-grant');
+                            CryptSession::saveSessionKey('synthetic master key', $session);
+                        },
+                        static fn() => self::fail('Established a full session at primary sign-in'),
+                        UserDto::fromModel($user),
+                        ['login' => 'submitted-alias', 'dn' => 'uid=original,dc=example,dc=test',
+                            'directoryId' => '597ae2f6-16a6-1027-98f4-d28b5365dc14'],
+                    )
+                );
+            } else {
+                $login->expects(self::never())->method('doLogin');
+            }
+            if ($action === 'confirm') {
+                if ($failure === 'account-disabled') {
+                    $user = $user->mutate(['isDisabled' => true]);
+                } elseif ($failure === 'grant-replaced') {
+                    $grant = 'synthetic-new-grant';
+                }
+                if (!$denied) {
+                    $login->expects(self::once())->method('establishUserSession')->willReturnCallback(
+                        static function (UserDto $verified) use ($session): LoginResponseDto {
+                            $session->setUserData($verified);
+                            return new LoginResponseDto(LoginStatus::OK, 'index.php');
+                        }
+                    );
+                }
+            }
+            $container = $this->buildContainer(self::buildRequest(
+                'post', 'index.php', ['r' => $action === 'login' ? 'login/login' : 'login/enrollment'],
+                ['action' => $action, 'csrf' => $csrf, 'totpCode' => '123456'], [],
+                ['HTTPS' => 'on', 'REMOTE_ADDR' => '127.0.0.1'],
+            ), [
+                Context::class => $session,
+                SessionHandlerInterface::class => null,
+                LoginService::class => $login,
+                UserService::class => $users,
+                UserMasterPassService::class => $wrappers,
+                LdapAuthService::class => $directory,
+                TemporaryMasterPassService::class => $temporaryMasterPass,
+                ConfigFileService::class => $config,
+                WebTotpRecoveryRepository::class => $state,
+                TotpSeedConfirmation::class => $confirmation,
+                'webTotpRecoveryEnabled' => true,
+                'sessionTotpHandoff' => \DI\autowire(LocalTotpChallenge::class)->constructorParameter('store', null)
+                    ->constructorParameter('cookieWriter', new \DI\Definition\ValueDefinition(static function (string $name, string $value): bool {
+                        $_COOKIE[$name] = $value;
+                        return true;
+                    })),
+            ]);
+            ob_start();
+            try {
+                self::runApp($container);
+            } finally {
+                ob_end_clean();
+                Session::close();
+            }
+            $body = json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
+            $expected = $action === 'confirm' && $denied ? 'ERROR' : 'OK';
+            self::assertSame($expected, $body['status'], $action . ' ' . ($body['description'] ?? ''));
+            if ($action === 'login') {
+                $csrf = $session->getCSRF();
+                self::assertNotNull($csrf);
+                self::assertNotNull($session->getPendingKeyEnvelope());
+                self::assertStringNotContainsString('synthetic master key', serialize($_SESSION));
+            }
+            self::assertSame($action === 'confirm' && !$denied, $session->getAuthCompleted());
+        }
+    }
+
     private function startRecoveryAdministratorSession(): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
@@ -853,7 +1114,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         Session::close();
     }
 
-    private function requestRecovery(string $method, array $post, TotpAdministratorReset $reset): array
+    private function requestRecovery(string $method, array $post, TotpAdministratorReset $reset, array $dependencies = []): array
     {
         $container = $this->buildContainer(
             self::buildRequest($method, 'index.php', ['r' => 'login/recovery'], $post, [], [
@@ -861,9 +1122,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'REMOTE_ADDR' => '127.0.0.1',
                 'HTTPS' => 'on',
             ]),
-            [
+            $dependencies + [
                 Context::class => new Session(),
                 SessionHandlerInterface::class => null,
+                WebTotpRecoveryRepository::class => self::createStub(WebTotpRecoveryRepository::class),
                 TotpAdministratorReset::class => $reset,
                 'webTotpRecoveryEnabled' => true,
             ],

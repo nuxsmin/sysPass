@@ -57,18 +57,30 @@ final readonly class UatPendingKeyStore
 
     public function claim(string $handle, string $binding): string
     {
+        return $this->read($handle, $binding, consume: true);
+    }
+
+    public function readForEnrollment(string $handle, string $binding): string
+    {
+        return $this->read($handle, $binding, consume: false);
+    }
+
+    private function read(string $handle, string $binding, bool $consume): string
+    {
         $this->checkHandle($handle);
-        [$encodedKey, $ciphertext] = $this->locked(function () use ($handle, $binding): array {
+        [$encodedKey, $ciphertext] = $this->locked(function () use ($handle, $binding, $consume): array {
             $claim = $this->readClaim($handle);
             if ($claim === null || $claim['expires'] <= time() || !hash_equals($claim['binding'], $binding)) {
                 throw self::unavailable();
             }
             // Delete the claim while holding the lock, before reading or returning the ciphertext.
-            if (!@unlink(self::DIRECTORY . "/$handle.claim")) {
+            if ($consume && !@unlink(self::DIRECTORY . "/$handle.claim")) {
                 throw self::unavailable();
             }
             $ciphertext = @file_get_contents(self::DIRECTORY . "/$handle.payload");
-            $this->remove($handle);
+            if ($consume) {
+                $this->remove($handle);
+            }
             if (!is_string($ciphertext)) {
                 throw self::unavailable();
             }

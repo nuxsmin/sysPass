@@ -11,25 +11,30 @@ use SP\Domain\Auth\Dtos\PendingLogin;
 use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Ports\LoginService;
+use SP\Domain\Auth\Ports\LdapAuthService;
 use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
+use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpSignInState;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Ports\UserService;
+use SP\Domain\User\Ports\UserMasterPassService;
 
 use function SP\__u;
 
 final readonly class LocalTotpChallenge
 {
     public function __construct(
-        private UatPendingKeyStore $store,
+        private ?UatPendingKeyStore $store,
         private MasterKeyStore $keys,
         private TotpRecoveryRepository $factors,
         private ConfigFileService $config,
@@ -38,29 +43,42 @@ final readonly class LocalTotpChallenge
         private TotpSignInState $state,
         private LoginService $login,
         private EventDispatcherInterface $events,
+        private CryptInterface $crypt,
+        private UserMasterPassService $userMasterPass,
+        private TemporaryMasterPassService $temporaryMasterPass,
+        private ?LdapAuthService $ldap,
         private ?\Closure $cookieWriter = null,
     ) {
     }
 
+    /** @param array{login:string,dn:string,directoryId:string}|null $ldapIdentity */
     public function issue(
         Session $session,
         PendingLogin $pending,
         UserDto $user,
         callable $loadKey,
         int $primaryAt,
+        ?array $ldapIdentity = null,
     ): void {
-        if ($pending->provider !== AuthType::Database || $pending->step !== PendingLoginStep::Challenge
-            || $user->isChangedPass || $user->isLdap
-            || $this->request->analyzeString('oldpass') || $this->request->analyzeString('mpass')
-        ) {
+        $config = $this->config->getConfigData();
+        $rewrap = (bool)($this->request->analyzeString('oldpass') || $this->request->analyzeString('mpass'));
+        $eligible = match ($pending->step) {
+            PendingLoginStep::Challenge => $this->store !== null && !$rewrap && !$user->isChangedPass
+                && $pending->provider === AuthType::Database
+                && !$config->isAuthBasicEnabled() && !$config->isLdapEnabled() && !$user->isLdap,
+            PendingLoginStep::Enrollment => $pending->provider === AuthType::Database
+                || ($pending->provider === AuthType::Ldap && $config->isLdapEnabled())
+                || ($pending->provider === AuthType::Browser && $config->isAuthBasicEnabled()),
+        };
+        if (!$eligible) {
             return;
         }
-        if (!$this->request->isHttps()) {
-            throw self::denied();
-        }
-        $revision = $this->revision($user);
-        if ($this->revision($this->currentUser($pending->userId)) !== $revision
-            || ($version = $this->factors->currentVersion($pending->userId)) === null
+        $revision = $this->revision($user, $pending->provider);
+        $version = $pending->step === PendingLoginStep::Challenge
+            ? $this->factors->currentVersion($pending->userId)
+            : null;
+        if ($this->revision($this->currentUser($pending->userId), $pending->provider) !== $revision
+            || ($pending->step === PendingLoginStep::Challenge && $version === null)
         ) {
             throw self::denied();
         }
@@ -69,27 +87,56 @@ final readonly class LocalTotpChallenge
         $binding = $this->binding($session, $pending, $credential);
         $handle = null;
         try {
-            $session->stageVault(function () use ($loadKey, $binding, $revision, $version, $primaryAt, &$handle): void {
-                // Any unlock path that needs to persist a new wrapper belongs to the compatibility flow.
-                $loadKey(static function (): never {
-                    throw self::denied();
+            $session->stageVault(function () use (
+                $session, $pending, $loadKey, $credential, $binding, $revision, $version, $primaryAt, $ldapIdentity, &$handle
+            ): void {
+                $wrapper = null;
+                $temporaryGrant = null;
+                $loadKey(static function (callable $persist, ?array $prepared = null, ?string $grant = null) use (
+                    $pending, &$wrapper, &$temporaryGrant
+                ): void {
+                    if ($pending->step !== PendingLoginStep::Enrollment || $prepared === null || $grant === '') {
+                        throw self::denied();
+                    }
+                    $wrapper = $prepared;
+                    $temporaryGrant = $grant;
                 });
-                $handle = $this->store->issue($binding, json_encode([
+                if (!$this->request->isHttps()) {
+                    throw self::denied();
+                }
+
+                $payload = json_encode([
                     'binding' => $binding,
                     'masterKey' => base64_encode($this->keys->get()),
                     'revision' => $revision,
-                    'enrollment' => $version->enrollmentGeneration,
-                    'set' => $version->setGeneration,
+                    'enrollment' => $version?->enrollmentGeneration,
+                    'set' => $version?->setGeneration,
                     'issued' => $primaryAt,
-                ], JSON_THROW_ON_ERROR));
+                    'wrapper' => $wrapper,
+                    'temporaryGrant' => $temporaryGrant,
+                    'ldapIdentity' => $ldapIdentity,
+                ], JSON_THROW_ON_ERROR);
+                if ($this->store !== null) {
+                    $handle = $this->store->issue($binding, $payload);
+                } else {
+                    $key = $this->crypt->makeSecuredKey($credential);
+                    if (!is_string($key)) {
+                        throw self::denied();
+                    }
+                    $session->setPendingKeyEnvelope([
+                        'payload' => $this->crypt->encrypt($payload, $key, $credential),
+                        'key' => $key,
+                    ]);
+                    $handle = 'session';
+                }
             });
             $session->setPendingKeyHandle($handle);
             if (!SessionLifecycleHandler::commitChecked() || !$this->cookie($credential, time() + UatPendingKeyStore::LIFETIME)) {
                 throw self::denied();
             }
         } catch (\Throwable $failure) {
-            if ($handle !== null) {
-                $this->store->cancel($handle);
+            if ($handle !== null && $handle !== 'session') {
+                $this->store?->cancel($handle);
             }
             throw $failure;
         }
@@ -98,6 +145,28 @@ final readonly class LocalTotpChallenge
     /** @return array{key: string, revision: string, version: TotpRecoveryVersion, issued: int} */
     public function claim(Session $session, PendingLogin $pending): array
     {
+        $payload = $this->read($session, $pending, consume: true);
+        return [
+            'key' => $payload['key'],
+            'revision' => $payload['revision'],
+            'version' => new TotpRecoveryVersion($pending->userId, $payload['enrollment'], $payload['set']),
+            'issued' => $payload['issued'],
+        ];
+    }
+
+    /** @return array{key:string, revision:string, issued:int, enrollment:?string, set:?string, wrapper:?array{pass:string,key:string}, temporaryGrant:?string, ldapIdentity:?array{login:string,dn:string,directoryId?:string}} */
+    public function enrollment(Session $session, PendingLogin $pending, bool $consume): array
+    {
+        if ($pending->step !== PendingLoginStep::Enrollment) {
+            throw self::denied();
+        }
+
+        return $this->read($session, $pending, $consume);
+    }
+
+    /** @return array{key:string, revision:string, issued:int, enrollment:?string, set:?string, wrapper:?array{pass:string,key:string}, temporaryGrant:?string, ldapIdentity:?array{login:string,dn:string,directoryId?:string}} */
+    private function read(Session $session, PendingLogin $pending, bool $consume): array
+    {
         $credential = $_COOKIE[self::cookieName()] ?? null;
         if (!is_string($credential) || preg_match('/\A[a-f0-9]{64}\z/', $credential) !== 1
             || ($handle = $session->getPendingKeyHandle()) === null
@@ -105,38 +174,66 @@ final readonly class LocalTotpChallenge
             throw self::denied();
         }
         $binding = $this->binding($session, $pending, $credential);
-        $payload = json_decode($this->store->claim($handle, $binding), true, flags: JSON_THROW_ON_ERROR);
-        $this->cookie('', 1);
+        if ($handle === 'session') {
+            $envelope = $session->getPendingKeyEnvelope() ?? throw self::denied();
+            $plain = $this->crypt->decrypt($envelope['payload'], $envelope['key'], $credential);
+        } else {
+            $store = $this->store ?? throw self::denied();
+            $plain = $consume ? $store->claim($handle, $binding) : $store->readForEnrollment($handle, $binding);
+        }
+        $payload = json_decode($plain, true, flags: JSON_THROW_ON_ERROR);
         $key = base64_decode($payload['masterKey'], true);
         if ($key === false || $key === '' || !hash_equals($binding, $payload['binding'])
             || $payload['issued'] > time() || $payload['issued'] <= time() - UatPendingKeyStore::LIFETIME
         ) {
             throw self::denied();
         }
+        if ($consume) {
+            // Keep the issued handle until login is cleared so a failed claim can never fall back to reauthentication.
+            $session->setPendingKeyEnvelope(null);
+            $this->cookie('', 1);
+        }
 
         return [
             'key' => $key,
             'revision' => $payload['revision'],
-            'version' => new TotpRecoveryVersion($pending->userId, $payload['enrollment'], $payload['set']),
+            'enrollment' => $payload['enrollment'],
+            'set' => $payload['set'],
             'issued' => $payload['issued'],
+            'wrapper' => $payload['wrapper'] ?? null,
+            'temporaryGrant' => $payload['temporaryGrant'] ?? null,
+            'ldapIdentity' => $payload['ldapIdentity'] ?? null,
         ];
     }
 
-    public function revalidate(int $id, string $revision): UserDto
+    public function revalidate(PendingLogin $pending, string $revision): UserDto
     {
-        $user = $this->currentUser($id);
-        if ($user->isDisabled || $user->isChangePass || !hash_equals($revision, $this->revision($user))) {
+        $user = $this->currentUser($pending->userId);
+        if ($user->isDisabled || $user->isChangePass || !hash_equals($revision, $this->revision($user, $pending->provider))) {
             throw self::denied();
         }
 
         return $user;
     }
 
+    /** @param array{login:string,dn:string,directoryId?:string}|null $identity */
+    public function verifyEnrollmentProvider(PendingLogin $pending, ?array $identity): void
+    {
+        if ($pending->provider === AuthType::Ldap
+            && (!isset($identity['directoryId'])
+                || $this->ldap?->isEligible($identity['login'], $identity['dn'], $identity['directoryId']) !== true)
+        ) {
+            throw self::denied();
+        }
+    }
+
     public function cancel(Session $session): void
     {
         if (($handle = $session->getPendingKeyHandle()) !== null) {
             try {
-                $this->store->cancel($handle);
+                if ($handle !== 'session') {
+                    $this->store?->cancel($handle);
+                }
             } finally {
                 $this->cookie('', 1);
             }
@@ -151,6 +248,21 @@ final readonly class LocalTotpChallenge
     public function establish(UserDto $user): LoginResponseDto
     {
         return $this->login->establishUserSession($user, updateLastLogin: false);
+    }
+
+    public function verifyTemporaryGrant(?string $grant): void
+    {
+        if ($grant !== null && $grant !== $this->temporaryMasterPass->activeGrant()) {
+            throw self::denied();
+        }
+    }
+
+    /** @param array{pass:string,key:string} $wrapper */
+    public function persistEnrollmentWrapper(UserDto $expected, array $wrapper, ?string $grant): void
+    {
+        $this->verifyTemporaryGrant($grant);
+        $this->userMasterPass->persistPreparedWrapper($expected, $wrapper['pass'], $wrapper['key']);
+        $this->events->notify('login.masterPass', new Event($this, EventMessage::build()->addDescription(__u('Master password updated'))));
     }
 
     public function recordSuccess(int $userId): void
@@ -168,17 +280,29 @@ final readonly class LocalTotpChallenge
         return UserDto::fromModel($this->users->getById($id));
     }
 
-    private function revision(UserDto $user): string
+    private function revision(UserDto $user, AuthType $provider): string
     {
         $config = $this->config->getConfigData();
-        if ($config->isAuthBasicEnabled() || $config->isLdapEnabled()) {
+        if ($provider === AuthType::Ldap && !$config->isLdapEnabled()) {
             throw self::denied();
         }
+        $ldap = $provider === AuthType::Ldap ? [
+            $config->getLdapServer(), $config->getLdapBase(), $config->getLdapGroup(),
+            $config->getLdapBindUser(), $config->getLdapBindPass(),
+            $config->getLdapType(), $config->isLdapTlsEnabled(), $config->isLdapDatabaseEnabled(),
+            $config->getLdapFilterUserObject(), $config->getLdapFilterGroupObject(),
+            $config->getLdapFilterUserAttributes(), $config->getLdapFilterGroupAttributes(),
+        ] : [];
+        $browserIdentity = $provider === AuthType::Browser
+            ? [$this->request->getServer('PHP_AUTH_USER'), $this->request->getServer('REMOTE_USER')]
+            : [];
 
         // The digest is carried inside the sealed payload and never enters session state.
         return hash('sha256', serialize([
-            $user->id, $user->login, $user->ssoLogin, $user->pass, $user->hashSalt, $user->mPass, $user->mKey,
+            $user->id, $user->login, $user->ssoLogin, $user->pass, $user->hashSalt, $user->mPass, $user->mKey, $user->lastUpdateMPass,
             $user->isDisabled, $user->isChangePass, $user->isChangedPass, $user->isLdap,
+            $config->isAuthBasicEnabled(), $config->isAuthBasicAutoLoginEnabled(), $config->getAuthBasicDomain(),
+            $config->isLdapEnabled(), $ldap, $browserIdentity,
         ]));
     }
 

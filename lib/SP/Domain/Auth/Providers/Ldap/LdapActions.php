@@ -54,6 +54,7 @@ final class LdapActions implements LdapActionsService
         'mail',
         'memberof',
         'lockouttime',
+        'useraccountcontrol',
         'fullname',
         'groupmembership',
         'uid',
@@ -73,6 +74,10 @@ final class LdapActions implements LdapActionsService
         'sn' => 'sn',
         'mail' => 'mail',
         'lockouttime' => 'expire',
+        'useraccountcontrol' => 'accountControl',
+        'msds-user-account-control-computed' => 'computedAccountControl',
+        'accountexpires' => 'accountExpires',
+        'entryuuid' => 'entryUuid',
     ];
 
     /**
@@ -169,14 +174,15 @@ final class LdapActions implements LdapActionsService
     private function getResults(
         string $filter,
         ?array $attributes = [],
-        ?string $searchBase = null
+        ?string $searchBase = null,
+        int $scope = LaminasLdap::SEARCH_SCOPE_SUB,
     ): Iterator {
-        if (empty($searchBase)) {
+        if ($scope === LaminasLdap::SEARCH_SCOPE_SUB && empty($searchBase)) {
             $searchBase = $this->searchBase;
         }
 
         try {
-            return $this->ldap->search($filter, $searchBase, LaminasLdap::SEARCH_SCOPE_SUB, $attributes);
+            return $this->ldap->search($filter, $searchBase, $scope, $attributes);
         } catch (LaminasLdapException $e) {
             $this->eventDispatcher->notify('exception', new Event($e));
 
@@ -185,15 +191,37 @@ final class LdapActions implements LdapActionsService
     }
 
     /**
-     * @param string $filter
-     *
-     * @return AttributeCollection
-     * @throws LdapException
+     * @inheritDoc
      */
-    public function getAttributes(string $filter): AttributeCollection
+    public function getAttributes(string $filter, ?string $dn = null): AttributeCollection
     {
-        $searchResults = $this->getResults($filter)->current();
+        // entryUUID and constructed AD attributes must be requested explicitly.
+        return $this->mapAttributes($this->getResults($filter, [
+            '*', 'entryUUID', 'objectGUID', 'userAccountControl', 'accountExpires', 'lockoutTime',
+            'msDS-User-Account-Control-Computed',
+        ], $dn, $dn === null ? LaminasLdap::SEARCH_SCOPE_SUB : LaminasLdap::SEARCH_SCOPE_BASE)->current());
+    }
 
+    public function getAttributesByDn(string $dn): AttributeCollection
+    {
+        try {
+            $result = $this->getResults(
+                '(objectClass=*)', ['entryUUID', 'objectGUID'], $dn, LaminasLdap::SEARCH_SCOPE_BASE,
+            )->current();
+        } catch (LdapException $e) {
+            if ($e->getCode() !== LdapCodeEnum::NO_SUCH_OBJECT->value) {
+                throw $e;
+            }
+
+            return new AttributeCollection();
+        }
+
+        return $this->mapAttributes($result);
+    }
+
+    /** @param array<string, mixed>|null $searchResults */
+    private function mapAttributes(?array $searchResults): AttributeCollection
+    {
         if ($searchResults === null) {
             return new AttributeCollection();
         }
@@ -202,6 +230,14 @@ final class LdapActions implements LdapActionsService
         $results = array_change_key_case($searchResults);
 
         $attributeCollection = new AttributeCollection();
+        $guid = $results['objectguid'] ?? null;
+        if (is_array($guid)) {
+            $guid = (int)($guid['count'] ?? count($guid)) === 1 ? ($guid[0] ?? null) : null;
+        }
+        if (is_string($guid) && strlen($guid) === 16) {
+            // Binary GUIDs can begin or end with bytes that trim() removes.
+            $attributeCollection->set('objectGuid', bin2hex($guid));
+        }
 
         $attributes = array_filter(
             self::ATTRIBUTES_MAPPING,

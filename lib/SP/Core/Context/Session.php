@@ -86,6 +86,8 @@ class Session extends ContextBase implements SessionContext
         if ($this->isInitialized()) {
             $this->setContextKey('pendingLogin', null);
             $this->setPendingKeyHandle(null);
+            $this->setPendingKeyEnvelope(null);
+            $this->setPendingUnlockRequired(false);
             $this->setContextKey('totpRecoveryProof', null);
             $this->setTotpRecoveryCsrf(null);
             $this->setContextKey('totpSessionGeneration', null);
@@ -117,6 +119,28 @@ class Session extends ContextBase implements SessionContext
     public function getPendingKeyHandle(): ?string
     {
         return $this->getContextKey('pendingKeyHandle');
+    }
+
+    /** @return array{payload:string, key:string}|null */
+    public function getPendingKeyEnvelope(): ?array
+    {
+        return $this->getContextKey('pendingKeyEnvelope');
+    }
+
+    /** @param array{payload:string, key:string}|null $envelope */
+    public function setPendingKeyEnvelope(?array $envelope): void
+    {
+        $this->setContextKey('pendingKeyEnvelope', $envelope);
+    }
+
+    public function isPendingUnlockRequired(): bool
+    {
+        return (bool)$this->getContextKey('pendingUnlockRequired', false);
+    }
+
+    public function setPendingUnlockRequired(bool $required): void
+    {
+        $this->setContextKey('pendingUnlockRequired', $required);
     }
 
     public function setPendingKeyHandle(?string $handle): void
@@ -167,6 +191,26 @@ class Session extends ContextBase implements SessionContext
     public function setTotpRecoveryProof(?TotpMutationProof $proof): void
     {
         $this->setContextKey('totpRecoveryProof', $proof);
+    }
+
+    public function rotateTotpRecovery(string $oldBinding, string $newBinding, int $now): void
+    {
+        $proof = $this->getTotpRecoveryProof()?->afterSessionRotation($oldBinding, $newBinding, $now);
+        $this->setTotpRecoveryProof($proof);
+        if ($proof === null) {
+            $this->setTotpRecoveryCsrf(null);
+        }
+
+        $candidate = $this->getTotpCandidate();
+        if ($proof === null || $candidate === null || $candidate['marker'] !== null
+            || !hash_equals($oldBinding, $candidate['binding'])
+            || $candidate['createdAt'] > $now || $candidate['createdAt'] <= $now - 300
+        ) {
+            $this->setTotpCandidate(null);
+        } else {
+            $candidate['binding'] = $newBinding;
+            $this->setTotpCandidate($candidate);
+        }
     }
 
     /** @return array{binding:string, marker:?string, createdAt:int, payload:string, key:string}|null */

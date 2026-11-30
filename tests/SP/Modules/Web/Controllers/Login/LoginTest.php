@@ -33,10 +33,13 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SessionHandlerInterface;
+use SP\Core\Context\Session;
 use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Models\AttributeCollection;
 use SP\Domain\Auth\Ports\LdapActionsService;
 use SP\Domain\Auth\Ports\LdapService;
+use SP\Domain\Auth\Ports\LoginMasterPassService;
 use SP\Domain\Auth\Ports\LoginService;
 use SP\Domain\Auth\Ports\LoginUserService;
 use SP\Domain\Auth\Services\AuthException;
@@ -49,11 +52,13 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
+use SP\Domain\Core\LanguageInterface;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Dtos\TrackRequest;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\Ports\UserRepository;
@@ -290,6 +295,69 @@ final class LoginTest extends IntegrationTestCase
         $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $json['status']);
         self::assertSame('Wrong login', $json['description']);
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function wrapperConflictReturnsTranslatedLoginError(): void
+    {
+        if (setlocale(LC_ALL, 'es_ES.UTF-8', 'es_ES.utf8') === false) {
+            self::markTestSkipped('Spanish locale is not installed');
+        }
+        putenv('LANGUAGE=es_ES');
+        $key = 'User master password changed during login';
+        $translation = 'La contraseña maestra del usuario cambió durante el inicio de sesión.';
+        $root = sys_get_temp_dir() . '/syspass-wrapper-locale-' . bin2hex(random_bytes(8));
+        $directory = $root . '/es_ES/LC_MESSAGES';
+        self::assertTrue(mkdir($directory, 0700, true));
+        $catalog = $directory . '/wrapper-test.mo';
+        try {
+            // GNU gettext catalog with one key and one translation.
+            $header = pack('V7', 0x950412de, 0, 1, 28, 36, 0, 0);
+            $tables = pack('V4', strlen($key), 44, strlen($translation), 45 + strlen($key));
+            self::assertNotFalse(file_put_contents($catalog, $header . $tables . $key . "\0" . $translation . "\0"));
+            bindtextdomain('wrapper-test', $root);
+            bind_textdomain_codeset('wrapper-test', 'UTF-8');
+            textdomain('wrapper-test');
+            self::assertSame($translation, \SP\__($key));
+
+            $user = UserDataGenerator::factory()->buildUserData()->mutate([
+                'id' => 42,
+                'login' => 'synthetic_user',
+                'pass' => Hash::hashKey('synthetic-password'),
+                'isMigrate' => false,
+                'isDisabled' => false,
+                'isChangePass' => false,
+            ]);
+            $users = $this->createStub(UserService::class);
+            $users->method('getByLogin')->with('synthetic_user')->willReturn($user);
+            $masterPass = $this->createMock(LoginMasterPassService::class);
+            $masterPass->expects(self::once())->method('loadMasterPass')
+                ->willThrowException(UserMasterPassException::wrapperConflict());
+
+            $result = $this->dispatchRoute(
+                'post',
+                'login/login',
+                [],
+                ['user' => 'synthetic_user', 'pass' => 'synthetic-password'],
+                [
+                    Context::class => new Session(),
+                    SessionHandlerInterface::class => null,
+                    UserService::class => $users,
+                    LoginMasterPassService::class => $masterPass,
+                    LanguageInterface::class => $this->createStub(LanguageInterface::class),
+                ],
+            );
+
+            $json = json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $json['status']);
+            self::assertSame($translation, $json['description']);
+        } finally {
+            unlink($catalog);
+            rmdir($directory);
+            rmdir($root . '/es_ES');
+            rmdir($root);
+        }
     }
 
     #[Test]

@@ -37,6 +37,7 @@ final class RecoveryController extends ControllerBase
         return $this->page->respond(
             $this->router->response(), 'login/recovery', $this->session->getTotpRecoveryCsrf(),
             $result,
+            $this->session->getUserData()->id,
         );
     }
 }

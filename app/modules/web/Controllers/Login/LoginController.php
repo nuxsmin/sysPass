@@ -70,7 +70,7 @@ final class LoginController extends ControllerBase
 
             $loginResponse = $this->loginService->doLogin(
                 $from,
-                fn(int $id, AuthType $provider, callable $loadKey, callable $loadUser, ?UserDto $user = null) => $this->webLoginSession->afterPrimary(
+                fn(int $id, AuthType $provider, callable $loadKey, callable $loadUser, ?UserDto $user = null, ?array $ldapIdentity = null) => $this->webLoginSession->afterPrimary(
                     $id,
                     $provider,
                     $loadKey,
@@ -82,6 +82,8 @@ final class LoginController extends ControllerBase
                         return $response;
                     },
                     $user,
+                    (bool)($this->request->analyzeString('oldpass') || $this->request->analyzeString('mpass')),
+                    $ldapIdentity,
                 )
             );
 

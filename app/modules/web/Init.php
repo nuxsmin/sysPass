@@ -408,11 +408,10 @@ final class Init extends HttpModuleBase
                   && $this->context->isLoggedIn()
         ) {
             try {
+                $oldBinding = hash('sha256', session_id());
                 CryptSession::reKey($this->context);
                 if ($this->context instanceof Session) {
-                    $this->context->setTotpRecoveryProof(null);
-                    $this->context->setTotpRecoveryCsrf(null);
-                    $this->context->setTotpCandidate(null);
+                    $this->context->rotateTotpRecovery($oldBinding, hash('sha256', session_id()), time());
                 }
             } catch (CryptException $e) {
                 logger($e->getMessage());

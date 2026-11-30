@@ -50,6 +50,7 @@ use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Ports\UserProfileService;
@@ -66,6 +67,8 @@ final class Login extends LoginBase implements LoginService
     private UserLoginDto $userLoginDto;
     private ?AuthType $authenticatedBy = null;
     private ?int $externalUserId = null;
+    private ?string $authenticatedLdapDn = null;
+    private ?string $authenticatedDirectoryId = null;
 
     /**
      * @throws InvalidArgumentException
@@ -159,7 +162,13 @@ final class Login extends LoginBase implements LoginService
             if ($afterPrimary !== null) {
                 $provider = $this->authenticatedBy ?? throw AuthException::error(__u('Unknown authentication provider'));
 
-                return $afterPrimary($userDataDto->id, $provider, $loadKey, $loadUser, $userDataDto);
+                $principal = $this->userLoginDto->getLoginUser();
+                $ldapIdentity = $provider === AuthType::Ldap && $this->authenticatedLdapDn !== null
+                    && $this->authenticatedDirectoryId !== null && $principal !== null
+                    ? ['login' => $principal, 'dn' => $this->authenticatedLdapDn, 'directoryId' => $this->authenticatedDirectoryId]
+                    : null;
+
+                return $afterPrimary($userDataDto->id, $provider, $loadKey, $loadUser, $userDataDto, $ldapIdentity);
             }
 
             $loadKey();
@@ -167,12 +176,14 @@ final class Login extends LoginBase implements LoginService
             $this->context->setAuthCompleted(true);
 
             return $response;
-        } catch (ServiceException|ConstraintException|QueryException|NoSuchItemException $e) {
+        } catch (ServiceException|UserMasterPassException|ConstraintException|QueryException|NoSuchItemException $e) {
             throw AuthException::from($e);
         } finally {
             $this->userLoginDto = new UserLoginDto();
             $this->authenticatedBy = null;
             $this->externalUserId = null;
+            $this->authenticatedLdapDn = null;
+            $this->authenticatedDirectoryId = null;
         }
     }
 
@@ -246,6 +257,10 @@ final class Login extends LoginBase implements LoginService
             if ($authData->isOk() && $authData->isAuthoritative()) {
                 $this->authenticatedBy = $authResult->getAuthType();
                 $this->externalUserId = $userId;
+                if ($authData instanceof \SP\Domain\Auth\Providers\Ldap\LdapAuthData) {
+                    $this->authenticatedLdapDn = $authData->getDn();
+                    $this->authenticatedDirectoryId = $authData->getDirectoryId();
+                }
             }
         }
     }
