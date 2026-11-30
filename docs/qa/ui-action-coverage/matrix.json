@@ -47299,15 +47299,19 @@
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Rendered row dispatches the target request and handles a synthetic HTTP 200 ERROR with error feedback, active-tab refresh and preserved account read-back.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-THE-ERROR"
+      ],
+      "evidence_ids": [
+        "EV-ACCOUNTMANAGER-DELETE-ROW-REJECTION-ACCEPTED",
+        "EV-ACCOUNTMANAGER-DELETE-ROW-REJECTION-ACCEPTED-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "2919af0d987dd64df9fe0cab384fb2651ee80245"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -55106,7 +55110,8 @@
       "independent_read_back": true,
       "selection": "WRITE",
       "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING"
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -113099,6 +113104,42 @@
       "case_titles": [
         "AccountManager delete reconciles the OK outcome"
       ]
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-ROW-REJECTION-ACCEPTED",
+      "type": "source_inspection",
+      "commit": "2919af0d987dd64df9fe0cab384fb2651ee80245",
+      "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-THE-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Maintainer accepted synthetic HTTP 200 ERROR as the rejection contract. The rendered row confirmation dispatches the target GET, displays error feedback, refreshes the active tab and independently reads the preserved account. This does not establish a live backend rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-ROW-REJECTION-ACCEPTED-RUN",
+      "type": "local_test_execution",
+      "commit": "2919af0d987dd64df9fe0cab384fb2651ee80245",
+      "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-THE-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Maintainer accepted synthetic HTTP 200 ERROR as the rejection contract. The rendered row confirmation dispatches the target GET, displays error feedback, refreshes the active tab and independently reads the preserved account. This does not establish a live backend rejection.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AccountManager delete reconciles the ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122291,16 +122332,6 @@
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
