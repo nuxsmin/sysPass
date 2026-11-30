@@ -159,6 +159,65 @@ test('account file delete dispatches and removes a persisted synthetic file', as
   }
 });
 
+test('account file delete cancellation leaves the persisted file intact', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const accountId = FIXTURE.ids.accounts.parent;
+  const name = `delete-cancel-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.txt`;
+  let uploaded: { sk: string; fileId: string } | null = null;
+  let deleteRequests = 0;
+  const onRequest = (request: PlaywrightRequest) => {
+    if (parseActionRoute(request.url()) === 'accountFile/delete') deleteRequests++;
+  };
+
+  try {
+    await openSeededShell(page, tracker, session);
+    uploaded = await uploadSyntheticAccountFile(page, accountId, name, 'Synthetic cancellation fixture\n');
+    const { sk, fileId } = uploaded;
+    const row = page.locator('#list-account-files li').filter({ hasText: name });
+    const control = row.locator('[data-onclick="file/delete"]');
+    await expect(control).toHaveAttribute('data-item-id', fileId);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+
+    page.on('request', onRequest);
+    await control.click();
+    const dialog = page.locator('#orrsDiag');
+    await expect(dialog.locator('#alert-text')).toBeVisible();
+    const cancelButton = dialog.locator('#negative');
+    const cancelLabel = await cancelButton.innerText();
+    expect(cancelLabel.trim().length).toBeGreaterThan(0);
+    const since = Date.now();
+    await cancelButton.click();
+    await expect(dialog).toBeHidden();
+    const cancelToast = page.locator('#toast-container .toast-error .toast-message');
+    await expect(cancelToast).toBeVisible();
+    await expect(cancelToast).toHaveText(cancelLabel);
+    await tracker.waitForQuiet(since);
+    expect(deleteRequests).toBe(0);
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    await expect(row).toBeVisible();
+
+    const listResponse = await page.request.get(
+      `/index.php?r=accountFile/list/${accountId}&del=1&sk=${encodeURIComponent(sk)}&isAjax=1`,
+    ).catch(() => {
+      throw new Error('Independent account file list request failed');
+    });
+    expect(listResponse.status()).toBe(200);
+    const markup = await listResponse.text();
+    expect(markup.includes(name) && markup.includes(`data-item-id="${fileId}"`)).toBe(true);
+  } finally {
+    page.off('request', onRequest);
+    try {
+      if (uploaded) await deleteSyntheticAccountFile(page, uploaded.fileId, uploaded.sk).catch(() => {
+        throw new Error('Synthetic cancellation fixture cleanup failed');
+      });
+    } finally {
+      tracker.dispose();
+    }
+  }
+});
+
 for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
   test(`account file delete handles a ${outcome} outcome without reloading or deleting`, async ({ sessionPage: { page, context, session } }) => {
     const tracker = new ActionTracker(page, context, { sessionEstablished: false });

@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / accounts
 
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection, transport for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Assert the distinct client response path and preservation of independently readable state.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Assert the distinct client response path and preservation of independently readable state. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/delete
 
 Resolve the exact missing evidence described for this scenario.

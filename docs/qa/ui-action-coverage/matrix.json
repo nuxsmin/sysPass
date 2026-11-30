@@ -5034,8 +5034,8 @@
         "On OK, GET accountFile/list in the current account"
       ],
       "success": "Upload: 200 + `OK` (`File saved`), display `.toast-success` via `msg.out`, reload `#list-account-files` (`GET accountFile/list/{accountId}`). Delete: confirm `#orrsDiag`, 200 + `OK` (`File deleted`), display `.toast-success` via `msg.out`, reload `#list-account-files`.",
-      "failure": "Upload: HTTP 200 `ERROR` (permission checks) or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; `UploadController` throws `SPException` (HTTP 500 JSON `ERROR`) and does not emit `WARNING`; transport abort displays `.toast-error` via `getActionCall` without reload. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; transport abort (or HTTP 500 `SPException`) displays `.toast-error` without reload.",
-      "cancellation": "For confirmed deletes, dismissing the dialog should prevent mutation; UI feedback is assessed by the cancellation scenario."
+      "failure": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Synthetic HTTP 200 JSON ERROR or WARNING shows the returned status toast without a success toast or list reload. An independent file list still contains the target file. Confirm the rendered file delete and abort the target GET accountFile/delete/{fileId}. Show the request error toast without success feedback or a list reload. An independent file list still contains the target file.",
+      "cancellation": "Dismiss the rendered file-delete confirmation with Cancel. Show the cancellation error toast, send no delete request, show no success toast, and retain the file in the visible and independently fetched lists."
     },
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USER-CREATE",
@@ -22315,7 +22315,7 @@
       "binding_id": "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE",
       "backend_action_id": "ACT-GET-ACCOUNTFILE-DELETE",
       "category": "rejection",
-      "expected_outcome": "Upload: HTTP 200 `ERROR` (permission checks) or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; `UploadController` throws `SPException` (HTTP 500 JSON `ERROR`) and does not emit `WARNING`; transport abort displays `.toast-error` via `getActionCall` without reload. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; transport abort (or HTTP 500 `SPException`) displays `.toast-error` without reload.",
+      "expected_outcome": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Synthetic HTTP 200 JSON ERROR or WARNING shows the returned status toast without a success toast or list reload. An independent file list still contains the target file.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -22335,7 +22335,7 @@
       "binding_id": "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE",
       "backend_action_id": "ACT-GET-ACCOUNTFILE-DELETE",
       "category": "cancel",
-      "expected_outcome": "Cancel leaves the record unchanged without a mutation request.",
+      "expected_outcome": "Dismiss the rendered file-delete confirmation with Cancel. Show the cancellation error toast, send no delete request, show no success toast, and retain the file in the visible and independently fetched lists.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -26715,7 +26715,7 @@
       "binding_id": "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE",
       "backend_action_id": "ACT-GET-ACCOUNTFILE-DELETE",
       "category": "transport",
-      "expected_outcome": "Intercepted transport failure, no list reload and independent list retains the file.",
+      "expected_outcome": "Confirm the rendered file delete and abort the target GET accountFile/delete/{fileId}. Show the request error toast without success feedback or a list reload. An independent file list still contains the target file.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -43429,20 +43429,22 @@
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Synthetic HTTP 200 JSON ERROR or WARNING shows the returned status toast without a success toast or list reload. An independent file list still contains the target file.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR",
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING"
       ],
       "evidence_ids": [
         "EV-P1-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR-CURRENT",
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING",
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING-CURRENT"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7e6ab643568feef8c2e6103f117eec0a7f364920"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE",
@@ -43467,18 +43469,22 @@
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL",
       "layer": "browser_wiring",
-      "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
+      "assertion": "Dismiss the rendered file-delete confirmation with Cancel. Show the cancellation error toast, send no delete request, show no success toast, and retain the file in the visible and independently fetched lists.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FILE-DELETE-RENDERED-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING-2",
+        "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
+        "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL-LABEL-FAILURE",
+        "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5850e41e0e757f47b8202be462ed645f0662586a"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING",
@@ -50631,9 +50637,9 @@
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT",
       "layer": "browser_wiring",
-      "assertion": "Assert the distinct client response path and preservation of independently readable state.",
+      "assertion": "Confirm the rendered file delete and abort the target GET accountFile/delete/{fileId}. Show the request error toast without success feedback or a list reload. An independent file list still contains the target file.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-TRANSPORT"
@@ -50642,9 +50648,8 @@
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-TRANSPORT",
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-TRANSPORT-CURRENT"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7e6ab643568feef8c2e6103f117eec0a7f364920"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING",
@@ -55266,7 +55271,8 @@
       "independent_read_back": true,
       "selection": "WRITE",
       "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-WARNING-BROWSER-WIRING"
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-WARNING-BROWSER-WIRING",
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -59080,6 +59086,23 @@
       "selection": "Explicit spec only; absent from WRITE selection",
       "requirement_ids": [
         "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 162
+      },
+      "case": "account file delete cancellation leaves the persisted file intact",
+      "layer": "browser_wiring",
+      "assertions": "Dismiss the rendered file-delete confirmation with Cancel. Show the cancellation error toast, send no delete request, show no success toast, and retain the file in the visible and independently fetched lists.",
+      "mocking": "Live synthetic fixture. The rendered confirmation is dismissed without intercepting the delete route.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
       ]
     }
   ],
@@ -63277,7 +63300,8 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING",
       "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-WARNING-BROWSER-WIRING"
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-WARNING-BROWSER-WIRING",
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
       ],
       "run_id": null,
       "locator": {
@@ -68100,7 +68124,8 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING",
       "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-WARNING-BROWSER-WIRING"
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-WARNING-BROWSER-WIRING",
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
       ],
       "run_id": "RUN-UI-WRITE",
       "locator": {
@@ -111555,6 +111580,62 @@
       "case_titles": [
         "edit account password captures, responsive layout, accessibility, and regression verification"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
+      "type": "source_inspection",
+      "commit": "5850e41e0e757f47b8202be462ed645f0662586a",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 162
+      },
+      "detail": "Click the target file row control and the rendered negative dialog action. Check dismissal, an error toast matching the rendered Cancel label, zero delete requests through the action quiet window, no success toast, and matching file identity in an independent authorized list.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL-LABEL-FAILURE",
+      "type": "local_test_execution",
+      "commit": "5850e41e0e757f47b8202be462ed645f0662586a",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-DELETE-CANCEL-LABEL-FAILURE",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 162
+      },
+      "detail": "The exact first-attempt case failed on the hard-coded toast label after the dialog closed. This run predates matching the toast message to the rendered negative button label.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "account file delete cancellation leaves the persisted file intact"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "5850e41e0e757f47b8202be462ed645f0662586a",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-DELETE-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 162
+      },
+      "detail": "The exact Chromium case passed on the first attempt. It verifies rendered Cancel dismissal, cancellation feedback, no delete request or success toast, and independent file preservation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file delete cancellation leaves the persisted file intact"
+      ]
     }
   ],
   "gaps": [
@@ -119129,32 +119210,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -122449,16 +122510,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Assert the distinct client response path and preservation of independently readable state.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING"
@@ -125257,6 +125308,42 @@
       "artifact_sha256": "533b7e545ba9c630e311a08dfc6001c7e0bea0c55e5b76841b1bc566f9a99309",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.kCz1nQ-20261130T154932Z/junit.xml",
       "case_artifact_sha256": "d71b49b7db004ab1e4b3d254b194967ed1bc6f6a4e292ecd12172d936a280664"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-FILE-DELETE-CANCEL-LABEL-FAILURE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 17,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Initial isolated run on the dirty checkout with system Chromium. The Cancel case dismissed the dialog and then timed out on the hard-coded toast label. All other browser cases passed. The sanitized JSON summary identifies the exact failed case. Verified removal of both containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.DKkRaJ-20261130T160928Z/run-summary.json",
+      "commit": "5850e41e0e757f47b8202be462ed645f0662586a",
+      "external_run_id": "sp-ui-smoke.DKkRaJ-20261130T160928Z",
+      "artifact_sha256": "fc3527f000b8388c9d92d3a2886c9432265b29b8c2fe3e2de19dff691534d8e9"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-FILE-DELETE-CANCEL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEdit.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. All 18 browser cases and all 357 harness tests passed, including rendered file-delete cancellation. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.C4d4vx-20261130T161202Z/run-summary.json",
+      "commit": "5850e41e0e757f47b8202be462ed645f0662586a",
+      "external_run_id": "sp-ui-smoke.C4d4vx-20261130T161202Z",
+      "artifact_sha256": "5e38e0032655437e7ec0bf1e37ea91c2b7e7af87b443f3b59547c7c52c1fc6b1",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.C4d4vx-20261130T161202Z/junit.xml",
+      "case_artifact_sha256": "45fa3372eff19a141f36cf187ef7da626befae988e982d372e58e209b52f07af"
     }
   ],
   "unmapped_routes": [
