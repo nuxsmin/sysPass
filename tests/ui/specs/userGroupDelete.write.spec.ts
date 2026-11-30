@@ -227,3 +227,71 @@ test('bulk User Group delete displays a synthetic ERROR and reloads the active t
     tracker.dispose();
   }
 });
+
+test('User Group delete removes a disposable group through the rendered row', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const name = `E2E DELETE GROUP ${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  let id: string | null = null;
+  let security: { sk: string; csrf: string } | null = null;
+  const refreshes: PlaywrightRequest[] = [];
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accessManager/index') refreshes.push(request);
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    security = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+    });
+    const created = await page.request.post('/index.php?r=userGroup/saveCreate', {
+      headers: { 'X-CSRF': security.csrf },
+      form: { name, sk: security.sk, isAjax: '1' },
+    });
+    expect(created.status()).toBe(200);
+    expect((await created.json()).status).toBe('OK');
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    const grid = page.locator('#data-table-tblGroups');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    expect(tabIndex).toBeTruthy();
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    const row = grid.locator('tr').filter({ hasText: name });
+    await expect(row).toHaveCount(1);
+    id = await row.getAttribute('data-item-id');
+    expect(id).toMatch(/^\d+$/);
+    const control = row.locator('[data-onclick="appMgmt/delete"]');
+    await expect(control).toHaveAttribute('data-action-route', 'userGroup/delete');
+    await expect(control).toHaveAttribute('data-item-id', id!);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    await control.click();
+    await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
+    page.on('request', onRequest);
+    const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `userGroup/delete/${id}`);
+    const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'accessManager/index');
+    await page.locator('#orrsDiag #positive').click();
+    const response = await responsePromise;
+    expect(new URL(response.url()).searchParams.get('isAjax')).toBe('1');
+    expect(response.status()).toBe(200);
+    const result = await response.json();
+    expect(result.status).toBe('OK');
+    expect(result.description).toBe('Group deleted');
+    await expect.poll(() => refreshes.length).toBe(1);
+    expect(new URL(refreshes[0]!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    expect((await refreshPromise).status()).toBe(200);
+    await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+    await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+    await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+    const read = await page.request.get(`/index.php?r=userGroup/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    expect(body.data.html).not.toContain(`data-item-id="${id}"`);
+    expect(body.data.html).not.toContain(name);
+    id = null;
+  } finally {
+    page.off('request', onRequest);
+    if (id && security) await page.request.get(`/index.php?r=userGroup/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    tracker.dispose();
+  }
+});

@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userGroup/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW
-- Traceability — REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/UserGroup/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for userGroup/delete
 
 Resolve the exact missing evidence described for this scenario.
@@ -726,19 +713,6 @@ After the rendered binding writes, read back the resulting state through an inde
 - Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / security_review / browser_write / administration
-
-### TASK-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userGroup/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW
-- Traceability — REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/UserGroup/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userGroup/delete
 
