@@ -32,5 +32,11 @@ use SP\Domain\Core\Exceptions\SPException;
  */
 final class AuthException extends SPException
 {
-
+    public function requiresCredentialPrompt(): bool
+    {
+        return in_array($this->getCode(), [
+            LoginStatus::INVALID_MASTER_PASS->value,
+            LoginStatus::OLD_PASS_REQUIRED->value,
+        ], true);
+    }
 }

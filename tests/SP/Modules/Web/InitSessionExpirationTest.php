@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\Test;
 use SP\Core\Context\Session;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Tests\Generators\UserDataGenerator;
@@ -50,6 +51,111 @@ final class InitSessionExpirationTest extends IntegrationTestCase
     private const SESSION_TIMEOUT = 300;
     private const USER_AGENT      = 'InitSessionExpirationTest/1.0';
     private const REMOTE_ADDR     = '127.0.0.1';
+
+    #[Test]
+    public function staleTemporaryKeyIsClearedOnOtherAuthenticatedRequests(): void
+    {
+        $csrfToken = $this->seedPersistedSession(time());
+        $seed = new Session();
+        $seed->initialize();
+        $seed->setTemporaryMasterPass('synthetic stale key');
+        Session::close();
+        $session = new Session();
+        $keys = $this->createMock(TemporaryMasterPassService::class);
+        $keys->expects(self::never())->method('isCurrentKey');
+        $notifications = self::createStub(NotificationService::class);
+        $notifications->method('getAllActiveForCurrentUser')->willReturn([]);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'items/notifications'], [], [], [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+                'HTTP_X_CSRF' => $csrfToken,
+                'HTTP_USER_AGENT' => self::USER_AGENT,
+                'REMOTE_ADDR' => self::REMOTE_ADDR,
+            ]),
+            [Context::class => $session, TemporaryMasterPassService::class => $keys, NotificationService::class => $notifications]
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+        Session::close();
+        $reopened = new Session();
+        $reopened->initialize();
+        self::assertSame('', $reopened->getTemporaryMasterPass());
+        self::assertTrue($reopened->isLoggedIn());
+    }
+
+    #[Test]
+    public function currentLegacyTemporaryKeyIsClearedOnOtherAuthenticatedRequests(): void
+    {
+        $csrfToken = $this->seedPersistedSession(time());
+        $seed = new Session();
+        $seed->initialize();
+        $seed->setTemporaryMasterPass('synthetic current key');
+        Session::close();
+        $session = new Session();
+        $keys = $this->createMock(TemporaryMasterPassService::class);
+        $keys->expects(self::never())->method('isCurrentKey');
+        $notifications = self::createStub(NotificationService::class);
+        $notifications->method('getAllActiveForCurrentUser')->willReturn([]);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'items/notifications'], [], [], [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+                'HTTP_X_CSRF' => $csrfToken,
+                'HTTP_USER_AGENT' => self::USER_AGENT,
+                'REMOTE_ADDR' => self::REMOTE_ADDR,
+            ]),
+            [Context::class => $session, TemporaryMasterPassService::class => $keys, NotificationService::class => $notifications]
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+        Session::close();
+        $reopened = new Session();
+        $reopened->initialize();
+        self::assertSame('', $reopened->getTemporaryMasterPass());
+        self::assertTrue($reopened->isLoggedIn());
+    }
+
+    #[Test]
+    public function configurationViewPersistsStaleTemporaryKeyClearing(): void
+    {
+        $_SERVER['SERVER_SOFTWARE'] = 'synthetic';
+        $this->seedPersistedSession(time());
+        $seed = new Session();
+        $seed->initialize();
+        $seed->setTemporaryMasterPass('synthetic stale key');
+        Session::close();
+
+        $session = new Session();
+        $keys = $this->createStub(TemporaryMasterPassService::class);
+        $keys->method('isCurrentKey')->willReturn(false);
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'], [], [], [
+                'HTTP_USER_AGENT' => self::USER_AGENT,
+                'REMOTE_ADDR' => self::REMOTE_ADDR,
+                'SERVER_SOFTWARE' => 'synthetic',
+            ]),
+            [Context::class => $session, TemporaryMasterPassService::class => $keys]
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+        Session::close();
+        $reopened = new Session();
+        $reopened->initialize();
+        self::assertSame('', $reopened->getTemporaryMasterPass());
+    }
 
     /**
      * @return array<string, mixed>

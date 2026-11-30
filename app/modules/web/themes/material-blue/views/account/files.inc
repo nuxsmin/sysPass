@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -55,7 +55,11 @@ use function SP\__;
         if ($_getvar('editAction') && $_getvar('fileUploadEnabled', false) && $accountAcl->isResultEdit()): ?>
             <div id="box-upload-files">
                 <div id="drop-account-files"
-                     class="round active-tooltip dropzone"
+                     class="round dropzone sp-file-dropzone"
+                     role="button"
+                     tabindex="0"
+                     aria-labelledby="drop-account-files-label"
+                     aria-describedby="drop-account-files-hint"
                      data-files-ext="<?php
                      echo $_getvar('filesAllowedExts'); ?>"
                      data-item-id="<?php
@@ -64,22 +68,23 @@ use function SP\__;
                      echo $_getvar('fileUploadRoute'); ?>"
                      data-delete="<?php
                      echo (int)$accountAcl->isShowDelete(); ?>">
-                    <i class="material-icons md-60 mdl-color-text--teal-500">cloud_upload</i>
+                    <i class="material-icons sp-file-dropzone__icon" aria-hidden="true">cloud_upload</i>
+                    <span id="drop-account-files-label" class="sp-file-dropzone__title"><?php
+                        echo __('Drop files here (max. 5) or click to select'); ?></span>
+                    <span id="drop-account-files-hint" class="sp-file-dropzone__hint sp-tabular"><?php
+                        printf(__('Maximum file size: %d MB'), $_getvar('maxFileSize')); ?></span>
                 </div>
+                <span class="sp-file-dropzone__status sp-file-upload-status"
+                      role="status"
+                      aria-live="polite"
+                      data-uploading-text="<?php
+                      echo htmlspecialchars(__('Please, wait while the process is running'), ENT_QUOTES); ?>"
+                      hidden></span>
                 <form method="post" enctype="multipart/form-data"
                       name="upload_form" class="file-upload"
                       id="fileUploadForm">
                     <input type="file" id="inFile" multiple name="inFile"/>
                 </form>
-                <div class="mdl-tooltip" for="drop-account-files">
-                    <?php
-                    printf(
-                        __('Drop files here (max. 5) or click to select')
-                        . '<br><br>'
-                        . __('Maximum file size: %d MB'),
-                        $_getvar('maxFileSize')
-                    ); ?>
-                </div>
             </div>
         <?php
         endif; ?>

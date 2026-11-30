@@ -365,10 +365,10 @@ final readonly class AccountReader
 
             $parent = $this->resolveLinkedParentPassword($id, $parentId);
 
-            $data = $data->mutate([
+            $data = new Simple(array_merge($data->toArray(includeOuter: true), [
                 'pass' => $parent->getPass(),
                 'key' => $parent->getKey(),
-            ]);
+            ]));
         }
 
         return $data;

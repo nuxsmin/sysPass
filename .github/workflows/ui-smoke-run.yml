@@ -1,9 +1,10 @@
+
 name: UI Smoke (shared runner)
 
 # Shared pipeline for the Tier A and Tier B UI smoke callers. It owns setup,
 # provisioning, the Playwright run, budgets and the sanitized evidence upload;
 # the caller workflows keep their own triggers, execution switches and stable
-# check names. Scheduled callers pin master, so this runner keeps its own
+# check names. Scheduled callers pin main, so this runner keeps its own
 # schedule-aware checkout.
 on:
   workflow_call:
@@ -39,9 +40,9 @@ jobs:
         timeout-minutes: 2
         uses: actions/checkout@v4
         with:
-          # Scheduled runs always observe master, even if the default branch
+          # Scheduled runs always observe main, even if the default branch
           # changes. Other events keep their own ref (merge ref for PRs).
-          ref: ${{ github.event_name == 'schedule' && 'master' || github.ref }}
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
 
       # Evidence roots, artifact names and setup-failure run IDs are
       # tier-scoped. Unknown tiers fail before any setup or retention occurs

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -38,169 +38,166 @@ use function SP\__;
  */
 $accountView = $_getvar('accountData');
 $accountAcl = $_getvar('accountAcl');
+$titleData = $_getvar('title', []);
+$accountName = trim((string)$accountView->getName());
+$clientName = trim((string)$accountView->getClientName());
+$accountUrl = trim((string)$accountView->getUrl());
+$accountLogin = trim((string)$accountView->getLogin());
+
+$urlScheme = $accountUrl !== '' ? strtolower((string)parse_url($accountUrl, PHP_URL_SCHEME)) : '';
+$isLinkableUrl = $accountUrl !== ''
+    && in_array($urlScheme, ['http', 'https'], true)
+    && filter_var($accountUrl, FILTER_VALIDATE_URL) !== false;
+$escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
 ?>
 
-<div class="data-container">
-    <div id="title" class="titleNormal">
-        <i class="material-icons"><?php
-            echo $_getvar('title')['icon']; ?></i>
-        <?php
-        echo $_getvar('title')['name']; ?>
+<div class="data-container sp-account-page sp-account-editpass-page">
+    <div id="title" class="<?php
+    echo $escape((string)($titleData['class'] ?? 'titleNormal')); ?>">
+        <i class="material-icons" aria-hidden="true"><?php
+            echo $escape((string)($titleData['icon'] ?? '')); ?></i>
+        <h1><?php
+            echo $escape((string)($titleData['name'] ?? '')); ?></h1>
     </div>
+
+    <section class="sp-account-context"
+             aria-label="<?php echo $escape(__('Account')); ?>">
+        <dl class="sp-account-context__list">
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label"><?php echo __('Name'); ?></dt>
+                <dd class="sp-account-context__value"><?php
+                    echo $accountName !== '' ? $escape($accountName) : '—'; ?></dd>
+            </div>
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label"><?php echo __('Client'); ?></dt>
+                <dd class="sp-account-context__value"><?php
+                    echo $clientName !== '' ? $escape($clientName) : '—'; ?></dd>
+            </div>
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label"><?php echo __('URL / IP'); ?></dt>
+                <dd class="sp-account-context__value">
+                    <?php if ($isLinkableUrl): ?>
+                        <a href="<?php echo $escape($accountUrl); ?>"
+                           target="_blank"
+                           rel="noopener noreferrer"><?php
+                            echo $escape($accountUrl); ?></a>
+                    <?php elseif ($accountUrl !== ''): ?>
+                        <?php echo $escape($accountUrl); ?>
+                    <?php else: ?>
+                        —
+                    <?php endif; ?>
+                </dd>
+            </div>
+            <div class="sp-account-context__item">
+                <dt class="sp-account-context__label"><?php echo __('User'); ?></dt>
+                <dd class="sp-account-context__value"><?php
+                    echo $accountLogin !== '' ? $escape($accountLogin) : '—'; ?></dd>
+            </div>
+        </dl>
+    </section>
 
     <form method="post" name="editpass" id="frmEditPass" class="form-action"
           data-onsubmit="account/save"
           data-action-route="<?php
-          echo $_getvar('formRoute', ''); ?>"
+          echo htmlspecialchars((string)$_getvar('formRoute', ''), ENT_QUOTES); ?>"
           data-item-id="<?php
-          echo $_getvar('accountId', ''); ?>"
+          echo htmlspecialchars((string)$_getvar('accountId', ''), ENT_QUOTES); ?>"
           data-hash="">
-        <table class="data">
-            <tr>
-                <td class="descField"><?php
-                    echo __('Name'); ?></td>
-                <td class="valField">
-                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                        <input id="name" name="name" type="text"
-                               class="mdl-textfield__input mdl-color-text--indigo-400"
-                               value="<?php
-                               echo htmlspecialchars($accountView->getName(), ENT_QUOTES); ?>"
-                               readonly>
-                        <label class="mdl-textfield__label"
-                               for="name"><?php
-                            echo __('Account name'); ?></label>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="descField"><?php
-                    echo __('Client'); ?></td>
-                <td class="valField">
-                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                        <input id="client" name="client" type="text"
-                               class="mdl-textfield__input mdl-color-text--indigo-400"
-                               value="<?php
-                               echo htmlspecialchars($accountView->getClientName(), ENT_QUOTES); ?>"
-                               readonly>
-                        <label class="mdl-textfield__label"
-                               for="client"><?php
-                            echo __('Client'); ?></label>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="descField"><?php
-                    echo __('URL / IP'); ?></td>
-                <td class="valField">
-                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                        <input id="url" name="url" type="text"
-                               class="mdl-textfield__input mdl-color-text--indigo-400"
-                               value="<?php
-                               echo htmlspecialchars($accountView->getUrl(), ENT_QUOTES); ?>"
-                               readonly>
-                        <label class="mdl-textfield__label"
-                               for="url"><?php
-                            echo __('URL / IP'); ?></label>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="descField"><?php
-                    echo __('User'); ?></td>
-                <td class="valField">
-                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                        <input id="login" name="login" type="text"
-                               class="mdl-textfield__input mdl-color-text--indigo-400"
-                               value="<?php
-                               echo htmlspecialchars($accountView->getLogin(), ENT_QUOTES); ?>"
-                               readonly>
-                        <label class="mdl-textfield__label"
-                               for="login"><?php
-                            echo __('User'); ?></label>
-                    </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="descField"><?php
-                    echo __('Password'); ?></td>
-                <td class="valField">
-                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                        <input id="password" name="password" type="password"
-                               required
-                               class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__input"
-                               maxlength="255" autocomplete="off">
+        <div class="sp-account-editpass__fields">
+            <div class="sp-flow-field">
+                <div class="form-control">
+                    <div class="mdl-textfield mdl-js-textfield">
                         <label class="mdl-textfield__label"
                                for="password"><?php
                             echo __('Password'); ?></label>
+                        <input id="password" name="password" type="password"
+                               required
+                               class="mdl-textfield__input passwordfield__input"
+                               maxlength="255"
+                               autocomplete="new-password"
+                               aria-describedby="password-error">
                     </div>
-                </td>
-            </tr>
-            <tr>
-                <td class="descField"><?php
-                    echo __('Password (repeat)'); ?></td>
-                <td class="valField">
-                    <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                        <input id="password_repeat" name="password_repeat"
-                               type="password" required
-                               class="mdl-textfield__input mdl-color-text--indigo-400"
-                               maxlength="255" autocomplete="off">
-                        <label class="mdl-textfield__label"
-                               for="password_repeat"><?php
-                            echo __('Password'); ?></label>
-                    </div>
-                </td>
-            </tr>
-            <?php
-            if ($configData->isAccountExpireEnabled()): ?>
-                <tr>
-                    <td class="descField"><?php
-                        echo __('Password Expiry Date'); ?></td>
-                    <td class="valField">
-                        <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                            <input id="password_date_expire"
-                                   name="password_date_expire" type="date"
-                                   class="mdl-textfield__input mdl-color-text--indigo-400 password-datefield__input"
-                                   value="<?php
-                                   echo $_getvar('accountPassDateChange'); ?>"
-                                   data-dst-unix="password_date_expire_unix">
-                            <input type='hidden'
-                                   name='password_date_expire_unix' value=""/>
+                </div>
+                <div id="password-error"
+                     class="sp-field-error sp-password-required-error"
+                     data-required-msg="<?php echo htmlspecialchars(__('Required'), ENT_QUOTES); ?>"
+                     role="alert"
+                     aria-live="polite"
+                     hidden></div>
+            </div>
+
+            <div class="sp-flow-field sp-account-editpass__field--repeat">
+                <div class="mdl-textfield mdl-js-textfield">
+                    <label class="mdl-textfield__label"
+                           for="password_repeat"><?php
+                        echo __('Password (repeat)'); ?></label>
+                    <input id="password_repeat" name="password_repeat"
+                           type="password" required
+                           class="mdl-textfield__input"
+                           maxlength="255"
+                           autocomplete="new-password"
+                           aria-describedby="password-repeat-error"
+                           data-mismatch-msg="<?php echo htmlspecialchars(__('Passwords do not match'), ENT_QUOTES); ?>"
+                           data-required-msg="<?php echo htmlspecialchars(__('Required'), ENT_QUOTES); ?>">
+                </div>
+                <div id="password-repeat-error"
+                     class="sp-field-error sp-password-match-error"
+                     data-required-msg="<?php echo htmlspecialchars(__('Required'), ENT_QUOTES); ?>"
+                     role="alert"
+                     aria-live="polite"
+                     hidden></div>
+            </div>
+
+            <?php if ($configData->isAccountExpireEnabled()): ?>
+                <div class="sp-flow-field">
+                    <div class="form-control sp-account-editpass__date-control">
+                        <div class="mdl-textfield mdl-js-textfield">
                             <label class="mdl-textfield__label"
                                    for="password_date_expire"><?php
-                                echo __('Date'); ?></label>
+                                echo __('Password Expiry Date'); ?></label>
+                            <input id="password_date_expire"
+                                   name="password_date_expire" type="date"
+                                   class="mdl-textfield__input password-datefield__input"
+                                   value="<?php
+                                   echo htmlspecialchars((string)$_getvar('accountPassDateChange', ''), ENT_QUOTES); ?>"
+                                   data-dst-unix="password_date_expire_unix">
+                            <input type="hidden"
+                                   name="password_date_expire_unix" value="">
                         </div>
-                        <i class="material-icons btn-action"
-                           title="<?php
-                           echo __('Select date'); ?>">date_range</i>
-                    </td>
-                </tr>
-            <?php
-            endif; ?>
-        </table>
+                        <button type="button"
+                                class="sp-datepicker-trigger sp-password-toggle btn-action"
+                                aria-label="<?php echo htmlspecialchars(__('Select date'), ENT_QUOTES); ?>"
+                                title="<?php echo htmlspecialchars(__('Select date'), ENT_QUOTES); ?>">
+                            <i class="material-icons" aria-hidden="true">date_range</i>
+                        </button>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </div>
 
         <input type="hidden" name="isAjax" value="1">
 
-        <div class="item-actions">
+        <div class="item-actions sp-account-editpass__actions">
             <ul>
                 <li>
                     <button id="btnBack" type="button"
                             class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                            echo $icons->back()->getClassButton(); ?>"
-                            title="<?php
-                            echo __('Back'); ?>">
-                        <i class="material-icons"><?php
-                            echo $icons->back()->getIcon(); ?></i>
+                            echo htmlspecialchars($icons->back()->getClassButton(), ENT_QUOTES); ?>"
+                            aria-label="<?php echo htmlspecialchars(__('Back'), ENT_QUOTES); ?>"
+                            title="<?php echo htmlspecialchars(__('Back'), ENT_QUOTES); ?>">
+                        <i class="material-icons" aria-hidden="true"><?php
+                            echo htmlspecialchars($icons->back()->getIcon(), ENT_QUOTES); ?></i>
                     </button>
                 </li>
                 <li>
                     <button id="btnSave" name="btnSave" type="submit"
                             form="frmEditPass"
                             class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                            echo $icons->save()->getClassButton(); ?>"
-                            title="<?php
-                            echo __('Save'); ?>">
-                        <i class="material-icons"><?php
-                            echo $icons->save()->getIcon(); ?></i>
+                            echo htmlspecialchars($icons->save()->getClassButton(), ENT_QUOTES); ?>"
+                            aria-label="<?php echo htmlspecialchars(__('Save'), ENT_QUOTES); ?>"
+                            title="<?php echo htmlspecialchars(__('Save'), ENT_QUOTES); ?>">
+                        <i class="material-icons" aria-hidden="true"><?php
+                            echo htmlspecialchars($icons->save()->getIcon(), ENT_QUOTES); ?></i>
                     </button>
                 </li>
             </ul>
@@ -208,6 +205,3 @@ $accountAcl = $_getvar('accountAcl');
     </form>
 </div>
 
-<script>
-    $('input:password:visible:first').focus();
-</script>

@@ -44,7 +44,7 @@ use Symfony\Component\DomCrawler\Crawler;
 final class UserTest extends IntegrationTestCase
 {
     #[Test]
-    #[BodyChecker('outputCheckerForm')]
+    #[BodyChecker('outputCheckerCreateForm')]
     public function create(): void
     {
         $this->runRoute('get', 'user/create');
@@ -190,6 +190,20 @@ final class UserTest extends IntegrationTestCase
         $filter = $crawler->filterXPath('//div[@id="box-popup"]//form[@name="frmUsers"]//input[@name="name"]');
 
         self::assertCount(1, $filter);
+    }
+
+    private function outputCheckerCreateForm(string $output): void
+    {
+        $this->outputCheckerForm($output);
+        $json = $this->decodeSuccessfulResponse($output);
+        $crawler = new Crawler($json['data']['html']);
+        $ldap = $crawler->filterXPath('//form[@name="frmUsers"]//input[@name="isLdap"]');
+        self::assertCount(1, $ldap);
+        self::assertSame('0', $ldap->attr('value'));
+        foreach (['password', 'password_repeat'] as $name) {
+            $field = $crawler->filterXPath(sprintf('//form[@name="frmUsers"]//input[@name="%s"][@type="password"][@required]', $name));
+            self::assertCount(1, $field, sprintf('New User must include a required %s field', $name));
+        }
     }
 
     private function outputCheckerPassForm(string $output): void

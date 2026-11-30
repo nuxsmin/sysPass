@@ -64,6 +64,12 @@ interface TemporaryMasterPassService
      */
     public function checkKey(string $key): bool;
 
+    /** Check whether a key is currently usable without changing attempt counters. */
+    public function isCurrentKey(string $key): bool;
+
+    /** Atomically clear expired or exhausted key material, if any exists. */
+    public function cleanupExpired(): bool;
+
     /**
      * @throws ConstraintException
      * @throws QueryException

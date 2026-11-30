@@ -50,6 +50,7 @@ final class CreateController extends UserViewBase
         try {
             $this->view->assign('header', __('New User'));
             $this->view->assign('isView', false);
+            $this->view->assign('createAction', true);
             $this->view->assign('route', 'user/saveCreate');
 
             $this->setViewData();

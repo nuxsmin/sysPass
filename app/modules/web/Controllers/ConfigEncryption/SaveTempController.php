@@ -36,6 +36,7 @@ use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SessionTimeout;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
+use SP\Domain\Http\Method;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
 
@@ -66,6 +67,10 @@ final class SaveTempController extends SimpleControllerBase
     #[Action(ResponseType::JSON)]
     public function saveTempAction(): ActionResponse
     {
+        if ($this->request->getMethod() !== Method::POST) {
+            return ActionResponse::error(__u('Invalid Action'));
+        }
+        $this->router->response()->header('Cache-Control', 'no-store');
         $key =
             $this->temporaryMasterPassService->create(
                 $this->request->analyzeInt('temporary_masterpass_maxtime', 3600)
@@ -76,16 +81,23 @@ final class SaveTempController extends SimpleControllerBase
                      && $this->request->analyzeBool('temporary_masterpass_email');
 
         if ($sendEmail) {
-            if ($groupId > 0) {
-                $this->temporaryMasterPassService->sendByEmailForGroup($groupId, $key);
-            } else {
-                $this->temporaryMasterPassService->sendByEmailForAllUsers($key);
+            try {
+                if ($groupId > 0) {
+                    $this->temporaryMasterPassService->sendByEmailForGroup($groupId, $key);
+                } else {
+                    $this->temporaryMasterPassService->sendByEmailForAllUsers($key);
+                }
+            } catch (\Throwable) {
+                return ActionResponse::ok(
+                    __u('Temporary password generated, but email delivery failed'),
+                    ['temporaryPassword' => $key, 'emailSent' => false]
+                );
             }
 
-            return ActionResponse::ok(__u('Temporary password generated'), __u('Email sent'));
+            return ActionResponse::ok(__u('Temporary password generated'), ['temporaryPassword' => $key, 'emailSent' => true]);
         }
 
-        return ActionResponse::ok(__u('Temporary password generated'));
+        return ActionResponse::ok(__u('Temporary password generated'), ['temporaryPassword' => $key, 'emailSent' => false]);
     }
 
     /**

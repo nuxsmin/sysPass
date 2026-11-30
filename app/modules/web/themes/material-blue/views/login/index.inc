@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -68,20 +68,27 @@ use function SP\__;
                 </div>
 
                 <div id="soldpass" class="extra-hidden form-control">
+                    <p id="oldpass-hint" class="sp-field-hint"><?php echo __('Enter either your previous password or your Master Password, not both'); ?></p>
                     <div class="mdl-textfield mdl-js-textfield">
-                        <label class="mdl-textfield__label" for="oldpass"><?php echo __('Previous Password'); ?></label>
+                        <label class="mdl-textfield__label" for="oldpass"><?php echo __('Previous login password'); ?></label>
                         <input id="oldpass" name="oldpass" type="password"
                                class="mdl-textfield__input mdl-color-text--indigo-400"
-                               maxlength="255" autocomplete="off">
+                               maxlength="255" autocomplete="off" aria-describedby="oldpass-hint">
                     </div>
                 </div>
 
                 <div id="smpass" class="extra-hidden form-control">
+                    <label class="mdl-textfield__label" for="masterpass_type"><?php echo __('Master Password type'); ?></label>
+                    <select class="mdl-textfield__input" id="masterpass_type" name="masterpass_type" aria-describedby="masterpass-type-hint">
+                        <option value="master"><?php echo __('Master Password'); ?></option>
+                        <option value="temporary"><?php echo __('Temporary Master Password'); ?></option>
+                    </select>
+                    <p id="masterpass-type-hint" class="sp-field-hint"><?php echo __('If you received a temporary password, select Temporary Master Password.'); ?></p>
                     <div class="mdl-textfield mdl-js-textfield">
                         <label class="mdl-textfield__label" for="mpass"><?php echo __('Master Password'); ?></label>
                         <input id="mpass" name="mpass" type="password"
                                class="mdl-textfield__input mdl-color-text--indigo-400"
-                               maxlength="255" autocomplete="off">
+                               maxlength="255" autocomplete="off" aria-describedby="masterpass-type-hint">
                     </div>
                 </div>
 

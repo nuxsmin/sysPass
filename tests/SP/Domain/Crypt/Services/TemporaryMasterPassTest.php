@@ -28,6 +28,7 @@ namespace SP\Tests\Domain\Crypt\Services;
 use SP\Core\Context\StatelessMasterKeyStore;
 use PHPMailer\PHPMailer\Exception;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -38,11 +39,15 @@ use SP\Domain\Config\Dtos\ConfigRequest;
 use SP\Domain\Config\Ports\ConfigService;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Crypt\CryptInterface;
+use SP\Domain\Core\Messages\FormatterInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Crypt\Services\TemporaryMasterPass;
+use SP\Domain\Crypt\Ports\TemporaryKeyCleanup;
+use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Notification\Ports\MailService;
+use SP\Domain\Notification\Dtos\MailMessage;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Tests\UnitaryTestCase;
@@ -59,7 +64,60 @@ class TemporaryMasterPassTest extends UnitaryTestCase
     private UserService|MockObject $userService;
     private MailService|MockObject $mailService;
     private CryptInterface|MockObject $crypt;
+    private TemporaryKeyCleanup|MockObject $cleanup;
     private TemporaryMasterPass $temporaryMasterPass;
+
+    #[Test]
+    public function staleExpiryObservationCannotClearReplacementKey(): void
+    {
+        $this->configService->method('getByParam')->willReturnCallback(
+            static fn(string $param) => match ($param) {
+                'tempmaster_maxtime' => (string)(time() - 1),
+                'tempmaster_passtime' => (string)(time() - 60),
+                'tempmaster_attempts' => '0',
+                default => null,
+            }
+        );
+        $cleanup = $this->createMock(TemporaryKeyCleanup::class);
+        $cleanup->expects(self::once())->method('cleanup')->willReturn(false);
+        $this->configService->expects(self::never())->method('saveBatch');
+        $service = new TemporaryMasterPass(
+            $this->config, $this->eventDispatcherStub, $this->context, $this->configService,
+            $this->userService, $this->mailService, $this->crypt,
+            new StatelessMasterKeyStore($this->context), $cleanup
+        );
+        self::assertFalse($service->checkKey('synthetic expired key'));
+    }
+
+    public static function currentKeyCases(): array
+    {
+        return [
+            'current' => ['current', 3600, 0, true],
+            'replaced' => ['old', 3600, 0, false],
+            'expired' => ['current', -1, 0, false],
+            'disabled' => ['current', null, 0, false],
+            'attempts exhausted' => ['current', 3600, 50, false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('currentKeyCases')]
+    public function currentKeyCheckDoesNotChangeAttempts(string $key, ?int $offset, int $attempts, bool $expected): void
+    {
+        $hash = Hash::hashKey('current');
+        $this->configService->method('getByParam')->willReturnCallback(
+            static fn(string $param) => match ($param) {
+                'tempmaster_maxtime' => (string)($offset === null ? 0 : time() + $offset),
+                'tempmaster_passtime' => (string)(time() - 10),
+                'tempmaster_attempts' => (string)$attempts,
+                'tempmaster_passhash' => $hash,
+                default => null,
+            }
+        );
+        $this->configService->expects(self::never())->method('save');
+        $this->configService->expects(self::never())->method('saveBatch');
+        self::assertSame($expected, $this->temporaryMasterPass->isCurrentKey($key));
+    }
 
     /**
      * @throws Exception
@@ -78,10 +136,17 @@ class TemporaryMasterPassTest extends UnitaryTestCase
             ->method('getUserEmailForAll')
             ->willReturn(array_map(static fn($email) => (object)['email' => $email], $emails));
 
+        $formatter = $this->createStub(FormatterInterface::class);
+        $formatter->method('formatDescription')->willReturnCallback(static fn(array $items) => implode(' ', $items));
         $this->mailService
             ->expects(self::once())
             ->method('send')
-            ->with(self::anything(), $emails, self::anything());
+            ->with(self::anything(), $emails, self::callback(
+                static fn(MailMessage $message) => str_contains(
+                    $message->getDescription($formatter, false),
+                    'select Temporary Master Password'
+                )
+            ));
 
         $this->temporaryMasterPass->sendByEmailForAllUsers($key);
     }
@@ -263,20 +328,24 @@ class TemporaryMasterPassTest extends UnitaryTestCase
                 '50'
             );
 
-        $configRequest = new ConfigRequest();
-        $configRequest->add('tempmaster_pass', '');
-        $configRequest->add('tempmaster_passkey', '');
-        $configRequest->add('tempmaster_passhash', '');
-        $configRequest->add('tempmaster_passtime', '0');
-        $configRequest->add('tempmaster_maxtime', '0');
-        $configRequest->add('tempmaster_attempts', '0');
-
-        $this->configService
-            ->expects(self::once())
-            ->method('saveBatch')
-            ->with($configRequest);
+        $this->cleanup->expects(self::once())->method('cleanup')->willReturn(true);
 
         self::assertFalse($this->temporaryMasterPass->checkKey($pass));
+    }
+
+    #[Test]
+    public function expiredTemporaryKeyValidationRequestsGuardedCleanup(): void
+    {
+        $this->configService->method('getByParam')->willReturnCallback(
+            static fn(string $param) => match ($param) {
+                'tempmaster_maxtime' => (string)(time() - 1),
+                'tempmaster_passtime' => (string)(time() - 60),
+                'tempmaster_attempts' => '0',
+                default => null,
+            }
+        );
+        $this->cleanup->expects(self::once())->method('cleanup')->willReturn(true);
+        self::assertFalse($this->temporaryMasterPass->checkKey('synthetic expired key'));
     }
 
     /**
@@ -358,6 +427,7 @@ class TemporaryMasterPassTest extends UnitaryTestCase
             );
 
         self::assertNotEmpty($this->temporaryMasterPass->create(3600));
+        self::assertTrue($this->context->getTrasientKey('_tempmasterpass') === null, 'Generated keys must not persist in session state');
     }
 
     /**
@@ -411,6 +481,7 @@ class TemporaryMasterPassTest extends UnitaryTestCase
         $this->userService = $this->createMock(UserService::class);
         $this->mailService = $this->createMock(MailService::class);
         $this->crypt = $this->createMock(CryptInterface::class);
+        $this->cleanup = $this->createMock(TemporaryKeyCleanup::class);
 
         $this->temporaryMasterPass = new TemporaryMasterPass(
             $this->config,
@@ -420,7 +491,8 @@ class TemporaryMasterPassTest extends UnitaryTestCase
             $this->userService,
             $this->mailService,
             $this->crypt,
-            new StatelessMasterKeyStore($this->context)
+            new StatelessMasterKeyStore($this->context),
+            $this->cleanup
         );
     }
 

@@ -95,6 +95,8 @@ final class ErrorUtil
     ): void {
         self::addErrorTemplate($view, $replace);
 
+        $view->assign('accessDeniedPage', $type === self::ERR_PAGE_NO_PERMISSION);
+
         $error = self::getErrorTypes($type);
 
         $view->append(

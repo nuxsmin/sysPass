@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -119,6 +119,12 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
 
             <div class="mdl-tabs__panel is-active" id="account-panel">
                 <table class="data">
+                    <?php if ($_getvar('passwordSourceName')): ?>
+                        <tr class="sp-account-field--wide">
+                            <td class="descField"><?php echo __('Password source'); ?></td>
+                            <td class="valField" id="password-source-account"><?php echo htmlspecialchars($_getvar('passwordSourceName'), ENT_QUOTES); ?></td>
+                        </tr>
+                    <?php endif; ?>
                     <tr>
                         <td class="descField"><?php
                             echo __('Name'); ?></td>
@@ -126,6 +132,7 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                             <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                                 <input id="name" name="name" type="text"
                                        required
+                                       aria-describedby="account-name-error"
                                        class="mdl-textfield__input mdl-color-text--indigo-400"
                                        maxlength="100"
                                        value="<?php
@@ -138,6 +145,8 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                                 <label class="mdl-textfield__label"
                                        for="name"><?php
                                     echo __('Account name'); ?></label>
+                                <span class="mdl-textfield__error" id="account-name-error"><?php
+                                    echo __('Required'); ?></span>
                             </div>
                         </td>
                     </tr>
@@ -173,16 +182,17 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                             </select>
                             <?php
                             if ($_getvar('addClientEnabled')): ?>
-                                <i class="material-icons btn-action btn-add-select"
+                                <button type="button" class="btn-action btn-add-select sp-account-add"
                                    title="<?php
                                    echo __('New Client'); ?>"
+                                   aria-label="<?php echo __('New Client'); ?>"
                                    data-action-route="<?php
                                    echo $_getvar('addClientRoute'); ?>"
                                    data-item-route="items/clients"
                                    data-item-dst="client_id"
                                    data-item-id="0"
-                                   data-onclick="appMgmt/show"><?php
-                                    echo $icons->add()->getIcon(); ?></i>
+                                   data-onclick="appMgmt/show"><i class="material-icons" aria-hidden="true"><?php
+                                    echo $icons->add()->getIcon(); ?></i></button>
                             <?php
                             endif; ?>
                         </td>
@@ -219,16 +229,17 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                             </select>
                             <?php
                             if ($_getvar('addCategoryEnabled')): ?>
-                                <i class="material-icons btn-action btn-add-select"
+                                <button type="button" class="btn-action btn-add-select sp-account-add"
                                    title="<?php
                                    echo __('New Category'); ?>"
+                                   aria-label="<?php echo __('New Category'); ?>"
                                    data-action-route="<?php
                                    echo $_getvar('addCategoryRoute'); ?>"
                                    data-item-route="items/categories"
                                    data-item-dst="category_id"
                                    data-item-id="0"
-                                   data-onclick="appMgmt/show"><?php
-                                    echo $icons->add()->getIcon(); ?></i>
+                                   data-onclick="appMgmt/show"><i class="material-icons" aria-hidden="true"><?php
+                                    echo $icons->add()->getIcon(); ?></i></button>
                             <?php
                             endif; ?>
                         </td>
@@ -280,7 +291,7 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                         <tr>
                             <td class="descField"><?php
                                 echo __('Password'); ?></td>
-                            <td class="valField">
+                            <td class="valField sp-account-password">
                                 <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
                                     <input id="password" name="password"
                                            type="password" required
@@ -393,18 +404,19 @@ $showCustomFields = count($_getvar('customFields', 0)) > 0;
                                 </select>
                                 <?php
                                 if ($_getvar('addTagEnabled')): ?>
-                                    <i class="material-icons btn-action btn-add-select"
+                                    <button type="button" class="btn-action btn-add-select sp-account-add"
                                        title="<?php
                                        echo __('New Tag'); ?>"
+                                       aria-label="<?php echo __('New Tag'); ?>"
                                        data-action-route="<?php
                                        echo $_getvar('addTagRoute'); ?>"
                                        data-item-route="items/tags"
                                        data-item-dst="tags"
                                        data-item-id="0"
-                                       data-onclick="appMgmt/show">
+                                       data-onclick="appMgmt/show"><i class="material-icons" aria-hidden="true">
                                         <?php
                                         echo $icons->add()->getIcon(); ?>
-                                    </i>
+                                    </i></button>
                                 <?php
                                 endif; ?>
                                 <?php

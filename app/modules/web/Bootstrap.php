@@ -38,6 +38,7 @@ use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Core\Acl\AccountPermissionException;
 use SP\Domain\Core\Acl\UnauthorizedActionException;
 use SP\Domain\Core\Acl\UnauthorizedPageException;
+use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
@@ -52,6 +53,10 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Domain\Http\Code;
 use SP\Domain\Http\Header;
+use SP\Domain\Http\Ports\RequestService;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\Presenters\Helpers\LayoutHelper;
+use SP\Modules\Web\Util\ErrorUtil;
 use SP\Util\Util;
 use Throwable;
 
@@ -153,11 +158,26 @@ final class Bootstrap extends BootstrapBase
             } catch (SessionTimeout) {
                 logger('Session timeout');
             } catch (UnauthorizedPageException|UnauthorizedActionException|AccountPermissionException $e) {
-                $this->buildResponse(
-                    $method,
-                    ActionResponse::error($e->getMessage(), $e->getHint()),
-                    $response
-                );
+                $action = $method->getAttributes(Action::class)[0]->newInstance();
+                if ($action->responseType === ResponseType::PLAIN_TEXT) {
+                    $view = $this->buildInstanceFor(TemplateInterface::class);
+                    ErrorUtil::showErrorInView($view, ErrorUtil::ERR_PAGE_NO_PERMISSION, false);
+                    if (!$this->buildInstanceFor(RequestService::class)->isAjax()) {
+                        $view->upgrade();
+                        $this->buildInstanceFor(LayoutHelper::class)->getFullLayout(
+                            'main',
+                            $this->buildInstanceFor(AclInterface::class)
+                        );
+                    }
+                    $response->header('X-SysPass-Access-Denied', '1');
+                    $response->body($view->render());
+                } else {
+                    $this->buildResponse(
+                        $method,
+                        ActionResponse::error($e->getMessage(), $e->getHint()),
+                        $response
+                    );
+                }
 
                 $response->code(Code::FORBIDDEN->value);
             } catch (ValidationException|DuplicatedItemException|AuthException $e) {

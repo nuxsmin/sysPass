@@ -32,6 +32,7 @@ use SP\Modules\Web\Html\DataGrid\Action\DataGridActionBase;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 
 use function SP\__;
+use function SP\mb_ucfirst;
 
 /**
  * @var ThemeIconsInterface $icons
@@ -58,6 +59,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
     foreach ($data->getData()->getData() as $index => $accountSearchItem):
         if ($index === 'count'): continue; endif;
         $accountSearchData = $accountSearchItem->getAccountSearchView();
+        $clientInitial = htmlspecialchars(mb_ucfirst($accountSearchData->getClientName() ?? ''), ENT_QUOTES);
         ?>
 
         <div class="account-label round shadow">
@@ -78,10 +80,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                                     echo $accountSearchItem->getColor(); ?>;"
                                           class="mdl-chip__contact mdl-color-text--white">
                                         <?php
-                                        echo htmlspecialchars(
-                                            mb_ucfirst($accountSearchData->getClientName()),
-                                            ENT_QUOTES
-                                        ); ?>
+                                        echo $clientInitial; ?>
                                     </span>
                                     <span class="mdl-chip__text"
                                           title="<?php
@@ -98,10 +97,7 @@ $favoriteRouteOff = $_getvar('favoriteRouteOff');
                                 echo $accountSearchItem->getColor(); ?>;"
                                       class="mdl-chip__contact mdl-color-text--white">
                                     <?php
-                                    echo htmlspecialchars(
-                                        mb_ucfirst($accountSearchData->getClientName()),
-                                        ENT_QUOTES
-                                    ); ?>
+                                    echo $clientInitial; ?>
                                 </span>
                                 <span class="mdl-chip__text"
                                       title="<?php

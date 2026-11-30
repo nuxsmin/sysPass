@@ -35,19 +35,46 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
+use function SP\__;
+
 $fileDto = $_getvar('fileData');
+$isImage = (bool)$_getvar('isImage');
+$fileName = $fileDto instanceof FileDto ? (string)$fileDto->name : '';
+$fileType = $fileDto instanceof FileDto ? (string)$fileDto->type : '';
+$escapedName = htmlspecialchars($fileName, ENT_QUOTES);
+$escapedType = htmlspecialchars($fileType, ENT_QUOTES);
+$closeLabel = htmlspecialchars(__('Close preview'), ENT_QUOTES);
+$popupClass = $isImage
+    ? 'image sp-dialog sp-attachment-preview sp-attachment-preview--image'
+    : 'sp-dialog sp-attachment-preview sp-attachment-preview--text';
 ?>
 
-<?php
-if ($_getvar('isImage')): ?>
-    <img alt="<?php
-    echo $fileDto->name; ?>" src="data:'<?php
-    echo $fileDto->type; ?>;base64, <?php
-    echo $_getvar('data'); ?>" border="0"/>
-    <div class="title"><?php
-    echo htmlspecialchars($fileDto->name, ENT_QUOTES); ?></div><?php
-else: ?>
-    <pre><?php
-        echo $_getvar('data'); ?></pre>
-<?php
-endif; ?>
+<div id="box-popup"
+     class="<?php echo $popupClass; ?>"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="box-popup-title">
+    <div class="sp-attachment-preview__header">
+        <div class="title"
+             id="box-popup-title"
+             role="heading"
+             aria-level="2"><?php echo $escapedName; ?></div>
+        <button type="button"
+                class="btn-popup-close sp-attachment-preview__close"
+                title="<?php echo $closeLabel; ?>"
+                aria-label="<?php echo $closeLabel; ?>">
+            <i class="material-icons" aria-hidden="true">close</i>
+        </button>
+    </div>
+
+    <div class="sp-attachment-preview__body">
+        <?php if ($isImage): ?>
+            <img class="sp-attachment-preview__img"
+                 alt="<?php echo $escapedName; ?>"
+                 src="data:<?php echo $escapedType; ?>;base64,<?php echo htmlspecialchars(trim((string)$_getvar('data')), ENT_QUOTES); ?>"/>
+        <?php else: ?>
+            <pre class="sp-attachment-preview__pre"><?php echo (string)$_getvar('data'); ?></pre>
+        <?php endif; ?>
+    </div>
+</div>
+

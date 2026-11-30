@@ -53,9 +53,11 @@ use function SP\__;
                 <td class="valField">
                     <div class="account-permissions">
                         <div class="tag-list-box">
+                            <?php if (!$_getvar('isView')): ?><label for="other_users_view"><?php else: ?><span><?php endif; ?><?php echo __('Users') . ' - ' . __('View'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
                             <?php
                             if (!$_getvar('isView')): ?>
                                 <select id="other_users_view"
+                                        aria-label="<?php echo htmlspecialchars(__('Users') . ' - ' . __('View'), ENT_QUOTES); ?>"
                                         name="other_users_view[]"
                                         multiple="multiple"
                                         class="select-box-tags" <?php
@@ -106,9 +108,11 @@ use function SP\__;
                         </div>
 
                         <div class="tag-list-box">
+                            <?php if (!$_getvar('isView')): ?><label for="other_users_edit"><?php else: ?><span><?php endif; ?><?php echo __('Users') . ' - ' . __('Edit'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
                             <?php
                             if (!$_getvar('isView')): ?>
                                 <select id="other_users_edit"
+                                        aria-label="<?php echo htmlspecialchars(__('Users') . ' - ' . __('Edit'), ENT_QUOTES); ?>"
                                         name="other_users_edit[]"
                                         multiple="multiple"
                                         class="select-box-tags" <?php
@@ -166,9 +170,11 @@ use function SP\__;
                 <td class="valField">
                     <div class="account-permissions">
                         <div class="tag-list-box">
+                            <?php if (!$_getvar('isView')): ?><label for="other_usergroups_view"><?php else: ?><span><?php endif; ?><?php echo __('Groups') . ' - ' . __('View'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
                             <?php
                             if (!$_getvar('isView')): ?>
                                 <select id="other_usergroups_view"
+                                        aria-label="<?php echo htmlspecialchars(__('Groups') . ' - ' . __('View'), ENT_QUOTES); ?>"
                                         name="other_usergroups_view[]"
                                         multiple="multiple"
                                         class="select-box-tags" <?php
@@ -222,9 +228,11 @@ use function SP\__;
                         </div>
 
                         <div class="tag-list-box">
+                            <?php if (!$_getvar('isView')): ?><label for="other_usergroups_edit"><?php else: ?><span><?php endif; ?><?php echo __('Groups') . ' - ' . __('Edit'); ?><?php if (!$_getvar('isView')): ?></label><?php else: ?></span><?php endif; ?>
                             <?php
                             if (!$_getvar('isView')): ?>
                                 <select id="other_usergroups_edit"
+                                        aria-label="<?php echo htmlspecialchars(__('Groups') . ' - ' . __('Edit'), ENT_QUOTES); ?>"
                                         name="other_usergroups_edit[]"
                                         multiple="multiple"
                                         class="select-box-tags" <?php
@@ -302,7 +310,7 @@ use function SP\__;
         ): ?>
             <tr>
                 <td class="descField"><?php
-                    echo __('Owner'); ?></td>
+                    ?><label for="owner_id"><?php echo __('Owner'); ?></label></td>
                 <td class="valField">
                     <select id="owner_id" name="owner_id"
                             class="select-box" <?php
@@ -336,7 +344,7 @@ use function SP\__;
         ): ?>
             <tr>
                 <td class="descField"><?php
-                    echo __('Main Group'); ?></td>
+                    ?><label for="main_usergroup_id"><?php echo __('Main Group'); ?></label></td>
                 <td class="valField">
                     <select id="main_usergroup_id" name="main_usergroup_id"
                             class="select-box" <?php
@@ -374,7 +382,7 @@ use function SP\__;
                         <input name="private_enabled" type="checkbox"
                                id="private_enabled"
                                class="mdl-switch__input" <?php
-                        echo $checked ? 'checked' : '';
+                        echo $checked ? 'checked ' : '';
                         echo $_getvar('disabled'); ?>/>
                         <span class="mdl-switch__label"><?php
                             echo __('Private'); ?></span>
@@ -398,7 +406,7 @@ use function SP\__;
                         <input name="private_group_enabled" type="checkbox"
                                id="private_group_enabled"
                                class="mdl-switch__input" <?php
-                        echo $checked ? 'checked' : '';
+                        echo $checked ? 'checked ' : '';
                         echo $_getvar('disabled'); ?>/>
                         <span class="mdl-switch__label"><?php
                             echo __('Private for Group'); ?></span>

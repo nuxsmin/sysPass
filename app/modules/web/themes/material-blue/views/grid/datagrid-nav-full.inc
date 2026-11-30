@@ -1,5 +1,7 @@
 <?php
 /**
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
  * @var SP\Modules\Web\Html\DataGrid\DataGridInterface $data
  * @var TemplateInterface $this
  * @var callable $_getvar
@@ -24,7 +26,7 @@ $pager = $data->getPager();
         <?php endif; ?>
     </div>
     <div class="pager-right">
-        <?php if ($pager->getLimitStart() > 1): ?>
+        <?php if ($pager->getLimitStart() > 0): ?>
             <i id="btn-pager-first"
                class="btn-action-pager material-icons <?php echo $pager->getIconFirst()->getClass(); ?>"
                data-action-id="<?php echo $pager->getSourceAction()->getId(); ?>"

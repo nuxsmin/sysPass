@@ -1,0 +1,19 @@
+/* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+.sp-management-tabs .tab-actions > ul > .sp-management-menu {
+    position: relative;
+}
+
+.sp-management-tabs .mdl-checkbox.is-indeterminate .mdl-checkbox__box-outline {
+    border-color: var(--sp-accent);
+    background: var(--sp-accent);
+}
+
+.sp-management-tabs .mdl-checkbox.is-indeterminate .mdl-checkbox__box-outline::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 6px;
+    height: 2px;
+    background: var(--sp-on-accent);
+}

@@ -46,6 +46,7 @@ use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
+use SP\Domain\Crypt\Ports\TemporaryKeyCleanup;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
@@ -82,6 +83,7 @@ final class TemporaryMasterPass extends Service implements TemporaryMasterPassSe
         private readonly MailService    $mailService,
         private readonly CryptInterface $crypt,
         private readonly MasterKeyStore $masterKeyStore,
+        private readonly TemporaryKeyCleanup $temporaryKeyCleanup,
     ) {
         parent::__construct($config, $eventDispatcher, $context);
     }
@@ -116,9 +118,6 @@ final class TemporaryMasterPass extends Service implements TemporaryMasterPassSe
             $configRequest->add(self::PARAM_ATTEMPTS, '0');
 
             $this->configService->saveBatch($configRequest);
-
-            // Guardar la clave temporal hasta que finalice la sesión
-            $this->context->setTemporaryMasterPass($randomKey);
 
             $this->eventDispatcher->notify(
                 'create.tempMasterPassword',
@@ -165,7 +164,7 @@ final class TemporaryMasterPass extends Service implements TemporaryMasterPassSe
             $attempts = (int)$this->configService->getByParam(self::PARAM_ATTEMPTS);
 
             if ($attempts >= self::MAX_ATTEMPTS
-                || (!empty($passTime) && time() > $passMaxTime)
+                || $passTime <= 0 || time() >= $passMaxTime
             ) {
                 $this->expire();
 
@@ -189,28 +188,43 @@ final class TemporaryMasterPass extends Service implements TemporaryMasterPassSe
         }
     }
 
+    public function isCurrentKey(string $key): bool
+    {
+        try {
+            $maxTime = (int)$this->configService->getByParam(self::PARAM_MAX_TIME);
+            $created = (int)$this->configService->getByParam(self::PARAM_TIME);
+            $attempts = (int)$this->configService->getByParam(self::PARAM_ATTEMPTS);
+            if ($maxTime === 0 || $created <= 0 || time() >= $maxTime || $attempts >= self::MAX_ATTEMPTS) {
+                return false;
+            }
+
+            $hash = $this->configService->getByParam(self::PARAM_HASH);
+            return is_string($hash) && $hash !== '' && Hash::checkHashKey($key, $hash);
+        } catch (NoSuchItemException) {
+            return false;
+        } catch (Exception $e) {
+            throw new ServiceException(__u('Error while checking the temporary password'));
+        }
+    }
+
     /**
      * @throws ServiceException
      */
     protected function expire(): void
     {
-        $configRequest = new ConfigRequest();
-        $configRequest->add(self::PARAM_PASS, '');
-        $configRequest->add(self::PARAM_KEY, '');
-        $configRequest->add(self::PARAM_HASH, '');
-        $configRequest->add(self::PARAM_TIME, '0');
-        $configRequest->add(self::PARAM_MAX_TIME, '0');
-        $configRequest->add(self::PARAM_ATTEMPTS, '0');
+        $this->cleanupExpired();
+    }
 
-        $this->configService->saveBatch($configRequest);
-
-        $this->eventDispatcher->notify(
-            'expire.tempMasterPassword',
-            new Event(
-                $this,
-                EventMessage::build()->addDescription(__u('Temporary password expired'))
-            )
-        );
+    public function cleanupExpired(): bool
+    {
+        if ($this->temporaryKeyCleanup->cleanup()) {
+            $this->eventDispatcher->notify(
+                'expire.tempMasterPassword',
+                new Event($this, EventMessage::build()->addDescription(__u('Temporary password expired')))
+            );
+            return true;
+        }
+        return false;
     }
 
     /**
@@ -236,13 +250,13 @@ final class TemporaryMasterPass extends Service implements TemporaryMasterPassSe
     private function getMessageForEmail(string $key): MailMessage
     {
         $mailMessage = new MailMessage();
-        $mailMessage->setTitle(sprintf(__u('%s Master Password'), AppInfoInterface::APP_NAME));
+        $mailMessage->setTitle(sprintf(__u('%s Temporary Master Password'), AppInfoInterface::APP_NAME));
         $mailMessage->addDescription(
             __u(
-                'A new sysPass master password has been generated, so next time you log into the application it will be requested.'
+                'A temporary Master Password has been generated. When prompted at login, select Temporary Master Password and enter the password below.'
             )
         );
-        $mailMessage->addDescription(sprintf(__u('The new Master Password is: %s'), $key));
+        $mailMessage->addDescription(sprintf(__u('The temporary Master Password is: %s'), $key));
         $mailMessage->addDescription(sprintf(__u('This password will be valid until: %s'), date('r', $this->maxTime)));
         $mailMessage->addDescription(__u('Please, don\'t forget to log in as soon as possible to save the changes.'));
 

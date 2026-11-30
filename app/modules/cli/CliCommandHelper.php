@@ -28,6 +28,7 @@ namespace SP\Modules\Cli;
 use SP\Modules\Cli\Commands\BackupCommand;
 use SP\Modules\Cli\Commands\CommandBase;
 use SP\Modules\Cli\Commands\Crypt\UpdateMasterPasswordCommand;
+use SP\Modules\Cli\Commands\Crypt\CleanupTemporaryKeyCommand;
 use SP\Modules\Cli\Commands\InstallCommand;
 
 /**
@@ -43,12 +44,14 @@ final class CliCommandHelper
     public function __construct(
         InstallCommand $installCommand,
         BackupCommand $backupCommand,
-        UpdateMasterPasswordCommand $updateMasterPasswordCommand
+        UpdateMasterPasswordCommand $updateMasterPasswordCommand,
+        CleanupTemporaryKeyCommand $cleanupTemporaryKeyCommand
     ) {
         $this->commands = [
             $installCommand,
             $backupCommand,
             $updateMasterPasswordCommand,
+            $cleanupTemporaryKeyCommand,
         ];
     }
 

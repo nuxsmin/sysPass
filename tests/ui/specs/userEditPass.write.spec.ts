@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import { FIXTURE } from '../src/fixture';
 import { loginThroughUi } from '../src/login';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
@@ -8,6 +10,34 @@ interface LoginAttemptResponse {
   status?: string;
   description?: string;
 }
+
+test('temporary password is displayed once and does not reappear in settings', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.configManager);
+    const form = page.locator('#frmTempMasterPass');
+    const panelId = await form.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]').getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    const responsePromise = page.waitForResponse((response) =>
+      response.request().method() === 'POST' && parseActionRoute(response.url()) === 'configEncryption/saveTemp');
+    await page.locator('button[form="frmTempMasterPass"]').click();
+    const response = await responsePromise;
+    const result = (await response.json()) as { status?: string; data?: { temporaryPassword?: string } };
+    const key = result.data?.temporaryPassword ?? '';
+    expect(result.status).toBe('OK');
+    expect(Boolean(key)).toBe(true);
+    await expect(page.locator('#temporary-key-once')).toBeVisible();
+    expect((await page.locator('#temporary-key-once').textContent()) === key).toBe(true);
+    await page.locator('#temporary-key-once').locator('xpath=ancestor::*[@role="dialog"]').locator('#positive').click();
+    await expect(page.locator('#temporary-key-once')).toHaveCount(0);
+    await page.reload();
+    expect((await page.content()).includes(key)).toBe(false);
+  } finally {
+    tracker.dispose();
+  }
+});
 
 async function submitLoginAttempt(
   page: import('@playwright/test').Page,
@@ -168,8 +198,7 @@ test('admin user password save changes a disposable user password and closes the
     expect(oldLoginResult.description).toBe('Wrong login');
     await expect(isolatedPage.page.locator('.toast-error').filter({ hasText: 'Wrong login' })).toBeVisible();
 
-    // 2. New password passes DatabaseAuth and LoginUser, stopping only at LoginMasterPass::loadCurrent (NotSet)
-    // because user/saveCreate does not seed mPass/mKey and LoginController flattens LoginStatus codes to ERROR.
+    // 2. The new password is accepted, but the missing vault requires a Master Password prompt.
     const newLoginResult = await submitLoginAttempt(isolatedPage.page, disposableLogin, newPassword);
     expect(newLoginResult.status).toBe('ERROR');
     expect(newLoginResult.description).toBe('The Master Password either is not saved or is wrong');
@@ -178,6 +207,150 @@ test('admin user password save changes a disposable user password and closes the
         .locator('.toast-error')
         .filter({ hasText: 'The Master Password either is not saved or is wrong' }),
     ).toBeVisible();
+    await expect(isolatedPage.page.locator('#mpass')).toBeVisible();
+    await expect(isolatedPage.page.locator('#masterpass-type-hint')).toContainText('Temporary Master Password');
+    const tempCreate = await page.request.post('/index.php?r=configEncryption/saveTemp', {
+      headers: { 'X-CSRF': security.csrf },
+      form: { temporary_masterpass_maxtime: '3600', sk: security.sk, isAjax: '1' },
+    });
+    const temporaryResult = (await tempCreate.json()) as { status?: string; data?: { temporaryPassword?: string } };
+    expect(temporaryResult.status).toBe('OK');
+    const temporaryKey = temporaryResult.data?.temporaryPassword ?? '';
+    expect(Boolean(temporaryKey)).toBe(true);
+    expect(tempCreate.headers()['cache-control']).toContain('no-store');
+    const settings = await page.request.get(`/index.php?r=configManager/index&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    expect(settings.status()).toBe(200);
+    expect((await settings.text()).includes(temporaryKey), 'temporary key must not persist in settings').toBe(false);
+    await isolatedPage.page.locator('#user').fill(disposableLogin);
+    await isolatedPage.page.locator('#pass').fill(newPassword);
+    await isolatedPage.page.locator('#pass').press('Tab');
+    await isolatedPage.page.locator('#masterpass_type').selectOption('temporary');
+    await isolatedPage.page.locator('#mpass').fill(temporaryKey);
+    await isolatedPage.page.locator('#mpass').press('Tab');
+    await isolatedPage.page.locator('#btnLogin').click();
+    await expect(isolatedPage.page.locator('#content')).toBeVisible();
+
+    const otherContext = await context.browser()!.newContext({ baseURL: new URL(page.url()).origin });
+    try {
+      const otherPage = await otherContext.newPage();
+      await loginThroughUi(otherPage, FIXTURE.credentials.admin);
+      await expect(otherPage.locator('#content')).toBeVisible();
+      const otherEnvironment = await otherPage.request.get('/index.php?r=bootstrap/getEnvironment&isAjax=1');
+      const otherData = (await otherEnvironment.json()) as { data?: { csrf?: string } };
+      const otherCsrf = otherData.data?.csrf ?? '';
+      const replacement = await otherPage.request.post('/index.php?r=configEncryption/saveTemp', {
+        headers: { 'X-CSRF': otherCsrf },
+        form: { temporary_masterpass_maxtime: '3600', isAjax: '1' },
+      });
+      const replacementResult = (await replacement.json()) as { status?: string; description?: string };
+      expect(replacementResult.status, replacementResult.description).toBe('OK');
+      const staleSettings = await page.request.get(`/index.php?r=configManager/index&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+      const stalePresent = (await staleSettings.text()).includes(temporaryKey);
+      expect(stalePresent, 'a replaced temporary key must not remain visible').toBe(false);
+    } finally {
+      await otherContext.close();
+    }
+    // Reset the password again after the user has acquired a vault.
+    await control.click();
+    await expect(form).toBeVisible();
+    const nextPassword = `NextPass-${suffix}-eF3!`;
+    await form.locator('[name="password"]').fill(nextPassword);
+    await form.locator('[name="password"]').press('Tab');
+    await form.locator('[name="password_repeat"]').fill(nextPassword);
+    await form.locator('[name="password_repeat"]').press('Tab');
+    const secondSave = page.waitForResponse(
+      (response) => response.request().method() === 'POST' && new URL(response.url()).searchParams.get('r') === saveRoute,
+    );
+    await page.locator('button[form="frmUpdUsrPass"]').click();
+    expect(((await (await secondSave).json()) as { status?: string }).status).toBe('OK');
+
+    const resetLogin = await submitLoginAttempt(isolatedPage.page, disposableLogin, nextPassword);
+    expect(resetLogin.status).toBe('ERROR');
+    await expect(isolatedPage.page.locator('#oldpass')).toBeVisible();
+    await expect(isolatedPage.page.locator('#mpass')).toBeVisible();
+    await isolatedPage.page.locator('#user').fill(disposableLogin);
+    await isolatedPage.page.locator('#pass').fill(nextPassword);
+    await isolatedPage.page.locator('#pass').press('Tab');
+    await isolatedPage.page.locator('#oldpass').fill(newPassword);
+    await isolatedPage.page.locator('#oldpass').press('Tab');
+    await isolatedPage.page.locator('#mpass').fill('incorrect synthetic master');
+    await isolatedPage.page.locator('#mpass').press('Tab');
+    const ambiguousResponse = isolatedPage.page.waitForResponse(
+      (response) => response.request().method() === 'POST' && parseActionRoute(response.url()) === 'login/login',
+    );
+    await isolatedPage.page.locator('#btnLogin').click();
+    const ambiguousResult = (await (await ambiguousResponse).json()) as LoginAttemptResponse;
+    expect(ambiguousResult.status).toBe('ERROR');
+    expect(ambiguousResult.description).toBe('Enter either your previous password or your Master Password, not both');
+    await expect(isolatedPage.page.locator('#oldpass')).toBeVisible();
+    await expect(isolatedPage.page.locator('#mpass')).toBeVisible();
+    await isolatedPage.page.locator('#user').fill(disposableLogin);
+    await isolatedPage.page.locator('#pass').fill(nextPassword);
+    await isolatedPage.page.locator('#pass').press('Tab');
+    await isolatedPage.page.locator('#oldpass').fill('incorrect synthetic password');
+    await isolatedPage.page.locator('#oldpass').press('Tab');
+    const failedRetry = isolatedPage.page.waitForResponse(
+      (response) => response.request().method() === 'POST' && parseActionRoute(response.url()) === 'login/login',
+    );
+    await isolatedPage.page.locator('#btnLogin').click();
+    expect(((await (await failedRetry).json()) as LoginAttemptResponse).status).toBe('ERROR');
+    await expect(isolatedPage.page.locator('#oldpass')).toBeVisible();
+    await expect(isolatedPage.page.locator('#mpass')).toBeVisible();
+    await isolatedPage.page.locator('#user').fill(disposableLogin);
+    await isolatedPage.page.locator('#pass').fill(nextPassword);
+    await isolatedPage.page.locator('#pass').press('Tab');
+    await isolatedPage.page.locator('#mpass').fill('incorrect synthetic master');
+    await isolatedPage.page.locator('#mpass').press('Tab');
+    const failedMaster = isolatedPage.page.waitForResponse(
+      (response) => response.request().method() === 'POST' && parseActionRoute(response.url()) === 'login/login',
+    );
+    await isolatedPage.page.locator('#btnLogin').click();
+    expect(((await (await failedMaster).json()) as LoginAttemptResponse).status).toBe('ERROR');
+    await expect(isolatedPage.page.locator('#oldpass')).toBeVisible();
+    await expect(isolatedPage.page.locator('#mpass')).toBeVisible();
+    await isolatedPage.page.locator('#user').fill(disposableLogin);
+    await isolatedPage.page.locator('#pass').fill(nextPassword);
+    await isolatedPage.page.locator('#pass').press('Tab');
+    await isolatedPage.page.locator('#mpass').fill(FIXTURE.credentials.admin.masterPassword);
+    await isolatedPage.page.locator('#mpass').press('Tab');
+    await isolatedPage.page.locator('#btnLogin').click();
+    await expect(isolatedPage.page.locator('#content')).toBeVisible();
+
+    // A later reset can also be recovered with the previous login password.
+    await control.click();
+    await expect(form).toBeVisible();
+    const finalPassword = `FinalPass-${suffix}-gH4!`;
+    await form.locator('[name="password"]').fill(finalPassword);
+    await form.locator('[name="password"]').press('Tab');
+    await form.locator('[name="password_repeat"]').fill(finalPassword);
+    await form.locator('[name="password_repeat"]').press('Tab');
+    const thirdSave = page.waitForResponse(
+      (response) => response.request().method() === 'POST' && new URL(response.url()).searchParams.get('r') === saveRoute,
+    );
+    await page.locator('button[form="frmUpdUsrPass"]').click();
+    expect(((await (await thirdSave).json()) as { status?: string }).status).toBe('OK');
+    expect((await submitLoginAttempt(isolatedPage.page, disposableLogin, finalPassword)).status).toBe('ERROR');
+    await expect(isolatedPage.page.locator('#oldpass')).toBeVisible();
+    await isolatedPage.page.locator('#user').fill(disposableLogin);
+    await isolatedPage.page.locator('#pass').fill(finalPassword);
+    await isolatedPage.page.locator('#pass').press('Tab');
+    await isolatedPage.page.locator('#oldpass').fill(nextPassword);
+    await isolatedPage.page.locator('#oldpass').press('Tab');
+    const finalResponse = isolatedPage.page.waitForResponse(
+      (response) => response.request().method() === 'POST' && parseActionRoute(response.url()) === 'login/login',
+    );
+    await isolatedPage.page.locator('#btnLogin').click();
+    const loginResponse = await finalResponse;
+    const outcome = loginResponse.json().then((body: { status?: unknown }) =>
+      ['OK', 'ERROR', 'WARNING'].includes(String(body.status)) ? String(body.status) : 'unknown',
+    ).catch(() => 'unavailable');
+    try {
+      await expect(isolatedPage.page.locator('#content')).toBeVisible();
+    } catch {
+      const currentRoute = new URL(isolatedPage.page.url()).searchParams.get('r');
+      const safeRoute = ['index', 'login', 'login/index'].includes(currentRoute ?? '') ? currentRoute : 'other';
+      throw new Error(`Previous-password recovery: HTTP ${loginResponse.status()}, status ${await outcome}, route ${safeRoute}`);
+    }
 
     const cleanupResponse = await page.request.get(
       `/index.php?r=user/delete/${createdId}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,

@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Core\Acl\Acl;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Config\Ports\ConfigDataInterface;
@@ -45,6 +46,7 @@ use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\ItemPreset\Models\AccountPrivate;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
+use SP\Domain\Storage\Ports\FileCacheService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
@@ -78,6 +80,54 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
                 'getPublinksMaxViews' => 3,
             ]
         );
+    }
+
+    #[Test]
+    public function historyAccessTracksLivePrivacyAcrossTransitionsDespiteCachedGrant(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccViewPass(true)->setAccViewHistory(true);
+        $viewer = $this->seedUser($pdo, 'history_privacy_viewer', 5, $profile);
+        $owner = $this->seedUser($pdo, 'history_privacy_owner', 5, $profile);
+        $accountId = $this->seedAccount($pdo, 'History Privacy Live', $owner->id, 5, null, 0, 1);
+        $historyId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic History Privacy', $owner->id, 5, 'synthetic-pass', 1, 0, '2026-01-10 00:00:00');
+        $stale = new AccountPermission(AclActionsInterface::ACCOUNT_HISTORY_VIEW, true);
+        $stale->setCompiledAccountAccess(true)->setResultView(true)->setTime(time() + 3600);
+        $cache = $this->createMock(FileCacheService::class);
+        $cache->expects(self::never())->method('load')->willReturn($stale);
+        $cache->expects(self::never())->method('save');
+
+        $allowed = $this->dispatchAsUser('get', 'account/viewHistory/' . $historyId, $viewer, $profile, [], [], $cache);
+        $this->assertResponseWasDispatched($allowed);
+        self::assertStringContainsString('Synthetic History Privacy', $allowed['body']);
+        foreach (['viewPassHistory', 'copyPassHistory'] as $action) {
+            $pass = $this->dispatchAsUser('post', 'account/' . $action . '/' . $historyId, $viewer, $profile);
+            self::assertSame('OK', $this->decodeJson($pass['body'])['status'] ?? null);
+            self::assertStringContainsString('synthetic-pass', $pass['body']);
+        }
+
+        foreach ([[1, 1], [1, 0]] as [$isPrivate, $isPrivateGroup]) {
+            $pdo->prepare('UPDATE Account SET isPrivate = ?, isPrivateGroup = ? WHERE id = ?')
+                ->execute([$isPrivate, $isPrivateGroup, $accountId]);
+            $denied = $this->dispatchAsUser('get', 'account/viewHistory/' . $historyId, $viewer, $profile, [], [], $cache);
+            self::assertStringContainsString(self::DENIED_PAGE, $denied['body']);
+            self::assertStringNotContainsString('Synthetic History Privacy', $denied['body']);
+            foreach (['viewPassHistory', 'copyPassHistory'] as $action) {
+                $pass = $this->dispatchAsUser('post', 'account/' . $action . '/' . $historyId, $viewer, $profile);
+                self::assertSame('ERROR', $this->decodeJson($pass['body'])['status'] ?? null);
+                self::assertStringNotContainsString('synthetic-pass', $pass['body']);
+            }
+        }
+
+        $deletedId = $this->seedAccountHistory($pdo, null, 9912, 'Deleted Privacy Snapshot', $owner->id, 5, 'synthetic-deleted-pass', 0, 1, null, 1, 0);
+        foreach (['viewPassHistory', 'copyPassHistory'] as $action) {
+            $denied = $this->dispatchAsUser('post', 'account/' . $action . '/' . $deletedId, $viewer, $profile);
+            self::assertSame('ERROR', $this->decodeJson($denied['body'])['status'] ?? null);
+            self::assertStringNotContainsString('synthetic-deleted-pass', $denied['body']);
+            $allowed = $this->dispatchAsUser('post', 'account/' . $action . '/' . $deletedId, $owner, $profile);
+            self::assertSame('OK', $this->decodeJson($allowed['body'])['status'] ?? null);
+            self::assertStringContainsString('synthetic-deleted-pass', $allowed['body']);
+        }
     }
 
     #[Test]
@@ -128,7 +178,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             0
         );
         $resLivePrivDenied = $this->dispatchAsUser('get', 'account/viewHistory/' . $stalePermissiveHistId, $user, $viewHistProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resLivePrivDenied['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resLivePrivDenied['body']);
         self::assertStringNotContainsString('Old Public Snap', $resLivePrivDenied['body']);
 
         //    2b. Snapshot was restrictive (otherUser, isPrivate=1), live Account is now non-private shared with user -> ALLOWED
@@ -163,31 +213,31 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('Deleted Priv Owner Snap', $resOwnDeleted['body']);
 
         $resOtherDeletedPriv = $this->dispatchAsUser('get', 'account/viewHistory/' . $deletedOtherPrivHistId, $user, $viewHistProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resOtherDeletedPriv['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resOtherDeletedPriv['body']);
         self::assertStringNotContainsString('Deleted Other Priv Snap', $resOtherDeletedPriv['body']);
 
         $resOtherDeletedGrp = $this->dispatchAsUser('get', 'account/viewHistory/' . $deletedOtherPrivGrpHistId, $user, $viewHistProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resOtherDeletedGrp['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resOtherDeletedGrp['body']);
         self::assertStringNotContainsString('Deleted Other PrivGroup Snap', $resOtherDeletedGrp['body']);
 
         // 3a. Missing deletion snapshot (only isModify=1 exists, no live Account): fail closed even for AdminApp!
         $orphanModifyOnlyHistId = $this->seedAccountHistory($pdo, null, 9004, 'Orphan Modify Snap', $user->id, 5, 'p9004', 1, 0);
         $resOrphanAdmin = $this->dispatchAsUser('get', 'account/viewHistory/' . $orphanModifyOnlyHistId, $appAdminUser, $appAdminProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resOrphanAdmin['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resOrphanAdmin['body']);
         self::assertStringNotContainsString('Orphan Modify Snap', $resOrphanAdmin['body']);
 
         // 3b. Ambiguous deletion snapshots (2 isDeleted=1 rows for same accountId): fail closed even for owner/AdminApp!
         $ambigDel1 = $this->seedAccountHistory($pdo, null, 9005, 'Ambiguous Del One', $user->id, 5, 'p9005a', 0, 1);
         $this->seedAccountHistory($pdo, null, 9005, 'Ambiguous Del Two', $user->id, 5, 'p9005b', 0, 1);
         $resAmbigAdmin = $this->dispatchAsUser('get', 'account/viewHistory/' . $ambigDel1, $appAdminUser, $appAdminProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resAmbigAdmin['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resAmbigAdmin['body']);
         self::assertStringNotContainsString('Ambiguous Del One', $resAmbigAdmin['body']);
 
         // 3c. Corrupt deletion snapshot (empty pass with parentId=0): fail closed even for AdminApp!
         $corruptDelId = $this->seedAccountHistory($pdo, null, 9006, 'Corrupt Empty Pass Snap', $user->id, 5, '', 0, 1);
         $pdo->prepare('UPDATE AccountHistory SET pass = ?, `key` = ? WHERE id = ?')->execute(['', '', $corruptDelId]);
         $resCorruptAdmin = $this->dispatchAsUser('get', 'account/viewHistory/' . $corruptDelId, $appAdminUser, $appAdminProfile);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $resCorruptAdmin['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $resCorruptAdmin['body']);
         self::assertStringNotContainsString('Corrupt Empty Pass Snap', $resCorruptAdmin['body']);
     }
 
@@ -616,6 +666,38 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function bulkEditAndHistoryRestoreRejectAnIneligibleClient(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmAccounts(true)->setAccView(true)->setAccEdit(true)->setAccViewHistory(true);
+        $user = $this->seedUser($pdo, 'bulk_client_visibility', 5, $profile);
+        $target = $this->seedAccount($pdo, 'Eligibility Target', $user->id, 5);
+        $other = $this->seedAccount($pdo, 'Hidden Client Owner', 1, 1);
+        $pdo->exec("INSERT INTO Client (name, hash, description, isGlobal) VALUES ('History Hidden Client', 'history-hidden-client', '', 0)");
+        $clientId = (int)$pdo->lastInsertId();
+        $pdo->prepare('UPDATE Account SET clientId = ? WHERE id = ?')->execute([$clientId, $other]);
+        $history = $this->seedAccountHistory($pdo, null, $target, 'Historical Target', $user->id, 5, 'synthetic-pass');
+        $pdo->prepare('UPDATE AccountHistory SET clientId = ? WHERE id = ?')->execute([$clientId, $history]);
+
+        $form = $this->dispatchAsUser('post', 'accountManager/bulkEdit', $user, $profile, [], [
+            'items' => [$target],
+        ]);
+        $formJson = $this->assertJsonOk($form);
+        self::assertStringNotContainsString('History Hidden Client', $formJson['data']['html'] ?? '');
+
+        $bulk = $this->dispatchAsUser('post', 'accountManager/saveBulkEdit', $user, $profile, [], [
+            'itemsId' => (string)$target, 'client_id' => (string)$clientId, 'delete_history' => 'true',
+        ]);
+        self::assertSame('ERROR', $this->decodeJson($bulk['body'])['status'] ?? null);
+        self::assertSame(1, (int)$this->fetchValue('SELECT clientId FROM Account WHERE id = ' . $target));
+        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $history));
+
+        $restore = $this->dispatchAsUser('post', 'account/saveEditRestore/' . $history . '/' . $target, $user, $profile);
+        self::assertSame('ERROR', $this->decodeJson($restore['body'])['status'] ?? null);
+        self::assertSame(1, (int)$this->fetchValue('SELECT clientId FROM Account WHERE id = ' . $target));
+    }
+
+    #[Test]
     public function bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup(): void
     {
         $pdo = getDbHandler()->getConnection();
@@ -629,6 +711,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             ->setAccViewHistory(true);
         $mgrUser = $this->seedUser($pdo, 'bulk_mgr', 5, $mgrProfile);
         $otherUser = $this->seedUser($pdo, 'bulk_other', 6, $mgrProfile);
+        $pdo->exec('UPDATE Client SET isGlobal = 1 WHERE id = 2');
 
         $a1 = $this->seedAccount($pdo, 'Bulk A1', $mgrUser->id, 5);
         $a2 = $this->seedAccount($pdo, 'Bulk A2', $mgrUser->id, 5);
@@ -780,7 +863,8 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         UserDto     $user,
         ProfileData $profile,
         array       $paramsGet = [],
-        array       $paramsPost = []
+        array       $paramsPost = [],
+        ?FileCacheService $fileCache = null
     ): array {
         $context = $this->buildSessionContext($user, $profile);
         $configData = self::createConfiguredStub(ConfigDataInterface::class, $this->getConfigData());
@@ -799,7 +883,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
                 AclInterface::class => autowire(Acl::class)
                     ->constructorParameter('actions', get(ActionsInterface::class)),
                 AccountAclService::class => autowire(AccountAcl::class)
-                    ->constructorParameter('fileCache', null),
+                    ->constructorParameter('fileCache', $fileCache),
             ]
         );
     }

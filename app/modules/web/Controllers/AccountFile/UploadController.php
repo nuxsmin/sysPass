@@ -153,7 +153,7 @@ final class UploadController extends ControllerBase
             'upload.accountFile',
             new Event(
                 $this,
-                static function () use ($accountId, $fileData): EventMessage {
+                function () use ($accountId, $fileData): EventMessage {
                     $account = $this->accountService->getByIdEnriched($accountId);
 
                     return EventMessage::build()

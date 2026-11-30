@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 import test from "node:test";
@@ -78,6 +79,17 @@ function makeNode(tag, attrs = {}) {
         }
     };
 }
+
+test('account view initializes public-link password controls', function () {
+    const publicLink = {length: 1};
+    const empty = {length: 0};
+    const initialized = [];
+    globalThis.$ = (selector) => selector === '#actions.public-link' ? publicLink : empty;
+    globalThis.sysPassApp = {theme: {passwordDetect: node => initialized.push(node)}};
+    const triggers = globalThis.sysPass.Triggers({info() {}, debug() {}});
+    triggers.views.account();
+    assert.deepEqual(initialized, [publicLink]);
+});
 
 test("views.upgrade syncs #btnChange aria-disabled and toggles invalid styling on input, change, and invalid events", function () {
     const keyWrap = makeNode("div", {class: "mdl-textfield"});
@@ -174,3 +186,60 @@ test("selectDetect forwards aria-describedby from original select to selectize c
 
     assert.equal(controlInput.attr("aria-describedby"), "sitelang-hint");
 });
+
+test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/view/{id} when history is empty", function () {
+    const bodyListeners = {};
+    const bodyEl = {
+        on(events, selector, fn) {
+            events.split(/\s+/).filter(Boolean).forEach((ev) => {
+                const name = ev.split(".")[0];
+                bodyListeners[name] = bodyListeners[name] || [];
+                bodyListeners[name].push({selector, fn});
+            });
+            return this;
+        }
+    };
+
+    const formEl = makeNode("form", {id: "frmEditPass", "data-item-id": "42"});
+    formEl.length = 1;
+
+    const accountPage = makeNode("div", {class: "data-container sp-account-page sp-account-editpass-page"});
+    accountPage.length = 1;
+    accountPage.find = (sel) => {
+        if (sel === '#frmAccount[data-action-route="account/saveCreate"]') return {length: 0};
+        if (sel === "#frmEditPass[data-item-id]") return formEl;
+        return {length: 0};
+    };
+
+    const backBtn = makeNode("button", {id: "btnBack", class: "btn-back"});
+    backBtn.closestMap[".sp-account-page"] = accountPage;
+
+    const contentCalls = [];
+    globalThis.$ = (sel) => {
+        if (sel === "body") return bodyEl;
+        if (typeof sel === "object" && sel !== null) return sel;
+        return makeNode("div");
+    };
+    globalThis.sysPassApp = {
+        requests: {
+            history: {
+                length: () => 0
+            }
+        },
+        actions: {
+            getContent(data, view) {
+                contentCalls.push({data, view});
+            }
+        }
+    };
+
+    const triggers = globalThis.sysPass.Triggers({info: () => {}, debug: () => {}});
+    triggers.bodyHooks();
+
+    const backHandler = (bodyListeners.click || []).find((entry) => entry.selector === ".btn-back");
+    assert.ok(backHandler);
+    backHandler.fn.call(backBtn, {preventDefault: () => {}});
+
+    assert.deepEqual(contentCalls, [{data: {r: ["account/view", "42"]}, view: "account"}]);
+});
+

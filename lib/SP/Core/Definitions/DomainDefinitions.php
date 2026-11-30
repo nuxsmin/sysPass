@@ -135,6 +135,7 @@ final class DomainDefinitions
         'SP\Domain\Crypt\Ports\MasterPasswordStorageGuard' => 'SP\Infrastructure\Crypt\MasterPasswordStorageGuard',
         'SP\Domain\Crypt\Ports\MasterPasswordRequestLock' => 'SP\Infrastructure\Crypt\MasterPasswordRequestLock',
         'SP\Domain\Crypt\Ports\TemporaryMasterPassService' => 'SP\Domain\Crypt\Services\TemporaryMasterPass',
+        'SP\Domain\Crypt\Ports\TemporaryKeyCleanup' => 'SP\Infrastructure\Crypt\TemporaryKeyCleanup',
 
         // CustomField
         'SP\Domain\CustomField\Ports\CustomFieldCryptService' => 'SP\Domain\CustomField\Services\CustomFieldCrypt',

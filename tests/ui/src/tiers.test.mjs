@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -12,6 +13,10 @@ import {
   TIER_WRITE_SPECS,
   TIER_SPECS,
 } from './tiers.mjs';
+
+test('the account visual and creation regression runs in the write suite', () => {
+  assert.ok(specsForTier('WRITE').includes('accountVisual.write.spec.ts'));
+});
 
 test('tier tokens are normalized to the canonical upper-case selection', () => {
   for (const value of ['A', 'a', ' A ', '\ta\n']) {
