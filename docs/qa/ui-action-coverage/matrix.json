@@ -47280,18 +47280,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK"
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK",
+        "TEST-ACCOUNTMANAGER-DELETE-ROW-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK",
-        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK-CURRENT"
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK-CURRENT",
+        "EV-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+        "EV-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2919af0d987dd64df9fe0cab384fb2651ee80245"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -59593,6 +59595,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "case": "AccountManager delete reconciles the OK outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered account-manager row confirmation dispatches the live delete, checks HTTP 200 OK and exact Account removed response and toast, refreshes the active tab and verifies absence with independent searches.",
+      "mocking": "Live synthetic fixture and independent authorized searches.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -113044,6 +113063,42 @@
       "case_titles": [
         "AccountManager delete reconciles the cancel outcome"
       ]
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+      "type": "source_inspection",
+      "commit": "2919af0d987dd64df9fe0cab384fb2651ee80245",
+      "test_id": "TEST-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Rendered account-manager row confirmation dispatches the live delete, checks HTTP 200 OK and exact Account removed response and toast, refreshes the active tab and verifies absence with independent searches.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "2919af0d987dd64df9fe0cab384fb2651ee80245",
+      "test_id": "TEST-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Rendered account-manager row confirmation dispatches the live delete, checks HTTP 200 OK and exact Account removed response and toast, refreshes the active tab and verifies absence with independent searches.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AccountManager delete reconciles the OK outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122238,16 +122293,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
@@ -126764,6 +126809,25 @@
       "artifact_sha256": "4d6fac2bbfe8dcd5822b96eb8c62fc31e6e9e974638ea368633d1f527b4d2f47",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.UcHpUs-20261130T192804Z/junit.xml",
       "case_artifact_sha256": "51028505410b04014490e08b22750769364a2868c261b9a3beb110bbce790d4a"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNTMANAGER-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 15 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.xcaENT-20261130T193610Z/run-summary.json",
+      "commit": "2919af0d987dd64df9fe0cab384fb2651ee80245",
+      "external_run_id": "sp-ui-smoke.xcaENT-20261130T193610Z",
+      "artifact_sha256": "b9522b95bc8bf0ca39185673466ca985fd0bba6d2c7ed5ea080480c196720277",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.xcaENT-20261130T193610Z/junit.xml",
+      "case_artifact_sha256": "8799976789e98ef35dbd13b9b5b6f729a421aa82949920ffc48bd41b17f1728f"
     }
   ],
   "unmapped_routes": [
