@@ -667,6 +667,93 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function groupUsageReadHoldsMembershipLockThroughDeletionAndCleanup(): void
+    {
+        $profile = (new ProfileData())->setMgmGroups(true);
+        $this->setProfile(2, $profile);
+        $this->setOrdinaryFixtureUser(2, 2, 2);
+        $this->setOrdinaryFixtureUser(3, 2, 2);
+        $group = new UserGroup(['name' => 'Synthetic usage lock group']);
+        $groupId = $this->fixtures->get(UserGroupRepository::class)->create($group)->getLastId();
+        $this->fixtures->get(UserToUserGroupRepository::class)->add($groupId, [3]);
+        $this->fixtures->get(CustomFieldDataService::class)->create(new CustomFieldData([
+            'moduleId' => AclActionsInterface::GROUP, 'itemId' => $groupId, 'definitionId' => 2,
+            'data' => 'Synthetic cleanup field',
+        ]));
+
+        $session = $this->createStub(SessionContext::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
+        $session->method('getUserProfile')->willReturn($profile);
+        $session->method('getCSRF')->willReturn(null);
+
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $lock = $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = 3 FOR UPDATE');
+        $lockResults = [];
+        $probeMembershipLock = static function () use ($other, $lock, $groupId, &$lockResults): void {
+            $other->beginTransaction();
+            try {
+                $lock->execute([$groupId]);
+                $lockResults[] = 'acquired';
+            } catch (\PDOException $exception) {
+                $lockResults[] = $exception->errorInfo[1] ?? null;
+            } finally {
+                $other->rollBack();
+            }
+        };
+
+        $groups = \DI\decorate(
+            function (UserGroupRepository $production) use ($groupId, $probeMembershipLock): UserGroupRepository {
+                $observer = $this->createMock(UserGroupRepository::class);
+                $observer->expects(self::once())->method('getUsageTypesForUpdate')->with($groupId)->willReturnCallback(
+                    static function (int $id) use ($production, $probeMembershipLock): array {
+                        $usage = $production->getUsageTypesForUpdate($id);
+                        $probeMembershipLock();
+                        return $usage;
+                    }
+                );
+                $observer->expects(self::once())->method('delete')->with($groupId)
+                    ->willReturnCallback($production->delete(...));
+                return $observer;
+            }
+        );
+        $fields = \DI\decorate(
+            function (CustomFieldDataService $production) use ($groupId, $probeMembershipLock): CustomFieldDataService {
+                $observer = $this->createMock(CustomFieldDataService::class);
+                $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
+                    ->willReturnCallback(static function (array $ids, int $module) use ($production, $probeMembershipLock): void {
+                        $production->delete($ids, $module);
+                        $probeMembershipLock();
+                    });
+                return $observer;
+            }
+        );
+
+        $response = $this->dispatch('post', 'userGroup/delete/' . $groupId, [], [], [
+            Context::class => $session,
+            SessionContext::class => $session,
+            UserGroupRepository::class => $groups,
+            CustomFieldDataService::class => $fields,
+        ]);
+        $this->assertJsonOk($response, 'Group deleted');
+        self::assertSame(0, (int)$other->query("SELECT COUNT(*) FROM UserGroup WHERE id = $groupId")->fetchColumn());
+        $fieldCount = 'SELECT COUNT(*) FROM CustomFieldData WHERE moduleId = ' . AclActionsInterface::GROUP
+            . ' AND itemId = ' . $groupId;
+        self::assertSame(0, (int)$other->query($fieldCount)->fetchColumn());
+
+        $other->beginTransaction();
+        try {
+            $lock->execute([$groupId]);
+            self::assertFalse($lock->fetchColumn());
+        } finally {
+            $other->rollBack();
+        }
+        self::assertSame([1205, 1205], $lockResults, 'Lock probes after the usage read and after cleanup');
+    }
+
+    #[Test]
     public function managerCanAddMemberToAnotherGroupWhenManagerOwnsItsAccount(): void
     {
         $pdo = getDbHandler()->getConnection();

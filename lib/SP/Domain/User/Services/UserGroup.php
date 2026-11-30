@@ -195,6 +195,12 @@ final class UserGroup extends Service implements UserGroupService
         return $this->userGroupRepository->getUsage($id, $typesOnly)->getDataAsArray();
     }
 
+    /** @return list<string> */
+    public function getUsageTypesForUpdate(int $id): array
+    {
+        return $this->userGroupRepository->getUsageTypesForUpdate($id);
+    }
+
     /**
      * Returns the items that are using the given group id
      *

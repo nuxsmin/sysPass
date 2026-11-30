@@ -626,8 +626,8 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
                 : [];
         });
         $groupService = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
-        $groupService->method('getUsage')->willReturnCallback(static function () use (&$storedMembers): array {
-            return $storedMembers === [] ? [] : [(object)['ref' => 'UserGroup']];
+        $groupService->method('getUsageTypesForUpdate')->willReturnCallback(static function () use (&$storedMembers): array {
+            return $storedMembers === [] ? [] : ['UserGroup'];
         });
         $groupService->expects(self::once())->method('create')->willReturn(55);
         $groupService->expects(self::once())->method('update')->willReturnCallback(
@@ -665,7 +665,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
                new \SP\Domain\User\Models\UserToUserGroup(['userId' => 31, 'userGroupId' => 77])]
             : []);
         $groupService = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
-        $groupService->method('getUsage')->willReturn([(object)['ref' => 'UserGroup']]);
+        $groupService->method('getUsageTypesForUpdate')->willReturn(['UserGroup']);
         $groupService->expects(self::once())->method('update');
         $groupService->expects(self::once())->method('delete');
         $dependencies = [UserService::class => $users, \SP\Domain\User\Ports\UserToUserGroupService::class => $members,
@@ -687,7 +687,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $users->method('getById')->willReturn(new User(['id' => 30, 'userProfileId' => 1, 'userGroupId' => 1]));
         foreach (['User', 'Account', 'AccountToUserGroup', 'ItemPreset', 'AccountHistory'] as $reference) {
             $groups = $this->createMock(\SP\Domain\User\Ports\UserGroupService::class);
-            $groups->method('getUsage')->willReturn([(object)['ref' => $reference]]);
+            $groups->method('getUsageTypesForUpdate')->willReturn([$reference]);
             $groups->expects(self::never())->method('delete');
             $response = $this->dispatchWeb('post', 'userGroup/delete/55', [], [
                 UserService::class => $users,

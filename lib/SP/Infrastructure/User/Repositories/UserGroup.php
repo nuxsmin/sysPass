@@ -51,6 +51,15 @@ use function SP\__u;
  */
 final class UserGroup extends BaseRepository implements UserGroupRepository
 {
+    private const USAGE_REFERENCES = [
+        UserModel::TABLE => 'User',
+        UserToUserGroupModel::TABLE => 'UserGroup',
+        AccountToUserGroupModel::TABLE => 'AccountToUserGroup',
+        AccountModel::TABLE => 'Account',
+        ItemPreset::TABLE => 'ItemPreset',
+        AccountHistoryModel::TABLE => 'AccountHistory',
+    ];
+
     /**
      * Deletes an item
      *
@@ -83,41 +92,44 @@ final class UserGroup extends BaseRepository implements UserGroupRepository
     public function getUsage(int $userGroupId, bool $typesOnly = false): QueryResult
     {
         $union = $typesOnly ? 'union' : 'unionAll';
-        $query = $this->queryFactory
-            ->newSelect()
-            ->from(UserModel::TABLE)
-            ->cols(['userGroupId AS id', '"User" AS ref'])
-            ->where('userGroupId = :userGroupIdUser')
-            ->$union()
-            ->from(UserToUserGroupModel::TABLE)
-            ->cols(['userGroupId AS id', '"UserGroup" AS ref'])
-            ->where('userGroupId = :userGroupIdUserToUserGroup')
-            ->$union()
-            ->from(AccountToUserGroupModel::TABLE)
-            ->cols(['userGroupId AS id', '"AccountToUserGroup" AS ref'])
-            ->where('userGroupId = :userGroupIdAccountToUserGroup')
-            ->$union()
-            ->from(AccountModel::TABLE)
-            ->cols(['userGroupId AS id', '"Account" AS ref'])
-            ->where('userGroupId = :userGroupIdAccount')
-            ->$union()
-            ->from(ItemPreset::TABLE)
-            ->cols(['userGroupId AS id', '"ItemPreset" AS ref'])
-            ->where('userGroupId = :userGroupIdItemPreset')
-            ->$union()
-            ->from(AccountHistoryModel::TABLE)
-            ->cols(['userGroupId AS id', '"AccountHistory" AS ref'])
-            ->where('userGroupId = :userGroupIdAccountHistory')
-            ->bindValues([
-                'userGroupIdUser' => $userGroupId,
-                'userGroupIdUserToUserGroup' => $userGroupId,
-                'userGroupIdAccountToUserGroup' => $userGroupId,
-                'userGroupIdAccount' => $userGroupId,
-                'userGroupIdItemPreset' => $userGroupId,
-                'userGroupIdAccountHistory' => $userGroupId,
-            ]);
+        $query = $this->queryFactory->newSelect();
+        $values = [];
+        foreach (self::USAGE_REFERENCES as $table => $reference) {
+            if ($values !== []) {
+                $query->$union();
+            }
+            $parameter = 'userGroupId' . $table;
+            $query->from($table)
+                ->cols(['userGroupId AS id', '"' . $reference . '" AS ref'])
+                ->where('userGroupId = :' . $parameter);
+            $values[$parameter] = $userGroupId;
+        }
 
-        return $this->db->runQuery(QueryData::build($query));
+        return $this->db->runQuery(QueryData::build($query->bindValues($values)));
+    }
+
+    public function getUsageTypesForUpdate(int $userGroupId): array
+    {
+        $references = [];
+        foreach (self::USAGE_REFERENCES as $table => $reference) {
+            // MariaDB's UNION usage query does not retain the underlying row
+            // locks. Read each indexed reference range in the write transaction.
+            $query = $this->queryFactory->newSelect()
+                ->from($table)
+                ->cols(['userGroupId'])
+                ->where('userGroupId = :groupId', ['groupId' => $userGroupId])
+                ->forUpdate();
+            if ($table !== UserToUserGroupModel::TABLE) {
+                // A single protected reference is enough to deny deletion.
+                $query->limit(1);
+            }
+
+            if ($this->db->runQuery(QueryData::build($query))->getNumRows() > 0) {
+                $references[] = $reference;
+            }
+        }
+
+        return $references;
     }
 
     /**

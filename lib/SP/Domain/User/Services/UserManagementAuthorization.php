@@ -182,8 +182,8 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
         }
         $actor = $this->users->getById((int)$this->context->getUserData()->id);
         if ($id !== $actor->getUserGroupId()) {
-            foreach ($this->userGroups->getUsage($id, true) as $usage) {
-                if (($usage->ref ?? null) !== 'UserGroup') {
+            foreach ($this->userGroups->getUsageTypesForUpdate($id) as $reference) {
+                if ($reference !== 'UserGroup') {
                     return false;
                 }
             }

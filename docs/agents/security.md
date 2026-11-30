@@ -29,7 +29,8 @@ Success audit events are emitted after the outer commit.
 
 Serializable reads can block overlapping writes to users, profiles, groups or
 their assignments. If MariaDB rejects a conflicting operation, a new request
-must authorize again. The isolation setting applies to one transaction.
+must authorize again. The isolation setting applies to one transaction. Delegated group deletion
+locks usage references with separate reads on each reference table.
 The transaction adapter maps unexpected PDO failures to a domain query error.
 
 Web create and edit use cases also save custom fields inside the guard. User

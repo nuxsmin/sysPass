@@ -76,6 +76,20 @@ final class UserGroupDbTest extends DatabaseRepositoryTestCase
     }
 
     #[Test]
+    public function getUsageTypesForUpdateMatchesReportingUsage(): void
+    {
+        self::assertTrue($this->db->beginSerializableTransaction());
+        try {
+            $types = $this->userGroup->getUsageTypesForUpdate(2);
+            sort($types);
+            self::assertSame(['AccountToUserGroup', 'User', 'UserGroup'], $types);
+            self::assertSame([], $this->userGroup->getUsageTypesForUpdate(5));
+        } finally {
+            $this->db->rollbackTransaction();
+        }
+    }
+
+    #[Test]
     public function getUsageReturnsNoRowsForAnUnusedGroup(): void
     {
         self::assertSame(0, $this->userGroup->getUsage(5)->getNumRows());

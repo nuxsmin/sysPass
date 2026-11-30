@@ -52,6 +52,13 @@ interface UserGroupRepository extends Repository
     public function getUsage(int $userGroupId, bool $typesOnly = false): QueryResult;
 
     /**
+     * Read and lock usage references inside the identity write transaction.
+     *
+     * @return list<string>
+     */
+    public function getUsageTypesForUpdate(int $id): array;
+
+    /**
      * Returns the users that are using the given group id
      *
      * @param int $userGroupId

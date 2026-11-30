@@ -106,6 +106,13 @@ interface UserGroupService
     public function getUsage(int $id, bool $typesOnly = false): array;
 
     /**
+     * Read and lock usage references inside the identity write transaction.
+     *
+     * @return list<string>
+     */
+    public function getUsageTypesForUpdate(int $id): array;
+
+    /**
      * Returns the items that are using the given group id
      *
      * @throws ConstraintException
