@@ -57,6 +57,7 @@ use SP\Domain\Core\Ports\AppLockHandler;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Database\Ports\DatabaseUtilInterface;
+use SP\Domain\Http\Method;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Http\Providers\Uri;
 use SP\Domain\ItemPreset\Models\SessionTimeout;
@@ -81,6 +82,7 @@ use SP\Modules\Web\Controllers\Items\NotificationsController;
 use SP\Modules\Web\Controllers\Items\TagsController;
 use SP\Modules\Web\Controllers\Login\ChallengeController;
 use SP\Modules\Web\Controllers\Login\EnrollmentController;
+use SP\Modules\Web\Controllers\Login\IndexController as LoginIndexController;
 use SP\Modules\Web\Controllers\Login\LoginController;
 use SP\Modules\Web\Controllers\Login\LogoutController;
 use SP\Modules\Web\Controllers\Login\RecoveryController;
@@ -338,7 +340,9 @@ final class Init extends HttpModuleBase
             PendingLoginStep::Enrollment => EnrollmentController::class,
         };
 
-        if ($controller !== $allowed && $controller !== LogoutController::class) {
+        $resume = $controller === LoginIndexController::class && $this->request->getMethod() === Method::GET;
+
+        if ($controller !== $allowed && $controller !== LogoutController::class && !$resume) {
             Session::close();
             throw new UnauthorizedPageException(SPException::INFO);
         }

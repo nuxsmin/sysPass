@@ -229,6 +229,22 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame($code, $this->dispatch($route));
     }
 
+    #[TestWith([PendingLoginStep::Challenge, 'login/challenge'])]
+    #[TestWith([PendingLoginStep::Enrollment, 'login/enrollment'])]
+    public function testLoginIndexRedirectsToThePendingStep(PendingLoginStep $step, string $route): void
+    {
+        $this->beginPending($step);
+        Session::close();
+
+        $response = $this->dispatchResponse('login/index');
+
+        self::assertSame(302, (int)$response->code());
+        self::assertSame('index.php?r=' . $route, $response->headers()->get('Location'));
+        self::assertSame(200, $this->dispatch($route));
+        self::assertSame(403, $this->dispatch('bootstrap/getEnvironment'));
+        self::assertSame(403, $this->dispatch('login/index', method: 'post'));
+    }
+
     #[TestWith([false, 'bootstrap/getEnvironment', 200])]
     #[TestWith([true, 'bootstrap/getEnvironment', 403])]
     #[TestWith([false, 'login/challenge', 200])]
@@ -1245,6 +1261,11 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     private function dispatch(string $route, array $definitions = [], string $method = 'get'): int
     {
+        return (int)$this->dispatchResponse($route, $definitions, $method)->code();
+    }
+
+    private function dispatchResponse(string $route, array $definitions = [], string $method = 'get'): Response
+    {
         $container = $this->buildContainer(
             self::buildRequest($method, 'index.php', ['r' => $route], [], [], ['REMOTE_ADDR' => '127.0.0.1']),
             $definitions + [Context::class => new Session(), SessionHandlerInterface::class => null],
@@ -1257,7 +1278,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             Session::close();
         }
 
-        return (int)$container->get(Response::class)->code();
+        return $container->get(Response::class);
     }
 
     protected function tearDown(): void

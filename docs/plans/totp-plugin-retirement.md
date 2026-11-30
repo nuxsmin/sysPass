@@ -84,6 +84,8 @@ The [Web recovery controller logic](../../app/modules/web/Controllers/Login/WebT
 
 The [normal Web configuration](../../app/modules/web/module.php) disables recovery. Enablement depends on the complete offline restore and administrator reopening exercise and explicit maintainer security review tracked in [#2167](https://github.com/nuxsmin/sysPass/issues/2167).
 
+Opening the sign-in page during a pending Web session redirects the browser to its current challenge or enrollment step. Use logout to discard the pending session and start a new sign-in.
+
 ### Invalidating Web sessions at enablement
 
 An enabled Web node rejects authenticated and pending sessions established before enablement, including sessions from versions that did not record the recovery policy. The login flow records the enabled policy on new sessions, and [Web initialization](../../app/modules/web/Init.php) checks it before dispatch, including on partial-initialization routes. The marker records the policy under which sign-in took place. Users without an applicable TOTP enrollment may still complete sign-in under optional policy.

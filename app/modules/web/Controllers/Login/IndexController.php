@@ -24,7 +24,9 @@
 
 namespace SP\Modules\Web\Controllers\Login;
 
+use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
+use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
@@ -35,6 +37,16 @@ final class IndexController extends ControllerBase
     #[Action(ResponseType::PLAIN_TEXT)]
     public function indexAction(): ActionResponse
     {
+        if ($this->session instanceof Session && ($pending = $this->session->getPendingLogin()) !== null) {
+            $route = match ($pending->step) {
+                PendingLoginStep::Challenge => 'login/challenge',
+                PendingLoginStep::Enrollment => 'login/enrollment',
+            };
+            $this->router->response()->header('Cache-Control', 'no-store')->redirect('index.php?r=' . $route);
+
+            return ActionResponse::ok('');
+        }
+
         SessionLifecycleHandler::clean();
 
         $this->layoutHelper->getCustomLayout('index', 'login');
