@@ -5033,7 +5033,7 @@
         "GET accountFile/delete",
         "On OK, GET accountFile/list in the current account"
       ],
-      "success": "Upload: 200 + `OK` (`File saved`), display `.toast-success` via `msg.out`, reload `#list-account-files` (`GET accountFile/list/{accountId}`). Delete: confirm `#orrsDiag`, 200 + `OK` (`File deleted`), display `.toast-success` via `msg.out`, reload `#list-account-files`.",
+      "success": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Verify HTTP 200 with JSON OK and description File deleted, a visible success toast matching the returned description, and reload of the same account file list with the target file absent.",
       "failure": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Synthetic HTTP 200 JSON ERROR or WARNING shows the returned status toast without a success toast or list reload. An independent file list still contains the target file. Confirm the rendered file delete and abort the target GET accountFile/delete/{fileId}. Show the request error toast without success feedback or a list reload. An independent file list still contains the target file.",
       "cancellation": "Dismiss the rendered file-delete confirmation with Cancel. Show the cancellation error toast, send no delete request, show no success toast, and retain the file in the visible and independently fetched lists."
     },
@@ -22305,7 +22305,7 @@
       "binding_id": "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE",
       "backend_action_id": "ACT-GET-ACCOUNTFILE-DELETE",
       "category": "success",
-      "expected_outcome": "Upload: 200 + `OK` (`File saved`), display `.toast-success` via `msg.out`, reload `#list-account-files` (`GET accountFile/list/{accountId}`). Delete: confirm `#orrsDiag`, 200 + `OK` (`File deleted`), display `.toast-success` via `msg.out`, reload `#list-account-files`.",
+      "expected_outcome": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Verify HTTP 200 with JSON OK and description File deleted, a visible success toast matching the returned description, and reload of the same account file list with the target file absent.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -43410,20 +43410,21 @@
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Verify HTTP 200 with JSON OK and description File deleted, a visible success toast matching the returned description, and reload of the same account file list with the target file absent.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES-CURRENT",
+        "EV-ACCOUNT-FILE-DELETE-SUCCESS-FEEDBACK",
+        "EV-ACCOUNT-FILE-DELETE-SUCCESS-FEEDBACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0e6681f866b7bd8a3b899e3efc035b85dc85a00d"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING",
@@ -52068,11 +52069,11 @@
       "id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES",
       "locator": {
         "path": "tests/ui/specs/accountEdit.write.spec.ts",
-        "line": 117
+        "line": 118
       },
-      "case": "account file delete dispatches and removes",
+      "case": "account file delete dispatches and removes a persisted synthetic file",
       "layer": "browser_wiring",
-      "assertions": "Confirmed file deletion, OK response, reload and independent absence.",
+      "assertions": "Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Verify HTTP 200 with JSON OK and description File deleted, a visible success toast matching the returned description, and reload of the same account file list with the target file absent. An independent account file list also confirms the file is absent.",
       "mocking": "Live isolated fixture path in test source.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -111636,6 +111637,42 @@
       "case_titles": [
         "account file delete cancellation leaves the persisted file intact"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-DELETE-SUCCESS-FEEDBACK-RUN",
+      "type": "local_test_execution",
+      "commit": "0e6681f866b7bd8a3b899e3efc035b85dc85a00d",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-DELETE-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 118
+      },
+      "detail": "The exact Chromium case passed on the first attempt. It verifies the exact File deleted response description and the matching success toast after the rendered delete.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file delete dispatches and removes a persisted synthetic file"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-DELETE-SUCCESS-FEEDBACK",
+      "type": "source_inspection",
+      "commit": "0e6681f866b7bd8a3b899e3efc035b85dc85a00d",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 138
+      },
+      "detail": "The rendered target control opens confirmation. The positive action dispatches the target GET, checks HTTP 200, OK, and File deleted, verifies the exact returned description in a visible success toast, and checks removal from the reloaded account file list.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -119200,16 +119237,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
@@ -125344,6 +125371,25 @@
       "artifact_sha256": "5e38e0032655437e7ec0bf1e37ea91c2b7e7af87b443f3b59547c7c52c1fc6b1",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.C4d4vx-20261130T161202Z/junit.xml",
       "case_artifact_sha256": "45fa3372eff19a141f36cf187ef7da626befae988e982d372e58e209b52f07af"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-FILE-DELETE-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEdit.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. All 18 browser cases and all 357 harness tests passed, including the File deleted response and toast assertions. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7KVm40-20261130T162455Z/run-summary.json",
+      "commit": "0e6681f866b7bd8a3b899e3efc035b85dc85a00d",
+      "external_run_id": "sp-ui-smoke.7KVm40-20261130T162455Z",
+      "artifact_sha256": "cf2d7fd0357d2bbc349d1cae42841d2b27d871da03442239fc4d187a3e03e504",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7KVm40-20261130T162455Z/junit.xml",
+      "case_artifact_sha256": "5e1a99158579ada378f5cb133d732dac25847df11f9ba144039316a7a0c40066"
     }
   ],
   "unmapped_routes": [

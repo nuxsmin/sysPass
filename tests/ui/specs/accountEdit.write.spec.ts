@@ -146,9 +146,13 @@ test('account file delete dispatches and removes a persisted synthetic file', as
 
     const deleteResponse = await deletePromise;
     expect(deleteResponse.status()).toBe(200);
-    expect((await deleteResponse.json()).status).toBe('OK');
+    const deleteResult = (await deleteResponse.json()) as { status: string; description: string };
+    expect(deleteResult.status).toBe('OK');
+    expect(deleteResult.description).toBe('File deleted');
     expect((await listPromise).status()).toBe(200);
-    await expect(page.locator('.toast-success')).toBeVisible();
+    const successToast = page.locator('#toast-container .toast-success .toast-message');
+    await expect(successToast).toBeVisible();
+    await expect(successToast).toHaveText(deleteResult.description);
     await expect(page.locator('#list-account-files')).not.toContainText(name);
 
     const afterMarkup = await readFiles();

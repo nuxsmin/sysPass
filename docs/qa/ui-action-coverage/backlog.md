@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / accounts
 
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for accountHistoryManager/delete
 
 Resolve the exact missing evidence described for this scenario.
