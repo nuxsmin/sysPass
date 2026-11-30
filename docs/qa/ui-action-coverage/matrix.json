@@ -44280,16 +44280,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUP-DELETE-SELECTION-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2",
+        "EV-USERGROUP-DELETE-SELECTION-SUCCESS",
+        "EV-USERGROUP-DELETE-SELECTION-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3991b2290be6158910e852434c7cff117611d71a"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
@@ -44318,16 +44321,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUP-DELETE-SELECTION-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2",
+        "EV-USERGROUP-DELETE-SELECTION-SUCCESS",
+        "EV-USERGROUP-DELETE-SELECTION-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3991b2290be6158910e852434c7cff117611d71a"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
@@ -59423,6 +59429,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUP-DELETE-SELECTION-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 360
+      },
+      "case": "bulk User Group delete removes selected disposable groups",
+      "layer": "browser_wiring",
+      "assertions": "Creates two disposable synthetic groups; rendered selection confirmation dispatches their IDs in items[], checks HTTP 200 OK and Groups deleted toast, refreshes the active tab, and independently searches for absence of both IDs and names.",
+      "mocking": "Live backend with synthetic fixture and independent authorized group search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -112580,6 +112604,44 @@
       "case_titles": [
         "bulk User Group delete displays a synthetic ERROR and reloads the active tab"
       ]
+    },
+    {
+      "id": "EV-USERGROUP-DELETE-SELECTION-SUCCESS",
+      "type": "source_inspection",
+      "commit": "3991b2290be6158910e852434c7cff117611d71a",
+      "test_id": "TEST-USERGROUP-DELETE-SELECTION-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 360
+      },
+      "detail": "Creates two disposable synthetic groups; rendered selection confirmation dispatches their IDs in items[], checks HTTP 200 OK and Groups deleted toast, refreshes the active tab, and independently searches for absence of both IDs and names.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-DELETE-SELECTION-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "3991b2290be6158910e852434c7cff117611d71a",
+      "test_id": "TEST-USERGROUP-DELETE-SELECTION-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-USERGROUP-DELETE-SELECTION-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/userGroupDelete.write.spec.ts",
+        "line": 360
+      },
+      "detail": "Creates two disposable synthetic groups; rendered selection confirmation dispatches their IDs in items[], checks HTTP 200 OK and Groups deleted toast, refreshes the active tab, and independently searches for absence of both IDs and names.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk User Group delete removes selected disposable groups"
+      ]
     }
   ],
   "gaps": [
@@ -120384,26 +120446,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-SUCCESS-BROWSER-WIRING"
@@ -126296,6 +126338,25 @@
       "artifact_sha256": "0550e8f22f740789791f1a220a4a36c5d49bc487b576eac33e4e61ad4f2fa1f6",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.95c5Qr-20261130T182016Z/junit.xml",
       "case_artifact_sha256": "8130b90d3a4a481e6933ac622063bcd9cdaf03da432c14c13a3d08924e1529b0"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-DELETE-SELECTION-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; six browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8LwmGk-20261130T182349Z/run-summary.json",
+      "commit": "3991b2290be6158910e852434c7cff117611d71a",
+      "external_run_id": "sp-ui-smoke.8LwmGk-20261130T182349Z",
+      "artifact_sha256": "a52ceab3de61c95f710ead118fb3e88a720dfaef662f86eb7a26ff73f289d492",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8LwmGk-20261130T182349Z/junit.xml",
+      "case_artifact_sha256": "1cede0abd7695650b9103f938c65623ffeee5f8a6600bd4319abeaa7bfc7549a"
     }
   ],
   "unmapped_routes": [
