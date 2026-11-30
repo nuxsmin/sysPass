@@ -116,8 +116,8 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         )->execute([$module, $id, $definition]);
 
         $before = $this->accountDeleteState($id);
-        self::assertSame(8, array_sum($before));
-        self::assertSame(0, $before['AccountHistory']);
+        self::assertSame(8, array_sum(array_map('count', $before)));
+        self::assertSame([], $before['AccountHistory']);
         $neighborBefore = $this->accountDeleteState($neighbor);
         $auditBefore = $this->deleteAuditRows();
 
@@ -138,7 +138,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         );
         $expected = array_fill_keys(array_keys($before), 0);
         $expected['AccountHistory'] = 1;
-        self::assertSame($expected, $this->accountDeleteState($id));
+        self::assertSame($expected, array_map('count', $this->accountDeleteState($id)));
         self::assertSame($neighborBefore, $this->accountDeleteState($neighbor));
 
         $history = $pdo->prepare('SELECT id, name, isDeleted FROM AccountHistory WHERE accountId = ?');
@@ -176,6 +176,25 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     }
 
     #[Test]
+    public function saveDeleteRejectsMissingCsrfHeaderForAuthorizedOwner(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccDelete(true);
+        $owner = $this->seedUser($pdo, 'delete_csrf_owner', 5, $profile);
+        $id = $this->seedAccount($pdo, 'Synthetic CSRF Delete Target', $owner->id, 5, 'csrf-delete');
+        $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (?, 1)')->execute([$id]);
+
+        $this->assertDeleteRejectedWithoutWrites(
+            $id,
+            $owner,
+            $profile,
+            'Invalid request token',
+            500,
+            $this->buildSessionContext($owner, $profile, 'synthetic-session-csrf')
+        );
+    }
+
+    #[Test]
     public function saveDeleteRejectsAnAccountWithAChildAndPreservesBoth(): void
     {
         $pdo = getDbHandler()->getConnection();
@@ -196,10 +215,11 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         UserDto $actor,
         ProfileData $profile,
         string $description,
-        int $status = 200
+        int $status = 200,
+        ?SessionContext $sessionContext = null
     ): void {
         $before = $this->accountDeleteState($id);
-        self::assertSame(1, $before['Account']);
+        self::assertCount(1, $before['Account']);
         $auditBefore = $this->deleteAuditRows();
         $response = $this->dispatchAsUser(
             'post',
@@ -208,7 +228,8 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             $profile,
             [],
             [],
-            self::DELETE_LOG_CONFIG
+            self::DELETE_LOG_CONFIG,
+            sessionContext: $sessionContext
         );
 
         self::assertSame($status, $response['code']);
@@ -220,29 +241,30 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         self::assertSame($auditBefore, $this->deleteAuditRows());
     }
 
-    /** @return array<string, int> */
+    /** @return array<string, list<array<string, mixed>>> */
     private function accountDeleteState(int $id): array
     {
         $pdo = getDbHandler()->getConnection();
-        $counts = [];
+        $rows = [];
         foreach ([
-            'Account' => 'id',
-            'AccountToUser' => 'accountId',
-            'AccountToUserGroup' => 'accountId',
-            'AccountToTag' => 'accountId',
-            'AccountToFavorite' => 'accountId',
-            'AccountFile' => 'accountId',
-            'PublicLink' => 'itemId',
-            'AccountHistory' => 'accountId',
-            'CustomFieldData' => 'itemId',
-        ] as $table => $column) {
+            'Account' => ['id', 'id', 'id, name, userId, userGroupId, userEditId, clientId, categoryId, '
+                . 'isPrivate, isPrivateGroup, otherUserEdit, otherUserGroupEdit, parentId, dateEdit, passDateChange'],
+            'AccountToUser' => ['accountId', 'userId', 'accountId, userId, isEdit'],
+            'AccountToUserGroup' => ['accountId', 'userGroupId', 'accountId, userGroupId, isEdit'],
+            'AccountToTag' => ['accountId', 'tagId', 'accountId, tagId'],
+            'AccountToFavorite' => ['accountId', 'userId', 'accountId, userId'],
+            'AccountFile' => ['accountId', 'id', 'id, accountId, name, type, size, extension'],
+            'PublicLink' => ['itemId', 'id', 'id, itemId, userId, typeId, notify, dateExpire, countViews, maxCountViews'],
+            'AccountHistory' => ['accountId', 'id', 'id, accountId, name, userId, userGroupId, isModify, isDeleted'],
+            'CustomFieldData' => ['itemId', 'definitionId', 'moduleId, itemId, definitionId'],
+        ] as $table => [$column, $order, $fields]) {
             $filter = $table === 'CustomFieldData' ? ' AND moduleId = ' . AclActionsInterface::ACCOUNT : '';
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $column = ?" . $filter);
+            $stmt = $pdo->prepare("SELECT $fields FROM $table WHERE $column = ?$filter ORDER BY $order");
             $stmt->execute([$id]);
-            $counts[$table] = (int)$stmt->fetchColumn();
+            $rows[$table] = $stmt->fetchAll(PDO::FETCH_ASSOC);
         }
 
-        return $counts;
+        return $rows;
     }
 
     private function deleteAuditRows(): array
@@ -1495,7 +1517,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         );
     }
 
-    private function buildSessionContext(UserDto $user, ProfileData $profile): SessionContext
+    private function buildSessionContext(UserDto $user, ProfileData $profile, ?string $csrf = null): SessionContext
     {
         $sidStartTime = time();
         $vault = self::createStub(\SP\Domain\Core\Crypt\VaultInterface::class);
@@ -1509,7 +1531,7 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $context->method('getAuthCompleted')->willReturn(true);
         $context->method('getUserData')->willReturn($user);
         $context->method('getUserProfile')->willReturn($profile);
-        $context->method('getCSRF')->willReturn(null);
+        $context->method('getCSRF')->willReturn($csrf);
         $context->method('getSearchFilters')->willReturn(null);
         $context->method('getSidStartTime')->willReturn($sidStartTime);
         $context->method('getVault')->willReturn($vault);

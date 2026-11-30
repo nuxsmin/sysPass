@@ -14835,7 +14835,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEDELETE",
       "category": "authorization",
-      "expected_outcome": "Anonymous browser POST redirects to login; anonymous JSON POST returns status 10. Action ACL, private-account and read-only grant denials return HTTP 200 and ERROR with null data without account mutation.",
+      "expected_outcome": "Anonymous browser POST redirects to login; anonymous JSON POST returns status 10. Action ACL, private-account and read-only grant denials return HTTP 200 and ERROR with null data without account mutation. An authenticated owner with initialized CSRF state and no token header receives HTTP 500 and ERROR with null data; account state and the successful-delete audit log are preserved.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -14855,7 +14855,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEDELETE",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "Rejected writes preserve selected non-secret account and related-row fields, including ownership, privacy and applicable edit grants, and leave successful-delete audit rows unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -29309,10 +29309,12 @@
         "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
         "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS-RUN",
         "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD",
-        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-MARIADB-FOLLOW-UP"
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+      "assessment_commit": "119472cc38553a6cde231cb678f6c5c25ce35c76"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
@@ -29329,7 +29331,8 @@
         "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
         "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
         "TEST-ACCOUNT-DELETE-SESSION-JSON",
-        "TEST-ACCOUNT-DELETE-SESSION-BROWSER"
+        "TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+        "TEST-ACCOUNT-DELETE-CSRF-REJECTION"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
@@ -29349,10 +29352,22 @@
         "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-MARIADB-FOLLOW-UP",
         "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-MARIADB-FOLLOW-UP",
         "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-MARIADB-FOLLOW-UP",
-        "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-MARIADB-FOLLOW-UP"
+        "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-CSRF-REJECTION-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-CSRF-REJECTION-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+      "assessment_commit": "119472cc38553a6cde231cb678f6c5c25ce35c76"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
@@ -29373,10 +29388,14 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB-2",
         "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
         "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-MARIADB-FOLLOW-UP",
-        "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-MARIADB-FOLLOW-UP"
+        "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-REVIEW",
+        "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+      "assessment_commit": "119472cc38553a6cde231cb678f6c5c25ce35c76"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB",
@@ -29391,7 +29410,8 @@
         "TEST-ACCOUNT-DELETE-ACTION-ACL",
         "TEST-ACCOUNT-DELETE-LINKED-CHILD",
         "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
-        "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT"
+        "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+        "TEST-ACCOUNT-DELETE-CSRF-REJECTION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
@@ -29403,10 +29423,20 @@
         "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-MARIADB-FOLLOW-UP",
         "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-MARIADB-FOLLOW-UP",
         "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-MARIADB-FOLLOW-UP",
-        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-MARIADB-FOLLOW-UP"
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-REVIEW-RUN",
+        "EV-TEST-ACCOUNT-DELETE-CSRF-REJECTION-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-CSRF-REJECTION-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+      "assessment_commit": "119472cc38553a6cde231cb678f6c5c25ce35c76"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB",
@@ -29424,10 +29454,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB-3",
         "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
-        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-MARIADB-FOLLOW-UP"
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-MARIADB-FOLLOW-UP",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-REVIEW",
+        "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+      "assessment_commit": "119472cc38553a6cde231cb678f6c5c25ce35c76"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
@@ -58915,7 +58947,7 @@
       },
       "case": "saveDeleteRejectsAnOwnerWithoutTheDeleteAction",
       "layer": "php_db",
-      "assertions": "Owner without the delete action receives HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertions": "Owner without the delete action receives HTTP 200 ERROR with null data. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
       "mocking": "Synthetic session; real ACL and MariaDB repositories.",
       "real_persistence": false,
       "independent_read_back": true,
@@ -58929,11 +58961,11 @@
       "id": "TEST-ACCOUNT-DELETE-LINKED-CHILD",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
-        "line": 179
+        "line": 198
       },
       "case": "saveDeleteRejectsAnAccountWithAChildAndPreservesBoth",
       "layer": "php_db",
-      "assertions": "Parent with a linked child receives HTTP 500 ERROR with null data; verifies the child and its parent ID remain. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertions": "Parent with a linked child receives HTTP 500 ERROR with null data; verifies the child and its parent ID remain. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
       "mocking": "Synthetic session; real ACL and MariaDB repositories.",
       "real_persistence": false,
       "independent_read_back": true,
@@ -58947,11 +58979,11 @@
       "id": "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
-        "line": 390
+        "line": 412
       },
       "case": "readOnlyAccountToUserAndGroupAreDeniedOnEditFormAndAllSaveMutations",
       "layer": "php_db",
-      "assertions": "Direct and group read-only grants each receive HTTP 200 ERROR with null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertions": "Direct and group read-only grants each receive HTTP 200 ERROR with null data. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
       "mocking": "Synthetic session; real ACL and MariaDB repositories.",
       "real_persistence": false,
       "independent_read_back": true,
@@ -58965,11 +58997,11 @@
       "id": "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
-        "line": 685
+        "line": 707
       },
       "case": "privateAndPrivateGroupEnforceOwnerAndPrimaryGroupAcrossAllWebEndpoints",
       "layer": "php_db",
-      "assertions": "Private and private-group accounts reject the tested actors with HTTP 200 ERROR and null data. Compares independent SQL counts for the target and related rows, and successful-delete audit rows, before and after.",
+      "assertions": "Private and private-group accounts reject the tested actors with HTTP 200 ERROR and null data. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
       "mocking": "Synthetic session; real ACL and MariaDB repositories.",
       "real_persistence": false,
       "independent_read_back": true,
@@ -59011,6 +59043,24 @@
       "selection": "integration",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-DELETE-CSRF-REJECTION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "case": "saveDeleteRejectsMissingCsrfHeaderForAuthorizedOwner",
+      "layer": "php_db",
+      "assertions": "Logged-in owner with delete permission and initialized CSRF state sends the real POST without a token header. Asserts HTTP 500 and ERROR with null data, unchanged non-secret account and related fields, and an unchanged successful-delete audit log.",
+      "mocking": "Synthetic authenticated session with initialized CSRF state; real Web bootstrap, CSRF validator, ACL and MariaDB.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
       ]
     }
   ],
@@ -110302,6 +110352,342 @@
       "case_titles": [
         "search-row delete cancellation preserves the account without dispatch"
       ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php",
+        "line": 152
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Deletes seeded account then queries main row and related user, group, tag and favorite links.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNTDBTEST-PHP-DELETEREMOVESTHEACCOUNTANDITSRELATEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php",
+        "line": 152
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-REPOSITORY",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "deleteRemovesTheAccountAndItsRelatedRows"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 87
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Dispatches through Web bootstrap; asserts 200 OK with null data, removes target, grants, tag, favorite, file, live custom field and public link; retains deleted history snapshot and archived field; checks another account is unchanged; reads one new delete.account INFO row for the actor and target.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-ROUTED-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 87
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveDeleteRemovesAccountAndRelatedRowsAndPersistsAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-ACTION-ACL",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 167
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Owner without the delete action receives HTTP 200 ERROR with null data. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-ACTION-ACL-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-ACTION-ACL",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 167
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveDeleteRejectsAnOwnerWithoutTheDeleteAction"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-LINKED-CHILD",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 198
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Parent with a linked child receives HTTP 500 ERROR with null data; verifies the child and its parent ID remain. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-LINKED-CHILD-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-LINKED-CHILD",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 198
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveDeleteRejectsAnAccountWithAChildAndPreservesBoth"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 412
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Direct and group read-only grants each receive HTTP 200 ERROR with null data. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-READ-ONLY-GRANTS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 412
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "readOnlyAccountToUserAndGroupAreDeniedOnEditFormAndAllSaveMutations"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 707
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Private and private-group accounts reject the tested actors with HTTP 200 ERROR and null data. Compares selected non-secret fields for the target and related rows, including grant flags where present, and compares successful-delete audit rows before and after.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-PRIVATE-ACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 707
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "privateAndPrivateGroupEnforceOwnerAndPrimaryGroupAcrossAllWebEndpoints"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-JSON",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 397
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Form-body POST account/saveDelete/100 with JSON Accept returns 200 and exact session status 10 envelope; verifies delete service is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-JSON-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-JSON",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 397
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedDeleteWithJsonAcceptReturnsSessionEnvelope"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Browser POST account/saveDelete/100 returns HTTP 302 to login and an empty body; verifies delete service is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-SESSION-BROWSER-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-SESSION-BROWSER",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 372
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "unauthenticatedAccountMutationsAreRejected#saveDelete"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-CSRF-REJECTION-REVIEW",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-CSRF-REJECTION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Logged-in owner with delete permission and initialized CSRF state sends the real POST without a token header. Asserts HTTP 500 and ERROR with null data, unchanged non-secret account and related fields, and an unchanged successful-delete audit log.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-DELETE-CSRF-REJECTION-REVIEW-RUN",
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "test_id": "TEST-ACCOUNT-DELETE-CSRF-REJECTION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "type": "local_test_execution",
+      "run_id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "detail": "Case passed in the requested MariaDB verification commands.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveDeleteRejectsMissingCsrfHeaderForAuthorizedOwner"
+      ]
     }
   ],
   "gaps": [
@@ -124484,6 +124870,36 @@
       "case_artifact_sha256": "9ef8f9f891a76e65ca1e12143e77e8aa1dff1dba345c1e5948f21d98d650a7bc",
       "external_run_id": "sp-ui-smoke.8XFwqY-20261130T102640Z",
       "commit": "3202dc44c7a6305f01acf98de7feacd4d0a0d015"
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-WEB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 108,
+        "failed": 0,
+        "skipped": 1,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "notes": "PHP 8.3.12 and MariaDB 10.3 on a private Docker bridge with synthetic fixtures, dirty checkout. 1167 assertions, 108 PHPUnit notices. The dedicated master-password concurrency fixture case was skipped; all account-delete cases passed."
+    },
+    {
+      "id": "RUN-PHP-ACCOUNT-DELETE-REVIEW-REPOSITORY",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "119472cc38553a6cde231cb678f6c5c25ce35c76",
+      "notes": "PHP 8.3.12 and MariaDB 10.3 on a private Docker bridge with synthetic fixtures, dirty checkout. 37 assertions; includes the repository cleanup case."
     }
   ],
   "unmapped_routes": [
