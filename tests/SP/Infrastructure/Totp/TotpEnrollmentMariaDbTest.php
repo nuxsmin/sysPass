@@ -101,6 +101,7 @@ use SP\Infrastructure\Database\PreparedSql;
 use SP\Infrastructure\Database\QueryFactoryAdapter;
 use SP\Infrastructure\File\ArchiveHandlerFactory;
 use SP\Infrastructure\File\FileHandlerFactory;
+use SP\Infrastructure\Security\Repositories\Eventlog;
 use SP\Infrastructure\Totp\TotpEnrollmentSchema;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
 use SP\Infrastructure\Totp\TotpRecoveryStorage;
@@ -1368,6 +1369,66 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertFalse($recovery->resetLastAdministrator($case, null, null));
             self::assertNull($recovery->resetMarker(1));
             self::assertFalse($recovery->offlineResetWasCommitted(1, $case->operationId));
+        } finally {
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function offlineResetCanBeVerifiedByOperationIdAfterClearingTheEventLog(): void
+    {
+        [$pdo, $lock, $recovery] = $this->offlineResetFixture();
+        $events = $this->createStub(EventDispatcherInterface::class);
+        $database = new Database($this->storage($pdo), $events);
+        $eventlog = new Eventlog($database, $this->context, $events, new QueryFactory('mysql'));
+        $config = $this->createStub(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn((new ConfigData())->setInstalled(true));
+        $keys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $config->getConfigData());
+        $reset = new CommandTester(new ResetLastAdministratorCommand(
+            $keys, $recovery, new ResetTotpOfflineUseCase($recovery), new NullLogger(), $config
+        ));
+        $arguments = ['userId' => '1', '--offline' => true];
+
+        $lock->acquire();
+        try {
+            $reset->setInputs([self::OLD, 'RESET 1 first']);
+            self::assertSame(0, $reset->execute($arguments));
+            self::assertSame(1, preg_match('/\b[a-f0-9]{32}\b/', $reset->getDisplay(), $matches));
+            $operationId = $matches[0];
+            $marker = $recovery->resetMarker(1);
+            self::assertNotNull($marker);
+            $receipt = $pdo->query('SELECT id, description FROM EventLog')->fetch(PDO::FETCH_ASSOC);
+            self::assertIsArray($receipt);
+
+            self::assertTrue($recovery->resetByAdministrator(1, 2, 'second', '127.0.0.1', $recovery->sessionGeneration(1)));
+            $pdo->exec("INSERT INTO EventLog (date, ipAddress, action, level) VALUES (0, '', 'ordinary.event', 'INFO')");
+            $invalid = $pdo->prepare("INSERT INTO EventLog (date, ipAddress, action, level, description)
+                VALUES (0, '', 'totp.reset', 'INFO', ?)");
+            $lookalike = json_decode($receipt['description'], true, flags: JSON_THROW_ON_ERROR);
+            $lookalike['operationId'] = str_repeat('a', 32);
+            $invalid->execute([null]);
+            $invalid->execute(['{']);
+            foreach ([
+                ['reason' => 'other_reason'],
+                ['authorization' => ['master_password']],
+                ['result' => 'RESET_PENDING'],
+                ['targetUserId' => '1'],
+                ['targetUserId' => 65536],
+                ['caseRevision' => str_repeat('A', 32)],
+                ['operationId' => str_repeat('a', 31) . "\n"],
+            ] as $changes) {
+                $invalid->execute([json_encode($changes + $lookalike, JSON_THROW_ON_ERROR)]);
+            }
+
+            self::assertTrue($eventlog->clear());
+            self::assertSame([$receipt['id']], $pdo->query('SELECT id FROM EventLog ORDER BY id')->fetchAll(PDO::FETCH_COLUMN));
+
+            $reset->setInputs([self::OLD]);
+            self::assertSame(0, $reset->execute($arguments + ['--operation' => $operationId]));
+            $reset->setInputs([self::OLD]);
+            self::assertSame(1, $reset->execute(['userId' => '2', '--offline' => true, '--operation' => $operationId]));
+            self::assertSame($marker, $recovery->resetMarker(1));
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
         } finally {
             $lock->release();
         }

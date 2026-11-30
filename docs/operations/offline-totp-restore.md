@@ -41,7 +41,7 @@ After an ambiguous exit, keep access closed and check whether the exact operatio
 php cli.php sp:totp:reset-last-administrator --offline --operation=OPERATION_ID USER_ID
 ```
 
-Successful verification confirms the recorded reset without changing the enrollment or adding another audit row. Resume restricted sign-in if the User is still pending enrollment. If verification fails, check the restore and target state before starting a fresh operation.
+Successful verification confirms the recorded reset without changing the enrollment or adding another audit row. The application's event-log clear action preserves valid offline reset receipts so the operation ID remains verifiable after routine clearing. It removes ordinary events, Web administrator reset entries and malformed receipt rows. Resume restricted sign-in if the User is still pending enrollment. If verification fails, check the restore and target state before starting a fresh operation.
 
 The administrator now signs in through the configured primary provider, sets up a new authenticator and confirms a fresh code through the restricted HTTPS entry point. Verify that the session is fully authenticated and the new recovery codes are shown once. Record successful administrator access before reopening. If enrollment is abandoned, start another fresh sign-in while general ingress remains closed.
 
