@@ -44378,18 +44378,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERPROFILEDELETE-WRITE-SPEC-TS-USER-PROFILE-DELETE-RECONCILES-THE-ERROR"
+        "TEST-USERPROFILEDELETE-WRITE-SPEC-TS-USER-PROFILE-DELETE-RECONCILES-THE-ERROR",
+        "TEST-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED"
       ],
       "evidence_ids": [
         "EV-TEST-USERPROFILEDELETE-WRITE-SPEC-TS-USER-PROFILE-DELETE-RECONCILES-THE-ERROR",
-        "EV-TEST-USERPROFILEDELETE-WRITE-SPEC-TS-USER-PROFILE-DELETE-RECONCILES-THE-ERROR-CURRENT"
+        "EV-TEST-USERPROFILEDELETE-WRITE-SPEC-TS-USER-PROFILE-DELETE-RECONCILES-THE-ERROR-CURRENT",
+        "EV-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED",
+        "EV-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "363202027fecc051d30454be9d316cbcce5aedd1"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -44414,16 +44416,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED",
+        "EV-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "363202027fecc051d30454be9d316cbcce5aedd1"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -59447,6 +59452,40 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/userProfileDelete.write.spec.ts",
+        "line": 150
+      },
+      "case": "User Profile delete cancellation preserves the profile",
+      "layer": "browser_wiring",
+      "assertions": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same profile ID and name in the grid and independent authorized search.",
+      "mocking": "Live fixture; no delete is sent.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/userProfileDelete.write.spec.ts",
+        "line": 15
+      },
+      "case": "User Profile delete reconciles the ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered row confirmation dispatches the profile ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved profile ID and name.",
+      "mocking": "Intercepted synthetic ERROR with live independent read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -112642,6 +112681,78 @@
       "case_titles": [
         "bulk User Group delete removes selected disposable groups"
       ]
+    },
+    {
+      "id": "EV-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "363202027fecc051d30454be9d316cbcce5aedd1",
+      "test_id": "TEST-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userProfileDelete.write.spec.ts",
+        "line": 150
+      },
+      "detail": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same profile ID and name in the grid and independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "363202027fecc051d30454be9d316cbcce5aedd1",
+      "test_id": "TEST-USERPROFILE-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/userProfileDelete.write.spec.ts",
+        "line": 150
+      },
+      "detail": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same profile ID and name in the grid and independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User Profile delete cancellation preserves the profile"
+      ]
+    },
+    {
+      "id": "EV-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "363202027fecc051d30454be9d316cbcce5aedd1",
+      "test_id": "TEST-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userProfileDelete.write.spec.ts",
+        "line": 15
+      },
+      "detail": "Rendered row confirmation dispatches the profile ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved profile ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "363202027fecc051d30454be9d316cbcce5aedd1",
+      "test_id": "TEST-USERPROFILE-DELETE-ROW-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USERPROFILE-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/userProfileDelete.write.spec.ts",
+        "line": 15
+      },
+      "detail": "Rendered row confirmation dispatches the profile ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved profile ID and name.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User Profile delete reconciles the ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -120456,32 +120567,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -126357,6 +126448,25 @@
       "artifact_sha256": "a52ceab3de61c95f710ead118fb3e88a720dfaef662f86eb7a26ff73f289d492",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8LwmGk-20261130T182349Z/junit.xml",
       "case_artifact_sha256": "1cede0abd7695650b9103f938c65623ffeee5f8a6600bd4319abeaa7bfc7549a"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERPROFILE-DELETE-ROW-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userProfileDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 3 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ZVJ7CQ-20261130T182857Z/run-summary.json",
+      "commit": "363202027fecc051d30454be9d316cbcce5aedd1",
+      "external_run_id": "sp-ui-smoke.ZVJ7CQ-20261130T182857Z",
+      "artifact_sha256": "e4fd9eb0898be9958b91e85fa0bb41c4f01985ca960f33c8d5fa1129595fcab5",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ZVJ7CQ-20261130T182857Z/junit.xml",
+      "case_artifact_sha256": "5e48e6f99b3a8858409af5c2dd2bb6ee887b77e4a3eabd97a765124f392ff572"
     }
   ],
   "unmapped_routes": [
