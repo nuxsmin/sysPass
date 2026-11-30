@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for user/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW
-- Traceability — REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-CANCEL-BROWSER-WIRING, REQ-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/DeleteController.php, public/js/app-actions.js, tests/ui/specs/userDelete.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/delete
 
 Resolve the exact missing evidence described for this scenario.

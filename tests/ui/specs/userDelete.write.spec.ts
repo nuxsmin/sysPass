@@ -1,3 +1,10 @@
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ */
 import type { Request as PlaywrightRequest } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
@@ -59,10 +66,66 @@ test('User delete reconciles the ERROR outcome', async ({ sessionPage: { page, c
     await expect(page.locator('.toast-success')).toHaveCount(0);
     const read = await page.request.get(`/index.php?r=user/search&sk=${encodeURIComponent(security)}&isAjax=1`);
     expect(read.status()).toBe(200);
-    expect(await read.text()).toContain(name);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    expect(body.data.html).toContain(`data-item-id="${id}"`);
+    expect(body.data.html).toContain(name);
   } finally {
     page.off('request', onRequest);
     await page.unroute('**/index.php?**');
+    tracker.dispose();
+  }
+});
+
+test('User delete cancellation preserves the user', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const id = String(FIXTURE.ids.users.restricted);
+  const name = FIXTURE.names.restrictedProfile;
+  let deletes = 0;
+  let refreshes = 0;
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() !== 'GET') return;
+    const action = parseActionRoute(request.url());
+    if (action === `user/delete/${id}` || action === 'user/delete') deletes++;
+    if (action === 'accessManager/index') refreshes++;
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    const security = await page.evaluate(() => (0, eval)('sysPassApp').sk.get());
+    const grid = page.locator('#data-table-tblUsers');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    const row = grid.locator(`tr[data-item-id="${id}"]`);
+    await expect(row).toContainText(name);
+    const control = row.locator('[data-onclick="appMgmt/delete"]');
+    await expect(control).toHaveAttribute('data-action-route', 'user/delete');
+    await expect(control).toHaveAttribute('data-item-id', id);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    page.on('request', onRequest);
+    await control.click();
+    const dialog = page.locator('#orrsDiag');
+    await expect(dialog.locator('#alert-text')).toBeVisible();
+    const cancel = dialog.locator('#negative');
+    const label = await cancel.innerText();
+    expect(label.trim().length).toBeGreaterThan(0);
+    const since = Date.now();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+    await tracker.waitForQuiet(since);
+    expect(deletes).toBe(0);
+    expect(refreshes).toBe(0);
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    await expect(row).toContainText(name);
+    const read = await page.request.get(`/index.php?r=user/search&sk=${encodeURIComponent(security)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    expect(body.data.html).toContain(`data-item-id="${id}"`);
+    expect(body.data.html).toContain(name);
+  } finally {
+    page.off('request', onRequest);
     tracker.dispose();
   }
 });
