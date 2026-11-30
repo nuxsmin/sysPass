@@ -6,58 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / accounts
 
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/editPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/EditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
-- Blockers — —
-- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/editPass
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/EditPassController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
-- Blockers — —
-- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection, transport for accountFile/delete
 
 Resolve the exact missing evidence described for this scenario.

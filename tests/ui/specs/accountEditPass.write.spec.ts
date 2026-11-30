@@ -515,14 +515,30 @@ test('edit account password captures, responsive layout, accessibility, and regr
         new URL(response.url()).searchParams.get('r') === `account/view/${account.id}`,
     );
 
+    const successToast = page.locator('#toast-container .toast-success .toast-message').filter({
+      hasText: /^Password updated$/,
+    });
+    await expect(successToast).toHaveCount(0);
     await saveBtn.click();
     const saveResponse = await saveResponsePromise;
+    const submittedFields = new URLSearchParams(saveResponse.request().postData() ?? '');
+    for (const field of ['password', 'password_repeat']) {
+      const values = submittedFields.getAll(field);
+      expect(values.length, `Save POST must contain exactly one ${field} field`).toBe(1);
+      const value = values[0] ?? '';
+      const decoded = Buffer.from(value, 'base64');
+      // CryptPKI accepts a 1024-bit RSA block. Keep field values out of assertion output.
+      const isCiphertext = decoded.length === 128 && decoded.toString('base64') === value;
+      expect(isCiphertext, `Save POST ${field} must be a base64-encoded RSA block`).toBe(true);
+      expect(value === updatedPassword, `Save POST ${field} must not contain the plaintext`).toBe(false);
+    }
     expect(saveResponse.status()).toBe(200);
     const saveJson = (await saveResponse.json()) as { status?: string; data?: { itemId?: number; nextAction?: string } };
     expect(saveJson.status).toBe('OK');
     expect(saveJson.data?.itemId).toBe(account.id);
     expect(saveJson.data?.nextAction).toBe('account/view');
 
+    await expect(successToast).toBeVisible();
     expect((await viewAfterSavePromise).status()).toBe(200);
     await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(account.id));
 
@@ -530,11 +546,15 @@ test('edit account password captures, responsive layout, accessibility, and regr
     const sk = await page.evaluate(() => (0, eval)('sysPassApp').sk.get() as string);
     const viewPassRes = await page.request.get(
       `/index.php?r=account/viewPass/${account.id}/0&sk=${encodeURIComponent(sk)}&isAjax=1`,
-    );
+    ).catch(() => {
+      throw new Error('Password read-back request failed');
+    });
     expect(viewPassRes.status()).toBe(200);
-    const viewPassJson = (await viewPassRes.json()) as { status?: string; data?: { html?: string } };
+    const viewPassJson = (await viewPassRes.json().catch(() => {
+      throw new Error('Password read-back returned an invalid JSON response');
+    })) as { status?: string; data?: { html?: string } };
     expect(viewPassJson.status).toBe('OK');
-    expect(viewPassJson.data?.html ?? '').toContain(updatedPassword);
+    expect(viewPassJson.data?.html?.includes(updatedPassword), 'Changed credential is returned by the independent read').toBe(true);
 
     await openSeededShell(page, tracker, session);
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.itemManager);
@@ -610,6 +630,59 @@ test('edit account password captures, responsive layout, accessibility, and regr
     } finally {
       restrictedTracker.dispose();
     }
+  } finally {
+    tracker.dispose();
+  }
+});
+
+test('Change Password replaces the account view on a marked access denial', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    const account = await createSyntheticAccount(page, tracker, session);
+    await page.goto(`/index.php?r=account/view/${account.id}`, { waitUntil: 'domcontentloaded' });
+
+    const content = page.locator('#content');
+    const accountForm = content.locator('#frmAccount');
+    const toast = page.locator('#toast-container .toast');
+    await expect(accountForm).toHaveAttribute('data-item-id', String(account.id));
+    await expect(toast).toHaveCount(0);
+
+    const editPassRoute = `account/editPass/${account.id}`;
+    await page.route(
+      (url) => url.searchParams.get('r') === editPassRoute,
+      async (route) => {
+        if (route.request().method() !== 'GET') {
+          await route.fallback();
+          return;
+        }
+        await route.fulfill({
+          status: 403,
+          contentType: 'text/html; charset=utf-8',
+          headers: { 'X-SysPass-Access-Denied': '1' },
+          body: '<section class="sp-access-denied" aria-labelledby="access-denied-title">'
+            + '<div role="alert"><h1 id="access-denied-title">Access denied</h1>'
+            + '<p>You don’t have permission to access this page.</p></div></section>',
+        });
+      },
+    );
+
+    const deniedResponsePromise = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'GET' &&
+        new URL(response.url()).searchParams.get('r') === editPassRoute,
+    );
+    await content.locator('.item-actions [data-onclick="account/editPass"]').first().click();
+    const deniedResponse = await deniedResponsePromise;
+    expect(deniedResponse.status()).toBe(403);
+    expect(await deniedResponse.headerValue('X-SysPass-Access-Denied')).toBe('1');
+
+    const denial = content.locator('.sp-access-denied').getByRole('alert');
+    await expect(denial.getByRole('heading', { name: 'Access denied' })).toBeVisible();
+    await expect(accountForm).toHaveCount(0);
+    await expect(page.locator('#frmEditPass')).toHaveCount(0);
+    await expect(toast).toHaveCount(0);
   } finally {
     tracker.dispose();
   }

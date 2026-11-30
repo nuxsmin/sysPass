@@ -4739,8 +4739,8 @@
         "POST account/saveEditPass",
         "On OK, GET returned nextAction/itemId"
       ],
-      "success": "200 + form; then `OK` + `itemId` + `nextAction`",
-      "failure": null,
+      "success": "Click rendered Save and dispatch POST account/saveEditPass/{id} with one encrypted password and one encrypted password_repeat field. Receive HTTP 200 with OK, the matching itemId and nextAction account/view. Show the Password updated toast and render the matching account view after the follow-up GET.",
+      "failure": "Click rendered Save and dispatch POST account/saveEditPass/{id}. On HTTP 200 with JSON ERROR, display the returned error toast, show no success toast or account-view follow-up, keep the same password form open, and re-enable Save with its busy state cleared.",
       "cancellation": null
     },
     {
@@ -21955,9 +21955,9 @@
       "binding_id": "UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS",
       "backend_action_id": "ACT-GET-ACCOUNT-EDITPASS",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Click Change Password and receive HTTP 403 with X-SysPass-Access-Denied: 1. The denial fragment replaces the account view, with no toast and no password form.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": null
     },
     {
       "id": "SCN-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS",
@@ -21965,7 +21965,7 @@
       "binding_id": "UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEEDITPASS",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + `itemId` + `nextAction`",
+      "expected_outcome": "Click rendered Save and dispatch POST account/saveEditPass/{id} with one encrypted password and one encrypted password_repeat field. Receive HTTP 200 with OK, the matching itemId and nextAction account/view. Show the Password updated toast and render the matching account view after the follow-up GET.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -21975,9 +21975,9 @@
       "binding_id": "UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEEDITPASS",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Click rendered Save and dispatch POST account/saveEditPass/{id}. On HTTP 200 with JSON ERROR, display the returned error toast, show no success toast or account-view follow-up, keep the same password form open, and re-enable Save with its busy state cleared.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": null
     },
     {
       "id": "SCN-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK",
@@ -42772,68 +42772,79 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "not_run",
+      "assessment_status": "covered",
+      "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION"
       ],
       "evidence_ids": [
-        "EV-AUDITED-TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION"
+        "EV-AUDITED-TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+        "EV-ACCOUNT-EDITPASS-OPEN-AND-SAVE",
+        "EV-ACCOUNT-EDITPASS-SUCCESS-FEEDBACK",
+        "EV-ACCOUNT-EDITPASS-HISTORICAL-PASS",
+        "EV-ACCOUNT-EDITPASS-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b670936ab7e611cdbce939ce739bb5274929cecf"
     },
     {
       "id": "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Click Change Password and receive HTTP 403 with X-SysPass-Access-Denied: 1. The denial fragment replaces the account view, with no toast and no password form.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED"
+      ],
+      "evidence_ids": [
+        "EV-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED",
+        "EV-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED-MATCHER-FAILURE",
+        "EV-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "b670936ab7e611cdbce939ce739bb5274929cecf"
     },
     {
       "id": "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Click rendered Save and dispatch POST account/saveEditPass/{id} with one encrypted password and one encrypted password_repeat field. Receive HTTP 200 with OK, the matching itemId and nextAction account/view. Show the Password updated toast and render the matching account view after the follow-up GET.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "not_run",
+      "assessment_status": "covered",
+      "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION"
       ],
       "evidence_ids": [
-        "EV-AUDITED-TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION"
+        "EV-AUDITED-TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+        "EV-ACCOUNT-SAVEEDITPASS-SUCCESS-PAYLOAD-AND-FEEDBACK",
+        "EV-ACCOUNT-SAVEEDITPASS-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b670936ab7e611cdbce939ce739bb5274929cecf"
     },
     {
       "id": "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Click rendered Save and dispatch POST account/saveEditPass/{id}. On HTTP 200 with JSON ERROR, display the returned error toast, show no success toast or account-view follow-up, keep the same password form open, and re-enable Save with its busy state cleared.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-ACCOUNT-SAVEEDITPASS-ERROR-RECOVERY",
+        "EV-ACCOUNT-SAVEEDITPASS-ERROR-RECOVERY-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b670936ab7e611cdbce939ce739bb5274929cecf"
     },
     {
       "id": "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE",
@@ -51964,9 +51975,9 @@
       "id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR",
       "locator": {
         "path": "tests/ui/specs/accountEdit.write.spec.ts",
-        "line": 545
+        "line": 546
       },
-      "case": "account password edit displays a synthetic error",
+      "case": "account password edit displays a synthetic error without navigating",
       "layer": "browser_wiring",
       "assertions": "Intercepted error verifies form dispatch, error display and no next navigation. No independent password read.",
       "mocking": "Intercepted mutation response; independent read uses fixture backend.",
@@ -56039,15 +56050,16 @@
       },
       "case": "edit account password captures, responsive layout, accessibility, and regression verification",
       "layer": "browser_wiring",
-      "assertions": "Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row.",
-      "mocking": "Live synthetic fixture; controller dependencies vary.",
+      "assertions": "Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. The synthetic HTTP 200 JSON ERROR subcase checks the error toast, retained password form, and enabled Save with cleared busy state. The successful Save POST contains exactly one value per password field; both values are canonical Base64-encoded RSA blocks of the expected size and differ from the synthetic plaintext.",
+      "mocking": "Live synthetic fixture for the successful Save and read-back. The rejection subcase intercepts the target Save POST and returns a synthetic HTTP 200 JSON ERROR.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "Explicit spec only; absent from WRITE selection",
       "requirement_ids": [
         "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -59051,6 +59063,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED",
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 627
+      },
+      "case": "Change Password replaces the account view on a marked access denial",
+      "layer": "browser_wiring",
+      "assertions": "Click Change Password and receive HTTP 403 with X-SysPass-Access-Denied: 1. The denial fragment replaces the account view, with no toast and no password form.",
+      "mocking": "Playwright intercepts only the target GET and supplies a synthetic marked denial fragment. The initial account view comes from the live synthetic fixture.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Explicit spec only; absent from WRITE selection",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -111330,6 +111359,202 @@
       "case_titles": [
         "account edit dispatches and persists the changed name"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-OPEN-AND-SAVE",
+      "type": "source_inspection",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 88
+      },
+      "detail": "The rendered Change Password action is clicked after arming a GET response match for account/editPass/{id}. The case requires HTTP 200 and a visible #frmEditPass.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-SUCCESS-FEEDBACK",
+      "type": "source_inspection",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 507
+      },
+      "detail": "The rendered Save is clicked after arming POST account/saveEditPass/{id} and GET account/view/{id} response matches. The case checks HTTP 200, OK, the same itemId, nextAction account/view, a newly visible Password updated success toast, and HTTP 200 plus the matching account form after follow-up. The existing credential and history checks remain in the case.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-HISTORICAL-PASS",
+      "type": "historical_reference",
+      "commit": "2d9e7a5e7c84a289fb0906fbf12154de41d70bf5",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/summaries/tier-write/sp-ui-smoke.TH9t4R-20261128T225618Z/junit.xml",
+        "line": 1
+      },
+      "detail": "The retained explicit WRITE selection records one first-attempt Chromium pass for the exact case, with zero failed, skipped or retried cases. The run summary reports a partial selection and an earlier dirty checkout, before the current success-toast assertion.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDITPASS-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 126
+      },
+      "detail": "The exact Chromium case passed on its first attempt with the rendered success-toast assertion on the working tree. The retained summary and JUnit identify the explicit spec selection and exact case result.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "edit account password captures, responsive layout, accessibility, and regression verification"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED",
+      "type": "source_inspection",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 627
+      },
+      "detail": "Verifies the target account view before clicking the rendered Change Password control. Checks GET route and method, status and denial marker, fragment heading in #content, removal of the account form, and absence of both the password form and any toast.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED-MATCHER-FAILURE",
+      "type": "local_test_execution",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDITPASS-REJECTION-MATCHER-FAILURE",
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 627
+      },
+      "detail": "The exact case timed out waiting for the marked GET response. The sanitized diagnostics show a GET account/editPass returning 403. This run predates the corrected full-route response predicate.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Change Password replaces the account view on a marked access denial"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED-RUN",
+      "type": "local_test_execution",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDITPASS-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 627
+      },
+      "detail": "The exact marked GET 403 Chromium case passed on its first attempt. The retained summary and JUnit identify the explicit spec selection and exact case result.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Change Password replaces the account view on a marked access denial"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITPASS-ERROR-RECOVERY",
+      "type": "source_inspection",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 457
+      },
+      "detail": "The rejection subcase clicks rendered Save, observes HTTP 200 for the account-specific POST, sees the supplied error toast and retained form, and asserts that Save is enabled with aria-busy and the loading class cleared.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITPASS-ERROR-RECOVERY-RUN",
+      "type": "local_test_execution",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDITPASS-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 126
+      },
+      "detail": "The exact Chromium regression case containing the synthetic Save rejection and busy-state reset checks passed on the first attempt in the retained explicit-spec run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "edit account password captures, responsive layout, accessibility, and regression verification"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITPASS-SUCCESS-PAYLOAD-AND-FEEDBACK",
+      "type": "source_inspection",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 507
+      },
+      "detail": "The rendered Save dispatches the targeted POST. Secret-safe assertions check exactly one value per password field, expected RSA block size, canonical Base64 and inequality to the synthetic plaintext. HTTP 200, OK, itemId and nextAction are verified along with the success toast and the matching account form after the follow-up GET.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITPASS-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITPASS-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 126
+      },
+      "detail": "The exact Chromium case passed on the first attempt with the successful Save payload and feedback assertions. The retained summary and JUnit identify the explicit spec selection and exact case result.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "edit account password captures, responsive layout, accessibility, and regression verification"
+      ]
     }
   ],
   "gaps": [
@@ -118584,46 +118809,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
@@ -124996,6 +125181,82 @@
       "case_artifact_sha256": "bd323887d2cc00a6dd79d0ed21704fb280919ef97dfa7d078ba31d77c1964200",
       "external_run_id": "sp-ui-smoke.9rR6JS-20261130T122315Z",
       "commit": "3eb65c7ebaf2cecec70a88cbe6574804e30166b4"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-EDITPASS-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEditPass.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEditPass.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. One browser case passed on its first attempt and all 357 harness tests passed. The summary records a partial WRITE selection. Verified removal of both run-owned containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.bu8Agw-20261130T142327Z/run-summary.json",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "external_run_id": "sp-ui-smoke.bu8Agw-20261130T142327Z",
+      "artifact_sha256": "6630d064c5ff35a1058a12451f9d707c8f4c55dc9142d526a4153876e8ad90ee",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.bu8Agw-20261130T142327Z/junit.xml",
+      "case_artifact_sha256": "f8e4858f3bf11dc5f10fe1eb6cce8e8a3d8e716370634c9f3436aeb8f99bba6e"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-EDITPASS-REJECTION-MATCHER-FAILURE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEditPass.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Initial dirty-checkout run with system Chromium. The success case passed, and the rejection case timed out: the marked GET returned 403, but the test response predicate compared an action name without the item ID to the full route. Verified removal of both containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.1Y30aW-20261130T152819Z/run-summary.json",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "external_run_id": "sp-ui-smoke.1Y30aW-20261130T152819Z",
+      "artifact_sha256": "29ab27cb97a338a3b1f01aa580682833fbff69ee84690a6f452b1715349c3bd2",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.1Y30aW-20261130T152819Z/junit.xml",
+      "case_artifact_sha256": "2d498ed2cd18d9f508e9e7d8901a4f3e500d312853afeb1eae177cba7fd04185"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-EDITPASS-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEditPass.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEditPass.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. Both browser cases passed on their first attempts, and all 357 harness tests passed. The summary records a partial WRITE selection. Verified removal of both run-owned containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.t0TD34-20261130T153055Z/run-summary.json",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "external_run_id": "sp-ui-smoke.t0TD34-20261130T153055Z",
+      "artifact_sha256": "049d11e229ddea0ca7663ccd878a0cf5d85213b1004ca177aa7c040defc44c59",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.t0TD34-20261130T153055Z/junit.xml",
+      "case_artifact_sha256": "1de01574eeff9975a78ac5811e804dbefe84630a811124e9f43bcb87b58b33c8"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITPASS-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEditPass.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountEditPass.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. Both cases passed on their first attempts, including the successful Save payload assertions, and all 357 harness tests passed. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.kCz1nQ-20261130T154932Z/run-summary.json",
+      "commit": "b670936ab7e611cdbce939ce739bb5274929cecf",
+      "external_run_id": "sp-ui-smoke.kCz1nQ-20261130T154932Z",
+      "artifact_sha256": "533b7e545ba9c630e311a08dfc6001c7e0bea0c55e5b76841b1bc566f9a99309",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.kCz1nQ-20261130T154932Z/junit.xml",
+      "case_artifact_sha256": "d71b49b7db004ab1e4b3d254b194967ed1bc6f6a4e292ecd12172d936a280664"
     }
   ],
   "unmapped_routes": [
