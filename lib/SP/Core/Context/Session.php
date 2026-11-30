@@ -86,6 +86,7 @@ class Session extends ContextBase implements SessionContext
         if ($this->isInitialized()) {
             $this->setContextKey('pendingLogin', null);
             $this->setContextKey('totpRecoveryProof', null);
+            $this->setTotpRecoveryCsrf(null);
             $this->setContextKey('totpSessionGeneration', null);
             $this->setContextKey('totpRecoveryEnabledAtLogin', null);
             $this->setContextKey('totpCandidate', null);
@@ -140,6 +141,16 @@ class Session extends ContextBase implements SessionContext
     public function getTotpRecoveryProof(): ?TotpMutationProof
     {
         return $this->getContextKey('totpRecoveryProof');
+    }
+
+    public function getTotpRecoveryCsrf(): ?string
+    {
+        return $this->getContextKey('totpRecoveryCsrf');
+    }
+
+    public function setTotpRecoveryCsrf(#[\SensitiveParameter] ?string $token): void
+    {
+        $this->setContextKey('totpRecoveryCsrf', $token);
     }
 
     public function setTotpRecoveryProof(?TotpMutationProof $proof): void

@@ -13,7 +13,8 @@ final readonly class ResetTotpByAdministratorCommand implements Command
         public int $actorId,
         public int $targetId,
         public string $verifiedLogin,
-        public string $ipAddress
+        public string $ipAddress,
+        public ?string $actorSessionGeneration,
     ) {
     }
 }

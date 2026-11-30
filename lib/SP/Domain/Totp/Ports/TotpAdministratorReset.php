@@ -7,5 +7,11 @@ namespace SP\Domain\Totp\Ports;
 
 interface TotpAdministratorReset
 {
-    public function resetByAdministrator(int $actorId, int $targetId, string $verifiedLogin, string $ipAddress): bool;
+    public function resetByAdministrator(
+        int $actorId,
+        int $targetId,
+        string $verifiedLogin,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+    ): bool;
 }

@@ -24,12 +24,13 @@ final class ResetTotpUseCasesTest extends TestCase
     public function testAdministratorResetReturnsTheTargetUser(): void
     {
         $resets = new InMemoryTotpAdministratorResets(2);
+        $generation = str_repeat('a', 32);
         $result = (new ResetTotpByAdministratorUseCase($resets))->execute(
-            new ResetTotpByAdministratorCommand(1, 2, 'verified', '127.0.0.1')
+            new ResetTotpByAdministratorCommand(1, 2, 'verified', '127.0.0.1', $generation)
         );
 
         self::assertSame(2, $result->targetUserId);
-        self::assertSame([[1, 2, 'verified', '127.0.0.1']], $resets->committed);
+        self::assertSame([[1, 2, 'verified', '127.0.0.1', $generation]], $resets->committed);
     }
 
     public function testAdministratorCannotResetThemselves(): void
@@ -39,7 +40,7 @@ final class ResetTotpUseCasesTest extends TestCase
         $this->expectExceptionCode(TotpResetException::DENIED);
         try {
             (new ResetTotpByAdministratorUseCase($resets))->execute(
-                new ResetTotpByAdministratorCommand(2, 2, 'verified', '127.0.0.1')
+                new ResetTotpByAdministratorCommand(2, 2, 'verified', '127.0.0.1', null)
             );
         } finally {
             self::assertSame([], $resets->committed);

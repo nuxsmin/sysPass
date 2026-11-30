@@ -66,15 +66,35 @@ final readonly class TotpRecoveryStorage implements
     ) {
     }
 
-    public function resetByAdministrator(int $actorId, int $targetId, string $verifiedLogin, string $ipAddress): bool
-    {
-        return $this->transaction('reset_by_administrator', function (PDO $connection) use ($actorId, $targetId, $verifiedLogin, $ipAddress): bool {
+    public function resetByAdministrator(
+        int $actorId,
+        int $targetId,
+        string $verifiedLogin,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+    ): bool {
+        return $this->transaction('reset_by_administrator', function (PDO $connection) use (
+            $actorId,
+            $targetId,
+            $verifiedLogin,
+            $ipAddress,
+            $actorSessionGeneration
+        ): bool {
             $first = $this->lockResetUser($connection, min($actorId, $targetId));
             $second = $this->lockResetUser($connection, max($actorId, $targetId));
             [$actor, $target] = $actorId < $targetId ? [$first, $second] : [$second, $first];
-            if ($actor === null || $target === null || !$actor->mayReset($target, $verifiedLogin)
-                || !$this->lockEnrollmentRow($connection, $targetId)
-            ) {
+            if ($actor === null || $target === null || !$actor->mayReset($target, $verifiedLogin)) {
+                return false;
+            }
+            // Every reset that can advance this generation also locks the actor's User row.
+            $generation = $this->execute(
+                $connection,
+                'lock_actor_session_generation',
+                'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ? FOR UPDATE',
+                [$actorId]
+            )->fetchColumn();
+            if (($generation === false ? null : $generation) !== $actorSessionGeneration
+                || !$this->lockEnrollmentRow($connection, $targetId)) {
                 return false;
             }
 

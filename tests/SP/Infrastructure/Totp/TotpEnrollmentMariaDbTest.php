@@ -193,14 +193,14 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $pdo->exec('UPDATE User SET isDisabled = 1 WHERE id = 2');
             $targetBeforeReset = $pdo->query('SELECT * FROM User WHERE id = 2')->fetch(PDO::FETCH_ASSOC);
             self::assertCount(10, $before);
-            self::assertFalse($recovery->resetByAdministrator(3, 2, 'target', '127.0.0.1'));
-            self::assertFalse($recovery->resetByAdministrator(1, 1, 'administrator', '127.0.0.1'));
-            self::assertFalse($recovery->resetByAdministrator(1, 2, 'different', '127.0.0.1'));
+            self::assertFalse($recovery->resetByAdministrator(3, 2, 'target', '127.0.0.1', null));
+            self::assertFalse($recovery->resetByAdministrator(1, 1, 'administrator', '127.0.0.1', null));
+            self::assertFalse($recovery->resetByAdministrator(1, 2, 'different', '127.0.0.1', null));
 
             $pdo->exec("CREATE TRIGGER fail_reset_audit BEFORE INSERT ON EventLog
                 FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic failure'");
             $this->assertRejected(
-                static fn() => $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1'),
+                static fn() => $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1', null),
                 'Unable to update TOTP recovery storage'
             );
             self::assertEquals($enrollment, $enrollments->find(2));
@@ -215,7 +215,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             try {
                 $writer->query('SELECT id FROM User WHERE id = 2 FOR UPDATE')->closeCursor();
                 $this->assertRejected(
-                    static fn() => $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1'),
+                    static fn() => $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1', null),
                     'Unable to update TOTP recovery storage'
                 );
                 self::assertNull($recovery->resetMarker(2));
@@ -227,7 +227,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $hash->expects(self::once())->method('checkHashKey')->willReturnCallback(
                 static function (string $input, string $verifier) use ($competing, $writer, $targetBeforeReset): bool {
                     self::assertTrue((new HashServiceAdapter())->checkHashKey($input, $verifier));
-                    self::assertTrue($competing->resetByAdministrator(1, 2, 'target', '127.0.0.1'));
+                    self::assertTrue($competing->resetByAdministrator(1, 2, 'target', '127.0.0.1', null));
                     self::assertSame($targetBeforeReset, $writer->query('SELECT * FROM User WHERE id = 2')->fetch(PDO::FETCH_ASSOC));
                     // An enabled account must also reject the verifier from before the reset.
                     $writer->exec('UPDATE User SET isDisabled = 0 WHERE id = 2');
@@ -243,7 +243,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertTrue($recovery->restoredCodesAreRevoked());
             self::assertNull($recovery->regenerate(...self::mutation($version)));
             self::assertSame(1, (int)$pdo->query("SELECT userId FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
-            self::assertFalse($recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1'));
+            self::assertFalse($recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1', null));
             self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
         } finally {
             $keys->clear();
@@ -533,7 +533,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                 self::assertTrue($recovery->reserveAttempt(1));
             }
 
-            $this->withReplacementWorker($pdo, function ($input, int $threadId) use (
+            $this->withMutationWorker($pdo, function ($input, int $threadId) use (
                 $pdo, $version, $primaryExpires, $webStateLock
             ): void {
                 $pdo->beginTransaction();
@@ -634,7 +634,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertTrue($recovery->consume($version, $oldCodes[0]));
             $now = time();
             $proof = new TotpMutationProof($version, 'session-a', TotpMutationPurpose::Recovery, $now, $now);
-            $this->withReplacementWorker(
+            $this->withMutationWorker(
                 $pdo,
                 function ($input, int $threadId) use ($pdo, $lock, $enrollments, $proof, $version, $now): void {
                     $fence = $this->createStub(RequestLockPort::class);
@@ -1252,6 +1252,74 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function administratorResetRequiresTheCurrentActorSessionGeneration(): void
+    {
+        [$pdo, $lock, $recovery] = $this->offlineResetFixture();
+        $lock->acquire();
+        try {
+            $admittedGeneration = $recovery->sessionGeneration(1);
+            self::assertNull($admittedGeneration);
+            $currentGeneration = bin2hex(random_bytes(16));
+            $pdo->prepare('INSERT INTO TotpWebSessionGeneration (userId, generation) VALUES (1, ?)')
+                ->execute([$currentGeneration]);
+
+            self::assertFalse($recovery->resetByAdministrator(1, 2, 'second', '127.0.0.1', $admittedGeneration));
+            self::assertNull($recovery->resetMarker(2));
+            self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
+
+            self::assertTrue($recovery->resetByAdministrator(1, 2, 'second', '127.0.0.1', $currentGeneration));
+            self::assertNotNull($recovery->resetMarker(2));
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
+        } finally {
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function queuedAdministratorResetIsDeniedAfterTheActorIsReset(): void
+    {
+        [$pdo, , $recovery] = $this->offlineResetFixture();
+        $pdo->exec('UPDATE User SET isAdminApp = 1 WHERE id = 2');
+        $oldGeneration = bin2hex(random_bytes(16));
+        $pdo->prepare('INSERT INTO TotpWebSessionGeneration (userId, generation) VALUES (1, ?)')
+            ->execute([$oldGeneration]);
+
+        $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $barrier = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database, 'root', getenv('DB_PASS') ?: '');
+        $barrier->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+        $barrier->beginTransaction();
+        try {
+            $barrier->query('SELECT id FROM EventLog WHERE id >= 1 FOR UPDATE')->closeCursor();
+            $this->withMutationWorker($pdo, function ($input, int $threadId) use ($pdo, $barrier, $recovery, $oldGeneration): void {
+                fwrite($input, json_encode([2, 1, 'first', null], JSON_THROW_ON_ERROR) . "\n");
+                $this->awaitLockingRead($pdo, $threadId, 'INSERT INTO EventLog%');
+                self::assertSame($oldGeneration, $recovery->sessionGeneration(1));
+
+                $this->withMutationWorker($pdo, function ($queuedInput, int $queuedThread) use ($pdo, $barrier, $oldGeneration): void {
+                    fwrite($queuedInput, json_encode([1, 2, 'second', $oldGeneration], JSON_THROW_ON_ERROR) . "\n");
+                    try {
+                        // The actor reset holds User 1's lock until its audit insert can proceed.
+                        $this->awaitLockingRead($pdo, $queuedThread, 'SELECT login, isDisabled, isAdminApp FROM `User` WHERE id = % FOR UPDATE');
+                    } finally {
+                        $barrier->rollBack();
+                    }
+                }, mode: 'web-reset-request');
+            }, mode: 'web-reset-request', expected: 'committed');
+        } finally {
+            if ($barrier->inTransaction()) {
+                $barrier->rollBack();
+            }
+        }
+
+        $currentGeneration = $recovery->sessionGeneration(1);
+        self::assertNotNull($currentGeneration);
+        self::assertNotSame($oldGeneration, $currentGeneration);
+        self::assertNotNull($recovery->resetMarker(1));
+        self::assertNull($recovery->resetMarker(2));
+        self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
+    }
+
+    #[Test]
     public function changingOnlyTheEmptyTargetSetRequiresFreshOfflineResetConfirmation(): void
     {
         [$pdo, $lock, $recovery] = $this->offlineResetFixture();
@@ -1702,7 +1770,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $pdo->exec('UPDATE User SET isDisabled = 0, isAdminApp = 1 WHERE id = 2');
         $lock->acquire();
         try {
-            self::assertTrue($restoredRecovery->resetByAdministrator(2, 1, 'first', '127.0.0.1'));
+            self::assertTrue($restoredRecovery->resetByAdministrator(2, 1, 'first', '127.0.0.1', $restoredRecovery->sessionGeneration(2)));
         } finally {
             $lock->release();
         }
@@ -1794,9 +1862,12 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         self::assertEquals(new TotpEnrollment(1, true, $seed), $enrollments->find(1));
         self::assertNotSame($pendingId, session_id());
 
+        [, $options] = $this->restoreWebRequest($dependencies, 'login/recovery');
+        $recoveryOptions = json_decode((string)$options->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $recoveryOptions['status']);
         [$administrator, $response] = $this->restoreWebRequest($dependencies, 'login/recovery', [
             'action' => 'reset-user',
-            'csrf' => $authenticated->getCSRF(),
+            'csrf' => $recoveryOptions['data']['csrf'],
             'targetId' => '2',
             'verifiedLogin' => 'second',
             'confirmReset' => 'yes',
@@ -1942,10 +2013,15 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     }
 
     /** @param callable(resource, int): void $duringWait */
-    private function withReplacementWorker(PDO $pdo, callable $duringWait): void
+    private function withMutationWorker(
+        PDO $pdo,
+        callable $duringWait,
+        string $mode = 'replace',
+        string $expected = 'denied',
+    ): void
     {
         $worker = proc_open(
-            [PHP_BINARY, '-d', 'display_errors=stderr', __DIR__ . '/RecoveryMutationWorker.inc'],
+            [PHP_BINARY, '-d', 'display_errors=stderr', __DIR__ . '/RecoveryMutationWorker.inc', $mode],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes
         );
@@ -1969,7 +2045,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                 throw $failure;
             }
             $result = fgets($output);
-            self::assertSame("denied\n", $result, (string)stream_get_contents($errors));
+            self::assertSame($expected . "\n", $result, (string)stream_get_contents($errors));
             $exited = true;
         } finally {
             if (!$exited) {

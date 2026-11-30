@@ -32,11 +32,11 @@ final class RecoveryController extends ControllerBase
             throw new UnauthorizedPageException(SPException::INFO);
         }
 
-        $csrf = $this->session->getCSRF();
+        $result = $this->recovery->manage($this->session);
 
         return $this->page->respond(
-            $this->router->response(), 'login/recovery', $csrf,
-            $this->recovery->manage($this->session),
+            $this->router->response(), 'login/recovery', $this->session->getTotpRecoveryCsrf(),
+            $result,
         );
     }
 }

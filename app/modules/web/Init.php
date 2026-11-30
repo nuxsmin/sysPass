@@ -407,6 +407,7 @@ final class Init extends HttpModuleBase
                 CryptSession::reKey($this->context);
                 if ($this->context instanceof Session) {
                     $this->context->setTotpRecoveryProof(null);
+                    $this->context->setTotpRecoveryCsrf(null);
                     $this->context->setTotpCandidate(null);
                 }
             } catch (CryptException $e) {

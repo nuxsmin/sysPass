@@ -89,8 +89,17 @@ try {
             $case = $recovery->inspectOfflineReset(2);
             $committed = $case !== null && $recovery->resetLastAdministrator($case, null, null);
         } else {
-            $committed = $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1');
+            $committed = $recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1', null);
         }
+        fwrite(STDOUT, $committed ? "committed\n" : "denied\n");
+
+        return;
+    }
+    if (($argv[1] ?? '') === 'web-reset-request') {
+        [$actorId, $targetId, $login, $actorGeneration] = json_decode(
+            (string) fgets(STDIN), true, flags: JSON_THROW_ON_ERROR
+        );
+        $committed = $recovery->resetByAdministrator($actorId, $targetId, $login, '127.0.0.1', $actorGeneration);
         fwrite(STDOUT, $committed ? "committed\n" : "denied\n");
 
         return;

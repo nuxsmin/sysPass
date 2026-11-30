@@ -36,7 +36,8 @@ final readonly class ResetTotpByAdministratorUseCase implements UseCase
             $command->actorId,
             $command->targetId,
             $command->verifiedLogin,
-            $command->ipAddress
+            $command->ipAddress,
+            $command->actorSessionGeneration,
         )) {
             throw TotpResetException::denied();
         }

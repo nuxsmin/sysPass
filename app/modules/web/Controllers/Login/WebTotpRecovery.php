@@ -65,7 +65,7 @@ final readonly class WebTotpRecovery
         }
 
         try {
-            if (!$this->validPost($session) || $session->getSidStartTime() <= time() - 300) {
+            if (!$this->validPost($session->getCSRF()) || $session->getSidStartTime() <= time() - 300) {
                 return $this->denied();
             }
             $action = $this->request->analyzeString('action');
@@ -105,15 +105,25 @@ final readonly class WebTotpRecovery
                     array_push($actions, 'start', 'confirm');
                 }
 
-                return $actions === [] ? $this->denied()
-                    : ActionResponse::ok('', ['actions' => $actions, 'csrf' => $session->getCSRF()]);
+                if ($actions === []) {
+                    return $this->denied();
+                }
+                $token = $session->getTotpRecoveryCsrf();
+                if ($token === null) {
+                    $token = bin2hex(random_bytes(32));
+                    $session->setTotpRecoveryCsrf($token);
+                }
+
+                return ActionResponse::ok('', ['actions' => $actions, 'csrf' => $token]);
             }
-            if (!$this->validPost($session)) {
+            if (!$this->validPost($session->getTotpRecoveryCsrf())) {
                 return $this->denied();
             }
             $action = $this->request->analyzeString('action');
             if ($action === 'reset-user') {
-                return $user->isAdminApp === true ? $this->resetUser($userId) : $this->denied();
+                return $user->isAdminApp === true
+                    ? $this->resetUser($userId, $session->getTotpSessionGeneration())
+                    : $this->denied();
             }
             $proof = $session->getTotpRecoveryProof();
             $purpose = $action === 'regenerate' ? TotpMutationPurpose::Regenerate : TotpMutationPurpose::Replace;
@@ -146,7 +156,7 @@ final readonly class WebTotpRecovery
         }
     }
 
-    private function resetUser(int $actorId): ActionResponse
+    private function resetUser(int $actorId, ?string $actorSessionGeneration): ActionResponse
     {
         $targetId = filter_var($this->request->analyzeUnsafeString('targetId'), FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1, 'max_range' => 65535],
@@ -164,6 +174,7 @@ final readonly class WebTotpRecovery
             $targetId,
             $login,
             filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer,
+            $actorSessionGeneration,
         ));
         return ActionResponse::ok('', ['resetPending' => true]);
     }
@@ -323,11 +334,11 @@ final readonly class WebTotpRecovery
         );
     }
 
-    private function validPost(Session $session): bool
+    private function validPost(#[\SensitiveParameter] ?string $token): bool
     {
         return $this->request->getMethod() === Method::POST
             && session_status() === PHP_SESSION_ACTIVE
-            && ($token = $session->getCSRF()) !== null
+            && $token !== null
             && hash_equals($token, $this->request->getHeader('X-CSRF') ?: ($this->request->analyzeString('csrf') ?? ''));
     }
 

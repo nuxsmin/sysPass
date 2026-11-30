@@ -712,11 +712,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $now = time();
         $binding = hash('sha256', session_id());
         $proof = new TotpMutationProof(TotpRecoveryVersion::initial(7), $binding, TotpMutationPurpose::Recovery, $now, $now);
-        // Match the CSRF token generated for this request's User-Agent and address.
         $agent = 'synthetic agent';
         $address = '127.0.0.1';
-        $token = Hash::signMessage(sha1($agent . $address), $this->getConfigData()['getPasswordSalt']);
-        $session->setCSRF($token);
+        $token = bin2hex(random_bytes(32));
+        $session->setTotpRecoveryCsrf($token);
         $session->setTotpRecoveryProof($proof);
         $session->setSessionTimeout(600);
         Session::close();
@@ -763,6 +762,104 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
     }
 
+    public function testRecoveryRejectsACsrfTokenFromAnotherSessionWithTheSameClientFingerprint(): void
+    {
+        $reset = $this->createMock(TotpAdministratorReset::class);
+        $reset->expects(self::never())->method('resetByAdministrator');
+
+        $tokens = [];
+        for ($index = 0; $index < 2; $index++) {
+            session_id('');
+            $this->startRecoveryAdministratorSession();
+            $result = $this->requestRecovery('get', [], $reset);
+            self::assertSame('OK', $result['status']);
+            $tokens[] = $result['data']['csrf'];
+        }
+
+        $result = $this->requestRecovery('post', [
+            'action' => 'reset-user',
+            'csrf' => $tokens[0],
+            'targetId' => '8',
+            'verifiedLogin' => 'verified-user',
+            'confirmReset' => 'yes',
+        ], $reset);
+        self::assertSame('ERROR', $result['status']);
+        self::assertNotSame($tokens[0], $tokens[1]);
+    }
+
+    public function testRecoveryRejectsTheOldCsrfTokenAfterSessionRotation(): void
+    {
+        $reset = $this->createMock(TotpAdministratorReset::class);
+        $reset->expects(self::once())->method('resetByAdministrator')
+            ->with(7, 8, 'verified-user', '127.0.0.1', null)->willReturn(true);
+        $this->startRecoveryAdministratorSession();
+        $before = $this->requestRecovery('get', [], $reset);
+        self::assertSame('OK', $before['status']);
+        $oldId = session_id();
+
+        $session = new Session();
+        $session->initialize();
+        $session->setSidStartTime(time() - 180);
+        CryptSession::saveSessionKey('synthetic master key', $session);
+        Session::close();
+
+        $after = $this->requestRecovery('get', [], $reset);
+        self::assertSame('OK', $after['status']);
+        self::assertNotSame($oldId, session_id());
+        self::assertNotSame($before['data']['csrf'], $after['data']['csrf']);
+
+        $resetForm = ['action' => 'reset-user', 'targetId' => '8', 'verifiedLogin' => 'verified-user', 'confirmReset' => 'yes'];
+        self::assertSame('ERROR', $this->requestRecovery('post', $resetForm + ['csrf' => $before['data']['csrf']], $reset)['status']);
+        self::assertSame('OK', $this->requestRecovery('post', $resetForm + ['csrf' => $after['data']['csrf']], $reset)['status']);
+    }
+
+    private function startRecoveryAdministratorSession(): void
+    {
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+            $session->getPendingLogin(),
+            7,
+            AuthType::Database,
+            static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+            function () use ($session): LoginResponseDto {
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => true]));
+                $session->setUserProfile($this->getUserProfile());
+
+                return new LoginResponseDto(LoginStatus::OK);
+            },
+            static function (): void {},
+            $this->completionCookie(),
+        );
+        $session->setSessionTimeout(600);
+        Session::close();
+    }
+
+    private function requestRecovery(string $method, array $post, TotpAdministratorReset $reset): array
+    {
+        $container = $this->buildContainer(
+            self::buildRequest($method, 'index.php', ['r' => 'login/recovery'], $post, [], [
+                'HTTP_USER_AGENT' => 'synthetic agent',
+                'REMOTE_ADDR' => '127.0.0.1',
+                'HTTPS' => 'on',
+            ]),
+            [
+                Context::class => new Session(),
+                SessionHandlerInterface::class => null,
+                TotpAdministratorReset::class => $reset,
+                'webTotpRecoveryEnabled' => true,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+
+        return json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
     #[TestWith([true, true, true, true])]
     #[TestWith([false, true, true, true])]
     #[TestWith([true, false, true, true])]
@@ -798,16 +895,20 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
         $agent = 'synthetic agent';
         $address = '127.0.0.1';
-        $token = Hash::signMessage(sha1($agent . $address), $this->getConfigData()['getPasswordSalt']);
-        $session->setCSRF($token);
+        $token = bin2hex(random_bytes(32));
+        $session->setTotpRecoveryCsrf($token);
         $session->setSessionTimeout(600);
+        $generation = bin2hex(random_bytes(16));
+        $session->setTotpSessionGeneration($generation);
         Session::close();
 
         $allowed = $enabled && $https && $csrf && $confirmed && $administrator === true;
+        $state = $this->createStub(WebTotpRecoveryRepository::class);
+        $state->method('sessionGeneration')->willReturn($generation);
         $reset = $this->createMock(TotpAdministratorReset::class);
         $expectation = $reset->expects($allowed ? self::once() : self::never())->method('resetByAdministrator');
         if ($allowed) {
-            $expectation->with(7, 8, 'verified-user', $address)->willReturn(true);
+            $expectation->with(7, 8, 'verified-user', $address, $generation)->willReturn(true);
         }
         $container = $this->buildContainer(
             self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], [
@@ -825,6 +926,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 Context::class => new Session(),
                 SessionHandlerInterface::class => null,
                 TotpAdministratorReset::class => $reset,
+                WebTotpRecoveryRepository::class => $state,
                 'webTotpRecoveryEnabled' => $enabled,
             ],
         );

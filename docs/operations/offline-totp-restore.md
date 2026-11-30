@@ -45,6 +45,6 @@ Successful verification confirms the recorded reset without changing the enrollm
 
 The administrator now signs in through the configured primary provider, sets up a new authenticator and confirms a fresh code through the restricted HTTPS entry point. Verify that the session is fully authenticated and the new recovery codes are shown once. Record successful administrator access before reopening. If enrollment is abandoned, start another fresh sign-in while general ingress remains closed.
 
-Once administrator access is restored and Web recovery is enabled, an application administrator can reset another independently verified User from `index.php?r=login/recovery`. Enter the verified User ID and login and explicitly confirm invalidation of their authenticator and recovery codes.
+Once administrator access is restored and Web recovery is enabled, an application administrator can reset another independently verified User from `index.php?r=login/recovery`. Open the recovery page in the current session to obtain its CSRF token. Enter the verified User ID and login and explicitly confirm invalidation of their authenticator and recovery codes. If a concurrent factor reset for the acting administrator commits first, it advances their session generation. The queued reset is then denied, and the administrator must sign in again.
 
 The reset also invalidates that User's existing authenticated and pending Web sessions. They must sign in again and confirm a new authenticator. Clearing the enrollment requirement leaves the old sessions invalid.

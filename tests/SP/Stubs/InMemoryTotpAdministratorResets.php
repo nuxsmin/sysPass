@@ -18,12 +18,17 @@ final class InMemoryTotpAdministratorResets implements OfflineTotpAdministratorR
     {
     }
 
-    public function resetByAdministrator(int $actorId, int $targetId, string $verifiedLogin, string $ipAddress): bool
-    {
+    public function resetByAdministrator(
+        int $actorId,
+        int $targetId,
+        string $verifiedLogin,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+    ): bool {
         if ($targetId !== $this->eligibleTarget) {
             return false;
         }
-        $this->committed[] = [$actorId, $targetId, $verifiedLogin, $ipAddress];
+        $this->committed[] = [$actorId, $targetId, $verifiedLogin, $ipAddress, $actorSessionGeneration];
 
         return true;
     }
