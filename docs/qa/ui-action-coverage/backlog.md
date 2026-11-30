@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel for accountManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW
-- Traceability — REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING, GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountManager/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountManager/delete
 
 Resolve the exact missing evidence described for this scenario.

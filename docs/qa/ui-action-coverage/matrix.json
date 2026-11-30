@@ -47332,16 +47332,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTMANAGER-DELETE-ROW-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-ACCOUNTMANAGER-DELETE-ROW-CANCEL",
+        "EV-ACCOUNTMANAGER-DELETE-ROW-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7675caaf94453859bf628666363cdf8b3d9a5407"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -59573,6 +59576,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTMANAGER-DELETE-ROW-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "case": "AccountManager delete reconciles the cancel outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered account-manager row confirmation dismisses on negative action, shows cancellation feedback, sends no delete or refresh request, shows no success toast, and preserves the account in the grid and independent authorized search.",
+      "mocking": "Live synthetic fixture; cancellation sends no delete.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
       ]
     }
   ],
@@ -112988,6 +113008,42 @@
       "case_titles": [
         "bulk User Profile delete removes selected disposable profiles"
       ]
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-ROW-CANCEL",
+      "type": "source_inspection",
+      "commit": "7675caaf94453859bf628666363cdf8b3d9a5407",
+      "test_id": "TEST-ACCOUNTMANAGER-DELETE-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Rendered account-manager row confirmation dismisses on negative action, shows cancellation feedback, sends no delete or refresh request, shows no success toast, and preserves the account in the grid and independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-ROW-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "7675caaf94453859bf628666363cdf8b3d9a5407",
+      "test_id": "TEST-ACCOUNTMANAGER-DELETE-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-DELETE-ROW-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Rendered account-manager row confirmation dismisses on negative action, shows cancellation feedback, sends no delete or refresh request, shows no success toast, and preserves the account in the grid and independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AccountManager delete reconciles the cancel outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122212,16 +122268,6 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
@@ -126699,6 +126745,25 @@
       "artifact_sha256": "3690d738727f6b784a12633ba8160336cd2d90e151f04e5fbd7b84c236fc5dba",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4ijlj5-20261130T184144Z/junit.xml",
       "case_artifact_sha256": "0e7a57f0c82387fe2a79f707b90dc362e401f0ec33646416b3c69a348ded077e"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNTMANAGER-DELETE-ROW-CANCEL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 15 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.UcHpUs-20261130T192804Z/run-summary.json",
+      "commit": "7675caaf94453859bf628666363cdf8b3d9a5407",
+      "external_run_id": "sp-ui-smoke.UcHpUs-20261130T192804Z",
+      "artifact_sha256": "4d6fac2bbfe8dcd5822b96eb8c62fc31e6e9e974638ea368633d1f527b4d2f47",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.UcHpUs-20261130T192804Z/junit.xml",
+      "case_artifact_sha256": "51028505410b04014490e08b22750769364a2868c261b9a3beb110bbce790d4a"
     }
   ],
   "unmapped_routes": [

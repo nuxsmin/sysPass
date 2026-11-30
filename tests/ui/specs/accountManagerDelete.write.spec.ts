@@ -130,7 +130,7 @@ async function cleanupSyntheticAccountsAndHistory(
   }
 }
 
-for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
+for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const) {
   test(`AccountManager delete reconciles the ${outcome} outcome`, async ({
     sessionPage: { page, context, session },
   }) => {
@@ -141,7 +141,9 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
     const name = `000-${token}`;
     const message = `Synthetic account manager delete ${outcome}`;
     const refreshes: PlaywrightRequest[] = [];
+    let deleteRequests = 0;
     const onRequest = (request: PlaywrightRequest) => {
+      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accountManager/delete') deleteRequests++;
       if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') {
         refreshes.push(request);
       }
@@ -188,7 +190,7 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
 
       const deleteRoute = `accountManager/delete/${id}`;
 
-      if (outcome !== 'OK') {
+      if (outcome !== 'OK' && outcome !== 'cancel') {
         await page.route('**/index.php?**', async (route) => {
           const request = route.request();
           if (
@@ -219,9 +221,32 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
         nodes.forEach((node) => node.remove()),
       );
       await grid.evaluate((element) => element.setAttribute('data-test-stale-grid', 'true'));
+      if (outcome === 'cancel') page.on('request', onRequest);
       await control.click();
       await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
 
+      if (outcome === 'cancel') {
+        const dialog = page.locator('#orrsDiag');
+        const cancel = dialog.locator('#negative');
+        const label = await cancel.innerText();
+        expect(label.trim().length).toBeGreaterThan(0);
+        const since = Date.now();
+        await cancel.click();
+        await expect(dialog).toBeHidden();
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+        await tracker.waitForQuiet(since);
+        expect(deleteRequests).toBe(0);
+        expect(refreshes).toHaveLength(0);
+        await expect(page.locator('.toast-success')).toHaveCount(0);
+        await expect(row).toContainText(name);
+        const read = await page.request.get(`/index.php?r=accountManager/search&search=${encodeURIComponent(name)}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+        expect(read.status()).toBe(200);
+        const body = await read.json();
+        expect(body.status).toBe('OK');
+        expect(body.data.html).toContain(`data-item-id="${id}"`);
+        expect(body.data.html).toContain(name);
+        return;
+      }
       page.on('request', onRequest);
       const requestPromise = page.waitForRequest(
         (request) =>
