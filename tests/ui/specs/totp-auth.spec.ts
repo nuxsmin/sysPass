@@ -1,6 +1,8 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { expect, test, type Page } from '@playwright/test';
 import { createHmac } from 'node:crypto';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
@@ -58,6 +60,51 @@ async function primaryLogin(page: Page): Promise<void> {
   await submitPrimary(page, ADMIN_CREDENTIALS, 'challenge');
 }
 
+async function postLocalFactor(page: Page, csrf: string, code: string, action = 'authenticator'): Promise<string> {
+  return page.evaluate(async ({ csrf, code, action }) => {
+    const response = await fetch('/index.php?r=login/challenge', {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams({ csrf, action, verificationCode: code }),
+    });
+    if (!response.ok) return 'DENIED';
+    return (await response.json()).status;
+  }, { csrf, code, action });
+}
+
+test('pending local challenges enforce route and browser binding and fail closed on missing storage', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'local', 'Applies to the disposable local capability');
+  const runRoot = process.env.SP_UI_RUN_ROOT;
+  if (!runRoot || !baseURL) throw new Error('Missing isolated runner paths');
+  await primaryLogin(page);
+  const csrf = await page.locator('input[name="csrf"]').inputValue();
+  const cookies = await page.context().cookies();
+  const sid = cookies.find(cookie => cookie.name === 'PHPSESSID');
+  const binding = cookies.find(cookie => cookie.name === '__Secure-PHPSESSID-pending-totp');
+  if (!sid || !binding) throw new Error('Missing pending browser credentials');
+  expect(binding.httpOnly && binding.secure && binding.sameSite === 'Strict').toBe(true);
+  const deniedRoutes = ['bootstrap/getEnvironment', 'login/recovery', `account/view/${FIXTURE.ids.accounts.parent}`];
+  expect(await page.evaluate(async routes => Promise.all(routes.map(async route => (
+    await fetch(`/index.php?r=${route}`)
+  ).status)), deniedRoutes)).toEqual([403, 403, 403]);
+
+  const copy = await browser.newContext({ baseURL });
+  try {
+    // A copied session ID and its CSRF token still require the independent binding cookie.
+    await copy.addCookies([sid]);
+    const other = await copy.newPage();
+    await other.goto('/index.php?r=login/challenge');
+    expect(await postLocalFactor(other, csrf, '123456')).toBe('ERROR');
+    await writeFile(join(runRoot, 'totp-remove-payload'), '', { flag: 'wx' });
+    expect(await postLocalFactor(page, csrf, authenticatorCode(FIXTURE.totpSeed))).toBe('ERROR');
+    expect(await postLocalFactor(page, csrf, authenticatorCode(FIXTURE.totpSeed))).toBe('ERROR');
+    await page.goto('/index.php?r=login/logout');
+    await expect(page.locator('#box-login')).toBeVisible();
+  } finally {
+    await copy.close();
+  }
+});
+
 function authenticatorCode(seed: string | Buffer): string {
   const counter = Buffer.alloc(8);
   counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
@@ -76,7 +123,7 @@ async function submitRecoveryForm(page: Page, button: string, fields: Record<str
   const recoverySignIn = button === 'Sign in with a recovery code';
   const form = page.locator('form').filter({ has: page.getByRole('button', { name: recoverySignIn ? 'Sign in' : button, exact: true }) });
   if (recoverySignIn) await form.locator('select[name="action"]').selectOption('recover');
-  if (credential && provider !== 'browser') {
+  if (credential && provider !== 'browser' && await form.locator('input[name="pass"]').count()) {
     await form.locator('input[name="user"]').fill(credential.login);
     await form.locator('input[name="pass"]').fill(credential.password);
   }
@@ -189,8 +236,8 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 246, 252)');
   await expect(page.locator('.sp-auth-logo')).toHaveJSProperty('complete', true);
   await expect.poll(() => page.locator('.sp-auth-logo').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator('input[name="user"]')).toHaveCount(1);
-  await expect(page.locator('input[name="pass"]')).toHaveCount(1);
+  await expect(page.locator('input[name="user"]')).toHaveCount(provider === 'local' ? 0 : 1);
+  await expect(page.locator('input[name="pass"]')).toHaveCount(provider === 'local' ? 0 : 1);
   await expect(page.locator('input[name="verificationCode"]')).toBeVisible();
   const denied = await page.evaluate(async () => {
     const response = await fetch('/index.php?r=bootstrap/getEnvironment', { redirect: 'manual' });
@@ -198,7 +245,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   });
   expect(denied).toBe(403);
   const challenge = page.locator('form').filter({ has: page.locator('input[name="verificationCode"]') });
-  if (provider !== 'browser') {
+  if (provider === 'ldap') {
     await challenge.locator('input[name="user"]').fill(ADMIN_CREDENTIALS.login);
     await challenge.locator('input[name="pass"]').fill(ADMIN_CREDENTIALS.password);
   }
@@ -219,7 +266,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   const oldSession = before.find(cookie => cookie.name === 'PHPSESSID');
   expect(oldSession).toBeDefined();
   const code = authenticatorCode(FIXTURE.totpSeed);
-  if (provider !== 'browser') {
+  if (provider === 'ldap') {
     await page.locator('form').filter({ has: page.locator('input[name="verificationCode"]') }).locator('input[name="user"]').fill(ADMIN_CREDENTIALS.login);
     await page.locator('form').filter({ has: page.locator('input[name="verificationCode"]') }).locator('input[name="pass"]').fill(ADMIN_CREDENTIALS.password);
   }
@@ -282,11 +329,35 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   const recoveryContext = await newContext(ADMIN_CREDENTIALS);
   const replayContext = await newContext(ADMIN_CREDENTIALS);
   const enrollmentContext = await newContext(DEMO_CREDENTIALS);
+  const staleContext = await newContext(ADMIN_CREDENTIALS);
   try {
     const recoveryPage = await recoveryContext.newPage();
     await primaryLogin(recoveryPage);
-    await submitRecoveryForm(recoveryPage, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
-    await expect(recoveryPage.getByText(/signed in with a recovery code/)).toBeVisible();
+    if (provider === 'local') {
+      const competingContext = await newContext(ADMIN_CREDENTIALS);
+      try {
+        await competingContext.addCookies(await recoveryContext.cookies());
+        const competing = await competingContext.newPage();
+        await competing.goto('/index.php?r=login/challenge');
+        const csrf = await recoveryPage.locator('input[name="csrf"]').inputValue();
+        const results = await Promise.all([recoveryPage, competing].map(
+          candidate => postLocalFactor(candidate, csrf, recoveryCode, 'recover'),
+        ));
+        expect(results.filter(result => result === 'OK')).toHaveLength(1);
+        // Keep the winning credentials for the subsequent recovery management scenario.
+        if (results[1] === 'OK') {
+          await recoveryContext.clearCookies();
+          await recoveryContext.addCookies(await competingContext.cookies());
+        }
+      } finally {
+        await competingContext.close();
+      }
+      await recoveryPage.goto('/index.php?r=login/recovery');
+    } else {
+      await submitRecoveryForm(recoveryPage, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
+      await expect(recoveryPage.getByText(/signed in with a recovery code/)).toBeVisible();
+      await recoveryPage.getByRole('link', { name: 'Manage authenticator recovery' }).click();
+    }
     expect(await recoveryPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
 
     const replayPage = await replayContext.newPage();
@@ -295,15 +366,21 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(replayPage.getByRole('alert')).toBeVisible();
     expect(await replayPage.evaluate(async () => (await fetch('/index.php?r=login/recovery')).status)).toBe(403);
 
-    await recoveryPage.getByRole('link', { name: 'Manage authenticator recovery' }).click();
     await expect(recoveryPage.getByRole('button', { name: 'Regenerate recovery codes' })).toBeVisible();
     const seedHeaders = await submitRecoveryForm(recoveryPage, 'Replace authenticator');
     expect(seedHeaders['content-security-policy']).toContain("script-src 'none'");
     await expect(recoveryPage.locator('script')).toHaveCount(0);
     const replacementSeed = await recoveryPage.locator('main code').textContent();
     if (!replacementSeed) throw new Error('Missing synthetic replacement seed');
+    const stalePage = await staleContext.newPage();
+    if (provider === 'local') await primaryLogin(stalePage);
     await submitRecoveryForm(recoveryPage, 'Confirm authenticator', { totpCode: authenticatorCode(decodeSeed(replacementSeed)) });
     await expect(recoveryPage.locator('li code')).toHaveCount(10);
+    if (provider === 'local') {
+      await submitRecoveryForm(stalePage, 'Sign in', { verificationCode: authenticatorCode(decodeSeed(replacementSeed)) });
+      await expect(stalePage.getByRole('alert')).toBeVisible();
+      expect(await stalePage.evaluate(async () => (await fetch('/index.php?r=login/recovery')).status)).toBe(403);
+    }
 
     const enrollmentPage = await enrollmentContext.newPage();
     await submitPrimary(enrollmentPage, DEMO_CREDENTIALS, 'enrollment');
@@ -316,10 +393,35 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await submitRecoveryForm(enrollmentPage, 'Confirm authenticator', { totpCode: authenticatorCode(decodeSeed(resetSeed)) }, DEMO_CREDENTIALS);
     await expect(enrollmentPage.locator('li code')).toHaveCount(10);
     expect(await enrollmentPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
+    if (provider === 'local' && process.getuid?.() !== 0) {
+      const [spent, unused] = await enrollmentPage.locator('li code').allTextContents();
+      const faultRoot = process.env.SP_UI_RUN_ROOT;
+      if (!faultRoot || !spent || !unused) throw new Error('Missing isolated recovery fixture');
+      for (const attempt of ['failed-rotation', 'replay', 'unused'] as const) {
+        const context = await newContext(DEMO_CREDENTIALS);
+        try {
+          const candidate = await context.newPage();
+          await submitPrimary(candidate, DEMO_CREDENTIALS, 'challenge');
+          const csrf = await candidate.locator('input[name="csrf"]').inputValue();
+          if (attempt === 'failed-rotation') {
+            await writeFile(join(faultRoot, 'totp-deny-session-rotation'), '', { flag: 'wx' });
+          }
+          expect(await postLocalFactor(candidate, csrf, attempt === 'unused' ? unused : spent, 'recover'))
+            .toBe(attempt === 'unused' ? 'OK' : 'ERROR');
+          const loggedIn = await candidate.evaluate(async () => {
+            const response = await fetch('/index.php?r=bootstrap/getEnvironment');
+            return response.ok && (await response.json()).data?.loggedin === true;
+          });
+          expect(loggedIn).toBe(attempt === 'unused');
+        } finally {
+          await context.close();
+        }
+      }
+    }
     await enrollmentPage.goto('/index.php?r=login/enrollment');
     await expect(enrollmentPage.locator('li code')).toHaveCount(0);
   } finally {
-    await Promise.all([recoveryContext.close(), replayContext.close(), enrollmentContext.close()]);
+    await Promise.all([recoveryContext.close(), replayContext.close(), enrollmentContext.close(), staleContext.close()]);
   }
 
   if (provider === 'browser') {

@@ -29,10 +29,26 @@ if (getenv('SP_UI_TOTP_AUTH') === '1') {
         $_SERVER['PHP_AUTH_PW'] = $credentials['password'];
         $_SERVER['REMOTE_USER'] = $credentials['login'];
     }
-    // Only recovery endpoints simulate TLS termination; the test server serves
-    // login assets over loopback HTTP. This does not test HTTPS or CSP.
-    if (in_array($_GET['r'] ?? '', ['login/challenge', 'login/enrollment', 'login/recovery'], true)) {
+    // Simulate TLS termination for the auth actions on the loopback server.
+    $route = $_GET['r'] ?? '';
+    if (in_array($route, ['login/challenge', 'login/enrollment', 'login/recovery'], true)
+        || ($route === 'login/login' && getenv('SP_UI_TOTP_PROVIDER') === 'local')
+    ) {
         $_SERVER['HTTPS'] = 'on';
+    }
+    if ($route === 'login/challenge' && $_SERVER['REQUEST_METHOD'] === 'POST'
+        && getenv('SP_UI_TOTP_PROVIDER') === 'local' && ($runRoot = getenv('SP_UI_RUN_ROOT')) !== false
+    ) {
+        if (is_file($runRoot . '/totp-remove-payload') && unlink($runRoot . '/totp-remove-payload')) {
+            foreach (glob('/run/syspass-uat-pending/*.payload') ?: [] as $payload) {
+                unlink($payload);
+            }
+        }
+        if (is_file($runRoot . '/totp-deny-session-rotation') && unlink($runRoot . '/totp-deny-session-rotation')) {
+            $sessions = $runRoot . '/sessions';
+            chmod($sessions, 0500);
+            register_shutdown_function(static fn() => chmod($sessions, 0700));
+        }
     }
 }
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';

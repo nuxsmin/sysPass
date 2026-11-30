@@ -35,8 +35,16 @@ generation leave access restricted until the new authenticator is confirmed.
 The spec checks `Cache-Control: no-store` on the recovery form responses and
 checks that revisiting issuance routes does not show issued codes again.
 It also checks that the challenge uses the sign-in panel and background.
-The challenge has one set of primary credentials and a verification-method
-selector; the scenario exercises both authenticator and recovery codes.
+The local selection enables a factor-only challenge for ordinary sign-in.
+It needs a Docker host that supports the Linux tmpfs `noswap` option.
+The runner mounts a private, non-swappable filesystem for the per-challenge
+keys and encrypted payloads. The browser scenario covers copied-session
+denial, missing ciphertext, concurrent submissions and an enrollment
+replaced during sign-in. As an unprivileged runner it also forces session
+rotation to fail and verifies that the accepted recovery code stays spent.
+The other selections and compatibility flows
+still show primary credentials when required. All selections exercise
+both authenticator and recovery codes.
 For responses issuing recovery codes or authenticator seeds, it also checks
 that the page contains no scripts and that the script restriction is present.
 The trusted HTTP selection also checks automatic login,

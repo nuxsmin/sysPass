@@ -107,6 +107,8 @@ use SP\Infrastructure\Totp\TotpEnrollmentStorage;
 use SP\Infrastructure\Totp\TotpRecoveryStorage;
 use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
 use SP\Modules\Cli\Commands\Totp\ResetLastAdministratorCommand;
+use SP\Modules\Web\Controllers\Login\LocalTotpChallenge;
+use SP\Modules\Web\Controllers\Login\UatPendingKeyStore;
 use SP\Tests\Generators\ConfigDataGenerator;
 use SP\Tests\Infrastructure\Crypt\IsolatedMasterPasswordDatabase;
 use SP\Tests\IntegrationTestCase;
@@ -131,6 +133,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     private ?RestoreIngress $restoreIngress = null;
     /** @var array<string, string> */
     private array $restoreCompletionCookies = [];
+    private array $restorePendingCookies = [];
 
     protected function setUp(): void
     {
@@ -1607,6 +1610,25 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => \DI\get(TotpRecoveryStorage::class),
             'webTotpRecoveryEnabled' => true,
         ];
+        $optionThree = is_dir(UatPendingKeyStore::DIRECTORY);
+        if ($optionThree) {
+            $webDependencies['uatLocalTotpChallenge'] = \DI\get(LocalTotpChallenge::class);
+            $webDependencies[LocalTotpChallenge::class] = \DI\autowire()->constructorParameter(
+                'cookieWriter',
+                new \DI\Definition\ValueDefinition(
+                    function (string $name, #[\SensitiveParameter] string $value): bool {
+                        self::assertSame(LocalTotpChallenge::cookieName(), $name);
+                        if ($value === '') {
+                            unset($this->restorePendingCookies[session_id()]);
+                        } else {
+                            $this->restorePendingCookies[session_id()] = $value;
+                        }
+
+                        return true;
+                    }
+                )
+            );
+        }
         $this->restoreSessionRoot = sys_get_temp_dir() . '/sp-totp-sessions-' . bin2hex(random_bytes(8));
         mkdir($this->restoreSessionRoot . '/before', 0700, true);
         mkdir($this->restoreSessionRoot . '/after', 0700);
@@ -1615,6 +1637,14 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $this->restoreIngress = new RestoreIngress($this->restoreSessionRoot . '/ingress');
         $this->assertIngressClosed(false);
         $this->assertIngressClosed(true);
+        if ($optionThree) {
+            $store = new UatPendingKeyStore($crypt);
+            $claims = glob(UatPendingKeyStore::DIRECTORY . '/*.claim');
+            self::assertCount(1, $claims);
+            $store->cancel(pathinfo($claims[0], PATHINFO_FILENAME));
+            self::assertSame([], glob(UatPendingKeyStore::DIRECTORY . '/*.claim'));
+            self::assertSame([], glob(UatPendingKeyStore::DIRECTORY . '/*.payload'));
+        }
         // Model the operator switching all workers to a clean backend before importing.
         session_id('');
         session_save_path($this->restoreSessionRoot . '/after');
@@ -1744,7 +1774,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         [$denied, $response] = $this->restoreWebRequest($webDependencies, 'login/challenge', [
             'action' => 'authenticator',
             'csrf' => $challenge->getCSRF(),
-            'totpCode' => 'invalid',
+            'verificationCode' => 'invalid',
         ]);
         self::assertSame('ERROR', json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR)['status']);
         self::assertFalse($denied->getAuthCompleted());
@@ -1852,14 +1882,20 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('index.php?r=login/challenge', $body['data']['url'] ?? null, (string)$response->body());
         self::assertNotNull($pending->getPendingLogin());
+        if (is_dir(UatPendingKeyStore::DIRECTORY)) {
+            self::assertNotNull($pending->getPendingKeyHandle());
+        }
         $pendingId = session_id();
 
         session_id('');
         [$challenge] = $this->restoreWebRequest($dependencies, 'login/login', []);
+        if (is_dir(UatPendingKeyStore::DIRECTORY)) {
+            self::assertNotNull($challenge->getPendingKeyHandle());
+        }
         [$authenticated] = $this->restoreWebRequest($dependencies, 'login/challenge', [
             'action' => 'authenticator',
             'csrf' => $challenge->getCSRF(),
-            'totpCode' => self::authenticatorCode($seed),
+            'verificationCode' => self::authenticatorCode($seed),
         ]);
         self::assertTrue($authenticated->getAuthCompleted());
         self::assertTrue($authenticated->isLoggedIn());
@@ -1923,6 +1959,30 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         self::assertEquals(new TotpEnrollment(1, true, $seed), $enrollments->find(1));
         self::assertNotSame($pendingId, session_id());
 
+        if (is_dir(UatPendingKeyStore::DIRECTORY)) {
+            $code = $body['data']['codes'][0];
+            session_id('');
+            [$ordinary] = $this->restoreWebRequest($dependencies, 'login/login', []);
+            self::assertNotNull($ordinary->getPendingKeyHandle());
+            [$restricted, $response] = $this->restoreWebRequest($dependencies, 'bootstrap/getEnvironment');
+            self::assertSame(403, (int)$response->code());
+            self::assertFalse($restricted->isLoggedIn());
+            [$completed, $response] = $this->restoreWebRequest($dependencies, 'login/challenge', [
+                'action' => 'recover', 'csrf' => $ordinary->getCSRF(), 'verificationCode' => $code,
+            ]);
+            self::assertSame('OK', json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR)['status']);
+            self::assertTrue($completed->getAuthCompleted());
+            self::assertTrue($completed->getUserData()->isAdminApp);
+            $lock = $dependencies[RequestLockPort::class];
+            $lock->acquire();
+            try {
+                self::assertFalse($recovery->consume($completed->getTotpRecoveryProof()->version, $code));
+            } finally {
+                $lock->release();
+            }
+            $this->assertIngressClosed(false);
+        }
+
         [, $options] = $this->restoreWebRequest($dependencies, 'login/recovery');
         $recoveryOptions = json_decode((string)$options->body(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame('OK', $recoveryOptions['status']);
@@ -1968,9 +2028,14 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         if (isset($this->restoreCompletionCookies[session_id()])) {
             $_COOKIE[$name] = $this->restoreCompletionCookies[session_id()];
         }
+        $pendingCookie = LocalTotpChallenge::cookieName();
+        if (isset($this->restorePendingCookies[session_id()])) {
+            $_COOKIE[$pendingCookie] = $this->restorePendingCookies[session_id()];
+        }
         $session = new Session();
+        $factorOnly = $route === 'login/challenge' && isset($_COOKIE[$pendingCookie]);
         $request = self::buildRequest($post === null ? 'get' : 'post', 'index.php', ['r' => $route],
-            $post === null ? [] : $post + ['user' => 'first', 'pass' => self::ADMIN_PASSWORD],
+            $post === null || $factorOnly ? ($post ?? []) : $post + ['user' => 'first', 'pass' => self::ADMIN_PASSWORD],
             [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'synthetic restore operator', 'HTTPS' => 'on']);
         $container = $this->buildContainer($request, [Context::class => $session] + $dependencies);
         ob_start();
@@ -1980,6 +2045,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             ob_end_clean();
             Session::close();
             unset($_COOKIE[$name]);
+            unset($_COOKIE[$pendingCookie]);
             if ($previousCookie !== null) {
                 $_COOKIE[$name] = $previousCookie;
             }

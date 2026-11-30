@@ -67,7 +67,7 @@ final readonly class TotpRecoveryPage
                     ($route === 'login/enrollment' ? self::credentials() : '') . self::factor('totpCode'));
         } elseif (isset($data['actions'])) {
             $content = match ($route) {
-                'login/challenge' => self::challengeForm($route, $csrf),
+                'login/challenge' => self::challengeForm($route, $csrf, !empty($data['factorOnly'])),
                 'login/enrollment' => self::form($route, $csrf, 'start', __('Set up a new authenticator'), self::credentials()),
                 'login/recovery' => self::managementForms($route, $csrf, $data['actions']),
             };
@@ -120,7 +120,7 @@ final readonly class TotpRecoveryPage
         return $forms . self::link('index.php', __('Continue to sysPass'));
     }
 
-    private static function challengeForm(string $route, ?string $csrf): string
+    private static function challengeForm(string $route, ?string $csrf, bool $factorOnly): string
     {
         if ($csrf === null) {
             return '';
@@ -128,7 +128,7 @@ final readonly class TotpRecoveryPage
 
         return '<form method="post" action="index.php?r=' . self::escape($route) . '">'
             . '<input type="hidden" name="csrf" value="' . self::escape($csrf) . '">'
-            . self::credentials()
+            . ($factorOnly ? '' : self::credentials())
             . '<p><label>' . self::escape(__('Verification method'))
             . ' <select name="action"><option value="authenticator">' . self::escape(__('Authenticator code'))
             . '</option><option value="recover">' . self::escape(__('Recovery code')) . '</option></select></label></p>'

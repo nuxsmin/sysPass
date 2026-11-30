@@ -16,9 +16,9 @@ interface TotpRecoveryService
 
     public function hasActiveEnrollment(int $userId): bool;
 
-    public function recover(int $userId, #[\SensitiveParameter] string $code): ?TotpRecoveryVersion;
+    public function recover(int $userId, #[\SensitiveParameter] string $code, ?TotpRecoveryVersion $expected = null): ?TotpRecoveryVersion;
 
-    public function verifyAuthenticator(int $userId, #[\SensitiveParameter] string $code): ?TotpRecoveryVersion;
+    public function verifyAuthenticator(int $userId, #[\SensitiveParameter] string $code, ?TotpRecoveryVersion $expected = null): ?TotpRecoveryVersion;
 
     /** @return list<string>|null */
     public function regenerate(int $userId, string $binding, TotpMutationProof $proof): ?array;

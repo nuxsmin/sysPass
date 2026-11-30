@@ -153,16 +153,13 @@ final class Login extends LoginBase implements LoginService
                 $this->loginMasterPassService->loadMasterPass($this->userLoginDto, $userDataDto, $defer);
             };
             $loadUser = function () use ($userDataDto, $from): LoginResponseDto {
-                $this->setUserSession($userDataDto);
-                $this->loadUserPreferences();
-
-                return new LoginResponseDto(LoginStatus::OK, $this->getUriForRoute($from ?? 'index'));
+                return $this->establishUserSession($userDataDto, $from);
             };
 
             if ($afterPrimary !== null) {
                 $provider = $this->authenticatedBy ?? throw AuthException::error(__u('Unknown authentication provider'));
 
-                return $afterPrimary($userDataDto->id, $provider, $loadKey, $loadUser);
+                return $afterPrimary($userDataDto->id, $provider, $loadKey, $loadUser, $userDataDto);
             }
 
             $loadKey();
@@ -183,10 +180,20 @@ final class Login extends LoginBase implements LoginService
      * @throws ServiceException
      * @throws SPException
      */
-    private function setUserSession(UserDto $userDataDto): void
+    public function establishUserSession(UserDto $userDataDto, ?string $from = null, bool $updateLastLogin = true): LoginResponseDto
+    {
+        $this->setUserSession($userDataDto, $updateLastLogin);
+        $this->loadUserPreferences();
+
+        return new LoginResponseDto(LoginStatus::OK, $this->getUriForRoute($from ?? 'index'));
+    }
+
+    private function setUserSession(UserDto $userDataDto, bool $updateLastLogin): void
     {
         try {
-            $this->userService->updateLastLoginById($userDataDto->id);
+            if ($updateLastLogin) {
+                $this->userService->updateLastLoginById($userDataDto->id);
+            }
 
             if ($userDataDto->preferences === null) {
                 $userDataDto = $userDataDto->mutate(['preferences' => new UserPreferences()]);

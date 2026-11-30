@@ -156,6 +156,26 @@ final class SessionLifecycleHandler
         }
     }
 
+    public static function commitChecked(): bool
+    {
+        // A failed write can report a warning while session_commit() returns true.
+        $warned = false;
+        set_error_handler(static function () use (&$warned): bool {
+            $warned = true;
+
+            return true;
+        }, E_WARNING);
+        try {
+            $saved = session_commit();
+
+            return $saved && !$warned;
+        } catch (\Throwable) {
+            return false;
+        } finally {
+            restore_error_handler();
+        }
+    }
+
     /**
      * @return void
      */

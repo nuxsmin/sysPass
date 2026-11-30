@@ -34,6 +34,7 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
@@ -69,7 +70,7 @@ final class LoginController extends ControllerBase
 
             $loginResponse = $this->loginService->doLogin(
                 $from,
-                fn(int $id, AuthType $provider, callable $loadKey, callable $loadUser) => $this->webLoginSession->afterPrimary(
+                fn(int $id, AuthType $provider, callable $loadKey, callable $loadUser, ?UserDto $user = null) => $this->webLoginSession->afterPrimary(
                     $id,
                     $provider,
                     $loadKey,
@@ -79,7 +80,8 @@ final class LoginController extends ControllerBase
                         $this->eventDispatcher->notify('login.finish', new Event($this));
 
                         return $response;
-                    }
+                    },
+                    $user,
                 )
             );
 

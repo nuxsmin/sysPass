@@ -42,6 +42,7 @@ final readonly class WebTotpRecovery
         private CryptInterface $crypt,
         private ResetTotpByAdministratorUseCase $administratorReset,
         private SessionLifecycleHandler $sessionLifecycle,
+        private ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
 
@@ -60,6 +61,7 @@ final readonly class WebTotpRecovery
             return ActionResponse::ok('', [
                 'pending' => true,
                 'csrf' => $session->getCSRF(),
+                'factorOnly' => $session->getPendingKeyHandle() !== null,
                 'actions' => $pending->step === PendingLoginStep::Challenge ? ['authenticator', 'recover'] : ['start', 'confirm'],
             ]);
         }
@@ -181,6 +183,10 @@ final readonly class WebTotpRecovery
 
     private function finishChallenge(Session $session, PendingLogin $pending, bool $usingRecoveryCode): ActionResponse
     {
+        if ($session->getPendingKeyHandle() !== null) {
+            return $this->finishLocalChallenge($session, $pending, $usingRecoveryCode);
+        }
+
         $cookie = bin2hex(random_bytes(32));
         $version = null;
         $primaryAt = $factorAt = 0;
@@ -218,6 +224,75 @@ final readonly class WebTotpRecovery
         ));
         $this->persistCompletedSession($session, $cookie);
 
+        return $this->challengeSuccess($response, $usingRecoveryCode);
+    }
+
+    private function finishLocalChallenge(Session $session, PendingLogin $pending, bool $usingRecoveryCode): ActionResponse
+    {
+        if ($this->localChallenge === null) {
+            return $this->denied();
+        }
+        $claim = $this->localChallenge->claim($session, $pending);
+        try {
+            $id = $pending->userId;
+            $expected = $claim['version'];
+            $this->localChallenge->revalidate($id, $claim['revision']);
+            $verified = null;
+            $loadKey = fn() => $this->keys->set($claim['key']);
+            $session->stageVault(function () use ($loadKey, $id, $expected, $usingRecoveryCode, &$verified): void {
+                // The validated store checks the current persisted master password under the request lock.
+                $loadKey();
+                if ($this->recovery->resetMarker($id) !== null || !$this->recovery->hasActiveEnrollment($id)) {
+                    return;
+                }
+                $code = $this->request->analyzeUnsafeString('verificationCode') ?? '';
+                $verified = $usingRecoveryCode
+                    ? $this->recovery->recover($id, $code, $expected)
+                    : $this->recovery->verifyAuthenticator($id, $code, $expected);
+            });
+            if ($verified === null) {
+                throw SPException::error(__u('Recovery verification failed'));
+            }
+            $factorAt = time();
+            $cookie = bin2hex(random_bytes(32));
+            $response = $this->localChallenge->persist($verified, function () use (
+                $session, $pending, $claim, $id, $loadKey, $cookie, $verified, $usingRecoveryCode, $factorAt
+            ): LoginResponseDto {
+                $user = $this->localChallenge->revalidate($id, $claim['revision']);
+                if ($claim['issued'] <= time() - UatPendingKeyStore::LIFETIME) {
+                    throw SPException::error(__u('Recovery verification failed'));
+                }
+                $response = $this->sessions->completePending(
+                    $pending, $id, AuthType::Database, $loadKey,
+                    fn() => $this->localChallenge->establish($user),
+                    static function (): void {},
+                    $cookie,
+                );
+                $session->setTotpRecoveryProof(new TotpMutationProof(
+                    $verified, $this->binding(),
+                    $usingRecoveryCode ? TotpMutationPurpose::Recovery : TotpMutationPurpose::Regenerate,
+                    $claim['issued'], $factorAt,
+                ));
+                $this->persistSession($session);
+
+                return $response;
+            });
+            $this->deliverCompletionCookie($cookie);
+            $this->localChallenge->recordSuccess($id);
+
+            return $this->challengeSuccess($response, $usingRecoveryCode);
+        } catch (Throwable $failure) {
+            try {
+                $session->invalidate();
+            } finally {
+                $this->retireSessionCookie();
+            }
+            throw $failure;
+        }
+    }
+
+    private function challengeSuccess(LoginResponseDto $response, bool $usingRecoveryCode): ActionResponse
+    {
         return ActionResponse::ok('', [
             'url' => $response->getRedirect(),
             'recovery' => 'index.php?r=login/recovery',
@@ -353,8 +428,17 @@ final readonly class WebTotpRecovery
     private function persistCompletedSession(Session $session, #[\SensitiveParameter] string $cookie): void
     {
         $this->persistSession($session);
-        if (!$this->sessionLifecycle->issueCompletionCookie($cookie)) {
+        try {
+            $this->deliverCompletionCookie($cookie);
+        } catch (Throwable $failure) {
             $session->clearAuthentication();
+            throw $failure;
+        }
+    }
+
+    private function deliverCompletionCookie(#[\SensitiveParameter] string $cookie): void
+    {
+        if (!$this->sessionLifecycle->issueCompletionCookie($cookie)) {
             $this->retireSessionCookie();
             throw SPException::error(__u('Session cannot be saved'));
         }
@@ -362,21 +446,7 @@ final readonly class WebTotpRecovery
 
     private function persistSession(Session $session): void
     {
-        // A save-handler failure can report a warning even when PHP returns true.
-        $warned = false;
-        set_error_handler(static function () use (&$warned): bool {
-            $warned = true;
-
-            return true;
-        }, E_WARNING);
-        try {
-            $saved = session_commit();
-        } catch (Throwable) {
-            $saved = false;
-        } finally {
-            restore_error_handler();
-        }
-        if (!$saved || $warned) {
+        if (!SessionLifecycleHandler::commitChecked()) {
             $session->clearAuthentication();
             try {
                 // Rebind to the stored session after PHP has closed the original context.

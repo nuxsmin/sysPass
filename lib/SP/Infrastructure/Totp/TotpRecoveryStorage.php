@@ -43,12 +43,14 @@ use SP\Domain\Totp\Ports\OfflineTotpAdministratorReset;
 use SP\Domain\Totp\Ports\RestoredRecoveryCodeRepository;
 use SP\Domain\Totp\Ports\TotpAdministratorReset;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
+use SP\Domain\Totp\Ports\TotpSignInState;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\Totp\Services\TotpRecoveryCode;
 use SP\Infrastructure\Database\PreparedSql;
 
 final readonly class TotpRecoveryStorage implements
     TotpRecoveryRepository,
+    TotpSignInState,
     RestoredRecoveryCodeRepository,
     WebTotpRecoveryRepository,
     TotpAdministratorReset,
@@ -362,6 +364,20 @@ final readonly class TotpRecoveryStorage implements
         )->fetchColumn();
 
         return $generation === false ? null : $generation;
+    }
+
+    /** @inheritDoc */
+    public function withSignInState(TotpRecoveryVersion $expected, callable $persist): mixed
+    {
+        return $this->transaction('persist_sign_in', function (PDO $connection) use ($expected, $persist): mixed {
+            if (!$this->lockEnrollment($connection, $expected->userId)
+                || $this->lockAndReadVersion($connection, $expected->userId) != $expected
+            ) {
+                throw $this->writeFailed();
+            }
+
+            return $persist();
+        }, webState: true);
     }
 
     public function resetMarker(int $userId): ?string

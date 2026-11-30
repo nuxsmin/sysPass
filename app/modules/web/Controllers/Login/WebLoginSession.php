@@ -37,6 +37,7 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
+use SP\Domain\User\Dtos\UserDto;
 use Throwable;
 
 use function SP\__u;
@@ -49,6 +50,7 @@ final class WebLoginSession
         private readonly ?CsrfHandler $csrf = null,
         private readonly ?WebTotpRecoveryRepository $totpState = null,
         private readonly bool $totpRecoveryEnabled = false,
+        private readonly ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
 
@@ -57,7 +59,9 @@ final class WebLoginSession
         AuthType $provider,
         callable $loadKey,
         callable $loadUser,
+        ?UserDto $user = null,
     ): LoginResponseDto {
+        $primaryAt = time();
         try {
             if ($this->session instanceof Session && $this->session->getPendingLogin() !== null) {
                 throw SPException::error(__u('Login already pending'));
@@ -76,10 +80,14 @@ final class WebLoginSession
                 $this->session->clearAuthentication();
                 SessionLifecycleHandler::regenerate();
                 $this->session->setSidStartTime(time());
-                $this->session->setPendingLogin(new PendingLogin($userId, $provider, $step));
+                $pending = new PendingLogin($userId, $provider, $step);
+                $this->session->setPendingLogin($pending);
                 $this->session->setTotpSessionGeneration($generation);
                 $this->session->setTotpRecoveryEnabledAtLogin($this->totpRecoveryEnabled);
                 $this->session->setCSRF(bin2hex(random_bytes(32)));
+                if ($this->totpRecoveryEnabled && $user !== null) {
+                    $this->localChallenge?->issue($this->session, $pending, $user, $loadKey, $primaryAt);
+                }
 
                 return LoginResponseDto::pending(self::urlFor($step));
             }

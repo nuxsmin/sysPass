@@ -42,17 +42,19 @@ final readonly class TotpRecovery implements TotpRecoveryService
         return $enrollment === null || $enrollment->active;
     }
 
-    public function recover(int $userId, #[\SensitiveParameter] string $code): ?TotpRecoveryVersion
+    public function recover(int $userId, #[\SensitiveParameter] string $code, ?TotpRecoveryVersion $expected = null): ?TotpRecoveryVersion
     {
         $version = $this->admitSignIn($userId);
 
-        return $version !== null && $this->recovery->consume($version, $code) ? $version : null;
+        return $version !== null && ($expected === null || $expected == $version)
+            && $this->recovery->consume($version, $code) ? $version : null;
     }
 
-    public function verifyAuthenticator(int $userId, #[\SensitiveParameter] string $code): ?TotpRecoveryVersion
+    public function verifyAuthenticator(int $userId, #[\SensitiveParameter] string $code, ?TotpRecoveryVersion $expected = null): ?TotpRecoveryVersion
     {
         $version = $this->admitSignIn($userId);
-        if ($version === null || !($enrollment = $this->enrollments->find($userId))?->active) {
+        if ($version === null || ($expected !== null && $expected != $version)
+            || !($enrollment = $this->enrollments->find($userId))?->active) {
             return null;
         }
         $step = $this->confirmation->matchingStep($enrollment->seed, $code, time());

@@ -24,6 +24,24 @@ All three require an explicitly separate flow for initial enrollment: the applic
 
 ## Verification and decisions
 
+### Disposable local UAT implementation
+
+The dedicated local browser runner overlays the Web module definition and
+mounts a private Linux tmpfs with `noswap`. It exercises ordinary local
+challenge sign-in using per-challenge keys and authenticated ciphertext in
+separate records on that mount. The adapter uses one file lock and deletes
+the claim before decrypting. It rejects expired claims and sweeps expired or
+orphaned records on the next store operation. Removing the UAT container
+discards the entire mount. A cookie independent of the PHP session binds
+the browser, and only the opaque handle enters pending session state.
+
+This adapter is for one disposable Web node. The same worker identity can
+read both volatile records. The separate claim authority and failover
+semantics proposed for multi-node operation remain a release gate. Keep
+normal Web recovery disabled and confirm the offline restore and reopening
+exercise in [#2167](https://github.com/nuxsmin/sysPass/issues/2167) before any
+enablement. Obtain explicit maintainer security review before merge.
+
 - Choose an interaction design only after evaluating the supported local, LDAP and browser provider flows, their key availability and mandatory-enrollment UX. Specify side effects that may occur after primary success and which must wait for TOTP. Recheck disabled/deleted Users, policy changes and enrollment resets at completion.
 - At Web/HTTP boundary test full-login status, all direct and partial routes, account and API-token operations, CSRF, redirect binding, concurrent requests, session fixation, replayed or expired TOTP/recovery codes, refresh/logout and abandoned/failed challenges. Test verification and key cleanup when session writes, key protection, locks or cryptographic operations fail. Do not log secrets.
 - Exercise independent requests during master-password rotation and ensure the second request reacquires and validates the lock/key and fails closed on stale material. Test provider credential unavailability, temporary and old master-password paths, mandatory and optional enrollment, and recovery-code use. If protected pending state is selected, test storage confidentiality and cleanup across configured session backends, process termination and multiple nodes; no automatic expiry/atomicity should be assumed from `SessionLifecycleHandler`.

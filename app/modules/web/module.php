@@ -39,6 +39,8 @@ use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Infrastructure\File\FileCache;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
+use SP\Modules\Web\Controllers\Login\LocalTotpChallenge;
+use SP\Modules\Web\Controllers\Login\LogoutController;
 use SP\Modules\Web\Controllers\Login\PendingLoginPolicy;
 use SP\Modules\Web\Controllers\Login\RecoveryPendingLoginPolicy;
 use SP\Modules\Web\Controllers\Login\WebLoginSession;
@@ -77,15 +79,20 @@ return [
     SessionContext::class => get(Context::class),
     // Keep disabled until the full offline restore and maintainer review gates in #2167 pass.
     'webTotpRecoveryEnabled' => false,
+    'uatLocalTotpChallenge' => null,
     PendingLoginPolicy::class => autowire(RecoveryPendingLoginPolicy::class)
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     WebTotpRecovery::class => autowire()
-        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled'))
+        ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
+    LogoutController::class => autowire()
+        ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
     WebLoginSession::class => autowire(WebLoginSession::class)
         ->constructorParameter('policy', get(PendingLoginPolicy::class))
         ->constructorParameter('totpRecoveryEnabled', get('webTotpRecoveryEnabled'))
         ->constructorParameter('totpState', get(WebTotpRecoveryRepository::class))
-        ->constructorParameter('csrf', get(CsrfHandler::class)),
+        ->constructorParameter('csrf', get(CsrfHandler::class))
+        ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
     CsrfHandler::class => autowire(Csrf::class)
         ->constructorParameter('context', get(Context::class)),
     AccountHistoryHelper::class => autowire(AccountHistoryHelper::class)

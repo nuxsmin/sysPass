@@ -29,6 +29,7 @@ use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Providers\AuthResult;
 use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Auth\Services\AuthException;
+use SP\Domain\User\Dtos\UserDto;
 
 /**
  * Interface LoginService
@@ -39,13 +40,20 @@ interface LoginService
      * Execute login process
      *
      * @param string|null $from Set the source routable action
-     * @param (callable(int, AuthType, callable(?callable=): void, callable(): LoginResponseDto): LoginResponseDto)|null $afterPrimary
+     * @param (callable(int, AuthType, callable(?callable=): void, callable(): LoginResponseDto, UserDto): LoginResponseDto)|null $afterPrimary
      *     A request-local continuation called after provider and User checks.
      *     It may defer completion or run preparation before establishing session authority.
      * @return LoginResponseDto
      * @throws AuthException
      */
     public function doLogin(?string $from = null, ?callable $afterPrimary = null): LoginResponseDto;
+
+    /** Populate session state for a User already verified by the login flow. */
+    public function establishUserSession(
+        UserDto $userDataDto,
+        ?string $from = null,
+        bool $updateLastLogin = true,
+    ): LoginResponseDto;
 
     /**
      * Handle the authentication result to determine whether the login is successful

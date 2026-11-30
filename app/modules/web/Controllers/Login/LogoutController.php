@@ -33,6 +33,7 @@ use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Modules\Web\Controllers\ControllerBase;
+use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
 use function SP\__u;
 
@@ -43,6 +44,13 @@ use function SP\__u;
  */
 final class LogoutController extends ControllerBase
 {
+    public function __construct(
+        WebControllerHelper $helper,
+        private readonly ?LocalTotpChallenge $localChallenge = null,
+    ) {
+        parent::__construct($helper);
+    }
+
     /**
      * Logout action
      */
@@ -51,6 +59,11 @@ final class LogoutController extends ControllerBase
     {
         if ($this->session->isLoggedIn() !== true) {
             if ($this->session instanceof Session && $this->session->getPendingLogin() !== null) {
+                try {
+                    $this->localChallenge?->cancel($this->session);
+                } catch (\Throwable) {
+                    \SP\logger('Unable to cancel pending sign-in', 'WARNING');
+                }
                 $this->session->invalidate();
             }
 
