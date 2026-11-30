@@ -318,6 +318,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([true, false, false, false, false])]
     #[TestWith([true, true, false, false, true, 'denied'])]
     #[TestWith([true, true, false, false, true, 'unavailable'])]
+    #[TestWith([true, true, false, false, true, 'ambiguous'])]
+    #[TestWith([true, true, false, false, true, 'cookie-write-failed'])]
     public function testRecoveryRouteRequiresAdmissionAndCommitBeforeSession(
         bool $enabled,
         bool $admitted,
@@ -326,27 +328,46 @@ final class PendingWebLoginTest extends IntegrationTestCase
         bool $https = true,
         string $verification = 'valid',
     ): void {
-        $pending = $this->beginPending(PendingLoginStep::Challenge);
+        $ambiguousSave = $verification === 'ambiguous';
+        $cookieWriteFails = $verification === 'cookie-write-failed';
+        $checkReplay = $ambiguousSave || $cookieWriteFails;
+        $handler = $checkReplay ? $this->sessionHandlerWithWriteFailure() : null;
+        $savedSessionId = null;
+        $lifecycle = $cookieWriteFails
+            ? new SessionLifecycleHandler(static function () use (&$savedSessionId, $handler): bool {
+                self::assertSame(PHP_SESSION_NONE, session_status());
+                $savedSessionId = session_id();
+                self::assertSame($savedSessionId, $handler->lastWrittenId);
+
+                return false;
+            })
+            : new SessionLifecycleHandler();
+        $pending = $this->beginPending(PendingLoginStep::Challenge, $handler);
         $token = $pending->getCSRF();
         $oldId = session_id();
         Session::close();
 
         $session = new Session();
         $state = $this->createMock(WebTotpRecoveryRepository::class);
-        $state->expects($enabled && $https ? self::once() : self::never())
+        $attempts = $checkReplay ? self::exactly(2) : ($enabled && $https ? self::once() : self::never());
+        $state->expects($attempts)
             ->method('reserveAttempt')->with(7)->willReturn($admitted);
         $recovery = $this->createMock(TotpRecoveryRepository::class);
         $version = TotpRecoveryVersion::initial(7);
-        $recovery->expects($admitted ? self::once() : self::never())->method('currentVersion')->with(7)->willReturn($version);
+        $recovery->expects($checkReplay ? self::exactly(2) : ($admitted ? self::once() : self::never()))
+            ->method('currentVersion')->with(7)->willReturn($version);
         $consumed = false;
         $code = 'v1-01-0123456789abcdef0123456789abcdef';
         $commit = static function () use ($session, &$consumed): bool {
-                self::assertFalse($session->getAuthCompleted());
-                $consumed = true;
+            self::assertFalse($session->getAuthCompleted());
+            if ($consumed) {
+                return false;
+            }
+            $consumed = true;
 
-                return true;
+            return true;
         };
-        $recovery->expects($admitted && !$useAuthenticator ? self::once() : self::never())
+        $recovery->expects($checkReplay ? self::exactly(2) : ($admitted && !$useAuthenticator ? self::once() : self::never()))
             ->method('consume')->with($version, $code)->willReturnCallback(
                 static fn(): bool => match ($verification) {
                     'denied' => false,
@@ -362,18 +383,22 @@ final class PendingWebLoginTest extends IntegrationTestCase
             ->method('consumeTotpStep')->with($version, 123)->willReturnCallback($commit);
         $login = $this->createMock(LoginService::class);
         $login->expects($enabled && $https ? self::once() : self::never())->method('doLogin')->willReturnCallback(
-            function (?string $from, callable $afterPrimary) use ($session, &$consumed, $failedTransition): LoginResponseDto {
+            function (?string $from, callable $afterPrimary) use ($session, &$consumed, $failedTransition, $ambiguousSave, $handler): LoginResponseDto {
                 return $afterPrimary(
                     7,
                     AuthType::Database,
                     static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
-                    function () use ($session, &$consumed, $failedTransition): LoginResponseDto {
+                    function () use ($session, &$consumed, $failedTransition, $ambiguousSave, $handler): LoginResponseDto {
                         self::assertTrue($consumed);
                         self::assertFalse($session->getAuthCompleted());
                         if ($failedTransition) {
                             throw new \RuntimeException('synthetic session failure');
                         }
                         $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+                        if ($ambiguousSave) {
+                            $handler->throwOnSave = true;
+                            $handler->throwOnReopen = true;
+                        }
 
                         return new LoginResponseDto(LoginStatus::OK, 'index.php');
                     },
@@ -387,7 +412,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 [], ['HTTP_X_CSRF' => $token, 'HTTPS' => $https ? 'on' : 'off']),
             [
                 Context::class => $session,
-                SessionHandlerInterface::class => null,
+                SessionHandlerInterface::class => $handler,
+                SessionLifecycleHandler::class => $lifecycle,
                 LoginService::class => $login,
                 WebTotpRecoveryRepository::class => $state,
                 TotpRecoveryRepository::class => $recovery,
@@ -406,8 +432,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $response = $container->get(Response::class);
         $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
-        $committed = $admitted && $verification === 'valid';
-        $success = $committed && !$failedTransition;
+        $committed = $admitted && ($verification === 'valid' || $checkReplay);
+        $success = $committed && !$failedTransition && !$checkReplay;
         self::assertSame($success ? 'OK' : 'ERROR', $body['status']);
         self::assertSame('no-store', $response->headers()->get('Cache-Control'));
         self::assertStringNotContainsString($code, (string)$response->body());
@@ -422,6 +448,26 @@ final class PendingWebLoginTest extends IntegrationTestCase
         } else {
             self::assertNull($session->getTotpRecoveryProof());
         }
+        if ($ambiguousSave) {
+            self::assertTrue($handler->reopenFailed);
+            $savedSessionId = $handler->failedId;
+        }
+        if ($checkReplay) {
+            self::assertNotNull($savedSessionId);
+            self::assertNotSame($oldId, $savedSessionId);
+            session_id($savedSessionId);
+            $reopened = new Session();
+            self::assertSame(403, $this->dispatch('login/recovery', [
+                Context::class => $reopened,
+                SessionHandlerInterface::class => $handler,
+                WebTotpRecoveryRepository::class => $state,
+                'webTotpRecoveryEnabled' => true,
+            ]));
+            self::assertFalse($reopened->getAuthCompleted());
+            self::assertNull($reopened->getTotpRecoveryProof());
+            self::assertNull($reopened->getVault());
+            self::assertNull($container->get(\SP\Domain\Totp\Ports\TotpRecoveryService::class)->recover(7, $code));
+        }
     }
 
     #[TestWith([false, false])]
@@ -434,35 +480,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         bool $throwOnReopen = false,
     ): void
     {
-        $fileHandler = new class extends SessionHandler {
-            public bool $throwOnSave = false;
-            public bool $throwOnReopen = false;
-            public bool $reopenFailed = false;
-            public ?string $failedId = null;
-
-            public function read(string $id): string|false
-            {
-                if ($this->throwOnReopen && $id === $this->failedId) {
-                    $this->throwOnReopen = false;
-                    $this->reopenFailed = true;
-                    throw new \RuntimeException('synthetic reopen failure');
-                }
-
-                return parent::read($id);
-            }
-
-            public function write(string $id, string $data): bool
-            {
-                $written = parent::write($id, $data);
-                if ($this->throwOnSave) {
-                    $this->throwOnSave = false;
-                    $this->failedId = $id;
-                    throw new \RuntimeException('synthetic error after session write');
-                }
-
-                return $written;
-            }
-        };
+        $fileHandler = $this->sessionHandlerWithWriteFailure();
         $fileHandler->throwOnReopen = $throwOnReopen;
         $pending = $this->beginPending(PendingLoginStep::Enrollment, $fileHandler);
         $token = $pending->getCSRF();
@@ -576,7 +594,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     session_id($fileHandler->failedId);
                     $failedSession = new Session();
                     $failedSession->initialize();
-                    $failedSession->invalidate();
+                    self::assertFalse($failedSession->getAuthCompleted());
+                    self::assertFalse($failedSession->isLoggedIn());
+                    self::assertNull($failedSession->getVault());
                     return;
                 }
                 session_id($fileHandler->failedId);
@@ -611,6 +631,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 return new LoginResponseDto(LoginStatus::OK);
             },
             static function (): void {},
+            $this->completionCookie(),
         );
         $now = time();
         $binding = hash('sha256', session_id());
@@ -696,6 +717,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     return new LoginResponseDto(LoginStatus::OK);
                 },
                 static function (): void {},
+                $this->completionCookie(),
             );
         }
         $agent = 'synthetic agent';
@@ -762,6 +784,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     return new LoginResponseDto(LoginStatus::OK);
                 },
                 static function (): void {},
+                $this->completionCookie(),
             );
         }
         $oldId = session_id();
@@ -818,6 +841,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 self::assertSame('synthetic master key', CryptSession::getSessionKey($session));
                 $factorCommitted = true;
             },
+            $this->completionCookie(),
         );
 
         self::assertSame(LoginStatus::OK, $result->getStatus());
@@ -877,6 +901,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 },
                 static fn() => self::fail('A failed rotation reached User session loading'),
                 static function (): void {},
+                $this->completionCookie(),
             );
             self::fail('The transition reported success');
         } catch (SPException) {
@@ -903,6 +928,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             static fn() => self::fail('A retry reached session preparation'),
             static fn() => self::fail('A retry reached User session loading'),
             static fn() => self::fail('A retry reached factor verification'),
+            $this->completionCookie(),
         );
     }
 
@@ -948,6 +974,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
                 static fn() => self::fail('A failed session handler reached User session loading'),
                 static function (): void {},
+                $this->completionCookie(),
             );
             self::fail('The failed session handler reported success');
         } catch (SPException $e) {
@@ -970,6 +997,48 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if (!$failWrite) {
             self::assertNull($reopened->getPendingLogin());
         }
+    }
+
+    private function sessionHandlerWithWriteFailure(): SessionHandler
+    {
+        return new class extends SessionHandler {
+            public bool $throwOnSave = false;
+            public bool $throwOnReopen = false;
+            public bool $reopenFailed = false;
+            public ?string $failedId = null;
+            public ?string $lastWrittenId = null;
+
+            public function read(string $id): string|false
+            {
+                if ($this->throwOnReopen && $id === $this->failedId) {
+                    $this->throwOnReopen = false;
+                    $this->reopenFailed = true;
+                    throw new \RuntimeException('synthetic reopen failure');
+                }
+
+                return parent::read($id);
+            }
+
+            public function write(string $id, string $data): bool
+            {
+                $written = parent::write($id, $data);
+                if ($written) {
+                    $this->lastWrittenId = $id;
+                }
+                if ($this->throwOnSave) {
+                    $this->throwOnSave = false;
+                    $this->failedId = $id;
+                    throw new \RuntimeException('synthetic error after session write');
+                }
+
+                return $written;
+            }
+        };
+    }
+
+    private function completionCookie(): string
+    {
+        return $_COOKIE[SessionLifecycleHandler::completionCookieName()] = bin2hex(random_bytes(32));
     }
 
     private function beginPending(PendingLoginStep $step, ?SessionHandlerInterface $handler = null): Session
@@ -1009,6 +1078,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     protected function tearDown(): void
     {
         SessionLifecycleHandler::destroyIfActive();
+        unset($_COOKIE[SessionLifecycleHandler::completionCookieName()]);
         parent::tearDown();
     }
 }

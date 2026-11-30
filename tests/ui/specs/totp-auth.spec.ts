@@ -218,6 +218,10 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(page.getByRole('link', { name: 'Continue to sysPass' })).toBeVisible();
   const after = await page.context().cookies();
   expect(after.find(cookie => cookie.name === 'PHPSESSID')?.value !== oldSession!.value, 'Session ID should rotate').toBe(true);
+  const completion = after.find(cookie => cookie.name === '__Secure-PHPSESSID-completion');
+  expect(completion?.secure).toBe(true);
+  expect(completion?.httpOnly).toBe(true);
+  expect(completion?.sameSite).toBe('Strict');
   const allowed = await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin);
   expect(allowed).toBe(true);
   const vaultOpened = await page.evaluate(async ({ id, password }) => {
@@ -308,7 +312,22 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     page.on('request', request => {
       if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
     });
-    await page.goto('/index.php?r=login/logout');
+    const sessionCookieNames = ['PHPSESSID', '__Secure-PHPSESSID-completion'];
+    const cookiesBeforeLogout = await page.context().cookies();
+    const response = await page.goto('/index.php?r=login/logout');
+    if (!response) throw new Error('Missing logout response');
+    const responseHeaders = await response.headersArray();
+    const cookiesAfterLogout = await page.context().cookies();
+    for (const name of sessionCookieNames) {
+      const previous = cookiesBeforeLogout.find(cookie => cookie.name === name);
+      expect(previous !== undefined, `${name} should be present before logout`).toBe(true);
+      const expired = responseHeaders.some(header => header.name.toLowerCase() === 'set-cookie'
+        && header.value.startsWith(`${name}=`) && /(?:^|;)\s*max-age=0(?:;|$)/i.test(header.value));
+      expect(expired, `Logout should expire ${name}`).toBe(true);
+      const retained = cookiesAfterLogout.some(cookie => cookie.name === name && cookie.value === previous?.value);
+      expect(retained, `The previous ${name} should be removed`).toBe(false);
+    }
+    expect(cookiesAfterLogout.some(cookie => cookie.name === '__Secure-PHPSESSID-completion')).toBe(false);
     const toast = page.locator('#toast-container .toast-warning');
     await expect(toast).toBeVisible();
     await toast.locator('.toast-close-button').click();

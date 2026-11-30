@@ -8,6 +8,7 @@ namespace SP\Modules\Web\Controllers\Login;
 use Klein\Klein;
 use ParagonIE\ConstantTime\Base32;
 use SP\Core\Context\Session;
+use SP\Core\Context\SessionLifecycleHandler;
 use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Dtos\PendingLogin;
 use SP\Domain\Auth\Dtos\PendingLoginStep;
@@ -40,6 +41,7 @@ final readonly class WebTotpRecovery
         private MasterKeyStore $keys,
         private CryptInterface $crypt,
         private ResetTotpByAdministratorUseCase $administratorReset,
+        private SessionLifecycleHandler $sessionLifecycle,
     ) {
     }
 
@@ -168,11 +170,12 @@ final readonly class WebTotpRecovery
 
     private function finishChallenge(Session $session, PendingLogin $pending, bool $usingRecoveryCode): ActionResponse
     {
+        $cookie = bin2hex(random_bytes(32));
         $version = null;
         $primaryAt = $factorAt = 0;
         $response = $this->login->doLogin(null, function (
             int $userId, AuthType $provider, callable $loadKey, callable $loadUser
-        ) use ($pending, $usingRecoveryCode, &$version, &$primaryAt, &$factorAt): LoginResponseDto {
+        ) use ($pending, $usingRecoveryCode, &$version, &$primaryAt, &$factorAt, $cookie): LoginResponseDto {
             $primaryAt = time();
 
             return $this->sessions->completePending(
@@ -186,6 +189,7 @@ final readonly class WebTotpRecovery
                     }
                     $factorAt = time();
                 },
+                $cookie,
             );
         });
 
@@ -198,7 +202,7 @@ final readonly class WebTotpRecovery
             $usingRecoveryCode ? TotpMutationPurpose::Recovery : TotpMutationPurpose::Regenerate,
             $primaryAt, $factorAt
         ));
-        $this->persistSession($session);
+        $this->persistCompletedSession($session, $cookie);
 
         return ActionResponse::ok('', [
             'url' => $response->getRedirect(),
@@ -243,10 +247,11 @@ final readonly class WebTotpRecovery
             return $this->denied();
         }
 
+        $cookie = bin2hex(random_bytes(32));
         $codes = null;
         $response = $this->login->doLogin(null, function (
             int $userId, AuthType $provider, callable $loadKey, callable $loadUser
-        ) use ($pending, $candidate, &$codes): LoginResponseDto {
+        ) use ($pending, $candidate, &$codes, $cookie): LoginResponseDto {
             $primaryAt = time();
 
             return $this->sessions->completePending(
@@ -260,13 +265,14 @@ final readonly class WebTotpRecovery
                         throw SPException::error(__u('Recovery verification failed'));
                     }
                 },
+                $cookie,
             );
         });
 
         if ($codes === null || !$session->getAuthCompleted()) {
             return $this->denied();
         }
-        $this->persistSession($session);
+        $this->persistCompletedSession($session, $cookie);
 
         return ActionResponse::ok('', ['url' => $response->getRedirect(), 'codes' => $codes]);
     }
@@ -330,6 +336,16 @@ final readonly class WebTotpRecovery
         return hash('sha256', session_id());
     }
 
+    private function persistCompletedSession(Session $session, #[\SensitiveParameter] string $cookie): void
+    {
+        $this->persistSession($session);
+        if (!$this->sessionLifecycle->issueCompletionCookie($cookie)) {
+            $session->clearAuthentication();
+            $this->retireSessionCookie();
+            throw SPException::error(__u('Session cannot be saved'));
+        }
+    }
+
     private function persistSession(Session $session): void
     {
         // A save-handler failure can report a warning even when PHP returns true.
@@ -362,6 +378,7 @@ final readonly class WebTotpRecovery
 
     private function retireSessionCookie(): void
     {
+        SessionLifecycleHandler::retireCompletionCookie();
         $name = session_name();
         // Remove any live session ID queued by PHP, while preserving unrelated cookies.
         $otherCookies = [];

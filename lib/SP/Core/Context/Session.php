@@ -88,6 +88,7 @@ class Session extends ContextBase implements SessionContext
             $this->setContextKey('totpRecoveryProof', null);
             $this->setContextKey('totpSessionGeneration', null);
             $this->setContextKey('totpCandidate', null);
+            $this->setContextKey('completionCookieDigest', null);
             $this->setContextKey('vault', null);
             $this->setContextKey('tempmasterpass', null);
             $this->setContextKey('user', null);
@@ -518,10 +519,22 @@ class Session extends ContextBase implements SessionContext
 
         $this->setContextReference($_SESSION);
 
+        $digest = $this->getContextKey('completionCookieDigest');
+        $cookie = $_COOKIE[SessionLifecycleHandler::completionCookieName()] ?? null;
+        if ($digest !== null && (!is_string($digest) || !is_string($cookie)
+                || !hash_equals($digest, hash('sha256', $cookie)))) {
+            $this->clearAuthentication();
+        }
+
         if ($this->getSidStartTime() === 0) {
             $this->setSidStartTime(time());
             $this->setStartActivity(time());
         }
+    }
+
+    public function requireCompletionCookie(#[\SensitiveParameter] string $cookie): void
+    {
+        $this->setContextKey('completionCookieDigest', hash('sha256', $cookie));
     }
 
     /**

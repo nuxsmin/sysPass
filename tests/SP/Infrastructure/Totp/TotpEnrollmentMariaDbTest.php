@@ -128,6 +128,8 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     private PreparedSql $preparedSql;
     private ?string $restoreSessionRoot = null;
     private ?RestoreIngress $restoreIngress = null;
+    /** @var array<string, string> */
+    private array $restoreCompletionCookies = [];
 
     protected function setUp(): void
     {
@@ -1379,6 +1381,14 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             DbStorageHandler::class => $storage,
             RequestLockPort::class => $lock,
             SessionHandlerInterface::class => null,
+            SessionLifecycleHandler::class => new SessionLifecycleHandler(
+                function (string $name, string $value): bool {
+                    self::assertSame(SessionLifecycleHandler::completionCookieName(), $name);
+                    $this->restoreCompletionCookies[session_id()] = $value;
+
+                    return true;
+                }
+            ),
             \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => \DI\get(TotpRecoveryStorage::class),
             'webTotpRecoveryEnabled' => true,
         ];
@@ -1708,6 +1718,12 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     /** @return array{Session, Response} */
     private function dispatchRestoreWebRequest(array $dependencies, string $route, ?array $post): array
     {
+        $name = SessionLifecycleHandler::completionCookieName();
+        $previousCookie = $_COOKIE[$name] ?? null;
+        unset($_COOKIE[$name]);
+        if (isset($this->restoreCompletionCookies[session_id()])) {
+            $_COOKIE[$name] = $this->restoreCompletionCookies[session_id()];
+        }
         $session = new Session();
         $request = self::buildRequest($post === null ? 'get' : 'post', 'index.php', ['r' => $route],
             $post === null ? [] : $post + ['user' => 'first', 'pass' => self::ADMIN_PASSWORD],
@@ -1719,6 +1735,10 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         } finally {
             ob_end_clean();
             Session::close();
+            unset($_COOKIE[$name]);
+            if ($previousCookie !== null) {
+                $_COOKIE[$name] = $previousCookie;
+            }
         }
 
         return [$session, $container->get(Response::class)];

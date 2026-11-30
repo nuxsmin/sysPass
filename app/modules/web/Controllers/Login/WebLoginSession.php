@@ -118,6 +118,7 @@ final class WebLoginSession
         callable $loadKey,
         callable $loadUser,
         callable $verifyFactor,
+        #[\SensitiveParameter] string $completionCookie,
     ): LoginResponseDto {
         if ($pending->userId !== $userId || $pending->provider !== $provider) {
             $this->session->invalidate();
@@ -126,7 +127,7 @@ final class WebLoginSession
 
         $generation = $this->session instanceof Session ? $this->session->getTotpSessionGeneration() : null;
 
-        return $this->finish($userId, $generation, $loadKey, $loadUser, $pending, $verifyFactor);
+        return $this->finish($userId, $generation, $loadKey, $loadUser, $pending, $verifyFactor, $completionCookie);
     }
 
     private function finish(
@@ -136,6 +137,7 @@ final class WebLoginSession
         callable $loadUser,
         ?PendingLogin $pending = null,
         ?callable $verifyFactor = null,
+        #[\SensitiveParameter] ?string $completionCookie = null,
     ): LoginResponseDto {
         try {
             if (!$this->session instanceof Session || session_status() !== PHP_SESSION_ACTIVE
@@ -166,6 +168,9 @@ final class WebLoginSession
             $this->session->setStartActivity(time());
             $this->session->setLastActivity(time());
             $this->session->setTotpSessionGeneration($generation);
+            if ($completionCookie !== null) {
+                $this->session->requireCompletionCookie($completionCookie);
+            }
             $this->session->setAuthCompleted(true);
 
             return $response;

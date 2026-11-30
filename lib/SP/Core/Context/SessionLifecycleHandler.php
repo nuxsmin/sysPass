@@ -52,6 +52,41 @@ final class SessionLifecycleHandler
     private const DESTROY_TIMEOUT    = 300;
     private const REGENERATE_TIMEOUT = 120;
 
+    /** @param (\Closure(string, string, array<string, bool|string>): bool)|null $completionCookieWriter */
+    public function __construct(private readonly ?\Closure $completionCookieWriter = null)
+    {
+    }
+
+    public static function completionCookieName(): string
+    {
+        return '__Secure-' . session_name() . '-completion';
+    }
+
+    public function issueCompletionCookie(#[\SensitiveParameter] string $value): bool
+    {
+        $write = $this->completionCookieWriter ?? setcookie(...);
+
+        return $write(self::completionCookieName(), $value, self::completionCookieOptions());
+    }
+
+    public static function retireCompletionCookie(): void
+    {
+        if (!headers_sent() && isset($_COOKIE[self::completionCookieName()])) {
+            setcookie(self::completionCookieName(), '', self::completionCookieOptions() + ['expires' => time() - 42000]);
+        }
+    }
+
+    /** @return array<string, bool|string> */
+    private static function completionCookieOptions(): array
+    {
+        return [
+            'path' => session_get_cookie_params()['path'],
+            'secure' => true,
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ];
+    }
+
     /**
      * Clean up the session and destroy it
      *
@@ -128,6 +163,7 @@ final class SessionLifecycleHandler
     {
         $id = session_id();
         $_SESSION = [];
+        self::retireCompletionCookie();
 
         if (!headers_sent()) {
             $params = session_get_cookie_params();
