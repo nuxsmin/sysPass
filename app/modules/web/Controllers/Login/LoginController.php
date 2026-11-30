@@ -28,6 +28,7 @@ use Exception;
 use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Ports\LoginService;
 use SP\Domain\Auth\Providers\AuthType;
+use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
@@ -97,7 +98,9 @@ final class LoginController extends ControllerBase
 
             $this->eventDispatcher->notify('exception', new Event($e));
 
-            return ActionResponse::error($e->getMessage());
+            $prompt = $e instanceof AuthException && $e->requiresCredentialPrompt() ? $e->getCode() : null;
+
+            return ActionResponse::error($e->getMessage(), $prompt === null ? null : ['loginStatus' => $prompt]);
         }
     }
 

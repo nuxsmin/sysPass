@@ -19,6 +19,38 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "すべての行を選択"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "行を選択"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "以前のログインパスワード"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "以前のログインパスワードまたはマスターパスワードのいずれかを入力してください。両方は入力しないでください。"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "一時パスワードを受け取った場合は、一時マスターパスワードを選択してください。"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "マスターパスワードの種類"
+
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "この一時パスワードを今すぐコピーしてください。再表示されません。"
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "一時パスワードは生成されましたが、メールを送信できませんでした。"
+
 #: app/modules/api/Controllers/AccountController.php:70
 msgid "Account displayed"
 msgstr "アカウントを表示"
@@ -1136,12 +1168,12 @@ msgstr "暗号化"
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
 msgid "Yes"
-msgstr "Yes"
+msgstr "はい"
 
 #: app/modules/web/Controllers/ConfigBackupController.php:123
 #: app/modules/web/themes/material-blue/views/config/info.inc:146
 msgid "No"
-msgstr "No"
+msgstr "いいえ"
 
 #. (itstool) path: action/text
 #: app/modules/web/Controllers/ConfigBackupController.php:124
@@ -7689,3 +7721,7 @@ msgstr "インストール後の sysPass および初期管理者アカウント
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "更新する前に、管理者は完全なバックアップを確認し、config.xml の upgradekey セキュリティコードを入力する必要があります。"
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "このページにアクセスする権限がありません。アクセスできるはずだと思われる場合は、管理者にお問い合わせください。"

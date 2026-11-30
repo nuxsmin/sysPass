@@ -233,7 +233,7 @@ final class PublicLink extends Service implements PublicLinkService
         ];
 
         return Vault::factory($this->crypt)
-            ->saveData(Serde::serialize($account->mutate($properties)), $key->getKey())
+            ->saveData(Serde::serialize(new Simple(array_merge($account->toArray(includeOuter: true), $properties))), $key->getKey())
                     ->getSerialized();
     }
 

@@ -133,6 +133,9 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         );
         self::assertSame(200, $visitorResult['code']);
         self::assertStringContainsString(self::ACCOUNT_SECRET, $visitorResult['body']);
+        $visitorView = new \Symfony\Component\DomCrawler\Crawler($visitorResult['body']);
+        self::assertSame('Google', $visitorView->filterXPath('//input[@id="name"]')->attr('value'));
+        self::assertCount(1, $visitorView->filterXPath('//input[@id="password" and @type="password"]'));
         self::assertSame(1, (int) $this->fetchValue('SELECT countViews FROM PublicLink WHERE itemId = 1'));
     }
 
@@ -510,6 +513,7 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
                 'isLdap' => (bool) $row['isLdap'],
                 'isMigrate' => (bool) $row['isMigrate'],
                 'lastUpdate' => $row['lastUpdate'] !== null ? (string) $row['lastUpdate'] : null,
+                'lastUpdateMPass' => (int) ($row['lastUpdateMPass'] ?? 1528236611),
             ])
         );
 

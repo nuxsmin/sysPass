@@ -21,6 +21,38 @@ msgstr ""
 "X-Poedit-SearchPath-2: app/resources\n"
 "X-Poedit-SearchPathExcluded-0: app/modules/**/plugins\n"
 
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select all rows"
+msgstr "Vælg alle rækker"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-table.inc
+msgid "Select row"
+msgstr "Vælg række"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Previous login password"
+msgstr "Tidligere loginadgangskode"
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Enter either your previous password or your Master Password, not both"
+msgstr "Indtast enten din tidligere loginadgangskode eller din hovedadgangskode, ikke begge dele."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "If you received a temporary password, select Temporary Master Password."
+msgstr "Hvis du har modtaget en midlertidig adgangskode, skal du vælge Midlertidig hovedadgangskode."
+
+#: app/modules/web/themes/material-blue/views/login/index.inc
+msgid "Master Password type"
+msgstr "Type af hovedadgangskode"
+
+#: app/modules/web/themes/material-blue/views/configManager/encryption.inc
+msgid "Copy this temporary password now. It will not be shown again."
+msgstr "Kopiér denne midlertidige adgangskode nu. Den vises ikke igen."
+
+#: app/modules/web/Controllers/ConfigEncryption/SaveTempController.php
+msgid "Temporary password generated, but email delivery failed"
+msgstr "Den midlertidige adgangskode blev genereret, men e-mailen kunne ikke sendes."
+
 #: app/modules/api/Controllers/AccountController.php:70
 msgid "Account displayed"
 msgstr "Konto vist"
@@ -7733,3 +7765,7 @@ msgstr "Angiver standardsproget for sysPass og den første administratorkonto ef
 
 msgid "An administrator must verify a full backup and enter the upgradekey security code from config.xml before updating."
 msgstr "En administrator skal bekræfte en fuld sikkerhedskopi og indtaste sikkerhedskoden upgradekey fra config.xml før opdatering."
+
+#: app/modules/web/themes/material-blue/views/_partials/error.inc
+msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
+msgstr "Du har ikke tilladelse til at få adgang til denne side. Kontakt din administrator, hvis du mener, at du bør have adgang."

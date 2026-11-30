@@ -61,6 +61,7 @@ use function SP\Tests\getDbHandler;
 final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private const MASTER_PASS    = '12345678900';
+    private const DENIED_PAGE    = "You don't have permission to access this page";
     private const DENIED_ACCOUNT = "You don't have permission to access this account";
 
     #[Test]
@@ -142,7 +143,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
             ['isGlobalSearch' => true]
         );
         self::assertSame(403, $missingForm['code']);
-        self::assertStringContainsString(self::DENIED_ACCOUNT, $missingForm['body']);
+        self::assertStringContainsString(self::DENIED_PAGE, $missingForm['body']);
 
         $missingSave = $this->dispatchSessionState(
             'post',

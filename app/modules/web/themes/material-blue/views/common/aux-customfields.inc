@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -45,6 +45,7 @@ foreach ($customFields as $index => $field):?>
             <?php
             if ($field->isEncrypted && $field->isValueEncrypted === true): ?>
                 <i class="icon material-icons sp-color-text--success"
+                   role="img" aria-label="<?php echo htmlspecialchars(__('Encrypted'), ENT_QUOTES); ?>"
                    title="<?php
                    echo __('Encrypted'); ?>">
                     lock_outline
@@ -52,6 +53,7 @@ foreach ($customFields as $index => $field):?>
             <?php
             elseif ($field->isEncrypted && $field->isValueEncrypted === false): ?>
                 <i class="icon material-icons sp-color-text--warning"
+                   role="img" aria-label="<?php echo htmlspecialchars(__('Data will be encrypted after saving'), ENT_QUOTES); ?>"
                    title="<?php
                    echo __('Data will be encrypted after saving'); ?>">
                     lock_outline
@@ -59,6 +61,7 @@ foreach ($customFields as $index => $field):?>
             <?php
             elseif ($field->isEncrypted === 0 && $field->isValueEncrypted === true): ?>
                 <i class="icon material-icons sp-color-text--error"
+                   role="img" aria-label="<?php echo htmlspecialchars(__('Data will be unencrypted after saving'), ENT_QUOTES); ?>"
                    title="<?php
                    echo __('Data will be unencrypted after saving'); ?>">
                     lock_open
@@ -68,19 +71,14 @@ foreach ($customFields as $index => $field):?>
 
             <?php
             if ($field->help): ?>
-                <div id="help-<?php
-                echo $field->formId; ?>"
-                     class="icon material-icons <?php
-                     echo $icons->help()->getClass(); ?>">
-                    <?php
-                    echo $icons->help()->getIcon(); ?>
-                </div>
-                <div class="mdl-tooltip mdl-tooltip--large"
-                     for="help-<?php
-                     echo $field->formId; ?>">
-                    <p><?php
-                        echo $field->help; ?></p>
-                </div>
+                <details class="custom-field-help">
+                    <summary aria-label="<?php echo htmlspecialchars(__('Help'), ENT_QUOTES); ?>">
+                        <i class="icon material-icons <?php echo $icons->help()->getClass(); ?>" aria-hidden="true"><?php
+                            echo $icons->help()->getIcon(); ?></i>
+                    </summary>
+                    <div id="description-<?php echo $field->formId; ?>"><?php
+                        echo $field->help; ?></div>
+                </details>
             <?php
             endif; ?>
         </td>
@@ -101,6 +99,7 @@ foreach ($customFields as $index => $field):?>
                            class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__no-pki <?php
                            echo $_getvar('isView') ? 'passwordfield__input-show' : 'passwordfield__input'; ?>"
                            data-clipboard="1"
+                           <?php if ($field->help): ?>aria-describedby="description-<?php echo $field->formId; ?>"<?php endif; ?>
                            maxlength="500"
                            value="<?php
                            echo !$_getvar('showViewCustomPass') && !empty($field->value) ? '***' : htmlspecialchars(
@@ -120,6 +119,7 @@ foreach ($customFields as $index => $field):?>
                     <textarea
                             class="mdl-textfield__input mdl-color-text--indigo-400"
                             type="text" rows="3"
+                            <?php if ($field->help): ?>aria-describedby="description-<?php echo $field->formId; ?>"<?php endif; ?>
                             name="customfield[<?php
                             echo $field->definitionId; ?>]"
                             id="<?php
@@ -140,6 +140,7 @@ foreach ($customFields as $index => $field):?>
                            echo $field->definitionId; ?>]"
                            type="<?php
                            echo $field->typeName; ?>"
+                           <?php if ($field->help): ?>aria-describedby="description-<?php echo $field->formId; ?>"<?php endif; ?>
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            maxlength="500"
                            value="<?php

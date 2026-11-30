@@ -55,6 +55,7 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\LanguageInterface;
 use SP\Domain\Core\Ports\AppLockHandler;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Database\Ports\DatabaseUtilInterface;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Http\Providers\Uri;
@@ -65,6 +66,8 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
+use SP\Modules\Web\Controllers\ConfigEncryption\SaveTempController;
+use SP\Modules\Web\Controllers\ConfigManager\IndexController as ConfigManagerIndexController;
 use SP\Modules\Web\Controllers\Error\DatabaseConnectionController;
 use SP\Modules\Web\Controllers\Error\DatabaseErrorController;
 use SP\Modules\Web\Controllers\Error\IndexController as ErrorIndexController;
@@ -139,6 +142,8 @@ final class Init extends HttpModuleBase
         EnrollmentController::class,
         RecoveryController::class,
         SaveController::class,
+        SaveTempController::class,
+        ConfigManagerIndexController::class,
     ];
     /**
      * Routes
@@ -271,6 +276,13 @@ final class Init extends HttpModuleBase
 
             // Initialize user session context (always check expiration, only bump activity when allowed)
             $this->initUserSession($updateActivity);
+
+            if ($this->context instanceof SessionContext && $this->context->isLoggedIn()) {
+                $temporaryKey = $this->context->getTemporaryMasterPass();
+                if ($temporaryKey !== null && $temporaryKey !== '') {
+                    $this->context->setTemporaryMasterPass('');
+                }
+            }
 
             // Runtime plugin loading is intentionally disabled and deferred to a follow-up task
 

@@ -24,7 +24,6 @@
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
-use SP\Domain\Common\Providers\Html;
 
 use function SP\__;
 
@@ -37,81 +36,119 @@ use function SP\__;
 ?>
 
 <div id="files-wrap">
-    <ul id="files-list " class="mdl-list">
+    <ul id="files-list" class="mdl-list sp-file-list">
         <?php
         foreach ($_getvar('files') as $file):
-            $extension = mb_strtoupper($file->getExtension());
+            $extension = mb_strtoupper((string)$file->getExtension());
+            $rawName = (string)$file->getName();
+            $escapedName = htmlspecialchars($rawName, ENT_QUOTES);
+            $sizeBytes = max(0, (int)$file->getSize());
+
+            if ($sizeBytes < 1024) {
+                $formattedSize = sprintf('%d B', $sizeBytes);
+            } elseif ($sizeBytes < 1048576) {
+                $formattedSize = sprintf(
+                    '%s KB',
+                    rtrim(rtrim(number_format($sizeBytes / 1024, 1, '.', ''), '0'), '.')
+                );
+            } else {
+                $formattedSize = sprintf(
+                    '%s MB',
+                    rtrim(rtrim(number_format($sizeBytes / 1048576, 1, '.', ''), '0'), '.')
+                );
+            }
+
             ?>
-            <li class="mdl-list__item">
-                <span class="mdl-list__item-primary-content"
-                      title="<?php
-                      echo htmlspecialchars($file->getName(), ENT_QUOTES); ?>">
-                    <i class="material-icons  mdl-list__item-icon">attachment</i>
-                    <span><?php
-                        printf('%s (%d KB)', Html::truncate($file->getName(), 50), $file->getSize() / 1024); ?></span>
+            <li class="mdl-list__item sp-file-row">
+                <?php
+                if ($file->getThumb() !== 'no_thumb' && !empty($file->getThumb())): ?>
+                    <button type="button" class="btn-action sp-file-row__media"
+                            title="<?php echo htmlspecialchars(__('View File'), ENT_QUOTES); ?>"
+                            aria-label="<?php echo htmlspecialchars(sprintf('%s: %s', __('View File'), $rawName), ENT_QUOTES); ?>"
+                            data-item-id="<?php echo $file->getId(); ?>"
+                            data-action-route="<?php echo $_getvar('fileViewRoute'); ?>"
+                            data-onclick="file/view">
+                        <img class="sp-file-row__thumb"
+                             src="data:image/png;base64,<?php
+                             echo htmlspecialchars((string)$file->getThumb(), ENT_QUOTES); ?>"
+                             alt=""/>
+                    </button>
+                <?php
+                else: ?>
+                    <span class="sp-file-row__media" aria-hidden="true">
+                        <!-- Bootstrap Icons file-earmark; see docs/licenses/bootstrap-icons-MIT.txt. -->
+                        <svg class="sp-file-row__icon bi bi-file-earmark" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z"/>
+                        </svg>
+                    </span>
+                <?php
+                endif; ?>
+
+                <span class="sp-file-row__info">
+                    <span class="sp-file-row__name"
+                          title="<?php
+                          echo $escapedName; ?>"><?php
+                        echo $escapedName; ?></span>
+                    <span class="sp-file-row__size sp-tabular"><?php
+                        echo $formattedSize; ?></span>
                 </span>
 
-                <span class="list-actions">
+                <span class="list-actions sp-file-row__actions">
                     <?php
-                    if ($file->getThumb() !== 'no_thumb'): ?>
-                        <span title="<?php
-                        echo htmlspecialchars($file->getName(), ENT_QUOTES); ?>"
-                              class="btn-action"
-                              data-item-id="<?php
-                              echo $file->getId(); ?>"
-                              data-action-route="<?php
-                              echo $_getvar('fileViewRoute'); ?>"
-                              data-onclick="file/view">
-                            <img src="data:image/png;base64,<?php
-                            echo $file->getThumb(); ?>"
-                                 alt="thumbnail"/>
-                        </span>
+                    if ($extension !== 'PDF'): ?>
+                        <button type="button"
+                                class="btn-action sp-file-row__action <?php
+                                echo $icons->view()->getClass(); ?>"
+                                title="<?php
+                                echo htmlspecialchars(__('View File'), ENT_QUOTES); ?>"
+                                aria-label="<?php
+                                echo htmlspecialchars(sprintf('%s: %s', __('View File'), $rawName), ENT_QUOTES); ?>"
+                                data-item-id="<?php
+                                echo $file->getId(); ?>"
+                                data-action-route="<?php
+                                echo $_getvar('fileViewRoute'); ?>"
+                                data-onclick="file/view">
+                            <i class="material-icons" aria-hidden="true"><?php
+                                echo $icons->view()->getIcon(); ?></i>
+                        </button>
                     <?php
                     endif; ?>
+
+                    <button type="button"
+                            class="btn-action sp-file-row__action <?php
+                            echo $icons->download()->getClass(); ?>"
+                            title="<?php
+                            echo htmlspecialchars(__('Download File'), ENT_QUOTES); ?>"
+                            aria-label="<?php
+                            echo htmlspecialchars(sprintf('%s: %s', __('Download File'), $rawName), ENT_QUOTES); ?>"
+                            data-item-id="<?php
+                            echo $file->getId(); ?>"
+                            data-action-route="<?php
+                            echo $_getvar('fileDownloadRoute'); ?>"
+                            data-item-type="<?php
+                            echo htmlspecialchars($extension, ENT_QUOTES); ?>"
+                            data-onclick="file/download">
+                        <i class="material-icons" aria-hidden="true"><?php
+                            echo $icons->download()->getIcon(); ?></i>
+                    </button>
 
                     <?php
                     if ($_getvar('deleteEnabled') === 1): ?>
-                        <i class="material-icons btn-action <?php
-                        echo $icons->delete()->getClass(); ?>"
-                           title="<?php
-                           echo __('Delete File'); ?>"
-                           data-item-id="<?php
-                           echo $file->getId(); ?>"
-                           data-action-route="<?php
-                           echo $_getvar('fileDeleteRoute'); ?>"
-                           data-onclick="file/delete">
-                            <?php
-                            echo $icons->delete()->getIcon(); ?></i>
-                    <?php
-                    endif; ?>
-
-                    <i class="material-icons btn-action mdl-list__item-icon <?php
-                    echo $icons->download()->getClass(); ?>"
-                       title="<?php
-                       echo __('Download File'); ?>"
-                       data-item-id="<?php
-                       echo $file->getId(); ?>"
-                       data-action-route="<?php
-                       echo $_getvar('fileDownloadRoute'); ?>"
-                       data-item-type="<?php
-                       echo $extension; ?>"
-                       data-onclick="file/download">
-                        <?php
-                        echo $icons->download()->getIcon(); ?></i>
-
-                    <?php
-                    if ($extension !== 'PDF'): ?>
-                        <i class="material-icons btn-action mdl-list__item-icon <?php
-                        echo $icons->view()->getClass(); ?>"
-                           title="<?php
-                           echo __('View File'); ?>"
-                           data-item-id="<?php
-                           echo $file->getId(); ?>"
-                           data-action-route="<?php
-                           echo $_getvar('fileViewRoute'); ?>"
-                           data-onclick="file/view">
-                        <?php
-                        echo $icons->view()->getIcon(); ?></i>
+                        <button type="button"
+                                class="btn-action sp-file-row__action sp-file-row__action--danger <?php
+                                echo $icons->delete()->getClass(); ?>"
+                                title="<?php
+                                echo htmlspecialchars(__('Delete File'), ENT_QUOTES); ?>"
+                                aria-label="<?php
+                                echo htmlspecialchars(sprintf('%s: %s', __('Delete File'), $rawName), ENT_QUOTES); ?>"
+                                data-item-id="<?php
+                                echo $file->getId(); ?>"
+                                data-action-route="<?php
+                                echo $_getvar('fileDeleteRoute'); ?>"
+                                data-onclick="file/delete">
+                            <i class="material-icons" aria-hidden="true"><?php
+                                echo $icons->delete()->getIcon(); ?></i>
+                        </button>
                     <?php
                     endif; ?>
                 </span>

@@ -38,6 +38,9 @@ use SP\Domain\Auth\Services\LoginMasterPass;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Ports\ConfigService;
 use SP\Domain\Core\Context\ContextException;
+use SP\Domain\Core\Events\Event;
+use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Domain\Core\Messages\FormatterInterface;
 use SP\Domain\Core\Crypt\CryptInterface;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
@@ -71,6 +74,90 @@ class LoginMasterPassTest extends UnitaryTestCase
     private MockObject|UserMasterPassService $userMasterPassService;
     private MockObject|TemporaryMasterPassService $temporaryMasterPassService;
     private LoginMasterPass                       $loginMasterPass;
+
+    #[Test]
+    public function bothRecoveryPasswordsAreRejectedWithoutTryingEither(): void
+    {
+        $this->request->method('analyzeEncrypted')->willReturn('synthetic master', 'synthetic previous');
+        $this->userMasterPassService->expects(self::never())->method('updateOnLogin');
+        $this->userMasterPassService->expects(self::never())->method('updateFromOldPass');
+        $this->temporaryMasterPassService->expects(self::never())->method('checkKey');
+        $this->expectException(AuthException::class);
+        $this->expectExceptionMessage('Enter either your previous password or your Master Password, not both');
+        $this->loginMasterPass->loadMasterPass(
+            new UserLoginDto('synthetic user', 'synthetic password'),
+            UserDto::fromModel(UserDataGenerator::factory()->buildUserData())
+        );
+    }
+
+    #[Test]
+    public function successfulMasterPasswordRecoveryEmitsUpdateEvent(): void
+    {
+        $user = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $login = new UserLoginDto('synthetic user', 'synthetic password');
+        $this->request->method('analyzeEncrypted')->willReturn('synthetic master', '');
+        $this->request->method('analyzeString')->willReturn('master');
+        $this->userMasterPassService->expects(self::once())->method('updateOnLogin')
+            ->with('synthetic master', $login, $user->id, $user, null)
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Ok));
+        $formatter = $this->createStub(FormatterInterface::class);
+        $formatter->method('formatDescription')->willReturnCallback(static fn(array $items) => implode(' ', $items));
+        $events = $this->createMock(EventDispatcherInterface::class);
+        $events->expects(self::once())->method('notify')->with(
+            'login.masterPass',
+            self::callback(static fn(Event $event) => $event->getEventMessage()?->getDescription($formatter, false) === 'Master password updated')
+        );
+        $service = new LoginMasterPass(
+            $this->config, $events, $this->context, $this->trackService, $this->request,
+            $this->userMasterPassService, $this->temporaryMasterPassService
+        );
+        $service->loadMasterPass($login, $user);
+    }
+
+    #[Test]
+    public function masterPasswordRecoveryDefersTheWrapperWriteDuringTotpLogin(): void
+    {
+        $user = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $login = new UserLoginDto('synthetic user', 'synthetic password');
+        $this->request->method('analyzeEncrypted')->willReturn('synthetic master', '');
+        $this->request->method('analyzeString')->willReturn('master');
+        $writes = 0;
+        $this->userMasterPassService->expects(self::once())->method('updateOnLogin')
+            ->with('synthetic master', $login, $user->id, $user, self::isType('callable'))
+            ->willReturnCallback(static function ($master, $login, $id, $expected, callable $defer) use (&$writes) {
+                $defer(static function () use (&$writes): void {
+                    ++$writes;
+                });
+
+                return new UserMasterPassDto(UserMasterPassStatus::Ok);
+            });
+
+        $persist = null;
+        $this->loginMasterPass->loadMasterPass($login, $user, static function (callable $write) use (&$persist): void {
+            $persist = $write;
+        });
+
+        self::assertIsCallable($persist);
+        self::assertSame(0, $writes);
+        $persist();
+        self::assertSame(1, $writes);
+    }
+
+    #[Test]
+    public function incorrectMasterPasswordDoesNotConsumeTemporaryKeyAttempts(): void
+    {
+        $this->request->method('analyzeEncrypted')->willReturn('wrong synthetic master', '');
+        $this->request->method('analyzeString')->with('masterpass_type', 'temporary')->willReturn('master');
+        $this->userMasterPassService->method('updateOnLogin')
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Invalid));
+        $this->temporaryMasterPassService->expects(self::never())->method('checkKey');
+        $this->trackService->expects(self::once())->method('add');
+        $this->expectException(AuthException::class);
+        $this->loginMasterPass->loadMasterPass(
+            new UserLoginDto('synthetic user', 'synthetic password'),
+            UserDto::fromModel(UserDataGenerator::factory()->buildUserData())
+        );
+    }
 
     public static function wrongStatusDataProvider(): array
     {
@@ -186,6 +273,7 @@ class LoginMasterPassTest extends UnitaryTestCase
     {
         $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
         $userLoginDto = new UserLoginDto('a_user', 'a_password');
+        $this->request->method('analyzeString')->with('masterpass_type', 'temporary')->willReturn('temporary');
 
         $this->request
             ->expects($this->exactly(2))
@@ -275,6 +363,8 @@ class LoginMasterPassTest extends UnitaryTestCase
     {
         $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
         $userLoginDto = new UserLoginDto('a_user', 'a_password');
+        $this->userMasterPassService->method('updateOnLogin')
+            ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Invalid));
 
         $this->request
             ->expects($this->exactly(2))

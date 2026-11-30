@@ -80,6 +80,88 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('some_data', $result['body']);
     }
 
+    #[Test]
+    #[InjectCrypt]
+    public function directLinkOpensTheAccount(): void
+    {
+        $acl = $this->createStub(AclInterface::class);
+        $acl->method('checkUserAccess')->willReturn(true);
+        $acl->method('getRouteFor')->willReturnCallback(
+            static fn(int $actionId): string => $actionId === AclActionsInterface::ACCOUNT_VIEW ? 'account/view' : (string)$actionId
+        );
+        $result = $this->dispatch('get', 'account/view/1', [], [], [AclInterface::class => $acl]);
+        $crawler = new \Symfony\Component\DomCrawler\Crawler($result['body']);
+        $url = $crawler->filterXPath('//a[@title="Direct Link"]')->attr('href');
+        $query = (string)parse_url($url, PHP_URL_QUERY);
+        parse_str($query, $params);
+
+        self::assertSame('account/view/1', $params['r'] ?? null);
+        self::assertNotEmpty($params['h'] ?? null);
+
+        $anonymous = self::createStub(\SP\Domain\Core\Context\SessionContext::class);
+        $anonymous->method('isLoggedIn')->willReturn(false);
+        $anonymous->method('getAuthCompleted')->willReturn(false);
+        $anonymous->method('getUserData')->willReturn(new UserDto());
+        $request = self::buildRequest('get', 'index.php', $params, [], [], ['QUERY_STRING' => $query]);
+        $container = $this->buildContainer($request, [\SP\Domain\Core\Context\Context::class => $anonymous]);
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(302, $response->code());
+        $headers = $response->headers()->all();
+        $location = (string)($headers['location'] ?? $headers['Location'] ?? '');
+        $loginQuery = (string)parse_url($location, PHP_URL_QUERY);
+        parse_str($loginQuery, $loginParams);
+        self::assertSame('login', $loginParams['r'] ?? null);
+        self::assertSame('account/view/1', $loginParams['from'] ?? null);
+        self::assertNotEmpty($loginParams['h'] ?? null);
+
+        $request = self::buildRequest('get', 'index.php', $loginParams, [], [], ['QUERY_STRING' => $loginQuery]);
+        $container = $this->buildContainer($request, [\SP\Domain\Core\Context\Context::class => $anonymous]);
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            $loginBody = (string)ob_get_clean();
+        }
+        $response = $container->get(\Klein\Response::class);
+        $loginBody = (string)$response->body() ?: $loginBody;
+        $loginForm = new \Symfony\Component\DomCrawler\Crawler($loginBody);
+        $from = $loginForm->filterXPath('//input[@name="from"]')->attr('value');
+        $signature = $loginForm->filterXPath('//input[@name="h"]')->attr('value');
+        self::assertSame('account/view/1', $from);
+        self::assertNotEmpty($signature);
+
+        $auth = $this->createStub(\SP\Domain\Auth\Providers\AuthProviderService::class);
+        $auth->method('doAuth')->willReturn($this->getUserDataDto());
+        $loginUser = $this->createStub(\SP\Domain\Auth\Ports\LoginUserService::class);
+        $loginUser->method('checkUser')->willReturn(
+            new \SP\Domain\Auth\Dtos\LoginResponseDto(\SP\Domain\Auth\Services\LoginStatus::PASS, '')
+        );
+        $tracking = $this->createStub(\SP\Domain\Security\Ports\TrackService::class);
+        $tracking->method('buildTrackRequest')->willReturnCallback(
+            static fn(string $source) => new \SP\Domain\Security\Dtos\TrackRequest(time(), $source, '127.0.0.1')
+        );
+        $loginResult = $this->dispatch('post', 'login/login', [], [
+            'user' => 'synthetic-user', 'pass' => 'synthetic-password', 'from' => $from, 'h' => $signature,
+        ], [
+            \SP\Domain\Auth\Providers\AuthProviderService::class => $auth,
+            \SP\Domain\Auth\Ports\LoginUserService::class => $loginUser,
+            \SP\Domain\Auth\Ports\LoginMasterPassService::class => self::createStub(\SP\Domain\Auth\Ports\LoginMasterPassService::class),
+            \SP\Domain\Security\Ports\TrackService::class => $tracking,
+        ]);
+        $loginJson = json_decode($loginResult['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $loginJson['status'], (string)($loginJson['description'] ?? ''));
+        parse_str((string)parse_url($loginJson['data']['url'], PHP_URL_QUERY), $returnParams);
+        self::assertSame('account/view/1', $returnParams['r'] ?? null);
+        $linkedAccount = $this->dispatch('get', $returnParams['r']);
+        self::assertStringContainsString('Google', $linkedAccount['body']);
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -95,6 +177,45 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('Google', $result['body']);
         self::assertStringContainsString('account/saveEdit', $result['body']);
         self::assertStringContainsString('Prueba', $result['body']);
+    }
+
+    #[Test]
+    #[InjectCrypt]
+    public function createFiltersClientsWithoutClientManagementAccess(): void
+    {
+        $user = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())
+            ->mutate([
+                'id' => 999,
+                'userGroupId' => 5,
+                'userProfileId' => 3,
+                'login' => 'no_client_mgr',
+                'name' => 'No Client Manager',
+                'lastUpdateMPass' => 1528236611,
+                'isAdminApp' => false,
+                'isAdminAcc' => false,
+                'preferences' => new UserPreferences(['lang' => 'en_US']),
+            ]);
+        $profile = (new ProfileData())->setAccAdd(true)->setMgmCustomers(false);
+
+        $context = self::createStub(SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('getUserData')->willReturn($user);
+        $context->method('getUserProfile')->willReturn($profile);
+        $context->method('getCSRF')->willReturn(null);
+
+        $result = $this->dispatch('get', 'account/create', [], [], [
+            Context::class => $context,
+            SessionContext::class => $context,
+            AclInterface::class => $this->denyAclFor(AclActionsInterface::CLIENT),
+        ]);
+
+        $this->assertResponseWasDispatched($result);
+        self::assertSame(1, preg_match('/<select\b[^>]*id="client_id"[^>]*>([\s\S]*?)<\/select>/', $result['body'], $matches));
+        self::assertStringContainsString('Microsoft', $matches[1]);
+        self::assertStringContainsString('Amazon', $matches[1]);
+        self::assertStringNotContainsString('Google', $matches[1]);
+        self::assertStringNotContainsString('Apple', $matches[1]);
     }
 
     /**
@@ -219,11 +340,11 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString($name, $edit['body']);
 
         $accountAcl = self::createStub(AccountAclService::class);
-        $accountAcl->method('getAcl')->willReturnCallback(
-            static fn(int $actionId): AccountPermission => (new AccountPermission($actionId))
+        $accountAcl->method('getForSearch')->willReturn([
+            $itemId => (new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))
                 ->setResultView(true)
-                ->setShowView(true)
-        );
+                ->setShowView(true),
+        ]);
 
         $result = $this->dispatch(
             'post',
@@ -613,7 +734,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
             [
                 'name' => 'Unauthorized Private Create',
                 'login' => 'unauth-priv',
-                'client_id' => '1',
+                'client_id' => '3',
                 'category_id' => '1',
                 'private_enabled' => 'on',
                 'password' => 'secret',

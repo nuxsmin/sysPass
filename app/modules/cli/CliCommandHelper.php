@@ -28,6 +28,7 @@ namespace SP\Modules\Cli;
 use SP\Modules\Cli\Commands\BackupCommand;
 use SP\Modules\Cli\Commands\CommandBase;
 use SP\Modules\Cli\Commands\Crypt\UpdateMasterPasswordCommand;
+use SP\Modules\Cli\Commands\Crypt\CleanupTemporaryKeyCommand;
 use SP\Modules\Cli\Commands\InstallCommand;
 use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
 use SP\Modules\Cli\Commands\Totp\ResetLastAdministratorCommand;
@@ -46,6 +47,7 @@ final class CliCommandHelper
         InstallCommand $installCommand,
         BackupCommand $backupCommand,
         UpdateMasterPasswordCommand $updateMasterPasswordCommand,
+        CleanupTemporaryKeyCommand $cleanupTemporaryKeyCommand,
         RevokeRestoredCodesCommand $revokeRestoredCodesCommand,
         ResetLastAdministratorCommand $resetLastAdministratorCommand
     ) {
@@ -53,6 +55,7 @@ final class CliCommandHelper
             $installCommand,
             $backupCommand,
             $updateMasterPasswordCommand,
+            $cleanupTemporaryKeyCommand,
             $revokeRestoredCodesCommand,
             $resetLastAdministratorCommand,
         ];

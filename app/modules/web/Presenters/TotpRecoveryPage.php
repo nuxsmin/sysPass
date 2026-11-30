@@ -131,7 +131,11 @@ final readonly class TotpRecoveryPage
             . '<details><summary>' . self::escape(__('Additional unlock credentials')) . '</summary>'
             . '<p><label>' . self::escape(__('Previous Password'))
             . ' <input name="oldpass" type="password" autocomplete="off"></label></p>'
-            . '<p><label>' . self::escape(__('Temporary master password'))
+            . '<p><label>' . self::escape(__('Master Password type'))
+            . ' <select name="masterpass_type"><option value="master">' . self::escape(__('Master Password'))
+            . '</option><option value="temporary">' . self::escape(__('Temporary Master Password'))
+            . '</option></select></label></p>'
+            . '<p><label>' . self::escape(__('Master Password'))
             . ' <input name="mpass" type="password" autocomplete="off"></label></p></details>';
     }
 

@@ -1,4 +1,5 @@
 <?php
+/** @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 /**
  * @var DataGridTab $data
  * @var \SP\Modules\Web\Mvc\View\TemplateInterface $this
@@ -18,7 +19,9 @@ if (!isset($data)) {
 }
 ?>
     <div class="sp-table-scroll" role="region" tabindex="0" aria-label="<?php echo __('Results'); ?>">
-        <table class="mdl-data-table mdl-js-data-table mdl-data-table--selectable table-responsive data-table">
+        <table class="mdl-data-table mdl-js-data-table mdl-data-table--selectable table-responsive data-table"
+               data-select-all-label="<?php echo htmlspecialchars(__('Select all rows'), ENT_QUOTES); ?>"
+               data-select-row-label="<?php echo htmlspecialchars(__('Select row'), ENT_QUOTES); ?>">
             <thead>
             <tr>
                 <?php foreach ($data->getHeader()->getHeaders() as $header): ?>

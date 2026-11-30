@@ -202,7 +202,10 @@ final class Login extends LoginBase implements LoginService
                     ->getById($userDataDto->userProfileId)
                     ->hydrate(ProfileData::class)
             );
-            $this->context->setLocale($userDataDto->preferences?->getLang() ?? '');
+            $locale = $userDataDto->preferences?->getLang();
+            if ($locale !== null && $locale !== '') {
+                $this->context->setLocale($locale);
+            }
 
             $this->eventDispatcher->notify(
                 'login.session.load',

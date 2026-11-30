@@ -25,27 +25,27 @@ declare(strict_types=1);
 
 namespace SP\Domain\User\Services;
 
-use Exception;
 use SP\Domain\Core\Exceptions\SPException;
+use Throwable;
+
+use function SP\__u;
 
 /**
  * Class UpdatedMasterPassException
  */
 final class UpdatedMasterPassException extends SPException
 {
-    /**
-     * SPException constructor.
-     *
-     * @param  string  $type
-     * @param  int  $code
-     * @param Exception|null  $previous
-     */
-    public function __construct(string $type, int $code = 0, ?Exception $previous = null)
-    {
+    public function __construct(
+        ?string    $message = null,
+        int        $type = self::INFO,
+        ?string    $hint = null,
+        int        $code = 0,
+        ?Throwable $previous = null
+    ) {
         parent::__construct(
-            __u('Master password updated'),
+            $message ?? __u('Master password updated'),
             $type,
-            __u('Please, restart the session for update it'),
+            $hint ?? __u('Please, restart the session for update it'),
             $code,
             $previous
         );

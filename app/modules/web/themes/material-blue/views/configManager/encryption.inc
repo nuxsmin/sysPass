@@ -56,7 +56,9 @@ use function SP\__;
 <form method="post" name="frmTempMasterPass" id="frmTempMasterPass"
       class="form-action"
       data-onsubmit="config/save"
-      data-action-route="configEncryption/saveTemp">
+      data-action-route="configEncryption/saveTemp"
+      data-key-title="<?php echo htmlspecialchars(__('Temporary Password'), ENT_QUOTES); ?>"
+      data-key-hint="<?php echo htmlspecialchars(__('Copy this temporary password now. It will not be shown again.'), ENT_QUOTES); ?>">
     <table class="data tblConfig">
         <tr>
             <td class="descField">
@@ -183,23 +185,6 @@ use function SP\__;
                 </select>
             </td>
         </tr>
-        <?php
-        if (!empty($_getvar('tempMasterPass'))): ?>
-            <tr>
-                <td class="descField">
-                    <?php
-                    echo __('Password'); ?>
-                </td>
-                <td class="valField">
-                    <div class="lowres-title"><?php
-                        echo __('Password'); ?></div>
-
-                    <?php
-                    echo $_getvar('tempMasterPass'); ?>
-                </td>
-            </tr>
-        <?php
-        endif; ?>
     </table>
 </form>
 

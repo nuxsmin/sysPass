@@ -288,7 +288,7 @@ echo "Running the UI harness unit tests..."
 
 fingerprint() {
   if [ -d "$1" ]; then
-    node "$UI_DIR/src/fingerprint.mjs" "$1"
+    node "$UI_DIR/src/fingerprint.mjs" "$1" "${2:-}"
   else
     printf '{"root":"%s","digest":"missing","count":0}\n' "$1"
   fi
@@ -304,7 +304,7 @@ finalize_run() {
   local temp_after
   local status=0
 
-  config_after="$(fingerprint "$REPO_ROOT/app/config")" || config_after="unavailable"
+  config_after="$(fingerprint "$REPO_ROOT/app/config" --details)" || config_after="unavailable"
   cache_after="$(fingerprint "$REPO_ROOT/app/cache")" || cache_after="unavailable"
   temp_after="$(fingerprint "$REPO_ROOT/app/temp")" || temp_after="unavailable"
 
@@ -322,7 +322,7 @@ finalize_run() {
   return "$status"
 }
 
-DEVELOPER_CONFIG_BEFORE="$(fingerprint "$REPO_ROOT/app/config")"
+DEVELOPER_CONFIG_BEFORE="$(fingerprint "$REPO_ROOT/app/config" --details)"
 DEVELOPER_CACHE_BEFORE="$(fingerprint "$REPO_ROOT/app/cache")"
 DEVELOPER_TEMP_BEFORE="$(fingerprint "$REPO_ROOT/app/temp")"
 
@@ -515,6 +515,13 @@ echo "Installing sysPass into the fresh database..."
 "$DOCKER_BIN" run "${PHP_ARGS[@]}" cli.php sp:install
 
 [ -s "$RUN_ROOT/config/config.xml" ] || fail "Installer did not create the run-owned configuration"
+
+echo "Verifying temporary-key cleanup against the disposable database..."
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/temporary-key-cleanup.php
+echo "Verifying the scheduled cleanup command..."
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/temporary-key-cleanup.php --prepare-command
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" cli.php sp:crypt:cleanup-temporary-key
+"$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/temporary-key-cleanup.php --verify-command
 
 if ! "$DOCKER_BIN" exec -i "$DB_CONTAINER" sh -s >/dev/null 2>&1 <<'EOS'
 mysql -uroot -p"$MARIADB_ROOT_PASSWORD" -N -e "SHOW DATABASES LIKE '${SP_UI_RUN_DATABASE}'" 2>/dev/null | grep -q .

@@ -38,7 +38,6 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigService;
 use SP\Domain\Core\AppInfoInterface;
 use SP\Domain\Core\Context\Context;
-use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\FileException;
 use SP\Domain\Core\File\MimeType;
 use SP\Domain\Core\File\MimeTypesService;
@@ -303,7 +302,6 @@ final readonly class ConfigManagerPresenter
         );
 
         $template->assign('tempMasterAttempts', $tempMasterAttempts);
-        $template->assign('tempMasterPass', $this->getTemporaryMasterPass());
 
         $template->assign(
             'userGroups',
@@ -428,10 +426,4 @@ final readonly class ConfigManagerPresenter
         return new DataTab(__('Information'), $template);
     }
 
-    private function getTemporaryMasterPass(): ?string
-    {
-        return $this->context instanceof SessionContext
-            ? $this->context->getTemporaryMasterPass()
-            : null;
-    }
 }

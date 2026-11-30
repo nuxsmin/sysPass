@@ -80,8 +80,20 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
             };
         }
 
+        if ($masterPass && $oldPass) {
+            throw AuthException::info(
+                __u('Enter either your previous password or your Master Password, not both'),
+                null,
+                LoginStatus::OLD_PASS_REQUIRED->value
+            );
+        }
+
         if ($masterPass) {
-            $this->loadTemporary($masterPass, $userLoginDto, $userDto, $defer);
+            if ($this->request->analyzeString('masterpass_type', 'temporary') === 'master') {
+                $this->updateUsingMasterPass($masterPass, $userLoginDto, $userDto, $defer);
+            } else {
+                $this->loadTemporary($masterPass, $userLoginDto, $userDto, $defer);
+            }
         } elseif ($oldPass) {
             $this->loadUsingOld($oldPass, $userLoginDto, $userDto, $defer);
         } else {
@@ -116,30 +128,44 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
                 new Event($this, EventMessage::build()->addDescription(__u('Using temporary password')))
             );
 
-            $userMasterPassDto = $this->userMasterPassService->updateOnLogin(
+            $this->updateUsingMasterPass(
                 $this->temporaryMasterPassService->getUsingKey($key),
                 $userLoginDto,
-                $userDto->id,
                 $userDto,
                 $defer
             );
-
-            if ($userMasterPassDto->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
-                $this->eventDispatcher->notify(
-                    'login.masterPass',
-                    new Event($this, EventMessage::build()->addDescription(__u('Wrong master password')))
-                );
-
-                $this->addTracking();
-
-                throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
-            }
-
-            if ($defer === null) {
-                $this->notifyWrapperUpdated();
-            }
         } catch (NoSuchItemException|CryptException $e) {
             throw ServiceException::error('Internal error', __FUNCTION__, Service::STATUS_INTERNAL_ERROR, $e);
+        }
+    }
+
+    private function updateUsingMasterPass(
+        string $masterPass,
+        UserLoginDto $userLoginDto,
+        UserDto $userDto,
+        ?callable $defer
+    ): void {
+        $userMasterPassDto = $this->userMasterPassService->updateOnLogin(
+            $masterPass,
+            $userLoginDto,
+            $userDto->id,
+            $userDto,
+            $defer
+        );
+
+        if ($userMasterPassDto->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
+            $this->eventDispatcher->notify(
+                'login.masterPass',
+                new Event($this, EventMessage::build()->addDescription(__u('Wrong master password')))
+            );
+
+            $this->addTracking();
+
+            throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
+        }
+
+        if ($defer === null) {
+            $this->notifyWrapperUpdated();
         }
     }
 

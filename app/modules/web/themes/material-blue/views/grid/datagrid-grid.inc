@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -107,6 +107,8 @@ $index = $index ?? 0;
 
                             <div class="mdl-textfield__expandable-holder">
                                 <input class="mdl-textfield__input" type="text"
+                                       aria-label="<?php echo htmlspecialchars($action->getTitle(), ENT_QUOTES); ?>"
+                                       placeholder="<?php echo htmlspecialchars($action->getTitle(), ENT_QUOTES); ?>"
                                        id="search-<?php
                                        echo $index; ?>"
                                        name="search"/>
@@ -119,6 +121,7 @@ $index = $index ?? 0;
                         <button type="reset"
                                 id="btn-reset-<?php
                                 echo $index; ?>"
+                                aria-label="<?php echo htmlspecialchars($icons->clear()->getTitle(), ENT_QUOTES); ?>"
                                 class="btn-clear mdl-button mdl-js-button mdl-button--icon">
                             <i class="material-icons"><?php
                                 echo $icons->clear()->getIcon(); ?></i>
@@ -167,20 +170,23 @@ $index = $index ?? 0;
 
         <?php
         if ($data->getDataActionsMenuCount() > 0): ?>
-            <li>
+            <li class="sp-management-menu">
                 <button id="menu-<?php
                 echo $data->getId(); ?>-menu-lower-right"
                         class="mdl-button mdl-js-button mdl-button--icon"
+                        aria-haspopup="menu" aria-expanded="false"
+                        aria-controls="menu-<?php echo $data->getId(); ?>-list"
                         aria-label="<?php echo htmlspecialchars(\SP\__('More Actions'), ENT_QUOTES); ?>">
-                    <i class="material-icons">more_vert</i>
+                    <i class="material-icons" aria-hidden="true">more_vert</i>
                 </button>
 
-                <ul class="mdl-menu mdl-menu--bottom-right mdl-js-menu mdl-js-ripple-effect"
+                <ul id="menu-<?php echo $data->getId(); ?>-list" class="mdl-menu mdl-menu--bottom-right mdl-js-menu mdl-js-ripple-effect" role="menu"
                     for="menu-<?php
                     echo $data->getId(); ?>-menu-lower-right">
                     <?php
                     foreach ($data->getDataActionsMenu() as $action): ?>
-                        <li class="btn-action mdl-menu__item"
+                        <li class="btn-action mdl-menu__item" role="menuitem"
+                            <?php if ($data->getId() === 'tblItemPreset' && $action->isSelection()): ?>style="border-top: 1px solid var(--sp-border);"<?php endif; ?>
                             title="<?php
                             echo $action->getTitle(); ?>"
                                 <?php
@@ -195,7 +201,7 @@ $index = $index ?? 0;
                                 foreach (
                                         $action->getData() as $dataName => $dataValue
                                 ): echo 'data-', $dataName, '=', '"', $dataValue, '"'; endforeach; ?>>
-                            <i class="material-icons <?php
+                            <i aria-hidden="true" class="material-icons <?php
                             echo $action->getIcon()->getClass(); ?>"><?php
                                 echo $action->getIcon()->getIcon(); ?></i>
                             <?php

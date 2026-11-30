@@ -3,7 +3,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2020, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -131,6 +131,40 @@ sysPass.Util = function (log) {
      * @returns {{requestDoneAction: string, setRequestData: setRequestData, getRequestData: function(): {actionId: *, itemId: *, sk: *}, beforeSendAction: string, url: string, allowedExts: Array}}
      */
     const fileUpload = function ($obj) {
+        let activeUploads = 0;
+
+        const updateUploadState = function () {
+            const $status = $obj.parent().find(".sp-file-upload-status");
+            const busy = activeUploads > 0;
+
+            if (busy) {
+                if (typeof $obj.addClass === "function") {
+                    $obj.addClass("is-uploading");
+                }
+                if (typeof $obj.attr === "function") {
+                    $obj.attr("aria-busy", "true");
+                }
+                if ($status && $status.length > 0) {
+                    const label = $status.attr("data-uploading-text")
+                        || (sysPassApp.config && sysPassApp.config.LANG && sysPassApp.config.LANG[62])
+                        || "";
+                    if (label) {
+                        $status.text(label);
+                    }
+                    $status.removeAttr("hidden");
+                }
+            } else {
+                if (typeof $obj.removeClass === "function") {
+                    $obj.removeClass("is-uploading");
+                }
+                if (typeof $obj.removeAttr === "function") {
+                    $obj.removeAttr("aria-busy");
+                }
+                if ($status && $status.length > 0) {
+                    $status.text("").attr("hidden", "hidden");
+                }
+            }
+        };
 
         /**
          * Initializes the files form in legacy mode
@@ -148,11 +182,19 @@ sysPass.Util = function (log) {
             const $input = $form.find("input[type='file']");
 
             $input.on("change", function () {
+                if (!this.files || this.files.length === 0) {
+                    return;
+                }
+
                 if (typeof options.beforeSendAction === "function") {
                     options.beforeSendAction();
                 }
 
                 handleFiles(this.files);
+
+                if (typeof $input.val === "function") {
+                    $input.val("");
+                }
             });
 
             return $input;
@@ -204,6 +246,19 @@ sysPass.Util = function (log) {
             opts.contentType = false;
             opts.data = fd;
 
+            activeUploads += 1;
+            updateUploadState();
+
+            let settled = false;
+            const finishUpload = function () {
+                if (settled) {
+                    return;
+                }
+                settled = true;
+                activeUploads = Math.max(0, activeUploads - 1);
+                updateUploadState();
+            };
+
             sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json && json.status === 0 && typeof options.requestDoneAction === "function") {
                     options.requestDoneAction();
@@ -212,7 +267,7 @@ sysPass.Util = function (log) {
                 if (json) {
                     sysPassApp.msg.out(json);
                 }
-            });
+            }).always(finishUpload);
 
         };
 
@@ -263,12 +318,39 @@ sysPass.Util = function (log) {
             log.info("fileUpload:init");
 
             const fallback = initForm(false);
+            let dragDepth = 0;
 
-            $obj.on("dragover dragenter", function (e) {
+            $obj.on("dragenter", function (e) {
+                log.info("fileUpload:dragenter");
+
+                e.stopPropagation();
+                e.preventDefault();
+                dragDepth += 1;
+
+                if (typeof $obj.addClass === "function") {
+                    $obj.addClass("is-dragover");
+                }
+            });
+
+            $obj.on("dragover", function (e) {
                 log.info("fileUpload:drag");
 
                 e.stopPropagation();
                 e.preventDefault();
+
+                if (typeof $obj.addClass === "function") {
+                    $obj.addClass("is-dragover");
+                }
+            });
+
+            $obj.on("dragleave", function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+                dragDepth = Math.max(0, dragDepth - 1);
+
+                if (dragDepth === 0 && typeof $obj.removeClass === "function") {
+                    $obj.removeClass("is-dragover");
+                }
             });
 
             $obj.on("drop", function (e) {
@@ -276,6 +358,11 @@ sysPass.Util = function (log) {
 
                 e.stopPropagation();
                 e.preventDefault();
+                dragDepth = 0;
+
+                if (typeof $obj.removeClass === "function") {
+                    $obj.removeClass("is-dragover");
+                }
 
                 if (typeof options.beforeSendAction === "function") {
                     options.beforeSendAction();
@@ -286,6 +373,13 @@ sysPass.Util = function (log) {
 
             $obj.on("click", function () {
                 fallback.click();
+            });
+
+            $obj.on("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+                    e.preventDefault();
+                    fallback.click();
+                }
             });
         };
 

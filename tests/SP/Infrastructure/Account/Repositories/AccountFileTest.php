@@ -146,7 +146,9 @@ class AccountFileTest extends UnitaryTestCase
 
                 return $query->getBindValues()['accountId'] === $id
                        && $arg->getMapClassName() === FileModel::class
-                       && !empty($query->getStatement());
+                       && !empty($query->getStatement())
+                       && stripos($query->getStatement(), 'LIMIT') === false
+                       && !preg_match('/\bcontent\b/i', $query->getStatement());
             }
         );
 
