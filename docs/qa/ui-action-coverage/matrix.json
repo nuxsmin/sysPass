@@ -4790,7 +4790,7 @@
       "request_sequence": null,
       "success": "Confirm `#orrsDiag`, 200 + `OK` (`Account removed` / `Accounts removed`), display `.toast-success` via `msg.out`, refresh the active `itemManager/index` tab (`tabIndex`)",
       "failure": "Dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without `.toast-success` and refreshes the active `itemManager/index` tab (`tabIndex`) to reconcile possible partial changes (`DeleteController` emits `OK` or `ERROR`, not `WARNING`). Transport failure displays `.toast-error` via `getActionCall` without automatic tab refresh.",
-      "cancellation": "For confirmed deletes, dismissing the dialog should prevent mutation; UI feedback is assessed by the cancellation scenario."
+      "cancellation": "Click Cancel in the rendered history-row confirmation. Dismiss the dialog and show an error toast matching the Cancel label. Send no delete or active-tab refresh request, show no success toast, and preserve the row in the current grid and in an independent search."
     },
     {
       "id": "UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION",
@@ -22035,7 +22035,7 @@
       "binding_id": "UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-DELETE",
       "category": "rejection",
-      "expected_outcome": "Dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without `.toast-success` and refreshes the active `itemManager/index` tab (`tabIndex`) to reconcile possible partial changes (`DeleteController` emits `OK` or `ERROR`, not `WARNING`). Transport failure displays `.toast-error` via `getActionCall` without automatic tab refresh.",
+      "expected_outcome": "Confirm the rendered history-row delete and dispatch GET accountHistoryManager/delete/{historyId}. Synthetic HTTP 200 JSON ERROR or WARNING shows the returned toast and refreshes the active history tab with the same tabIndex, without success feedback. An independent search still finds the history row.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -22055,7 +22055,7 @@
       "binding_id": "UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-DELETE",
       "category": "cancel",
-      "expected_outcome": "Cancel leaves the record unchanged without a mutation request.",
+      "expected_outcome": "Click Cancel in the rendered history-row confirmation. Dismiss the dialog and show an error toast matching the Cancel label. Send no delete or active-tab refresh request, show no success toast, and preserve the row in the current grid and in an independent search.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -42940,20 +42940,25 @@
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Confirm the rendered history-row delete and dispatch GET accountHistoryManager/delete/{historyId}. Synthetic HTTP 200 JSON ERROR or WARNING shows the returned toast and refreshes the active history tab with the same tabIndex, without success feedback. An independent search still finds the history row.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-SINGLE-ACCOUNT-HISTORY-DELETE-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-SINGLE-ACCOUNT-HISTORY-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-ERROR",
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-WARNING"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-SINGLE-ACCOUNT-HISTORY-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-SINGLE-ACCOUNT-HISTORY-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-SINGLE-ACCOUNT-HISTORY-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-ERROR",
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-ERROR-CURRENT",
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-WARNING",
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-WARNING-CURRENT"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7e6ab643568feef8c2e6103f117eec0a7f364920"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -42978,18 +42983,21 @@
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL",
       "layer": "browser_wiring",
-      "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
+      "assertion": "Click Cancel in the rendered history-row confirmation. Dismiss the dialog and show an error toast matching the Cancel label. Send no delete or active-tab refresh request, show no success toast, and preserve the row in the current grid and in an independent search.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL",
+        "EV-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "090742329ababe4fba90dc5d85d7e3d1333e9dd8"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -55066,7 +55074,8 @@
       "independent_read_back": true,
       "selection": "WRITE",
       "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING"
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING",
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -55083,7 +55092,8 @@
       "independent_read_back": true,
       "selection": "WRITE",
       "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-WARNING-BROWSER-WIRING"
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-WARNING-BROWSER-WIRING",
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -59105,6 +59115,23 @@
       "requirement_ids": [
         "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
       ]
+    },
+    {
+      "id": "TEST-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 493
+      },
+      "case": "AccountHistoryManager delete reconciles the cancel outcome",
+      "layer": "browser_wiring",
+      "assertions": "Click Cancel in the rendered history-row confirmation. Dismiss the dialog and show an error toast matching the Cancel label. Send no delete or active-tab refresh request, show no success toast, and preserve the row in the current grid and in an independent search.",
+      "mocking": "Live synthetic fixture; the cancellation path has no delete interception.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
     }
   ],
   "evidence": [
@@ -63109,7 +63136,8 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-ERROR",
       "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING"
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING",
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ],
       "run_id": null,
       "locator": {
@@ -63125,7 +63153,8 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-WARNING",
       "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-WARNING-BROWSER-WIRING"
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-WARNING-BROWSER-WIRING",
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ],
       "run_id": null,
       "locator": {
@@ -67903,7 +67932,8 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-ERROR",
       "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING"
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-ERROR-BROWSER-WIRING",
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ],
       "run_id": "RUN-UI-WRITE",
       "locator": {
@@ -67923,7 +67953,8 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-THE-WARNING",
       "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-WARNING-BROWSER-WIRING"
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SIMULATED-WARNING-BROWSER-WIRING",
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ],
       "run_id": "RUN-UI-WRITE",
       "locator": {
@@ -111673,6 +111704,42 @@
       },
       "detail": "The rendered target control opens confirmation. The positive action dispatches the target GET, checks HTTP 200, OK, and File deleted, verifies the exact returned description in a visible success toast, and checks removal from the reloaded account file list.",
       "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL",
+      "type": "source_inspection",
+      "commit": "090742329ababe4fba90dc5d85d7e3d1333e9dd8",
+      "test_id": "TEST-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 493
+      },
+      "detail": "Opens confirmation through the rendered row action, clicks the negative button, checks dialog dismissal and matching error toast, records zero delete and refresh requests through the quiet window, and verifies the exact history row remains independently readable.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "090742329ababe4fba90dc5d85d7e3d1333e9dd8",
+      "test_id": "TEST-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-DELETE-ROW-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 493
+      },
+      "detail": "The exact Chromium case passed on the first attempt. It verifies rendered Cancel dismissal, cancellation feedback, no delete or tab refresh request or success toast, and independent history row preservation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AccountHistoryManager delete reconciles the cancel outcome"
+      ]
     }
   ],
   "gaps": [
@@ -118977,32 +119044,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -125390,6 +125437,25 @@
       "artifact_sha256": "cf2d7fd0357d2bbc349d1cae42841d2b27d871da03442239fc4d187a3e03e504",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7KVm40-20261130T162455Z/junit.xml",
       "case_artifact_sha256": "5e1a99158579ada378f5cb133d732dac25847df11f9ba144039316a7a0c40066"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-DELETE-ROW-CANCEL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountManagerDelete.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. All 11 browser cases and all 357 harness tests passed, including rendered history-row delete cancellation. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.En18NL-20261130T164101Z/run-summary.json",
+      "commit": "090742329ababe4fba90dc5d85d7e3d1333e9dd8",
+      "external_run_id": "sp-ui-smoke.En18NL-20261130T164101Z",
+      "artifact_sha256": "96493f1c50b52f9a6579fd762d2c359afa240e6393f2b5226d35aa9241324832",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.En18NL-20261130T164101Z/junit.xml",
+      "case_artifact_sha256": "0531a25e3c5056a5593fe1ec5a87293d9ba96e8719d9fe8b686767273927246b"
     }
   ],
   "unmapped_routes": [

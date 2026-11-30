@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 42 additional entries, 232 binding records and 160 resolved controller mappings out of 160 action records.
 
-1348 scenarios, 1348 verification requirements and 432 assertion-mapped test cases.
+1348 scenarios, 1348 verification requirements and 433 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 99 | 1190 | 8.3% | 99 | 450 | 2 | 498 | 141 | 0 | 76 | 82 | 0 |
-| Execution-verified requirements | 99 | 1190 | 8.3% | 99 | 450 | 2 | 498 | 141 | 0 | 76 | 82 | 0 |
-| module / accounts | 68 | 231 | 29.4% | 68 | 86 | 0 | 54 | 23 | 0 | 17 | 2 | 0 |
+| All requirements | 101 | 1190 | 8.5% | 101 | 449 | 2 | 497 | 141 | 0 | 76 | 82 | 0 |
+| Execution-verified requirements | 101 | 1190 | 8.5% | 101 | 449 | 2 | 497 | 141 | 0 | 76 | 82 | 0 |
+| module / accounts | 70 | 231 | 30.3% | 70 | 85 | 0 | 53 | 23 | 0 | 17 | 2 | 0 |
 | module / accounts/shared | 0 | 24 | 0.0% | 0 | 20 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 25 | 685 | 3.6% | 25 | 229 | 0 | 374 | 57 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -47,10 +47,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 5 | 79 | 6.3% | 5 | 23 | 2 | 19 | 30 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 1 | 141 | 0.7% | 1 | 76 | 0 | 37 | 27 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 48 | 691 | 6.9% | 48 | 245 | 2 | 334 | 62 | 0 | 0 | 50 | 0 |
+| priority / P1 | 50 | 691 | 7.2% | 50 | 244 | 2 | 333 | 62 | 0 | 0 | 50 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
-| testing_layer / browser_wiring | 62 | 423 | 14.7% | 62 | 56 | 2 | 232 | 71 | 0 | 60 | 30 | 0 |
+| testing_layer / browser_wiring | 64 | 423 | 15.1% | 64 | 55 | 2 | 231 | 71 | 0 | 60 | 30 | 0 |
 | testing_layer / browser_write | 4 | 72 | 5.6% | 4 | 13 | 0 | 55 | 0 | 0 | 16 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -61,7 +61,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 2 | 70 | 2.9% | 2 | 0 | 0 | 62 | 6 | 0 | 0 | 5 | 0 |
 | scenario_type / authorization | 2 | 153 | 1.3% | 2 | 100 | 0 | 51 | 0 | 0 | 0 | 7 | 0 |
-| scenario_type / cancel | 3 | 28 | 10.7% | 3 | 0 | 0 | 25 | 0 | 0 | 0 | 12 | 0 |
+| scenario_type / cancel | 4 | 28 | 14.3% | 4 | 0 | 0 | 24 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_success | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 2 | 69 | 2.9% | 2 | 49 | 0 | 18 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 2 | 69 | 2.9% | 2 | 26 | 0 | 41 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 4 | 72 | 5.6% | 4 | 13 | 0 | 55 | 0 | 0 | 16 | 4 | 0 |
-| scenario_type / rejection | 9 | 330 | 2.7% | 9 | 82 | 0 | 113 | 126 | 0 | 30 | 26 | 0 |
+| scenario_type / rejection | 10 | 330 | 3.0% | 10 | 81 | 0 | 113 | 126 | 0 | 30 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | php_http / success | 6 | 153 | 3.9% | 6 | 142 | 0 | 5 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 3 | 153 | 2.0% | 3 | 57 | 0 | 30 | 63 | 0 | 0 | 7 | 0 |
 | browser_wiring / success | 15 | 178 | 8.4% | 15 | 29 | 2 | 124 | 8 | 0 | 30 | 8 | 0 |
-| browser_wiring / rejection | 6 | 177 | 3.4% | 6 | 25 | 0 | 83 | 63 | 0 | 30 | 9 | 0 |
+| browser_wiring / rejection | 7 | 177 | 4.0% | 7 | 24 | 0 | 83 | 63 | 0 | 30 | 9 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,7 +103,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 116 | 0 | 0 | 0 | 397 | 0 |
+| browser_wiring | 117 | 0 | 0 | 0 | 396 | 0 |
 | browser_write | 13 | 0 | 0 | 0 | 79 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -179,7 +179,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-GET-ACCOUNT-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-POST-ACCOUNT-SAVEEDITPASS | partial | partial | partial | covered | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE |
 | UI-ACC-HISTORY-RESTORE | accounts | UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE · `.item-actions [data-onclick="account/saveEditRestore"]` | ACT-POST-ACCOUNT-SAVEEDITRESTORE | partial | partial | missing | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE |
-| UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [row context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | partial | partial | partial | partial | partial | P1 | GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING |
+| UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [row context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | partial | partial | partial | covered | partial | P1 | GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE |
 | UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [selection context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | partial | partial | missing | partial | partial | P1 | GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION-CANCEL-BROWSER-WIRING |
 | UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-COPY · `.item-actions [data-onclick="account/copy"]`; `#frmAccount` submit | ACT-GET-ACCOUNT-COPY | partial | missing / undefined | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING |
 | UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-SAVECOPY · `.item-actions [data-onclick="account/copy"]`; `#frmAccount` submit | ACT-POST-ACCOUNT-SAVECOPY | partial | partial | missing | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVECOPY-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE |
@@ -793,6 +793,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNT-EDIT-TRANSPORT | [tests/ui/specs/accountEdit.write.spec.ts:817](../../../tests/ui/specs/accountEdit.write.spec.ts#L817) | WRITE | Clicks the rendered submit control and observes a failed POST for the target account with the proposed name and login. Checks the generic error toast, enabled Submit and cleared busy state, retained URL, binding and input values, and no account-view GET or subsequent account save POST through the action quiet window. An independent authorized view still contains the original name and excludes the proposed name. |
 | TEST-ACCOUNT-EDITPASS-MARKED-GET-ACCESS-DENIED | [tests/ui/specs/accountEditPass.write.spec.ts:627](../../../tests/ui/specs/accountEditPass.write.spec.ts#L627) | Explicit spec only; absent from WRITE selection | Click Change Password and receive HTTP 403 with X-SysPass-Access-Denied: 1. The denial fragment replaces the account view, with no toast and no password form. |
 | TEST-ACCOUNT-FILE-DELETE-RENDERED-CANCEL | [tests/ui/specs/accountEdit.write.spec.ts:162](../../../tests/ui/specs/accountEdit.write.spec.ts#L162) | WRITE | Dismiss the rendered file-delete confirmation with Cancel. Show the cancellation error toast, send no delete request, show no success toast, and retain the file in the visible and independently fetched lists. |
+| TEST-ACCOUNT-HISTORY-DELETE-ROW-RENDERED-CANCEL | [tests/ui/specs/accountManagerDelete.write.spec.ts:493](../../../tests/ui/specs/accountManagerDelete.write.spec.ts#L493) | WRITE | Click Cancel in the rendered history-row confirmation. Dismiss the dialog and show an error toast matching the Cancel label. Send no delete or active-tab refresh request, show no success toast, and preserve the row in the current grid and in an independent search. |
 
 ## Execution
 
@@ -837,6 +838,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.DKkRaJ-20261130T160928Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 17, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.DKkRaJ-20261130T160928Z/run-summary.json | Initial isolated run on the dirty checkout with system Chromium. The Cancel case dismissed the dialog and then timed out on the hard-coded toast label. All other browser cases passed. The sanitized JSON summary identifies the exact failed case. Verified removal of both containers, the network, the recorded database volume and the temporary directory. |
 | sp-ui-smoke.C4d4vx-20261130T161202Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 18, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.C4d4vx-20261130T161202Z/run-summary.json | Explicit accountEdit.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. All 18 browser cases and all 357 harness tests passed, including rendered file-delete cancellation. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory. |
 | sp-ui-smoke.7KVm40-20261130T162455Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 18, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.7KVm40-20261130T162455Z/run-summary.json | Explicit accountEdit.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. All 18 browser cases and all 357 harness tests passed, including the File deleted response and toast assertions. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory. |
+| sp-ui-smoke.En18NL-20261130T164101Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 11, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.En18NL-20261130T164101Z/run-summary.json | Explicit accountManagerDelete.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. All 11 browser cases and all 357 harness tests passed, including rendered history-row delete cancellation. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory. |
 
 ## Blockers and limits
 

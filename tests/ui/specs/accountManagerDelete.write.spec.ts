@@ -489,7 +489,7 @@ test('bulk AccountManager delete sends items[] and reconciles a synthetic ERROR 
   }
 });
 
-for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
+for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const) {
   test(`AccountHistoryManager delete reconciles the ${outcome} outcome`, async ({
     sessionPage: { page, context, session },
   }) => {
@@ -501,8 +501,11 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
     const updatedName = `${sharedToken}-Edit`;
     const message = `Synthetic account history manager delete ${outcome}`;
     const refreshes: PlaywrightRequest[] = [];
+    let deleteRequests = 0;
     const onRequest = (request: PlaywrightRequest) => {
-      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') {
+      const action = parseActionRoute(request.url());
+      if (action === 'accountHistoryManager/delete') deleteRequests++;
+      if (request.method() === 'GET' && action === 'itemManager/index') {
         refreshes.push(request);
       }
     };
@@ -549,8 +552,20 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
       await expect(control).toHaveAttribute('data-item-id', historyId!);
 
       const deleteRoute = `accountHistoryManager/delete/${historyId}`;
+      const { sk } = security;
+      const readHistory = async () => {
+        const response = await page.request.get(
+          `/index.php?r=accountHistoryManager/search&search=${encodeURIComponent(originalName)}&sk=${encodeURIComponent(sk)}&isAjax=1`,
+        ).catch(() => {
+          throw new Error('Independent account history search request failed');
+        });
+        expect(response.status()).toBe(200);
+        const body = (await response.json()) as { status: string; data: { html: string } };
+        expect(body.status).toBe('OK');
+        return body.data.html;
+      };
 
-      if (outcome !== 'OK') {
+      if (outcome !== 'OK' && outcome !== 'cancel') {
         await page.route('**/index.php?**', async (route) => {
           const request = route.request();
           if (
@@ -581,8 +596,31 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
         nodes.forEach((node) => node.remove()),
       );
       await grid.evaluate((element) => element.setAttribute('data-test-stale-grid', 'true'));
+      if (outcome === 'cancel') page.on('request', onRequest);
       await control.click();
       await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
+
+      if (outcome === 'cancel') {
+        const dialog = page.locator('#orrsDiag');
+        const cancelButton = dialog.locator('#negative');
+        const cancelLabel = await cancelButton.innerText();
+        expect(cancelLabel.trim().length).toBeGreaterThan(0);
+        const since = Date.now();
+        await cancelButton.click();
+        await expect(dialog).toBeHidden();
+        const toast = page.locator('#toast-container .toast-error .toast-message');
+        await expect(toast).toBeVisible();
+        await expect(toast).toHaveText(cancelLabel);
+        await tracker.waitForQuiet(since);
+        expect(deleteRequests).toBe(0);
+        expect(refreshes).toHaveLength(0);
+        await expect(page.locator('.toast-success')).toHaveCount(0);
+        await expect(row).toHaveAttribute('data-item-id', historyId!);
+
+        const markup = await readHistory();
+        expect(markup.includes(originalName) && markup.includes(`data-item-id="${historyId}"`)).toBe(true);
+        return;
+      }
 
       page.on('request', onRequest);
       const requestPromise = page.waitForRequest(
@@ -661,19 +699,13 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
         await expect(grid).toHaveAttribute('data-test-stale-grid', 'true');
       }
 
-      const searchRead = await page.request.get(
-        `/index.php?r=accountHistoryManager/search&search=${encodeURIComponent(originalName)}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
-      );
-      expect(searchRead.status()).toBe(200);
-      const searchBody = (await searchRead.json()) as { status: string; data: { html: string } };
-      expect(searchBody.status).toBe('OK');
-
+      const markup = await readHistory();
       if (outcome === 'OK') {
-        expect(searchBody.data.html).not.toContain(`data-item-id="${historyId}"`);
-        expect(searchBody.data.html).not.toContain(originalName);
+        expect(markup).not.toContain(`data-item-id="${historyId}"`);
+        expect(markup).not.toContain(originalName);
       } else {
-        expect(searchBody.data.html).toContain(`data-item-id="${historyId}"`);
-        expect(searchBody.data.html).toContain(originalName);
+        expect(markup).toContain(`data-item-id="${historyId}"`);
+        expect(markup).toContain(originalName);
       }
     } finally {
       page.off('request', onRequest);
