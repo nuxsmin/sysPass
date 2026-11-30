@@ -371,11 +371,13 @@ abstract class IntegrationTestCase extends TestCase
     {
         return [
             InjectVault::class => function () use (&$definitions): void {
+                $context = $definitions[Context::class];
+                if (!$context instanceof Stub) {
+                    return;
+                }
+
                 $vault = self::createStub(VaultInterface::class);
                 $vault->method('getData')->willReturn('some_data');
-
-                /** @var Context|Stub $context */
-                $context = $definitions[Context::class];
                 $context->method('getVault')->willReturn($vault);
             }
         ];
