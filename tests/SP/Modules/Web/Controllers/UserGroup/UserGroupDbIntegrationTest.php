@@ -68,6 +68,7 @@ use function SP\Tests\getDbHandler;
 final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private const DENIED_MESSAGE = 'You don\'t have permission to do this operation';
+    private const DELETION_FIXTURE_DESCRIPTION = 'Synthetic group description';
 
     private \Psr\Container\ContainerInterface $fixtures;
 
@@ -109,14 +110,14 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     /**
-     * @param array{string, string} $names
+     * @param non-empty-list<string> $names
      * @return array{
      *     session: SessionContext,
      *     groupNames: array<int, string>,
      *     expectedFields: list<array{moduleId: int, itemId: int, definitionId: int, data: string, key: null}>
      * }
      */
-    private function createDelegatedBatchFixture(array $names): array
+    private function createDelegatedDeletionFixture(array $names): array
     {
         $profile = (new ProfileData())->setMgmGroups(true);
         $this->setProfile(2, $profile);
@@ -128,7 +129,8 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         $groupNames = [];
         $expectedFields = [];
         foreach ($names as $name) {
-            $id = $groups->create(new UserGroup(['name' => $name]))->getLastId();
+            $group = new UserGroup(['name' => $name, 'description' => self::DELETION_FIXTURE_DESCRIPTION]);
+            $id = $groups->create($group)->getLastId();
             $groupNames[$id] = $name;
             $memberships->add($id, [3]);
             $field = [
@@ -893,7 +895,7 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     public function deniedBatchDeletionPreservesGroupsMembershipsAndCustomFieldsUnderContention(): void
     {
         ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
-            $this->createDelegatedBatchFixture(['Synthetic removable group', 'Synthetic referenced group']);
+            $this->createDelegatedDeletionFixture(['Synthetic removable group', 'Synthetic referenced group']);
         [$removableId, $referencedId] = array_keys($groupNames);
         $this->setAccountOwnership(1, 1, $referencedId, 0);
 
@@ -957,10 +959,14 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function batchDeletionRestoresRowsAndReleasesLocksWhenCleanupFails(): void
+    #[DataProvider('deletionRequests')]
+    public function deletionRestoresRowsAndReleasesLocksWhenCleanupFails(bool $batch): void
     {
+        $names = $batch
+            ? ['Synthetic rollback group one', 'Synthetic rollback group two']
+            : ['Synthetic single rollback group'];
         ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
-            $this->createDelegatedBatchFixture(['Synthetic rollback group one', 'Synthetic rollback group two']);
+            $this->createDelegatedDeletionFixture($names);
         $ids = array_keys($groupNames);
         $groups = $this->fixtures->get(UserGroupRepository::class);
         $memberships = $this->fixtures->get(UserToUserGroupRepository::class);
@@ -998,7 +1004,9 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
                 return $observer;
             }
         );
-        $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+        $route = $batch ? 'userGroup/delete' : 'userGroup/delete/' . $ids[0];
+        $payload = $batch ? ['items' => $ids] : [];
+        $response = $this->dispatch('post', $route, [], $payload, [
             Context::class => $session,
             SessionContext::class => $session,
             CustomFieldDataService::class => $cleanup,
@@ -1008,26 +1016,40 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('ERROR', $json['status'] ?? null);
         self::assertSame($failureMessage, $json['description'] ?? null);
 
+        $expectedGroups = [];
+        foreach ($groupNames as $id => $name) {
+            $expectedGroups[] = [$id, $name, self::DELETION_FIXTURE_DESCRIPTION];
+        }
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
         $other->beginTransaction();
         try {
             // Locking reads verify the restored rows are also unlocked by the failed request.
-            $restoredGroups = $other->prepare('SELECT id, name FROM UserGroup WHERE id IN (?, ?) ORDER BY id FOR UPDATE');
+            $restoredGroups = $other->prepare(
+                "SELECT id, name, description FROM UserGroup WHERE id IN ($placeholders) ORDER BY id FOR UPDATE"
+            );
             $restoredGroups->execute($ids);
-            self::assertSame($groupNames, $restoredGroups->fetchAll(\PDO::FETCH_KEY_PAIR));
+            self::assertSame($expectedGroups, $restoredGroups->fetchAll(\PDO::FETCH_NUM));
             $restoredMembers = $other->prepare(
-                'SELECT userGroupId, userId FROM UserToUserGroup WHERE userGroupId IN (?, ?) ORDER BY userGroupId FOR UPDATE'
+                "SELECT userGroupId, userId FROM UserToUserGroup WHERE userGroupId IN ($placeholders) ORDER BY userGroupId FOR UPDATE"
             );
             $restoredMembers->execute($ids);
-            self::assertSame([[$ids[0], 3], [$ids[1], 3]], $restoredMembers->fetchAll(\PDO::FETCH_NUM));
+            self::assertSame(array_map(static fn(int $id): array => [$id, 3], $ids), $restoredMembers->fetchAll(\PDO::FETCH_NUM));
             $restoredFields = $other->prepare(
-                'SELECT moduleId, itemId, definitionId, data, `key` FROM CustomFieldData
-                 WHERE itemId IN (?, ?) AND moduleId = ? ORDER BY itemId, definitionId FOR UPDATE'
+                "SELECT moduleId, itemId, definitionId, data, `key` FROM CustomFieldData
+                 WHERE itemId IN ($placeholders) AND moduleId = ? ORDER BY itemId, definitionId FOR UPDATE"
             );
             $restoredFields->execute([...$ids, AclActionsInterface::GROUP]);
             self::assertSame($expectedFields, $restoredFields->fetchAll(\PDO::FETCH_ASSOC));
         } finally {
             $other->rollBack();
         }
+    }
+
+    /** @return iterable<string, array{bool}> */
+    public static function deletionRequests(): iterable
+    {
+        yield 'single deletion' => [false];
+        yield 'batch deletion' => [true];
     }
 
     #[Test]

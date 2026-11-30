@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use RuntimeException;
 use SP\Core\Definitions\CoreDefinitions;
 use SP\Core\Definitions\DomainDefinitions;
@@ -49,6 +50,7 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
 use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\DatabaseConnectionData;
@@ -56,6 +58,7 @@ use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Ports\UserGroupRepository;
+use SP\Domain\User\Ports\UserToUserGroupRepository;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Api\Adapters\ApiRequestAdapter;
 use SP\Modules\Api\Bootstrap;
@@ -651,32 +654,12 @@ final class ApiBoundaryTest extends TestCase
     #[Test]
     public function jsonRpcGroupDeletionHoldsMembershipLockThroughCleanup(): void
     {
-        $pdo = getDbHandler()->getConnection();
-        $profiles = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
-        $profiles->execute(['Synthetic API deletion manager', Serde::serialize((new ProfileData())->setMgmGroups(true))]);
-        $profileId = (int)$pdo->lastInsertId();
-        $managerId = $this->insertUser($pdo, 'api_delete_manager', $profileId, false);
-        $memberId = $this->insertUser($pdo, 'api_delete_member', $profileId, false);
-        $token = $this->seedTokenForUser($managerId, AclActionsInterface::GROUP_DELETE);
-        $pdo->exec("INSERT INTO UserGroup (name) VALUES ('Synthetic API locking group')");
-        $groupId = (int)$pdo->lastInsertId();
-        $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')->execute([$memberId, $groupId]);
-        $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, 2, ?)')
-            ->execute([AclActionsInterface::GROUP, $groupId, 'Synthetic API cleanup field']);
-
         $other = getDbHandler()->getConnection();
+        ['groupId' => $groupId, 'memberId' => $memberId, 'token' => $token] = $this->seedGroupDeletionFixture($other);
         $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
         $membership = $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = ? FOR UPDATE');
         $assertMembershipLocked = static function () use ($other, $membership, $groupId, $memberId): void {
-            $other->beginTransaction();
-            try {
-                $membership->execute([$groupId, $memberId]);
-                self::fail('The membership should stay locked until group deletion and cleanup commit');
-            } catch (\PDOException $exception) {
-                self::assertSame(1205, $exception->errorInfo[1] ?? null);
-            } finally {
-                $other->rollBack();
-            }
+            self::assertLockWaits($other, $membership, [$groupId, $memberId]);
         };
 
         $response = $this->dispatchJsonRpc([
@@ -723,6 +706,106 @@ final class ApiBoundaryTest extends TestCase
         self::assertFalse($field->fetchColumn());
         $membership->execute([$groupId, $memberId]);
         self::assertFalse($membership->fetchColumn());
+    }
+
+    #[Test]
+    public function jsonRpcGroupDeletionRestoresRowsAndReleasesLocksWhenCleanupFails(): void
+    {
+        $other = getDbHandler()->getConnection();
+        [
+            'groupId' => $groupId,
+            'memberId' => $memberId,
+            'token' => $token,
+            'groupName' => $groupName,
+            'fieldData' => $fieldData,
+        ] = $this->seedGroupDeletionFixture($other);
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $membership = $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? ORDER BY userId FOR UPDATE');
+        $fields = $other->prepare(
+            'SELECT moduleId, itemId, definitionId, data, `key` FROM CustomFieldData
+             WHERE itemId = ? AND moduleId = ? ORDER BY definitionId FOR UPDATE'
+        );
+        $failureMessage = 'Synthetic JSON-RPC failure after group custom-field cleanup';
+        $response = $this->dispatchJsonRpc([
+            'jsonrpc' => '2.0', 'method' => 'userGroup/delete', 'id' => 84,
+            'params' => ['authToken' => $token->getToken(), 'id' => $groupId],
+        ], [
+            CustomFieldDataService::class => decorate(
+                function (CustomFieldDataService $production, ContainerInterface $container) use (
+                    $groupId, $other, $membership, $fields, $failureMessage
+                ): CustomFieldDataService {
+                    $observer = $this->createMock(CustomFieldDataService::class);
+                    $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
+                        ->willReturnCallback(static function (array $ids, int $module) use (
+                            $production, $container, $groupId, $other, $membership, $fields, $failureMessage
+                        ): never {
+                            $production->delete($ids, $module);
+                            self::assertSame(0, $container->get(UserGroupRepository::class)->getById($groupId)->getNumRows());
+                            self::assertSame(0, $container->get(UserToUserGroupRepository::class)->getById($groupId)->getNumRows());
+                            self::assertSame([], $production->getBy($module, $groupId));
+                            self::assertLockWaits($other, $membership, [$groupId]);
+                            self::assertLockWaits($other, $fields, [$groupId, $module]);
+                            throw QueryException::error($failureMessage, code: JsonRpcErrorCode::INTERNAL_ERROR);
+                        });
+                    return $observer;
+                }
+            ),
+        ]);
+
+        self::assertSame(84, $response['json']['id'] ?? null);
+        self::assertSame(JsonRpcErrorCode::INTERNAL_ERROR, $response['json']['error']['code'] ?? null);
+        self::assertSame($failureMessage, $response['json']['error']['message'] ?? null);
+        $other->beginTransaction();
+        try {
+            $group = $other->prepare('SELECT id, name, description FROM UserGroup WHERE id = ? FOR UPDATE');
+            $group->execute([$groupId]);
+            self::assertSame([[$groupId, $groupName, null]], $group->fetchAll(PDO::FETCH_NUM));
+            $membership->execute([$groupId]);
+            self::assertSame([$memberId], $membership->fetchAll(PDO::FETCH_COLUMN));
+            $fields->execute([$groupId, AclActionsInterface::GROUP]);
+            self::assertSame(
+                [[AclActionsInterface::GROUP, $groupId, 2, $fieldData, null]],
+                $fields->fetchAll(PDO::FETCH_NUM)
+            );
+        } finally {
+            $other->rollBack();
+        }
+    }
+
+    /** @return array{groupId: int, memberId: int, token: AuthTokenModel, groupName: string, fieldData: string} */
+    private function seedGroupDeletionFixture(PDO $pdo): array
+    {
+        $profiles = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
+        $profiles->execute(['Synthetic API deletion manager', Serde::serialize((new ProfileData())->setMgmGroups(true))]);
+        $profileId = (int)$pdo->lastInsertId();
+        $managerId = $this->insertUser($pdo, 'api_delete_manager', $profileId, false);
+        $memberId = $this->insertUser($pdo, 'api_delete_member', $profileId, false);
+        $token = $this->seedTokenForUser($managerId, AclActionsInterface::GROUP_DELETE);
+        $groupName = 'Synthetic API locking group';
+        $fieldData = 'Synthetic API cleanup field';
+        $pdo->prepare('INSERT INTO UserGroup (name) VALUES (?)')->execute([$groupName]);
+        $groupId = (int)$pdo->lastInsertId();
+        $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')->execute([$memberId, $groupId]);
+        $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, 2, ?)')
+            ->execute([AclActionsInterface::GROUP, $groupId, $fieldData]);
+
+        return [
+            'groupId' => $groupId, 'memberId' => $memberId, 'token' => $token, 'groupName' => $groupName, 'fieldData' => $fieldData,
+        ];
+    }
+
+    /** @param list<int> $parameters */
+    private static function assertLockWaits(PDO $connection, \PDOStatement $statement, array $parameters): void
+    {
+        $connection->beginTransaction();
+        try {
+            $statement->execute($parameters);
+            self::fail('The row should stay locked until group deletion and cleanup finish');
+        } catch (\PDOException $exception) {
+            self::assertSame(1205, $exception->errorInfo[1] ?? null);
+        } finally {
+            $connection->rollBack();
+        }
     }
 
     private function seedTokenForUser(int $userId, int $actionId): AuthTokenModel
