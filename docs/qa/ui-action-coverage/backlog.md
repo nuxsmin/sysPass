@@ -4,21 +4,6 @@
 
 Unknown results require an assertion audit before test implementation. Existing tests may close these tasks without a new test. Each backend requirement is shared across its UI bindings. Priorities reproduce the original ADR inventory where assigned.
 
-## P0 / security_review / browser_wiring / accounts
-
-### TASK-UI-ACC-DELETE-B-SEARCH-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Warning for account/saveDelete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Obtain the maintainer contract for WARNING feedback, resulting page state, follow-up requests and independent account read-back.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ACC-DELETE-B-SEARCH
-- Traceability — REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING, GAP-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveDeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Obtain the maintainer contract for WARNING feedback, resulting page state, follow-up requests and independent account read-back. Record inspectable assertion evidence against each requirement ID.
-
 ## P0 / security_review / php_db / accounts
 
 ### TASK-ACT-POST-ACCOUNT-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for account/saveEdit

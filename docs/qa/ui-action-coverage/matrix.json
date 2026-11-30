@@ -26756,8 +26756,8 @@
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEDELETE",
       "category": "warning",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "The single-account saveDelete controller emits OK after deletion or ERROR for permission denial. The delete service completes or throws, and the Web bootstrap renders exceptions as ERROR. Session expiry uses a separate response. A WARNING browser contract becomes applicable if the route gains a WARNING response."
     },
     {
       "id": "SCN-UI-ADM-CONFIG-IMPORT-B-CONFIGIMPORT-IMPORT-UPLOAD-VALIDATION",
@@ -50780,14 +50780,17 @@
       "scenario_id": "SCN-UI-ACC-DELETE-B-SEARCH-WARNING",
       "layer": "browser_wiring",
       "assertion": "Assert user feedback, form state and whether any mutation request follows.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING"
-      ]
+      "evidence_ids": [
+        "EV-ACCOUNT-DELETE-WARNING-NOT-APPLICABLE-CONTROLLER",
+        "EV-ACCOUNT-DELETE-WARNING-NOT-APPLICABLE-SERVICE",
+        "EV-ACCOUNT-DELETE-WARNING-NOT-APPLICABLE-BOOTSTRAP"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "5724f2da3ab8affe5a9827a01a0b3ca0c4249b17"
     },
     {
       "id": "REQ-UI-ADM-CONFIG-IMPORT-B-CONFIGIMPORT-IMPORT-UPLOAD-VALIDATION-PHP-HTTP",
@@ -110688,6 +110691,54 @@
       "case_titles": [
         "saveDeleteRejectsMissingCsrfHeaderForAuthorizedOwner"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-DELETE-WARNING-NOT-APPLICABLE-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "5724f2da3ab8affe5a9827a01a0b3ca0c4249b17",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/Account/SaveDeleteController.php",
+        "line": 65
+      },
+      "detail": "The route returns ERROR for permission denials and OK after a successful single-account deletion.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-DELETE-WARNING-NOT-APPLICABLE-SERVICE",
+      "type": "source_inspection",
+      "commit": "5724f2da3ab8affe5a9827a01a0b3ca0c4249b17",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Domain/Account/Services/AccountWriter.php",
+        "line": 1399
+      },
+      "detail": "The delete service returns void on completion or throws. Related operations run in the transaction and do not return a partial-delete result.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-DELETE-WARNING-NOT-APPLICABLE-BOOTSTRAP",
+      "type": "source_inspection",
+      "commit": "5724f2da3ab8affe5a9827a01a0b3ca0c4249b17",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 157
+      },
+      "detail": "The Web bootstrap renders action failures as ERROR and handles session expiry separately. JSON serialization preserves the controller response status.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -122348,16 +122399,6 @@
       "description": "Assert user feedback, form state and whether any mutation request follows.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Obtain the maintainer contract for WARNING feedback, resulting page state, follow-up requests and independent account read-back.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-UI-ADM-CONFIG-IMPORT-B-CONFIGIMPORT-IMPORT-UPLOAD-VALIDATION-PHP-HTTP",

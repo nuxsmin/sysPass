@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 80 | 1247 | 6.4% | 80 | 476 | 2 | 522 | 153 | 14 | 76 | 25 | 0 |
-| Execution-verified requirements | 80 | 1247 | 6.4% | 80 | 476 | 2 | 522 | 153 | 14 | 76 | 25 | 0 |
-| module / accounts | 49 | 232 | 21.1% | 49 | 101 | 0 | 56 | 26 | 0 | 17 | 1 | 0 |
+| All requirements | 80 | 1246 | 6.4% | 80 | 476 | 2 | 522 | 152 | 14 | 76 | 26 | 0 |
+| Execution-verified requirements | 80 | 1246 | 6.4% | 80 | 476 | 2 | 522 | 152 | 14 | 76 | 26 | 0 |
+| module / accounts | 49 | 231 | 21.2% | 49 | 101 | 0 | 56 | 25 | 0 | 17 | 2 | 0 |
 | module / accounts/shared | 0 | 24 | 0.0% | 0 | 20 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 25 | 730 | 3.4% | 25 | 236 | 0 | 392 | 63 | 14 | 37 | 12 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -46,11 +46,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shared | 1 | 81 | 1.2% | 1 | 43 | 0 | 20 | 17 | 0 | 12 | 10 | 0 |
 | module / shell | 5 | 85 | 5.9% | 5 | 26 | 2 | 20 | 32 | 0 | 0 | 2 | 0 |
 | priority / unassigned | 1 | 146 | 0.7% | 1 | 77 | 0 | 40 | 28 | 0 | 22 | 10 | 0 |
-| priority / P0 | 17 | 29 | 58.6% | 17 | 9 | 0 | 1 | 2 | 0 | 0 | 0 | 0 |
+| priority / P0 | 17 | 28 | 60.7% | 17 | 9 | 0 | 1 | 1 | 0 | 0 | 1 | 0 |
 | priority / P1 | 40 | 729 | 5.5% | 40 | 255 | 2 | 349 | 69 | 14 | 0 | 12 | 0 |
 | priority / P2 | 19 | 236 | 8.1% | 19 | 80 | 0 | 85 | 52 | 0 | 0 | 0 | 0 |
 | priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
-| testing_layer / browser_wiring | 50 | 443 | 11.3% | 50 | 65 | 2 | 239 | 77 | 10 | 60 | 10 | 0 |
+| testing_layer / browser_wiring | 50 | 442 | 11.3% | 50 | 65 | 2 | 239 | 76 | 10 | 60 | 11 | 0 |
 | testing_layer / browser_write | 3 | 76 | 3.9% | 3 | 14 | 0 | 55 | 0 | 4 | 16 | 0 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -91,7 +91,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / transport | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / warning | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| scenario_type / warning | 0 | 2 | 0.0% | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 5 | 160 | 3.1% | 5 | 146 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
 | php_http / rejection | 2 | 160 | 1.2% | 2 | 60 | 0 | 31 | 67 | 0 | 0 | 0 | 0 |
 | browser_wiring / success | 11 | 186 | 5.9% | 11 | 33 | 2 | 128 | 8 | 4 | 30 | 0 | 0 |
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 42 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 226 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 222 | 222 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 2 | 232 | Catalogued bindings including excluded/background scope |
+| Full contract | 3 | 232 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -174,7 +174,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-CREDENTIAL-REVEAL | accounts | UI-ACC-CREDENTIAL-REVEAL-B-ACCOUNT-COPYPASSHISTORY · `.item-actions [data-onclick="account/viewPass"]`, `account/copyPass`; `.clip-pass-button` | ACT-GET-ACCOUNT-COPYPASSHISTORY | partial | missing | excluded | covered | partial | P3 | GAP-ACT-GET-ACCOUNT-COPYPASSHISTORY-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPYPASSHISTORY-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPYPASSHISTORY-AUTHORIZATION-PHP-HTTP |
 | UI-ACC-CREATE-SAVE | accounts | UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE · `.item-actions button[type="submit"][form="frmAccount"]` on the create form | ACT-POST-ACCOUNT-SAVECREATE | partial | partial | covered | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING GAP-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP |
 | UI-ACC-EDIT-SAVE | accounts | UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT · `#frmAccount` submit on the edit form | ACT-POST-ACCOUNT-SAVEEDIT | partial | partial | partial | partial | partial | P0 | GAP-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDIT-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDIT-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDIT-AUDIT-PHP-DB GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-READ-BACK-BROWSER-WRITE GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-WARNING-BROWSER-WIRING GAP-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING |
-| UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-SEARCH · #search-rows [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | partial | partial | P0 | GAP-UI-ACC-DELETE-B-SEARCH-WARNING-BROWSER-WIRING |
+| UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-SEARCH · #search-rows [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | covered | covered | P0 |  |
 | UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-DETAIL · .item-actions [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | covered | covered | P0 |  |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-GET-ACCOUNT-EDITPASS | partial | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS-REJECTION-BROWSER-WIRING |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-POST-ACCOUNT-SAVEEDITPASS | partial | partial | partial | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION-PHP-DB GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-REJECTION-BROWSER-WIRING GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE |
