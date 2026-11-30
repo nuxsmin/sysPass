@@ -60,6 +60,8 @@ interface DatabaseInterface
 
     public function beginTransaction(): bool;
 
+    public function beginSerializableTransaction(): bool;
+
     public function endTransaction(): bool;
 
     public function rollbackTransaction(): bool;

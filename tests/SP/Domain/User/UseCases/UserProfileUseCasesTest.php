@@ -35,6 +35,8 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Tests\Stubs\ImmediateIdentityWriteTransaction;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -71,6 +73,7 @@ final class UserProfileUseCasesTest extends TestCase
         $this->customFieldDataService = $this->createMock(CustomFieldDataService::class);
         $this->eventEmitter = new InMemoryEventEmitter();
         $this->authorization = $this->createStub(UserManagementAuthorizationService::class);
+        $this->authorization->method('canDeleteProfile')->willReturn(true);
         $this->authorization->method('canGrantProfile')->willReturn(true);
         $this->authorization->method('canEditProfile')->willReturn(true);
     }
@@ -80,7 +83,13 @@ final class UserProfileUseCasesTest extends TestCase
     {
         $this->service->method('create')->willReturn(7);
 
-        $result = (new CreateUserProfileUseCase($this->service, $this->eventEmitter, $this->authorization))
+        $result = (new CreateUserProfileUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $this->authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class)
+        ))
             ->execute(new CreateUserProfileCommand((new UserProfile())->mutate(['name' => 'example'])));
 
         self::assertSame(7, $result->id);
@@ -92,7 +101,13 @@ final class UserProfileUseCasesTest extends TestCase
     {
         $this->service->expects(self::once())->method('update');
 
-        $result = (new UpdateUserProfileUseCase($this->service, $this->eventEmitter, $this->authorization))
+        $result = (new UpdateUserProfileUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $this->authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class)
+        ))
             ->execute(new UpdateUserProfileCommand((new UserProfile())->mutate(['id' => 7, 'name' => 'renamed'])));
 
         self::assertSame(7, $result->id);
@@ -106,7 +121,13 @@ final class UserProfileUseCasesTest extends TestCase
         $authorization->method('canEditProfile')->willReturn(false);
         $this->service->expects(self::never())->method('update');
         $this->expectException(\SP\Domain\User\Exceptions\UserAuthorizationException::class);
-        (new UpdateUserProfileUseCase($this->service, $this->eventEmitter, $authorization))
+        (new UpdateUserProfileUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class)
+        ))
             ->execute(new UpdateUserProfileCommand((new UserProfile())->mutate(['id' => 7])));
     }
 
@@ -118,7 +139,7 @@ final class UserProfileUseCasesTest extends TestCase
             ->method('delete')
             ->with([7], AclActionsInterface::PROFILE);
 
-        $result = (new DeleteUserProfileUseCase($this->service, $this->eventEmitter, $this->customFieldDataService))
+        $result = (new DeleteUserProfileUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $this->authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new DeleteUserProfileCommand(7));
 
         self::assertSame(7, $result->id);
@@ -133,7 +154,7 @@ final class UserProfileUseCasesTest extends TestCase
             ->method('delete')
             ->with([3, 4], AclActionsInterface::PROFILE);
 
-        $result = (new DeleteUserProfilesUseCase($this->service, $this->eventEmitter, $this->customFieldDataService))
+        $result = (new DeleteUserProfilesUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $this->authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new DeleteUserProfilesCommand([3, 4]));
 
         self::assertSame([3, 4], $result->ids);
@@ -172,4 +193,5 @@ final class UserProfileUseCasesTest extends TestCase
         self::assertSame($name, $event['name']);
         self::assertSame($text, (new EventMessageFormatter())->composeText($event['message']));
     }
+
 }

@@ -32,6 +32,10 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -49,7 +53,10 @@ final readonly class UpdateUserUseCase implements UseCase
     public function __construct(
         private UserService $userService,
         private EventEmitter $eventEmitter,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction,
+        private IdentityCustomFieldService $customFields,
+        private UserPassRecoverService $passwordRecovery
     ) {
     }
 
@@ -59,12 +66,18 @@ final readonly class UpdateUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserCommand::class));
         }
 
-        if (!$this->authorization->canUpdate($command->model)) {
-            throw UserAuthorizationException::denied();
-        }
-        $this->userService->update($command->model);
+        $result = $this->transaction->run(function () use ($command): UpdateUserResult {
+            if (!$this->authorization->canUpdate($command->model)) {
+                throw UserAuthorizationException::denied();
+            }
+            $this->userService->update($command->model);
+            $id = (int)$command->model->getId();
+            $this->customFields->save(AclActionsInterface::USER, $id, $command->customFields, false);
+            $token = $command->requestPasswordChange ? $this->passwordRecovery->requestForUserId($id) : null;
+            return new UpdateUserResult($id, $token);
+        });
 
-        $id = (int)$command->model->getId();
+        $id = $result->id;
 
         $this->eventEmitter->emit(
             'edit.user',
@@ -74,6 +87,6 @@ final readonly class UpdateUserUseCase implements UseCase
                 ->setExtra('userId', [$id])
         );
 
-        return new UpdateUserResult($id);
+        return $result;
     }
 }

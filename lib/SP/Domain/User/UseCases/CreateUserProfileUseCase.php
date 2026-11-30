@@ -32,6 +32,9 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -52,7 +55,9 @@ final readonly class CreateUserProfileUseCase implements UseCase
     public function __construct(
         private UserProfileService $userProfileService,
         private EventEmitter $eventEmitter,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction,
+        private IdentityCustomFieldService $customFields
     ) {
     }
 
@@ -62,10 +67,14 @@ final readonly class CreateUserProfileUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', CreateUserProfileCommand::class));
         }
 
-        if (!$this->authorization->canGrantProfile($command->model)) {
-            throw UserAuthorizationException::denied();
-        }
-        $id = $this->userProfileService->create($command->model);
+        $id = $this->transaction->run(function () use ($command): int {
+            if (!$this->authorization->canGrantProfile($command->model)) {
+                throw UserAuthorizationException::denied();
+            }
+            $id = $this->userProfileService->create($command->model);
+            $this->customFields->save(AclActionsInterface::PROFILE, $id, $command->customFields, true);
+            return $id;
+        });
 
         $this->eventEmitter->emit(
             'create.userProfile',

@@ -25,7 +25,6 @@
 namespace SP\Modules\Web\Controllers\UserProfile;
 
 
-use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Forms\UserProfileForm;
 use SP\Modules\Web\Mvc\Controller\ItemTrait;
@@ -38,18 +37,15 @@ abstract class UserProfileSaveBase extends ControllerBase
 {
     use ItemTrait;
 
-    protected CustomFieldDataService $customFieldService;
     protected UserProfileForm $form;
 
     public function __construct(
-        WebControllerHelper $webControllerHelper,
-        CustomFieldDataService $customFieldService
+        WebControllerHelper $webControllerHelper
     ) {
         parent::__construct($webControllerHelper);
 
         $this->checkLoggedIn();
 
-        $this->customFieldService = $customFieldService;
         $this->form = new UserProfileForm($this->config, $this->session, $this->request);
     }
 }

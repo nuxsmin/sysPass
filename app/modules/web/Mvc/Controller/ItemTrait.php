@@ -94,9 +94,9 @@ trait ItemTrait
     /**
      * @param RequestService $request
      *
-     * @return array|null
+     * @return array<int|string, string>|null
      */
-    private static function getCustomFieldsFromRequest(RequestService $request): ?array
+    protected static function getCustomFieldsFromRequest(RequestService $request): ?array
     {
         return $request->analyzeArray(
             'customfield',

@@ -59,7 +59,7 @@ class DatabaseTest extends UnitaryTestCase
     {
         $pdo = $this->createMock(PDO::class);
         $this->dbStorageHandler->method('getConnection')->willReturn($pdo);
-        $pdo->method('inTransaction')->willReturn(false, true, true, true);
+        $pdo->method('inTransaction')->willReturn(false, true, true, true, true);
         $pdo->method('beginTransaction')->willReturn(true);
         $pdo->method('exec')->willReturnCallback(static function (string $sql): int {
             if (str_starts_with($sql, 'ROLLBACK TO')) {
@@ -80,7 +80,7 @@ class DatabaseTest extends UnitaryTestCase
     {
         $pdo = $this->createMock(PDO::class);
         $this->dbStorageHandler->method('getConnection')->willReturn($pdo);
-        $pdo->method('inTransaction')->willReturn(false, true, true);
+        $pdo->method('inTransaction')->willReturn(false, true, true, true);
         $pdo->method('beginTransaction')->willReturn(true);
         $pdo->method('exec')->willReturnCallback(static function (string $sql): int {
             if (str_starts_with($sql, 'ROLLBACK TO')) {
@@ -102,7 +102,7 @@ class DatabaseTest extends UnitaryTestCase
     {
         $pdo = $this->createMock(PDO::class);
         $this->dbStorageHandler->method('getConnection')->willReturn($pdo);
-        $pdo->method('inTransaction')->willReturn(false, true, true, true);
+        $pdo->method('inTransaction')->willReturn(false, true, true, true, true);
         $pdo->method('beginTransaction')->willReturn(true);
         $pdo->method('exec')->willReturnCallback(static function (string $sql): int {
             if (str_starts_with($sql, 'ROLLBACK TO')) {
@@ -149,7 +149,7 @@ class DatabaseTest extends UnitaryTestCase
     {
         $pdo = $this->createMock(PDO::class);
         $this->dbStorageHandler->method('getConnection')->willReturn($pdo);
-        $pdo->method('inTransaction')->willReturn(false, true, true, true);
+        $pdo->method('inTransaction')->willReturn(false, true, true, true, true);
         $pdo->method('beginTransaction')->willReturn(true);
         $pdo->method('exec')->willReturnCallback(static function (string $sql): int {
             if (str_starts_with($sql, 'ROLLBACK TO')) {
@@ -787,6 +787,7 @@ class DatabaseTest extends UnitaryTestCase
 
         $query->method('getStatement')
               ->willReturn('test_query');
+        $query->method('getBindValues')->willReturn([]);
 
         $queryData->method('getQuery')
                   ->willReturn($query);
@@ -825,6 +826,7 @@ class DatabaseTest extends UnitaryTestCase
 
         $query->method('getStatement')
               ->willReturn('test_query');
+        $query->method('getBindValues')->willReturn([]);
 
         $queryData->method('getQuery')
                   ->willReturn($query);

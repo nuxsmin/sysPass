@@ -30,7 +30,6 @@ use PHPMailer\PHPMailer\Exception;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
-use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserPassRecoverService;
@@ -39,6 +38,8 @@ use SP\Modules\Web\Forms\UserForm;
 use SP\Modules\Web\Mvc\Controller\ItemTrait;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
+use function SP\__;
+
 /**
  * Class UserSaveBase
  */
@@ -46,14 +47,12 @@ abstract class UserSaveBase extends ControllerBase
 {
     use ItemTrait;
 
-    protected CustomFieldDataService $customFieldService;
     protected UserForm  $form;
     private MailService            $mailService;
     private UserPassRecoverService $userPassRecoverService;
 
     public function __construct(
         WebControllerHelper    $webControllerHelper,
-        CustomFieldDataService $customFieldService,
         MailService            $mailService,
         UserPassRecoverService $userPassRecoverService
     ) {
@@ -61,14 +60,13 @@ abstract class UserSaveBase extends ControllerBase
 
         $this->checkLoggedIn();
 
-        $this->customFieldService = $customFieldService;
         $this->mailService = $mailService;
         $this->userPassRecoverService = $userPassRecoverService;
         $this->form = new UserForm($this->config, $this->session, $this->request);
     }
 
     /**
-     * @param  int  $userId
+     * @param ?string $hash
      * @param User $userData
      *
      * @throws EnvironmentIsBrokenException
@@ -77,11 +75,9 @@ abstract class UserSaveBase extends ControllerBase
      * @throws QueryException
      * @throws ServiceException
      */
-    final protected function checkChangeUserPass(int $userId, User $userData): void
+    final protected function sendPasswordChangeMail(?string $hash, User $userData): void
     {
-        if ($userData->isChangePass()) {
-            $hash = $this->userPassRecoverService->requestForUserId($userId);
-
+        if ($hash !== null) {
             $this->mailService->send(
                 __('Password Change'),
                 $userData->getEmail(),

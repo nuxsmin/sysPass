@@ -29,7 +29,6 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 use SP\Domain\User\UseCases\CreateUserGroupUseCase;
 use SP\Domain\User\UseCases\Dtos\CreateUserGroupCommand;
@@ -43,10 +42,9 @@ final class SaveCreateController extends UserGroupSaveBase
 {
     public function __construct(
         WebControllerHelper $webControllerHelper,
-        private readonly CreateUserGroupUseCase $createUserGroupUseCase,
-        CustomFieldDataService $customFieldService
+        private readonly CreateUserGroupUseCase $createUserGroupUseCase
     ) {
-        parent::__construct($webControllerHelper, $customFieldService);
+        parent::__construct($webControllerHelper);
     }
 
     #[Action(ResponseType::JSON)]
@@ -59,17 +57,12 @@ final class SaveCreateController extends UserGroupSaveBase
         try {
             $this->form->validateFor(AclActionsInterface::GROUP_CREATE);
 
-            $result = $this->createUserGroupUseCase->execute(
-                new CreateUserGroupCommand($this->form->getItemData())
+            $this->createUserGroupUseCase->execute(
+                new CreateUserGroupCommand(
+                    $this->form->getItemData(),
+                    self::getCustomFieldsFromRequest($this->request) ?? []
+                )
             );
-
-            $this->addCustomFieldsForItem(
-                AclActionsInterface::GROUP,
-                $result->id,
-                $this->request,
-                $this->customFieldService
-            );
-
         } catch (SPException $e) {
             return ActionResponse::error($e->getMessage(), $e->getHint());
         }

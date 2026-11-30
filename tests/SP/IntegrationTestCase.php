@@ -196,6 +196,7 @@ abstract class IntegrationTestCase extends TestCase
         $databaseUtil->method('checkDatabaseTables')->willReturn(true);
 
         $database = self::createStub(DatabaseInterface::class);
+        $database->method('beginSerializableTransaction')->willReturn(true);
         $database->method('runQuery')->willReturnCallback($this->getDatabaseReturn());
         $database->method('doFetchWithOptions')->willReturnCallback(
             fn(QueryData $queryData): iterable => $this->getDatabaseReturn()($queryData)->getDataAsArray()

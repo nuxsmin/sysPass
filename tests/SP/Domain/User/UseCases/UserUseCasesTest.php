@@ -35,6 +35,9 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Tests\Stubs\ImmediateIdentityWriteTransaction;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -84,7 +87,14 @@ final class UserUseCasesTest extends TestCase
     {
         $this->service->method('create')->willReturn(7);
 
-        $result = (new CreateUserUseCase($this->service, $this->eventEmitter, $this->authorization))
+        $result = (new CreateUserUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $this->authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class),
+            $this->createStub(UserPassRecoverService::class)
+        ))
             ->execute(new CreateUserCommand((new User())->mutate(['name' => 'example'])));
 
         self::assertSame(7, $result->id);
@@ -98,7 +108,14 @@ final class UserUseCasesTest extends TestCase
         $authorization->method('canGrant')->willReturn(false);
         $this->service->expects(self::never())->method('create');
         $this->expectException(\SP\Domain\User\Exceptions\UserAuthorizationException::class);
-        (new CreateUserUseCase($this->service, $this->eventEmitter, $authorization))
+        (new CreateUserUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class),
+            $this->createStub(UserPassRecoverService::class)
+        ))
             ->execute(new CreateUserCommand(new User()));
     }
 
@@ -107,7 +124,14 @@ final class UserUseCasesTest extends TestCase
     {
         $this->service->expects(self::once())->method('update');
 
-        $result = (new UpdateUserUseCase($this->service, $this->eventEmitter, $this->authorization))
+        $result = (new UpdateUserUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $this->authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class),
+            $this->createStub(UserPassRecoverService::class)
+        ))
             ->execute(new UpdateUserCommand((new User())->mutate(['id' => 7, 'name' => 'renamed'])));
 
         self::assertSame(7, $result->id);
@@ -121,7 +145,7 @@ final class UserUseCasesTest extends TestCase
             ->method('updatePass')
             ->with(7, 'secret');
 
-        $result = (new UpdateUserPassUseCase($this->service, $this->eventEmitter, $this->authorization))
+        $result = (new UpdateUserPassUseCase($this->service, $this->eventEmitter, $this->authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new UpdateUserPassCommand(7, 'secret'));
 
         self::assertSame(7, $result->id);
@@ -136,7 +160,7 @@ final class UserUseCasesTest extends TestCase
             ->method('delete')
             ->with([7], AclActionsInterface::USER);
 
-        $result = (new DeleteUserUseCase($this->service, $this->customFieldDataService, $this->eventEmitter, $this->authorization))
+        $result = (new DeleteUserUseCase($this->service, $this->customFieldDataService, $this->eventEmitter, $this->authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new DeleteUserCommand(7));
 
         self::assertSame(7, $result->id);
@@ -151,7 +175,7 @@ final class UserUseCasesTest extends TestCase
             ->method('delete')
             ->with([3, 4], AclActionsInterface::USER);
 
-        $result = (new DeleteUsersUseCase($this->service, $this->customFieldDataService, $this->eventEmitter, $this->authorization))
+        $result = (new DeleteUsersUseCase($this->service, $this->customFieldDataService, $this->eventEmitter, $this->authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new DeleteUsersCommand([3, 4]));
 
         self::assertSame([3, 4], $result->ids);
@@ -190,4 +214,5 @@ final class UserUseCasesTest extends TestCase
         self::assertSame($name, $event['name']);
         self::assertSame($text, (new EventMessageFormatter())->composeText($event['message']));
     }
+
 }

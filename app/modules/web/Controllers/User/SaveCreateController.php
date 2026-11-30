@@ -24,7 +24,6 @@
 
 namespace SP\Modules\Web\Controllers\User;
 
-
 use Exception;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
@@ -32,7 +31,6 @@ use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\UseCases\CreateUserUseCase;
@@ -49,13 +47,11 @@ final class SaveCreateController extends UserSaveBase
     public function __construct(
         WebControllerHelper    $webControllerHelper,
         private readonly CreateUserUseCase $createUserUseCase,
-        CustomFieldDataService $customFieldService,
         MailService            $mailService,
         UserPassRecoverService $userPassRecoverService
     ) {
         parent::__construct(
             $webControllerHelper,
-            $customFieldService,
             $mailService,
             $userPassRecoverService
         );
@@ -72,17 +68,14 @@ final class SaveCreateController extends UserSaveBase
             $this->form->validateFor(AclActionsInterface::USER_CREATE);
 
             $result = $this->createUserUseCase->execute(
-                new CreateUserCommand($this->form->getItemData())
+                new CreateUserCommand(
+                    $this->form->getItemData(),
+                    self::getCustomFieldsFromRequest($this->request) ?? [],
+                    $this->form->getItemData()->isChangePass() === true
+                )
             );
 
-            $this->addCustomFieldsForItem(
-                AclActionsInterface::USER,
-                $result->id,
-                $this->request,
-                $this->customFieldService
-            );
-
-            $this->checkChangeUserPass($result->id, $this->form->getItemData());
+            $this->sendPasswordChangeMail($result->passwordChangeToken, $this->form->getItemData());
         } catch (SPException $e) {
             return ActionResponse::error($e->getMessage(), $e->getHint());
         } catch (Exception $e) {

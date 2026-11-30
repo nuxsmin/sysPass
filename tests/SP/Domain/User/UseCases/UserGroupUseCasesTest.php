@@ -35,6 +35,8 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Tests\Stubs\ImmediateIdentityWriteTransaction;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -79,7 +81,13 @@ final class UserGroupUseCasesTest extends TestCase
         $authorization = $this->createStub(UserManagementAuthorizationService::class);
         $authorization->method('canCreateGroup')->willReturn(true);
 
-        $result = (new CreateUserGroupUseCase($this->service, $this->eventEmitter, $authorization))
+        $result = (new CreateUserGroupUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class)
+        ))
             ->execute(new CreateUserGroupCommand((new UserGroup())->mutate(['name' => 'example'])));
 
         self::assertSame(7, $result->id);
@@ -94,7 +102,13 @@ final class UserGroupUseCasesTest extends TestCase
         $authorization = $this->createStub(UserManagementAuthorizationService::class);
         $authorization->method('canEditGroup')->willReturn(true);
 
-        $result = (new UpdateUserGroupUseCase($this->service, $this->eventEmitter, $authorization))
+        $result = (new UpdateUserGroupUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $authorization,
+            new ImmediateIdentityWriteTransaction(),
+            $this->createStub(IdentityCustomFieldService::class)
+        ))
             ->execute(new UpdateUserGroupCommand((new UserGroup())->mutate(['id' => 7, 'name' => 'renamed'])));
 
         self::assertSame(7, $result->id);
@@ -111,7 +125,7 @@ final class UserGroupUseCasesTest extends TestCase
 
         $authorization = $this->createStub(UserManagementAuthorizationService::class);
         $authorization->method('canDeleteGroup')->willReturn(true);
-        $result = (new DeleteUserGroupUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $authorization))
+        $result = (new DeleteUserGroupUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new DeleteUserGroupCommand(7));
 
         self::assertSame(7, $result->id);
@@ -128,7 +142,7 @@ final class UserGroupUseCasesTest extends TestCase
 
         $authorization = $this->createStub(UserManagementAuthorizationService::class);
         $authorization->method('canDeleteGroup')->willReturn(true);
-        $result = (new DeleteUserGroupsUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $authorization))
+        $result = (new DeleteUserGroupsUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new DeleteUserGroupsCommand([3, 4]));
 
         self::assertSame([3, 4], $result->ids);
@@ -145,7 +159,7 @@ final class UserGroupUseCasesTest extends TestCase
         $this->expectException(\SP\Domain\User\Exceptions\UserAuthorizationException::class);
         $this->expectExceptionCode(\SP\Domain\User\Exceptions\UserAuthorizationException::DENIED);
         $this->expectExceptionMessage('You don\'t have permission to do this operation');
-        (new DeleteUserGroupsUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $authorization))
+        (new DeleteUserGroupsUseCase($this->service, $this->eventEmitter, $this->customFieldDataService, $authorization, new ImmediateIdentityWriteTransaction()))
             ->execute(new DeleteUserGroupsCommand([3, 4]));
     }
 
@@ -181,4 +195,5 @@ final class UserGroupUseCasesTest extends TestCase
         self::assertSame($name, $event['name']);
         self::assertSame($text, (new EventMessageFormatter())->composeText($event['message']));
     }
+
 }

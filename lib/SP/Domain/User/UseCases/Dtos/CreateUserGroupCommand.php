@@ -35,7 +35,8 @@ use SP\Domain\User\Models\UserGroup;
  */
 final readonly class CreateUserGroupCommand implements Command
 {
-    public function __construct(public UserGroup $model)
+    /** @param array<int|string, string> $customFields */
+    public function __construct(public UserGroup $model, public array $customFields = [])
     {
     }
 }

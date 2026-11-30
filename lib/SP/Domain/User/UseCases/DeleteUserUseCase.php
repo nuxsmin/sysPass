@@ -35,6 +35,7 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\CustomField\Models\CustomFieldData as CustomFieldDataModel;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -56,7 +57,8 @@ final readonly class DeleteUserUseCase implements UseCase
         private UserService $userService,
         private CustomFieldDataService $customFieldDataService,
         private EventEmitter $eventEmitter,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction
     ) {
     }
 
@@ -66,12 +68,14 @@ final readonly class DeleteUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteUserCommand::class));
         }
 
-        if (!$this->authorization->canManage($command->id)) {
-            throw UserAuthorizationException::denied();
-        }
-        $this->userService->delete($command->id);
+        $this->transaction->run(function () use ($command): void {
+            if (!$this->authorization->canManage($command->id)) {
+                throw UserAuthorizationException::denied();
+            }
+            $this->userService->delete($command->id);
 
-        $this->customFieldDataService->delete([$command->id], AclActionsInterface::USER);
+            $this->customFieldDataService->delete([$command->id], AclActionsInterface::USER);
+        });
 
         $this->eventEmitter->emit(
             'delete.user',

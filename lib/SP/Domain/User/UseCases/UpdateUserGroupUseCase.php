@@ -32,6 +32,9 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -52,7 +55,9 @@ final readonly class UpdateUserGroupUseCase implements UseCase
     public function __construct(
         private UserGroupService $userGroupService,
         private EventEmitter $eventEmitter,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction,
+        private IdentityCustomFieldService $customFields
     ) {
     }
 
@@ -62,10 +67,14 @@ final readonly class UpdateUserGroupUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserGroupCommand::class));
         }
 
-        if (!$this->authorization->canEditGroup($command->model)) {
-            throw UserAuthorizationException::denied();
-        }
-        $this->userGroupService->update($command->model);
+        $this->transaction->run(function () use ($command): void {
+            if (!$this->authorization->canEditGroup($command->model)) {
+                throw UserAuthorizationException::denied();
+            }
+            $this->userGroupService->update($command->model);
+            $id = (int)$command->model->getId();
+            $this->customFields->save(AclActionsInterface::GROUP, $id, $command->customFields, false);
+        });
 
         $id = (int)$command->model->getId();
 

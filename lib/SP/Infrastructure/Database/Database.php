@@ -317,6 +317,19 @@ final class Database implements DatabaseInterface
         return true;
     }
 
+    public function beginSerializableTransaction(): bool
+    {
+        $this->assertTransactionUsable();
+        $connection = $this->dbStorageHandler->getConnection();
+        if ($connection->inTransaction()) {
+            throw QueryException::error('A serializable transaction requires an outer transaction boundary');
+        }
+
+        // This setting applies to the next transaction on this connection.
+        return $connection->exec('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE') !== false
+            && $this->beginTransaction();
+    }
+
     /**
      * Finish a transaction
      *
@@ -399,6 +412,7 @@ final class Database implements DatabaseInterface
         try {
             if (!$conn->inTransaction()) {
                 $this->transactionScopes = [];
+                $this->rollbackOnly = false;
             } elseif ($this->transactionScopes !== [] && $scope !== null && $scope !== false) {
                 $result = $conn->exec('ROLLBACK TO SAVEPOINT ' . $scope) !== false;
                 if ($result) {
@@ -410,14 +424,19 @@ final class Database implements DatabaseInterface
         } catch (\PDOException $e) {
             $result = false;
         } finally {
-            if (!$result && $scope !== null && $scope !== false) {
-                $this->rollbackOnly = true;
-            }
-            if ($this->transactionScopes !== []) {
-                array_pop($this->transactionScopes);
-            }
-            if ($result && $this->transactionScopes === []) {
+            if ($scope !== null && $scope !== false && !$conn->inTransaction()) {
+                $this->transactionScopes = [];
                 $this->rollbackOnly = false;
+            } else {
+                if (!$result && $scope !== null && $scope !== false) {
+                    $this->rollbackOnly = true;
+                }
+                if ($this->transactionScopes !== []) {
+                    array_pop($this->transactionScopes);
+                }
+                if ($result && $this->transactionScopes === []) {
+                    $this->rollbackOnly = false;
+                }
             }
         }
 

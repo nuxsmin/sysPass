@@ -30,7 +30,6 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\UseCases\Dtos\UpdateUserPassCommand;
@@ -47,13 +46,11 @@ final class SaveEditPassController extends UserSaveBase
     public function __construct(
         WebControllerHelper    $webControllerHelper,
         private readonly UpdateUserPassUseCase $updateUserPassUseCase,
-        CustomFieldDataService $customFieldService,
         MailService            $mailService,
         UserPassRecoverService $userPassRecoverService
     ) {
         parent::__construct(
             $webControllerHelper,
-            $customFieldService,
             $mailService,
             $userPassRecoverService
         );

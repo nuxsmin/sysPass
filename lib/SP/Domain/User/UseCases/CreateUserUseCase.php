@@ -32,6 +32,10 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -49,7 +53,10 @@ final readonly class CreateUserUseCase implements UseCase
     public function __construct(
         private UserService $userService,
         private EventEmitter $eventEmitter,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction,
+        private IdentityCustomFieldService $customFields,
+        private UserPassRecoverService $passwordRecovery
     ) {
     }
 
@@ -59,17 +66,23 @@ final readonly class CreateUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', CreateUserCommand::class));
         }
 
-        if (!$this->authorization->canGrant($command->model)) {
-            throw UserAuthorizationException::denied();
-        }
-        $id = $this->userService->create($command->model);
+        $result = $this->transaction->run(function () use ($command): CreateUserResult {
+            if (!$this->authorization->canGrant($command->model)) {
+                throw UserAuthorizationException::denied();
+            }
+            $id = $this->userService->create($command->model);
+            $this->customFields->save(AclActionsInterface::USER, $id, $command->customFields, true);
+            $token = $command->requestPasswordChange ? $this->passwordRecovery->requestForUserId($id) : null;
+            return new CreateUserResult($id, $token);
+        });
 
+        $id = $result->id;
         $this->eventEmitter->emit(
             'create.user',
             $this,
             EventMessage::build('User added')->addDetail('User', $command->model->getName())
         );
 
-        return new CreateUserResult($id);
+        return $result;
     }
 }

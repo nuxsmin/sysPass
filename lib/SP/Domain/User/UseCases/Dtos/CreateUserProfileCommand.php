@@ -35,7 +35,8 @@ use SP\Domain\User\Models\UserProfile;
  */
 final readonly class CreateUserProfileCommand implements Command
 {
-    public function __construct(public UserProfile $model)
+    /** @param array<int|string, string> $customFields */
+    public function __construct(public UserProfile $model, public array $customFields = [])
     {
     }
 }

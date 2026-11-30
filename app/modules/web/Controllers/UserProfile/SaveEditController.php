@@ -29,7 +29,6 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 use SP\Domain\User\UseCases\Dtos\UpdateUserProfileCommand;
 use SP\Domain\User\UseCases\UpdateUserProfileUseCase;
@@ -43,10 +42,9 @@ final class SaveEditController extends UserProfileSaveBase
 {
     public function __construct(
         WebControllerHelper $webControllerHelper,
-        private readonly UpdateUserProfileUseCase $updateUserProfileUseCase,
-        CustomFieldDataService $customFieldService
+        private readonly UpdateUserProfileUseCase $updateUserProfileUseCase
     ) {
-        parent::__construct($webControllerHelper, $customFieldService);
+        parent::__construct($webControllerHelper);
     }
 
     #[Action(ResponseType::JSON)]
@@ -60,16 +58,11 @@ final class SaveEditController extends UserProfileSaveBase
             $this->form->validateFor(AclActionsInterface::PROFILE_EDIT, $id);
 
             $this->updateUserProfileUseCase->execute(
-                new UpdateUserProfileCommand($this->form->getItemData())
+                new UpdateUserProfileCommand(
+                    $this->form->getItemData(),
+                    self::getCustomFieldsFromRequest($this->request) ?? []
+                )
             );
-
-            $this->updateCustomFieldsForItem(
-                AclActionsInterface::PROFILE,
-                $id,
-                $this->request,
-                $this->customFieldService
-            );
-
         } catch (SPException $e) {
             return ActionResponse::error($e->getMessage(), $e->getHint());
         }

@@ -41,6 +41,10 @@ use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\CustomField\Models\CustomFieldData;
+use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\Notification\Ports\MailService;
+use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
@@ -48,6 +52,7 @@ use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserGroupRepository;
+use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\Ports\UserProfileRepository;
 use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\Ports\UserToUserGroupRepository;
@@ -103,6 +108,96 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     protected function getConfigData(): array
     {
         return array_merge(parent::getConfigData(), $this->onboardingDefaults);
+    }
+
+    public static function guardedWebEdits(): array
+    {
+        return [
+            'user' => ['user/saveEdit/3', 'User', 3, AclActionsInterface::USER, [
+                'name' => 'Synthetic protected user', 'login' => 'user_a', 'email' => 'user_a@syspass.org',
+                'usergroup_id' => '2', 'userprofile_id' => '1',
+            ], 'User updated'],
+            'profile' => ['userProfile/saveEdit/3', 'UserProfile', 3, AclActionsInterface::PROFILE, [
+                'profile_name' => 'Synthetic protected profile',
+            ], 'Profile updated'],
+            'group with nested savepoint' => ['userGroup/saveEdit/3', 'UserGroup', 3, AclActionsInterface::GROUP, [
+                'name' => 'Synthetic protected group', 'users' => [3],
+            ], 'Group updated'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('guardedWebEdits')]
+    public function concurrentFixtureWriteWaitsForWebEditAndCustomFields(
+        string $route,
+        string $table,
+        int $id,
+        int $module,
+        array $fields,
+        string $success
+    ): void {
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $write = $other->prepare("UPDATE `$table` SET name = 'Synthetic competing edit' WHERE id = ?");
+        $actorWrite = $other->prepare("UPDATE User SET notes = 'Synthetic actor metadata' WHERE id = ?");
+        $override = \DI\decorate(function (CustomFieldDataService $production) use ($write, $actorWrite, $id): CustomFieldDataService {
+            $observer = $this->createMock(CustomFieldDataService::class);
+            $observer->expects(self::once())->method('updateOrCreate')->willReturnCallback(
+                static function (CustomFieldData $field) use ($production, $write, $actorWrite, $id): void {
+                    foreach ([[$actorWrite, 1], [$write, $id]] as [$statement, $fixtureId]) {
+                        try {
+                            $statement->execute([$fixtureId]);
+                            self::fail('The fixture write must wait for the Web identity transaction');
+                        } catch (\PDOException $exception) {
+                            self::assertSame(1205, $exception->errorInfo[1] ?? null);
+                        }
+                    }
+                    $production->updateOrCreate($field);
+                }
+            );
+            return $observer;
+        });
+
+        $this->assertJsonOk($this->dispatch('post', $route, [], $fields + [
+            'customfield' => [2 => 'Synthetic protected field'],
+        ], [CustomFieldDataService::class => $override]), $success);
+
+        $query = $other->prepare('SELECT data FROM CustomFieldData WHERE moduleId = ? AND itemId = ? AND definitionId = 2');
+        $query->execute([$module, $id]);
+        self::assertSame('Synthetic protected field', $query->fetchColumn());
+        self::assertTrue($actorWrite->execute([1]));
+        self::assertTrue($write->execute([$id]));
+        self::assertSame(1, $write->rowCount());
+    }
+
+    #[Test]
+    public function recoveryEmailObservesTheCommittedUserEditAndToken(): void
+    {
+        $other = getDbHandler()->getConnection();
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::once())->method('send')->willReturnCallback(static function () use ($other): void {
+            self::assertSame('Synthetic recovery recipient', $other->query('SELECT name FROM User WHERE id = 3')->fetchColumn());
+            self::assertSame(1, (int)$other->query('SELECT COUNT(*) FROM UserPassRecover WHERE userId = 3')->fetchColumn());
+        });
+        $recovery = \DI\decorate(function (UserPassRecoverService $production) use ($other): UserPassRecoverService {
+            $observer = $this->createMock(UserPassRecoverService::class);
+            $observer->expects(self::once())->method('requestForUserId')->willReturnCallback(
+                static function (int $id) use ($other, $production): string {
+                    $token = $production->requestForUserId($id);
+                    self::assertSame(0, (int)$other->query('SELECT COUNT(*) FROM UserPassRecover WHERE userId = 3')->fetchColumn());
+                    return $token;
+                }
+            );
+            $observer->method('getMailMessage')->willReturnCallback($production->getMailMessage(...));
+            return $observer;
+        });
+        $uri = $this->createStub(UriContextInterface::class);
+        $uri->method('getWebUri')->willReturn('https://example.test');
+        $response = $this->dispatch('post', 'user/saveEdit/3', [], [
+            'name' => 'Synthetic recovery recipient', 'login' => 'user_a', 'email' => 'user_a@syspass.org',
+            'usergroup_id' => '2', 'userprofile_id' => '1', 'changepass_enabled' => '1',
+        ], [MailService::class => $mail, UserPassRecoverService::class => $recovery, UriContextInterface::class => $uri]);
+        $this->assertJsonOk($response, 'User updated');
     }
 
     #[Test]
@@ -512,7 +607,7 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function delegatedManagerCanEditAndDeleteGroupAfterMembershipIsPersisted(): void
+    public function delegatedGroupDeletionHoldsAuthorizationThroughCleanup(): void
     {
         $profile = (new ProfileData())->setMgmGroups(true);
         $this->setProfile(2, $profile);
@@ -538,8 +633,37 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonOk($this->dispatch('post', 'userGroup/saveEdit/' . $groupId, [], [
             'name' => 'Synthetic lifecycle updated', 'users' => [3],
         ], $overrides));
+        $this->fixtures->get(CustomFieldDataService::class)->create(new CustomFieldData([
+            'moduleId' => AclActionsInterface::GROUP, 'itemId' => $groupId, 'definitionId' => 2,
+            'data' => 'Synthetic group field',
+        ]));
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $profileWrite = "UPDATE UserProfile SET name = 'Synthetic competing profile label' WHERE id = 2";
+        $overrides[CustomFieldDataService::class] = \DI\decorate(
+            function (CustomFieldDataService $production) use ($other, $profileWrite, $groupId): CustomFieldDataService {
+                $observer = $this->createMock(CustomFieldDataService::class);
+                $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
+                    ->willReturnCallback(static function (array $ids, int $module) use ($production, $other, $profileWrite): void {
+                        try {
+                            $other->exec($profileWrite);
+                            self::fail('The authorization profile must stay locked until group cleanup commits');
+                        } catch (\PDOException $exception) {
+                            self::assertSame(1205, $exception->errorInfo[1] ?? null);
+                        }
+                        $production->delete($ids, $module);
+                    });
+                return $observer;
+            }
+        );
+
         $this->assertJsonOk($this->dispatch('post', 'userGroup/delete/' . $groupId, [], [], $overrides));
+        self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM UserGroup WHERE id = $groupId"));
         self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM UserToUserGroup WHERE userId = 3 AND userGroupId = $groupId"));
+        $fieldCount = 'SELECT COUNT(*) FROM CustomFieldData WHERE moduleId = ' . AclActionsInterface::GROUP
+            . ' AND itemId = ' . $groupId;
+        self::assertSame(0, (int)$this->fetchValue($fieldCount));
+        self::assertSame(1, $other->exec($profileWrite));
     }
 
     #[Test]

@@ -35,6 +35,7 @@ use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\CustomField\Models\CustomFieldData as CustomFieldDataModel;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -57,7 +58,8 @@ final readonly class DeleteUserGroupsUseCase implements UseCase
         private UserGroupService $userGroupService,
         private EventEmitter $eventEmitter,
         private CustomFieldDataService $customFieldDataService,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction
     ) {
     }
 
@@ -67,14 +69,16 @@ final readonly class DeleteUserGroupsUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteUserGroupsCommand::class));
         }
 
-        foreach ($command->ids as $id) {
-            if (!$this->authorization->canDeleteGroup($id)) {
-                throw UserAuthorizationException::denied();
+        $this->transaction->run(function () use ($command): void {
+            foreach ($command->ids as $id) {
+                if (!$this->authorization->canDeleteGroup($id)) {
+                    throw UserAuthorizationException::denied();
+                }
             }
-        }
-        $this->userGroupService->deleteByIdBatch($command->ids);
+            $this->userGroupService->deleteByIdBatch($command->ids);
 
-        $this->customFieldDataService->delete($command->ids, AclActionsInterface::GROUP);
+            $this->customFieldDataService->delete($command->ids, AclActionsInterface::GROUP);
+        });
 
         $this->eventEmitter->emit(
             'delete.userGroup.selection',

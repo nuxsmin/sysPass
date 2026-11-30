@@ -32,6 +32,9 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\User\Ports\IdentityCustomFieldService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -52,7 +55,9 @@ final readonly class UpdateUserProfileUseCase implements UseCase
     public function __construct(
         private UserProfileService $userProfileService,
         private EventEmitter $eventEmitter,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction,
+        private IdentityCustomFieldService $customFields
     ) {
     }
 
@@ -62,10 +67,14 @@ final readonly class UpdateUserProfileUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserProfileCommand::class));
         }
 
-        if (!$this->authorization->canEditProfile($command->model)) {
-            throw UserAuthorizationException::denied();
-        }
-        $this->userProfileService->update($command->model);
+        $this->transaction->run(function () use ($command): void {
+            if (!$this->authorization->canEditProfile($command->model)) {
+                throw UserAuthorizationException::denied();
+            }
+            $this->userProfileService->update($command->model);
+            $id = (int)$command->model->getId();
+            $this->customFields->save(AclActionsInterface::PROFILE, $id, $command->customFields, false);
+        });
 
         $id = (int)$command->model->getId();
 

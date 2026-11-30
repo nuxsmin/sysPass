@@ -202,6 +202,8 @@ final class DomainDefinitions
         'SP\Domain\User\Ports\UserPassService' => 'SP\Domain\User\Services\UserPass',
         'SP\Domain\User\Ports\UserProfileRepository' => 'SP\Infrastructure\User\Repositories\UserProfile',
         'SP\Domain\User\Ports\UserProfileService' => 'SP\Domain\User\Services\UserProfile',
+        'SP\Domain\User\Ports\IdentityCustomFieldService' => 'SP\Domain\User\Services\IdentityCustomFields',
+        'SP\Domain\User\Ports\IdentityWriteTransaction' => 'SP\Infrastructure\User\IdentityWriteTransaction',
         'SP\Domain\User\Ports\UserManagementAuthorizationService' => 'SP\Domain\User\Services\UserManagementAuthorization',
         'SP\Domain\User\Ports\UserRepository' => 'SP\Infrastructure\User\Repositories\User',
         'SP\Domain\User\Ports\UserService' => 'SP\Domain\User\Services\User',

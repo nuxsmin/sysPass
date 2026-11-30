@@ -18,6 +18,7 @@ interface UserManagementAuthorizationService
     public function canManage(int $id): bool;
     public function canChangePassword(int $id): bool;
     public function canGrantProfile(UserProfile $userProfile): bool;
+    public function canDeleteProfile(): bool;
     public function canEditProfile(UserProfile $profile): bool;
     public function canEditGroup(UserGroup $group): bool;
     public function canCreateGroup(UserGroup $group): bool;

@@ -35,6 +35,9 @@ use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\CustomField\Models\CustomFieldData as CustomFieldDataModel;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
+use SP\Domain\User\Ports\UserManagementAuthorizationService;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\UseCases\Dtos\DeleteUserProfileCommand;
@@ -54,7 +57,9 @@ final readonly class DeleteUserProfileUseCase implements UseCase
     public function __construct(
         private UserProfileService $userProfileService,
         private EventEmitter $eventEmitter,
-        private CustomFieldDataService $customFieldDataService
+        private CustomFieldDataService $customFieldDataService,
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction
     ) {
     }
 
@@ -64,9 +69,14 @@ final readonly class DeleteUserProfileUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteUserProfileCommand::class));
         }
 
-        $this->userProfileService->delete($command->id);
+        $this->transaction->run(function () use ($command): void {
+            if (!$this->authorization->canDeleteProfile()) {
+                throw UserAuthorizationException::denied();
+            }
+            $this->userProfileService->delete($command->id);
 
-        $this->customFieldDataService->delete([$command->id], AclActionsInterface::PROFILE);
+            $this->customFieldDataService->delete([$command->id], AclActionsInterface::PROFILE);
+        });
 
         $this->eventEmitter->emit(
             'delete.userProfile',

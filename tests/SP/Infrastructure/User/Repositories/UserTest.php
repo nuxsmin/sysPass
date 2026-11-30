@@ -458,8 +458,10 @@ class UserTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                return count($params) === 23
-                       && count(array_diff_assoc($params, $user->toArray(null, ['hashSalt']))) === 0
+                $editable = ['id', 'name', 'login', 'ssoLogin', 'email', 'notes', 'userGroupId', 'userProfileId',
+                    'isAdminApp', 'isAdminAcc', 'isDisabled', 'isChangePass', 'isLdap'];
+                return count($params) === count($editable)
+                       && array_diff_assoc($params, $user->toArray($editable)) === []
                        && is_a($query, UpdateInterface::class)
                        && !empty($query->getStatement());
             }

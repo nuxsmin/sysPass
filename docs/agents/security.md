@@ -19,6 +19,23 @@ Identify the trust boundaries, authorized actors, sensitive data and affected en
 - Validate untrusted input at the appropriate boundary. Use parameterized database operations and context-appropriate output escaping; do not treat stored data as inherently safe.
 - Review pages, fragments and API responses for unintended secret exposure. Consult [ADR-0011](../adr/0011-keep-server-side-rendering-with-an-auto-escaping-renderer.md) for rendering decisions, verifying which protections are actually implemented rather than assuming auto-escaping is present.
 
+## Identity management writes
+
+The shared user, profile and group management use cases open a serializable
+MariaDB transaction before reading current authorization state. The protected
+identity write and deletion cleanup use that same connection and transaction.
+The group service uses nested savepoints for its existing transactions.
+Success audit events are emitted after the outer commit.
+
+Serializable reads can block overlapping writes to users, profiles, groups or
+their assignments. If MariaDB rejects a conflicting operation, a new request
+must authorize again. The isolation setting applies to one transaction.
+The transaction adapter maps unexpected PDO failures to a domain query error.
+
+Web create and edit use cases also save custom fields inside the guard. User
+creation and editing persist any requested password recovery token there and
+send the email from the Web controller after commit.
+
 ## Secrets and Cryptography
 
 - Use synthetic credentials and keys in tests. Keep real passwords, tokens, keys, session data, backups and decrypted account data out of fixtures, snapshots, logs, exception messages and review artifacts.

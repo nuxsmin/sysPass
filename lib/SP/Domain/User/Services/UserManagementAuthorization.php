@@ -104,6 +104,12 @@ final readonly class UserManagementAuthorization implements UserManagementAuthor
         return $this->canManage($id);
     }
 
+    public function canDeleteProfile(): bool
+    {
+        [$admin, $profile] = $this->currentActor();
+        return $admin || ($profile !== null && $profile->isMgmProfiles());
+    }
+
     public function canEditProfile(UserProfile $profile): bool
     {
         [$admin, $actorProfile, $accountAdmin] = $this->currentActor();

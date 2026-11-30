@@ -50,7 +50,6 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Models\UserProfile;
-use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
 use SP\Infrastructure\File\FileSystem;
@@ -66,7 +65,7 @@ use function DI\factory;
  * - User\DeleteController bypassing UserForm::checkDelete() (allows self-deletion and empty batch [])
  * - Non-admin user managers cannot create or edit users with elevated privileges
  * - UserForm::checkCommon() skipping name/login/email checks when isLdap=1
- * - Fatal PHP Errors in UserForm::isDemo() (getIsAdminApp()), UserSaveBase (unimported __()), and SaveEdit (processException())
+ * - Demo user form errors and safe handling of failed user edits
  * - UserSettingsGeneral/SaveController accepting invalid theme/locale & non-positive resultsPerPage
  * - Items/* controllers lacking ACL checks (categories, clients, tags, accountsUser) while invalidating
  *   expired sessions under NO_SESSION_ACTIVITY
@@ -943,7 +942,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function userFormDemoAndSaveEditErrorHandlersHitFatalUndefinedSymbols(): void
+    public function demoAndFailedUserEditsReturnErrors(): void
     {
         $this->sessionUser = $this->makeUserDto(1, true);
         $userService = $this->createStub(UserService::class);
@@ -966,27 +965,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             $demoEditRes['body']
         );
 
-        // 2. UserSaveBase::checkChangeUserPass() calls unimported __() when changepass_enabled=1 -> HTTP 500
         $this->configOverrides['isDemoEnabled'] = false;
-        $changePassRes = $this->dispatchWeb('post', 'user/saveEdit/30', [
-            'name' => 'Normal User',
-            'login' => 'normal',
-            'email' => 'normal@example.com',
-            'usergroup_id' => '1',
-            'userprofile_id' => '1',
-            'changepass_enabled' => '1',
-        ], [
-            UserService::class => $userService,
-            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
-            UserPassRecoverService::class => $this->createStub(UserPassRecoverService::class),
-        ]);
-        self::assertSame(500, $changePassRes['code']);
-        self::assertSame(
-            '{"status":"ERROR","description":"Internal error","data":null}',
-            $changePassRes['body']
-        );
-
-        // 3. The save action returns an error when the service throws.
         $throwingService = $this->createStub(UserService::class);
         $throwingService->method('getById')->willReturn(new User(['id' => 1, 'isAdminApp' => true]));
         $throwingService->method('update')->willThrowException(new RuntimeException('boom'));

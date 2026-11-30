@@ -29,7 +29,6 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
-use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 use SP\Domain\User\UseCases\Dtos\UpdateUserGroupCommand;
 use SP\Domain\User\UseCases\UpdateUserGroupUseCase;
@@ -43,10 +42,9 @@ final class SaveEditController extends UserGroupSaveBase
 {
     public function __construct(
         WebControllerHelper $webControllerHelper,
-        private readonly UpdateUserGroupUseCase $updateUserGroupUseCase,
-        CustomFieldDataService $customFieldService
+        private readonly UpdateUserGroupUseCase $updateUserGroupUseCase
     ) {
-        parent::__construct($webControllerHelper, $customFieldService);
+        parent::__construct($webControllerHelper);
     }
 
     #[Action(ResponseType::JSON)]
@@ -60,16 +58,11 @@ final class SaveEditController extends UserGroupSaveBase
             $this->form->validateFor(AclActionsInterface::GROUP_EDIT, $id);
 
             $this->updateUserGroupUseCase->execute(
-                new UpdateUserGroupCommand($this->form->getItemData())
+                new UpdateUserGroupCommand(
+                    $this->form->getItemData(),
+                    self::getCustomFieldsFromRequest($this->request) ?? []
+                )
             );
-
-            $this->updateCustomFieldsForItem(
-                AclActionsInterface::GROUP,
-                $id,
-                $this->request,
-                $this->customFieldService
-            );
-
         } catch (SPException $e) {
             return ActionResponse::error($e->getMessage(), $e->getHint());
         }

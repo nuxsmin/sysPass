@@ -32,6 +32,7 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\User\Ports\IdentityWriteTransaction;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\User\Ports\UserManagementAuthorizationService;
@@ -49,7 +50,8 @@ final readonly class UpdateUserPassUseCase implements UseCase
     public function __construct(
         private UserService $userService,
         private EventEmitter $eventEmitter,
-        private UserManagementAuthorizationService $authorization
+        private UserManagementAuthorizationService $authorization,
+        private IdentityWriteTransaction $transaction
     ) {
     }
 
@@ -59,10 +61,12 @@ final readonly class UpdateUserPassUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserPassCommand::class));
         }
 
-        if (!$this->authorization->canChangePassword($command->id)) {
-            throw UserAuthorizationException::denied();
-        }
-        $this->userService->updatePass($command->id, $command->pass);
+        $this->transaction->run(function () use ($command): void {
+            if (!$this->authorization->canChangePassword($command->id)) {
+                throw UserAuthorizationException::denied();
+            }
+            $this->userService->updatePass($command->id, $command->pass);
+        });
 
         $this->eventEmitter->emit(
             'edit.user.pass',
