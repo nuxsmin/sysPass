@@ -676,10 +676,11 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const
         await expect(grid).not.toHaveAttribute('data-test-stale-grid', 'true');
 
         if (outcome === 'OK') {
+          expect(envelope.description).toBe('Account removed');
           await expect(grid.locator(`tr[data-item-id="${historyId}"]`)).toHaveCount(0);
-          await expect(
-            page.locator('.toast-success').filter({ hasText: envelope.description }),
-          ).toBeVisible();
+          const successToast = page.locator('#toast-container .toast-success .toast-message');
+          await expect(successToast).toBeVisible();
+          await expect(successToast).toHaveText(envelope.description);
           await expect(page.locator('.toast-error')).toHaveCount(0);
           await expect(page.locator('.toast-warning')).toHaveCount(0);
         } else {

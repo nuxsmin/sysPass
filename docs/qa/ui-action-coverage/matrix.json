@@ -4788,7 +4788,7 @@
       "observed_at_runtime": null,
       "preconditions": "`ACCOUNTMGR_HISTORY_DELETE`; controller `app/modules/web/Controllers/AccountHistoryManager/DeleteController.php:74-109`",
       "request_sequence": null,
-      "success": "Confirm `#orrsDiag`, 200 + `OK` (`Account removed` / `Accounts removed`), display `.toast-success` via `msg.out`, refresh the active `itemManager/index` tab (`tabIndex`)",
+      "success": "Confirm the rendered history-row delete and dispatch GET accountHistoryManager/delete/{historyId} with isAjax=1. Verify HTTP 200 with JSON OK and description Account removed. Refresh the same active itemManager/index tab, render the grid with the target row absent, and show a success toast that exactly matches the returned description.",
       "failure": "Dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without `.toast-success` and refreshes the active `itemManager/index` tab (`tabIndex`) to reconcile possible partial changes (`DeleteController` emits `OK` or `ERROR`, not `WARNING`). Transport failure displays `.toast-error` via `getActionCall` without automatic tab refresh.",
       "cancellation": "Click Cancel in the rendered history-row confirmation. Dismiss the dialog and show an error toast matching the Cancel label. Send no delete or active-tab refresh request, show no success toast, and preserve the row in the current grid and in an independent search."
     },
@@ -22025,7 +22025,7 @@
       "binding_id": "UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-DELETE",
       "category": "success",
-      "expected_outcome": "Confirm `#orrsDiag`, 200 + `OK` (`Account removed` / `Accounts removed`), display `.toast-success` via `msg.out`, refresh the active `itemManager/index` tab (`tabIndex`)",
+      "expected_outcome": "Confirm the rendered history-row delete and dispatch GET accountHistoryManager/delete/{historyId} with isAjax=1. Verify HTTP 200 with JSON OK and description Account removed. Refresh the same active itemManager/index tab, render the grid with the target row absent, and show a success toast that exactly matches the returned description.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -42921,20 +42921,21 @@
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Confirm the rendered history-row delete and dispatch GET accountHistoryManager/delete/{historyId} with isAjax=1. Verify HTTP 200 with JSON OK and description Account removed. Refresh the same active itemManager/index tab, render the grid with the target row absent, and show a success toast that exactly matches the returned description.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK",
-        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK-CURRENT"
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK-CURRENT",
+        "EV-ACCOUNT-HISTORY-DELETE-ROW-SUCCESS-FEEDBACK",
+        "EV-ACCOUNT-HISTORY-DELETE-ROW-SUCCESS-FEEDBACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3f20262bfe95e43cc5f0f13688b79dad1bf4f5ea"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -52361,9 +52362,9 @@
         "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
         "line": 493
       },
-      "case": "AccountHistoryManager delete reconciles [OK]",
+      "case": "AccountHistoryManager delete reconciles the OK outcome",
       "layer": "browser_wiring",
-      "assertions": "Parameterized OK case: rendered row deletion, active tab refresh and independent search establishes removal.",
+      "assertions": "Confirm the rendered history-row delete and dispatch GET accountHistoryManager/delete/{historyId} with isAjax=1. Verify HTTP 200 with JSON OK and description Account removed. Refresh the same active itemManager/index tab, render the grid with the target row absent, and show a success toast that exactly matches the returned description. An independent search also confirms the row is absent.",
       "mocking": null,
       "real_persistence": true,
       "independent_read_back": true,
@@ -111740,6 +111741,42 @@
       "case_titles": [
         "AccountHistoryManager delete reconciles the cancel outcome"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-ROW-SUCCESS-FEEDBACK-RUN",
+      "type": "local_test_execution",
+      "commit": "3f20262bfe95e43cc5f0f13688b79dad1bf4f5ea",
+      "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 493
+      },
+      "detail": "The exact Chromium case passed on the first attempt. It verifies the exact Account removed response description and the matching success toast after the rendered row delete.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AccountHistoryManager delete reconciles the OK outcome"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-HISTORY-DELETE-ROW-SUCCESS-FEEDBACK",
+      "type": "source_inspection",
+      "commit": "3f20262bfe95e43cc5f0f13688b79dad1bf4f5ea",
+      "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 625
+      },
+      "detail": "The rendered row confirmation dispatches the target GET. The case checks HTTP 200, OK, the exact Account removed description, a visible success toast with the same text, and an active-tab refresh with the target row removed.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -119034,16 +119071,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
@@ -125456,6 +125483,25 @@
       "artifact_sha256": "96493f1c50b52f9a6579fd762d2c359afa240e6393f2b5226d35aa9241324832",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.En18NL-20261130T164101Z/junit.xml",
       "case_artifact_sha256": "0531a25e3c5056a5593fe1ec5a87293d9ba96e8719d9fe8b686767273927246b"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit accountManagerDelete.write.spec.ts selection on the dirty test/rc1 checkout with system Chromium and a fresh synthetic Docker fixture. All 11 browser cases and all 357 harness tests passed, including the Account removed response and exact toast assertions. The summary records a partial WRITE selection. Verified removal of both containers, the network, the recorded database volume and the temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.r5CJEb-20261130T164949Z/run-summary.json",
+      "commit": "3f20262bfe95e43cc5f0f13688b79dad1bf4f5ea",
+      "external_run_id": "sp-ui-smoke.r5CJEb-20261130T164949Z",
+      "artifact_sha256": "68719c13a86a473b3e932571ba8da62ae7e5615766bf523672ab3ca717f58691",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.r5CJEb-20261130T164949Z/junit.xml",
+      "case_artifact_sha256": "c1f57ed1058691c0a71d94fa1a033c5d7a4cfa6ea1ad9a272891a85946aff001"
     }
   ],
   "unmapped_routes": [
