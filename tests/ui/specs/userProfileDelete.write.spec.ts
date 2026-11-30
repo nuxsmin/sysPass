@@ -326,3 +326,81 @@ test('bulk User Profile delete cancellation preserves selected profiles', async 
     tracker.dispose();
   }
 });
+
+test('bulk User Profile delete removes selected disposable profiles', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = String(Date.now());
+  const names = [`e2e_profile_bulk_a_${suffix}`, `e2e_profile_bulk_b_${suffix}`];
+  const ids: string[] = [];
+  let security: { sk: string; csrf: string } | null = null;
+  const refreshes: PlaywrightRequest[] = [];
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accessManager/index') refreshes.push(request);
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    security = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+    });
+    for (const name of names) {
+      const create = await page.request.post('/index.php?r=userProfile/saveCreate', {
+        headers: { 'X-CSRF': security.csrf },
+        form: { profile_name: name, sk: security.sk, isAjax: '1' },
+      });
+      expect(create.status()).toBe(200);
+      expect((await create.json()).status).toBe('OK');
+    }
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    const grid = page.locator('#data-table-tblProfiles');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    expect(tabIndex).toBeTruthy();
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    for (const login of names) {
+      const row = grid.locator('tr', { hasText: login });
+      await expect(row).toHaveCount(1);
+      const id = await row.getAttribute('data-item-id');
+      expect(id).toMatch(/^\d+$/);
+      ids.push(id!);
+      await row.locator('label.mdl-checkbox').click();
+      await expect(row).toHaveClass(/is-selected/);
+    }
+    const control = panel.locator('[data-onclick="appMgmt/delete"][data-selection="#data-table-tblProfiles"]');
+    await expect(control).toHaveAttribute('data-action-route', 'userProfile/delete');
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    await panel.locator('#menu-tblProfiles-menu-lower-right').click();
+    await control.click();
+    await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
+    page.on('request', onRequest);
+    const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'userProfile/delete');
+    const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'accessManager/index');
+    await page.locator('#orrsDiag #positive').click();
+    const response = await responsePromise;
+    const params = new URL(response.url()).searchParams;
+    expect(params.get('isAjax')).toBe('1');
+    expect(params.getAll('items[]').sort()).toEqual([...ids].sort());
+    expect(response.status()).toBe(200);
+    const result = await response.json();
+    expect(result.status).toBe('OK');
+    expect(result.description).toBe('Profiles deleted');
+    await expect.poll(() => refreshes.length).toBe(1);
+    expect(new URL(refreshes[0]!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    expect((await refreshPromise).status()).toBe(200);
+    for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+    await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+    await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+    const read = await page.request.get(`/index.php?r=userProfile/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    for (const id of ids) expect(body.data.html).not.toContain(`data-item-id="${id}"`);
+    for (const login of names) expect(body.data.html).not.toContain(login);
+    ids.length = 0;
+  } finally {
+    page.off('request', onRequest);
+    if (security) for (const id of ids) await page.request.get(`/index.php?r=userProfile/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    tracker.dispose();
+  }
+});
