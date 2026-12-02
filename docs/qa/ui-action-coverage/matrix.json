@@ -45750,16 +45750,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAG-DELETE-SELECTION-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2",
+        "EV-TAG-DELETE-SELECTION-CANCEL-REVIEWED",
+        "EV-TAG-DELETE-SELECTION-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "362875532e5ccede038e5af1f8575a208ff968fa"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING",
@@ -60300,6 +60303,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-TAG-DELETE-SELECTION-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1788
+      },
+      "case": "bulk Tag delete cancellation preserves selected tags",
+      "layer": "browser_wiring",
+      "assertions": "Creates two synthetic tags, selects their rendered rows and dismisses the bulk delete dialog; checks cancellation feedback, no delete or refresh request, no success toast, selected rows, and both IDs and names via independent authorized search.",
+      "mocking": "Live fixture; no delete is sent by the cancelled control.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
       ]
     }
   ],
@@ -115139,6 +115159,42 @@
       "case_titles": [
         "Tag delete removes a disposable tag through the rendered row"
       ]
+    },
+    {
+      "id": "EV-TAG-DELETE-SELECTION-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "362875532e5ccede038e5af1f8575a208ff968fa",
+      "test_id": "TEST-TAG-DELETE-SELECTION-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1788
+      },
+      "detail": "Creates two synthetic tags, selects their rendered rows and dismisses the bulk delete dialog; checks cancellation feedback, no delete or refresh request, no success toast, selected rows, and both IDs and names via independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-DELETE-SELECTION-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "362875532e5ccede038e5af1f8575a208ff968fa",
+      "test_id": "TEST-TAG-DELETE-SELECTION-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-DELETE-SELECTION-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1788
+      },
+      "detail": "Creates two synthetic tags, selects their rendered rows and dismisses the bulk delete dialog; checks cancellation feedback, no delete or refresh request, no success toast, selected rows, and both IDs and names via independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Tag delete cancellation preserves selected tags"
+      ]
     }
   ],
   "gaps": [
@@ -123413,16 +123469,6 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-SUCCESS-BROWSER-WIRING"
@@ -128949,6 +128995,25 @@
       "artifact_sha256": "d1dd5cb3f78032f133f4955def1794a0d985077a1bdb44f823cb01818ab530c6",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LsXGzG-20261202T175127Z/junit.xml",
       "case_artifact_sha256": "06aa69c187f112a1547a4a4c1d4b347680e68f9fd934e4a62a60ed16b074c5fb"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-DELETE-SELECTION-CANCEL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout; 32 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.MS04Jx-20261202T181832Z/run-summary.json",
+      "commit": "362875532e5ccede038e5af1f8575a208ff968fa",
+      "external_run_id": "sp-ui-smoke.MS04Jx-20261202T181832Z",
+      "artifact_sha256": "f231b7d64f85be3c22f55fb9b1909acc7e1a8a8ba5488524b58d9b6937e16c14",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.MS04Jx-20261202T181832Z/junit.xml",
+      "case_artifact_sha256": "8631693730360bc92f4af088079ea125a5cbf196f3d44eed2a3cec6b01b75adf"
     }
   ],
   "unmapped_routes": [
