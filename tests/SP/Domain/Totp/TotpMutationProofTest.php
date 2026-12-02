@@ -78,6 +78,65 @@ final class TotpMutationProofTest extends TestCase
     }
 
     #[Test]
+    public function disableRequiresFreshPasswordAndAuthenticatorEvidence(): void
+    {
+        $version = TotpRecoveryVersion::initial(1);
+        $action = TotpMutationPurpose::Disable;
+        $proof = new TotpMutationProof(
+            $version, 'current', TotpMutationPurpose::PasswordAndAuthenticator, 1000, 1001,
+            TotpMutationProof::credentialRevision('synthetic verifier'),
+        );
+        self::assertTrue($proof->permits(1, 'current', $action, 1299));
+        self::assertFalse($proof->permits(1, 'current', $action, 1300));
+        self::assertFalse($proof->permits(1, 'other', $action, 1001));
+        self::assertFalse($proof->permits(2, 'current', $action, 1001));
+        self::assertTrue($proof->afterSessionRotation('current', 'rotated', 1002)?->matchesCredential('synthetic verifier'));
+        self::assertFalse($proof->matchesCredential('different verifier'));
+        foreach ([TotpMutationPurpose::Recovery, TotpMutationPurpose::Regenerate] as $purpose) {
+            $other = new TotpMutationProof($version, 'current', $purpose, 1000, 1001);
+            self::assertFalse($other->permits(1, 'current', $action, 1001));
+        }
+    }
+
+    #[Test]
+    public function legacySerializedProofRotatesWithoutGainingDisableAuthority(): void
+    {
+        // Frozen five-property PHP payload matching the pre-disable class at dcda6e977.
+        // Base64 preserves the NUL bytes of the private property names.
+        $payload = base64_decode(
+               'TzozNzoiU1BcRG9tYWluXFRvdHBcRHRvc1xUb3RwTXV0YXRpb25Qcm9vZiI6NTp7czo3OiJ2ZXJz'
+             . 'aW9uIjtPOjM5OiJTUFxEb21haW5cVG90cFxEdG9zXFRvdHBSZWNvdmVyeVZlcnNpb24iOjM6e3M6'
+             . 'NjoidXNlcklkIjtpOjc7czoyMDoiZW5yb2xsbWVudEdlbmVyYXRpb24iO3M6MjM6ImdBQUFBQUFB'
+             . 'QUFBQUFBQUFBQUFBQUFBIjtzOjEzOiJzZXRHZW5lcmF0aW9uIjtzOjIzOiJnQkJCQkJCQkJCQkJC'
+             . 'QkJCQkJCQkJCQiI7fXM6NTM6IgBTUFxEb21haW5cVG90cFxEdG9zXFRvdHBNdXRhdGlvblByb29m'
+             . 'AHNlc3Npb25CaW5kaW5nIjtzOjE0OiJsZWdhY3ktc2Vzc2lvbiI7czo0NjoiAFNQXERvbWFpblxU'
+             . 'b3RwXER0b3NcVG90cE11dGF0aW9uUHJvb2YAcHVycG9zZSI7RTo1MDoiU1BcRG9tYWluXFRvdHBc'
+             . 'RHRvc1xUb3RwTXV0YXRpb25QdXJwb3NlOlJlZ2VuZXJhdGUiO3M6NTY6IgBTUFxEb21haW5cVG90'
+             . 'cFxEdG9zXFRvdHBNdXRhdGlvblByb29mAHByaW1hcnlWZXJpZmllZEF0IjtpOjEwMDA7czo1NToi'
+             . 'AFNQXERvbWFpblxUb3RwXER0b3NcVG90cE11dGF0aW9uUHJvb2YAZmFjdG9yVmVyaWZpZWRBdCI7'
+             . 'aToxMDAxO30=',
+            true,
+        );
+        self::assertIsString($payload);
+        $proof = unserialize($payload, ['allowed_classes' => [
+            TotpMutationProof::class,
+            TotpRecoveryVersion::class,
+            TotpMutationPurpose::class,
+        ]]);
+        self::assertInstanceOf(TotpMutationProof::class, $proof);
+        self::assertTrue($proof->permits(7, 'legacy-session', TotpMutationPurpose::Regenerate, 1002));
+        self::assertFalse($proof->permits(7, 'legacy-session', TotpMutationPurpose::Disable, 1002));
+        self::assertFalse($proof->matchesCredential('synthetic verifier'));
+
+        $rotated = $proof->afterSessionRotation('legacy-session', 'rotated-session', 1100);
+        self::assertNotNull($rotated);
+        self::assertFalse($rotated->permits(7, 'legacy-session', TotpMutationPurpose::Regenerate, 1100));
+        self::assertTrue($rotated->permits(7, 'rotated-session', TotpMutationPurpose::Regenerate, 1299));
+        self::assertFalse($rotated->permits(7, 'rotated-session', TotpMutationPurpose::Disable, 1299));
+        self::assertFalse($rotated->permits(7, 'rotated-session', TotpMutationPurpose::Regenerate, 1300));
+    }
+
+    #[Test]
     public function testRotationPreservesFreshnessAndRequiresTheOriginalBinding(): void
     {
         $proof = new TotpMutationProof(TotpRecoveryVersion::initial(1), 'before', TotpMutationPurpose::Recovery, 1000, 1001);

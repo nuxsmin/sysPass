@@ -41,7 +41,8 @@ final readonly class TotpMutationProof
         private string $sessionBinding,
         private TotpMutationPurpose $purpose,
         private int $primaryVerifiedAt,
-        private int $factorVerifiedAt
+        private int $factorVerifiedAt,
+        private ?string $credentialRevision = null,
     ) {
     }
 
@@ -56,7 +57,27 @@ final readonly class TotpMutationProof
             return null;
         }
 
-        return new self($this->version, $newBinding, $this->purpose, $this->primaryVerifiedAt, $this->factorVerifiedAt);
+        return new self(
+            $this->version,
+            $newBinding,
+            $this->purpose,
+            $this->primaryVerifiedAt,
+            $this->factorVerifiedAt,
+            $this->credentialRevision ?? null,
+        );
+    }
+
+    public static function credentialRevision(#[\SensitiveParameter] ?string $verifier): ?string
+    {
+        return $verifier === null || $verifier === '' ? null : hash('sha256', "totp-disable\0" . $verifier);
+    }
+
+    public function matchesCredential(#[\SensitiveParameter] ?string $verifier): bool
+    {
+        $revision = self::credentialRevision($verifier);
+
+        return $revision !== null && isset($this->credentialRevision)
+            && hash_equals($this->credentialRevision, $revision);
     }
 
     public function permits(
@@ -69,8 +90,12 @@ final readonly class TotpMutationProof
             && $this->isBoundAndFresh($sessionBinding, $now)
             && match ($action) {
                 TotpMutationPurpose::Regenerate, TotpMutationPurpose::Replace =>
-                    $this->purpose === $action || $this->purpose === TotpMutationPurpose::Recovery,
-                TotpMutationPurpose::Recovery => false,
+                    $this->purpose === $action || $this->purpose === TotpMutationPurpose::Recovery
+                    || ($action === TotpMutationPurpose::Regenerate
+                        && $this->purpose === TotpMutationPurpose::PasswordAndAuthenticator),
+                TotpMutationPurpose::Disable => $this->purpose === TotpMutationPurpose::PasswordAndAuthenticator
+                    && isset($this->credentialRevision),
+                TotpMutationPurpose::Recovery, TotpMutationPurpose::PasswordAndAuthenticator => false,
             };
     }
 

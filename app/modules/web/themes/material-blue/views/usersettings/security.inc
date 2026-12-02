@@ -10,7 +10,24 @@ $canReplace = in_array('start', $options['actions'], true);
 ?>
 <div class="titleNormal"><i class="material-icons">security</i> <?= $escape(__('Authenticator recovery')) ?></div>
 <?php if ($_getvar('totpRetry')): ?>
-    <p role="alert"><?= $escape(__('The recovery change could not be completed. Follow the available steps below.')) ?></p>
+    <p role="alert" tabindex="-1" autofocus><?= $escape(__('The recovery change could not be completed. Follow the available steps below.')) ?></p>
+<?php endif; ?>
+<?php if (in_array('disable', $options['actions'], true)): ?>
+    <form method="post" action="index.php?r=login/recovery" data-totp-management data-totp-disable
+          data-pending="<?= $escape(__('Disabling authenticator…')) ?>"
+          data-failure="<?= $escape(__('The authenticator could not be disabled. Check its status and sign in again before retrying.')) ?>">
+        <input type="hidden" name="csrf" value="<?= $escape($options['csrf']) ?>">
+        <div role="status" class="sp-totp-progress" data-totp-progress></div>
+        <p role="alert" tabindex="-1" data-totp-disable-error hidden></p>
+        <p><label>
+            <input type="checkbox" name="confirmDisable" value="yes" required>
+            <?= $escape(__('Disable my authenticator and recovery codes, sign me out of all web sessions, and allow my next sign-in without an authenticator.')) ?>
+        </label></p>
+        <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
+                name="action" value="disable"><?= $escape(__('Disable authenticator')) ?></button>
+    </form>
+<?php elseif (!empty($options['activeEnrollment'])): ?>
+    <p><?= $escape(__('To disable your authenticator, sign in with a sysPass or LDAP password and your authenticator, then return to Security within five minutes. Browser sign-in cannot authorize this change.')) ?></p>
 <?php endif; ?>
 <?php if (!empty($options['usedRecoveryCode'])): ?>
     <p><?= $escape(__('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes.')) ?></p>

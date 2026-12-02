@@ -50,6 +50,10 @@ final readonly class TotpManagementOptions
             }
 
             $hasEnrollment = $this->recovery->hasEnrollment($userId);
+            $activeEnrollment = $hasEnrollment && $this->activeForDisable($userId);
+            if ($activeEnrollment && $proof?->permits($userId, $binding, TotpMutationPurpose::Disable, $now)) {
+                $actions[] = 'disable';
+            }
             if (!$hasEnrollment && $actions === [] && $user->isAdminApp !== true) {
                 return $this->denied();
             }
@@ -57,6 +61,7 @@ final readonly class TotpManagementOptions
                 'actions' => $actions,
                 'csrf' => $this->csrf($session),
                 'hasEnrollment' => $hasEnrollment,
+                'activeEnrollment' => $activeEnrollment,
                 'usedRecoveryCode' => $proof?->usedRecoveryCode() ?? false,
             ]);
         } catch (Throwable) {
@@ -69,6 +74,15 @@ final readonly class TotpManagementOptions
         return $this->available($session) && $session->getUserData()->isAdminApp === true
             ? $this->csrf($session)
             : null;
+    }
+
+    private function activeForDisable(int $userId): bool
+    {
+        try {
+            return $this->recovery->resetMarker($userId) === null && $this->recovery->hasActiveEnrollment($userId);
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     private function available(Session $session): bool

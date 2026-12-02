@@ -212,6 +212,77 @@ test("scrolling a results table dismisses its open TOTP actions", function (t) {
     assert.equal(closed, 1);
 });
 
+test("self-service TOTP disable keeps failures in Security and follows the confirmed sign-in redirect", function (t) {
+    const savedFormData = globalThis.FormData;
+    const savedWindow = globalThis.window;
+    t.after(() => {
+        globalThis.FormData = savedFormData;
+        globalThis.window = savedWindow;
+    });
+    const handlers = {};
+    const body = {
+        on(event, selector, handler) {
+            handlers[selector] = handler;
+            return this;
+        }
+    };
+    const attributes = new Map([
+        ["action", "index.php?r=login/recovery"],
+        ["data-totp-disable", ""]
+    ]);
+    let focused = false;
+    const error = {hidden: true, focus: () => { focused = true; }};
+    const progress = {textContent: ""};
+    const form = {
+        isConnected: true,
+        dataset: {pending: "Disabling", failure: "Try again"},
+        getAttribute: name => attributes.get(name),
+        hasAttribute: name => attributes.has(name),
+        setAttribute: (name, value) => attributes.set(name, value),
+        removeAttribute: name => attributes.delete(name),
+        querySelector: selector => selector === "[data-totp-disable-error]" ? error : progress,
+        querySelectorAll: () => []
+    };
+    globalThis.$ = () => body;
+    globalThis.FormData = class {
+        *[Symbol.iterator]() {
+            yield ["csrf", "synthetic-token"];
+            yield ["confirmDisable", "yes"];
+        }
+    };
+    const redirects = [];
+    globalThis.window = {location: {assign: url => redirects.push(url)}};
+    let finish;
+    globalThis.sysPassApp = {
+        requests: {
+            getRequestOpts: () => ({}),
+            getActionCall: (opts, callback) => {
+                assert.equal(opts.url, "index.php?r=login/recovery");
+                assert.equal(opts.method, "post");
+                assert.deepEqual(opts.data, {action: "disable", csrf: "synthetic-token", confirmDisable: "yes"});
+                finish = callback;
+            }
+        }
+    };
+    globalThis.sysPass.Triggers({info() {}}).bodyHooks();
+    const submit = () => {
+        let prevented = false;
+        handlers["[data-totp-management]"].call(form, {preventDefault: () => { prevented = true; }});
+        assert.equal(prevented, true);
+    };
+    submit();
+    assert.equal(progress.textContent, "Disabling");
+    finish({status: 1, description: "Proof expired"});
+    assert.equal(error.textContent, "Proof expired");
+    assert.equal(error.hidden, false);
+    assert.equal(focused, true);
+    assert.equal(form.hasAttribute("data-totp-pending"), false);
+    assert.deepEqual(redirects, []);
+    submit();
+    finish({status: 0, data: {authenticatorDisabled: true, url: "index.php?r=login/index"}});
+    assert.deepEqual(redirects, ["index.php?r=login/index"]);
+});
+
 test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/view/{id} when history is empty", function () {
     const bodyListeners = {};
     const bodyEl = {

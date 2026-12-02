@@ -23,12 +23,16 @@ use SP\Domain\Http\Method;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Exceptions\TotpDisableException;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
+use SP\Domain\Totp\UseCases\DisableTotpUseCase;
+use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
 use SP\Domain\Totp\UseCases\Dtos\ResetTotpByAdministratorCommand;
 use SP\Domain\Totp\UseCases\ResetTotpByAdministratorUseCase;
 use SP\Domain\Totp\UseCases\Dtos\RevokeTotpCodesByAdministratorCommand;
 use SP\Domain\Totp\UseCases\RevokeTotpCodesByAdministratorUseCase;
+use SP\Domain\User\Dtos\UserDto;
 use Throwable;
 
 use function SP\__u;
@@ -50,6 +54,7 @@ final readonly class WebTotpRecovery
         private TotpManagementOptions $managementOptions,
         private RevokeTotpCodesByAdministratorUseCase $administratorRevocation,
         private TotpRecoveryRepository $recoverySets,
+        private DisableTotpUseCase $disableTotp,
         private ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
@@ -107,11 +112,14 @@ final readonly class WebTotpRecovery
         }
 
         $binding = $this->binding();
+        $action = $this->request->analyzeString('action');
         try {
-            $action = $this->request->analyzeString('action');
-            $administratorAction = in_array($action, ['reset-user', 'revoke-codes'], true);
-            if (!$this->validPost($session->getTotpRecoveryCsrf(), $administratorAction)) {
-                return $this->denied();
+            $administratorAction = in_array($action, ['reset-user', 'revoke-codes', 'disable-user'], true);
+            if (!$this->validPost($session->getTotpRecoveryCsrf(), $administratorAction || $action === 'disable')) {
+                return $action === 'disable' ? $this->disableError(false) : $this->denied();
+            }
+            if ($action === 'disable' || $action === 'disable-user') {
+                return $this->disable($session, $userId, $binding, $action === 'disable-user');
             }
             if ($administratorAction) {
                 return $user->isAdminApp === true
@@ -152,8 +160,10 @@ final readonly class WebTotpRecovery
             $this->persistSession($session);
 
             return ActionResponse::ok('', ['codes' => $codes]);
+        } catch (TotpDisableException) {
+            return $this->disableError($action === 'disable-user');
         } catch (Throwable) {
-            return $this->denied();
+            return $action === 'disable' ? $this->disableError(false) : $this->denied();
         }
     }
 
@@ -183,6 +193,63 @@ final readonly class WebTotpRecovery
     private function restartManagement(): ActionResponse
     {
         return ActionResponse::error(__u('Recovery verification failed'), ['retrySecurity' => true]);
+    }
+
+    private function disable(Session $session, int $actorId, string $binding, bool $administrator): ActionResponse
+    {
+        if ($this->request->analyzeString('confirmDisable') !== 'yes'
+            || ($administrator && $session->getUserData()->isAdminApp !== true)
+        ) {
+            return $this->disableError($administrator);
+        }
+        $proof = $session->getTotpRecoveryProof();
+        if ($proof === null || !$proof->permits($actorId, $binding, TotpMutationPurpose::Disable, time())) {
+            return ActionResponse::error(
+                __u('Sign in with a sysPass or LDAP password and your authenticator, then retry within five minutes. Browser sign-in cannot authorize this change.'),
+                $administrator ? null : ['retrySecurity' => true],
+            );
+        }
+
+        $targetId = $actorId;
+        $verifiedLogin = null;
+        if ($administrator) {
+            $targetId = filter_var($this->request->analyzeUnsafeString('targetId'), FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 1, 'max_range' => 65535],
+            ]);
+            $verifiedLogin = $this->request->analyzeUnsafeString('verifiedLogin');
+            if ($targetId === false || $verifiedLogin === null || $verifiedLogin === '' || mb_strlen($verifiedLogin) > 50) {
+                return $this->denied();
+            }
+        }
+
+        $peer = $this->request->getServer('REMOTE_ADDR');
+        $this->disableTotp->execute(new DisableTotpCommand(
+            $actorId,
+            $targetId,
+            $verifiedLogin,
+            filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer,
+            $session->getTotpSessionGeneration(),
+            $binding,
+            $proof,
+        ));
+        if ($administrator) {
+            return ActionResponse::ok('', ['authenticatorDisabled' => true]);
+        }
+
+        try {
+            $session->invalidate();
+        } catch (SPException) {
+            // The committed generation change also invalidates a surviving session record.
+        }
+        return ActionResponse::ok('', ['authenticatorDisabled' => true, 'url' => 'index.php?r=login/index']);
+    }
+
+    private function disableError(bool $administrator): ActionResponse
+    {
+        return ActionResponse::error(
+            __u('The authenticator could not be disabled. Check its status and sign in again before retrying.'),
+            $administrator ? null : ['retrySecurity' => true],
+        );
     }
 
     private function administratorRecovery(int $actorId, ?string $actorSessionGeneration, bool $reset): ActionResponse
@@ -226,10 +293,18 @@ final readonly class WebTotpRecovery
         $cookie = bin2hex(random_bytes(32));
         $version = null;
         $primaryAt = $factorAt = 0;
+        $purpose = TotpMutationPurpose::Regenerate;
+        $credentialRevision = null;
         $response = $this->login->doLogin(null, function (
-            int $userId, AuthType $provider, callable $loadKey, callable $loadUser
-        ) use ($pending, $usingRecoveryCode, &$version, &$primaryAt, &$factorAt, $cookie): LoginResponseDto {
+            int $userId, AuthType $provider, callable $loadKey, callable $loadUser, ?UserDto $user = null
+        ) use ($pending, $usingRecoveryCode, &$version, &$primaryAt, &$factorAt, &$purpose, &$credentialRevision, $cookie): LoginResponseDto {
             $primaryAt = time();
+            $credentialRevision = TotpMutationProof::credentialRevision($user?->pass);
+            $purpose = match (true) {
+                $usingRecoveryCode => TotpMutationPurpose::Recovery,
+                $provider === AuthType::Browser || $credentialRevision === null => TotpMutationPurpose::Regenerate,
+                default => TotpMutationPurpose::PasswordAndAuthenticator,
+            };
 
             return $this->sessions->completePending(
                 $pending, $userId, $provider, $loadKey, $loadUser,
@@ -255,8 +330,8 @@ final readonly class WebTotpRecovery
 
         $session->setTotpRecoveryProof(new TotpMutationProof(
             $version, $this->binding(),
-            $usingRecoveryCode ? TotpMutationPurpose::Recovery : TotpMutationPurpose::Regenerate,
-            $primaryAt, $factorAt
+            $purpose,
+            $primaryAt, $factorAt, $credentialRevision,
         ));
         $this->persistCompletedSession($session, $cookie);
 
@@ -306,8 +381,8 @@ final readonly class WebTotpRecovery
                 );
                 $session->setTotpRecoveryProof(new TotpMutationProof(
                     $verified, $this->binding(),
-                    $usingRecoveryCode ? TotpMutationPurpose::Recovery : TotpMutationPurpose::Regenerate,
-                    $claim['issued'], $factorAt,
+                    $usingRecoveryCode ? TotpMutationPurpose::Recovery : TotpMutationPurpose::PasswordAndAuthenticator,
+                    $claim['issued'], $factorAt, TotpMutationProof::credentialRevision($user->pass),
                 ));
                 $this->persistSession($session);
 

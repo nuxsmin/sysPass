@@ -169,7 +169,7 @@ final class SessionLifecycleHandler
             $saved = session_commit();
 
             return $saved && !$warned;
-        } catch (\Throwable) {
+        } catch (\Throwable) { // @phpstan-ignore catch.neverThrown (A user-defined session save handler can throw.)
             return false;
         } finally {
             restore_error_handler();

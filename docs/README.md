@@ -14,6 +14,7 @@ also contain migration targets that require source verification.
 | Browser tests | [Smoke suite](agents/ui-smoke-suite.md), [workflow observations](agents/ui-workflow-tests.md), [harness](../tests/ui/README.md) |
 | Inventories | [Application intents](agents/use-case-inventory.md), [UI interactions](agents/ui-interaction-inventory.md) |
 | Security | [Disclosure](../SECURITY.md), [implementation guidance](agents/security.md), [master-password rotation](master-password-change.md) |
+| Authenticator | [Disable and reset](operations/offline-totp-restore.md#disable-an-authenticator), [offline restore](operations/offline-totp-restore.md) |
 | Tracker | [Operations](agents/issue-tracker.md), [labels](agents/triage-labels.md) |
 | Presentation | [Web UI interaction guidelines](agents/web-ui.md), [brand identity](agents/brand-identity.md) |
 | Maintenance | [Documentation workflow](agents/documentation.md) |

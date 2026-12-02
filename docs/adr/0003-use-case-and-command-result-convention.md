@@ -42,6 +42,8 @@ The migration introduced use cases as the application entry point and moved requ
 - Passing `null` as the message reproduces a message-less legacy event. Receiver extras such as `userId`, `userProfileId`, `userGroupId` and `notify` stay on the `EventMessage`.
 - No event is emitted when the operation fails.
 
+See [ADR-0014](0014-commit-totp-disable-with-its-audit.md) for the TOTP disable exception.
+
 ### Failures at the boundary
 
 - A use case signals failure with a context exception that extends `SP\Domain\Core\Exceptions\SPException`, using a stable code and an untranslated message key (ADR-0002).

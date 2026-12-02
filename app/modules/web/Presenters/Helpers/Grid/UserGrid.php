@@ -174,7 +174,7 @@ final class UserGrid extends GridBase
                     $gridData->setRowAddition(
                         $user->id,
                         DataGridInterface::ROW_SLOT_ACTIONS,
-                        $this->getTotpActions($user->login, $status, $csrf)
+                        $this->getTotpActions($user->login, $status, $csrf, (bool)$user->isDisabled)
                     );
                 }
             }
@@ -206,10 +206,19 @@ final class UserGrid extends GridBase
         return $gridData;
     }
 
-    private function getTotpActions(string $login, string $status, string $csrf): array
+    private function getTotpActions(string $login, string $status, string $csrf, bool $disabled): array
     {
         $actions = [];
         if ($status === 'active') {
+            if (!$disabled) {
+                $actions[] = [
+                    'name' => 'disable-user',
+                    'label' => __('Disable authenticator'),
+                    'confirmLabel' => __('Disable authenticator'),
+                    'confirm' => sprintf(__('The authenticator and recovery codes for %s will stop working. Their web sessions will end, and they can sign in without an authenticator. Confirm only after verifying the user’s identity.'), $login),
+                    'success' => sprintf(__('Authenticator disabled for %s.'), $login),
+                ];
+            }
             $actions[] = [
                 'name' => 'revoke-codes',
                 'label' => __('Revoke recovery codes'),

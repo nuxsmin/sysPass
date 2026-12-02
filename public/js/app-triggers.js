@@ -243,6 +243,28 @@ sysPass.Triggers = function (log) {
         form.querySelector("[data-totp-progress]").textContent = "";
     };
 
+    const disableOwnTotp = function (form) {
+        const error = form.querySelector("[data-totp-disable-error]");
+        error.hidden = true;
+        const opts = sysPassApp.requests.getRequestOpts();
+        opts.url = form.getAttribute("action");
+        opts.method = "post";
+        opts.useLoading = false;
+        opts.data = Object.fromEntries(new FormData(form));
+        opts.data.action = "disable";
+        const finish = function (result) {
+            resetTotpManagement(form);
+            if (result?.status === 0 && result.data?.authenticatorDisabled && result.data?.url) {
+                window.location.assign(result.data.url);
+            } else if (form.isConnected) {
+                error.textContent = typeof result?.description === "string" ? result.description : form.dataset.failure;
+                error.hidden = false;
+                error.focus();
+            }
+        };
+        sysPassApp.requests.getActionCall(opts, finish, finish);
+    };
+
     const updateUserTotp = function (button) {
         const controls = button.closest("[data-totp-controls]");
         const row = controls.closest("tr");
@@ -286,7 +308,9 @@ sysPass.Triggers = function (log) {
                 }
 
                 const reset = action === "reset-user";
-                if (result?.status !== 0 || !(reset ? result.data?.resetPending : result.data?.codesRevoked)) {
+                const disabled = action === "disable-user";
+                const successProperty = disabled ? "authenticatorDisabled" : (reset ? "resetPending" : "codesRevoked");
+                if (result?.status !== 0 || !result.data?.[successProperty]) {
                     const message = typeof result?.description === "string" && result.description;
                     sysPassApp.msg.error(message || controls.dataset.failure, noticeOptions);
                     return;
@@ -326,7 +350,7 @@ sysPass.Triggers = function (log) {
                 csrf: controls.dataset.csrf,
                 targetId,
                 verifiedLogin: login,
-                confirmReset: "yes"
+                [action === "disable-user" ? "confirmDisable" : "confirmReset"]: "yes"
             };
             sysPassApp.requests.getActionCall(opts, finish, finish);
         };
@@ -394,6 +418,11 @@ sysPass.Triggers = function (log) {
             this.querySelector("[data-totp-progress]").textContent = this.dataset.pending;
             this.setAttribute("data-totp-pending", "");
             this.querySelectorAll("button[type='submit']").forEach(button => button.setAttribute("aria-disabled", "true"));
+            if (this.hasAttribute("data-totp-disable")) {
+                e.preventDefault();
+                disableOwnTotp(this);
+                return;
+            }
             $(window).one("pageshow", () => resetTotpManagement(this));
         }).on("click", "button.btn-action[data-onclick][type='button']" +
             ",li.btn-action[data-onclick]" +

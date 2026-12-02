@@ -51,3 +51,17 @@ Once administrator access is restored and Web recovery is enabled, open **Access
 Users manage their authenticator and generate replacement recovery codes under **User preferences → Security**. The recovery-code sign-in notice opens Security directly. Regeneration requires recent primary and second-factor verification within five minutes. Routine session ID rotation preserves open recovery forms while that proof is valid. Generating a new set immediately invalidates the previous set. Save the new codes when they appear, then choose **Back to Security**.
 
 The reset also invalidates that User's existing authenticated and pending Web sessions. They must sign in again and confirm a new authenticator. Clearing the enrollment requirement leaves the old sessions invalid.
+
+### Disable an authenticator
+
+When Web recovery is enabled, **User preferences → Security** offers **Disable authenticator** for an active enrollment. Sign in with a password and a live authenticator code and return to Security within five minutes. Confirm that the authenticator and recovery codes will stop working and that every Web session, including the current one, will end. The next sign-in can complete with primary authentication alone.
+
+In **Access Management → Users**, an application administrator can choose **Disable authenticator** for another enabled User with an active enrollment. The administrator signs in with their own password and authenticator within the same five-minute window, verifies the target's identity, and confirms the action. Administrators use Security for their own enrollment, including the last enabled administrator. Disabling an enrollment leaves account status, roles, and the acting administrator's sessions intact when the target is another User. Use **Reset authenticator** when the User must enroll again at the next sign-in.
+
+Disable requires a sysPass or LDAP password sign-in. Browser-only sign-in has no supported disable procedure because this flow requires fresh password verification. A change to the User's stored password verifier or a pending forced password change invalidates authorization to disable. LDAP changes made outside sysPass are reflected here when the local verifier is synchronized. Until then the five-minute proof deadline applies.
+
+Both disable actions require HTTPS. The audit action `totp.disable` records the actor, target, authorization path and outcome. Enrollment removal, recovery-code invalidation, Web session generation and audit commit together. Existing authenticated and pending Web sessions fail their next generation check, and a request that has already passed this check may finish. API tokens and CLI access are outside the Web session revocation.
+
+A rejected or rolled-back action leaves the enrollment unchanged. After a lost response, refresh the target's status or consult the audit before retrying. Absent or inactive enrollments and enrollments awaiting reset completion are ineligible. A repeated request after a successful disable produces no second audit event.
+
+This checkout's Web login policy supports optional TOTP and reset-driven enrollment. The installation-wide mandatory policy is tracked in [ADR-0013](../adr/0013-integrate-totp-and-retire-plugins.md). Any future mandatory policy must hide both disable actions and deny them inside the same transaction that locks the authoritative policy state for policy updates.

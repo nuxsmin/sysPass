@@ -32,4 +32,6 @@ enum TotpMutationPurpose
     case Recovery;
     case Regenerate;
     case Replace;
+    case PasswordAndAuthenticator;
+    case Disable;
 }

@@ -30,4 +30,11 @@ final readonly class TotpResetUser
     {
         return $this->isEnabledAdministrator() && $activeEnrollment && $codesRevoked && !$resetPending;
     }
+
+    public function mayDisable(self $target, ?string $verifiedLogin): bool
+    {
+        return !$target->disabled && ($verifiedLogin === null
+            ? $this->id === $target->id
+            : $this->mayReset($target, $verifiedLogin));
+    }
 }

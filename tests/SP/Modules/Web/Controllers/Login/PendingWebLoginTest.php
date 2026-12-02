@@ -72,7 +72,9 @@ use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
 use SP\Domain\Totp\Ports\TotpSeedConfirmation;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpAdministratorReset;
+use SP\Domain\Totp\Ports\TotpEnrollmentDisable;
 use SP\Domain\Totp\Ports\TotpAdministratorCodeRevocation;
+use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
@@ -834,6 +836,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $recovery->expects(self::once())->method('regenerate')->with(7, $binding, $proof)->willReturn($issued);
         $state = self::createStub(WebTotpRecoveryRepository::class);
         $state->method('hasEnrollment')->willReturn(true);
+        $enrollment = self::createStub(TotpEnrollmentRepository::class);
+        $enrollment->method('find')->willReturn(new TotpEnrollment(7, true, 'synthetic enrolled seed'));
         $requests = $browser
             ? ['preferences', 'preferences-fallback', 'configuration', 'options', null, true, false]
             : ['options', true, false];
@@ -864,6 +868,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     Context::class => new Session(),
                     SessionHandlerInterface::class => null,
                     TotpRecoveryRepository::class => $recovery,
+                    TotpEnrollmentRepository::class => $enrollment,
                     WebTotpRecoveryRepository::class => $state,
                     'webTotpRecoveryEnabled' => true,
                 ],
@@ -1181,7 +1186,81 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
     }
 
-    private function startRecoveryAdministratorSession(): void
+    #[TestWith(['disable', 'fresh', true, true, true, true])]
+    #[TestWith(['disable-user', 'fresh', true, true, true, true])]
+    #[TestWith(['disable', 'missing', true, true, true, false])]
+    #[TestWith(['disable-user', 'expired', true, true, true, false])]
+    #[TestWith(['disable', 'recovery', true, true, true, false])]
+    #[TestWith(['disable', 'fresh', false, true, true, false])]
+    #[TestWith(['disable-user', 'fresh', true, false, true, false])]
+    #[TestWith(['disable-user', 'fresh', true, true, false, false])]
+    #[TestWith(['disable-user', 'fresh', true, true, true, false, false])]
+    #[TestWith(['disable', 'fresh', true, true, true, true, false])]
+    #[TestWith(['disable-user', 'fresh', true, true, true, false, true, '7'])]
+    public function testDisableRequiresHttpsCsrfConfirmationAndFreshProof(
+        string $action, string $evidence, bool $https, bool $csrf, bool $confirmed, bool $allowed,
+        bool $administrator = true,
+        string $suppliedTargetId = '8',
+    ): void {
+        $this->startRecoveryAdministratorSession($administrator);
+        $session = new Session();
+        $session->initialize();
+        $token = bin2hex(random_bytes(32));
+        $session->setTotpRecoveryCsrf($token);
+        $now = time();
+        if ($evidence !== 'missing') {
+            $session->setTotpRecoveryProof(new TotpMutationProof(
+                TotpRecoveryVersion::initial(7),
+                hash('sha256', session_id()),
+                $evidence === 'recovery' ? TotpMutationPurpose::Recovery : TotpMutationPurpose::PasswordAndAuthenticator,
+                $evidence === 'expired' ? $now - 301 : $now,
+                $now,
+                TotpMutationProof::credentialRevision('synthetic verifier'),
+            ));
+        }
+        Session::close();
+        $disable = $this->createMock(TotpEnrollmentDisable::class);
+        $disable->expects($allowed ? self::once() : self::never())->method('disable')->with(self::callback(
+            static fn(DisableTotpCommand $command): bool => $command->actorId === 7
+                && $command->targetId === ($action === 'disable' ? 7 : 8)
+                && $command->verifiedLogin === ($action === 'disable' ? null : 'verified-user')
+        ))->willReturn(true);
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], [
+                'action' => $action,
+                'csrf' => $csrf ? $token : 'invalid',
+                'targetId' => $suppliedTargetId,
+                'verifiedLogin' => 'verified-user',
+                'confirmDisable' => $confirmed ? 'yes' : '',
+            ], [], [
+                'HTTP_USER_AGENT' => 'synthetic agent',
+                'REMOTE_ADDR' => '127.0.0.1',
+                'HTTPS' => $https ? 'on' : 'off',
+            ]),
+            [
+                Context::class => new Session(),
+                SessionHandlerInterface::class => null,
+                WebTotpRecoveryRepository::class => self::createStub(WebTotpRecoveryRepository::class),
+                TotpEnrollmentDisable::class => $disable,
+                'webTotpRecoveryEnabled' => true,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $body = json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($allowed ? 'OK' : 'ERROR', $body['status']);
+        self::assertSame($allowed ? true : null, $body['data']['authenticatorDisabled'] ?? null);
+        if ($allowed && $action === 'disable') {
+            self::assertSame('index.php?r=login/index', $body['data']['url']);
+        }
+    }
+
+    private function startRecoveryAdministratorSession(bool $administrator = true): void
     {
         $session = $this->beginPending(PendingLoginStep::Challenge);
         (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
@@ -1189,8 +1268,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
             7,
             AuthType::Database,
             static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
-            function () use ($session): LoginResponseDto {
-                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => true]));
+            function () use ($session, $administrator): LoginResponseDto {
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => $administrator]));
                 $session->setUserProfile($this->getUserProfile());
 
                 return new LoginResponseDto(LoginStatus::OK);
