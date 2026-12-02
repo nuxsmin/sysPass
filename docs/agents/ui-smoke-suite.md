@@ -21,6 +21,15 @@ the run-owned network. The runner removes it with the other run resources.
 AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
 
+Run the self-service disable retry separately because it consumes the synthetic
+administrator enrollment. This checks a rejected CSRF token, the pending state,
+duplicate-submit suppression and the sign-in redirect.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
 This partial selection creates active administrator and demo enrollments and an
 inactive restricted-user enrollment in the runner-owned database. The trusted HTTP
 selection also creates a dedicated unenrolled user for the full-session logout test.

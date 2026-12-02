@@ -31,7 +31,7 @@ test('the test server rejects an untrusted identity header', async ({ playwright
   }
 });
 
-async function submitPrimary(page: Page, credential: FixtureCredential, step?: 'challenge' | 'enrollment'): Promise<{ status: string; description: string } | null> {
+async function submitPrimary(page: Page, credential: FixtureCredential, step?: 'challenge' | 'enrollment' | 'index'): Promise<{ status: string; description: string } | null> {
   const login = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === 'login/login');
   await page.goto('/index.php?r=login/index&loggedOut=1');
   await page.waitForFunction("typeof sysPassApp !== 'undefined' && sysPassApp.config?.PKI?.AVAILABLE === true");
@@ -44,7 +44,7 @@ async function submitPrimary(page: Page, credential: FixtureCredential, step?: '
   expect(response.status()).toBe(200);
   if (step) {
     try {
-      await page.waitForURL(new RegExp(`r=login(?:%2F|/)${step}`));
+      await page.waitForURL(step === 'index' ? /r=index$/ : new RegExp(`r=login(?:%2F|/)${step}`));
     } catch {
       const reason = await page.evaluate(() => {
         const text = document.querySelector('#toast-container')?.textContent ?? '';
@@ -107,6 +107,54 @@ async function openAuthenticatorRecovery(page: Page): Promise<void> {
   await expect(page.getByRole('tabpanel', { name: 'Security' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Regenerate recovery codes' })).toBeVisible();
   await expect(page.locator('input[name="confirmReset"]')).toHaveCount(0);
+}
+
+async function verifyRecoveryPreferences(page: Page): Promise<void> {
+  await openAuthenticatorRecovery(page);
+  const recoveryPanel = page.getByRole('tabpanel', { name: 'Security' });
+  await expect(recoveryPanel.getByRole('heading', { name: 'Authenticator recovery', level: 2 })).toBeVisible();
+  const regenerate = recoveryPanel.getByRole('region', { name: 'Recovery codes', exact: true })
+    .getByRole('button', { name: 'Regenerate recovery codes' });
+  await expect(regenerate).toBeVisible();
+  const disableGroup = recoveryPanel.getByRole('region', { name: 'Disable authenticator' });
+  await expect(disableGroup.getByRole('heading', { name: 'Disable authenticator', level: 3 })).toBeVisible();
+  if (provider === 'browser') {
+    await expect(disableGroup.getByRole('button')).toHaveCount(0);
+  } else {
+    const acknowledgement = disableGroup.getByRole('checkbox', { name: /invalidate my recovery codes.*all Web sessions/ });
+    const disable = disableGroup.getByRole('button', { name: 'Disable authenticator' });
+    await expect(acknowledgement).not.toBeChecked();
+    await expect(disable).toBeEnabled();
+    await disable.click();
+    await expect(acknowledgement).toBeFocused();
+    await expect(acknowledgement).not.toBeChecked();
+    await disableGroup.getByText(/^I understand/).click();
+    await expect(acknowledgement).toBeChecked();
+    await acknowledgement.press('Space');
+    await expect(acknowledgement).not.toBeChecked();
+    await expect(acknowledgement).toHaveCSS('outline-style', 'solid');
+  }
+  const originalViewport = page.viewportSize()!;
+  try {
+    // At 200% zoom a 1440px-wide desktop has a 720 CSS pixel layout viewport.
+    for (const width of [375, 768, 1440, 720]) {
+      await page.setViewportSize({ width, height: originalViewport.height });
+      expect(await recoveryPanel.evaluate(panel => panel.scrollWidth <= panel.clientWidth),
+        `Security panel at ${width}px`).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `Page at ${width}px`).toBe(true);
+    }
+  } finally {
+    await page.setViewportSize(originalViewport);
+  }
+  await regenerate.focus();
+  page.once('dialog', async dialog => {
+    expect(dialog.message()).toContain('invalidate the existing codes');
+    await dialog.dismiss();
+  });
+  await page.keyboard.press('Enter');
+  await expect(regenerate).toBeFocused();
+  await expect(page.locator('li code')).toHaveCount(0);
 }
 
 async function postEnrollment(page: Page, csrf: string, action: 'start' | 'confirm', code = ''): Promise<string> {
@@ -320,7 +368,61 @@ test('trusted HTTP full-session logout stays signed out without TOTP', async ({ 
   }
 });
 
+test('self-service disable clears an error, prevents duplicate submission and returns to sign-in', async ({ page }) => {
+  test.skip(provider !== 'local' || process.env.SP_UI_DISABLE_CHECK !== '1', 'Uses a fresh local synthetic enrollment');
+  await primaryLogin(page);
+  await page.locator('input[name="verificationCode"]').fill(authenticatorCode(FIXTURE.totpSeed));
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL(/r=index$/);
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+  await openAuthenticatorRecovery(page);
+  const form = page.locator('form[data-totp-disable]');
+  const acknowledgement = form.getByRole('checkbox');
+  const disable = form.getByRole('button', { name: 'Disable authenticator' });
+  const recoveryRoute = (url: URL) => url.searchParams.get('r') === 'login/recovery';
+  let rejectedPosts = 0;
+  await page.route(recoveryRoute, route => {
+    rejectedPosts++;
+    const body = new URLSearchParams(route.request().postData() ?? '');
+    body.set('csrf', 'invalid');
+    return route.continue({ postData: body.toString() });
+  }, { times: 1 });
+  await acknowledgement.check();
+  await disable.click();
+  await expect(form.getByRole('alert')).toBeFocused();
+  await expect(disable).toBeEnabled();
+  expect(rejectedPosts).toBe(1);
+
+  let posts = 0;
+  let release!: () => void;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  await page.route(recoveryRoute, async route => {
+    if (route.request().method() === 'POST') {
+      posts++;
+      await hold;
+    }
+    await route.continue();
+  });
+  try {
+    await expect(acknowledgement).toBeChecked();
+    await disable.click();
+    await expect.poll(() => posts).toBe(1);
+    await expect(disable).toHaveAttribute('aria-disabled', 'true');
+    await expect(form.getByRole('status')).toHaveText('Disabling authenticator…');
+    await expect(form.getByRole('alert')).toBeHidden();
+    await disable.evaluate((button: HTMLButtonElement) => button.form!.requestSubmit(button));
+    await expect(disable).toHaveAttribute('aria-disabled', 'true');
+  } finally {
+    release();
+  }
+  await page.waitForURL(/r=login\/index/);
+  expect(posts).toBe(1);
+  await expect(page.locator('#box-login')).toBeVisible();
+  await submitPrimary(page, ADMIN_CREDENTIALS, 'index');
+});
+
 test('challenge, recovery-code sign-in, and reset re-enrollment protect Web access', async ({ page, browser, baseURL }) => {
+  test.skip(process.env.SP_UI_DISABLE_CHECK === '1', 'The focused self-disable scenario consumes this enrollment');
   test.setTimeout(provider === 'local' ? 120_000 : 90_000);
   if (!baseURL) throw new Error('Missing runner-owned origin');
   await primaryLogin(page);
@@ -404,6 +506,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   }
 
   await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+  await verifyRecoveryPreferences(page);
   const accessManager = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === 'accessManager/index');
   await page.locator('#btn-5002').click();
   const accessManagerResponse = await accessManager;
@@ -572,15 +675,6 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(results).not.toHaveAttribute('data-item-id', previousUser!);
   }
   await openAuthenticatorRecovery(page);
-  const regenerate = page.getByRole('button', { name: 'Regenerate recovery codes' });
-  await regenerate.focus();
-  page.once('dialog', async dialog => {
-    expect(dialog.message()).toContain('invalidate the existing codes');
-    await dialog.dismiss();
-  });
-  await page.keyboard.press('Enter');
-  await expect(regenerate).toBeFocused();
-  await expect(page.locator('li code')).toHaveCount(0);
   const codeHeaders = await submitRecoveryForm(page, 'Regenerate recovery codes');
   expect(codeHeaders['content-security-policy']).toContain("script-src 'none'");
   await expect(page.locator('li code')).toHaveCount(10);

@@ -8019,3 +8019,35 @@ msgstr "Código del autenticador"
 #: app/modules/web/Presenters/TotpRecoveryPage.php
 msgid "Recovery code"
 msgstr "Código de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Authenticator recovery"
+msgstr "Recuperación del autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Disable authenticator"
+msgstr "Desactivar el autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "After disabling your authenticator, you can sign in without an authenticator code."
+msgstr "Después de desactivar el autenticador, puedes iniciar sesión sin un código del autenticador."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "I understand that disabling my authenticator will invalidate my recovery codes and sign me out of all Web sessions."
+msgstr "Entiendo que al desactivar mi autenticador se invalidarán mis códigos de recuperación y se cerrarán todas mis sesiones web."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Recovery codes"
+msgstr "Códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "If you regenerate recovery codes, all existing recovery codes will stop working."
+msgstr "Si generas nuevos códigos de recuperación, todos los códigos de recuperación anteriores dejarán de funcionar."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Regenerate recovery codes"
+msgstr "Generar nuevos códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Regenerate recovery codes and invalidate the existing codes?"
+msgstr "¿Quieres generar nuevos códigos de recuperación e invalidar los códigos actuales?"

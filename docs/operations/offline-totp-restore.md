@@ -54,7 +54,9 @@ The reset also invalidates that User's existing authenticated and pending Web se
 
 ### Disable an authenticator
 
-When Web recovery is enabled, **User preferences → Security** offers **Disable authenticator** for an active enrollment. Sign in with a password and a live authenticator code and return to Security within five minutes. Confirm that the authenticator and recovery codes will stop working and that every Web session, including the current one, will end. The next sign-in can complete with primary authentication alone.
+When Web recovery is enabled, **User preferences → Security** offers **Disable authenticator** for an active enrollment. Sign in with a sysPass or LDAP password and a live authenticator code and return to Security within five minutes. Select the required acknowledgement and choose **Disable authenticator**. The acknowledgement applies to that submission. On success, sysPass removes the enrollment and recovery codes and ends every Web session for the user, including the current one. The next sign-in can complete with primary authentication alone.
+
+The **Recovery codes** section offers **Regenerate recovery codes** when the current sign-in authorizes it. Confirm the prompt to issue a fresh set and invalidate all previously issued codes. Cancelling the prompt leaves the current set valid.
 
 In **Access Management → Users**, an application administrator can choose **Disable authenticator** for another enabled User with an active enrollment. The administrator signs in with their own password and authenticator within the same five-minute window, verifies the target's identity, and confirms the action. Administrators use Security for their own enrollment, including the last enabled administrator. Disabling an enrollment leaves account status, roles, and the acting administrator's sessions intact when the target is another User. Use **Reset authenticator** when the User must enroll again at the next sign-in.
 

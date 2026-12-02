@@ -132,6 +132,65 @@
   clip-path: inset(50%);
 }
 
+.sp-totp-recovery-title,
+.sp-totp-recovery-group h3 {
+  margin: 0 0 var(--sp-space-2);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+#content .sp-totp-recovery-title {
+  height: auto;
+  font-size: 1.25rem;
+}
+
+.sp-totp-recovery-group {
+  margin-block: var(--sp-space-4);
+  overflow-wrap: anywhere;
+}
+.sp-totp-recovery-group h3 {
+  font-size: 1rem;
+}
+.sp-totp-recovery-group p {
+  margin-block: 0 var(--sp-space-2);
+}
+.sp-totp-recovery-group + .sp-totp-recovery-group {
+  padding-block-start: var(--sp-space-4);
+  border-block-start: 1px solid var(--sp-border);
+}
+.sp-totp-recovery-group .sp-totp-form-action {
+  max-width: 100%;
+  margin-block-end: var(--sp-space-1);
+}
+
+#content .sp-totp-acknowledgement {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-space-2);
+  width: fit-content;
+  max-width: 100%;
+  min-height: 24px;
+  margin-block-end: var(--sp-space-3);
+  cursor: pointer;
+}
+#content .sp-totp-acknowledgement input {
+  flex: none;
+  width: auto;
+  margin: 3px 0 0;
+}
+#content .sp-totp-acknowledgement input:focus-visible {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+
+.mdl-button.sp-btn-secondary.sp-totp-disable-action {
+  color: var(--sp-error) !important;
+}
+.mdl-button.sp-btn-secondary.sp-totp-disable-action:hover, .mdl-button.sp-btn-secondary.sp-totp-disable-action:focus-visible {
+  background-color: var(--sp-error-bg) !important;
+}
+
 dialog.sp-confirmation {
   box-sizing: border-box;
   width: 100%;
