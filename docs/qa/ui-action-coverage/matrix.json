@@ -23625,9 +23625,9 @@
       "binding_id": "UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION",
       "backend_action_id": "ACT-GET-CUSTOMFIELD-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Show the error, refresh the active tab, and preserve the selected fields in persisted state.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "User confirmed intended contract on 2026-12-02. Synthetic browser evidence does not establish live backend rollback; REQ-ACT-GET-CUSTOMFIELD-DELETE-PRESERVATION-PHP-DB remains open for persistence evidence."
     },
     {
       "id": "SCN-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK",
@@ -45640,18 +45640,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-ERROR"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-ERROR",
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-ERROR-CURRENT"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-ERROR-CURRENT",
+        "EV-TAG-DELETE-ROW-REJECTION-REVIEWED",
+        "EV-TAG-DELETE-ROW-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -45677,16 +45678,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAG-DELETE-ROW-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-TAG-DELETE-ROW-CANCEL-REVIEWED",
+        "EV-TAG-DELETE-ROW-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -45859,13 +45863,17 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR"
+      ],
+      "evidence_ids": [
+        "EV-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR-REVIEWED",
+        "EV-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -60236,6 +60244,40 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1571
+      },
+      "case": "bulk Custom field delete reconciles a synthetic ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Selects two synthetic custom fields and confirms the rendered bulk action; checks GET with both IDs, an intercepted ERROR envelope, error feedback, no success toast, active-tab refresh, and fixture preservation by independent search. Interception does not establish backend rejection or rollback.",
+      "mocking": "Intercepted delete response; independent live fixture read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-TAG-DELETE-ROW-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1669
+      },
+      "case": "Tag delete cancellation preserves the tag",
+      "layer": "browser_wiring",
+      "assertions": "Dismisses the rendered tag row confirmation, checks cancellation feedback, no delete or refresh request, no success toast, and the same tag ID and name in the grid and independent authorized search.",
+      "mocking": "Live fixture; no delete is sent by the cancelled control.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING"
       ]
     }
   ],
@@ -114929,6 +114971,114 @@
       "case_titles": [
         "bulk Custom field delete removes selected fields"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR-REVIEWED",
+      "type": "source_inspection",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1571
+      },
+      "detail": "Selects two synthetic custom fields and confirms the rendered bulk action; checks GET with both IDs, an intercepted ERROR envelope, error feedback, no success toast, active-tab refresh, and fixture preservation by independent search. Interception does not establish backend rejection or rollback.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-SELECTION-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-SELECTION-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1571
+      },
+      "detail": "Selects two synthetic custom fields and confirms the rendered bulk action; checks GET with both IDs, an intercepted ERROR envelope, error feedback, no success toast, active-tab refresh, and fixture preservation by independent search. Interception does not establish backend rejection or rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Custom field delete reconciles a synthetic ERROR outcome"
+      ]
+    },
+    {
+      "id": "EV-TAG-DELETE-ROW-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "test_id": "TEST-TAG-DELETE-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1669
+      },
+      "detail": "Dismisses the rendered tag row confirmation, checks cancellation feedback, no delete or refresh request, no success toast, and the same tag ID and name in the grid and independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-DELETE-ROW-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "test_id": "TEST-TAG-DELETE-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1669
+      },
+      "detail": "Dismisses the rendered tag row confirmation, checks cancellation feedback, no delete or refresh request, no success toast, and the same tag ID and name in the grid and independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag delete cancellation preserves the tag"
+      ]
+    },
+    {
+      "id": "EV-TAG-DELETE-ROW-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "test_id": "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 10
+      },
+      "detail": "Rendered row dispatch and confirmation; intercepted synthetic ERROR response, active-tab refresh, error feedback, no success toast and independent tag search. Interception does not demonstrate a live backend rejection or rollback.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-DELETE-ROW-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "test_id": "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 10
+      },
+      "detail": "Rendered row dispatch and confirmation; intercepted synthetic ERROR response, active-tab refresh, error feedback, no success toast and independent tag search. Interception does not demonstrate a live backend rejection or rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag delete reconciles the ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -123183,32 +123333,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -123249,16 +123379,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": true
     },
@@ -128732,6 +128852,44 @@
       "artifact_sha256": "6f41ec0b9344f32cbf04f799e7f662cc510eebabd17c4a7a853dcd14cef9ba39",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.e86sp2-20261202T143153Z/junit.xml",
       "case_artifact_sha256": "1c0b675727e0dcd3cce5e637d2e477728ea170b1812d75ba8489148af4f0c67a"
+    },
+    {
+      "id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-SELECTION-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout; 29 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. Rejection response is intercepted and does not prove backend rollback.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.x6k9Yq-20261202T163022Z/run-summary.json",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "external_run_id": "sp-ui-smoke.x6k9Yq-20261202T163022Z",
+      "artifact_sha256": "e25429e2b5c3ec3610427988be07b59a8ce1ceeb39bdaca99556a8dc9e2f60a8",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.x6k9Yq-20261202T163022Z/junit.xml",
+      "case_artifact_sha256": "12a32e8ef54fefa556df794eded005a018b93db07815edb1e6533c6a28b4bb7f"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-DELETE-ROW-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Review rerun on dirty checkout; selected spec only, 30 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. Rejection response is intercepted and does not prove backend rollback.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.gmWN0m-20261202T173013Z/run-summary.json",
+      "commit": "e993b6891a9e92c8f8f2a99c1f52c55b7555b63b",
+      "external_run_id": "sp-ui-smoke.gmWN0m-20261202T173013Z",
+      "artifact_sha256": "034a1e0f0808f9d85fb804bf3a0552852ef1e57fba6f1813c666afdc1c1d5065",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.gmWN0m-20261202T173013Z/junit.xml",
+      "case_artifact_sha256": "21b485d7a63c860eca37d0ebe94b0370b3ef02a7f5a124e0e14840d240e0f562"
     }
   ],
   "unmapped_routes": [
