@@ -715,3 +715,79 @@ test('Category delete removes a disposable category through the rendered row', a
     tracker.dispose();
   }
 });
+
+test('bulk Category delete cancellation preserves selected categories', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const names = [`E2E CAT A ${suffix}`, `E2E CAT B ${suffix}`];
+  const ids: string[] = [];
+  let security: { sk: string; csrf: string } | null = null;
+  let deletes = 0;
+  let refreshes = 0;
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() !== 'GET') return;
+    const action = parseActionRoute(request.url());
+    if (action === 'category/delete') deletes++;
+    if (action === 'itemManager/index') refreshes++;
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    security = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+    });
+    for (const name of names) {
+      const created = await page.request.post('/index.php?r=category/saveCreate', {
+        headers: { 'X-CSRF': security.csrf }, form: { name, sk: security.sk, isAjax: '1' },
+      });
+      expect(created.status()).toBe(200);
+      expect((await created.json()).status).toBe('OK');
+    }
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const grid = page.locator('#data-table-tblCategories');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    for (const name of names) {
+      const row = grid.locator('tr').filter({ hasText: name });
+      await expect(row).toHaveCount(1);
+      const id = await row.getAttribute('data-item-id');
+      expect(id).toMatch(/^\d+$/);
+      ids.push(id!);
+      await row.locator('label.mdl-checkbox').click();
+      await expect(row).toHaveClass(/is-selected/);
+    }
+    const control = panel.locator('[data-onclick="appMgmt/delete"][data-selection="#data-table-tblCategories"]');
+    await expect(control).toHaveAttribute('data-action-route', 'category/delete');
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    page.on('request', onRequest);
+    await panel.locator('#menu-tblCategories-menu-lower-right').click();
+    await control.click();
+    const dialog = page.locator('#orrsDiag');
+    await expect(dialog.locator('#alert-text')).toBeVisible();
+    const cancel = dialog.locator('#negative');
+    const label = await cancel.innerText();
+    expect(label.trim().length).toBeGreaterThan(0);
+    const since = Date.now();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+    await tracker.waitForQuiet(since);
+    expect(deletes).toBe(0);
+    expect(refreshes).toBe(0);
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+    const read = await page.request.get(`/index.php?r=category/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    for (const [index, id] of ids.entries()) {
+      expect(body.data.html).toContain(`data-item-id="${id}"`);
+      expect(body.data.html).toContain(names[index]!);
+    }
+  } finally {
+    page.off('request', onRequest);
+    if (security) for (const id of ids) await page.request.get(`/index.php?r=category/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    tracker.dispose();
+  }
+});

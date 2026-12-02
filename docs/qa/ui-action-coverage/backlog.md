@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel for category/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION
-- Traceability — REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-CANCEL-BROWSER-WIRING, GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for category/delete
 
 Resolve the exact missing evidence described for this scenario.
