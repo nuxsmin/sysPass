@@ -594,3 +594,56 @@ for (const outcome of ['cancel', 'ERROR', 'OK'] as const) {
     }
   });
 }
+
+test('Category delete cancellation preserves the category', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const id = String(FIXTURE.ids.categories.primary);
+  const name = FIXTURE.names.category;
+  let deletes = 0;
+  let refreshes = 0;
+  const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() !== 'GET') return;
+    const route = new URL(request.url()).searchParams.get('r');
+    if (route === `category/delete/${id}` || route === 'category/delete') deletes++;
+    if (parseActionRoute(request.url()) === 'itemManager/index') refreshes++;
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const security = await page.evaluate(() => (0, eval)('sysPassApp').sk.get());
+    const grid = page.locator('#data-table-tblCategories');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    const row = grid.locator(`tr[data-item-id="${id}"]`);
+    await expect(row).toContainText(name);
+    const control = row.locator('[data-onclick="appMgmt/delete"]');
+    await expect(control).toHaveAttribute('data-action-route', 'category/delete');
+    await expect(control).toHaveAttribute('data-item-id', id);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    page.on('request', onRequest);
+    await control.click();
+    const dialog = page.locator('#orrsDiag');
+    await expect(dialog.locator('#alert-text')).toBeVisible();
+    const cancel = dialog.locator('#negative');
+    const label = await cancel.innerText();
+    expect(label.trim().length).toBeGreaterThan(0);
+    const since = Date.now();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+    await tracker.waitForQuiet(since);
+    expect(deletes).toBe(0);
+    expect(refreshes).toBe(0);
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    await expect(row).toContainText(name);
+    const read = await page.request.get(`/index.php?r=category/search&sk=${encodeURIComponent(security)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    expect(body.data.html).toContain(`data-item-id="${id}"`);
+    expect(body.data.html).toContain(name);
+  } finally {
+    page.off('request', onRequest);
+    tracker.dispose();
+  }
+});
