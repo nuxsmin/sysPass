@@ -45839,16 +45839,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-DELETE-SELECTION-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2",
+        "EV-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-REVIEWED",
+        "EV-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bc96b98dc8e13bc3e9e3feb154b4d83169e56b19"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
@@ -45870,16 +45873,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-DELETE-SELECTION-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2",
+        "EV-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-REVIEWED",
+        "EV-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bc96b98dc8e13bc3e9e3feb154b4d83169e56b19"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
@@ -60212,6 +60218,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-DELETE-SELECTION-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1478
+      },
+      "case": "bulk Custom field delete removes selected fields",
+      "layer": "browser_wiring",
+      "assertions": "Creates and selects two synthetic custom fields, confirms the rendered bulk action, checks the live GET with both IDs, OK response, success toast and active-tab refresh, then independently searches for absence of both IDs and names.",
+      "mocking": "Live backend with synthetic fixtures and independent authorized custom field search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -114867,6 +114891,44 @@
       "case_titles": [
         "bulk Custom field delete cancellation preserves selected fields"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "bc96b98dc8e13bc3e9e3feb154b4d83169e56b19",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-SELECTION-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1478
+      },
+      "detail": "Creates and selects two synthetic custom fields, confirms the rendered bulk action, checks the live GET with both IDs, OK response, success toast and active-tab refresh, then independently searches for absence of both IDs and names.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "bc96b98dc8e13bc3e9e3feb154b4d83169e56b19",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-SELECTION-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-SELECTION-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1478
+      },
+      "detail": "Creates and selects two synthetic custom fields, confirms the rendered bulk action, checks the live GET with both IDs, OK response, success toast and active-tab refresh, then independently searches for absence of both IDs and names.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Custom field delete removes selected fields"
+      ]
     }
   ],
   "gaps": [
@@ -123191,32 +123253,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
       "blocking_ids": [],
       "security": true
     },
@@ -128652,6 +128694,44 @@
       "artifact_sha256": "5103d4b86fea4e66446b8c6877619d52430617e0114ec389e382f041932068a2",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.wFlsWL-20261202T141925Z/junit.xml",
       "case_artifact_sha256": "33722612b77abc8a455e5d4811a119ba39c8b1df3b1e7ac3ad7ee20c1b627b58"
+    },
+    {
+      "id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-SELECTION-RED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 27,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout. Before repository binding fix, bulk custom field delete returned ERROR instead of OK. Fixture resources and captured volume removed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.2mpNAy-20261202T142805Z/run-summary.json",
+      "commit": "bc96b98dc8e13bc3e9e3feb154b4d83169e56b19",
+      "external_run_id": "sp-ui-smoke.2mpNAy-20261202T142805Z",
+      "artifact_sha256": "4dd9d1804fa61223ce0b03d525aa31ae83635d32c0de677816f5d56ba2977d07",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.2mpNAy-20261202T142805Z/junit.xml",
+      "case_artifact_sha256": "13d02efd0f63d3bc55ff14b59dd67485b30df7103f574373e62b67314c21e5e8"
+    },
+    {
+      "id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-SELECTION-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout. After repository array-binding fix, 28 browser cases and 357 harness tests passed. Fixture resources and captured volume removed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.e86sp2-20261202T143153Z/run-summary.json",
+      "commit": "bc96b98dc8e13bc3e9e3feb154b4d83169e56b19",
+      "external_run_id": "sp-ui-smoke.e86sp2-20261202T143153Z",
+      "artifact_sha256": "6f41ec0b9344f32cbf04f799e7f662cc510eebabd17c4a7a853dcd14cef9ba39",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.e86sp2-20261202T143153Z/junit.xml",
+      "case_artifact_sha256": "1c0b675727e0dcd3cce5e637d2e477728ea170b1812d75ba8489148af4f0c67a"
     }
   ],
   "unmapped_routes": [

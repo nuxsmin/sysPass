@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for customField/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION
-- Traceability — REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for customField/delete
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
@@ -323,19 +310,6 @@ After the rendered binding writes, read back the resulting state through an inde
 - Sources — app/modules/web/Controllers/ItemPreset/DeleteController.php, public/js/app-actions.js, tests/ui/specs/itemMetadataDelete.write.spec.ts
 - Blockers — —
 - Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for customField/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION
-- Traceability — REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/CustomField/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for tag/delete
 
