@@ -1388,3 +1388,89 @@ test('Custom field delete removes a disposable field through the rendered row', 
     tracker.dispose();
   }
 });
+
+test('bulk Custom field delete cancellation preserves selected fields', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const names = [`E2E FIELD A ${suffix}`, `E2E FIELD B ${suffix}`];
+  const ids: string[] = [];
+  let security: { sk: string; csrf: string } | null = null;
+  let deletes = 0;
+  let refreshes = 0;
+  const onRequest = (request: PlaywrightRequest) => {
+    const action = parseActionRoute(request.url());
+    if (action === 'customField/delete') deletes++;
+    if (request.method() === 'GET' && action === 'itemManager/index') refreshes++;
+  };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    security = await page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+    });
+    const formResponse = await page.request.get(`/index.php?r=customField/create&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    expect(formResponse.status()).toBe(200);
+    const formBody = await formResponse.json();
+    expect(formBody.status).toBe('OK');
+    const choices = await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const value = (selector: string) => Array.from(doc.querySelectorAll<HTMLOptionElement>(`${selector} option`)).find((option) => Number(option.value) > 0)?.value;
+      return { type: value('#sel-type'), module: value('#sel-module') };
+    }, formBody.data.html);
+    expect(choices.type).toBeTruthy();
+    expect(choices.module).toBeTruthy();
+    for (const name of names) {
+      const created = await page.request.post('/index.php?r=customField/saveCreate', {
+        headers: { 'X-CSRF': security.csrf }, form: { name, type: choices.type!, module: choices.module!, sk: security.sk, isAjax: '1' },
+      });
+      expect(created.status()).toBe(200);
+      expect((await created.json()).status).toBe('OK');
+    }
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const grid = page.locator('#data-table-tblCustomFields');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    for (const name of names) {
+      const row = grid.locator('tr').filter({ hasText: name });
+      await expect(row).toHaveCount(1);
+      const id = await row.getAttribute('data-item-id');
+      expect(id).toMatch(/^\d+$/);
+      ids.push(id!);
+      await row.locator('label.mdl-checkbox').click();
+      await expect(row).toHaveClass(/is-selected/);
+    }
+    const control = panel.locator('[data-onclick="appMgmt/delete"][data-selection="#data-table-tblCustomFields"]');
+    await expect(control).toHaveAttribute('data-action-route', 'customField/delete');
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    page.on('request', onRequest);
+    await panel.locator('#menu-tblCustomFields-menu-lower-right').click();
+    await control.click();
+    const dialog = page.locator('#orrsDiag');
+    await expect(dialog.locator('#alert-text')).toBeVisible();
+    const cancel = dialog.locator('#negative');
+    const label = await cancel.innerText();
+    expect(label.trim().length).toBeGreaterThan(0);
+    const since = Date.now();
+    await cancel.click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+    await tracker.waitForQuiet(since);
+    expect(deletes).toBe(0);
+    expect(refreshes).toBe(0);
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+    const read = await page.request.get(`/index.php?r=customField/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    expect(read.status()).toBe(200);
+    const body = await read.json();
+    expect(body.status).toBe('OK');
+    for (const [index, id] of ids.entries()) {
+      expect(body.data.html).toContain(`data-item-id="${id}"`);
+      expect(body.data.html).toContain(names[index]!);
+    }
+  } finally {
+    page.off('request', onRequest);
+    if (security) for (const id of ids) await page.request.get(`/index.php?r=customField/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+    tracker.dispose();
+  }
+});
