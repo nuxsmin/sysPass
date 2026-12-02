@@ -3,6 +3,14 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 3);
+if (getenv('SP_UI_UAT_HTTPS') === '1') {
+    // The UAT backend has no host port. Its TLS proxy overwrites this header.
+    if (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') !== 'https') {
+        http_response_code(400);
+        exit;
+    }
+    $_SERVER['HTTPS'] = 'on';
+}
 if (getenv('SP_UI_TOTP_AUTH') === '1') {
     if (($_SERVER['REQUEST_URI'] ?? '') === '/__totp_test_ready') {
         header('Content-Type: text/plain');

@@ -9,6 +9,7 @@
 # settings and admin/master credentials are then applied.
 #
 # Usage:
+#   scripts/setup-demo.sh --uat --help
 #   scripts/setup-demo.sh [--start|--stop|--down]
 #   scripts/setup-demo.sh [--build-image] [--reset] [--no-fixtures]
 #
@@ -28,6 +29,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ "${1:-}" = --uat ]; then
+  shift
+  exec bash "$ROOT/scripts/setup-uat.sh" "$@"
+fi
 COMPOSE_FILE="${COMPOSE_FILE:-$ROOT/build/docker-compose-demo.yml}"
 PHP_IMAGE="${PHP_IMAGE:-php-testing-composer:latest}"
 APP_CONTAINER_NAME="${APP_CONTAINER_NAME:-syspass-uw-app}"
@@ -65,6 +70,7 @@ CLI (sp:install), optionally followed by the demo fixtures; application
 settings and admin/master credentials are then applied.
 
 Usage:
+  scripts/setup-demo.sh --uat --help
   scripts/setup-demo.sh [--start|--stop|--down]
   scripts/setup-demo.sh [--build-image] [--reset] [--no-fixtures]
 

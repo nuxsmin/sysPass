@@ -1,9 +1,9 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { expect, test, type Page } from '@playwright/test';
-import { createHmac } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import jsQR from 'jsqr';
+import { authenticatorCode } from '../src/authenticator-code.cjs';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
@@ -222,14 +222,6 @@ test('pending local challenges enforce route and browser binding and fail closed
     await copy.close();
   }
 });
-
-function authenticatorCode(seed: string | Buffer): string {
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-  const digest = createHmac('sha1', seed).update(counter).digest();
-  const offset = digest[digest.length - 1]! & 15;
-  return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1000000).padStart(6, '0');
-}
 
 function decodeSeed(seed: string): Buffer {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';

@@ -35,6 +35,39 @@ $provider = getenv('SP_UI_TOTP_PROVIDER') ?: 'browser';
 if (!in_array($provider, ['browser', 'local', 'ldap'], true)) {
     throw new RuntimeException('Invalid synthetic authentication provider');
 }
+$configFiles = $container->get(ConfigFileService::class);
+$config = $configFiles->getConfigData();
+$applySettings = static function () use ($configFiles, $config, $origin, $provider): void {
+    $config->setApplicationUrl($origin)
+        ->setAuthBasicEnabled($provider === 'browser')
+        ->setAuthBasicAutoLoginEnabled($provider === 'browser')
+        ->setLdapEnabled($provider === 'ldap')
+        ->setLdapDatabaseEnabled(false);
+    if ($provider === 'ldap') {
+        $config->setLdapServer('ldap')->setLdapType(1)->setLdapBindUser('cn=admin,dc=example,dc=test')
+            ->setLdapBindPass('synthetic-only')->setLdapBase('dc=example,dc=test')
+            ->setLdapGroup('*')->setLdapTlsEnabled(false);
+    }
+    $configFiles->save($config);
+};
+if (getenv('SP_UI_UAT_HTTPS') === '1') {
+    if ($provider !== 'local' || !str_starts_with($origin, 'https://')
+        || $config->getDbHost() !== 'db' || $config->getDbName() !== $database
+        || $config->getDbPort() !== 3306 || $config->getDbSocket()) {
+        throw new RuntimeException('UAT settings require the run-owned database and HTTPS origin');
+    }
+    $config->setDebug(false)->setLogEnabled(false)->setSyslogEnabled(false)
+        ->setSyslogRemoteEnabled(false)->setMailEnabled(false)
+        ->setCheckUpdates(false)->setCheckNotices(false);
+}
+if (($argv[1] ?? null) === '--settings-only') {
+    if (getenv('SP_UI_UAT_HTTPS') !== '1') {
+        throw new RuntimeException('Settings-only mode requires an HTTPS UAT instance');
+    }
+    $applySettings();
+    echo "HTTPS UAT settings ready\n";
+    exit;
+}
 if ($provider === 'ldap') {
     $directory = ldap_connect('ldap://ldap:389');
     ldap_set_option($directory, LDAP_OPT_PROTOCOL_VERSION, 3);
@@ -94,19 +127,7 @@ try {
     if ($disable->rowCount() !== 1) {
         throw new RuntimeException('Unable to disable synthetic restricted user');
     }
-    $configFiles = $container->get(ConfigFileService::class);
-    $config = $configFiles->getConfigData()
-        ->setApplicationUrl($origin)
-        ->setAuthBasicEnabled($provider === 'browser')
-        ->setAuthBasicAutoLoginEnabled($provider === 'browser')
-        ->setLdapEnabled($provider === 'ldap')
-        ->setLdapDatabaseEnabled(false);
-    if ($provider === 'ldap') {
-        $config->setLdapServer('ldap')->setLdapType(1)->setLdapBindUser('cn=admin,dc=example,dc=test')
-            ->setLdapBindPass('synthetic-only')->setLdapBase('dc=example,dc=test')
-            ->setLdapGroup('*')->setLdapTlsEnabled(false);
-    }
-    $configFiles->save($config);
+    $applySettings();
 } finally {
     $lock->release();
 }

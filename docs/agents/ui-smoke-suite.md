@@ -2,6 +2,77 @@
 
 # UI Smoke Suite
 
+## HTTPS TOTP user acceptance testing
+
+Run `./scripts/setup-demo.sh --uat` to create a retained synthetic sysPass
+instance with local primary sign-in and TOTP recovery. It uses the current
+checkout, including uncommitted changes. Each invocation prints its loopback
+HTTPS origin, private run root and public certificate path.
+
+Use a local Linux Docker host with tmpfs `noswap` support,
+Bash, Node.js, OpenSSL, curl and standard Linux utilities including `flock`.
+Have the `php-testing-composer:latest`, `mariadb:10.3` and `nginx:1.27-alpine`
+images available locally. Install Composer dependencies and build the frontend
+assets as for the smoke suite. The checkout needs an empty or existing `.env`
+file and the `app/config`, `app/cache` and `app/temp` directories as bind
+targets. UAT mounts its own files and directories over them. For automated
+verification, also install the UI dependencies and Playwright Chromium as
+described below. AI sessions use the Docker and PHP wrappers from
+`.ai-cli/env.sh` and run the commands through `.ai-cli/bin/ai-run` with
+Docker approval.
+
+Set `RUN_ROOT` to the absolute path printed by setup and run lifecycle commands
+from the same checkout.
+
+Open the printed origin in a dedicated browser profile. Accept the warning for
+that origin or use the printed `tls/cert.pem` as a trust anchor where the client
+supports it. The self-signed certificate covers `127.0.0.1` and is valid for 30
+days. Start and refresh renew it when less than one day remains. For command-line
+clients, pass `--cacert "$RUN_ROOT/tls/cert.pem"` to curl. Keep the private key
+inside the run root.
+
+Open [the synthetic fixture](../../tests/ui/fixtures/e2e-fixture.json) in a
+local editor and use `credentials.admin` for primary sign-in. The administrator
+and demo user already have a TOTP enrollment with the fixture's `totpSeed`.
+That field contains the raw seed. If your authenticator requires Base32, use
+the following optional Python 3 command to prepare a private file, then open
+it in a local editor. Configure the authenticator for six digits, SHA-1 and a
+30-second period. Use only synthetic data and separate authenticator entries
+for this instance.
+
+```bash
+(umask 077; python3 -c 'import base64, json; print(base64.b32encode(json.load(open("tests/ui/fixtures/e2e-fixture.json"))["totpSeed"].encode()).decode().rstrip("="))' > "$RUN_ROOT/authenticator-seed.txt")
+```
+
+```bash
+./scripts/setup-demo.sh --uat --refresh "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --stop "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --start "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --down "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --verify
+```
+
+Refresh and start recreate the Web backend and HTTPS proxy from the working
+tree. They check Docker ownership and mounts, regenerate the Web module
+overlay, reapply local authentication and the HTTPS origin, and clear the
+compiled DI cache before opening the HTTPS port. The database, existing users,
+enrollments and recovery codes persist. Finish any pending challenge before a
+restart because the pending-key tmpfs is discarded when the Web backend stops.
+Use **stop** to retain the run and **down** to delete its database and files.
+
+**Verify** creates and removes a separate fresh stack. Chromium submits the
+synthetic primary credentials, confirms denial of a protected account during
+the TOTP challenge, supplies an authenticator code and checks session rotation,
+reveals the expected fixture password from the account page, and confirms
+logout. The verifier accepts the self-signed certificate only in its temporary
+browser context and reports outcomes without recording browser traces or
+fixture values.
+
+Run the lifecycle regression with `bash tests/ui/uat-lifecycle.sh`. It creates
+and removes its own stack, checks refusal of checkout-local run roots and
+incorrect Web mounts, refreshes with a deliberately stale DI cache and Web
+overlay, and compares database checksums across refresh and stop/start.
+
 ## Synthetic TOTP and trusted HTTP authentication
 
 For the dedicated authentication scenario, run the following after the usual

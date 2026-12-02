@@ -41,6 +41,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 UI_DIR="$REPO_ROOT/tests/ui"
 # shellcheck source=lib/ui-smoke-report.sh
 . "$SCRIPT_DIR/lib/ui-smoke-report.sh"
+# shellcheck source=lib/totp-test-stack.sh
+. "$SCRIPT_DIR/lib/totp-test-stack.sh"
 SELECTED_TIER="$(printf '%s' "${SP_UI_TIER:-A}" | tr '[:lower:]' '[:upper:]')"
 case "$SELECTED_TIER" in
   A)
@@ -544,22 +546,14 @@ echo "Re-applying the synthetic E2E fixture to prove reset is stable..."
 TOTP_MODULE_MOUNT=()
 if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
   "$DOCKER_BIN" run --env "SP_UI_TOTP_ORIGIN=$ORIGIN" "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
-  sed "s/'webTotpRecoveryEnabled' => false/'webTotpRecoveryEnabled' => true/" \
-    "$REPO_ROOT/app/modules/web/module.php" > "$RUN_ROOT/totp-module.php"
-  grep -q "'webTotpRecoveryEnabled' => true" "$RUN_ROOT/totp-module.php" \
-    || fail "Unable to enable TOTP in the isolated module definition"
+  totp_test_write_overlay "$REPO_ROOT/app/modules/web/module.php" "$RUN_ROOT/totp-module.php" \
+    "${SP_UI_TOTP_PROVIDER:-browser}"
   TOTP_MODULE_MOUNT=(-v "$RUN_ROOT/totp-module.php:$REPO_ROOT/app/modules/web/module.php:ro")
   if [ "${SP_UI_TOTP_PROVIDER:-browser}" != browser ]; then
-    sed -i "s/'uatLocalTotpChallenge' => get('sessionTotpHandoff')/'uatLocalTotpChallenge' => get(LocalTotpChallenge::class)/" \
-      "$RUN_ROOT/totp-module.php"
-    grep -q "'uatLocalTotpChallenge' => get(LocalTotpChallenge::class)" "$RUN_ROOT/totp-module.php" \
-      || fail "Unable to enable the isolated pending-key handoff"
     TOTP_PENDING_VOLUME="sp-ui-totp-${RUN_HEX}"
-    "$DOCKER_BIN" volume create --driver local --opt type=tmpfs --opt device=tmpfs \
-      --opt "o=noswap,nodev,nosuid,noexec,size=1m,mode=0700,uid=$(id -u),gid=$(id -g)" \
-      "$TOTP_PENDING_VOLUME" >/dev/null
-    TOTP_MODULE_MOUNT+=(--mount "type=volume,src=$TOTP_PENDING_VOLUME,dst=/run/syspass-uat-pending,volume-nocopy")
-    TOTP_MODULE_MOUNT+=(--memory 512m --memory-swap 512m --ulimit core=0)
+    totp_test_create_pending_volume "$DOCKER_BIN" "$TOTP_PENDING_VOLUME"
+    TOTP_MODULE_MOUNT+=(--mount "$(totp_test_pending_mount "$TOTP_PENDING_VOLUME")")
+    TOTP_MODULE_MOUNT+=("${TOTP_TEST_PENDING_LIMITS[@]}")
   fi
 fi
 
