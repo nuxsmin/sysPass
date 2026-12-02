@@ -23545,9 +23545,9 @@
       "binding_id": "UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION",
       "backend_action_id": "ACT-GET-TAG-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Display the returned error or warning, avoid success feedback, and refresh the active tab to reconcile possible partial changes.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "User confirmed intended contract on 2026-12-02; synthetic browser evidence does not establish a live rejection or rollback."
     },
     {
       "id": "SCN-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-READ-BACK",
@@ -45722,13 +45722,17 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-TAG-SELECTION-ERROR"
+      ],
+      "evidence_ids": [
+        "EV-BATCH-TAG-SELECTION-ERROR-REVIEWED",
+        "EV-BATCH-TAG-SELECTION-ERROR-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -47168,16 +47172,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-NOTIFICATION-ROW-OK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING-2",
+        "EV-BATCH-NOTIFICATION-ROW-OK-REVIEWED",
+        "EV-BATCH-NOTIFICATION-ROW-OK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -47185,18 +47192,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONDELETE-WRITE-SPEC-TS-NOTIFICATION-DELETE-RECONCILES-A-RECEIVED-ERROR"
+        "TEST-NOTIFICATIONDELETE-WRITE-SPEC-TS-NOTIFICATION-DELETE-RECONCILES-A-RECEIVED-ERROR",
+        "TEST-BATCH-NOTIFICATION-ROW-ERROR"
       ],
       "evidence_ids": [
         "EV-TEST-NOTIFICATIONDELETE-WRITE-SPEC-TS-NOTIFICATION-DELETE-RECONCILES-A-RECEIVED-ERROR",
-        "EV-TEST-NOTIFICATIONDELETE-WRITE-SPEC-TS-NOTIFICATION-DELETE-RECONCILES-A-RECEIVED-ERROR-CURRENT"
+        "EV-TEST-NOTIFICATIONDELETE-WRITE-SPEC-TS-NOTIFICATION-DELETE-RECONCILES-A-RECEIVED-ERROR-CURRENT",
+        "EV-BATCH-NOTIFICATION-ROW-ERROR-REVIEWED",
+        "EV-BATCH-NOTIFICATION-ROW-ERROR-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -47204,16 +47213,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-NOTIFICATION-ROW-OK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE-2",
+        "EV-BATCH-NOTIFICATION-ROW-OK-REVIEWED",
+        "EV-BATCH-NOTIFICATION-ROW-OK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -47221,16 +47233,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-NOTIFICATION-ROW-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-BATCH-NOTIFICATION-ROW-CANCEL-REVIEWED",
+        "EV-BATCH-NOTIFICATION-ROW-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -47238,16 +47253,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-NOTIFICATION-SELECTION-OK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-REVIEWED",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
@@ -47255,18 +47273,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-NOTIFICATION-SELECTION-ERROR"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-4",
+        "EV-BATCH-NOTIFICATION-SELECTION-ERROR-REVIEWED",
+        "EV-BATCH-NOTIFICATION-SELECTION-ERROR-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -47274,16 +47295,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-NOTIFICATION-SELECTION-OK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-REVIEWED",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
@@ -47291,16 +47315,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-NOTIFICATION-SELECTION-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING-2",
+        "EV-BATCH-NOTIFICATION-SELECTION-CANCEL-REVIEWED",
+        "EV-BATCH-NOTIFICATION-SELECTION-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING",
@@ -60344,6 +60371,127 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-TAG-SELECTION-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1945
+      },
+      "case": "bulk Tag delete reconciles a synthetic ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered selection sends both IDs; intercepted ERROR is displayed without success and refreshes the active tab. Independent search confirms fixture preservation under interception; this does not prove live rollback.",
+      "mocking": "Intercepted response and independent live fixture read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-NOTIFICATION-ROW-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "case": "notification row delete cancel through the rendered control",
+      "layer": "browser_wiring",
+      "assertions": "Dismisses the rendered row confirmation; no delete, list or badge refresh or success toast; independent search confirms preservation.",
+      "mocking": "Live synthetic fixture and authorized search.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-NOTIFICATION-ROW-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 10
+      },
+      "case": "notification delete reconciles a received ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered row dispatch receives an intercepted synthetic ERROR, displays feedback, refreshes the list and badge, and independently reads the preserved fixture. This does not prove live rollback.",
+      "mocking": "Intercepted response and independent live fixture read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-NOTIFICATION-ROW-OK",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "case": "notification row delete OK through the rendered control",
+      "layer": "browser_wiring",
+      "assertions": "Confirms rendered row deletion; checks live GET, OK response, success toast, list and badge refresh, and independent absence read.",
+      "mocking": "Live synthetic fixture and authorized search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-NOTIFICATION-SELECTION-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "case": "notification selection delete cancel through the rendered control",
+      "layer": "browser_wiring",
+      "assertions": "Selects two rows and dismisses confirmation; no delete, list or badge refresh or success toast; independent search confirms both remain.",
+      "mocking": "Live synthetic fixture and authorized search.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-NOTIFICATION-SELECTION-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "case": "notification selection delete ERROR through the rendered control",
+      "layer": "browser_wiring",
+      "assertions": "Rendered selection sends both IDs; intercepted synthetic ERROR is displayed without success and refreshes list and badge. Independent search verifies fixtures remain under interception; this does not prove live rollback.",
+      "mocking": "Intercepted response and independent live fixture read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-NOTIFICATION-SELECTION-OK",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "case": "notification selection delete OK through the rendered control",
+      "layer": "browser_wiring",
+      "assertions": "Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read.",
+      "mocking": "Live synthetic fixture and authorized search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -115257,6 +115405,262 @@
       "case_titles": [
         "bulk Tag delete removes selected tags"
       ]
+    },
+    {
+      "id": "EV-BATCH-TAG-SELECTION-ERROR-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-TAG-SELECTION-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1945
+      },
+      "detail": "Rendered selection sends both IDs; intercepted ERROR is displayed without success and refreshes the active tab. Independent search confirms fixture preservation under interception; this does not prove live rollback.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-TAG-SELECTION-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-TAG-SELECTION-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1945
+      },
+      "detail": "Rendered selection sends both IDs; intercepted ERROR is displayed without success and refreshes the active tab. Independent search confirms fixture preservation under interception; this does not prove live rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Tag delete reconciles a synthetic ERROR outcome"
+      ]
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-ROW-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Dismisses the rendered row confirmation; no delete, list or badge refresh or success toast; independent search confirms preservation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-ROW-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Dismisses the rendered row confirmation; no delete, list or badge refresh or success toast; independent search confirms preservation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification row delete cancel through the rendered control"
+      ]
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-ROW-ERROR-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 10
+      },
+      "detail": "Rendered row dispatch receives an intercepted synthetic ERROR, displays feedback, refreshes the list and badge, and independently reads the preserved fixture. This does not prove live rollback.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-ROW-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 10
+      },
+      "detail": "Rendered row dispatch receives an intercepted synthetic ERROR, displays feedback, refreshes the list and badge, and independently reads the preserved fixture. This does not prove live rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification delete reconciles a received ERROR outcome"
+      ]
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-ROW-OK-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-OK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Confirms rendered row deletion; checks live GET, OK response, success toast, list and badge refresh, and independent absence read.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-ROW-OK-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-OK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Confirms rendered row deletion; checks live GET, OK response, success toast, list and badge refresh, and independent absence read.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification row delete OK through the rendered control"
+      ]
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Selects two rows and dismisses confirmation; no delete, list or badge refresh or success toast; independent search confirms both remain.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Selects two rows and dismisses confirmation; no delete, list or badge refresh or success toast; independent search confirms both remain.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification selection delete cancel through the rendered control"
+      ]
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-ERROR-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Rendered selection sends both IDs; intercepted synthetic ERROR is displayed without success and refreshes list and badge. Independent search verifies fixtures remain under interception; this does not prove live rollback.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Rendered selection sends both IDs; intercepted synthetic ERROR is displayed without success and refreshes list and badge. Independent search verifies fixtures remain under interception; this does not prove live rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification selection delete ERROR through the rendered control"
+      ]
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-OK-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-OK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-OK-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-OK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 94
+      },
+      "detail": "Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification selection delete OK through the rendered control"
+      ]
     }
   ],
   "gaps": [
@@ -123501,16 +123905,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-SUCCESS-BROWSER-WIRING"
@@ -123869,86 +124263,6 @@
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/delete in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING",
@@ -129075,6 +129389,25 @@
       "artifact_sha256": "a807db5a84cd1aeb28d9886442c556816706a93e4a0c4bd83498cb731f47dc3e",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.6T2qZN-20261202T182430Z/junit.xml",
       "case_artifact_sha256": "5f6516ab0c1ea88a1181eec364bed051cb240a9403b2156993546f84924080bf"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='itemMetadataDelete.write.spec.ts,notificationDelete.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Review rerun on dirty checkout; selected two specs, 43 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. Synthetic ERROR responses do not prove live rollback.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.eBQCaH-20261202T184141Z/run-summary.json",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "external_run_id": "sp-ui-smoke.eBQCaH-20261202T184141Z",
+      "artifact_sha256": "0e0669fd97a570ef96ee56ec1c2d13cef3e16720602be883eff8f6914eb0dc7b",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.eBQCaH-20261202T184141Z/junit.xml",
+      "case_artifact_sha256": "5bc4f7093778f681b5418294e7bc9960e7315dfc57c1d236eafe7b9b6d5fc5ce"
     }
   ],
   "unmapped_routes": [
