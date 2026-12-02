@@ -45440,16 +45440,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-DELETE-ROW-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING-2",
+        "EV-CATEGORY-DELETE-ROW-SUCCESS",
+        "EV-CATEGORY-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "616639407ecd87c59266eaeeec9987ac16c2f775"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -45478,16 +45481,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-DELETE-ROW-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE-2",
+        "EV-CATEGORY-DELETE-ROW-SUCCESS",
+        "EV-CATEGORY-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "616639407ecd87c59266eaeeec9987ac16c2f775"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -59948,6 +59954,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 651
+      },
+      "case": "Category delete removes a disposable category through the rendered row",
+      "layer": "browser_wiring",
+      "assertions": "Creates a disposable synthetic category; rendered row confirmation dispatches the live GET for its ID, checks HTTP 200 OK and Category deleted toast, refreshes the active tab, and independently searches for absence of the category ID and name.",
+      "mocking": "Live backend with synthetic fixture and independent authorized category search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -114089,6 +114113,44 @@
       "case_titles": [
         "Category delete displays a synthetic ERROR and reloads the active tab"
       ]
+    },
+    {
+      "id": "EV-CATEGORY-DELETE-ROW-SUCCESS",
+      "type": "source_inspection",
+      "commit": "616639407ecd87c59266eaeeec9987ac16c2f775",
+      "test_id": "TEST-CATEGORY-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 651
+      },
+      "detail": "Creates a disposable synthetic category; rendered row confirmation dispatches the live GET for its ID, checks HTTP 200 OK and Category deleted toast, refreshes the active tab, and independently searches for absence of the category ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-DELETE-ROW-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "616639407ecd87c59266eaeeec9987ac16c2f775",
+      "test_id": "TEST-CATEGORY-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-CATEGORY-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 651
+      },
+      "detail": "Creates a disposable synthetic category; rendered row confirmation dispatches the live GET for its ID, checks HTTP 200 OK and Category deleted toast, refreshes the active tab, and independently searches for absence of the category ID and name.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Category delete removes a disposable category through the rendered row"
+      ]
     }
   ],
   "gaps": [
@@ -122413,26 +122475,6 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
@@ -127836,6 +127878,25 @@
       "artifact_sha256": "d64d6065258b6f17e0e8bd930cd089a504809a94b5cdbdded0409158d99d9b21",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.OavsDr-20261202T103134Z/junit.xml",
       "case_artifact_sha256": "1fd85494b2bf36b36d1ad6e92c435cbb91df019ab0bdb5efbc33f837e4275123"
+    },
+    {
+      "id": "RUN-UI-WRITE-CATEGORY-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 16 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.mNaRjP-20261202T105244Z/run-summary.json",
+      "commit": "616639407ecd87c59266eaeeec9987ac16c2f775",
+      "external_run_id": "sp-ui-smoke.mNaRjP-20261202T105244Z",
+      "artifact_sha256": "8f3d3e8ba4dea0f90a8bd27b33dc7b8bf37490585cd168f9dcdf5abbd0663006",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.mNaRjP-20261202T105244Z/junit.xml",
+      "case_artifact_sha256": "702b8271ce8ccab38ff6af1984d7128ef69321702218c341a51ba04051a69d18"
     }
   ],
   "unmapped_routes": [
