@@ -12,8 +12,12 @@ if (getenv('SP_UI_TOTP_AUTH') === '1') {
     if (getenv('SP_UI_TOTP_PROVIDER') === 'browser') {
         $fixture = json_decode((string)file_get_contents($root . '/tests/ui/fixtures/e2e-fixture.json'), true, flags: JSON_THROW_ON_ERROR);
         $credentials = null;
-        foreach (['admin', 'demo', 'restricted'] as $account) {
-            $candidate = $fixture['credentials'][$account];
+        foreach ([
+            $fixture['credentials']['admin'],
+            $fixture['credentials']['demo'],
+            $fixture['credentials']['restricted'],
+            $fixture['trustedHttpLogout'],
+        ] as $candidate) {
             $expected = 'Basic ' . base64_encode($candidate['login'] . ':' . $candidate['password']);
             if (hash_equals($expected, (string)($_SERVER['HTTP_AUTHORIZATION'] ?? ''))) {
                 $credentials = $candidate;

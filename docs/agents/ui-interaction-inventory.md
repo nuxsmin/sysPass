@@ -40,10 +40,12 @@ These interactions are exercised with synthetic Users in the
 [Web recovery boundary tests](../../tests/SP/Modules/Web/Controllers/Login/PendingWebLoginTest.php).
 Web recovery requires HTTPS and the feature flag. The Users grid exposes TOTP
 status and recovery controls to application administrators.
+The row's Security actions stack in a native popover with keyboard and
+outside-click dismissal. Scrolling the results table closes its open popover.
 
 | Trigger | Dispatch | Confirmed result and failure behavior |
 | --- | --- | --- |
-| Users row **Revoke recovery codes** | The shared body binder posts `action=revoke-codes`, row ID and login, explicit confirmation and the recovery CSRF token to `login/recovery`. | Enabled application administrators can target another User with an active enrollment. The server verifies the locked enrollment, identity and current authority, then audits revocation. The row retains its enrollment status. A live region in the Users view announces progress, success and failure across result updates. |
+| Users row **Revoke recovery codes** | The shared body binder posts `action=revoke-codes`, row ID and login, explicit confirmation and the recovery CSRF token to `login/recovery`. | Enabled application administrators can target another User with an active enrollment. The server verifies the locked enrollment, identity and current authority, then audits revocation. The row retains its enrollment status. The Users live region announces progress, and the notification system reports success or failure. |
 | Users row **Reset authenticator** | The same binder posts `action=reset-user` with confirmation that the User must re-enroll. | The row shows setup pending after the server commits the reset and audit. Focus moves to the new status. A pending search or paging request is repeated with its submitted parameters after the write. Superseded responses cannot overwrite the confirmed state. |
 | Security **Regenerate recovery codes** or **Replace authenticator** | A form posts to `login/recovery` with the recovery CSRF token. Regeneration first confirms invalidation, and replacement submits the authenticator code on the dedicated confirmation page. | The server checks proof and expiry. The QR and one-time code pages disable scripts and caching. A retryable authenticator confirmation presents a fresh input. |
 | Recovery notice **Open Security** and one-time page **Back to Security** | The notice dispatches `user/showSettings` to the settings fragment with `tab=security`. The Back link loads the authenticated settings page with the same key. | Selects the available Security panel or the first available panel. Pointer and keyboard selection update the panels locally. |

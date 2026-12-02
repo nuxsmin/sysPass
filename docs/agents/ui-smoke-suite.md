@@ -22,7 +22,9 @@ AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
 
 This partial selection creates active administrator and demo enrollments and an
-inactive restricted-user enrollment in the runner-owned database. It enables the recovery
+inactive restricted-user enrollment in the runner-owned database. The trusted HTTP
+selection also creates a dedicated unenrolled user for the full-session logout test.
+It enables the recovery
 definitions in a temporary module file mounted into that run. The test router checks the synthetic Basic
 credentials before providing the server identity for the browser selection.
 It simulates HTTPS termination for authentication and recovery settings and
@@ -61,6 +63,9 @@ sysPass record is still enabled.
 All selections exercise both authenticator and recovery codes and open
 **User preferences → Security** with the keyboard, the recovery sign-in
 notice and the one-time code page's **Back to Security** link.
+The local selection regenerates recovery codes and verifies that a fresh
+challenge rejects an unused code from the previous set and accepts a code
+from the new set. The assertions report only authentication outcomes.
 In **Access Management → Users**, they check the enrolled User's TOTP status,
 CSRF before visiting Security, stale login rejection, codes-only revocation and full reset.
 The spec opens the row's Security actions with the keyboard, checks initial

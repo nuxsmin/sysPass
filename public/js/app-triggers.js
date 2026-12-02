@@ -354,7 +354,16 @@ sysPass.Triggers = function (log) {
     const bodyHooks = function () {
         log.info("bodyHooks");
 
-        $("body").on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
+        const $body = $("body");
+        if (typeof CSS !== "undefined" && CSS.supports("selector(:popover-open)")) {
+            $body[0].addEventListener("scroll", ({target}) => {
+                if (target.matches(".sp-table-scroll")) {
+                    target.querySelector("[data-totp-controls]:popover-open")?.hidePopover();
+                }
+            }, true);
+        }
+
+        $body.on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
             e.preventDefault();
             selectTab(this);
         }).on("keydown", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {

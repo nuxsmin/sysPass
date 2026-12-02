@@ -62,6 +62,7 @@
 }
 
 .sp-totp-actions .mdl-button {
+  display: block;
   width: 100%;
   text-align: start;
   color: var(--sp-error);

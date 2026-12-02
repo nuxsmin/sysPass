@@ -187,6 +187,31 @@ test("selectDetect forwards aria-describedby from original select to selectize c
     assert.equal(controlInput.attr("aria-describedby"), "sitelang-hint");
 });
 
+test("scrolling a results table dismisses its open TOTP actions", function (t) {
+    t.after(() => delete globalThis.CSS);
+    globalThis.CSS = {supports: selector => selector === "selector(:popover-open)"};
+    const body = new EventTarget();
+    const wrapper = {0: body, on: () => wrapper};
+    let closed = 0;
+    const menu = {hidePopover: () => closed++};
+    const table = {
+        matches: selector => selector === ".sp-table-scroll",
+        querySelector: selector => selector === "[data-totp-controls]:popover-open" ? menu : null
+    };
+    const scroll = target => {
+        const event = new Event("scroll");
+        Object.defineProperty(event, "target", {value: target});
+        body.dispatchEvent(event);
+    };
+
+    globalThis.$ = () => wrapper;
+    globalThis.sysPass.Triggers({info() {}}).bodyHooks();
+    scroll({matches: () => false});
+    assert.equal(closed, 0);
+    scroll(table);
+    assert.equal(closed, 1);
+});
+
 test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/view/{id} when history is empty", function () {
     const bodyListeners = {};
     const bodyEl = {

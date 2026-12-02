@@ -17,6 +17,10 @@
       "masterPassword": "E2E_Master_Password_2026"
     }
   },
+  "trustedHttpLogout": {
+    "login": "E2E_Http_Logout",
+    "password": "Synthetic-HTTP-logout-only-42"
+  },
   "ids": {
     "groups": {
       "demo": 2,

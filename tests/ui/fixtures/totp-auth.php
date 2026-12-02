@@ -8,6 +8,8 @@ use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
+use SP\Domain\User\Models\User;
+use SP\Domain\User\Ports\UserService;
 
 $root = dirname(__DIR__, 3);
 $runRoot = getenv('SP_UI_RUN_ROOT');
@@ -70,6 +72,22 @@ try {
     }
     $enrollments->create(new TotpEnrollment($fixture['ids']['users']['demo'], true, $fixture['totpSeed']));
     $enrollments->create(new TotpEnrollment($fixture['ids']['users']['restricted'], false, $fixture['totpSeed']));
+    if ($provider === 'browser') {
+        $logout = $fixture['trustedHttpLogout'];
+        $logoutUserId = $container->get(UserService::class)->createWithMasterPass(
+            new User([
+                'name' => 'Synthetic HTTP logout user',
+                'login' => $logout['login'],
+                'userGroupId' => $fixture['ids']['groups']['restricted'],
+                'userProfileId' => $fixture['ids']['profiles']['restricted'],
+            ]),
+            $logout['password'],
+            $fixture['credentials']['admin']['masterPassword'],
+        );
+        if ($enrollments->find($logoutUserId) !== null) {
+            throw new RuntimeException('Synthetic HTTP logout user must be unenrolled');
+        }
+    }
     $disable = $container->get(DbStorageHandler::class)->getConnection()
         ->prepare('UPDATE User SET isDisabled = 1 WHERE id = ?');
     $disable->execute([$fixture['ids']['users']['restricted']]);

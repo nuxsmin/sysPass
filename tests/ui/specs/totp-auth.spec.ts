@@ -218,7 +218,12 @@ async function submitRecoveryForm(page: Page, button: string, fields: Record<str
   }
   const posted = page.waitForResponse(response => response.request().method() === 'POST');
   if (button === 'Regenerate recovery codes') page.once('dialog', dialog => dialog.accept());
-  await form.getByRole('button', { name: recoverySignIn ? 'Sign in' : button, exact: true }).click();
+  const submitter = form.getByRole('button', { name: recoverySignIn ? 'Sign in' : button, exact: true });
+  if (button === 'Regenerate recovery codes') {
+    await submitter.press('Enter');
+  } else {
+    await submitter.click();
+  }
   const headers = (await posted).headers();
   const cacheControl = headers['cache-control'] ?? '';
   expect(cacheControl.split(',').map(directive => directive.trim())).toContain('no-store');
@@ -291,12 +296,13 @@ test('trusted HTTP full-session logout stays signed out without TOTP', async ({ 
   test.skip(provider !== 'browser', 'Applies only to trusted HTTP authentication');
   if (!baseURL) throw new Error('Missing runner-owned origin');
   const context = await browser.newContext({
-    baseURL, httpCredentials: { username: DEMO_CREDENTIALS.login, password: DEMO_CREDENTIALS.password },
+    baseURL, httpCredentials: { username: FIXTURE.trustedHttpLogout.login, password: FIXTURE.trustedHttpLogout.password },
   });
   try {
     const page = await context.newPage();
     await page.goto('/index.php?r=login/index');
     await page.waitForURL(/r=index$/);
+    expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
     let loginRequestsAfterLogout = 0;
     page.on('request', request => {
       if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
@@ -315,7 +321,7 @@ test('trusted HTTP full-session logout stays signed out without TOTP', async ({ 
 });
 
 test('challenge, recovery-code sign-in, and reset re-enrollment protect Web access', async ({ page, browser, baseURL }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(provider === 'local' ? 120_000 : 90_000);
   if (!baseURL) throw new Error('Missing runner-owned origin');
   await primaryLogin(page);
   await expect(page.getByRole('heading', { name: 'Two-factor verification' })).toBeVisible();
@@ -341,6 +347,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await challenge.locator('input[name="verificationCode"]').fill('invalid');
   await challenge.getByRole('button').click();
   await expect(page.getByRole('alert')).toBeVisible();
+  const firstFactorAttemptFinished = Date.now();
   const afterFailure = await page.evaluate(async () => {
     const response = await fetch('/index.php?r=bootstrap/getEnvironment');
     return response.ok ? (await response.json()).data?.loggedin === true : false;
@@ -423,6 +430,27 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     writes++;
     return route.continue();
   });
+  const reset = row.getByRole('button', { name: 'Reset authenticator' });
+  await security.focus();
+  await page.keyboard.press('Enter');
+  await expect(reset).toBeInViewport({ ratio: 0.95 });
+  await page.keyboard.press('Tab');
+  await expect(revoke).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(reset).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(reset).toBeHidden();
+  await expect(security).toBeFocused();
+  await security.click();
+  await search.click();
+  await expect(reset).toBeHidden();
+  await expect(search).toBeFocused();
+  await security.click();
+  await reset.click();
+  await expect(confirmation).toContainText('set up an authenticator at their next sign-in');
+  await cancel.click();
+  await expect(row.getByText('TOTP active')).toBeVisible();
+  await expect(security).toBeFocused();
   await security.focus();
   await security.press('Enter');
   await revoke.press('Enter');
@@ -447,7 +475,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await security.click();
   await revoke.click();
   await confirmation.getByRole('button', { name: 'Revoke codes' }).click();
-  await expect(feedback.getByText('Recovery verification failed', { exact: true })).toBeVisible();
+  await expect(feedback.locator('[aria-live="assertive"]').getByText('Recovery verification failed', { exact: true })).toBeVisible();
   await expect(security).toBeFocused();
   await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
   expect(await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toEqual(initialPage);
@@ -471,7 +499,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   } finally {
     releaseRequest();
   }
-  await expect(feedback).toContainText('Recovery codes revoked');
+  await expect(feedback.locator('[aria-live="polite"]')).toContainText('Recovery codes revoked');
   await expect(progress).toBeEmpty();
   await page.unroute(isRecovery);
   expect(writes).toBe(1);
@@ -516,13 +544,47 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await inactive.locator('[data-totp-trigger]').click();
   await expect(inactive.getByRole('button', { name: 'Revoke recovery codes' })).toHaveCount(0);
   await expect(inactive.getByRole('button', { name: 'Reset authenticator' })).toBeVisible();
+  const results = users.locator('#data-table-tblUsers tbody tr[data-item-id]');
+  const usersForm = users.locator('#frmSearchUser');
+  await usersForm.evaluate((form: HTMLFormElement) => {
+    (form.elements.namedItem('count') as HTMLInputElement).value = '1';
+    form.requestSubmit();
+  });
+  await expect(results).toHaveCount(1);
+  await expect(users.locator('[data-totp-controls]:popover-open')).toHaveCount(0);
+  const firstUser = await results.getAttribute('data-item-id');
+  await users.locator('#btn-pager-next').click();
+  await expect(results).not.toHaveAttribute('data-item-id', firstUser!);
+  for (let pageIndex = 0; pageIndex < 2; pageIndex++) {
+    const pagedTrigger = results.locator('[data-totp-trigger]');
+    if (await pagedTrigger.count()) {
+      await pagedTrigger.click();
+      await expect(results.getByRole('button', { name: 'Reset authenticator' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(pagedTrigger).toBeFocused();
+      break;
+    }
+    if (pageIndex === 1) throw new Error('Expected a recovery-managed user on a later page');
+    const previousUser = await results.getAttribute('data-item-id');
+    await users.locator('#btn-pager-next').click();
+    await expect(results).not.toHaveAttribute('data-item-id', previousUser!);
+  }
   await openAuthenticatorRecovery(page);
+  const regenerate = page.getByRole('button', { name: 'Regenerate recovery codes' });
+  await regenerate.focus();
+  page.once('dialog', async dialog => {
+    expect(dialog.message()).toContain('invalidate the existing codes');
+    await dialog.dismiss();
+  });
+  await page.keyboard.press('Enter');
+  await expect(regenerate).toBeFocused();
+  await expect(page.locator('li code')).toHaveCount(0);
   const codeHeaders = await submitRecoveryForm(page, 'Regenerate recovery codes');
   expect(codeHeaders['content-security-policy']).toContain("script-src 'none'");
   await expect(page.locator('li code')).toHaveCount(10);
   await expect(page.locator('script')).toHaveCount(0);
-  const [recoveryCode] = await page.locator('li code').allTextContents();
-  if (!recoveryCode) throw new Error('Missing synthetic recovery code');
+  const [recoveryCode, unusedPreviousCode] = await page.locator('li code').allTextContents();
+  if (!recoveryCode || !unusedPreviousCode) throw new Error('Missing synthetic recovery codes');
   await page.getByRole('link', { name: 'Back to Security' }).click();
   await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
   await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
@@ -537,8 +599,9 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   const replayContext = await newContext(ADMIN_CREDENTIALS);
   const enrollmentContext = await newContext(DEMO_CREDENTIALS);
   const staleContext = await newContext(ADMIN_CREDENTIALS);
+  const regeneratedContext = provider === 'local' ? await newContext(ADMIN_CREDENTIALS) : null;
   try {
-    const recoveryPage = await recoveryContext.newPage();
+    let recoveryPage = await recoveryContext.newPage();
     await primaryLogin(recoveryPage);
     if (provider === 'local') {
       const competingContext = await newContext(ADMIN_CREDENTIALS);
@@ -581,6 +644,30 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     expect(await replayPage.evaluate(async () => (await fetch('/index.php?r=login/recovery')).status)).toBe(403);
 
     await expect(recoveryPage.getByRole('button', { name: 'Regenerate recovery codes' })).toBeVisible();
+    if (regeneratedContext) {
+      await submitRecoveryForm(recoveryPage, 'Regenerate recovery codes');
+      const newCode = await recoveryPage.evaluate(() => document.querySelector('li code')?.textContent);
+      await recoveryPage.goto('/index.php');
+      if (!newCode) throw new Error('Regeneration did not issue a synthetic recovery code');
+
+      // This user already made four counted factor attempts. Let the server's
+      // one-minute window expire so both codes reach verification.
+      const remainingWindow = firstFactorAttemptFinished + 60_000 - Date.now();
+      if (remainingWindow > 0) await new Promise(resolve => setTimeout(resolve, remainingWindow));
+      const candidate = await regeneratedContext.newPage();
+      await primaryLogin(candidate);
+      const previousAttemptCsrf = await candidate.locator('input[name="csrf"]').inputValue();
+      expect(await postLocalFactor(candidate, previousAttemptCsrf, unusedPreviousCode, 'recover'), 'Unused code from the previous set').toBe('ERROR');
+      expect(await candidate.evaluate(async () => (await fetch('/index.php?r=login/recovery')).status)).toBe(403);
+      await primaryLogin(candidate);
+      const newAttemptCsrf = await candidate.locator('input[name="csrf"]').inputValue();
+      expect(await postLocalFactor(candidate, newAttemptCsrf, newCode, 'recover'), 'Newly issued recovery code').toBe('OK');
+      await candidate.goto('/index.php');
+      await candidate.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+      await candidate.getByRole('button', { name: 'Open Security' }).click();
+      await expect(candidate.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+      recoveryPage = candidate;
+    }
     const seedHeaders = await submitRecoveryForm(recoveryPage, 'Replace authenticator');
     expect(seedHeaders['content-security-policy']).toContain("script-src 'none'");
     await expect(recoveryPage.locator('script')).toHaveCount(0);
@@ -704,6 +791,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await enrollmentPage.goto('/index.php?r=login/enrollment');
     await expect(enrollmentPage.locator('li code')).toHaveCount(0);
   } finally {
+    await regeneratedContext?.close();
     await Promise.all([recoveryContext.close(), replayContext.close(), enrollmentContext.close(), staleContext.close()]);
   }
 
