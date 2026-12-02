@@ -287,14 +287,17 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
   });
 }
 
-test('bulk AuthToken delete sends items[] and reconciles a synthetic WARNING outcome', async ({
+for (const outcome of ['WARNING', 'cancel', 'ERROR'] as const) {
+test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves selected tokens' : `bulk AuthToken delete sends items[] and reconciles a synthetic ${outcome} outcome`, async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
-  const message = 'Synthetic bulk auth token warning';
-  const envelope = { status: 'WARNING', description: message, messages: [], data: null };
+  const message = `Synthetic bulk auth token ${outcome.toLowerCase()}`;
+  const envelope = { status: outcome, description: message, messages: [], data: null };
   const refreshes: PlaywrightRequest[] = [];
+  let deletes = 0;
   const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'authToken/delete') deletes++;
     if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accessManager/index') {
       refreshes.push(request);
     }
@@ -344,7 +347,7 @@ test('bulk AuthToken delete sends items[] and reconciles a synthetic WARNING out
     );
     await expect(control).toHaveAttribute('data-action-route', 'authToken/delete');
 
-    await page.route('**/index.php?**', async (route) => {
+    if (outcome !== 'cancel') await page.route('**/index.php?**', async (route) => {
       const request = route.request();
       if (request.method() === 'GET' && parseActionRoute(request.url()) === 'authToken/delete') {
         await route.fulfill({
@@ -360,11 +363,32 @@ test('bulk AuthToken delete sends items[] and reconciles a synthetic WARNING out
     await page.locator('#toast-container').evaluateAll((nodes) =>
       nodes.forEach((node) => node.remove()),
     );
+    page.on('request', onRequest);
     await panel.locator('#menu-tblTokens-menu-lower-right').click();
     await control.click();
     await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
 
-    page.on('request', onRequest);
+    if (outcome === 'cancel') {
+      const dialog = page.locator('#orrsDiag');
+      const cancel = dialog.locator('#negative');
+      const label = await cancel.innerText();
+      expect(label.trim().length).toBeGreaterThan(0);
+      const since = Date.now();
+      await cancel.click();
+      await expect(dialog).toBeHidden();
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+      await tracker.waitForQuiet(since);
+      expect(deletes).toBe(0);
+      expect(refreshes).toHaveLength(0);
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+      for (const id of createdIds) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+      const read = await page.request.get(`/index.php?r=authToken/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+      expect(read.status()).toBe(200);
+      const body = await read.json();
+      expect(body.status).toBe('OK');
+      for (const id of createdIds) expect(String(body.data.html).includes(`data-item-id="${id}"`)).toBe(true);
+      return;
+    }
     const requestPromise = page.waitForRequest(
       (request) =>
         request.method() === 'GET' && parseActionRoute(request.url()) === 'authToken/delete',
@@ -396,7 +420,7 @@ test('bulk AuthToken delete sends items[] and reconciles a synthetic WARNING out
     expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
     expect((await refreshPromise).status()).toBe(200);
 
-    await expect(page.locator('.toast-warning').filter({ hasText: message })).toBeVisible();
+    await expect(page.locator(outcome === 'ERROR' ? '.toast-error' : '.toast-warning').filter({ hasText: message })).toBeVisible();
     await expect(page.locator('.toast-success')).toHaveCount(0);
 
     const searchRead = await page.request.get(
@@ -421,3 +445,4 @@ test('bulk AuthToken delete sends items[] and reconciles a synthetic WARNING out
     tracker.dispose();
   }
 });
+}
