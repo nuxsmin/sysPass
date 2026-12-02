@@ -42981,18 +42981,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK"
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK",
+        "TEST-READBACK-BATCH-ACCOUNT-HISTORY"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK",
-        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK-CURRENT"
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK-CURRENT",
+        "EV-READBACK-BATCH-ACCOUNT-HISTORY-REVIEWED",
+        "EV-READBACK-BATCH-ACCOUNT-HISTORY-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9417f10e289fa5560b87f64dbce0638a3aacf024"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -43487,18 +43489,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES",
+        "TEST-READBACK-BATCH-ACCOUNT-FILE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES-CURRENT",
+        "EV-READBACK-BATCH-ACCOUNT-FILE-REVIEWED",
+        "EV-READBACK-BATCH-ACCOUNT-FILE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9417f10e289fa5560b87f64dbce0638a3aacf024"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING",
@@ -46174,18 +46178,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK"
+        "TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK",
+        "TEST-READBACK-BATCH-AUTH-TOKEN"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK",
-        "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK-CURRENT"
+        "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK-CURRENT",
+        "EV-READBACK-BATCH-AUTH-TOKEN-REVIEWED",
+        "EV-READBACK-BATCH-AUTH-TOKEN-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9417f10e289fa5560b87f64dbce0638a3aacf024"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -46609,18 +46615,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK"
+        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK",
+        "TEST-READBACK-BATCH-ITEMPRESET"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK",
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK-CURRENT"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK-CURRENT",
+        "EV-READBACK-BATCH-ITEMPRESET-REVIEWED",
+        "EV-READBACK-BATCH-ITEMPRESET-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -47491,18 +47499,20 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK"
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK",
+        "TEST-READBACK-BATCH-ACCOUNT-MANAGER"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK",
-        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK-CURRENT"
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTMANAGER-DELETE-RECONCILES-OK-CURRENT",
+        "EV-READBACK-BATCH-ACCOUNT-MANAGER-REVIEWED",
+        "EV-READBACK-BATCH-ACCOUNT-MANAGER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9417f10e289fa5560b87f64dbce0638a3aacf024"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -60632,6 +60642,91 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-READBACK-BATCH-ACCOUNT-FILE",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 118
+      },
+      "case": "account file delete dispatches and removes a persisted synthetic file",
+      "layer": "browser_write",
+      "assertions": "Rendered file delete receives live OK; independent authorized file list reads before and after verify disappearance of the synthetic file name and ID.",
+      "mocking": "Live synthetic fixture and independent authorized read.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-READBACK-BATCH-ACCOUNT-HISTORY",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 567
+      },
+      "case": "AccountHistoryManager delete reconciles the OK outcome",
+      "layer": "browser_write",
+      "assertions": "Rendered history row delete receives live OK; independent authorized history search verifies absence of its ID and original name.",
+      "mocking": "Live synthetic fixture and independent authorized read.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-READBACK-BATCH-ACCOUNT-MANAGER",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "case": "AccountManager delete reconciles the OK outcome",
+      "layer": "browser_write",
+      "assertions": "Rendered account manager row delete receives live OK; independent authorized manager and account searches verify absence of the synthetic account ID and name.",
+      "mocking": "Live synthetic fixture and independent authorized read.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-READBACK-BATCH-AUTH-TOKEN",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "case": "AuthToken delete reconciles the OK outcome",
+      "layer": "browser_write",
+      "assertions": "Rendered authorization row delete receives live OK; independent authorized search and view requests verify the synthetic token ID is absent. Token values are not recorded.",
+      "mocking": "Live synthetic fixture and independent authorized read.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-READBACK-BATCH-ITEMPRESET",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "case": "Item preset delete reconciles the OK outcome",
+      "layer": "browser_write",
+      "assertions": "Rendered row delete receives live OK; independent authorized search and view requests verify the synthetic item preset is absent.",
+      "mocking": "Live synthetic fixture and independent authorized reads.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -116053,6 +116148,186 @@
       "case_titles": [
         "header password control displays a synthetic opening error"
       ]
+    },
+    {
+      "id": "EV-READBACK-BATCH-ACCOUNT-FILE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-ACCOUNT-FILE",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 118
+      },
+      "detail": "Rendered file delete receives live OK; independent authorized file list reads before and after verify disappearance of the synthetic file name and ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-READBACK-BATCH-ACCOUNT-FILE-RUN",
+      "type": "local_test_execution",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-ACCOUNT-FILE",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-READBACK-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 118
+      },
+      "detail": "Rendered file delete receives live OK; independent authorized file list reads before and after verify disappearance of the synthetic file name and ID.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file delete dispatches and removes a persisted synthetic file"
+      ]
+    },
+    {
+      "id": "EV-READBACK-BATCH-ACCOUNT-HISTORY-REVIEWED",
+      "type": "source_inspection",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-ACCOUNT-HISTORY",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 567
+      },
+      "detail": "Rendered history row delete receives live OK; independent authorized history search verifies absence of its ID and original name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-READBACK-BATCH-ACCOUNT-HISTORY-RUN",
+      "type": "local_test_execution",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-ACCOUNT-HISTORY",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-READBACK-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 567
+      },
+      "detail": "Rendered history row delete receives live OK; independent authorized history search verifies absence of its ID and original name.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AccountHistoryManager delete reconciles the OK outcome"
+      ]
+    },
+    {
+      "id": "EV-READBACK-BATCH-ACCOUNT-MANAGER-REVIEWED",
+      "type": "source_inspection",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-ACCOUNT-MANAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Rendered account manager row delete receives live OK; independent authorized manager and account searches verify absence of the synthetic account ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-READBACK-BATCH-ACCOUNT-MANAGER-RUN",
+      "type": "local_test_execution",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-ACCOUNT-MANAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-READBACK-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 134
+      },
+      "detail": "Rendered account manager row delete receives live OK; independent authorized manager and account searches verify absence of the synthetic account ID and name.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AccountManager delete reconciles the OK outcome"
+      ]
+    },
+    {
+      "id": "EV-READBACK-BATCH-AUTH-TOKEN-REVIEWED",
+      "type": "source_inspection",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-AUTH-TOKEN",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered authorization row delete receives live OK; independent authorized search and view requests verify the synthetic token ID is absent. Token values are not recorded.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-READBACK-BATCH-AUTH-TOKEN-RUN",
+      "type": "local_test_execution",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "test_id": "TEST-READBACK-BATCH-AUTH-TOKEN",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-READBACK-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered authorization row delete receives live OK; independent authorized search and view requests verify the synthetic token ID is absent. Token values are not recorded.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AuthToken delete reconciles the OK outcome"
+      ]
+    },
+    {
+      "id": "EV-READBACK-BATCH-ITEMPRESET-REVIEWED",
+      "type": "source_inspection",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-READBACK-BATCH-ITEMPRESET",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered row delete receives live OK; independent authorized search and view requests verify the synthetic item preset is absent.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-READBACK-BATCH-ITEMPRESET-RUN",
+      "type": "local_test_execution",
+      "commit": "3ba91267ca7b595c6c36b0bccca014e050a13195",
+      "test_id": "TEST-READBACK-BATCH-ITEMPRESET",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-NOTIFICATION-DELETE-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered row delete receives live OK; independent authorized search and view requests verify the synthetic item preset is absent.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item preset delete reconciles the OK outcome"
+      ]
     }
   ],
   "gaps": [
@@ -123267,16 +123542,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING"
@@ -123305,16 +123570,6 @@
       "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING",
@@ -123505,16 +123760,6 @@
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING",
@@ -124327,16 +124572,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION-SUCCESS-BROWSER-WIRING"
@@ -124497,16 +124732,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
@@ -124635,16 +124860,6 @@
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING",
@@ -125975,6 +126190,16 @@
       "description": "A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation.",
       "blocking_ids": [],
       "security": false
+    },
+    {
+      "id": "GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
+      ],
+      "category": "add_ui_write_test",
+      "description": "Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.",
+      "blocking_ids": [],
+      "security": true
     }
   ],
   "blockers": [
@@ -129749,6 +129974,25 @@
       "artifact_sha256": "cf671094ed55711582fc65aa0dda80bf28ef4b5c93d08ac9626d7013c7da93d2",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.IxT2wF-20261202T190811Z/junit.xml",
       "case_artifact_sha256": "3bdd87982a2fff396b22c6b0830a67566b22e24051460ac7d4b4ff1b9a458871"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-READBACK-BATCH",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='accountEditPass.write.spec.ts,accountEdit.write.spec.ts,accountManagerDelete.write.spec.ts,authTokenDelete.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected four specs on clean checkout; 46 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.5wpaeB-20261202T191510Z/run-summary.json",
+      "commit": "9417f10e289fa5560b87f64dbce0638a3aacf024",
+      "external_run_id": "sp-ui-smoke.5wpaeB-20261202T191510Z",
+      "artifact_sha256": "65be4d6f52fb20af85e687e169ffbe0ae49ef9287f3800837343aa740b939f65",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.5wpaeB-20261202T191510Z/junit.xml",
+      "case_artifact_sha256": "b6d263f573627f2c185e9e6cabb87fa59ebbd65536391b933078966a4daee6b9"
     }
   ],
   "unmapped_routes": [
