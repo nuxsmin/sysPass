@@ -45759,16 +45759,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-DELETE-ROW-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING-2",
+        "EV-CUSTOMFIELD-DELETE-ROW-SUCCESS-REVIEWED",
+        "EV-CUSTOMFIELD-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e2ef81300d57d713a440ac0667fa4587a8013a47"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -45796,16 +45799,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-DELETE-ROW-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE-2",
+        "EV-CUSTOMFIELD-DELETE-ROW-SUCCESS-REVIEWED",
+        "EV-CUSTOMFIELD-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e2ef81300d57d713a440ac0667fa4587a8013a47"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -60168,6 +60174,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1295
+      },
+      "case": "Custom field delete removes a disposable field through the rendered row",
+      "layer": "browser_wiring",
+      "assertions": "Creates a synthetic custom field, confirms the rendered row action, checks the live GET for its ID, OK response, success toast and active-tab refresh, then independently searches for absence of the ID and name.",
+      "mocking": "Live backend with synthetic fixture and independent authorized custom field search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -114749,6 +114773,44 @@
       "case_titles": [
         "Custom field delete displays a synthetic ERROR and reloads the active tab"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-ROW-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "e2ef81300d57d713a440ac0667fa4587a8013a47",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1295
+      },
+      "detail": "Creates a synthetic custom field, confirms the rendered row action, checks the live GET for its ID, OK response, success toast and active-tab refresh, then independently searches for absence of the ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-ROW-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "e2ef81300d57d713a440ac0667fa4587a8013a47",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1295
+      },
+      "detail": "Creates a synthetic custom field, confirms the rendered row action, checks the live GET for its ID, OK response, success toast and active-tab refresh, then independently searches for absence of the ID and name.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Custom field delete removes a disposable field through the rendered row"
+      ]
     }
   ],
   "gaps": [
@@ -123073,26 +123135,6 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
@@ -128526,6 +128568,25 @@
       "artifact_sha256": "868f8e9fb7c370185b0a9e03a44eefcb5cfe35d9704328d99d13049be4ca0b5c",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ZFI8ZM-20261202T135401Z/junit.xml",
       "case_artifact_sha256": "ec231d769b99e5366b37df3f8dc8be6fb61c5a293f1ca16872e454e538e577a3"
+    },
+    {
+      "id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout; 26 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.u93QgG-20261202T135939Z/run-summary.json",
+      "commit": "e2ef81300d57d713a440ac0667fa4587a8013a47",
+      "external_run_id": "sp-ui-smoke.u93QgG-20261202T135939Z",
+      "artifact_sha256": "c1604174e86aee29406e29c5b90f7dc403722ed8c52afd437487a6e4ee000776",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.u93QgG-20261202T135939Z/junit.xml",
+      "case_artifact_sha256": "200b02816b2c39d970d090eecdc54e6c15f77e5d7b5213626f75f9befe34dd07"
     }
   ],
   "unmapped_routes": [
