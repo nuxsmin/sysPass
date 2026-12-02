@@ -511,7 +511,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $owner = $this->seedUser($pdo, 'password_audit_owner', 5, $profile);
         $accountId = $this->seedAccount($pdo, 'Synthetic Password Audit', $owner->id, 5, null, 0, 0, 'synthetic-old');
         $config = ['isLogEnabled' => true, 'getLogEvents' => ['edit.account.pass']];
-        $audit = static fn() => $pdo->query("SELECT id FROM EventLog WHERE action = 'edit.account.pass' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'edit.account.pass' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
         $before = $audit();
         $fields = ['password' => 'synthetic-new', 'password_repeat' => 'synthetic-new'];
         $stateBefore = $this->accountStateDigest();
@@ -520,14 +520,19 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonDenied($denied, self::DENIED_OP);
         self::assertTrue($this->decryptAccountPassword($pdo, $accountId) === 'synthetic-old');
         self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied password edit must preserve account-related state');
-        self::assertSame($before, $audit());
+        self::assertTrue($before === $audit(), 'Denied password edit must preserve audit rows');
 
         $success = $this->dispatchAsUser('post', 'account/saveEditPass/' . $accountId, $owner, $profile, [], $fields, null, $config);
         $this->assertJsonOk($success, 'Password updated');
         self::assertTrue($this->decryptAccountPassword($pdo, $accountId) === 'synthetic-new');
         $after = $audit();
         self::assertCount(count($before) + 1, $after);
-        self::assertSame($before, array_slice($after, 0, count($before)));
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing password edit audit rows must be unchanged');
+        $event = $after[count($before)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(implode(PHP_EOL, ['Password updated', 'Account: Synthetic Password Audit', 'Client: Google']) === $event['description'], 'Password edit audit must identify the account and client');
     }
 
     #[Test]
@@ -540,7 +545,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $accountId = $this->seedAccount($pdo, 'Synthetic Current Audit', $owner->id, 5);
         $historyId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic Restored Audit', $owner->id, 5, 'synthetic-only');
         $config = ['isLogEnabled' => true, 'getLogEvents' => ['edit.account.restore']];
-        $audit = static fn() => $pdo->query("SELECT id FROM EventLog WHERE action = 'edit.account.restore' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'edit.account.restore' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
         $before = $audit();
         $stateBefore = $this->accountStateDigest();
 
@@ -548,7 +553,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonDenied($denied, self::DENIED_OP);
         self::assertSame('Synthetic Current Audit', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accountId));
         self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied restore must preserve account-related state');
-        self::assertSame($before, $audit());
+        self::assertTrue($before === $audit(), 'Denied restore must preserve audit rows');
 
         $success = $this->dispatchAsUser('post', 'account/saveEditRestore/' . $historyId . '/' . $accountId, $owner, $profile, [], [], null, $config);
         $this->assertJsonOk($success, 'Account restored');
@@ -556,7 +561,12 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $historyId));
         $after = $audit();
         self::assertCount(count($before) + 1, $after);
-        self::assertSame($before, array_slice($after, 0, count($before)));
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing restore audit rows must be unchanged');
+        $event = $after[count($before)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(implode(PHP_EOL, ['Account restored', 'Account: Synthetic Restored Audit', 'Client: Google']) === $event['description'], 'Restore audit must identify the account and client');
     }
 
     #[Test]
@@ -570,8 +580,9 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $accountId = $this->seedAccount($pdo, 'Synthetic History Audit', $owner->id, 5);
         $firstId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic History Audit One', $owner->id, 5, 'synthetic-only');
         $secondId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic History Audit Two', $owner->id, 5, 'synthetic-only');
+        $thirdId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic History Audit Three', $owner->id, 5, 'synthetic-only');
         $config = ['isLogEnabled' => true, 'getLogEvents' => ['delete.accountHistory', 'delete.accountHistory.selection']];
-        $audit = static fn() => $pdo->query("SELECT id, action FROM EventLog WHERE action IN ('delete.accountHistory', 'delete.accountHistory.selection') ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $audit = static fn() => $pdo->query("SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN ('delete.accountHistory', 'delete.accountHistory.selection') ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
         $before = $audit();
         $stateBefore = $this->accountStateDigest();
 
@@ -579,7 +590,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonDenied($denied, self::DENIED_OP);
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $firstId));
         self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied history delete must preserve account-related state');
-        self::assertSame($before, $audit());
+        self::assertTrue($before === $audit(), 'Denied delete must preserve existing audit rows');
 
         $single = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $firstId, $owner, $profile, [], [], null, $config);
         $this->assertJsonOk($single, 'Account removed');
@@ -587,14 +598,29 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $secondId));
         $afterSingle = $audit();
         self::assertCount(count($before) + 1, $afterSingle);
-        self::assertSame('delete.accountHistory', $afterSingle[count($before)]['action']);
+        self::assertTrue($before === array_slice($afterSingle, 0, count($before)), 'Existing audit rows must be unchanged');
+        $event = $afterSingle[count($before)];
+        self::assertSame('delete.accountHistory', $event['action']);
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        $prefix = 'Account removed' . PHP_EOL . 'Data: ';
+        $data = str_starts_with($event['description'], $prefix) ? json_decode(substr($event['description'], strlen($prefix)), true) : null;
+        self::assertTrue(is_array($data) && (int)($data['id'] ?? 0) === $firstId && (int)($data['accountId'] ?? 0) === $accountId && ($data['name'] ?? null) === 'Synthetic History Audit One', 'Single-delete audit must identify the history and account');
 
-        $batch = $this->dispatchAsUser('post', 'accountHistoryManager/delete', $owner, $profile, [], ['items' => [$secondId]], null, $config);
+        $batch = $this->dispatchAsUser('post', 'accountHistoryManager/delete', $owner, $profile, [], ['items' => [$secondId, $thirdId]], null, $config);
         $this->assertJsonOk($batch, 'Accounts removed');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $secondId));
+        self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $thirdId));
         $afterBatch = $audit();
         self::assertCount(count($afterSingle) + 1, $afterBatch);
-        self::assertSame('delete.accountHistory.selection', $afterBatch[count($afterSingle)]['action']);
+        self::assertTrue($afterSingle === array_slice($afterBatch, 0, count($afterSingle)), 'Existing audit rows must be unchanged');
+        $event = $afterBatch[count($afterSingle)];
+        self::assertSame('delete.accountHistory.selection', $event['action']);
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue($event['description'] === 'Accounts removed', 'Selection audit records the aggregate removal only');
     }
 
     #[Test]

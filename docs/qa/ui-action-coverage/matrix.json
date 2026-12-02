@@ -29127,7 +29127,7 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION"
@@ -29141,12 +29141,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB-7",
         "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION",
-        "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION-RUN"
+        "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION-RUN",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "assessment_commit": "2b91361d97fe101b96b5c15d5af6589e0f263d82"
+      "gap_ids": [],
+      "assessment_commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -29660,7 +29660,7 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION"
@@ -29674,12 +29674,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB-7",
         "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION",
-        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION-RUN"
+        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION-RUN",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB"
-      ],
-      "assessment_commit": "2b91361d97fe101b96b5c15d5af6589e0f263d82"
+      "gap_ids": [],
+      "assessment_commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-SUCCESS-PHP-HTTP",
@@ -29793,7 +29793,7 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION"
@@ -29807,12 +29807,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB-7",
         "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION",
-        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION-RUN"
+        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION-RUN",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB"
-      ],
-      "assessment_commit": "2b91361d97fe101b96b5c15d5af6589e0f263d82"
+      "gap_ids": [],
+      "assessment_commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP",
@@ -29922,7 +29922,7 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION"
@@ -29936,12 +29936,12 @@
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB-7",
         "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION",
-        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION-RUN"
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION-RUN",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB"
-      ],
-      "assessment_commit": "2b91361d97fe101b96b5c15d5af6589e0f263d82"
+      "gap_ids": [],
+      "assessment_commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP",
@@ -30110,7 +30110,7 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION"
@@ -30124,12 +30124,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB-7",
         "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
-        "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION-RUN"
+        "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION-RUN",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+        "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB"
-      ],
-      "assessment_commit": "2b91361d97fe101b96b5c15d5af6589e0f263d82"
+      "gap_ids": [],
+      "assessment_commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP",
@@ -60783,7 +60783,7 @@
       },
       "case": "saveCreatePersistsAccountAndAuditEvent",
       "layer": "php_db",
-      "assertions": "Independent Account name and login read after successful create; denied create preserves nine account-related tables and the selected event IDs; success adds one create.account event.",
+      "assertions": "Independent Account name and login read after successful create; denied create preserves nine account-related tables and the selected event IDs; success adds one create.account event. The new create.account event has the fixture actor and INFO level, with the created account name and client in the description.",
       "mocking": "Synthetic session and logging configuration; real repositories and event logger against an isolated synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -60798,11 +60798,11 @@
       "id": "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
-        "line": 370
+        "line": 375
       },
       "case": "saveCopyPersistsAccountAndAuditEvent",
       "layer": "php_db",
-      "assertions": "Independent Account name and login read after successful copy; denied copy preserves nine account-related tables and the selected event IDs; success adds one create.account event.",
+      "assertions": "Independent Account name and login read after successful copy; denied copy preserves nine account-related tables and the selected event IDs; success adds one create.account event. The new create.account event has the fixture actor and INFO level, with the copied account name and client in the description.",
       "mocking": "Synthetic session and logging configuration; real repositories and event logger against an isolated synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -60821,7 +60821,7 @@
       },
       "case": "accountPasswordEditPersistsAuditAndPreservesDeniedAccount",
       "layer": "php_db",
-      "assertions": "Independent boolean password read-back after successful edit; denied edit preserves account-related tables and selected event IDs; success adds one edit.account.pass event.",
+      "assertions": "Independent boolean password read-back after successful edit; denied edit preserves account-related tables and selected event IDs; success adds one edit.account.pass event. The new edit.account.pass event has the fixture actor and INFO level, with the account name and client in the description.",
       "mocking": "Synthetic session and logging configuration; real repositories and event logger against an isolated synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -60836,11 +60836,11 @@
       "id": "TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 534
+        "line": 539
       },
       "case": "accountRestorePersistsAuditAndPreservesDeniedAccount",
       "layer": "php_db",
-      "assertions": "Independent account and history reads after restore; denied restore preserves account-related tables and selected event IDs; success adds one edit.account.restore event.",
+      "assertions": "Independent account and history reads after restore; denied restore preserves account-related tables and selected event IDs; success adds one edit.account.restore event. The new edit.account.restore event has the fixture actor and INFO level, with the restored account name and client in the description.",
       "mocking": "Synthetic session and logging configuration; real repositories and event logger against an isolated synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -60855,11 +60855,11 @@
       "id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 563
+        "line": 573
       },
       "case": "accountHistoryDeletePersistsAuditAndPreservesDeniedHistory",
       "layer": "php_db",
-      "assertions": "Independent history reads after single and selection deletion; denied deletion preserves account-related tables and selected event IDs; success adds action-specific deletion events.",
+      "assertions": "Independent history reads after single and selection deletion; denied deletion preserves account-related tables and selected event IDs; success adds action-specific deletion events. The single-delete event identifies the actor, history ID, account ID and history name; the two-item selection produces one INFO event with the actor and aggregate description only. The user confirmed the existing aggregate event as the bulk contract; it does not identify individual records.",
       "mocking": "Synthetic session and logging configuration; real repositories and event logger against an isolated synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -116669,6 +116669,186 @@
       "case_titles": [
         "accountHistoryDeletePersistsAuditAndPreservesDeniedHistory"
       ]
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+      "type": "source_inspection",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 315
+      },
+      "detail": "The new create.account event has the fixture actor and INFO level, with the created account name and client in the description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN",
+      "type": "local_test_execution",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNT-AUDIT-SCOPE-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 315
+      },
+      "detail": "Case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCreatePersistsAccountAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+      "type": "source_inspection",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 375
+      },
+      "detail": "The new create.account event has the fixture actor and INFO level, with the copied account name and client in the description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN",
+      "type": "local_test_execution",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNT-AUDIT-SCOPE-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 375
+      },
+      "detail": "Case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCopyPersistsAccountAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+      "type": "source_inspection",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 506
+      },
+      "detail": "The new edit.account.pass event has the fixture actor and INFO level, with the account name and client in the description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN",
+      "type": "local_test_execution",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-AUDIT-SCOPE-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 506
+      },
+      "detail": "Case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountPasswordEditPersistsAuditAndPreservesDeniedAccount"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+      "type": "source_inspection",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 539
+      },
+      "detail": "The new edit.account.restore event has the fixture actor and INFO level, with the restored account name and client in the description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN",
+      "type": "local_test_execution",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-AUDIT-SCOPE-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 539
+      },
+      "detail": "Case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountRestorePersistsAuditAndPreservesDeniedAccount"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION-SCOPE-20261202",
+      "type": "source_inspection",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 573
+      },
+      "detail": "The single-delete event identifies the actor, history ID, account ID and history name; the two-item selection produces one INFO event with the actor and aggregate description only. The user confirmed the existing aggregate event as the bulk contract; it does not identify individual records.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION-SCOPE-20261202-RUN",
+      "type": "local_test_execution",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-AUDIT-SCOPE-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 573
+      },
+      "detail": "Case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryDeletePersistsAuditAndPreservesDeniedHistory"
+      ]
     }
   ],
   "gaps": [
@@ -117583,16 +117763,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP"
@@ -117653,16 +117823,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
@@ -117679,16 +117839,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "blocking_ids": [],
       "security": true
     },
@@ -117719,16 +117869,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "blocking_ids": [],
       "security": true
     },
@@ -117789,16 +117929,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "blocking_ids": [],
       "security": true
     },
@@ -130264,6 +130394,36 @@
       "notes": "Synthetic MariaDB fixture; 5 tests, 120 assertions, 5 PHPUnit notices. DB configuration supplied through environment.",
       "artifact": ".ai-cli/logs/20261202T193617Z-php-vendor-bin-phpunit-.log",
       "commit": "2b91361d97fe101b96b5c15d5af6589e0f263d82"
+    },
+    {
+      "id": "RUN-ACCOUNT-AUDIT-SCOPE-20261202",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'saveCreatePersistsAccountAndAuditEvent|saveCopyPersistsAccountAndAuditEvent' tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 2 tests, 42 assertions, 2 PHPUnit notices. DB configuration supplied through environment.",
+      "artifact": ".ai-cli/logs/20261202T194515Z-php-vendor-bin-phpunit-.log",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-AUDIT-SCOPE-20261202",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountPasswordEditPersistsAuditAndPreservesDeniedAccount|accountRestorePersistsAuditAndPreservesDeniedAccount|accountHistoryDeletePersistsAuditAndPreservesDeniedHistory' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 3 tests, 79 assertions, 3 PHPUnit notices. DB configuration supplied through environment.",
+      "artifact": ".ai-cli/logs/20261202T194518Z-php-vendor-bin-phpunit-.log",
+      "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
     }
   ],
   "unmapped_routes": [

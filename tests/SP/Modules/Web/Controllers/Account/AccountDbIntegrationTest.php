@@ -315,8 +315,8 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     public function saveCreatePersistsAccountAndAuditEvent(): void
     {
         $pdo = getDbHandler()->getConnection();
-        $audit = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id");
-        $before = $audit->fetchAll(\PDO::FETCH_COLUMN);
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC);
+        $before = $audit();
         $configData = self::createConfiguredStub(
             ConfigDataInterface::class,
             array_merge($this->getConfigData(), ['isLogEnabled' => true, 'getLogEvents' => ['create.account']])
@@ -341,7 +341,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonDenied($denied, self::DENIED_OP);
         self::assertSame($countBefore, (int)$this->fetchValue('SELECT COUNT(*) FROM Account'));
         self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied create must preserve account-related state');
-        self::assertSame($before, $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN));
+        self::assertTrue($before === $audit(), 'Denied create must preserve audit rows');
 
         $result = $this->dispatch('post', 'account/saveCreate', [], [
             'name' => 'Synthetic Create Audit',
@@ -360,9 +360,14 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         $account = $pdo->prepare('SELECT name, login FROM Account WHERE id = ?');
         $account->execute([$id]);
         self::assertSame(['name' => 'Synthetic Create Audit', 'login' => 'synthetic-create-audit'], $account->fetch(\PDO::FETCH_ASSOC));
-        $after = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN);
+        $after = $audit();
         self::assertCount(count($before) + 1, $after);
-        self::assertSame($before, array_slice($after, 0, count($before)));
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing create audit rows must be unchanged');
+        $event = $after[count($before)];
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(implode(PHP_EOL, ['Account created', 'Account: Synthetic Create Audit', 'Client: Google']) === $event['description'], 'Create audit must identify the account and client');
     }
 
     #[Test]
@@ -370,8 +375,8 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     public function saveCopyPersistsAccountAndAuditEvent(): void
     {
         $pdo = getDbHandler()->getConnection();
-        $audit = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id");
-        $before = $audit->fetchAll(\PDO::FETCH_COLUMN);
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC);
+        $before = $audit();
         $configData = self::createConfiguredStub(
             ConfigDataInterface::class,
             array_merge($this->getConfigData(), ['isLogEnabled' => true, 'getLogEvents' => ['create.account']])
@@ -396,7 +401,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonDenied($denied, self::DENIED_OP);
         self::assertSame($countBefore, (int)$this->fetchValue('SELECT COUNT(*) FROM Account'));
         self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied copy must preserve account-related state');
-        self::assertSame($before, $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN));
+        self::assertTrue($before === $audit(), 'Denied copy must preserve audit rows');
 
         $result = $this->dispatch('post', 'account/saveCopy', [], [
             'name' => 'Synthetic Copy Audit',
@@ -415,9 +420,14 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         $account = $pdo->prepare('SELECT name, login FROM Account WHERE id = ?');
         $account->execute([$id]);
         self::assertSame(['name' => 'Synthetic Copy Audit', 'login' => 'synthetic-copy-audit'], $account->fetch(\PDO::FETCH_ASSOC));
-        $after = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN);
+        $after = $audit();
         self::assertCount(count($before) + 1, $after);
-        self::assertSame($before, array_slice($after, 0, count($before)));
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing copy audit rows must be unchanged');
+        $event = $after[count($before)];
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(implode(PHP_EOL, ['Account created', 'Account: Synthetic Copy Audit', 'Client: Google']) === $event['description'], 'Copy audit must identify the account and client');
     }
 
 
