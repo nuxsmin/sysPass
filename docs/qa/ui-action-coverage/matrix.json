@@ -47376,15 +47376,19 @@
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Rendered selection dispatches both IDs and handles a synthetic HTTP 200 ERROR with error feedback, active-tab refresh and preserved accounts read-back.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-BULK-ACCOUNTMANAGER-DELETE-SENDS"
+      ],
+      "evidence_ids": [
+        "EV-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-ACCEPTED",
+        "EV-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-ACCEPTED-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "53a718fa7dc908648446a0b7d6d5828acb4956c5"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -55550,7 +55554,8 @@
       "independent_read_back": true,
       "selection": "WRITE",
       "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-SIMULATED-ERROR-BROWSER-WIRING"
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-SIMULATED-ERROR-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -113258,6 +113263,42 @@
       "case_titles": [
         "bulk AccountManager delete removes selected accounts"
       ]
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-ACCEPTED",
+      "type": "source_inspection",
+      "commit": "53a718fa7dc908648446a0b7d6d5828acb4956c5",
+      "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-BULK-ACCOUNTMANAGER-DELETE-SENDS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 377
+      },
+      "detail": "Maintainer accepted synthetic HTTP 200 ERROR as the rejection contract. The rendered selection confirmation dispatches both selected IDs, displays error feedback, refreshes the active tab and independently reads both preserved accounts. This does not establish a live backend rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-ACCEPTED-RUN",
+      "type": "local_test_execution",
+      "commit": "53a718fa7dc908648446a0b7d6d5828acb4956c5",
+      "test_id": "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-BULK-ACCOUNTMANAGER-DELETE-SENDS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-DELETE-SELECTION-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerDelete.write.spec.ts",
+        "line": 377
+      },
+      "detail": "Maintainer accepted synthetic HTTP 200 ERROR as the rejection contract. The rendered selection confirmation dispatches both selected IDs, displays error feedback, refreshes the active tab and independently reads both preserved accounts. This does not establish a live backend rejection.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk AccountManager delete sends items[] and reconciles a synthetic ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122458,16 +122499,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": true
     },
