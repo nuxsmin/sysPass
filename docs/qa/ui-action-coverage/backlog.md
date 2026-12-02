@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for tag/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW
-- Traceability — REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Tag/DeleteController.php, public/js/app-actions.js, tests/ui/specs/itemMetadataDelete.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel for tag/delete
 
 Resolve the exact missing evidence described for this scenario.
@@ -282,19 +269,6 @@ After the rendered binding writes, read back the resulting state through an inde
 - Scope — UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW
 - Traceability — REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE
 - Sources — app/modules/web/Controllers/ItemPreset/DeleteController.php, public/js/app-actions.js, tests/ui/specs/itemMetadataDelete.write.spec.ts
-- Blockers — —
-- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for tag/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-After the rendered binding writes, read back the resulting state through an independent authorized request.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW
-- Traceability — REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Tag/DeleteController.php, public/js/app-actions.js, tests/ui/specs/itemMetadataDelete.write.spec.ts
 - Blockers — —
 - Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
 

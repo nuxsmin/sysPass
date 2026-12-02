@@ -45622,17 +45622,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "not_run",
+      "assessment_status": "covered",
+      "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK"
+        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK",
+        "TEST-TAG-DELETE-ROW-SUCCESS"
       ],
       "evidence_ids": [
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK",
+        "EV-TAG-DELETE-ROW-SUCCESS-REVIEWED",
+        "EV-TAG-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "dec04ec1cdb7fc8cdfa9fc9a03b36b1621796bb2"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -45660,17 +45662,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "not_run",
+      "assessment_status": "covered",
+      "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK"
+        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK",
+        "TEST-TAG-DELETE-ROW-SUCCESS"
       ],
       "evidence_ids": [
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK",
+        "EV-TAG-DELETE-ROW-SUCCESS-REVIEWED",
+        "EV-TAG-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "dec04ec1cdb7fc8cdfa9fc9a03b36b1621796bb2"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -60278,6 +60282,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-TAG-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1720
+      },
+      "case": "Tag delete removes a disposable tag through the rendered row",
+      "layer": "browser_wiring",
+      "assertions": "Creates a synthetic tag, confirms the rendered row action, checks the live GET for its ID, OK response, success toast and active-tab refresh, then independently searches for absence of the ID and name.",
+      "mocking": "Live backend with synthetic fixture and independent authorized tag search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -115079,6 +115101,44 @@
       "case_titles": [
         "Tag delete reconciles the ERROR outcome"
       ]
+    },
+    {
+      "id": "EV-TAG-DELETE-ROW-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "dec04ec1cdb7fc8cdfa9fc9a03b36b1621796bb2",
+      "test_id": "TEST-TAG-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1720
+      },
+      "detail": "Creates a synthetic tag, confirms the rendered row action, checks the live GET for its ID, OK response, success toast and active-tab refresh, then independently searches for absence of the ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TAG-DELETE-ROW-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "dec04ec1cdb7fc8cdfa9fc9a03b36b1621796bb2",
+      "test_id": "TEST-TAG-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-TAG-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1720
+      },
+      "detail": "Creates a synthetic tag, confirms the rendered row action, checks the live GET for its ID, OK response, success toast and active-tab refresh, then independently searches for absence of the ID and name.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag delete removes a disposable tag through the rendered row"
+      ]
     }
   ],
   "gaps": [
@@ -123323,26 +123383,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
@@ -128890,6 +128930,25 @@
       "artifact_sha256": "034a1e0f0808f9d85fb804bf3a0552852ef1e57fba6f1813c666afdc1c1d5065",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.gmWN0m-20261202T173013Z/junit.xml",
       "case_artifact_sha256": "21b485d7a63c860eca37d0ebe94b0370b3ef02a7f5a124e0e14840d240e0f562"
+    },
+    {
+      "id": "RUN-UI-WRITE-TAG-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout; 31 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LsXGzG-20261202T175127Z/run-summary.json",
+      "commit": "dec04ec1cdb7fc8cdfa9fc9a03b36b1621796bb2",
+      "external_run_id": "sp-ui-smoke.LsXGzG-20261202T175127Z",
+      "artifact_sha256": "d1dd5cb3f78032f133f4955def1794a0d985077a1bdb44f823cb01818ab530c6",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LsXGzG-20261202T175127Z/junit.xml",
+      "case_artifact_sha256": "06aa69c187f112a1547a4a4c1d4b347680e68f9fd934e4a62a60ed16b074c5fb"
     }
   ],
   "unmapped_routes": [

@@ -1,56 +1,5 @@
 [
   {
-    "id": "TASK-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for tag/delete",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-TAG-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK"
-    ],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Tag/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/itemMetadataDelete.write.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Cancel for tag/delete",
@@ -1072,57 +1021,6 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/ItemPreset/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/itemMetadataDelete.write.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for tag/delete",
-    "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-TAG-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-TAG-DELETE-RECONCILES-THE-OK"
-    ],
-    "missing": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Tag/DeleteController.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
