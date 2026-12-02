@@ -45385,16 +45385,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENT-DELETE-SELECTION-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2",
+        "EV-CLIENT-DELETE-SELECTION-SUCCESS-REVIEWED",
+        "EV-CLIENT-DELETE-SELECTION-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a00ef9a8c1c7cdb007a70cc879228d6d37a75f70"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
@@ -45416,16 +45419,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENT-DELETE-SELECTION-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2",
+        "EV-CLIENT-DELETE-SELECTION-SUCCESS-REVIEWED",
+        "EV-CLIENT-DELETE-SELECTION-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a00ef9a8c1c7cdb007a70cc879228d6d37a75f70"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
@@ -60102,6 +60108,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CLIENT-DELETE-SELECTION-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1034
+      },
+      "case": "bulk Client delete removes selected clients",
+      "layer": "browser_wiring",
+      "assertions": "Creates and selects two synthetic clients, confirms the rendered bulk action, checks the live GET with both IDs, OK response, success toast and active-tab refresh, then independently searches for absence of both IDs and names.",
+      "mocking": "Live backend with synthetic fixtures and independent authorized client search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -114537,6 +114561,44 @@
       "case_titles": [
         "bulk Client delete cancellation preserves selected clients"
       ]
+    },
+    {
+      "id": "EV-CLIENT-DELETE-SELECTION-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a00ef9a8c1c7cdb007a70cc879228d6d37a75f70",
+      "test_id": "TEST-CLIENT-DELETE-SELECTION-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1034
+      },
+      "detail": "Creates and selects two synthetic clients, confirms the rendered bulk action, checks the live GET with both IDs, OK response, success toast and active-tab refresh, then independently searches for absence of both IDs and names.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-DELETE-SELECTION-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "a00ef9a8c1c7cdb007a70cc879228d6d37a75f70",
+      "test_id": "TEST-CLIENT-DELETE-SELECTION-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-CLIENT-DELETE-SELECTION-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1034
+      },
+      "detail": "Creates and selects two synthetic clients, confirms the rendered bulk action, checks the live GET with both IDs, OK response, success toast and active-tab refresh, then independently searches for absence of both IDs and names.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Client delete removes selected clients"
+      ]
     }
   ],
   "gaps": [
@@ -122781,32 +122843,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
       "blocking_ids": [],
       "security": true
     },
@@ -128307,6 +128349,25 @@
       "artifact_sha256": "76acc914df1c90d36b9903e2e171626bbe07d274b472373385cb6cdf793436da",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.K8tJ5G-20261202T133107Z/junit.xml",
       "case_artifact_sha256": "80fa84e11e48b0aa97a467ff177436ae008fff20770ce8d546e51e5d83ac58f1"
+    },
+    {
+      "id": "RUN-UI-WRITE-CLIENT-DELETE-SELECTION-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout; 23 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EPgU4B-20261202T134009Z/run-summary.json",
+      "commit": "a00ef9a8c1c7cdb007a70cc879228d6d37a75f70",
+      "external_run_id": "sp-ui-smoke.EPgU4B-20261202T134009Z",
+      "artifact_sha256": "f19076a5946e9e2ffdbbd468eaf5842231edf0ef59a43a24b89e2cb49141980d",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EPgU4B-20261202T134009Z/junit.xml",
+      "case_artifact_sha256": "68e4fd22a2c403e3a29db6f6595a26cade7b49011602ff66bc143b1a799aaf7d"
     }
   ],
   "unmapped_routes": [
