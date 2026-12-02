@@ -38,6 +38,7 @@ use SP\Domain\Account\Ports\AccountToUserRepository;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Core\Exceptions\ServiceException;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
@@ -1016,6 +1017,16 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('ERROR', $json['status'] ?? null);
         self::assertSame($failureMessage, $json['description'] ?? null);
 
+        $this->assertRestoredDeletionRows($other, $groupNames, $expectedFields);
+    }
+
+    /**
+     * @param array<int, string> $groupNames
+     * @param list<array{moduleId: int, itemId: int, definitionId: int, data: string, key: null}> $expectedFields
+     */
+    private function assertRestoredDeletionRows(\PDO $other, array $groupNames, array $expectedFields): void
+    {
+        $ids = array_keys($groupNames);
         $expectedGroups = [];
         foreach ($groupNames as $id => $name) {
             $expectedGroups[] = [$id, $name, self::DELETION_FIXTURE_DESCRIPTION];
@@ -1050,6 +1061,70 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     {
         yield 'single deletion' => [false];
         yield 'batch deletion' => [true];
+    }
+
+    #[Test]
+    public function batchDeletionRollsBackWhenCustomFieldCleanupTimesOut(): void
+    {
+        ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
+            $this->createDelegatedDeletionFixture(['Synthetic cleanup timeout one', 'Synthetic cleanup timeout two']);
+        $ids = array_keys($groupNames);
+        $groups = $this->fixtures->get(UserGroupRepository::class);
+        $memberships = $this->fixtures->get(UserToUserGroupRepository::class);
+        $this->db->runQueryRaw('SET SESSION innodb_lock_wait_timeout = 1');
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $fieldLock = $other->prepare(
+            'SELECT itemId FROM CustomFieldData WHERE moduleId = ? AND itemId = ? AND definitionId = 2 FOR UPDATE'
+        );
+        $cleanup = \DI\decorate(
+            function (CustomFieldDataService $production) use ($ids, $groups, $memberships): CustomFieldDataService {
+                $observer = $this->createMock(CustomFieldDataService::class);
+                $observer->expects(self::once())->method('delete')->willReturnCallback(
+                    static function (array $deletedIds, int $module) use ($production, $ids, $groups, $memberships): void {
+                        self::assertEqualsCanonicalizing($ids, $deletedIds);
+                        self::assertSame(AclActionsInterface::GROUP, $module);
+                        foreach ($ids as $id) {
+                            self::assertSame(0, $groups->getById($id)->getNumRows());
+                            self::assertSame(0, $memberships->getById($id)->getNumRows());
+                        }
+
+                        try {
+                            $production->delete($deletedIds, $module);
+                            self::fail('MariaDB should reject cleanup while the second connection holds the field lock');
+                        } catch (ServiceException $exception) {
+                            $queryError = $exception->getPrevious();
+                            self::assertInstanceOf(QueryException::class, $queryError);
+                            $databaseError = $queryError->getPrevious();
+                            self::assertInstanceOf(\PDOException::class, $databaseError);
+                            self::assertSame(1205, $databaseError->errorInfo[1] ?? null);
+                            throw $exception;
+                        }
+                    }
+                );
+                return $observer;
+            }
+        );
+
+        $other->beginTransaction();
+        try {
+            $fieldLock->execute([AclActionsInterface::GROUP, $ids[1]]);
+            self::assertSame($ids[1], $fieldLock->fetchColumn());
+            $fieldLock->closeCursor();
+            $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+                Context::class => $session,
+                SessionContext::class => $session,
+                CustomFieldDataService::class => $cleanup,
+            ]);
+        } finally {
+            $other->rollBack();
+        }
+
+        $this->assertResponseWasDispatched($response);
+        $json = $this->decodeJson($response['body']);
+        self::assertSame('ERROR', $json['status'] ?? null);
+        self::assertIsString($json['description'] ?? null);
+        $this->assertRestoredDeletionRows($other, $groupNames, $expectedFields);
     }
 
     #[Test]
