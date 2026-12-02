@@ -771,16 +771,91 @@ final class ApiBoundaryTest extends TestCase
             'groupName' => $groupName,
             'fieldData' => $fieldData,
         ] = $this->seedGroupDeletionFixture($other);
-        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
         $fieldLock = $other->prepare(
             'SELECT itemId FROM CustomFieldData WHERE moduleId = ? AND itemId = ? AND definitionId = 2 FOR UPDATE'
         );
 
+        $this->assertGroupDeletionFailsWithLockedRow($other, $fieldLock, [AclActionsInterface::GROUP, $groupId], $groupId, $token, [
+            CustomFieldDataService::class => decorate(
+                function (CustomFieldDataService $production, ContainerInterface $container) use ($groupId): CustomFieldDataService {
+                    $observer = $this->createMock(CustomFieldDataService::class);
+                    $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
+                        ->willReturnCallback(static function (array $ids, int $module) use ($production, $container, $groupId): void {
+                            self::assertSame(0, $container->get(UserGroupRepository::class)->getById($groupId)->getNumRows());
+                            self::assertSame(0, $container->get(UserToUserGroupRepository::class)->getById($groupId)->getNumRows());
+                            try {
+                                $production->delete($ids, $module);
+                                self::fail('MariaDB should reject cleanup while the second connection holds the field lock');
+                            } catch (ServiceException $exception) {
+                                self::assertServiceLockWaitTimeout($exception);
+                                throw $exception;
+                            }
+                        });
+                    return $observer;
+                }
+            ),
+        ]);
+        $this->assertRestoredGroupDeletionRows($other, $groupId, $groupName, $memberId, $fieldData);
+    }
+
+    #[Test]
+    public function jsonRpcGroupDeletionRollsBackWhenGroupDeleteTimesOut(): void
+    {
+        $other = getDbHandler()->getConnection();
+        [
+            'groupId' => $groupId,
+            'memberId' => $memberId,
+            'token' => $token,
+            'groupName' => $groupName,
+            'fieldData' => $fieldData,
+        ] = $this->seedGroupDeletionFixture($other);
+        $groupLock = $other->prepare('SELECT id FROM UserGroup WHERE id = ? FOR UPDATE');
+        $fields = $this->createMock(CustomFieldDataService::class);
+        $fields->expects(self::never())->method('delete');
+
+        $this->assertGroupDeletionFailsWithLockedRow($other, $groupLock, [$groupId], $groupId, $token, [
+            UserGroupRepository::class => decorate(
+                function (UserGroupRepository $production) use ($groupId): UserGroupRepository {
+                    $observer = $this->createMock(UserGroupRepository::class);
+                    $observer->method('getById')->willReturnCallback($production->getById(...));
+                    $observer->method('getUsageTypesForUpdate')->willReturnCallback($production->getUsageTypesForUpdate(...));
+                    $observer->expects(self::once())->method('delete')->with($groupId)->willReturnCallback(
+                        static function (int $id) use ($production): never {
+                            try {
+                                $production->delete($id);
+                                self::fail('MariaDB should reject the DELETE while the second connection holds the group lock');
+                            } catch (QueryException $exception) {
+                                self::assertQueryLockWaitTimeout($exception);
+                                throw $exception;
+                            }
+                        }
+                    );
+                    return $observer;
+                }
+            ),
+            CustomFieldDataService::class => $fields,
+        ]);
+        $this->assertRestoredGroupDeletionRows($other, $groupId, $groupName, $memberId, $fieldData);
+    }
+
+    /**
+     * @param list<int> $lockParameters
+     * @param array<class-string, mixed> $overrides
+     */
+    private function assertGroupDeletionFailsWithLockedRow(
+        PDO $other,
+        \PDOStatement $lock,
+        array $lockParameters,
+        int $groupId,
+        AuthTokenModel $token,
+        array $overrides
+    ): void {
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
         $other->beginTransaction();
         try {
-            $fieldLock->execute([AclActionsInterface::GROUP, $groupId]);
-            self::assertSame($groupId, $fieldLock->fetchColumn());
-            $fieldLock->closeCursor();
+            $lock->execute($lockParameters);
+            self::assertSame($groupId, $lock->fetchColumn());
+            $lock->closeCursor();
             $response = $this->dispatchJsonRpc([
                 'jsonrpc' => '2.0', 'method' => 'userGroup/delete', 'id' => 84,
                 'params' => ['authToken' => $token->getToken(), 'id' => $groupId],
@@ -789,25 +864,7 @@ final class ApiBoundaryTest extends TestCase
                     $production->getConnection()->exec('SET SESSION innodb_lock_wait_timeout = 1');
                     return $production;
                 }),
-                CustomFieldDataService::class => decorate(
-                    function (CustomFieldDataService $production, ContainerInterface $container) use ($groupId): CustomFieldDataService {
-                        $observer = $this->createMock(CustomFieldDataService::class);
-                        $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
-                            ->willReturnCallback(static function (array $ids, int $module) use ($production, $container, $groupId): void {
-                                self::assertSame(0, $container->get(UserGroupRepository::class)->getById($groupId)->getNumRows());
-                                self::assertSame(0, $container->get(UserToUserGroupRepository::class)->getById($groupId)->getNumRows());
-                                try {
-                                    $production->delete($ids, $module);
-                                    self::fail('MariaDB should reject cleanup while the second connection holds the field lock');
-                                } catch (ServiceException $exception) {
-                                    self::assertServiceLockWaitTimeout($exception);
-                                    throw $exception;
-                                }
-                            });
-                        return $observer;
-                    }
-                ),
-            ]);
+            ] + $overrides);
         } finally {
             $other->rollBack();
         }
@@ -817,7 +874,6 @@ final class ApiBoundaryTest extends TestCase
         self::assertArrayNotHasKey('result', $response['json']);
         self::assertIsInt($response['json']['error']['code'] ?? null);
         self::assertIsString($response['json']['error']['message'] ?? null);
-        $this->assertRestoredGroupDeletionRows($other, $groupId, $groupName, $memberId, $fieldData);
     }
 
     private function assertRestoredGroupDeletionRows(

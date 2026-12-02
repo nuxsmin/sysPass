@@ -1131,25 +1131,31 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function batchDeletionRollsBackWhenGroupDeleteTimesOut(): void
+    #[DataProvider('deletionRequests')]
+    public function deletionRollsBackWhenGroupDeleteTimesOut(bool $batch): void
     {
+        $names = $batch
+            ? ['Synthetic DELETE timeout one', 'Synthetic DELETE timeout two']
+            : ['Synthetic single DELETE timeout'];
         ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
-            $this->createDelegatedDeletionFixture(['Synthetic DELETE timeout one', 'Synthetic DELETE timeout two']);
+            $this->createDelegatedDeletionFixture($names);
         $ids = array_keys($groupNames);
+        $blockedGroupId = $ids[array_key_last($ids)];
         $this->db->runQueryRaw('SET SESSION innodb_lock_wait_timeout = 1');
         $other = getDbHandler()->getConnection();
         $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
         $groupLock = $other->prepare('SELECT id FROM UserGroup WHERE id = ? FOR UPDATE');
         $groups = \DI\decorate(
-            function (UserGroupRepository $production) use ($ids): UserGroupRepository {
+            function (UserGroupRepository $production) use ($batch, $ids): UserGroupRepository {
                 $observer = $this->createMock(UserGroupRepository::class);
                 $observer->method('getUsageTypesForUpdate')->willReturnCallback($production->getUsageTypesForUpdate(...));
-                $observer->expects(self::once())->method('deleteByIdBatch')->willReturnCallback(
-                    static function (array $deletedIds) use ($production, $ids): never {
-                        self::assertEqualsCanonicalizing($ids, $deletedIds);
+                $delete = $batch ? $production->deleteByIdBatch(...) : $production->delete(...);
+                $observer->expects(self::once())->method($batch ? 'deleteByIdBatch' : 'delete')->willReturnCallback(
+                    static function (int|array $target) use ($delete, $ids): never {
+                        self::assertEqualsCanonicalizing($ids, (array)$target);
                         try {
-                            $production->deleteByIdBatch($deletedIds);
-                            self::fail('MariaDB should reject the batch DELETE while the second connection holds the group lock');
+                            $delete($target);
+                            self::fail('MariaDB should reject the DELETE while the second connection holds the group lock');
                         } catch (QueryException $exception) {
                             self::assertQueryLockWaitTimeout($exception);
                             throw $exception;
@@ -1162,12 +1168,14 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         $fields = $this->createMock(CustomFieldDataService::class);
         $fields->expects(self::never())->method('delete');
 
+        $route = $batch ? 'userGroup/delete' : 'userGroup/delete/' . $ids[0];
+        $payload = $batch ? ['items' => $ids] : [];
         $other->beginTransaction();
         try {
-            $groupLock->execute([$ids[1]]);
-            self::assertSame($ids[1], $groupLock->fetchColumn());
+            $groupLock->execute([$blockedGroupId]);
+            self::assertSame($blockedGroupId, $groupLock->fetchColumn());
             $groupLock->closeCursor();
-            $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+            $response = $this->dispatch('post', $route, [], $payload, [
                 Context::class => $session,
                 SessionContext::class => $session,
                 UserGroupRepository::class => $groups,
