@@ -373,7 +373,8 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const
   });
 }
 
-test('bulk AccountManager delete sends items[] and reconciles a synthetic ERROR outcome', async ({
+for (const outcome of ['ERROR', 'cancel'] as const) {
+test(outcome === 'ERROR' ? 'bulk AccountManager delete sends items[] and reconciles a synthetic ERROR outcome' : 'bulk AccountManager delete cancellation preserves selected accounts', async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
@@ -383,7 +384,9 @@ test('bulk AccountManager delete sends items[] and reconciles a synthetic ERROR 
   const message = 'Synthetic bulk account manager error';
   const envelope = { status: 'ERROR', description: message, messages: [], data: null };
   const refreshes: PlaywrightRequest[] = [];
+  let deletes = 0;
   const onRequest = (request: PlaywrightRequest) => {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accountManager/delete') deletes++;
     if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') {
       refreshes.push(request);
     }
@@ -436,7 +439,7 @@ test('bulk AccountManager delete sends items[] and reconciles a synthetic ERROR 
     );
     await expect(control).toHaveAttribute('data-action-route', 'accountManager/delete');
 
-    await page.route('**/index.php?**', async (route) => {
+    if (outcome === 'ERROR') await page.route('**/index.php?**', async (route) => {
       const request = route.request();
       if (
         request.method() === 'GET' &&
@@ -455,11 +458,35 @@ test('bulk AccountManager delete sends items[] and reconciles a synthetic ERROR 
     await page.locator('#toast-container').evaluateAll((nodes) =>
       nodes.forEach((node) => node.remove()),
     );
+    page.on('request', onRequest);
     await panel.locator('#menu-tblAccounts-menu-lower-right').click();
     await control.click();
     await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
 
-    page.on('request', onRequest);
+    if (outcome === 'cancel') {
+      const dialog = page.locator('#orrsDiag');
+      const cancel = dialog.locator('#negative');
+      const label = await cancel.innerText();
+      expect(label.trim().length).toBeGreaterThan(0);
+      const since = Date.now();
+      await cancel.click();
+      await expect(dialog).toBeHidden();
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+      await tracker.waitForQuiet(since);
+      expect(deletes).toBe(0);
+      expect(refreshes).toHaveLength(0);
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+      for (const id of stringIds) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+      const read = await page.request.get(`/index.php?r=accountManager/search&search=${encodeURIComponent(sharedToken)}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+      expect(read.status()).toBe(200);
+      const body = await read.json();
+      expect(body.status).toBe('OK');
+      for (const [index, id] of stringIds.entries()) {
+        expect(body.data.html).toContain(`data-item-id="${id}"`);
+        expect(body.data.html).toContain(names[index]!);
+      }
+      return;
+    }
     const requestPromise = page.waitForRequest(
       (request) =>
         request.method() === 'GET' &&
@@ -514,6 +541,7 @@ test('bulk AccountManager delete sends items[] and reconciles a synthetic ERROR 
     tracker.dispose();
   }
 });
+}
 
 for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const) {
   test(`AccountHistoryManager delete reconciles the ${outcome} outcome`, async ({
