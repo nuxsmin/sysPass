@@ -188,9 +188,26 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $keys->set(self::OLD);
             $enrollment = new TotpEnrollment(2, true, 'synthetic previous seed');
             $enrollments->create($enrollment);
+            $enrollments->create(new TotpEnrollment(3, false, 'synthetic inactive seed'));
+            self::assertFalse($recovery->revokeByAdministrator(1, 3, 'ordinary', '127.0.0.1', null));
             $version = $recovery->currentVersion(2);
             self::assertNotNull($version);
             $codes = $recovery->regenerate(...self::mutation($version));
+            self::assertNotNull($codes);
+            $version = $recovery->currentVersion(2);
+            self::assertNotNull($version);
+            self::assertFalse($recovery->revokeByAdministrator(3, 2, 'target', '127.0.0.1', null));
+            self::assertFalse($recovery->revokeByAdministrator(1, 2, 'stale-login', '127.0.0.1', null));
+            self::assertTrue($recovery->revokeByAdministrator(1, 2, 'target', '127.0.0.1', null));
+            self::assertEquals($enrollment, $enrollments->find(2));
+            self::assertNull($recovery->resetMarker(2));
+            self::assertNull($recovery->sessionGeneration(2));
+            $revokedVersion = $recovery->currentVersion(2);
+            self::assertNotNull($revokedVersion);
+            self::assertFalse($recovery->consume($revokedVersion, $codes[0]));
+            self::assertNull($recovery->regenerate(...self::mutation($version)));
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.revoke_codes'")->fetchColumn());
+            $codes = $recovery->regenerate(...self::mutation($revokedVersion));
             self::assertNotNull($codes);
             $version = $recovery->currentVersion(2);
             self::assertNotNull($version);
@@ -249,7 +266,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertNull($recovery->regenerate(...self::mutation($version)));
             self::assertSame(1, (int)$pdo->query("SELECT userId FROM EventLog WHERE action = 'totp.reset'")->fetchColumn());
             self::assertFalse($recovery->resetByAdministrator(1, 2, 'target', '127.0.0.1', null));
-            self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
+            self::assertSame(2, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
         } finally {
             $keys->clear();
             $lock->release();

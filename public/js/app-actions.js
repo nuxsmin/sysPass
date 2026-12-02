@@ -977,7 +977,11 @@ sysPass.Actions = function (log) {
         showSettings: function ($obj) {
             log.info("user:showSettings");
 
-            getContent({r: $obj.data("action-route")}, "userSettings");
+            const route = {r: $obj.data("action-route")};
+            if ($obj.attr("data-tab")) {
+                route.tab = $obj.attr("data-tab");
+            }
+            getContent(route, "userSettings");
         },
         saveSettings: function ($obj) {
             log.info("user:saveSettings");
@@ -1930,7 +1934,7 @@ sysPass.Actions = function (log) {
             },
             itemId: 0,
             update: function ($obj) {
-                const $currentTab = $("#content").find("[id^='tabs-'].is-active");
+                const $currentTab = $("#content").find("[data-tab-set] > [data-tab-route].is-active");
 
                 if ($currentTab.length > 0) {
                     tabs.state.tab.refresh = !$obj.data("item-dst");
@@ -2134,6 +2138,12 @@ sysPass.Actions = function (log) {
             log.info("appMgmt:search");
 
             grid.search($obj);
+        },
+        refreshPendingUserSearch: function (form) {
+            const pending = userGridReads.get(form);
+            if (pending) {
+                grid.search($(form), pending.data);
+            }
         },
         nav: function ($obj) {
             log.info("appMgmt:nav");
@@ -2420,15 +2430,51 @@ sysPass.Actions = function (log) {
      *
      * @type {{search: search, nav: nav, delete: delete, getSelection: getSelection}}
      */
+    const userGridReads = new WeakMap();
     const grid = {
-        search: function ($obj) {
+        search: function ($obj, submittedData = $obj.serialize()) {
             log.info("grid:search");
 
             const $target = $($obj.data("target"));
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {r: $obj.data("action-route")});
-            opts.data = $obj.serialize();
+            opts.data = submittedData;
+
+            if ($obj[0]?.id === "frmSearchUser") {
+                const form = $obj[0];
+                const read = {data: submittedData};
+                userGridReads.set(form, read);
+                const finish = function (json) {
+                    if (userGridReads.get(form) !== read) {
+                        return;
+                    }
+                    userGridReads.delete(form);
+                    if (!form.isConnected) {
+                        return;
+                    }
+                    if (json?.status !== 0) {
+                        sysPassApp.msg.error(json?.description || sysPassApp.config.LANG[1]);
+                        return;
+                    }
+                    const focused = document.activeElement;
+                    const itemId = $target[0].contains(focused)
+                        ? focused.closest("tr[data-item-id]")?.dataset.itemId
+                        : null;
+                    const action = focused?.dataset?.totpAction;
+                    $target.html(json.data.html);
+                    componentHandler.upgradeDom();
+                    if (itemId && (action || focused.hasAttribute("data-totp-status"))) {
+                        const row = $target[0].querySelector(`tr[data-item-id="${CSS.escape(itemId)}"]`);
+                        const control = action && row?.querySelector(`[data-totp-action="${CSS.escape(action)}"]`);
+                        (control || row?.querySelector("[data-totp-status]"))?.focus();
+                    }
+                };
+                opts.useLoading = false;
+                opts.updateTheme = false;
+                sysPassApp.requests.getActionCall(opts, finish, finish);
+                return;
+            }
 
             sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json.status === 0) {

@@ -42,6 +42,7 @@ use SP\Domain\Totp\Models\TotpResetUser;
 use SP\Domain\Totp\Ports\OfflineTotpAdministratorReset;
 use SP\Domain\Totp\Ports\RestoredRecoveryCodeRepository;
 use SP\Domain\Totp\Ports\TotpAdministratorReset;
+use SP\Domain\Totp\Ports\TotpAdministratorCodeRevocation;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpSignInState;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
@@ -54,6 +55,7 @@ final readonly class TotpRecoveryStorage implements
     RestoredRecoveryCodeRepository,
     WebTotpRecoveryRepository,
     TotpAdministratorReset,
+    TotpAdministratorCodeRevocation,
     OfflineTotpAdministratorReset
 {
     private const ATTEMPTS_PER_WINDOW = 5;
@@ -75,12 +77,34 @@ final readonly class TotpRecoveryStorage implements
         string $ipAddress,
         ?string $actorSessionGeneration,
     ): bool {
-        return $this->transaction('reset_by_administrator', function (PDO $connection) use (
+        return $this->administratorRecovery($actorId, $targetId, $verifiedLogin, $ipAddress, $actorSessionGeneration, true);
+    }
+
+    public function revokeByAdministrator(
+        int $actorId,
+        int $targetId,
+        string $verifiedLogin,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+    ): bool {
+        return $this->administratorRecovery($actorId, $targetId, $verifiedLogin, $ipAddress, $actorSessionGeneration, false);
+    }
+
+    private function administratorRecovery(
+        int $actorId,
+        int $targetId,
+        string $verifiedLogin,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+        bool $resetAuthenticator,
+    ): bool {
+        return $this->transaction('administrator_recovery', function (PDO $connection) use (
             $actorId,
             $targetId,
             $verifiedLogin,
             $ipAddress,
-            $actorSessionGeneration
+            $actorSessionGeneration,
+            $resetAuthenticator
         ): bool {
             $first = $this->lockResetUser($connection, min($actorId, $targetId));
             $second = $this->lockResetUser($connection, max($actorId, $targetId));
@@ -100,10 +124,38 @@ final readonly class TotpRecoveryStorage implements
                 return false;
             }
 
-            $this->writeReset($connection, $targetId, $actorId, mb_substr($actor->login, 0, 25), $ipAddress, [
+            $attribution = [
                 'authorization' => 'web_administrator',
                 'reason' => 'verified_user_recovery',
-            ]);
+            ];
+            $actorLogin = mb_substr($actor->login, 0, 25);
+            if ($resetAuthenticator) {
+                $this->writeReset($connection, $targetId, $actorId, $actorLogin, $ipAddress, $attribution);
+            } else {
+                $row = $this->execute(
+                    $connection,
+                    'lock_active_enrollment',
+                    'SELECT payload, protectedKey FROM TotpEnrollment WHERE userId = ? FOR UPDATE',
+                    [$targetId]
+                )->fetch(PDO::FETCH_ASSOC);
+                if ($row === false || !$this->enrollments->decode($targetId, $row['payload'], $row['protectedKey'])->active) {
+                    return false;
+                }
+                $version = $this->lockAndReadVersion($connection, $targetId);
+                $this->execute($connection, 'delete_user_verifiers', 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$targetId]);
+                if ($version !== null) {
+                    $this->execute(
+                        $connection,
+                        'revoke_set_generation',
+                        'UPDATE TotpRecoverySet SET setGeneration = ? WHERE userId = ?',
+                        [$version->nextSet()->setGeneration, $targetId]
+                    );
+                }
+                $this->writeAdministratorAudit(
+                    $connection, $targetId, $actorId, $actorLogin, $ipAddress,
+                    $attribution, 'totp.revoke_codes', 'codes_revoked'
+                );
+            }
 
             return true;
         }, webState: true, audit: true);
@@ -282,17 +334,33 @@ final readonly class TotpRecoveryStorage implements
             'INSERT INTO TotpWebState (userId, resetMarker) VALUES (?, ?) ON DUPLICATE KEY UPDATE resetMarker = VALUES(resetMarker)',
             [$targetId, $marker]
         );
+        $this->writeAdministratorAudit(
+            $connection, $targetId, $actorId, $actorLogin, $ipAddress, $attribution, 'totp.reset', 'reset_pending'
+        );
+    }
+
+    /** @param array<string, int|string|null> $attribution */
+    private function writeAdministratorAudit(
+        PDO $connection,
+        int $targetId,
+        ?int $actorId,
+        ?string $actorLogin,
+        string $ipAddress,
+        array $attribution,
+        string $action,
+        string $result,
+    ): void {
         $details = json_encode([
             'operationId' => $attribution['operationId'] ?? bin2hex(random_bytes(16)),
             'targetUserId' => $targetId,
-            'result' => 'reset_pending',
+            'result' => $result,
         ] + $attribution, JSON_THROW_ON_ERROR);
         if ($this->execute(
             $connection,
             'write_reset_audit',
             "INSERT INTO EventLog (date, login, userId, ipAddress, action, description, level)
-             VALUES (?, ?, ?, ?, 'totp.reset', ?, 'INFO')",
-            [time(), $actorLogin, $actorId, $ipAddress, $details]
+             VALUES (?, ?, ?, ?, ?, ?, 'INFO')",
+            [time(), $actorLogin, $actorId, $ipAddress, $action, $details]
         )->rowCount() !== 1) {
             throw $this->writeFailed();
         }

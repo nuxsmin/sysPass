@@ -127,7 +127,7 @@ function setup(options) {
         const activeTab = makeElement(opts.activeTab);
         activeTab.length = 1;
         contentEl.find = function (selector) {
-            if (selector === "[id^='tabs-'].is-active") {
+            if (selector === "[data-tab-set] > [data-tab-route].is-active") {
                 return activeTab;
             }
             return this;

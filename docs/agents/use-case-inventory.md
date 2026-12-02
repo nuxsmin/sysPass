@@ -59,6 +59,15 @@ Runtime results and their limitations are recorded in section D. No maintainer s
 
 The rows below enumerate the current classes individually so the inventory can be traced to Commands, Results, unit tests, and adapter coverage. Boundary and actor details are grouped where they apply to multiple intents.
 
+### TOTP administrator recovery — application administrator; W
+
+| Intent | Domain Use Case | Boundary and verification |
+| --- | --- | --- |
+| Revoke another User's recovery codes | [RevokeTotpCodesByAdministratorUseCase](../../lib/SP/Domain/Totp/UseCases/RevokeTotpCodesByAdministratorUseCase.php) | **Access Management → Users** sends the row ID and verified login. The operation requires an active enrollment, audits revocation and preserves the authenticator and Web session generation. A fresh sign-in proof lets the User regenerate codes. Exercise stale logins, inactive enrollment, denied callers, old codes and replacement codes. |
+| Reset another User's authenticator | [ResetTotpByAdministratorUseCase](../../lib/SP/Domain/Totp/UseCases/ResetTotpByAdministratorUseCase.php) | The separately confirmed Users row action removes the enrollment and codes, records the reset and invalidates affected Web sessions. Exercise re-enrollment at sign-in and denial of queued writes from a reset administrator. |
+
+Both use cases share the current-authority, target identity and transactional audit checks. See the [TOTP interaction inventory](ui-interaction-inventory.md#totp-recovery-interactions) for the UI dispatch and test entry points.
+
 ### Public Link management — Admin/User; W
 
 Public-link management classes are in `lib/SP/Domain/Account/UseCases/`. Public retrieval by hash is a separate service/controller flow listed in section B.

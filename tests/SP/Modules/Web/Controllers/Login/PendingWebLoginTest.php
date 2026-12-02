@@ -72,6 +72,7 @@ use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
 use SP\Domain\Totp\Ports\TotpSeedConfirmation;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpAdministratorReset;
+use SP\Domain\Totp\Ports\TotpAdministratorCodeRevocation;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
@@ -80,6 +81,7 @@ use SP\Modules\Web\Controllers\Login\PendingLoginPolicy;
 use SP\Modules\Web\Controllers\Login\RecoveryPendingLoginPolicy;
 use SP\Modules\Web\Controllers\Login\WebLoginSession;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 #[Group('integration')]
 #[RunTestsInSeparateProcesses]
@@ -238,6 +240,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     #[TestWith(['account/requestAccess/1', 403])]
     #[TestWith(['bootstrap/getEnvironment', 403])]
+    #[TestWith(['resource/js', 403])]
     #[TestWith(['login/login', 403])]
     #[TestWith(['login/enrollment', 403])]
     #[TestWith(['login/challenge', 200])]
@@ -710,6 +713,35 @@ final class PendingWebLoginTest extends IntegrationTestCase
             if ($browser) {
                 self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
                 if ($action === 'start') {
+                    $page = new Crawler((string)$response->body());
+                    self::assertCount(0, $page->filterXPath('//body//link[@rel="stylesheet"]'));
+                    $hasRecoveryStyles = false;
+                    foreach ($page->filterXPath('//head/link[@rel="stylesheet"]')->extract(['href']) as $href) {
+                        $query = (string)parse_url($href, PHP_URL_QUERY);
+                        parse_str($query, $params);
+                        self::assertSame('resource/css', $params['r'] ?? null);
+                        $resources = $this->buildContainer(
+                            self::buildRequest('get', 'index.php', $params, [], [], [
+                                'HTTPS' => 'on',
+                                'QUERY_STRING' => $query,
+                            ]),
+                            [
+                                Context::class => new Session(),
+                                SessionHandlerInterface::class => $fileHandler,
+                                'webTotpRecoveryEnabled' => true,
+                            ],
+                        );
+                        ob_start();
+                        try {
+                            self::runApp($resources);
+                        } finally {
+                            $css = (string)ob_get_clean();
+                            Session::close();
+                        }
+                        self::assertSame(200, $resources->get(Response::class)->code());
+                        $hasRecoveryStyles = $hasRecoveryStyles || str_contains($css, '.sp-recovery');
+                    }
+                    self::assertTrue($hasRecoveryStyles);
                     self::assertStringContainsString('name="totpCode"', (string)$response->body());
                     self::assertStringContainsString('alt="Authenticator setup QR code"', (string)$response->body());
                     self::assertStringContainsString('src="data:image/png;base64,iVBORw0KGgo', (string)$response->body());
@@ -778,7 +810,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             AuthType::Database,
             static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
             function () use ($session): LoginResponseDto {
-                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7]));
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => true]));
                 $session->setUserProfile($this->getUserProfile());
 
                 return new LoginResponseDto(LoginStatus::OK);
@@ -792,7 +824,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $agent = 'synthetic agent';
         $address = '127.0.0.1';
         $token = bin2hex(random_bytes(32));
-        $session->setTotpRecoveryCsrf($token);
+        $session->setTotpRecoveryCsrf($browser ? null : $token);
         $session->setTotpRecoveryProof($proof);
         $session->setSessionTimeout(600);
         Session::close();
@@ -802,11 +834,25 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $recovery->expects(self::once())->method('regenerate')->with(7, $binding, $proof)->willReturn($issued);
         $state = self::createStub(WebTotpRecoveryRepository::class);
         $state->method('hasEnrollment')->willReturn(true);
-        foreach ($browser ? ['options', null, true, false] : ['options', true, false] as $firstRequest) {
+        $requests = $browser
+            ? ['preferences', 'preferences-fallback', 'configuration', 'options', null, true, false]
+            : ['options', true, false];
+        foreach ($requests as $firstRequest) {
             $options = $firstRequest === 'options';
+            $route = match ($firstRequest) {
+                'preferences', 'preferences-fallback' => 'userSettingsManager/index',
+                'configuration' => 'configManager/index',
+                default => 'login/recovery',
+            };
+            $personal = $route === 'userSettingsManager/index';
+            $params = ['r' => $route];
+            if ($personal) {
+                $params += ['tab' => $firstRequest === 'preferences' ? 'security' : 'unavailable', 'isAjax' => '1'];
+            }
+            $isGet = is_string($firstRequest);
             $container = $this->buildContainer(
-                self::buildRequest($options ? 'get' : 'post', 'index.php', ['r' => 'login/recovery'],
-                    $options ? [] : ['action' => 'regenerate', 'csrf' => $firstRequest === null ? 'invalid' : $token], [],
+                self::buildRequest($isGet ? 'get' : 'post', 'index.php', $params,
+                    $isGet ? [] : ['action' => 'regenerate', 'csrf' => $firstRequest === null ? 'invalid' : $token], [],
                     [
                         'HTTP_X_CSRF' => $browser ? '' : $token,
                         'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
@@ -830,10 +876,25 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 Session::close();
             }
             $response = $container->get(Response::class);
+            if ($route !== 'login/recovery') {
+                $html = (string)$response->body();
+                self::assertSame(200, $response->code());
+                self::assertSame($personal, str_contains($html, 'name="action" value="regenerate"'));
+                self::assertStringNotContainsString('name="action" value="reset-user"', $html);
+                if ($personal) {
+                    $selected = $firstRequest === 'preferences' ? 'Security' : 'Preferences';
+                    self::assertMatchesRegularExpression('/aria-selected="true"\s+tabindex="0">' . $selected . '<\/a>/', $html);
+                    self::assertSame(1, preg_match('/name="csrf" value="([a-f0-9]{64})"/', $html, $matches));
+                    $token = $matches[1];
+                } else {
+                    self::assertStringNotContainsString('verifiedLogin', $html);
+                }
+                continue;
+            }
             if ($options) {
                 if ($browser) {
-                    self::assertStringContainsString('Regenerate recovery codes', (string)$response->body());
-                    self::assertStringContainsString('You signed in with a recovery code.', (string)$response->body());
+                    self::assertStringNotContainsString('name="action" value="regenerate"', (string)$response->body());
+                    self::assertStringNotContainsString('name="action" value="reset-user"', (string)$response->body());
                 } else {
                     $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
                     self::assertSame('OK', $body['status']);
@@ -844,6 +905,15 @@ final class PendingWebLoginTest extends IntegrationTestCase
             }
             if ($browser) {
                 self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+                if ($firstRequest === false) {
+                    self::assertSame(303, $response->code());
+                    self::assertSame(
+                        'index.php?r=userSettingsManager/index&tab=security&recovery=retry',
+                        $response->headers()->get('Location'),
+                    );
+                    self::assertStringNotContainsString($issued[0], (string)$response->body());
+                    continue;
+                }
                 self::assertStringStartsWith('text/html', $response->headers()->get('Content-Type'));
                 self::assertSame($firstRequest === true ? 1 : 0, substr_count((string)$response->body(), $issued[0]));
                 continue;
@@ -912,7 +982,11 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $reset = self::createStub(TotpAdministratorReset::class);
         $version = TotpRecoveryVersion::initial(7);
         $confirmation = self::createStub(TotpSeedConfirmation::class);
-        $confirmation->method('matchingStep')->willReturn(intdiv(time(), 30));
+        $confirmation->method('matchingStep')->willReturnCallback(
+            static fn(string $seed, string $code, int $now): ?int => $code === '123456' ? intdiv($now, 30) : null
+        );
+        $sets = self::createStub(TotpRecoveryRepository::class);
+        $sets->method('currentVersion')->willReturn($version);
         $state = $this->createMock(WebTotpRecoveryRepository::class);
         $state->method('reserveAttempt')->willReturn(true);
         $seed = null;
@@ -924,7 +998,11 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 return ['synthetic-replacement-code'];
             }
         );
-        $dependencies = [WebTotpRecoveryRepository::class => $state, TotpSeedConfirmation::class => $confirmation];
+        $dependencies = [
+            WebTotpRecoveryRepository::class => $state,
+            TotpSeedConfirmation::class => $confirmation,
+            TotpRecoveryRepository::class => $sets,
+        ];
 
         foreach ([180, 301] as $age) {
             $session = new Session();
@@ -954,6 +1032,16 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 self::assertContains('regenerate', $result['data']['actions']);
                 self::assertContains('confirm', $result['data']['actions']);
                 self::assertSame($token, $result['data']['csrf']);
+                $retry = $this->recoveryResponse('post', [
+                    'action' => 'confirm', 'csrf' => $token, 'totpCode' => 'synthetic-invalid',
+                ], $reset, $dependencies, html: true);
+                $retryBody = (string)$retry->body();
+                self::assertSame("script-src 'none'", $retry->headers()->get('Content-Security-Policy'));
+                self::assertSame('no-store', $retry->headers()->get('Cache-Control'));
+                self::assertStringContainsString('Enter a new code and try again', $retryBody);
+                self::assertStringContainsString('name="totpCode"', $retryBody);
+                self::assertStringNotContainsString('synthetic-invalid', $retryBody);
+                self::assertStringNotContainsString('<script', $retryBody);
                 $confirmed = $this->requestRecovery('post', [
                     'action' => 'confirm', 'csrf' => $token, 'totpCode' => '123456',
                 ], $reset, $dependencies);
@@ -1116,11 +1204,27 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     private function requestRecovery(string $method, array $post, TotpAdministratorReset $reset, array $dependencies = []): array
     {
+        return json_decode(
+            (string)$this->recoveryResponse($method, $post, $reset, $dependencies)->body(),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+    }
+
+    private function recoveryResponse(
+        string $method,
+        array $post,
+        TotpAdministratorReset $reset,
+        array $dependencies,
+        bool $html = false,
+    ): Response
+    {
         $container = $this->buildContainer(
             self::buildRequest($method, 'index.php', ['r' => 'login/recovery'], $post, [], [
                 'HTTP_USER_AGENT' => 'synthetic agent',
                 'REMOTE_ADDR' => '127.0.0.1',
                 'HTTPS' => 'on',
+                'HTTP_ACCEPT' => $html ? 'text/html' : 'application/json',
             ]),
             $dependencies + [
                 Context::class => new Session(),
@@ -1138,7 +1242,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             Session::close();
         }
 
-        return json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
+        return $container->get(Response::class);
     }
 
     #[TestWith([true, true, true, true])]
@@ -1148,12 +1252,17 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([true, true, true, false])]
     #[TestWith([true, true, true, true, false])]
     #[TestWith([true, true, true, true, null])]
-    public function testAdministratorResetRequiresEnabledFeatureHttpsCsrfAndConfirmation(
+    #[TestWith([true, true, true, true, true, true])]
+    #[TestWith([true, true, false, true, true, true])]
+    #[TestWith([true, true, true, true, false, true])]
+    #[TestWith([true, true, true, true, null, true])]
+    public function testAdministratorRecoveryRequiresEnabledFeatureHttpsCsrfAndConfirmation(
         bool $enabled,
         bool $https,
         bool $csrf,
         bool $confirmed,
         ?bool $administrator = true,
+        bool $revokeCodes = false,
     ): void {
         $session = $this->beginPending(PendingLoginStep::Challenge);
         if ($administrator === null) {
@@ -1187,13 +1296,16 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $state = $this->createStub(WebTotpRecoveryRepository::class);
         $state->method('sessionGeneration')->willReturn($generation);
         $reset = $this->createMock(TotpAdministratorReset::class);
-        $expectation = $reset->expects($allowed ? self::once() : self::never())->method('resetByAdministrator');
+        $revocation = $this->createMock(TotpAdministratorCodeRevocation::class);
+        $resetExpectation = $reset->expects($allowed && !$revokeCodes ? self::once() : self::never())->method('resetByAdministrator');
+        $revokeExpectation = $revocation->expects($allowed && $revokeCodes ? self::once() : self::never())->method('revokeByAdministrator');
         if ($allowed) {
-            $expectation->with(7, 8, 'verified-user', $address, $generation)->willReturn(true);
+            ($revokeCodes ? $revokeExpectation : $resetExpectation)
+                ->with(7, 8, 'verified-user', $address, $generation)->willReturn(true);
         }
         $container = $this->buildContainer(
             self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], [
-                'action' => 'reset-user',
+                'action' => $revokeCodes ? 'revoke-codes' : 'reset-user',
                 'csrf' => $csrf ? $token : 'invalid',
                 'targetId' => '8',
                 'verifiedLogin' => 'verified-user',
@@ -1207,6 +1319,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 Context::class => new Session(),
                 SessionHandlerInterface::class => null,
                 TotpAdministratorReset::class => $reset,
+                TotpAdministratorCodeRevocation::class => $revocation,
                 WebTotpRecoveryRepository::class => $state,
                 'webTotpRecoveryEnabled' => $enabled,
             ],
@@ -1220,6 +1333,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
         $body = json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame($allowed ? 'OK' : 'ERROR', $body['status']);
+        self::assertSame($allowed ? true : null, $body['data'][$revokeCodes ? 'codesRevoked' : 'resetPending'] ?? null);
     }
 
     #[TestWith([false, 'login/recovery'])]

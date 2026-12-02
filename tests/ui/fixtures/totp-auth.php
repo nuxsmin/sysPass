@@ -14,11 +14,13 @@ $runRoot = getenv('SP_UI_RUN_ROOT');
 $runId = getenv('SP_UI_RUN_ID');
 $database = getenv('DATABASE_NAME');
 $tempRoot = getenv('SP_UI_TEMP_ROOT');
+$origin = getenv('SP_UI_TOTP_ORIGIN');
 if (!is_string($runRoot) || !is_string($tempRoot) || realpath($tempRoot) !== $tempRoot
     || dirname($runRoot) !== $tempRoot || !preg_match('/^sp-ui-smoke\.[A-Za-z0-9]+$/D', basename($runRoot))
     || realpath($runRoot) !== $runRoot || !is_string($runId)
     || trim((string)@file_get_contents($runRoot . '/owner')) !== $runId
     || !is_string($database) || !preg_match('/^sp_ui_[0-9a-f]{12}$/D', $database)
+    || !is_string($origin) || !preg_match('#^https?://127\.0\.0\.1:[0-9]+$#D', $origin)
     || getenv('DATABASE_HOST') !== 'db') {
     throw new RuntimeException('TOTP fixture requires a runner-owned disposable instance');
 }
@@ -66,7 +68,8 @@ try {
     if ($enrollments->find($enrollment->userId) != $enrollment) {
         throw new RuntimeException('Synthetic TOTP enrollment did not round-trip');
     }
-    $enrollments->create(new TotpEnrollment($fixture['ids']['users']['demo'], false, $fixture['totpSeed']));
+    $enrollments->create(new TotpEnrollment($fixture['ids']['users']['demo'], true, $fixture['totpSeed']));
+    $enrollments->create(new TotpEnrollment($fixture['ids']['users']['restricted'], false, $fixture['totpSeed']));
     $disable = $container->get(DbStorageHandler::class)->getConnection()
         ->prepare('UPDATE User SET isDisabled = 1 WHERE id = ?');
     $disable->execute([$fixture['ids']['users']['restricted']]);
@@ -75,6 +78,7 @@ try {
     }
     $configFiles = $container->get(ConfigFileService::class);
     $config = $configFiles->getConfigData()
+        ->setApplicationUrl($origin)
         ->setAuthBasicEnabled($provider === 'browser')
         ->setAuthBasicAutoLoginEnabled($provider === 'browser')
         ->setLdapEnabled($provider === 'ldap')

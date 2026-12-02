@@ -9,6 +9,7 @@
 
 use SP\Domain\Common\Providers\Html;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
+use SP\Modules\Web\Html\DataGrid\UserGridData;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 if (!isset($data)) {
@@ -73,6 +74,9 @@ if ($dataGridData->getDataCount() > 0):
                         endif; ?>
                     <?php
                     endforeach; ?>
+                    <?php if ($dataGridData instanceof UserGridData && isset($dataGridData->totpStatus[$itemId])) {
+                        include __DIR__ . '/user-totp-properties.inc';
+                    } ?>
                 </td>
             <?php
             endif; ?>

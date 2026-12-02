@@ -225,10 +225,7 @@ use function SP\__;
 
     <main class="mdl-layout__content">
         <?php if ($_getvar('signedInWithRecoveryCode')): ?>
-            <p role="status">
-                <?= __('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes.') ?>
-                <a href="index.php?r=login/recovery"><?= __('Manage authenticator recovery') ?></a>
-            </p>
+            <?php include __DIR__ . '/../usersettings/recovery-notice.inc'; ?>
         <?php endif; ?>
         <div id="content"
              data-page="<?php echo $_getvar('contentPage', ''); ?>">

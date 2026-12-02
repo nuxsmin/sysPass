@@ -2,18 +2,84 @@
 /* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 
 /** @var callable $_getvar */
+
+use function SP\__;
+
+$route = $_getvar('totpRoute');
+$csrf = $_getvar('totpCsrf');
+$data = $_getvar('totpData');
+$error = $_getvar('totpError');
+$qr = $_getvar('totpQr');
+$escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$heading = match ($route) {
+    'login/challenge' => __('Two-factor verification'),
+    'login/enrollment' => __('Set up your authenticator'),
+    'login/recovery' => __('Authenticator recovery'),
+};
 ?>
-<link rel="stylesheet" href="app/modules/web/themes/material-blue/css/material.min.css">
-<link rel="stylesheet" href="app/modules/web/themes/material-blue/css/material-custom.min.css">
-<link rel="stylesheet" href="app/modules/web/themes/material-blue/css/styles.min.css">
-<link rel="stylesheet" href="app/modules/web/themes/material-blue/css/recovery.css">
 <div id="box-pub-noheader">
     <div class="sp-auth-brand">
         <img class="sp-auth-logo" src="public/images/brand/syspass-stacked-primary.svg"
-             alt="<?php echo htmlspecialchars($_getvar('app_name'), ENT_QUOTES); ?>">
+             alt="<?= $escape($_getvar('app_name')) ?>">
     </div>
     <main id="box-login" class="box-form sp-panel round sp-recovery">
-        <h1 class="sp-auth-title"><?php echo $_getvar('recoveryHeading'); ?></h1>
-        <?php echo $_getvar('recoveryContent'); ?>
+        <h1 class="sp-auth-title"><?= $escape($heading) ?></h1>
+        <?php if ($error !== null): ?>
+            <p role="alert"><?= $escape(__($error)) ?></p>
+        <?php elseif (isset($data['codes'])): ?>
+            <p><?= $escape(__('Save these recovery codes now. Each code can be used once.')) ?></p>
+            <ul>
+                <?php foreach ($data['codes'] as $code): ?>
+                    <li><code><?= $escape($code) ?></code></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php elseif ($qr !== null): ?>
+            <p><?= $escape(__('Scan this QR code with your authenticator, then enter the six-digit code.')) ?></p>
+            <p data-sensitive><img width="216" height="216" alt="<?= $escape(__('Authenticator setup QR code')) ?>"
+                                   src="data:image/png;base64,<?= $escape($qr) ?>"></p>
+        <?php elseif (!isset($data['actions'])): ?>
+            <p><?= $escape(__('Authenticator recovery is unavailable.')) ?></p>
+        <?php elseif ($route === 'login/recovery'): ?>
+            <p><?= $escape(__('Open the Security tab in User preferences to manage your authenticator recovery.')) ?></p>
+        <?php endif; ?>
+
+        <?php if ($csrf !== null
+            && ($qr !== null || ($error === null && $route !== 'login/recovery' && isset($data['actions'])))): ?>
+            <form method="post" action="index.php?r=<?= $escape($route) ?>">
+                <input type="hidden" name="csrf" value="<?= $escape($csrf) ?>">
+                <?php if ($qr !== null || $route === 'login/enrollment'): ?>
+                    <input type="hidden" name="action" value="<?= $qr !== null ? 'confirm' : 'start' ?>">
+                <?php endif; ?>
+                <?php if ($route !== 'login/recovery') {
+                    include __DIR__ . '/recovery-credentials.inc';
+                } ?>
+                <?php if ($qr !== null): ?>
+                    <p><label><?= $escape(__('Authenticator code')) ?>
+                        <input name="totpCode" autocomplete="one-time-code" inputmode="numeric" required>
+                    </label></p>
+                    <p><button type="submit"><?= $escape(__('Confirm authenticator')) ?></button></p>
+                <?php elseif ($route === 'login/challenge'): ?>
+                    <p><label><?= $escape(__('Verification method')) ?>
+                        <select name="action">
+                            <option value="authenticator"><?= $escape(__('Authenticator code')) ?></option>
+                            <option value="recover"><?= $escape(__('Recovery code')) ?></option>
+                        </select>
+                    </label></p>
+                    <p><label><?= $escape(__('Verification code')) ?>
+                        <input name="verificationCode" autocomplete="one-time-code" required>
+                    </label></p>
+                    <p><button type="submit"><?= $escape(__('Sign in')) ?></button></p>
+                <?php else: ?>
+                    <p><button type="submit"><?= $escape(__('Set up a new authenticator')) ?></button></p>
+                <?php endif; ?>
+            </form>
+        <?php elseif (isset($data['codes']) && $route !== 'login/recovery'): ?>
+            <p><a href="index.php"><?= $escape(__('Continue to sysPass')) ?></a></p>
+        <?php elseif ($route !== 'login/recovery' && ($error !== null || !isset($data['actions']))): ?>
+            <p><a href="index.php?r=login/logout"><?= $escape(__('Return to sign-in')) ?></a></p>
+        <?php endif; ?>
+        <?php if ($route === 'login/recovery'): ?>
+            <p><a href="index.php?r=userSettingsManager/index&amp;tab=security"><?= $escape(__('Back to Security')) ?></a></p>
+        <?php endif; ?>
     </main>
 </div>

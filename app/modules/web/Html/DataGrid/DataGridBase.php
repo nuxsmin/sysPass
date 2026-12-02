@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -58,7 +58,7 @@ abstract class DataGridBase implements DataGridInterface
     /**
      * Los datos de la matriz
      */
-    protected ?DataGridData $data = null;
+    protected ?DataGridDataInterface $data = null;
     protected ?DataGridPagerBase $pager = null;
     /**
      * Las acciones asociadas a los elementos de la matriz

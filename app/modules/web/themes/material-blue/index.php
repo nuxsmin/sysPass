@@ -43,6 +43,7 @@ return [
         'selectize-custom.min.css',
         'toastr.min.css',
         'styles.min.css',
-        'management-accessibility.css'
+        'management-accessibility.css',
+        'recovery.css'
     ]
 ];

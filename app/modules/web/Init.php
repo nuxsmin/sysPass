@@ -86,13 +86,16 @@ use SP\Modules\Web\Controllers\Login\IndexController as LoginIndexController;
 use SP\Modules\Web\Controllers\Login\LoginController;
 use SP\Modules\Web\Controllers\Login\LogoutController;
 use SP\Modules\Web\Controllers\Login\RecoveryController;
+use SP\Modules\Web\Controllers\AccessManager\IndexController as AccessManagerIndexController;
 use SP\Modules\Web\Controllers\Resource\CssController;
 use SP\Modules\Web\Controllers\Resource\JsController;
 use SP\Modules\Web\Controllers\Status\CheckNoticesController;
 use SP\Modules\Web\Controllers\Status\CheckReleaseController;
 use SP\Modules\Web\Controllers\Upgrade\IndexController as UpgradeIndexController;
 use SP\Modules\Web\Controllers\Upgrade\UpgradeController;
+use SP\Modules\Web\Controllers\User\SearchController as UserSearchController;
 use SP\Modules\Web\Controllers\UserSettingsGeneral\SaveController;
+use SP\Modules\Web\Controllers\UserSettingsManager\IndexController as UserSettingsIndexController;
 use function SP\logger;
 use function SP\processException;
 
@@ -146,6 +149,9 @@ final class Init extends HttpModuleBase
         SaveController::class,
         SaveTempController::class,
         ConfigManagerIndexController::class,
+        UserSettingsIndexController::class,
+        AccessManagerIndexController::class,
+        UserSearchController::class,
     ];
     /**
      * Routes
@@ -341,8 +347,9 @@ final class Init extends HttpModuleBase
         };
 
         $resume = $controller === LoginIndexController::class && $this->request->getMethod() === Method::GET;
+        $stylesheet = $controller === CssController::class && $this->request->getMethod() === Method::GET;
 
-        if ($controller !== $allowed && $controller !== LogoutController::class && !$resume) {
+        if ($controller !== $allowed && $controller !== LogoutController::class && !$resume && !$stylesheet) {
             Session::close();
             throw new UnauthorizedPageException(SPException::INFO);
         }

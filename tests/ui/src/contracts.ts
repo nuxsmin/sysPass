@@ -379,8 +379,8 @@ function tierBTabConditions(route: string, gridSelectors: string[]): Condition[]
     { kind: 'visible', selector: '#content' },
     tierBStaleShellCondition(),
     { kind: 'count', selector: `#content [data-tab-route="${route}"]`, min: 1, label: `${route} tab root` },
-    { kind: 'count', selector: '#content #tabsHeader', min: 1, label: 'index tab headers' },
-    { kind: 'count', selector: '#content #tabs-0', min: 1, label: 'first index tab panel' },
+    { kind: 'count', selector: '#content [data-tab-list]', min: 1, label: 'index tab headers' },
+    { kind: 'count', selector: '#content [data-tab-index="0"]', min: 1, label: 'first index tab panel' },
     ...gridSelectors.map(
       (selector): Condition => ({
         kind: 'count',

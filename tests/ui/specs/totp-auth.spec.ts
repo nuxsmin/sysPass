@@ -61,10 +61,38 @@ async function primaryLogin(page: Page): Promise<void> {
   await submitPrimary(page, ADMIN_CREDENTIALS, 'challenge');
 }
 
+async function expectRecoveryStylesheets(page: Page): Promise<void> {
+  await expect(page.locator('body link[rel="stylesheet"]')).toHaveCount(0);
+  await expect.poll(() => page.locator('head link[rel="stylesheet"]').evaluateAll(links => (
+    (links as HTMLLinkElement[]).map(link => {
+      const url = new URL(link.href);
+      const request = performance.getEntriesByName(link.href, 'resource').at(-1) as PerformanceResourceTiming | undefined;
+      return {
+        signed: url.searchParams.get('r') === 'resource/css' && url.searchParams.has('h'),
+        status: request?.responseStatus ?? 0,
+        recovery: url.searchParams.get('f')?.split(',').includes('recovery.css') ?? false,
+      };
+    })
+  )), { message: 'Chromium should fetch both signed CSS bundles' }).toEqual([
+    { signed: true, status: 200, recovery: false },
+    { signed: true, status: 200, recovery: true },
+  ]);
+  await expect(page.locator('.sp-recovery button').first()).toHaveCSS('min-height', '44px');
+}
+
 async function openAuthenticatorRecovery(page: Page): Promise<void> {
   await page.locator('#users-menu-lower-right').click();
   await page.locator('#btnPrefs').click();
-  await page.locator('#content').getByRole('link', { name: 'Manage authenticator recovery' }).click();
+  const preferences = page.getByRole('tab', { name: 'Preferences' });
+  await preferences.focus();
+  await preferences.press('ArrowRight');
+  const security = page.getByRole('tab', { name: 'Security', exact: true });
+  await expect(security).toBeFocused();
+  await expect(security).toHaveAttribute('aria-selected', 'true');
+  await expect(preferences).toHaveAttribute('tabindex', '-1');
+  await expect(page.getByRole('tabpanel', { name: 'Security' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Regenerate recovery codes' })).toBeVisible();
+  await expect(page.locator('input[name="confirmReset"]')).toHaveCount(0);
 }
 
 async function postEnrollment(page: Page, csrf: string, action: 'start' | 'confirm', code = ''): Promise<string> {
@@ -175,6 +203,7 @@ async function submitRecoveryForm(page: Page, button: string, fields: Record<str
     await form.locator(`input[name="${recoverySignIn && name === 'recoveryCode' ? 'verificationCode' : name}"]`).fill(value);
   }
   const posted = page.waitForResponse(response => response.request().method() === 'POST');
+  if (button === 'Regenerate recovery codes') page.once('dialog', dialog => dialog.accept());
   await form.getByRole('button', { name: recoverySignIn ? 'Sign in' : button, exact: true }).click();
   const headers = (await posted).headers();
   const cacheControl = headers['cache-control'] ?? '';
@@ -276,6 +305,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   if (!baseURL) throw new Error('Missing runner-owned origin');
   await primaryLogin(page);
   await expect(page.getByRole('heading', { name: 'Two-factor verification' })).toBeVisible();
+  await expectRecoveryStylesheets(page);
   await expect(page.locator('#box-login')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(245, 246, 252)');
   await expect(page.locator('.sp-auth-logo')).toHaveJSProperty('complete', true);
@@ -352,6 +382,100 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await oldContext.close();
   }
 
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+  const accessManager = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === 'accessManager/index');
+  await page.locator('#btn-5002').click();
+  const accessManagerResponse = await accessManager;
+  expect(accessManagerResponse.status()).toBe(200);
+  expect((await accessManagerResponse.text()).includes('id="frmSearchUser"'), 'Users search renders in Access Management').toBe(true);
+  await page.getByRole('tab', { name: 'Users' }).click();
+  const users = page.getByRole('tabpanel', { name: 'Users' });
+  const search = users.locator('#frmSearchUser input[type="text"]');
+  await users.locator('#frmSearchUser .mdl-button--icon').first().click();
+  await search.fill(DEMO_CREDENTIALS.login);
+  await search.press('Enter');
+  const row = users.locator(`#data-table-tblUsers tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
+  await expect(row.getByText('TOTP active')).toBeVisible();
+  await expect(users.locator('#data-table-tblUsers tbody tr[data-item-id]')).toHaveCount(1);
+  const pager = users.locator('#frmSearchUser input[name="start"], #frmSearchUser input[name="count"]');
+  const initialPage = await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value));
+  const revoke = row.getByRole('button', { name: 'Revoke recovery codes' });
+  const controls = row.locator('[data-totp-controls]');
+  const feedback = users.locator('[data-totp-feedback]');
+  await controls.evaluate(element => (element as HTMLElement).dataset.login = 'stale-synthetic-login');
+  page.once('dialog', dialog => dialog.accept());
+  await revoke.click();
+  await expect(feedback).toContainText('could not be confirmed');
+  await expect(revoke).toBeFocused();
+  await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
+  expect(await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toEqual(initialPage);
+  await controls.evaluate((element, login) => (element as HTMLElement).dataset.login = login, DEMO_CREDENTIALS.login);
+  const isRecovery = (url: URL) => url.searchParams.get('r') === 'login/recovery';
+  let releaseRequest!: () => void;
+  const pendingRequest = new Promise<void>(resolve => { releaseRequest = resolve; });
+  let writes = 0;
+  await page.route(isRecovery, async route => {
+    writes++;
+    await pendingRequest;
+    await route.continue();
+  });
+  page.once('dialog', dialog => {
+    expect(dialog.message()).toContain(DEMO_CREDENTIALS.login);
+    return dialog.accept();
+  });
+  try {
+    await revoke.click();
+    await expect(feedback).toContainText('Updating authenticator recovery');
+    await expect(revoke).toHaveAttribute('aria-disabled', 'true');
+    await revoke.evaluate((button: HTMLButtonElement) => button.click());
+    await expect.poll(() => writes).toBe(1);
+  } finally {
+    releaseRequest();
+  }
+  await expect(feedback).toContainText('Recovery codes revoked');
+  await page.unroute(isRecovery);
+  expect(writes).toBe(1);
+  await expect(row.getByText('TOTP active')).toBeVisible();
+  await expect(revoke).toBeFocused();
+  await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
+  const isUsersSearch = (url: URL) => url.searchParams.get('r') === 'user/search';
+  let releaseSearch!: () => void;
+  const heldSearch = new Promise<void>(resolve => { releaseSearch = resolve; });
+  let markSnapshotReady!: () => void;
+  const staleSearch = new Promise<void>(resolve => { markSnapshotReady = resolve; });
+  await page.route(isUsersSearch, async route => {
+    const snapshot = await route.fetch();
+    markSnapshotReady();
+    await heldSearch;
+    await route.fulfill({ response: snapshot, headers: { ...snapshot.headers(), 'x-test-users-snapshot': 'stale' } });
+  }, { times: 1 });
+  await search.press('Enter');
+  await staleSearch;
+  const freshResponse = page.waitForResponse(response => isUsersSearch(new URL(response.url()))
+    && response.headers()['x-test-users-snapshot'] !== 'stale');
+  const staleResponse = page.waitForResponse(response => response.headers()['x-test-users-snapshot'] === 'stale');
+  page.once('dialog', dialog => {
+    expect(dialog.message()).toContain('must re-enroll');
+    return dialog.accept();
+  });
+  try {
+    await row.getByRole('button', { name: 'Reset authenticator' }).click();
+    await expect(feedback).toContainText('must re-enroll at sign-in');
+    await (await freshResponse).finished();
+  } finally {
+    releaseSearch();
+  }
+  await (await staleResponse).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(row.getByText('TOTP setup pending')).toBeFocused();
+  await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
+  expect(await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toEqual(initialPage);
+
+  await page.locator('#btn-5002').click();
+  const inactive = users.locator(`#data-table-tblUsers tr[data-item-id="${FIXTURE.ids.users.restricted}"]`);
+  await expect(inactive.getByText('TOTP inactive')).toBeVisible();
+  await expect(inactive.getByRole('button', { name: 'Revoke recovery codes' })).toHaveCount(0);
+  await expect(inactive.getByRole('button', { name: 'Reset authenticator' })).toBeVisible();
   await openAuthenticatorRecovery(page);
   const codeHeaders = await submitRecoveryForm(page, 'Regenerate recovery codes');
   expect(codeHeaders['content-security-policy']).toContain("script-src 'none'");
@@ -359,13 +483,11 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(page.locator('script')).toHaveCount(0);
   const [recoveryCode] = await page.locator('li code').allTextContents();
   if (!recoveryCode) throw new Error('Missing synthetic recovery code');
-  await page.goto('/index.php?r=login/recovery');
+  await page.getByRole('link', { name: 'Back to Security' }).click();
+  await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
   await expect(page.locator('li code')).toHaveCount(0);
-  await page.locator('input[name="confirmReset"]').check();
-  await submitRecoveryForm(page, 'Reset verified User’s authenticator', {
-    targetId: String(FIXTURE.ids.users.demo), verifiedLogin: DEMO_CREDENTIALS.login,
-  });
-  await expect(page.getByText(/must enroll again at sign-in/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Regenerate recovery codes' })).toHaveCount(0);
 
   const newContext = (credential: FixtureCredential) => browser.newContext({
     baseURL,
@@ -397,13 +519,18 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
       } finally {
         await competingContext.close();
       }
-      await recoveryPage.goto('/index.php?r=login/recovery');
+      await recoveryPage.goto('/index.php');
+      await recoveryPage.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+      await recoveryPage.getByRole('button', { name: 'Open Security' }).click();
+      await expect(recoveryPage.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
     } else {
       await submitRecoveryForm(recoveryPage, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
       await recoveryPage.waitForURL(/r=index$/);
       await expect(recoveryPage.getByRole('status').filter({ hasText: 'You signed in with a recovery code' })).toBeVisible();
-      await openAuthenticatorRecovery(recoveryPage);
-      await expect(recoveryPage.getByText(/signed in with a recovery code/)).toBeVisible();
+      await recoveryPage.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+      await recoveryPage.getByRole('button', { name: 'Open Security' }).click();
+      await expect(recoveryPage.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+      await expect(recoveryPage.locator('#content').getByText(/signed in with a recovery code/)).toBeVisible();
     }
     expect(await recoveryPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
 
@@ -474,6 +601,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(enrollmentPage.getByText('Additional unlock credentials')).toHaveCount(0);
     expect(await enrollmentPage.evaluate(async () => (await fetch('/index.php?r=bootstrap/getEnvironment')).status)).toBe(403);
     await submitRecoveryForm(enrollmentPage, 'Set up a new authenticator', {}, DEMO_CREDENTIALS);
+    await expectRecoveryStylesheets(enrollmentPage);
     await expect(enrollmentPage.locator('script')).toHaveCount(0);
     await expect(enrollmentPage.locator('input[name="pass"]')).toHaveCount(0);
     await expect(enrollmentPage.locator('main code')).toHaveCount(0);

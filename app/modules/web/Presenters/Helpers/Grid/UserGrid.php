@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -24,15 +24,25 @@
 
 namespace SP\Modules\Web\Presenters\Helpers\Grid;
 
+use SP\Core\Context\Session;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Core\UI\ThemeInterface;
+use SP\Domain\Http\Ports\RequestService;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
+use SP\Modules\Web\Controllers\Login\TotpManagementOptions;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
-use SP\Modules\Web\Html\DataGrid\DataGridData;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeader;
+use SP\Modules\Web\Html\DataGrid\UserGridData;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Domain\Database\Dtos\QueryResult;
 
 use function SP\__;
@@ -46,6 +56,20 @@ use function SP\getElapsedTime;
 final class UserGrid extends GridBase
 {
     private ?QueryResult $queryResult = null;
+
+    public function __construct(
+        ConfigFileService $config,
+        Context $context,
+        EventDispatcherInterface $eventDispatcher,
+        TemplateInterface $template,
+        RequestService $request,
+        AclInterface $acl,
+        ThemeInterface $theme,
+        private readonly TotpManagementOptions $management,
+        private readonly TotpRecoveryService $totp,
+    ) {
+        parent::__construct($config, $context, $eventDispatcher, $template, $request, $acl, $theme);
+    }
 
     /**
      * @param QueryResult $queryResult
@@ -119,10 +143,20 @@ final class UserGrid extends GridBase
     /**
      * @throws SPException
      */
-    protected function getData(): DataGridData
+    protected function getData(): UserGridData
     {
-        // Grid Data
-        $gridData = new DataGridData();
+        $status = [];
+        $session = $this->context;
+        $csrf = $session instanceof Session ? $this->management->administratorCsrf($session) : null;
+        $actorId = null;
+        if ($session instanceof Session && $csrf !== null) {
+            $actorId = $session->getUserData()->id;
+            foreach ($this->queryResult->getDataAsArray() as $user) {
+                $status[$user->id] = $this->totpStatus($user->id);
+            }
+        }
+
+        $gridData = new UserGridData($status, $csrf, $actorId);
         $gridData->setDataRowSourceId('id');
         $gridData->addDataRowSource('name');
         $gridData->addDataRowSource('login');
@@ -147,6 +181,22 @@ final class UserGrid extends GridBase
         $gridData->setData($this->queryResult);
 
         return $gridData;
+    }
+
+    private function totpStatus(int $userId): string
+    {
+        try {
+            if ($this->totp->resetMarker($userId) !== null) {
+                return 'pending';
+            }
+            if (!$this->totp->hasEnrollment($userId)) {
+                return 'unenrolled';
+            }
+
+            return $this->totp->hasActiveEnrollment($userId) ? 'active' : 'inactive';
+        } catch (SPException) {
+            return 'unavailable';
+        }
     }
 
     /**

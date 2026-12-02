@@ -543,7 +543,7 @@ echo "Re-applying the synthetic E2E fixture to prove reset is stable..."
 
 TOTP_MODULE_MOUNT=()
 if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
-  "$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
+  "$DOCKER_BIN" run --env "SP_UI_TOTP_ORIGIN=$ORIGIN" "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
   sed "s/'webTotpRecoveryEnabled' => false/'webTotpRecoveryEnabled' => true/" \
     "$REPO_ROOT/app/modules/web/module.php" > "$RUN_ROOT/totp-module.php"
   grep -q "'webTotpRecoveryEnabled' => true" "$RUN_ROOT/totp-module.php" \

@@ -21,12 +21,13 @@ the run-owned network. The runner removes it with the other run resources.
 AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
 
-This partial selection creates an active administrator enrollment and an
-inactive demo enrollment in the runner-owned database. It enables the recovery
+This partial selection creates active administrator and demo enrollments and an
+inactive restricted-user enrollment in the runner-owned database. It enables the recovery
 definitions in a temporary module file mounted into that run. The test router checks the synthetic Basic
 credentials before providing the server identity for the browser selection.
-It simulates HTTPS termination only for recovery endpoints; the login page and
-its assets use loopback HTTP. The selected spec exercises the sign-in form,
+It simulates HTTPS termination for authentication and recovery settings and
+sets the application URL to the runner's HTTP loopback origin for signed
+assets. The selected spec exercises the sign-in form,
 encrypted primary credentials, disabled-user and wrong-password denial, and
 the TOTP challenge. It uses an issued recovery code in a fresh session, checks
 replay denial in another session, and confirms authenticator replacement. It
@@ -57,13 +58,21 @@ same transaction. After primary sign-in, the LDAP selection tests both an
 entry missing from search results and a new entry at the original
 distinguished name. Confirmation is denied in both cases while the User's
 sysPass record is still enabled.
-All selections exercise
-both authenticator and recovery codes and open recovery management from
-Preferences after sign-in.
+All selections exercise both authenticator and recovery codes and open
+**User preferences → Security** with the keyboard, the recovery sign-in
+notice and the one-time code page's **Back to Security** link.
+In **Access Management → Users**, they check the enrolled User's TOTP status,
+CSRF before visiting Security, stale login rejection, codes-only revocation and full reset.
+The test holds a pre-reset search response until after the replacement read. The flow checks
+that feedback, focus and the current search stay in the Users view and then
+signs the reset User in through restricted enrollment.
 For enrollment and replacement, the spec decodes the rendered QR image with
 the test-only jsQR dependency and confirms the displayed seed with a TOTP code.
 It also checks that the QR code and recovery-code pages contain no scripts and
 that the script restriction is present.
+The Web integration tests fetch the signed stylesheets from the enrollment
+page, and the browser spec verifies that Chromium loads and parses them
+during the pending challenge and enrollment.
 The trusted HTTP selection also checks automatic login,
 disabled-user denial, sign-out from a pending challenge and full-session
 sign-out with and without TOTP. These sign-out paths return to a login page

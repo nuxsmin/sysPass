@@ -46,6 +46,7 @@ use SP\Modules\Web\Controllers\Login\LocalTotpChallenge;
 use SP\Modules\Web\Controllers\Login\LogoutController;
 use SP\Modules\Web\Controllers\Login\PendingLoginPolicy;
 use SP\Modules\Web\Controllers\Login\RecoveryPendingLoginPolicy;
+use SP\Modules\Web\Controllers\Login\TotpManagementOptions;
 use SP\Modules\Web\Controllers\Login\WebLoginSession;
 use SP\Modules\Web\Controllers\Login\WebTotpRecovery;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountHistoryHelper;
@@ -90,6 +91,8 @@ return [
         ->constructorParameter('ldap', get('totpLdapEligibility')),
     'uatLocalTotpChallenge' => get('sessionTotpHandoff'),
     PendingLoginPolicy::class => autowire(RecoveryPendingLoginPolicy::class)
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
+    TotpManagementOptions::class => autowire()
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     WebTotpRecovery::class => autowire()
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled'))

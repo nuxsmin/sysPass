@@ -24,8 +24,11 @@ use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
+use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\UseCases\Dtos\ResetTotpByAdministratorCommand;
 use SP\Domain\Totp\UseCases\ResetTotpByAdministratorUseCase;
+use SP\Domain\Totp\UseCases\Dtos\RevokeTotpCodesByAdministratorCommand;
+use SP\Domain\Totp\UseCases\RevokeTotpCodesByAdministratorUseCase;
 use Throwable;
 
 use function SP\__u;
@@ -44,6 +47,9 @@ final readonly class WebTotpRecovery
         private ResetTotpByAdministratorUseCase $administratorReset,
         private SessionLifecycleHandler $sessionLifecycle,
         private ConfigFileService $config,
+        private TotpManagementOptions $managementOptions,
+        private RevokeTotpCodesByAdministratorUseCase $administratorRevocation,
+        private TotpRecoveryRepository $recoverySets,
         private ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
@@ -87,6 +93,10 @@ final readonly class WebTotpRecovery
 
     public function manage(Session $session): ActionResponse
     {
+        if ($this->request->getMethod() === Method::GET) {
+            return $this->managementOptions->read($session);
+        }
+
         $user = $session->getUserData();
         $userId = $user->id;
         if (!$this->enabled || !$session->isLoggedIn() || !$session->getAuthCompleted() || $userId === null) {
@@ -98,46 +108,24 @@ final readonly class WebTotpRecovery
 
         $binding = $this->binding();
         try {
-            if ($this->request->getMethod() === Method::GET) {
-                $actions = $user->isAdminApp === true ? ['reset-user'] : [];
-                $proof = $session->getTotpRecoveryProof();
-                $now = time();
-                if ($proof?->permits($userId, $binding, TotpMutationPurpose::Regenerate, $now)) {
-                    $actions[] = 'regenerate';
-                }
-                if ($proof?->permits($userId, $binding, TotpMutationPurpose::Replace, $now)) {
-                    array_push($actions, 'start', 'confirm');
-                }
-
-                $hasEnrollment = $this->recovery->hasEnrollment($userId);
-                if ($actions === [] && !$hasEnrollment) {
-                    return $this->denied();
-                }
-                $token = $session->getTotpRecoveryCsrf();
-                if ($token === null) {
-                    $token = bin2hex(random_bytes(32));
-                    $session->setTotpRecoveryCsrf($token);
-                }
-
-                return ActionResponse::ok('', [
-                    'actions' => $actions,
-                    'csrf' => $token,
-                    'hasEnrollment' => $hasEnrollment,
-                    'usedRecoveryCode' => $proof?->usedRecoveryCode() ?? false,
-                ]);
-            }
-            if (!$this->validPost($session->getTotpRecoveryCsrf())) {
+            $action = $this->request->analyzeString('action');
+            $administratorAction = in_array($action, ['reset-user', 'revoke-codes'], true);
+            if (!$this->validPost($session->getTotpRecoveryCsrf(), $administratorAction)) {
                 return $this->denied();
             }
-            $action = $this->request->analyzeString('action');
-            if ($action === 'reset-user') {
+            if ($administratorAction) {
                 return $user->isAdminApp === true
-                    ? $this->resetUser($userId, $session->getTotpSessionGeneration())
+                    ? $this->administratorRecovery($userId, $session->getTotpSessionGeneration(), $action === 'reset-user')
                     : $this->denied();
             }
             $proof = $session->getTotpRecoveryProof();
             $purpose = $action === 'regenerate' ? TotpMutationPurpose::Regenerate : TotpMutationPurpose::Replace;
             if ($proof === null || !$proof->permits($userId, $binding, $purpose, time())) {
+                if (in_array($action, ['regenerate', 'start', 'confirm'], true)
+                    && str_contains($this->request->getHeader('Accept'), 'text/html')
+                ) {
+                    return $this->restartManagement();
+                }
                 return $this->denied();
             }
             if ($action === 'start') {
@@ -153,6 +141,9 @@ final readonly class WebTotpRecovery
                 default => null,
             };
             if ($codes === null) {
+                if ($action === 'regenerate' || $action === 'confirm') {
+                    return $this->retryManagement($session, $action, $proof);
+                }
                 return $this->denied();
             }
 
@@ -166,7 +157,35 @@ final readonly class WebTotpRecovery
         }
     }
 
-    private function resetUser(int $actorId, ?string $actorSessionGeneration): ActionResponse
+    private function retryManagement(Session $session, string $action, TotpMutationProof $proof): ActionResponse
+    {
+        if (!str_contains($this->request->getHeader('Accept'), 'text/html')) {
+            return $this->denied();
+        }
+
+        $userId = $proof->version->userId;
+        if ($this->recoverySets->currentVersion($userId) != $proof->version) {
+            $session->setTotpRecoveryProof(null);
+            $session->setTotpCandidate(null);
+        } elseif ($action === 'confirm' && ($candidate = $session->getTotpCandidate()) !== null
+            && $candidate['marker'] === null && $this->candidateIsCurrent($candidate)
+            && $proof->permits($userId, $this->binding(), TotpMutationPurpose::Replace, time())
+        ) {
+            return ActionResponse::error(
+                __u('Enter a new code and try again. Wait one minute if attempts are limited.'),
+                ['seed' => Base32::encodeUpperUnpadded($this->candidateSeed($candidate))],
+            );
+        }
+
+        return $this->restartManagement();
+    }
+
+    private function restartManagement(): ActionResponse
+    {
+        return ActionResponse::error(__u('Recovery verification failed'), ['retrySecurity' => true]);
+    }
+
+    private function administratorRecovery(int $actorId, ?string $actorSessionGeneration, bool $reset): ActionResponse
     {
         $targetId = filter_var($this->request->analyzeUnsafeString('targetId'), FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1, 'max_range' => 65535],
@@ -179,11 +198,20 @@ final readonly class WebTotpRecovery
         }
 
         $peer = $this->request->getServer('REMOTE_ADDR');
+        $ip = filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer;
+        if (!$reset) {
+            $this->administratorRevocation->execute(new RevokeTotpCodesByAdministratorCommand(
+                $actorId, $targetId, $login, $ip, $actorSessionGeneration,
+            ));
+
+            return ActionResponse::ok('', ['codesRevoked' => true]);
+        }
+
         $this->administratorReset->execute(new ResetTotpByAdministratorCommand(
             $actorId,
             $targetId,
             $login,
-            filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer,
+            $ip,
             $actorSessionGeneration,
         ));
         return ActionResponse::ok('', ['resetPending' => true]);
@@ -481,21 +509,27 @@ final readonly class WebTotpRecovery
     /** @param array{binding:string, marker:?string, createdAt:int, payload:string, key:string} $candidate */
     private function candidateSeed(#[\SensitiveParameter] array $candidate): string
     {
-        $now = time();
-        if ($candidate['createdAt'] > $now || $candidate['createdAt'] <= $now - 300
-            || !hash_equals($candidate['binding'], $this->binding())
-        ) {
+        if (!$this->candidateIsCurrent($candidate)) {
             throw SPException::error(__u('Recovery verification failed'));
         }
 
         return $this->crypt->decrypt($candidate['payload'], $candidate['key'], $this->keys->get());
     }
 
+    /** @param array{binding:string, createdAt:int} $candidate */
+    private function candidateIsCurrent(#[\SensitiveParameter] array $candidate): bool
+    {
+        $now = time();
+
+        return $candidate['createdAt'] <= $now && $candidate['createdAt'] > $now - 300
+            && hash_equals($candidate['binding'], $this->binding());
+    }
+
     /** @return list<string>|null */
     private function confirmReplacement(Session $session, int $userId, string $binding, TotpMutationProof $proof): ?array
     {
         $candidate = $session->getTotpCandidate();
-        if ($candidate === null || $candidate['marker'] !== null) {
+        if ($candidate === null || $candidate['marker'] !== null || !$this->candidateIsCurrent($candidate)) {
             return null;
         }
 
@@ -505,12 +539,15 @@ final readonly class WebTotpRecovery
         );
     }
 
-    private function validPost(#[\SensitiveParameter] ?string $token): bool
+    private function validPost(#[\SensitiveParameter] ?string $token, bool $formToken = false): bool
     {
+        $header = $this->request->getHeader('X-CSRF');
+        $form = $this->request->analyzeString('csrf') ?? '';
+
         return $this->request->getMethod() === Method::POST
             && session_status() === PHP_SESSION_ACTIVE
             && $token !== null
-            && hash_equals($token, $this->request->getHeader('X-CSRF') ?: ($this->request->analyzeString('csrf') ?? ''));
+            && hash_equals($token, $formToken ? ($form ?: $header) : ($header ?: $form));
     }
 
     private function binding(): string

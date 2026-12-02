@@ -29,9 +29,12 @@ if (getenv('SP_UI_TOTP_AUTH') === '1') {
         $_SERVER['PHP_AUTH_PW'] = $credentials['password'];
         $_SERVER['REMOTE_USER'] = $credentials['login'];
     }
-    // Simulate TLS termination for the auth actions on the loopback server.
+    // Simulate TLS termination for the auth and recovery settings on the loopback server.
     $route = $_GET['r'] ?? '';
-    if (in_array($route, ['login/login', 'login/challenge', 'login/enrollment', 'login/recovery'], true)) {
+    if (in_array($route, [
+        'login/login', 'login/challenge', 'login/enrollment', 'login/recovery',
+        'userSettingsManager/index', 'configManager/index', 'accessManager/index', 'user/search',
+    ], true)) {
         $_SERVER['HTTPS'] = 'on';
     }
     if ($route === 'login/challenge' && $_SERVER['REQUEST_METHOD'] === 'POST'

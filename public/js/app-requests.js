@@ -51,7 +51,8 @@ sysPass.Requests = function (sysPassApp) {
         addHistory: false,
         hash: "",
         useLoading: true,
-        useFullLoading: false
+        useFullLoading: false,
+        updateTheme: true
     };
 
     Object.seal(requestOpts);
@@ -294,7 +295,7 @@ sysPass.Requests = function (sysPassApp) {
                     ? responseJSON.data
                     : undefined;
 
-                if (sysPassApp.theme !== undefined
+                if (opts.updateTheme !== false && sysPassApp.theme !== undefined
                     && (opts.type === "html"
                         || (data !== null
                             && typeof data === "object"
