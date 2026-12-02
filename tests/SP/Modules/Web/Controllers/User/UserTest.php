@@ -30,7 +30,11 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Context\Session;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\User;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
@@ -131,6 +135,40 @@ final class UserTest extends IntegrationTestCase
         );
 
         $this->runRoute('get', 'user/search', ['search' => 'test']);
+    }
+
+    #[Test]
+    #[BodyChecker('outputCheckerSearchWithTwoFactorStatus')]
+    public function searchWithTwoFactorStatus(): void
+    {
+        $session = self::createStub(Session::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
+        $session->method('getUserData')->willReturn($this->getUserDataDto()->mutate(['id' => 100, 'isAdminApp' => true]));
+        $session->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $totp = self::createStub(TotpRecoveryService::class);
+        $totp->method('resetMarker')->willReturnCallback(static fn(int $id) => match ($id) {
+            4 => 'synthetic reset marker',
+            5 => throw SPException::error('Synthetic status lookup failure'),
+            default => null,
+        });
+        $totp->method('hasEnrollment')->willReturnCallback(static fn(int $id) => in_array($id, [1, 2], true));
+        $totp->method('hasActiveEnrollment')->willReturnCallback(static fn(int $id) => $id === 1);
+
+        $users = [];
+        for ($id = 1; $id <= 5; $id++) {
+            $users[] = $this->buildUser()->mutate(['id' => $id, 'isAdminApp' => $id === 1]);
+        }
+        $this->addDatabaseMapperResolver(User::class, QueryResult::withTotalNumRows($users, 5));
+
+        $request = self::buildRequest('get', 'index.php', ['r' => 'user/search'], server: ['HTTPS' => 'on']);
+        self::runApp($this->buildContainer($request, [
+            Context::class => $session,
+            TotpRecoveryService::class => $totp,
+            'webTotpRecoveryEnabled' => true,
+        ]));
     }
 
     #[Test]
@@ -241,6 +279,24 @@ final class UserTest extends IntegrationTestCase
         $json = $this->decodeSuccessfulResponse($output);
 
         self::assertStringContainsString('tblUsers', $json['data']['html']);
+        self::assertStringNotContainsString('data-totp-status', $json['data']['html']);
+        self::assertStringNotContainsString('>2FA</th>', $json['data']['html']);
+    }
+
+    private function outputCheckerSearchWithTwoFactorStatus(string $output): void
+    {
+        $json = $this->decodeSuccessfulResponse($output);
+        $table = (new Crawler($json['data']['html']))->filterXPath('//table');
+        self::assertSame(['Properties', '2FA'], array_slice($table->filterXPath('.//thead//th')->each(
+            static fn(Crawler $header): string => $header->text()
+        ), -3, 2));
+        self::assertSame(
+            ['Enabled', 'Disabled', 'Disabled', 'Setup pending', 'Unavailable'],
+            $table->filterXPath('.//td[contains(@class, "cell-status")]//*[@data-totp-status]')
+                  ->each(static fn(Crawler $status): string => $status->text())
+        );
+        self::assertCount(0, $table->filterXPath('.//td[contains(@class, "cell-nodata")]//*[@data-totp-status]'));
+        self::assertCount(2, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-trigger]'));
     }
 
     private function assertSuccessDescription(string $output, string $description): void

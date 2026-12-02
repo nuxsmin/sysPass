@@ -36,7 +36,7 @@ use SP\Modules\Web\Html\DataGrid\Layout\DataGridPagerInterface;
  */
 interface DataGridInterface
 {
-    public const ROW_SLOT_PROPERTIES = 'properties';
+    public const ROW_SLOT_STATUS = 'status';
     public const ROW_SLOT_ACTIONS = 'actions';
 
     public function setId(string $id);

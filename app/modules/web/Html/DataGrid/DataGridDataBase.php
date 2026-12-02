@@ -56,7 +56,7 @@ abstract class DataGridDataBase implements DataGridDataInterface
     private array $rowAdditions = [];
 
     /**
-     * @param DataGridInterface::ROW_SLOT_PROPERTIES|DataGridInterface::ROW_SLOT_ACTIONS $slot
+     * @param DataGridInterface::ROW_SLOT_STATUS|DataGridInterface::ROW_SLOT_ACTIONS $slot
      */
     public function setRowAddition(int|string $id, string $slot, array $data): void
     {

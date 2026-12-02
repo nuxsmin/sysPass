@@ -117,14 +117,16 @@ final class UserGrid extends GridBase
         $gridTab->setId('tblUsers');
         $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
         $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
-        $gridTab->setHeader($this->getHeader());
+        $header = $this->getHeader();
         $session = $this->context;
         $csrf = $session instanceof Session ? $this->management->administratorCsrf($session) : null;
         if ($csrf !== null) {
             $gridTab->setBeforeTableTemplate('user-totp-progress', 'grid');
-            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_PROPERTIES, 'user-totp-properties', 'grid');
+            $header->addHeader(__('2FA'));
+            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_STATUS, 'user-totp-status', 'grid');
             $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_ACTIONS, 'user-totp-actions', 'grid');
         }
+        $gridTab->setHeader($header);
         $gridTab->setData($this->getData($csrf));
         $gridTab->setTitle(__('Users'));
 
@@ -158,17 +160,14 @@ final class UserGrid extends GridBase
             $actorId = $session->getUserData()->id;
             foreach ($this->queryResult->getDataAsArray() as $user) {
                 $status = $this->totpStatus($user->id);
-                [$label, $icon] = match ($status) {
-                    'active' => [__('TOTP active'), 'check_circle'],
-                    'inactive' => [__('TOTP inactive'), 'remove_circle_outline'],
-                    'pending' => [__('TOTP setup pending'), null],
-                    'unenrolled' => [__('TOTP not enrolled'), null],
-                    default => [__('TOTP status unavailable'), null],
-                };
-                $gridData->setRowAddition($user->id, DataGridInterface::ROW_SLOT_PROPERTIES, [
+                $gridData->setRowAddition($user->id, DataGridInterface::ROW_SLOT_STATUS, [
                     'status' => $status,
-                    'label' => $label,
-                    'icon' => $icon,
+                    'label' => match ($status) {
+                        'active' => __('Enabled'),
+                        'inactive', 'unenrolled' => __('Disabled'),
+                        'pending' => __('Setup pending'),
+                        default => __('Unavailable'),
+                    },
                 ]);
 
                 if ((int)$user->id !== $actorId && in_array($status, ['active', 'inactive'], true)) {
@@ -232,7 +231,7 @@ final class UserGrid extends GridBase
             'title' => __('Security actions'),
             'label' => sprintf(__('Security actions for %s'), $login),
             'pending' => __('Updating authenticator recovery…'),
-            'setupPending' => __('TOTP setup pending'),
+            'setupPending' => __('Setup pending'),
             'cancel' => __('Cancel'),
             'failure' => __('The update could not be confirmed. Refresh the Users results and try again.'),
             'csrf' => $csrf,

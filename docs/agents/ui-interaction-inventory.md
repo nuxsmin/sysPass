@@ -38,8 +38,10 @@ The inventory is a living review artifact for [ADR-0012](../adr/0012-ui-interact
 These interactions are exercised with synthetic Users in the
 [TOTP browser spec](../../tests/ui/specs/totp-auth.spec.ts) and the
 [Web recovery boundary tests](../../tests/SP/Modules/Web/Controllers/Login/PendingWebLoginTest.php).
-Web recovery requires HTTPS and the feature flag. The Users grid exposes TOTP
-status and recovery controls to application administrators.
+Web recovery requires HTTPS and the feature flag. The Users grid shows
+application administrators a dedicated **2FA** column with **Enabled**,
+**Disabled**, **Setup pending**, or **Unavailable**. Administrative indicators
+remain in **Properties**.
 The row's Security actions stack in a native popover with keyboard and
 outside-click dismissal. Scrolling the results table closes its open popover.
 

@@ -76,15 +76,20 @@ if ($dataGridData->getDataCount() > 0):
                         endif; ?>
                     <?php
                     endforeach; ?>
-                    <?php
-                    $slot = DataGridInterface::ROW_SLOT_PROPERTIES;
-                    if (isset($rowAdditions[$slot], $rowAdditionTemplates[$slot])) {
+                </td>
+            <?php
+            endif; ?>
+
+            <?php
+            $slot = DataGridInterface::ROW_SLOT_STATUS;
+            if (isset($rowAdditionTemplates[$slot])): ?>
+                <td class="cell-data cell-status">
+                    <?php if (isset($rowAdditions[$slot])) {
                         $rowAddition = $rowAdditions[$slot];
                         include $rowAdditionTemplates[$slot];
                     } ?>
                 </td>
-            <?php
-            endif; ?>
+            <?php endif; ?>
 
             <?php
             if ($data->getDataActionsCount() > 0): ?>

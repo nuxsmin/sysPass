@@ -66,8 +66,9 @@ notice and the one-time code page's **Back to Security** link.
 The local selection regenerates recovery codes and verifies that a fresh
 challenge rejects an unused code from the previous set and accepts a code
 from the new set. The assertions report only authentication outcomes.
-In **Access Management → Users**, they check the enrolled User's TOTP status,
-CSRF before visiting Security, stale login rejection, codes-only revocation and full reset.
+In **Access Management → Users**, they check the **2FA** column, including
+**Enabled** after codes-only revocation and **Setup pending** after full reset.
+They also check CSRF before visiting Security and stale login rejection.
 The spec opens the row's Security actions with the keyboard, checks initial
 Cancel focus and focus containment, and verifies that Escape and Cancel send
 no recovery request. It checks that the loading status contains progress text

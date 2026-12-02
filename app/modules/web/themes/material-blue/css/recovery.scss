@@ -1,18 +1,65 @@
 /* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 .sp-totp-status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-space-1);
   color: var(--sp-muted);
-}
-
-.sp-totp-status .material-icons {
-  font-size: 16px;
-  color: inherit;
 }
 
 .sp-totp-status--active {
   color: var(--sp-success);
+}
+
+#content #data-table-tblUsers .sp-table-with-status {
+  .cell-status {
+    width: 1%;
+    padding-inline: var(--sp-space-2);
+  }
+
+  @media (max-width: 1000px) {
+    min-width: 0;
+    table-layout: auto;
+
+    th,
+    td {
+      width: auto;
+      padding-inline: var(--sp-space-1);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .cell-status {
+      width: auto;
+      padding-inline: var(--sp-space-1);
+    }
+
+    .cell-actions > div {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 600px) {
+    th,
+    td,
+    .cell-status {
+      padding-inline: calc(var(--sp-space-1) / 2);
+    }
+
+    .cell-status {
+      min-width: 64px;
+    }
+
+    .cell-actions > div {
+      width: 108px;
+    }
+  }
+
+  @media (max-width: 320px) {
+    .cell-status {
+      min-width: 0;
+    }
+
+    .cell-actions > div {
+      width: 36px;
+    }
+  }
 }
 
 .sp-totp-actions {

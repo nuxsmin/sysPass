@@ -416,7 +416,9 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await search.fill(DEMO_CREDENTIALS.login);
   await search.press('Enter');
   const row = users.locator(`#data-table-tblUsers tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
-  await expect(row.getByText('TOTP active')).toBeVisible();
+  await expect(users.getByRole('columnheader', { name: '2FA', exact: true })).toBeVisible();
+  const status = row.getByRole('cell', { name: 'Enabled', exact: true }).locator('[data-totp-status]');
+  await expect(status).toBeVisible();
   await expect(users.locator('#data-table-tblUsers tbody tr[data-item-id]')).toHaveCount(1);
   const pager = users.locator('#frmSearchUser input[name="start"], #frmSearchUser input[name="count"]');
   const initialPage = await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value));
@@ -449,7 +451,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await reset.click();
   await expect(confirmation).toContainText('set up an authenticator at their next sign-in');
   await cancel.click();
-  await expect(row.getByText('TOTP active')).toBeVisible();
+  await expect(status).toBeVisible();
   await expect(security).toBeFocused();
   await security.focus();
   await security.press('Enter');
@@ -503,7 +505,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(progress).toBeEmpty();
   await page.unroute(isRecovery);
   expect(writes).toBe(1);
-  await expect(row.getByText('TOTP active')).toBeVisible();
+  await expect(status).toBeVisible();
   await expect(security).toBeFocused();
   await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
   const isUsersSearch = (url: URL) => url.searchParams.get('r') === 'user/search';
@@ -534,13 +536,13 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   }
   await (await staleResponse).finished();
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  await expect(row.getByText('TOTP setup pending')).toBeFocused();
+  await expect(row.getByText('Setup pending', { exact: true })).toBeFocused();
   await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
   expect(await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toEqual(initialPage);
 
   await page.locator('#btn-5002').click();
   const inactive = users.locator(`#data-table-tblUsers tr[data-item-id="${FIXTURE.ids.users.restricted}"]`);
-  await expect(inactive.getByText('TOTP inactive')).toBeVisible();
+  await expect(inactive.getByRole('cell', { name: 'Disabled', exact: true })).toBeVisible();
   await inactive.locator('[data-totp-trigger]').click();
   await expect(inactive.getByRole('button', { name: 'Revoke recovery codes' })).toHaveCount(0);
   await expect(inactive.getByRole('button', { name: 'Reset authenticator' })).toBeVisible();

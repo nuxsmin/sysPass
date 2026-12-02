@@ -288,7 +288,7 @@ abstract class DataGridBase implements DataGridInterface
         return $this->beforeTableTemplate;
     }
 
-    /** @param DataGridInterface::ROW_SLOT_PROPERTIES|DataGridInterface::ROW_SLOT_ACTIONS $slot */
+    /** @param DataGridInterface::ROW_SLOT_STATUS|DataGridInterface::ROW_SLOT_ACTIONS $slot */
     public function setRowAdditionTemplate(string $slot, string $template, ?string $base = null): void
     {
         $this->rowAdditionTemplates[$slot] = $this->checkTemplate($template, $base);
