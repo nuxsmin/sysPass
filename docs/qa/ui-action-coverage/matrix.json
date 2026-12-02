@@ -45776,18 +45776,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CUSTOM-FIELD-DELETE-DISPLAYS-A-SYNTHETIC-ERROR"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CUSTOM-FIELD-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CUSTOM-FIELD-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CUSTOM-FIELD-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-CUSTOMFIELD-DELETE-ROW-REJECTION-REVIEWED",
+        "EV-CUSTOMFIELD-DELETE-ROW-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2d62a6e271a704cdc99b27662072fa04d12e3266"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -45812,16 +45813,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-DELETE-ROW-CANCEL"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-CUSTOMFIELD-DELETE-ROW-CANCEL-REVIEWED",
+        "EV-CUSTOMFIELD-DELETE-ROW-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2d62a6e271a704cdc99b27662072fa04d12e3266"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -60147,6 +60151,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-DELETE-ROW-CANCEL",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1203
+      },
+      "case": "Custom field delete cancellation preserves the custom field",
+      "layer": "browser_wiring",
+      "assertions": "Creates a synthetic custom field, dismisses the rendered row confirmation, checks cancellation feedback, no delete or refresh request, no success toast, and the same ID and name in the grid and independent authorized search.",
+      "mocking": "Live fixture; no delete is sent by the cancelled control.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING"
       ]
     }
   ],
@@ -114656,6 +114677,78 @@
       "case_titles": [
         "bulk Client delete reconciles a synthetic ERROR outcome"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-ROW-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "2d62a6e271a704cdc99b27662072fa04d12e3266",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1203
+      },
+      "detail": "Creates a synthetic custom field, dismisses the rendered row confirmation, checks cancellation feedback, no delete or refresh request, no success toast, and the same ID and name in the grid and independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-ROW-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "2d62a6e271a704cdc99b27662072fa04d12e3266",
+      "test_id": "TEST-CUSTOMFIELD-DELETE-ROW-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1203
+      },
+      "detail": "Creates a synthetic custom field, dismisses the rendered row confirmation, checks cancellation feedback, no delete or refresh request, no success toast, and the same ID and name in the grid and independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Custom field delete cancellation preserves the custom field"
+      ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-ROW-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "2d62a6e271a704cdc99b27662072fa04d12e3266",
+      "test_id": "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CUSTOM-FIELD-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 219
+      },
+      "detail": "Rendered row dispatch and confirmation; intercepted synthetic ERROR response, active-tab refresh, error feedback, no success toast and independent custom field search. Interception does not demonstrate a live backend rejection or rollback.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-DELETE-ROW-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "2d62a6e271a704cdc99b27662072fa04d12e3266",
+      "test_id": "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CUSTOM-FIELD-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 219
+      },
+      "detail": "Rendered row dispatch and confirmation; intercepted synthetic ERROR response, active-tab refresh, error feedback, no success toast and independent custom field search. Interception does not demonstrate a live backend rejection or rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Custom field delete displays a synthetic ERROR and reloads the active tab"
+      ]
     }
   ],
   "gaps": [
@@ -122990,32 +123083,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -128434,6 +128507,25 @@
       "artifact_sha256": "54e8fa2f9245dd095f9d339db67627fdc718faf36b3d0522ddec93da272d4a76",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.H8Eqjh-20261202T134712Z/junit.xml",
       "case_artifact_sha256": "2ca9c15f3ed6bff1a6be983fd7b5bd7212447299c4b8fe6fb7fdf5092b4673e0"
+    },
+    {
+      "id": "RUN-UI-WRITE-CUSTOMFIELD-DELETE-ROW-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout; 25 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. Rejection response is intercepted and does not prove backend rollback.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ZFI8ZM-20261202T135401Z/run-summary.json",
+      "commit": "2d62a6e271a704cdc99b27662072fa04d12e3266",
+      "external_run_id": "sp-ui-smoke.ZFI8ZM-20261202T135401Z",
+      "artifact_sha256": "868f8e9fb7c370185b0a9e03a44eefcb5cfe35d9704328d99d13049be4ca0b5c",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ZFI8ZM-20261202T135401Z/junit.xml",
+      "case_artifact_sha256": "ec231d769b99e5366b37df3f8dc8be6fb61c5a293f1ca16872e454e538e577a3"
     }
   ],
   "unmapped_routes": [

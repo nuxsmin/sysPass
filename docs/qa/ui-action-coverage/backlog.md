@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for customField/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW
-- Traceability — REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING, REQ-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/DeleteController.php, public/js/app-actions.js, tests/ui/specs/itemMetadataDelete.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for customField/delete
 
 Resolve the exact missing evidence described for this scenario.
