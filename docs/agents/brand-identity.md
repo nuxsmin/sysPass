@@ -1,3 +1,5 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # sysPass Brand Identity (AI Agent Guide)
 
 Apply these guidelines when updating the sysPass Web interface, static assets, documentation, or public-facing materials in this repository. The approved identity is **Logo A — Primary (version 1.0.1, 21 November 2026)**. Its brand idea is: **Your passwords. Your infrastructure. Your control.**
@@ -88,6 +90,8 @@ The canonical machine-readable palette is `tokens.json` from the brand package. 
 - **Icons:** Prefer consistent `24px` rounded-stroke icons (~`2px` stroke); reserve the proprietary six-arm asterisk strictly for the sysPass brand mark.
 
 ## Application Surface Rules
+
+Follow the [Web UI interaction guidelines](web-ui.md) when changing navigation, asynchronous updates or tabs.
 
 - **Header & drawer (`fixed-header.inc`):** Use a **Core Indigo (`#3949AB`)** header with `syspass-horizontal-reversed.svg` on wide viewports and `syspass-symbol-reversed.svg` at compact breakpoints with an accessible `sysPass home` label. Style active nav items with indigo accent **plus** weight/background/border, keeping keyboard focus visually distinct.
 - **Sign-in, password reset & 2FA (`login/index.inc`, `userPassReset/`):** Place the approved logo above the sign-in form; provide visible labels (not placeholder-only inputs); implement password reveal controls as accessible `<button>` elements with dynamic `Show password` / `Hide password` labels rather than hover-only icons; preserve non-enumerating error semantics and keyboard-friendly 2FA flows.

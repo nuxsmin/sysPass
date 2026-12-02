@@ -15,7 +15,7 @@ also contain migration targets that require source verification.
 | Inventories | [Application intents](agents/use-case-inventory.md), [UI interactions](agents/ui-interaction-inventory.md) |
 | Security | [Disclosure](../SECURITY.md), [implementation guidance](agents/security.md), [master-password rotation](master-password-change.md) |
 | Tracker | [Operations](agents/issue-tracker.md), [labels](agents/triage-labels.md) |
-| Presentation | [Brand identity](agents/brand-identity.md) |
+| Presentation | [Web UI interaction guidelines](agents/web-ui.md), [brand identity](agents/brand-identity.md) |
 | Maintenance | [Documentation workflow](agents/documentation.md) |
 
 Historical material: [serialized compatibility handover](handover/2055-serialized-compat-handover.md)
