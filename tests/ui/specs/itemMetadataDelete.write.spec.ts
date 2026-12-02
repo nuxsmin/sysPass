@@ -716,7 +716,8 @@ test('Category delete removes a disposable category through the rendered row', a
   }
 });
 
-test('bulk Category delete cancellation preserves selected categories', async ({ sessionPage: { page, context, session } }) => {
+for (const outcome of ['cancel', 'OK'] as const) {
+test(outcome === 'cancel' ? 'bulk Category delete cancellation preserves selected categories' : 'bulk Category delete removes selected categories', async ({ sessionPage: { page, context, session } }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const names = [`E2E CAT A ${suffix}`, `E2E CAT B ${suffix}`];
@@ -747,6 +748,8 @@ test('bulk Category delete cancellation preserves selected categories', async ({
     const grid = page.locator('#data-table-tblCategories');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    expect(tabIndex).toBeTruthy();
     await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
     for (const name of names) {
       const row = grid.locator('tr').filter({ hasText: name });
@@ -765,29 +768,54 @@ test('bulk Category delete cancellation preserves selected categories', async ({
     await control.click();
     const dialog = page.locator('#orrsDiag');
     await expect(dialog.locator('#alert-text')).toBeVisible();
-    const cancel = dialog.locator('#negative');
-    const label = await cancel.innerText();
-    expect(label.trim().length).toBeGreaterThan(0);
-    const since = Date.now();
-    await cancel.click();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
-    await tracker.waitForQuiet(since);
-    expect(deletes).toBe(0);
-    expect(refreshes).toBe(0);
-    await expect(page.locator('.toast-success')).toHaveCount(0);
-    for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+    if (outcome === 'cancel') {
+      const cancel = dialog.locator('#negative');
+      const label = await cancel.innerText();
+      expect(label.trim().length).toBeGreaterThan(0);
+      const since = Date.now();
+      await cancel.click();
+      await expect(dialog).toBeHidden();
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+      await tracker.waitForQuiet(since);
+      expect(deletes).toBe(0);
+      expect(refreshes).toBe(0);
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+      for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+    } else {
+      const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'category/delete');
+      const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'itemManager/index');
+      await dialog.locator('#positive').click();
+      const response = await responsePromise;
+      const params = new URL(response.url()).searchParams;
+      expect(params.get('isAjax')).toBe('1');
+      expect(params.getAll('items[]').sort()).toEqual([...ids].sort());
+      expect(response.status()).toBe(200);
+      const result = await response.json();
+      expect(result.status).toBe('OK');
+      expect(result.description).toBe('Categories deleted');
+      const refreshed = await refreshPromise;
+      expect(refreshed.status()).toBe(200);
+      expect(new URL(refreshed.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+      await expect.poll(() => refreshes).toBe(1);
+      const toast = page.locator('#toast-container .toast-success .toast-message');
+      await expect(toast).toBeVisible();
+      await expect(toast).toHaveText(result.description);
+      await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+      for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+    }
     const read = await page.request.get(`/index.php?r=category/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
     expect(read.status()).toBe(200);
     const body = await read.json();
     expect(body.status).toBe('OK');
     for (const [index, id] of ids.entries()) {
-      expect(body.data.html).toContain(`data-item-id="${id}"`);
-      expect(body.data.html).toContain(names[index]!);
+      expect(body.data.html.includes(`data-item-id="${id}"`)).toBe(outcome !== 'OK');
+      expect(body.data.html.includes(names[index]!)).toBe(outcome !== 'OK');
     }
+    if (outcome === 'OK') ids.length = 0;
   } finally {
     page.off('request', onRequest);
     if (security) for (const id of ids) await page.request.get(`/index.php?r=category/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
     tracker.dispose();
   }
 });
+}
