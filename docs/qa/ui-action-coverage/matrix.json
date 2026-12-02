@@ -46474,18 +46474,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-ERROR"
+        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-ERROR",
+        "TEST-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-ERROR",
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-ERROR-CURRENT"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-ERROR-CURRENT",
+        "EV-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED",
+        "EV-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "da2e5d6fc598bf979f6ff59c6968d1bd020e9f4a"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -46512,16 +46514,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED",
+        "EV-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "da2e5d6fc598bf979f6ff59c6968d1bd020e9f4a"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -59787,6 +59792,40 @@
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "case": "Item preset delete reconciles the cancel outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same preset ID in the grid and independent authorized search.",
+      "mocking": "Live fixture; no delete is sent.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "case": "Item preset delete reconciles the ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered row confirmation dispatches the preset ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved preset ID.",
+      "mocking": "Intercepted synthetic ERROR with live independent read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -113638,6 +113677,78 @@
       "case_titles": [
         "bulk AuthToken delete removes selected tokens"
       ]
+    },
+    {
+      "id": "EV-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "da2e5d6fc598bf979f6ff59c6968d1bd020e9f4a",
+      "test_id": "TEST-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same preset ID in the grid and independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "da2e5d6fc598bf979f6ff59c6968d1bd020e9f4a",
+      "test_id": "TEST-ITEMPRESET-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ITEMPRESET-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same preset ID in the grid and independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item preset delete reconciles the cancel outcome"
+      ]
+    },
+    {
+      "id": "EV-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "da2e5d6fc598bf979f6ff59c6968d1bd020e9f4a",
+      "test_id": "TEST-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered row confirmation dispatches the preset ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved preset ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "da2e5d6fc598bf979f6ff59c6968d1bd020e9f4a",
+      "test_id": "TEST-ITEMPRESET-DELETE-ROW-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ITEMPRESET-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered row confirmation dispatches the preset ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved preset ID.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item preset delete reconciles the ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122482,32 +122593,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -127380,6 +127471,25 @@
       "artifact_sha256": "a07638dc2d01e55d7d2c65b69eb0de3892f9ad38187908b3860ceacb244ba1b4",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.RLZDGm-20261202T093312Z/junit.xml",
       "case_artifact_sha256": "0fe43de0ec11d455a21e83816d0ae779a670fc6406d34c0f4f7f1aa77ff884f3"
+    },
+    {
+      "id": "RUN-UI-WRITE-ITEMPRESET-DELETE-ROW-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 11 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ghQ99Z-20261202T095158Z/run-summary.json",
+      "commit": "da2e5d6fc598bf979f6ff59c6968d1bd020e9f4a",
+      "external_run_id": "sp-ui-smoke.ghQ99Z-20261202T095158Z",
+      "artifact_sha256": "c0dfa91c12007c907fb6550356152fcee504add2a85316e5fee4f6bebb7213ff",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ghQ99Z-20261202T095158Z/junit.xml",
+      "case_artifact_sha256": "d50940c76759eff06f29970255e737d14280c4929c402f3f4abdef629f98f362"
     }
   ],
   "unmapped_routes": [

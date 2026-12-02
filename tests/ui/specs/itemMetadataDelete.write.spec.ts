@@ -318,13 +318,15 @@ test('Custom field delete displays a synthetic ERROR and reloads the active tab'
   }
 });
 
-for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport'] as const).entries()) {
+for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const).entries()) {
   test(`Item preset delete reconciles the ${outcome} outcome`, async ({ sessionPage: { page, context, session } }) => {
     const tracker = new ActionTracker(page, context, { sessionEstablished: false });
     const priority = String(111 + index);
     const message = `Synthetic item preset ${outcome}`;
     const refreshes: PlaywrightRequest[] = [];
+    let deletes = 0;
     const onRequest = (request: PlaywrightRequest) => {
+      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemPreset/delete') deletes++;
       if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') refreshes.push(request);
     };
     let createdId: string | null = null;
@@ -369,7 +371,7 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport'] as const
       await expect(control).toHaveAttribute('data-action-route', 'itemPreset/delete');
       await expect(control).toHaveAttribute('data-item-id', id!);
 
-      if (outcome !== 'OK') {
+      if (outcome !== 'OK' && outcome !== 'cancel') {
         await page.route('**/index.php?**', async (route) => {
           const request = route.request();
           if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `itemPreset/delete/${id}`) {
@@ -381,8 +383,30 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport'] as const
 
       await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
       await grid.evaluate((element) => element.setAttribute('data-test-stale-grid', 'true'));
+      if (outcome === 'cancel') page.on('request', onRequest);
       await control.click();
       await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
+      if (outcome === 'cancel') {
+        const dialog = page.locator('#orrsDiag');
+        const cancel = dialog.locator('#negative');
+        const label = await cancel.innerText();
+        expect(label.trim().length).toBeGreaterThan(0);
+        const since = Date.now();
+        await cancel.click();
+        await expect(dialog).toBeHidden();
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+        await tracker.waitForQuiet(since);
+        expect(deletes).toBe(0);
+        expect(refreshes).toHaveLength(0);
+        await expect(page.locator('.toast-success')).toHaveCount(0);
+        await expect(row).toHaveAttribute('data-item-id', id!);
+        const read = await page.request.get(`/index.php?r=itemPreset/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+        expect(read.status()).toBe(200);
+        const body = await read.json();
+        expect(body.status).toBe('OK');
+        expect(body.data.html).toContain(`data-item-id="${id}"`);
+        return;
+      }
       page.on('request', onRequest);
       const requestPromise = page.waitForRequest((request) => request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `itemPreset/delete/${id}`);
       const responsePromise = outcome === 'transport' ? null : page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `itemPreset/delete/${id}`);
