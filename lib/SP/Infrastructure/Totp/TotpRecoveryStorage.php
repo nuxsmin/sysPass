@@ -37,6 +37,7 @@ use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
+use SP\Domain\Totp\Exceptions\TotpDisableException;
 use SP\Domain\Totp\Models\OfflineTotpResetCase;
 use SP\Domain\Totp\Models\TotpResetUser;
 use SP\Domain\Totp\Ports\OfflineTotpAdministratorReset;
@@ -98,16 +99,6 @@ final readonly class TotpRecoveryStorage implements
                 return false;
             }
 
-            $credential = $this->execute(
-                $connection,
-                'read_disable_actor_credential',
-                'SELECT pass FROM User WHERE id = ? AND COALESCE(isChangePass, 0) = 0 FOR UPDATE',
-                [$actorId],
-            )->fetchColumn();
-            if (!is_string($credential) || !$command->proof->matchesCredential($credential)) {
-                return false;
-            }
-
             $reset = $this->execute(
                 $connection,
                 'lock_disable_reset_state',
@@ -117,9 +108,21 @@ final readonly class TotpRecoveryStorage implements
             if ($reset !== false && $reset !== null) {
                 return false;
             }
-            $this->lockAndReadVersion($connection, $targetId);
-            if (!$this->allowsMutation($connection, $actorId, $command->sessionBinding, $command->proof, TotpMutationPurpose::Disable)) {
+
+            $credential = $this->execute(
+                $connection,
+                'read_disable_actor_credential',
+                'SELECT pass FROM User WHERE id = ? AND COALESCE(isChangePass, 0) = 0 FOR UPDATE',
+                [$actorId],
+            )->fetchColumn();
+            if (!is_string($credential) || $credential === '') {
                 return false;
+            }
+            $this->lockAndReadVersion($connection, $targetId);
+            if (!$command->proof->matchesCredential($credential)
+                || !$this->allowsMutation($connection, $actorId, $command->sessionBinding, $command->proof, TotpMutationPurpose::Disable)
+            ) {
+                throw TotpDisableException::actorProofInvalid();
             }
 
             $this->deleteEnrollmentAndCodes($connection, $targetId);

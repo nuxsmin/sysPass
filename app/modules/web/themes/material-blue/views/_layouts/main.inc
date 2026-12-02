@@ -65,6 +65,9 @@ echo $_getvar('page'); ?>" data-theme="light">
     <?php
     include $this->includePartial('footer'); ?>
 </div> <!-- Close wrap -->
+<?php if ($_getvar('useFixedHeader')): ?>
+    <?php include $this->includePartial('totp-disable-dialog'); ?>
+<?php endif; ?>
 <?php
 if (!$_getvar('suppressScripts')) :
 foreach ($_getvar('jsLinks') as $jsLink) : ?>

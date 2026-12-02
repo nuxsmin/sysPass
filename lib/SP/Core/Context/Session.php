@@ -90,6 +90,8 @@ class Session extends ContextBase implements SessionContext
             $this->setPendingUnlockRequired(false);
             $this->setContextKey('totpRecoveryProof', null);
             $this->setTotpRecoveryCsrf(null);
+            $this->setContextKey('totpDisableCsrf', null);
+            $this->setContextKey('totpDisableConfirmation', null);
             $this->setContextKey('totpSessionGeneration', null);
             $this->setContextKey('totpRecoveryEnabledAtLogin', null);
             $this->setContextKey('totpCandidate', null);
@@ -191,6 +193,43 @@ class Session extends ContextBase implements SessionContext
     public function setTotpRecoveryProof(?TotpMutationProof $proof): void
     {
         $this->setContextKey('totpRecoveryProof', $proof);
+    }
+
+    public function getTotpDisableConfirmation(): ?TotpDisableConfirmation
+    {
+        $confirmation = $this->getContextKey('totpDisableConfirmation');
+
+        return $confirmation === null ? null : new TotpDisableConfirmation(
+            $confirmation['ticket'],
+            $confirmation['scope'],
+            $confirmation['expires'],
+        );
+    }
+
+    public function setTotpDisableConfirmation(#[\SensitiveParameter] ?TotpDisableConfirmation $confirmation): void
+    {
+        $this->setContextKey('totpDisableConfirmation', $confirmation === null ? null : [
+            'ticket' => $confirmation->ticket,
+            'scope' => $confirmation->scope,
+            'expires' => $confirmation->expires,
+        ]);
+    }
+
+    public function getTotpDisableCsrf(): ?string
+    {
+        return $this->getContextKey('totpDisableCsrf');
+    }
+
+    // Disable forms can open before any recent proof exists and stay open across session ID rotation.
+    public function initializeTotpDisableCsrf(): string
+    {
+        $token = $this->getTotpDisableCsrf();
+        if ($token === null) {
+            $token = bin2hex(random_bytes(32));
+            $this->setContextKey('totpDisableCsrf', $token);
+        }
+
+        return $token;
     }
 
     public function rotateTotpRecovery(string $oldBinding, string $newBinding, int $now): void

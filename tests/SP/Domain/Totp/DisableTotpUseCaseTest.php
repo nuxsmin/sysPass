@@ -20,6 +20,25 @@ use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
 #[Group('unitary')]
 final class DisableTotpUseCaseTest extends TestCase
 {
+    public function testExpiredProofRequestsFreshVerificationWithoutWriting(): void
+    {
+        $storage = $this->createMock(TotpEnrollmentDisable::class);
+        $storage->expects(self::never())->method('disable');
+        $expiredAt = time() - 301;
+        $proof = new TotpMutationProof(
+            TotpRecoveryVersion::initial(7),
+            'session',
+            TotpMutationPurpose::PasswordAndAuthenticator,
+            $expiredAt,
+            $expiredAt,
+            TotpMutationProof::credentialRevision('synthetic verifier'),
+        );
+
+        $this->expectException(TotpDisableException::class);
+        $this->expectExceptionCode(TotpDisableException::ACTOR_PROOF_INVALID);
+        (new DisableTotpUseCase($storage))->execute(new DisableTotpCommand(7, 7, null, '', null, 'session', $proof));
+    }
+
     #[Test]
     #[TestWith([7, null, true])]
     #[TestWith([8, 'verified-user', true])]

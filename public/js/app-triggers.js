@@ -244,8 +244,117 @@ sysPass.Triggers = function (log) {
         form.querySelector("[data-totp-progress]").textContent = "";
     };
 
+    const requestTotpDisable = function (opts, origin, confirmationText, finish) {
+        let dialog;
+        let viewObserver;
+        let pending = false;
+        let completed = false;
+        let detached = false;
+        let ticket;
+        const closeDialog = function () {
+            viewObserver?.disconnect();
+            if (dialog) {
+                dialog.querySelector("form").reset();
+                dialog.remove();
+                dialog = null;
+                if (origin.isConnected) {
+                    origin.focus();
+                }
+            }
+        };
+        const complete = function (result, cancelled = false) {
+            completed = true;
+            closeDialog();
+            finish(result, cancelled);
+        };
+        const receive = function (result) {
+            if (completed) {
+                return;
+            }
+            if (detached) {
+                const disabled = result?.status === 0 && result.data?.authenticatorDisabled;
+                complete(result, !disabled);
+                return;
+            }
+            if (!origin.isConnected || !result?.data?.disableCredentialsRequired) {
+                complete(result);
+                return;
+            }
+            ticket = result.data.disableTicket;
+            if (!dialog) {
+                const template = document.querySelector("#totp-disable-dialog");
+                if (!template || document.querySelector("[data-totp-disable-dialog]")) {
+                    complete(result);
+                    return;
+                }
+                dialog = template.content.firstElementChild.cloneNode(true);
+                dialog.setAttribute("data-totp-disable-dialog", "");
+                const form = dialog.querySelector("form");
+                const password = form.querySelector("[data-totp-password]");
+                const code = form.querySelector("[data-totp-code]");
+                const cancel = form.querySelector("[data-totp-cancel]");
+                const submit = form.querySelector("button[type='submit']");
+                dialog.querySelector("[data-totp-target]").textContent = confirmationText;
+                dialog.querySelector("[data-totp-target]").hidden = !confirmationText;
+                const dismiss = function (event) {
+                    event.preventDefault();
+                    if (!pending) {
+                        complete(null, true);
+                    }
+                };
+                cancel.addEventListener("click", dismiss);
+                dialog.addEventListener("cancel", dismiss);
+                form.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    if (pending) {
+                        return;
+                    }
+                    if (!origin.isConnected) {
+                        complete(null, true);
+                        return;
+                    }
+                    pending = submit.disabled = cancel.disabled = true;
+                    dialog.querySelector("[data-totp-instructions]").textContent = form.dataset.pending;
+                    const request = Object.create(opts);
+                    request.data = {...opts.data, disableTicket: ticket, disablePassword: password.value, totpCode: code.value};
+                    form.reset();
+                    try {
+                        sysPassApp.requests.getActionCall(request, receive, receive);
+                    } finally {
+                        delete request.data.disablePassword;
+                        delete request.data.totpCode;
+                    }
+                });
+                document.body.append(dialog);
+                viewObserver = new MutationObserver(function () {
+                    if (!origin.isConnected) {
+                        detached = true;
+                        if (pending) {
+                            closeDialog();
+                        } else {
+                            complete(null, true);
+                        }
+                    }
+                });
+                viewObserver.observe(document.body, {childList: true, subtree: true});
+                if (typeof dialog.showModal === "function") {
+                    dialog.showModal();
+                } else {
+                    dialog.setAttribute("open", "");
+                }
+            }
+            pending = false;
+            dialog.querySelector("button[type='submit']").disabled = false;
+            dialog.querySelector("[data-totp-cancel]").disabled = false;
+            dialog.querySelector("[data-totp-instructions]").textContent = result.description;
+            dialog.querySelector("[data-totp-password]").focus();
+        };
+        sysPassApp.requests.getActionCall(opts, receive, receive);
+    };
+
     const disableOwnTotp = function (form) {
         const error = form.querySelector("[data-totp-disable-error]");
+        const trigger = form.querySelector("button[type='submit']");
         error.hidden = true;
         const opts = sysPassApp.requests.getRequestOpts();
         opts.url = new URL(form.getAttribute("action"), document.baseURI).href;
@@ -253,8 +362,13 @@ sysPass.Triggers = function (log) {
         opts.useLoading = false;
         opts.data = Object.fromEntries(new FormData(form));
         opts.data.action = "disable";
-        const finish = function (result) {
+        opts.timeout = 15000;
+        const finish = function (result, cancelled) {
+            trigger.removeAttribute("aria-disabled");
             resetTotpManagement(form);
+            if (cancelled) {
+                return;
+            }
             if (result?.status === 0 && result.data?.authenticatorDisabled && result.data?.url) {
                 window.location.assign(result.data.url);
             } else if (form.isConnected) {
@@ -263,7 +377,7 @@ sysPass.Triggers = function (log) {
                 error.focus();
             }
         };
-        sysPassApp.requests.getActionCall(opts, finish, finish);
+        requestTotpDisable(opts, trigger, "", finish);
     };
 
     const updateUserTotp = function (button) {
@@ -301,11 +415,14 @@ sysPass.Triggers = function (log) {
             trigger.setAttribute("aria-disabled", "true");
             progress.textContent = trigger.dataset.pending;
 
-            const finish = function (result) {
+            const finish = function (result, cancelled = false) {
                 userTotpWrites.delete(targetId);
                 trigger.removeAttribute("aria-disabled");
                 if (!Array.from(userTotpWrites.values()).includes(panel)) {
                     progress.textContent = "";
+                }
+                if (cancelled === true) {
+                    return;
                 }
 
                 const reset = action === "reset-user";
@@ -335,6 +452,11 @@ sysPass.Triggers = function (log) {
                         }
                     }
                     sysPassApp.actions.appMgmt.refreshUserSearch(form);
+                } else if (disabled) {
+                    const currentForm = document.getElementById("frmSearchUser");
+                    if (currentForm) {
+                        sysPassApp.actions.appMgmt.refreshUserSearch(currentForm);
+                    }
                 }
             };
 
@@ -348,12 +470,16 @@ sysPass.Triggers = function (log) {
             opts.timeout = 15000;
             opts.data = {
                 action,
-                csrf: controls.dataset.csrf,
+                csrf: action === "disable-user" ? controls.dataset.disableCsrf : controls.dataset.csrf,
                 targetId,
                 verifiedLogin: login,
                 [action === "disable-user" ? "confirmDisable" : "confirmReset"]: "yes"
             };
-            sysPassApp.requests.getActionCall(opts, finish, finish);
+            if (action === "disable-user") {
+                requestTotpDisable(opts, trigger, button.dataset.confirm, finish);
+            } else {
+                sysPassApp.requests.getActionCall(opts, finish, finish);
+            }
         };
 
         if (controls.hidePopover && controls.matches(":popover-open")) {

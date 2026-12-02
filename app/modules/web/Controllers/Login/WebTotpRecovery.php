@@ -9,9 +9,11 @@ use Klein\Klein;
 use ParagonIE\ConstantTime\Base32;
 use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
+use SP\Core\Context\TotpDisableConfirmation;
 use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Dtos\PendingLogin;
 use SP\Domain\Auth\Dtos\PendingLoginStep;
+use SP\Domain\Auth\Ports\CurrentPasswordVerification;
 use SP\Domain\Auth\Ports\LoginService;
 use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Common\Dtos\ActionResponse;
@@ -55,6 +57,7 @@ final readonly class WebTotpRecovery
         private RevokeTotpCodesByAdministratorUseCase $administratorRevocation,
         private TotpRecoveryRepository $recoverySets,
         private DisableTotpUseCase $disableTotp,
+        private CurrentPasswordVerification $passwordVerification,
         private ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
@@ -115,10 +118,13 @@ final readonly class WebTotpRecovery
         $action = $this->request->analyzeString('action');
         try {
             $administratorAction = in_array($action, ['reset-user', 'revoke-codes', 'disable-user'], true);
-            if (!$this->validPost($session->getTotpRecoveryCsrf(), $administratorAction || $action === 'disable')) {
+            $disable = $action === 'disable' || $action === 'disable-user';
+            if (!$this->validPost($session->getTotpRecoveryCsrf(), $administratorAction || $disable)
+                && !($disable && $this->validPost($session->getTotpDisableCsrf(), true))
+            ) {
                 return $action === 'disable' ? $this->disableError(false) : $this->denied();
             }
-            if ($action === 'disable' || $action === 'disable-user') {
+            if ($disable) {
                 return $this->disable($session, $userId, $binding, $action === 'disable-user');
             }
             if ($administratorAction) {
@@ -202,14 +208,6 @@ final readonly class WebTotpRecovery
         ) {
             return $this->disableError($administrator);
         }
-        $proof = $session->getTotpRecoveryProof();
-        if ($proof === null || !$proof->permits($actorId, $binding, TotpMutationPurpose::Disable, time())) {
-            return ActionResponse::error(
-                __u('Sign in with a sysPass or LDAP password and your authenticator, then retry within five minutes. Browser sign-in cannot authorize this change.'),
-                $administrator ? null : ['retrySecurity' => true],
-            );
-        }
-
         $targetId = $actorId;
         $verifiedLogin = null;
         if ($administrator) {
@@ -217,21 +215,59 @@ final readonly class WebTotpRecovery
                 'options' => ['min_range' => 1, 'max_range' => 65535],
             ]);
             $verifiedLogin = $this->request->analyzeUnsafeString('verifiedLogin');
-            if ($targetId === false || $verifiedLogin === null || $verifiedLogin === '' || mb_strlen($verifiedLogin) > 50) {
+            if ($targetId === false || $targetId === $actorId || $verifiedLogin === null
+                || $verifiedLogin === '' || mb_strlen($verifiedLogin) > 50
+            ) {
                 return $this->denied();
             }
         }
 
+        $proof = $session->getTotpRecoveryProof();
+        $now = time();
+        $ticket = $this->request->analyzeUnsafeString('disableTicket');
+        // The confirmation belongs to the authenticated session even across routine ID rotation.
+        $scope = hash('sha256', serialize([$actorId, $targetId, $verifiedLogin]));
+        if ($ticket !== null || !$proof?->permits($actorId, $binding, TotpMutationPurpose::Disable, $now)) {
+            if ($ticket === null) {
+                return $this->requestDisableCredentials($session, $scope);
+            }
+
+            $confirmation = $session->getTotpDisableConfirmation();
+            if (!$confirmation?->matches($ticket, $scope, $now)) {
+                return $this->disableError($administrator);
+            }
+
+            $proof = $this->verifyDisableCredentials($actorId, $binding);
+            if ($proof === null) {
+                return ActionResponse::error(
+                    __u('Verification failed. Check your password and enter a new authenticator code. If attempts are limited, wait before retrying.'),
+                    ['disableCredentialsRequired' => true, 'disableTicket' => $ticket],
+                );
+            }
+        }
+
+        $session->setTotpDisableConfirmation(null);
         $peer = $this->request->getServer('REMOTE_ADDR');
-        $this->disableTotp->execute(new DisableTotpCommand(
-            $actorId,
-            $targetId,
-            $verifiedLogin,
-            filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer,
-            $session->getTotpSessionGeneration(),
-            $binding,
-            $proof,
-        ));
+        try {
+            $this->disableTotp->execute(new DisableTotpCommand(
+                $actorId,
+                $targetId,
+                $verifiedLogin,
+                filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer,
+                $session->getTotpSessionGeneration(),
+                $binding,
+                $proof,
+            ));
+        } catch (TotpDisableException $e) {
+            if ($e->getCode() !== TotpDisableException::ACTOR_PROOF_INVALID) {
+                throw $e;
+            }
+            if ($ticket === null) {
+                $session->setTotpRecoveryProof(null);
+            }
+
+            return $this->requestDisableCredentials($session, $scope);
+        }
         if ($administrator) {
             return ActionResponse::ok('', ['authenticatorDisabled' => true]);
         }
@@ -244,10 +280,41 @@ final readonly class WebTotpRecovery
         return ActionResponse::ok('', ['authenticatorDisabled' => true, 'url' => 'index.php?r=login/index']);
     }
 
+    private function requestDisableCredentials(Session $session, string $scope): ActionResponse
+    {
+        $ticket = bin2hex(random_bytes(32));
+        $session->setTotpDisableConfirmation(new TotpDisableConfirmation($ticket, $scope, time() + 300));
+
+        return ActionResponse::error(
+            __u('Enter your sysPass or LDAP password and a current authenticator code.'),
+            ['disableCredentialsRequired' => true, 'disableTicket' => $ticket],
+        );
+    }
+
+    private function verifyDisableCredentials(int $actorId, string $binding): ?TotpMutationProof
+    {
+        $password = $this->router->request()->paramsPost()->get('disablePassword');
+        $code = $this->request->analyzeUnsafeString('totpCode');
+        if (!is_string($password) || $code === null) {
+            return null;
+        }
+
+        $verifier = $this->passwordVerification->verify($actorId, $password);
+        $primaryAt = time();
+        if ($verifier === null || ($version = $this->recovery->verifyAuthenticator($actorId, $code)) === null) {
+            return null;
+        }
+
+        return new TotpMutationProof(
+            $version, $binding, TotpMutationPurpose::PasswordAndAuthenticator,
+            $primaryAt, time(), TotpMutationProof::credentialRevision($verifier),
+        );
+    }
+
     private function disableError(bool $administrator): ActionResponse
     {
         return ActionResponse::error(
-            __u('The authenticator could not be disabled. Check its status and sign in again before retrying.'),
+            __u('The authenticator could not be disabled. Check its status and confirm the action again.'),
             $administrator ? null : ['retrySecurity' => true],
         );
     }

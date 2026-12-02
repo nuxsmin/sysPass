@@ -158,6 +158,7 @@ final class UserGrid extends GridBase
         $gridData = new DataGridData();
         if ($session instanceof Session && $csrf !== null) {
             $actorId = $session->getUserData()->id;
+            $disableCsrf = $session->initializeTotpDisableCsrf();
             foreach ($this->queryResult->getDataAsArray() as $user) {
                 $status = $this->totpStatus($user->id);
                 $gridData->setRowAddition($user->id, DataGridInterface::ROW_SLOT_STATUS, [
@@ -174,7 +175,7 @@ final class UserGrid extends GridBase
                     $gridData->setRowAddition(
                         $user->id,
                         DataGridInterface::ROW_SLOT_ACTIONS,
-                        $this->getTotpActions($user->login, $status, $csrf, (bool)$user->isDisabled)
+                        $this->getTotpActions($user->login, $status, $csrf, $disableCsrf, (bool)$user->isDisabled)
                     );
                 }
             }
@@ -206,7 +207,7 @@ final class UserGrid extends GridBase
         return $gridData;
     }
 
-    private function getTotpActions(string $login, string $status, string $csrf, bool $disabled): array
+    private function getTotpActions(string $login, string $status, string $csrf, string $disableCsrf, bool $disabled): array
     {
         $actions = [];
         if ($status === 'active') {
@@ -244,6 +245,7 @@ final class UserGrid extends GridBase
             'cancel' => __('Cancel'),
             'failure' => __('The update could not be confirmed. Refresh the Users results and try again.'),
             'csrf' => $csrf,
+            'disableCsrf' => $disableCsrf,
             'login' => $login,
             'actions' => $actions,
         ];

@@ -14,6 +14,7 @@ $controlsId = uniqid('user-security-', true);
 <div id="<?= $controlsId ?>" class="sp-totp-actions" popover role="group"
      aria-label="<?= $escape($actionGroup['label']) ?>" data-totp-controls
      data-csrf="<?= $escape($actionGroup['csrf']) ?>" data-login="<?= $escape($actionGroup['login']) ?>"
+     data-disable-csrf="<?= $escape($actionGroup['disableCsrf']) ?>"
      data-setup-pending="<?= $escape($actionGroup['setupPending']) ?>"
      data-cancel="<?= $escape($actionGroup['cancel']) ?>"
      data-failure="<?= $escape($actionGroup['failure']) ?>">

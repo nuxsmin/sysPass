@@ -69,6 +69,7 @@ use SP\Core\UI\Theme;
 use SP\Core\UI\ThemeContext;
 use SP\Domain\Account\Ports\PasswordValidator;
 use SP\Domain\Auth\Dtos\LdapParams;
+use SP\Domain\Auth\Ports\CurrentPasswordVerification;
 use SP\Domain\Auth\Ports\LdapActionsService;
 use SP\Domain\Auth\Ports\LdapAuthService;
 use SP\Domain\Auth\Ports\LdapConnectionHandler;
@@ -87,6 +88,7 @@ use SP\Domain\Auth\Providers\Ldap\LdapAuth;
 use SP\Domain\Auth\Providers\Ldap\LdapBase;
 use SP\Domain\Auth\Providers\Ldap\LdapConnection;
 use SP\Domain\Auth\Providers\Ldap\LdapFactory;
+use SP\Domain\Auth\Services\VerifyCurrentPassword;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\TranslationService;
 use SP\Domain\Common\Providers\Filter;
@@ -326,6 +328,10 @@ final class CoreDefinitions
             LdapConnectionHandler::class => autowire(LdapConnection::class),
             LdapActionsService::class => autowire(LdapActions::class),
             LdapAuthService::class => autowire(LdapAuth::class),
+            'currentPasswordLdap' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
+                $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
+            CurrentPasswordVerification::class => autowire(VerifyCurrentPassword::class)
+                ->constructorParameter('ldap', get('currentPasswordLdap')),
             AuthProviderService::class => factory(
                 static function (
                     ContainerInterface  $container,

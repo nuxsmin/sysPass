@@ -63,10 +63,10 @@ interface TrackService
     /**
      * Comprobar los intentos de login
      *
-     * @return bool True if delay is performed, false otherwise
+     * @return bool True if the attempt limit has been reached
      * @throws Exception
      */
-    public function checkTracking(TrackRequest $trackRequest): bool;
+    public function checkTracking(TrackRequest $trackRequest, bool $delay = true): bool;
 
     /**
      * @throws ServiceException

@@ -60,6 +60,7 @@ final readonly class TotpManagementOptions
             return ActionResponse::ok('', [
                 'actions' => $actions,
                 'csrf' => $this->csrf($session),
+                'disableCsrf' => $activeEnrollment ? $session->initializeTotpDisableCsrf() : null,
                 'hasEnrollment' => $hasEnrollment,
                 'activeEnrollment' => $activeEnrollment,
                 'usedRecoveryCode' => $proof?->usedRecoveryCode() ?? false,

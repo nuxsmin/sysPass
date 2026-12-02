@@ -32,9 +32,13 @@ final readonly class DisableTotpUseCase implements UseCase
         if ($command->actorId <= 0 || $command->targetId <= 0
             || $selfService !== ($command->actorId === $command->targetId)
             || $command->verifiedLogin === ''
-            || !$command->proof->permits($command->actorId, $command->sessionBinding, TotpMutationPurpose::Disable, time())
-            || !$this->enrollments->disable($command)
         ) {
+            throw TotpDisableException::denied();
+        }
+        if (!$command->proof->permits($command->actorId, $command->sessionBinding, TotpMutationPurpose::Disable, time())) {
+            throw TotpDisableException::actorProofInvalid();
+        }
+        if (!$this->enrollments->disable($command)) {
             throw TotpDisableException::denied();
         }
 

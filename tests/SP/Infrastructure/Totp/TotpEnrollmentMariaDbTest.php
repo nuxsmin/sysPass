@@ -85,6 +85,8 @@ use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\Services\TotpConfirmation;
+use SP\Domain\Totp\Services\TotpRecovery;
 use SP\Domain\Totp\UseCases\ResetTotpOfflineUseCase;
 use SP\Domain\Upgrade\Services\Upgrade;
 use SP\Domain\Upgrade\Services\UpgradeDatabase;
@@ -191,18 +193,22 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         try {
             $keys->set(self::OLD);
             $actorId = $administrator ? 1 : 2;
+            $seed = 'synthetic enrolled seed';
             foreach ([1, 2] as $userId) {
-                $enrollments->create(new TotpEnrollment($userId, true, 'synthetic enrolled seed'));
+                $enrollments->create(new TotpEnrollment($userId, true, $seed));
             }
             $targetVersion = $recovery->currentVersion(2);
             self::assertNotNull($targetVersion);
             $codes = $recovery->regenerate(...self::mutation($targetVersion));
             self::assertNotNull($codes);
             $targetVersion = $recovery->currentVersion(2);
-            $actorVersion = $recovery->currentVersion($actorId);
             self::assertNotNull($targetVersion);
-            self::assertNotNull($actorVersion);
             self::assertTrue($recovery->reserveAttempt(2));
+            $verify = new TotpRecovery($enrollments, $recovery, $recovery, new TotpConfirmation());
+            $code = self::authenticatorCode($seed);
+            $actorVersion = $verify->verifyAuthenticator($actorId, $code);
+            self::assertNotNull($actorVersion);
+            self::assertNull($verify->verifyAuthenticator($actorId, $code), 'A consumed sign-in step cannot authorize disable again');
             $now = time();
             $proof = new TotpMutationProof(
                 $actorVersion, 'current-session', TotpMutationPurpose::PasswordAndAuthenticator, $now, $now,
@@ -211,15 +217,24 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $command = new DisableTotpCommand($actorId, 2, $administrator ? 'target' : null, '127.0.0.1', null, 'current-session', $proof);
 
             $pdo->prepare('UPDATE User SET pass = ? WHERE id = ?')->execute(['synthetic changed verifier', $actorId]);
-            self::assertFalse($recovery->disable($command));
+            $this->assertRejected(static fn() => $recovery->disable($command), 'Authenticator disable proof is no longer valid');
             $pdo->prepare('UPDATE User SET pass = ? WHERE id = ?')->execute(['synthetic original verifier', $actorId]);
+            $staleProof = new TotpMutationProof(
+                $actorVersion->nextSet(), 'current-session', TotpMutationPurpose::PasswordAndAuthenticator, $now, $now,
+                TotpMutationProof::credentialRevision('synthetic original verifier'),
+            );
+            $staleCommand = new DisableTotpCommand($actorId, 2, $command->verifiedLogin, '127.0.0.1', null, 'current-session', $staleProof);
+            $this->assertRejected(static fn() => $recovery->disable($staleCommand), 'Authenticator disable proof is no longer valid');
             $pdo->prepare('UPDATE User SET isChangePass = 1 WHERE id = ?')->execute([$actorId]);
             self::assertFalse($recovery->disable($command));
             $pdo->prepare('UPDATE User SET isChangePass = 0 WHERE id = ?')->execute([$actorId]);
 
             if ($administrator) {
+                $pdo->exec("UPDATE User SET login = 'renamed-target' WHERE id = 2");
+                self::assertFalse($recovery->disable($staleCommand));
+                $pdo->exec("UPDATE User SET login = 'target' WHERE id = 2");
                 $pdo->exec('UPDATE User SET isAdminApp = 0 WHERE id = 1');
-                self::assertFalse($recovery->disable($command));
+                self::assertFalse($recovery->disable($staleCommand));
                 $pdo->exec('UPDATE User SET isAdminApp = 1 WHERE id = 1');
             }
             $pdo->exec('UPDATE User SET isDisabled = 1 WHERE id = 2');
@@ -249,6 +264,9 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertNull($enrollments->find(2));
             self::assertNull($recovery->resetMarker(2));
             self::assertNotNull($recovery->sessionGeneration(2));
+            if ($administrator) {
+                self::assertNull($recovery->sessionGeneration(1));
+            }
             self::assertFalse($recovery->consume($targetVersion, $codes[0]));
             $this->assertRejected(
                 static fn() => $recovery->withSignInState($targetVersion, static fn() => self::fail('Stale login completion')),

@@ -39,6 +39,7 @@ use SessionHandler;
 use SessionHandlerInterface;
 use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
+use SP\Core\Context\TotpDisableConfirmation;
 use SP\Core\Crypt\CryptSessionHandler;
 use SP\Core\Crypt\Session as CryptSession;
 use SP\Domain\Account\Ports\AccountService;
@@ -62,10 +63,13 @@ use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Security\Dtos\TrackRequest;
+use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Exceptions\TotpDisableException;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
@@ -805,6 +809,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([true])]
     public function testRecoveryManagementClearsProofAndDisclosesCommittedCodesOnce(bool $browser): void
     {
+        $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
         (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
@@ -889,8 +894,12 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 if ($personal) {
                     $selected = $firstRequest === 'preferences' ? 'Security' : 'Preferences';
                     self::assertMatchesRegularExpression('/aria-selected="true"\s+tabindex="0">' . $selected . '<\/a>/', $html);
-                    self::assertSame(1, preg_match('/name="csrf" value="([a-f0-9]{64})"/', $html, $matches));
-                    $token = $matches[1];
+                    $csrfInput = (new Crawler($html))->filterXPath(
+                        '//form[.//button[@name="action" and @value="regenerate"]]//input[@name="csrf"]'
+                    );
+                    self::assertCount(1, $csrfInput);
+                    $token = $csrfInput->attr('value');
+                    self::assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $token ?? '');
                 } else {
                     self::assertStringNotContainsString('verifiedLogin', $html);
                 }
@@ -1189,6 +1198,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith(['disable', 'fresh', true, true, true, true])]
     #[TestWith(['disable-user', 'fresh', true, true, true, true])]
     #[TestWith(['disable', 'missing', true, true, true, false])]
+    #[TestWith(['disable', 'expired', true, true, true, false])]
+    #[TestWith(['disable-user', 'missing', true, true, true, false])]
     #[TestWith(['disable-user', 'expired', true, true, true, false])]
     #[TestWith(['disable', 'recovery', true, true, true, false])]
     #[TestWith(['disable', 'fresh', false, true, true, false])]
@@ -1255,18 +1266,198 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $body = json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
         self::assertSame($allowed ? 'OK' : 'ERROR', $body['status']);
         self::assertSame($allowed ? true : null, $body['data']['authenticatorDisabled'] ?? null);
+        if ($https && $csrf && $confirmed && $administrator && in_array($evidence, ['missing', 'expired', 'recovery'], true)) {
+            self::assertTrue($body['data']['disableCredentialsRequired'] ?? false);
+        }
         if ($allowed && $action === 'disable') {
             self::assertSame('index.php?r=login/index', $body['data']['url']);
         }
     }
 
-    private function startRecoveryAdministratorSession(bool $administrator = true): void
+    #[TestWith(['disable', AuthType::Database, false])]
+    #[TestWith(['disable', AuthType::Ldap, false])]
+    #[TestWith(['disable-user', AuthType::Browser, false])]
+    #[TestWith(['disable-user', AuthType::Database, true])]
+    #[TestWith(['disable', AuthType::Database, false, 'ldap-disabled'])]
+    #[TestWith(['disable-user', AuthType::Database, false, 'ldap-fallback'])]
+    #[TestWith(['disable', AuthType::Database, false, 'invalidated-proof'])]
+    #[TestWith(['disable-user', AuthType::Database, false, 'invalidated-proof'])]
+    public function testInlineDisableVerifiesCurrentActorAndKeepsTheConfirmedTarget(
+        string $action, AuthType $provider, bool $stale, string $scenario = '',
+    ): void {
+        $admin = $action === 'disable-user';
+        $this->startRecoveryAdministratorSession($admin, $provider);
+        $session = new Session();
+        $session->initialize();
+        $csrf = $session->initializeTotpDisableCsrf();
+        $invalidatedProof = $scenario === 'invalidated-proof';
+        $verifiedAt = $invalidatedProof ? time() : time() - 301;
+        $session->setTotpRecoveryProof(new TotpMutationProof(
+            TotpRecoveryVersion::initial(7),
+            hash('sha256', session_id()),
+            TotpMutationPurpose::PasswordAndAuthenticator,
+            $verifiedAt, $verifiedAt,
+            TotpMutationProof::credentialRevision('expired verifier'),
+        ));
+        Session::close();
+
+        $password = ' synthetic password &<> ';
+        $validCode = '038291';
+        $hash = Hash::hashKey($password);
+        $user = new UserModel([
+            'id' => 7, 'login' => 'acting-user', 'pass' => $hash,
+            'isLdap' => $provider === AuthType::Ldap || in_array($scenario, ['ldap-disabled', 'ldap-fallback'], true),
+        ]);
+        $isLdap = $provider === AuthType::Ldap;
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::exactly($isLdap ? 4 : 3))->method('getById')->with(7)->willReturn($user);
+        $track = $this->createMock(TrackService::class);
+        $track->method('buildTrackRequest')->willReturn(new TrackRequest(time(), 'login', '127.0.0.1'));
+        $limited = false;
+        $track->method('checkTracking')->with(self::isInstanceOf(TrackRequest::class), false)
+            ->willReturnCallback(static function () use (&$limited): bool {
+                return $limited;
+            });
+        $track->expects(self::exactly($isLdap ? 2 : 1))->method('add')->willReturn(1);
+        $recovery = $this->createMock(TotpRecoveryService::class);
+        $recovery->expects(self::exactly(2))->method('verifyAuthenticator')
+            ->willReturnCallback(static function (int $id, string $code) use ($validCode): ?TotpRecoveryVersion {
+                self::assertSame(7, $id);
+
+                return $code === $validCode ? TotpRecoveryVersion::initial(7) : null;
+            });
+        $directory = null;
+        if ($isLdap) {
+            $directory = $this->createMock(LdapAuthService::class);
+            $directoryCalls = 0;
+            $directory->expects(self::exactly(3))->method('authenticate')->willReturnCallback(
+                static function ($credentials) use ($password, &$directoryCalls): LdapAuthData {
+                    self::assertSame('acting-user', $credentials->getLoginUser());
+                    self::assertSame($password, $credentials->getLoginPass());
+
+                    // A matching local verifier cannot substitute for a rejected directory bind.
+                    return ++$directoryCalls === 1 ? (new LdapAuthData(true))->fail() : (new LdapAuthData(true))->success();
+                },
+            );
+        } elseif ($scenario === 'ldap-fallback') {
+            $directory = $this->createMock(LdapAuthService::class);
+            $directory->expects(self::exactly(2))->method('authenticate')->willReturn((new LdapAuthData(false))->fail());
+        }
+        $disable = $this->createMock(TotpEnrollmentDisable::class);
+        $disable->expects(self::exactly($invalidatedProof ? 2 : 1))->method('disable')->with(self::callback(
+            static fn(DisableTotpCommand $command): bool => $command->actorId === 7
+                && $command->targetId === ($admin ? 8 : 7)
+                && $command->verifiedLogin === ($admin ? 'verified-user' : null)
+                && ($command->proof->matchesCredential($hash)
+                    || ($invalidatedProof && $command->proof->matchesCredential('expired verifier')))
+                && $command->proof->permits(7, $command->sessionBinding, TotpMutationPurpose::Disable, time())
+        ))->willReturnCallback(static function (DisableTotpCommand $command) use ($hash, $stale): bool {
+            if (!$command->proof->matchesCredential($hash)) {
+                throw TotpDisableException::actorProofInvalid();
+            }
+
+            return !$stale;
+        });
+        $post = [
+            'action' => $action, 'csrf' => $csrf, 'confirmDisable' => 'yes',
+            'targetId' => '8', 'verifiedLogin' => 'verified-user',
+        ];
+        $context = null;
+        $request = function (array $fields) use ($users, $track, $recovery, $directory, $disable, $post, &$context): array {
+            $context = new Session();
+            $container = $this->buildContainer(
+                self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], $fields + $post, [], [
+                    'HTTP_USER_AGENT' => 'synthetic agent', 'REMOTE_ADDR' => '127.0.0.1', 'HTTPS' => 'on',
+                ]),
+                [
+                    Context::class => $context,
+                    SessionHandlerInterface::class => null,
+                    UserService::class => $users,
+                    TrackService::class => $track,
+                    TotpRecoveryService::class => $recovery,
+                    WebTotpRecoveryRepository::class => self::createStub(WebTotpRecoveryRepository::class),
+                    TotpEnrollmentDisable::class => $disable,
+                    'currentPasswordLdap' => $directory,
+                    'webTotpRecoveryEnabled' => true,
+                ],
+            );
+            ob_start();
+            try {
+                self::runApp($container);
+                $body = (string)$container->get(Response::class)->body();
+            } finally {
+                ob_end_clean();
+                Session::close();
+            }
+
+            return json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+        };
+        $prompt = $request([]);
+        self::assertTrue($prompt['data']['disableCredentialsRequired'] ?? false);
+        if ($invalidatedProof) {
+            self::assertNull($context->getTotpRecoveryProof());
+        }
+        $credentials = [
+            'disableTicket' => $prompt['data']['disableTicket'], 'disablePassword' => $password, 'totpCode' => $validCode,
+        ];
+        self::assertSame('ERROR', $request(['confirmDisable' => ''] + $credentials)['status']);
+        if ($admin) {
+            self::assertSame('ERROR', $request(['verifiedLogin' => 'different-user'] + $credentials)['status']);
+        }
+        $session = new Session();
+        $session->initialize();
+        $confirmation = $session->getTotpDisableConfirmation();
+        self::assertNotNull($confirmation);
+        $session->setTotpDisableConfirmation(new TotpDisableConfirmation(
+            $confirmation->ticket,
+            $confirmation->scope,
+            time(),
+        ));
+        Session::close();
+        self::assertSame('ERROR', $request($credentials)['status']);
+        $credentials['disableTicket'] = $request([])['data']['disableTicket'];
+
+        $oldId = session_id();
+        $session = new Session();
+        $session->initialize();
+        $session->setSidStartTime(time() - 180);
+        CryptSession::saveSessionKey('synthetic master key', $session);
+        Session::close();
+        if ($isLdap) {
+            $rejected = $request($credentials);
+            self::assertSame('ERROR', $rejected['status']);
+            self::assertTrue($rejected['data']['disableCredentialsRequired'] ?? false);
+        }
+        foreach (['disablePassword' => 'wrong password', 'totpCode' => '292894'] as $field => $invalid) {
+            $rejected = $request([$field => $invalid] + $credentials);
+            self::assertSame('ERROR', $rejected['status']);
+            self::assertTrue($rejected['data']['disableCredentialsRequired'] ?? false, $field . ' ' . $rejected['description']);
+            self::assertStringContainsString('Verification failed', $rejected['description']);
+        }
+        self::assertNotSame($oldId, session_id());
+        $limited = true;
+        $rejected = $request($credentials);
+        self::assertSame('ERROR', $rejected['status']);
+        self::assertTrue($rejected['data']['disableCredentialsRequired'] ?? false);
+        $limited = false;
+        $result = $request($credentials);
+        self::assertSame($stale ? 'ERROR' : 'OK', $result['status']);
+        self::assertSame(!$admin && !$stale ? 'index.php?r=login/index' : null, $result['data']['url'] ?? null);
+        self::assertSame($admin, $context->getAuthCompleted());
+        if ($admin) {
+            self::assertSame('ERROR', $request($credentials)['status']);
+        }
+        self::assertStringNotContainsString($password, serialize($_SESSION));
+        self::assertStringNotContainsString($validCode, serialize($_SESSION));
+    }
+
+    private function startRecoveryAdministratorSession(bool $administrator = true, AuthType $provider = AuthType::Database): void
     {
-        $session = $this->beginPending(PendingLoginStep::Challenge);
+        $session = $this->beginPending(PendingLoginStep::Challenge, provider: $provider);
         (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
             $session->getPendingLogin(),
             7,
-            AuthType::Database,
+            $provider,
             static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
             function () use ($session, $administrator): LoginResponseDto {
                 $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => $administrator]));
@@ -1697,6 +1888,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         PendingLoginStep $step,
         ?SessionHandlerInterface $handler = null,
         bool $recoveryEnabled = true,
+        AuthType $provider = AuthType::Database,
     ): Session
     {
         $session = new Session($handler);
@@ -1705,7 +1897,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $policy->method('requiredStep')->willReturn($step);
         $result = (new WebLoginSession($session, $policy, totpRecoveryEnabled: $recoveryEnabled))->afterPrimary(
             7,
-            AuthType::Database,
+            $provider,
             static fn() => self::fail('A pending login attempted to load the master key'),
             static fn() => self::fail('A pending login attempted to load the User session'),
         );
