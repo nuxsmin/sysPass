@@ -51,9 +51,11 @@ use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Core\Exceptions\ServiceException;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\DatabaseConnectionData;
+use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
@@ -755,13 +757,88 @@ final class ApiBoundaryTest extends TestCase
         self::assertSame(84, $response['json']['id'] ?? null);
         self::assertSame(JsonRpcErrorCode::INTERNAL_ERROR, $response['json']['error']['code'] ?? null);
         self::assertSame($failureMessage, $response['json']['error']['message'] ?? null);
+        $this->assertRestoredGroupDeletionRows($other, $groupId, $groupName, $memberId, $fieldData);
+    }
+
+    #[Test]
+    public function jsonRpcGroupDeletionRollsBackWhenCustomFieldCleanupTimesOut(): void
+    {
+        $other = getDbHandler()->getConnection();
+        [
+            'groupId' => $groupId,
+            'memberId' => $memberId,
+            'token' => $token,
+            'groupName' => $groupName,
+            'fieldData' => $fieldData,
+        ] = $this->seedGroupDeletionFixture($other);
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $fieldLock = $other->prepare(
+            'SELECT itemId FROM CustomFieldData WHERE moduleId = ? AND itemId = ? AND definitionId = 2 FOR UPDATE'
+        );
+
+        $other->beginTransaction();
+        try {
+            $fieldLock->execute([AclActionsInterface::GROUP, $groupId]);
+            self::assertSame($groupId, $fieldLock->fetchColumn());
+            $fieldLock->closeCursor();
+            $response = $this->dispatchJsonRpc([
+                'jsonrpc' => '2.0', 'method' => 'userGroup/delete', 'id' => 84,
+                'params' => ['authToken' => $token->getToken(), 'id' => $groupId],
+            ], [
+                DbStorageHandler::class => decorate(static function (DbStorageHandler $production): DbStorageHandler {
+                    $production->getConnection()->exec('SET SESSION innodb_lock_wait_timeout = 1');
+                    return $production;
+                }),
+                CustomFieldDataService::class => decorate(
+                    function (CustomFieldDataService $production, ContainerInterface $container) use ($groupId): CustomFieldDataService {
+                        $observer = $this->createMock(CustomFieldDataService::class);
+                        $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
+                            ->willReturnCallback(static function (array $ids, int $module) use ($production, $container, $groupId): void {
+                                self::assertSame(0, $container->get(UserGroupRepository::class)->getById($groupId)->getNumRows());
+                                self::assertSame(0, $container->get(UserToUserGroupRepository::class)->getById($groupId)->getNumRows());
+                                try {
+                                    $production->delete($ids, $module);
+                                    self::fail('MariaDB should reject cleanup while the second connection holds the field lock');
+                                } catch (ServiceException $exception) {
+                                    self::assertServiceLockWaitTimeout($exception);
+                                    throw $exception;
+                                }
+                            });
+                        return $observer;
+                    }
+                ),
+            ]);
+        } finally {
+            $other->rollBack();
+        }
+
+        self::assertSame('2.0', $response['json']['jsonrpc'] ?? null);
+        self::assertSame(84, $response['json']['id'] ?? null);
+        self::assertArrayNotHasKey('result', $response['json']);
+        self::assertIsInt($response['json']['error']['code'] ?? null);
+        self::assertIsString($response['json']['error']['message'] ?? null);
+        $this->assertRestoredGroupDeletionRows($other, $groupId, $groupName, $memberId, $fieldData);
+    }
+
+    private function assertRestoredGroupDeletionRows(
+        PDO $other,
+        int $groupId,
+        string $groupName,
+        int $memberId,
+        string $fieldData
+    ): void {
         $other->beginTransaction();
         try {
             $group = $other->prepare('SELECT id, name, description FROM UserGroup WHERE id = ? FOR UPDATE');
             $group->execute([$groupId]);
             self::assertSame([[$groupId, $groupName, null]], $group->fetchAll(PDO::FETCH_NUM));
+            $membership = $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? ORDER BY userId FOR UPDATE');
             $membership->execute([$groupId]);
             self::assertSame([$memberId], $membership->fetchAll(PDO::FETCH_COLUMN));
+            $fields = $other->prepare(
+                'SELECT moduleId, itemId, definitionId, data, `key` FROM CustomFieldData
+                 WHERE itemId = ? AND moduleId = ? ORDER BY definitionId FOR UPDATE'
+            );
             $fields->execute([$groupId, AclActionsInterface::GROUP]);
             self::assertSame(
                 [[AclActionsInterface::GROUP, $groupId, 2, $fieldData, null]],

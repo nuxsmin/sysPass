@@ -27,7 +27,11 @@ declare(strict_types=1);
 namespace SP\Tests;
 
 use PDO;
+use PDOException;
+use PHPUnit\Framework\Assert;
 use SP\Domain\Core\Exceptions\DatabaseException;
+use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\Core\Exceptions\ServiceException;
 
 /**
  *
@@ -55,6 +59,15 @@ trait DatabaseTrait
         }
 
         return self::$conn->query($sql)->fetchColumn();
+    }
+
+    protected static function assertServiceLockWaitTimeout(ServiceException $exception): void
+    {
+        $queryError = $exception->getPrevious();
+        Assert::assertInstanceOf(QueryException::class, $queryError);
+        $databaseError = $queryError->getPrevious();
+        Assert::assertInstanceOf(PDOException::class, $databaseError);
+        Assert::assertSame(1205, $databaseError->errorInfo[1] ?? null);
     }
 
     protected static function setConnection(): void

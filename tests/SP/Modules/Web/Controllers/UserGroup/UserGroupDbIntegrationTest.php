@@ -1064,11 +1064,16 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function batchDeletionRollsBackWhenCustomFieldCleanupTimesOut(): void
+    #[DataProvider('deletionRequests')]
+    public function deletionRollsBackWhenCustomFieldCleanupTimesOut(bool $batch): void
     {
+        $names = $batch
+            ? ['Synthetic cleanup timeout one', 'Synthetic cleanup timeout two']
+            : ['Synthetic single cleanup timeout'];
         ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
-            $this->createDelegatedDeletionFixture(['Synthetic cleanup timeout one', 'Synthetic cleanup timeout two']);
+            $this->createDelegatedDeletionFixture($names);
         $ids = array_keys($groupNames);
+        $blockedGroupId = $ids[array_key_last($ids)];
         $groups = $this->fixtures->get(UserGroupRepository::class);
         $memberships = $this->fixtures->get(UserToUserGroupRepository::class);
         $this->db->runQueryRaw('SET SESSION innodb_lock_wait_timeout = 1');
@@ -1093,11 +1098,7 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
                             $production->delete($deletedIds, $module);
                             self::fail('MariaDB should reject cleanup while the second connection holds the field lock');
                         } catch (ServiceException $exception) {
-                            $queryError = $exception->getPrevious();
-                            self::assertInstanceOf(QueryException::class, $queryError);
-                            $databaseError = $queryError->getPrevious();
-                            self::assertInstanceOf(\PDOException::class, $databaseError);
-                            self::assertSame(1205, $databaseError->errorInfo[1] ?? null);
+                            self::assertServiceLockWaitTimeout($exception);
                             throw $exception;
                         }
                     }
@@ -1106,12 +1107,14 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
             }
         );
 
+        $route = $batch ? 'userGroup/delete' : 'userGroup/delete/' . $ids[0];
+        $payload = $batch ? ['items' => $ids] : [];
         $other->beginTransaction();
         try {
-            $fieldLock->execute([AclActionsInterface::GROUP, $ids[1]]);
-            self::assertSame($ids[1], $fieldLock->fetchColumn());
+            $fieldLock->execute([AclActionsInterface::GROUP, $blockedGroupId]);
+            self::assertSame($blockedGroupId, $fieldLock->fetchColumn());
             $fieldLock->closeCursor();
-            $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+            $response = $this->dispatch('post', $route, [], $payload, [
                 Context::class => $session,
                 SessionContext::class => $session,
                 CustomFieldDataService::class => $cleanup,
