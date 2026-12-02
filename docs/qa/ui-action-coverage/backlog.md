@@ -49,21 +49,6 @@ Verify mixed batch outcome, scope of deleted rows and preservation of rejected r
 - Blockers — —
 - Acceptance — Verify mixed batch outcome, scope of deleted rows and preservation of rejected rows. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_db / accounts/shared
-
-### TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE, UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB, GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_db / administration
 
 ### TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for accountManager/delete

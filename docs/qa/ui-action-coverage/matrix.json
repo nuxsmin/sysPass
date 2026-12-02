@@ -30773,7 +30773,7 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
@@ -30793,9 +30793,7 @@
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
-      ],
+      "gap_ids": [],
       "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
@@ -117167,7 +117165,7 @@
         "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
         "line": 68
       },
-      "detail": "Mixed-access POST selection preserves all file rows and selection events; authorized two-file selection removes both and preserves a foreign file. One persisted INFO event identifies the actor and aggregate deletion, without file IDs.",
+      "detail": "Mixed-access POST selection preserves all file rows and selection events; authorized two-file selection removes both and preserves a foreign file. One persisted INFO event identifies the actor and aggregate deletion, without file IDs. User confirmed that the existing aggregate selection event satisfies the bulk audit scope; it does not identify individual files.",
       "assertion_status": "reviewed"
     },
     {
@@ -118471,16 +118469,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision.",
       "blocking_ids": [],
       "security": true
     },
