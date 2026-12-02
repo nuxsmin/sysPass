@@ -210,6 +210,7 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
         };
         if (outcome === 'OK') {
           expect(envelope.status).toBe('OK');
+          expect(envelope.description).toBe('Authorization deleted');
         } else {
           expect(envelope).toEqual({
             status: outcome,
@@ -228,9 +229,9 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
 
         if (outcome === 'OK') {
           await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
-          await expect(
-            page.locator('.toast-success').filter({ hasText: envelope.description }),
-          ).toBeVisible();
+          const successToast = page.locator('#toast-container .toast-success .toast-message');
+          await expect(successToast).toBeVisible();
+          await expect(successToast).toHaveText(envelope.description);
           await expect(page.locator('.toast-error')).toHaveCount(0);
           await expect(page.locator('.toast-warning')).toHaveCount(0);
         } else {

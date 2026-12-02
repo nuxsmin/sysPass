@@ -46020,18 +46020,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK"
+        "TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK",
+        "TEST-AUTHTOKEN-DELETE-ROW-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK",
-        "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK-CURRENT"
+        "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-OK-CURRENT",
+        "EV-AUTHTOKEN-DELETE-ROW-SUCCESS",
+        "EV-AUTHTOKEN-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "63f95467ea2401f7ca6ff7e1ebf54142c31fc15c"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -59705,6 +59707,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "case": "AuthToken delete reconciles the OK outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered token row confirmation dispatches the live delete, checks HTTP 200 OK and exact Authorization deleted response and toast, refreshes the active tab and verifies absence with independent reads.",
+      "mocking": "Live synthetic fixture and independent authorized searches.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -113410,6 +113429,42 @@
       "case_titles": [
         "AuthToken delete reconciles the ERROR outcome"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-DELETE-ROW-SUCCESS",
+      "type": "source_inspection",
+      "commit": "63f95467ea2401f7ca6ff7e1ebf54142c31fc15c",
+      "test_id": "TEST-AUTHTOKEN-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered token row confirmation dispatches the live delete, checks HTTP 200 OK and exact Authorization deleted response and toast, refreshes the active tab and verifies absence with independent reads.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-DELETE-ROW-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "63f95467ea2401f7ca6ff7e1ebf54142c31fc15c",
+      "test_id": "TEST-AUTHTOKEN-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-AUTHTOKEN-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered token row confirmation dispatches the live delete, checks HTTP 200 OK and exact Authorization deleted response and toast, refreshes the active tab and verifies absence with independent reads.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AuthToken delete reconciles the OK outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122074,16 +122129,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE"
@@ -127126,6 +127171,25 @@
       "artifact_sha256": "cde9460b39a04b121bd35f3caf2b9723f5aaa24dbdb0e38d7e25373c07b9093a",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.iZIMzi-20261202T081647Z/junit.xml",
       "case_artifact_sha256": "32bd6789716ff9c914c7672f7be89b92731bee1429797f993a1b6006d173d085"
+    },
+    {
+      "id": "RUN-UI-WRITE-AUTHTOKEN-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 6 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of containers, network and run directory; anonymous database volume identity was not captured.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.jAnEvf-20261202T083337Z/run-summary.json",
+      "commit": "63f95467ea2401f7ca6ff7e1ebf54142c31fc15c",
+      "external_run_id": "sp-ui-smoke.jAnEvf-20261202T083337Z",
+      "artifact_sha256": "4e9c10397305092dba6786b6e1b64c3706517e319f81ca4dfedc7813b3979dc4",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.jAnEvf-20261202T083337Z/junit.xml",
+      "case_artifact_sha256": "f02d2b263cc4ac26ae325a34b0773acfceb2ac90930bd2d2a080663d199169c2"
     }
   ],
   "unmapped_routes": [

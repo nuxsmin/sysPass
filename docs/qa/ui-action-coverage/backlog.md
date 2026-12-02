@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for authToken/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW
-- Traceability — REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/ui/specs/authTokenDelete.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for authToken/delete
 
 Resolve the exact missing evidence described for this scenario.
