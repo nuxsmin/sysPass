@@ -62,6 +62,20 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     private const DENIED_PAGE = 'You don\'t have permission to access this page';
     private const DENIED_OP = 'You don\'t have permission to do this operation';
 
+    private function accountStateDigest(): string
+    {
+        $pdo = getDbHandler()->getConnection();
+        $state = [];
+        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'AccountToUser', 'AccountToUserGroup', 'AccountToTag', 'AccountToFavorite', 'AccountFile', 'PublicLink'] as $table) {
+            $rows = $pdo->query('SELECT * FROM ' . $table)->fetchAll(\PDO::FETCH_ASSOC);
+            $serialized = array_map('serialize', $rows);
+            sort($serialized);
+            $state[$table] = $serialized;
+        }
+
+        return hash('sha256', serialize($state));
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -295,6 +309,117 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(1, (int)$this->fetchValue('SELECT userId FROM Account WHERE id = ' . $itemId));
         self::assertSame(1, (int)$this->fetchValue('SELECT userGroupId FROM Account WHERE id = ' . $itemId));
     }
+
+    #[Test]
+    #[InjectCrypt]
+    public function saveCreatePersistsAccountAndAuditEvent(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $audit = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id");
+        $before = $audit->fetchAll(\PDO::FETCH_COLUMN);
+        $configData = self::createConfiguredStub(
+            ConfigDataInterface::class,
+            array_merge($this->getConfigData(), ['isLogEnabled' => true, 'getLogEvents' => ['create.account']])
+        );
+        $configFileService = self::createStub(ConfigFileService::class);
+        $configFileService->method('getConfigData')->willReturn($configData);
+
+        $countBefore = (int)$this->fetchValue('SELECT COUNT(*) FROM Account');
+        $stateBefore = $this->accountStateDigest();
+        $denied = $this->dispatch('post', 'account/saveCreate', [], [
+            'name' => 'Synthetic Denied Create Audit',
+            'login' => 'synthetic-denied-create-audit',
+            'client_id' => '1',
+            'category_id' => '1',
+            'password' => 'synthetic-only',
+            'password_repeat' => 'synthetic-only',
+        ], [
+            ConfigDataInterface::class => $configData,
+            ConfigFileService::class => $configFileService,
+            AclInterface::class => $this->denyAclFor(AclActionsInterface::ACCOUNT_CREATE),
+        ]);
+        $this->assertJsonDenied($denied, self::DENIED_OP);
+        self::assertSame($countBefore, (int)$this->fetchValue('SELECT COUNT(*) FROM Account'));
+        self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied create must preserve account-related state');
+        self::assertSame($before, $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN));
+
+        $result = $this->dispatch('post', 'account/saveCreate', [], [
+            'name' => 'Synthetic Create Audit',
+            'login' => 'synthetic-create-audit',
+            'client_id' => '1',
+            'category_id' => '1',
+            'password' => 'synthetic-only',
+            'password_repeat' => 'synthetic-only',
+            'owner_id' => '1',
+            'main_usergroup_id' => '1',
+        ], [ConfigDataInterface::class => $configData, ConfigFileService::class => $configFileService]);
+
+        $json = $this->assertJsonOk($result, 'Account created');
+        $id = (int)($json['data']['itemId'] ?? 0);
+        self::assertGreaterThan(0, $id);
+        $account = $pdo->prepare('SELECT name, login FROM Account WHERE id = ?');
+        $account->execute([$id]);
+        self::assertSame(['name' => 'Synthetic Create Audit', 'login' => 'synthetic-create-audit'], $account->fetch(\PDO::FETCH_ASSOC));
+        $after = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN);
+        self::assertCount(count($before) + 1, $after);
+        self::assertSame($before, array_slice($after, 0, count($before)));
+    }
+
+    #[Test]
+    #[InjectCrypt]
+    public function saveCopyPersistsAccountAndAuditEvent(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $audit = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id");
+        $before = $audit->fetchAll(\PDO::FETCH_COLUMN);
+        $configData = self::createConfiguredStub(
+            ConfigDataInterface::class,
+            array_merge($this->getConfigData(), ['isLogEnabled' => true, 'getLogEvents' => ['create.account']])
+        );
+        $configFileService = self::createStub(ConfigFileService::class);
+        $configFileService->method('getConfigData')->willReturn($configData);
+
+        $countBefore = (int)$this->fetchValue('SELECT COUNT(*) FROM Account');
+        $stateBefore = $this->accountStateDigest();
+        $denied = $this->dispatch('post', 'account/saveCopy', [], [
+            'name' => 'Synthetic Denied Copy Audit',
+            'login' => 'synthetic-denied-copy-audit',
+            'client_id' => '1',
+            'category_id' => '1',
+            'password' => 'synthetic-only',
+            'password_repeat' => 'synthetic-only',
+        ], [
+            ConfigDataInterface::class => $configData,
+            ConfigFileService::class => $configFileService,
+            AclInterface::class => $this->denyAclFor(AclActionsInterface::ACCOUNT_CREATE),
+        ]);
+        $this->assertJsonDenied($denied, self::DENIED_OP);
+        self::assertSame($countBefore, (int)$this->fetchValue('SELECT COUNT(*) FROM Account'));
+        self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied copy must preserve account-related state');
+        self::assertSame($before, $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN));
+
+        $result = $this->dispatch('post', 'account/saveCopy', [], [
+            'name' => 'Synthetic Copy Audit',
+            'login' => 'synthetic-copy-audit',
+            'client_id' => '1',
+            'category_id' => '1',
+            'password' => 'synthetic-only',
+            'password_repeat' => 'synthetic-only',
+            'owner_id' => '1',
+            'main_usergroup_id' => '1',
+        ], [ConfigDataInterface::class => $configData, ConfigFileService::class => $configFileService]);
+
+        $json = $this->assertJsonOk($result, 'Account created');
+        $id = (int)($json['data']['itemId'] ?? 0);
+        self::assertGreaterThan(0, $id);
+        $account = $pdo->prepare('SELECT name, login FROM Account WHERE id = ?');
+        $account->execute([$id]);
+        self::assertSame(['name' => 'Synthetic Copy Audit', 'login' => 'synthetic-copy-audit'], $account->fetch(\PDO::FETCH_ASSOC));
+        $after = $pdo->query("SELECT id FROM EventLog WHERE action = 'create.account' ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN);
+        self::assertCount(count($before) + 1, $after);
+        self::assertSame($before, array_slice($after, 0, count($before)));
+    }
+
 
     /**
      * A freshly created account has no edit date or URL. Searching for it must

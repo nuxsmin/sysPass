@@ -69,6 +69,20 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
     private const DENIED_OP = "You don't have permission to do this operation";
     private const DENIED_ACCOUNT = "You don't have permission to access this account";
 
+    private function accountStateDigest(): string
+    {
+        $pdo = getDbHandler()->getConnection();
+        $state = [];
+        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'AccountToUser', 'AccountToUserGroup', 'AccountToTag', 'AccountToFavorite', 'AccountFile', 'PublicLink'] as $table) {
+            $rows = $pdo->query('SELECT * FROM ' . $table)->fetchAll(PDO::FETCH_ASSOC);
+            $serialized = array_map('serialize', $rows);
+            sort($serialized);
+            $state[$table] = $serialized;
+        }
+
+        return hash('sha256', serialize($state));
+    }
+
     protected function getConfigData(): array
     {
         return array_merge(
@@ -489,6 +503,101 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function accountPasswordEditPersistsAuditAndPreservesDeniedAccount(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccEdit(true)->setAccEditPass(true);
+        $deniedProfile = (new ProfileData())->setAccView(true)->setAccEdit(true)->setAccEditPass(false);
+        $owner = $this->seedUser($pdo, 'password_audit_owner', 5, $profile);
+        $accountId = $this->seedAccount($pdo, 'Synthetic Password Audit', $owner->id, 5, null, 0, 0, 'synthetic-old');
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['edit.account.pass']];
+        $audit = static fn() => $pdo->query("SELECT id FROM EventLog WHERE action = 'edit.account.pass' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+        $before = $audit();
+        $fields = ['password' => 'synthetic-new', 'password_repeat' => 'synthetic-new'];
+        $stateBefore = $this->accountStateDigest();
+
+        $denied = $this->dispatchAsUser('post', 'account/saveEditPass/' . $accountId, $owner, $deniedProfile, [], $fields, null, $config);
+        $this->assertJsonDenied($denied, self::DENIED_OP);
+        self::assertTrue($this->decryptAccountPassword($pdo, $accountId) === 'synthetic-old');
+        self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied password edit must preserve account-related state');
+        self::assertSame($before, $audit());
+
+        $success = $this->dispatchAsUser('post', 'account/saveEditPass/' . $accountId, $owner, $profile, [], $fields, null, $config);
+        $this->assertJsonOk($success, 'Password updated');
+        self::assertTrue($this->decryptAccountPassword($pdo, $accountId) === 'synthetic-new');
+        $after = $audit();
+        self::assertCount(count($before) + 1, $after);
+        self::assertSame($before, array_slice($after, 0, count($before)));
+    }
+
+    #[Test]
+    public function accountRestorePersistsAuditAndPreservesDeniedAccount(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccViewHistory(true)->setAccEdit(true);
+        $deniedProfile = (new ProfileData())->setAccView(true)->setAccEdit(true);
+        $owner = $this->seedUser($pdo, 'restore_audit_owner', 5, $profile);
+        $accountId = $this->seedAccount($pdo, 'Synthetic Current Audit', $owner->id, 5);
+        $historyId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic Restored Audit', $owner->id, 5, 'synthetic-only');
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['edit.account.restore']];
+        $audit = static fn() => $pdo->query("SELECT id FROM EventLog WHERE action = 'edit.account.restore' ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+        $before = $audit();
+        $stateBefore = $this->accountStateDigest();
+
+        $denied = $this->dispatchAsUser('post', 'account/saveEditRestore/' . $historyId . '/' . $accountId, $owner, $deniedProfile, [], [], null, $config);
+        $this->assertJsonDenied($denied, self::DENIED_OP);
+        self::assertSame('Synthetic Current Audit', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accountId));
+        self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied restore must preserve account-related state');
+        self::assertSame($before, $audit());
+
+        $success = $this->dispatchAsUser('post', 'account/saveEditRestore/' . $historyId . '/' . $accountId, $owner, $profile, [], [], null, $config);
+        $this->assertJsonOk($success, 'Account restored');
+        self::assertSame('Synthetic Restored Audit', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accountId));
+        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $historyId));
+        $after = $audit();
+        self::assertCount(count($before) + 1, $after);
+        self::assertSame($before, array_slice($after, 0, count($before)));
+    }
+
+    #[Test]
+    public function accountHistoryDeletePersistsAuditAndPreservesDeniedHistory(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmAccounts(true)->setAccView(true)->setAccEdit(true)->setAccDelete(true);
+        $deniedProfile = (new ProfileData())->setAccView(true);
+        $owner = $this->seedUser($pdo, 'history_audit_owner', 5, $profile);
+        $deniedUser = $this->seedUser($pdo, 'history_audit_denied', 5, $deniedProfile);
+        $accountId = $this->seedAccount($pdo, 'Synthetic History Audit', $owner->id, 5);
+        $firstId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic History Audit One', $owner->id, 5, 'synthetic-only');
+        $secondId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic History Audit Two', $owner->id, 5, 'synthetic-only');
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['delete.accountHistory', 'delete.accountHistory.selection']];
+        $audit = static fn() => $pdo->query("SELECT id, action FROM EventLog WHERE action IN ('delete.accountHistory', 'delete.accountHistory.selection') ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $before = $audit();
+        $stateBefore = $this->accountStateDigest();
+
+        $denied = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $firstId, $deniedUser, $deniedProfile, [], [], null, $config);
+        $this->assertJsonDenied($denied, self::DENIED_OP);
+        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $firstId));
+        self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied history delete must preserve account-related state');
+        self::assertSame($before, $audit());
+
+        $single = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $firstId, $owner, $profile, [], [], null, $config);
+        $this->assertJsonOk($single, 'Account removed');
+        self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $firstId));
+        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $secondId));
+        $afterSingle = $audit();
+        self::assertCount(count($before) + 1, $afterSingle);
+        self::assertSame('delete.accountHistory', $afterSingle[count($before)]['action']);
+
+        $batch = $this->dispatchAsUser('post', 'accountHistoryManager/delete', $owner, $profile, [], ['items' => [$secondId]], null, $config);
+        $this->assertJsonOk($batch, 'Accounts removed');
+        self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $secondId));
+        $afterBatch = $audit();
+        self::assertCount(count($afterSingle) + 1, $afterBatch);
+        self::assertSame('delete.accountHistory.selection', $afterBatch[count($afterSingle)]['action']);
+    }
+
+    #[Test]
     public function accountHistoryManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity(): void
     {
         $pdo = getDbHandler()->getConnection();
@@ -864,10 +973,11 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         ProfileData $profile,
         array       $paramsGet = [],
         array       $paramsPost = [],
-        ?FileCacheService $fileCache = null
+        ?FileCacheService $fileCache = null,
+        array $configOverrides = []
     ): array {
         $context = $this->buildSessionContext($user, $profile);
-        $configData = self::createConfiguredStub(ConfigDataInterface::class, $this->getConfigData());
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), $configOverrides));
         $configFileService = $this->createStub(ConfigFileService::class);
         $configFileService->method('getConfigData')->willReturn($configData);
 

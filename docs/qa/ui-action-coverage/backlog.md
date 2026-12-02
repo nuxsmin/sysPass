@@ -51,70 +51,70 @@ Verify mixed batch outcome, scope of deleted rows and preservation of rejected r
 
 ## P1 / security_review / php_db / accounts
 
-### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for accountHistoryManager/delete
+### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for accountHistoryManager/delete
 
 Resolve the exact missing evidence described for this scenario.
 
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountHistory, delete.accountHistory.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+A persisted action-specific event is asserted; extend the test to verify its actor and target scope.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW, UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB
+- Traceability — REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountHistory, delete.accountHistory.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — A persisted action-specific event is asserted; extend the test to verify its actor and target scope. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVECOPY-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for account/saveCopy
+### TASK-ACT-POST-ACCOUNT-SAVECOPY-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for account/saveCopy
 
 Resolve the exact missing evidence described for this scenario.
 
-Reviewed Web fixture integrations and the corresponding repository and event assertions for account/saveCopy. No independent database read verifies the required persistence for this action in the identified cases. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+A persisted action-specific event is asserted; extend the test to verify its actor and target scope.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVECOPY-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECOPY-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB
+- Traceability — REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for account/saveCopy. No independent database read verifies the required persistence for this action in the identified cases. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — A persisted action-specific event is asserted; extend the test to verify its actor and target scope. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for account/saveCreate
+### TASK-ACT-POST-ACCOUNT-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for account/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
 
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+A persisted action-specific event is asserted; extend the test to verify its actor and target scope.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVECREATE-PERSISTENCE-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js, tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php
+- Traceability — REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB
+- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — A persisted action-specific event is asserted; extend the test to verify its actor and target scope. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVEEDITPASS-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for account/saveEditPass
+### TASK-ACT-POST-ACCOUNT-SAVEEDITPASS-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for account/saveEditPass
 
 Resolve the exact missing evidence described for this scenario.
 
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.pass. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+A persisted action-specific event is asserted; extend the test to verify its actor and target scope.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php
+- Traceability — REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB
+- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.pass. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — A persisted action-specific event is asserted; extend the test to verify its actor and target scope. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for account/saveEditRestore
+### TASK-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for account/saveEditRestore
 
 Resolve the exact missing evidence described for this scenario.
 
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.restore. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+A persisted action-specific event is asserted; extend the test to verify its actor and target scope.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE-PHP-DB, REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB
+- Traceability — REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB, GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.restore. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — A persisted action-specific event is asserted; extend the test to verify its actor and target scope. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-ACCOUNT-SAVEREQUEST-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Persistence, preservation for account/saveRequest
 

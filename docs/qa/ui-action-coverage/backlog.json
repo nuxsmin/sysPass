@@ -156,8 +156,8 @@
   {
     "id": "TASK-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for accountHistoryManager/delete",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountHistory, delete.accountHistory.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "title": "Audit for accountHistoryManager/delete",
+    "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -171,18 +171,12 @@
       "ACT-GET-ACCOUNTHISTORYMANAGER-DELETE"
     ],
     "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT",
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE",
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION"
+      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT"
     ],
     "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB",
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB",
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB"
+      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB"
     ],
     "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB",
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB",
       "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB"
     ],
     "existing_evidence": [
@@ -193,10 +187,10 @@
       "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB-5",
       "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB-6",
       "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB-7",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-CURRENT"
+      "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION",
+      "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-DB-AUDIT-PRESERVATION-RUN"
     ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountHistory, delete.accountHistory.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "missing": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_db",
     "module": "accounts",
@@ -213,9 +207,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits delete.accountHistory, delete.accountHistory.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -224,8 +216,8 @@
   {
     "id": "TASK-ACT-POST-ACCOUNT-SAVECOPY-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for account/saveCopy",
-    "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for account/saveCopy. No independent database read verifies the required persistence for this action in the identified cases. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "title": "Audit for account/saveCopy",
+    "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -238,18 +230,12 @@
       "ACT-POST-ACCOUNT-SAVECOPY"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNT-SAVECOPY-AUDIT",
-      "SCN-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE",
-      "SCN-ACT-POST-ACCOUNT-SAVECOPY-PRESERVATION"
+      "SCN-ACT-POST-ACCOUNT-SAVECOPY-AUDIT"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVECOPY-PRESERVATION-PHP-DB"
+      "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB",
-      "GAP-ACT-POST-ACCOUNT-SAVECOPY-PRESERVATION-PHP-DB",
       "GAP-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB"
     ],
     "existing_evidence": [
@@ -260,15 +246,10 @@
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB-5",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB-6",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB-7",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB-5",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT-CURRENT"
+      "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
+      "EV-TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION-RUN"
     ],
-    "missing": "Reviewed Web fixture integrations and the corresponding repository and event assertions for account/saveCopy. No independent database read verifies the required persistence for this action in the identified cases. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "missing": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_db",
     "module": "accounts",
@@ -285,9 +266,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Reviewed Web fixture integrations and the corresponding repository and event assertions for account/saveCopy. No independent database read verifies the required persistence for this action in the identified cases.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -296,8 +275,8 @@
   {
     "id": "TASK-ACT-POST-ACCOUNT-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for account/saveCreate",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "title": "Audit for account/saveCreate",
+    "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -310,18 +289,12 @@
       "ACT-POST-ACCOUNT-SAVECREATE"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNT-SAVECREATE-AUDIT",
-      "SCN-ACT-POST-ACCOUNT-SAVECREATE-PERSISTENCE",
-      "SCN-ACT-POST-ACCOUNT-SAVECREATE-PRESERVATION"
+      "SCN-ACT-POST-ACCOUNT-SAVECREATE-AUDIT"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVECREATE-PERSISTENCE-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVECREATE-PRESERVATION-PHP-DB"
+      "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-ACCOUNT-SAVECREATE-PERSISTENCE-PHP-DB",
-      "GAP-ACT-POST-ACCOUNT-SAVECREATE-PRESERVATION-PHP-DB",
       "GAP-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB"
     ],
     "existing_evidence": [
@@ -332,16 +305,10 @@
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB-5",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB-6",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-AUDIT-PHP-DB-7",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEDEFAULTSOWNERANDGROUPTOCURRENTUSERWHENNOTSELECTED",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEDEFAULTSOWNERANDGROUPTOCURRENTUSERWHENNOTSELECTED-CURRENT",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT-CURRENT",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEREJECTSINVALIDFIELDSANDINCOMPATIBLEPRIVACYANDROLLSBACKCUSTOMFIELDS",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEREJECTSINVALIDFIELDSANDINCOMPATIBLEPRIVACYANDROLLSBACKCUSTOMFIELDS-CURRENT",
-      "EV-TEST-ACCOUNTDBTEST-PHP-CREATESTORESTHEACCOUNT",
-      "EV-TEST-ACCOUNTDBTEST-PHP-CREATESTORESTHEACCOUNT-CURRENT"
+      "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION",
+      "EV-TEST-ACT-POST-ACCOUNT-SAVECREATE-DB-AUDIT-PRESERVATION-RUN"
     ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "missing": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_db",
     "module": "accounts",
@@ -350,7 +317,6 @@
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
-      "tests/SP/Infrastructure/Account/Repositories/AccountDbTest.php",
       "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php"
     ],
     "fixtures": [
@@ -359,9 +325,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits create.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -370,8 +334,8 @@
   {
     "id": "TASK-ACT-POST-ACCOUNT-SAVEEDITPASS-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for account/saveEditPass",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.pass. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "title": "Audit for account/saveEditPass",
+    "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -384,18 +348,12 @@
       "ACT-POST-ACCOUNT-SAVEEDITPASS"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT",
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE",
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION"
+      "SCN-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION-PHP-DB"
+      "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PERSISTENCE-PHP-DB",
-      "GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-PRESERVATION-PHP-DB",
       "GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB"
     ],
     "existing_evidence": [
@@ -406,12 +364,10 @@
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB-5",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB-6",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUDIT-PHP-DB-7",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPASSISDENIEDWITHOUTACCOUNTEDITPASSACCESSANDDOESNOTMUTATEDATA",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPASSISDENIEDWITHOUTACCOUNTEDITPASSACCESSANDDOESNOTMUTATEDATA-CURRENT",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPASSPERSISTSPASSWORDANDRUNSEVENTCLOSURE",
-      "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVEEDITPASSPERSISTSPASSWORDANDRUNSEVENTCLOSURE-CURRENT"
+      "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION",
+      "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITPASS-DB-AUDIT-PRESERVATION-RUN"
     ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.pass. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "missing": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_db",
     "module": "accounts",
@@ -420,7 +376,7 @@
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php"
+      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php"
     ],
     "fixtures": [
       "Disposable synthetic state and authorized fixture role"
@@ -428,9 +384,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits edit.account.pass. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -439,8 +393,8 @@
   {
     "id": "TASK-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for account/saveEditRestore",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.restore. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "title": "Audit for account/saveEditRestore",
+    "description": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -453,18 +407,12 @@
       "ACT-POST-ACCOUNT-SAVEEDITRESTORE"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT",
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE",
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PRESERVATION"
+      "SCN-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE-PHP-DB",
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PRESERVATION-PHP-DB"
+      "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE-PHP-DB",
-      "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PRESERVATION-PHP-DB",
       "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB"
     ],
     "existing_evidence": [
@@ -475,10 +423,10 @@
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB-5",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB-6",
       "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUDIT-PHP-DB-7",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS-CURRENT"
+      "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION",
+      "EV-TEST-ACT-POST-ACCOUNT-SAVEEDITRESTORE-DB-AUDIT-PRESERVATION-RUN"
     ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.account.restore. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "missing": "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_db",
     "module": "accounts",
@@ -495,9 +443,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits edit.account.restore. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "A persisted action-specific event is asserted; extend the test to verify its actor and target scope.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
