@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 42 additional entries, 232 binding records and 160 resolved controller mappings out of 160 action records.
 
-1348 scenarios, 1348 verification requirements and 463 assertion-mapped test cases.
+1348 scenarios, 1348 verification requirements and 464 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 142 | 1190 | 11.9% | 142 | 437 | 2 | 470 | 139 | 0 | 76 | 82 | 0 |
-| Execution-verified requirements | 142 | 1190 | 11.9% | 142 | 437 | 2 | 470 | 139 | 0 | 76 | 82 | 0 |
+| All requirements | 144 | 1190 | 12.1% | 144 | 437 | 2 | 468 | 139 | 0 | 76 | 82 | 0 |
+| Execution-verified requirements | 144 | 1190 | 12.1% | 144 | 437 | 2 | 468 | 139 | 0 | 76 | 82 | 0 |
 | module / accounts | 75 | 231 | 32.5% | 75 | 83 | 0 | 50 | 23 | 0 | 17 | 2 | 0 |
 | module / accounts/shared | 0 | 24 | 0.0% | 0 | 20 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 61 | 685 | 8.9% | 61 | 219 | 0 | 350 | 55 | 0 | 37 | 57 | 0 |
+| module / administration | 63 | 685 | 9.2% | 63 | 219 | 0 | 348 | 55 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,11 +47,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 5 | 79 | 6.3% | 5 | 23 | 2 | 19 | 30 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 1 | 141 | 0.7% | 1 | 76 | 0 | 37 | 27 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 91 | 691 | 13.2% | 91 | 232 | 2 | 306 | 60 | 0 | 0 | 50 | 0 |
+| priority / P1 | 93 | 691 | 13.5% | 93 | 232 | 2 | 304 | 60 | 0 | 0 | 50 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
-| testing_layer / browser_wiring | 97 | 423 | 22.9% | 97 | 43 | 2 | 212 | 69 | 0 | 60 | 30 | 0 |
-| testing_layer / browser_write | 12 | 72 | 16.7% | 12 | 13 | 0 | 47 | 0 | 0 | 16 | 4 | 0 |
+| testing_layer / browser_wiring | 98 | 423 | 23.2% | 98 | 43 | 2 | 211 | 69 | 0 | 60 | 30 | 0 |
+| testing_layer / browser_write | 13 | 72 | 18.1% | 13 | 13 | 0 | 46 | 0 | 0 | 16 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 15 | 217 | 6.9% | 15 | 75 | 0 | 121 | 6 | 0 | 0 | 17 | 0 |
@@ -74,7 +74,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 2 | 69 | 2.9% | 2 | 49 | 0 | 18 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 2 | 69 | 2.9% | 2 | 26 | 0 | 41 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 12 | 72 | 16.7% | 12 | 13 | 0 | 47 | 0 | 0 | 16 | 4 | 0 |
+| scenario_type / read_back | 13 | 72 | 18.1% | 13 | 13 | 0 | 46 | 0 | 0 | 16 | 4 | 0 |
 | scenario_type / rejection | 21 | 330 | 6.4% | 21 | 72 | 0 | 113 | 124 | 0 | 30 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,14 +87,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 33 | 341 | 9.7% | 33 | 174 | 2 | 124 | 8 | 0 | 30 | 15 | 0 |
+| scenario_type / success | 34 | 341 | 10.0% | 34 | 174 | 2 | 123 | 8 | 0 | 30 | 15 | 0 |
 | scenario_type / transport | 2 | 3 | 66.7% | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 1 | 2 | 50.0% | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 6 | 153 | 3.9% | 6 | 142 | 0 | 5 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 3 | 153 | 2.0% | 3 | 57 | 0 | 30 | 63 | 0 | 0 | 7 | 0 |
-| browser_wiring / success | 26 | 178 | 14.6% | 26 | 26 | 2 | 116 | 8 | 0 | 30 | 8 | 0 |
+| browser_wiring / success | 27 | 178 | 15.2% | 27 | 26 | 2 | 115 | 8 | 0 | 30 | 8 | 0 |
 | browser_wiring / rejection | 18 | 177 | 10.2% | 18 | 15 | 0 | 83 | 61 | 0 | 30 | 9 | 0 |
 
 ## Execution status by testing layer
@@ -103,8 +103,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 138 | 0 | 0 | 0 | 375 | 0 |
-| browser_write | 21 | 0 | 0 | 0 | 71 | 0 |
+| browser_wiring | 139 | 0 | 0 | 0 | 374 | 0 |
+| browser_write | 22 | 0 | 0 | 0 | 70 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 95 | 0 | 0 | 0 | 139 | 0 |
@@ -238,7 +238,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVECREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE |
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVEEDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-READ-BACK-BROWSER-WRITE |
 | UI-ADM-AUTHTOKEN-DELETE | administration | UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW · `#data-table-tblTokens [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AuthTokenGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php), rendered in `accessManager/index`) [row context] | ACT-GET-AUTHTOKEN-DELETE | partial | partial | partial | covered | partial | P1 | GAP-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE GAP-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER |
-| UI-ADM-AUTHTOKEN-DELETE | administration | UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION · `#data-table-tblTokens [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AuthTokenGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php), rendered in `accessManager/index`) [selection context] | ACT-GET-AUTHTOKEN-DELETE | partial | partial | missing | covered | partial | P1 | GAP-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION-READ-BACK-BROWSER-WRITE GAP-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER |
+| UI-ADM-AUTHTOKEN-DELETE | administration | UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION · `#data-table-tblTokens [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AuthTokenGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php), rendered in `accessManager/index`) [selection context] | ACT-GET-AUTHTOKEN-DELETE | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB GAP-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER |
 | UI-ADM-ITEMPRESET-SAVE | administration | UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION · `#data-table-tblItemPreset [data-onclick="appMgmt/show"]`; form `#frmItemPreset` [permission] | ACT-GET-ITEMPRESET-CREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMPRESET-SAVE | administration | UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE · `#data-table-tblItemPreset [data-onclick="appMgmt/show"]`; form `#frmItemPreset` [private] | ACT-GET-ITEMPRESET-CREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMPRESET-SAVE | administration | UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT · `#data-table-tblItemPreset [data-onclick="appMgmt/show"]`; form `#frmItemPreset` [session timeout] | ACT-GET-ITEMPRESET-CREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING |
@@ -824,6 +824,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-AUTHTOKEN-DELETE-ROW-SUCCESS | [tests/ui/specs/authTokenDelete.write.spec.ts:66](../../../tests/ui/specs/authTokenDelete.write.spec.ts#L66) | WRITE | Rendered token row confirmation dispatches the live delete, checks HTTP 200 OK and exact Authorization deleted response and toast, refreshes the active tab and verifies absence with independent reads. |
 | TEST-AUTHTOKEN-DELETE-SELECTION-CANCEL | [tests/ui/specs/authTokenDelete.write.spec.ts:291](../../../tests/ui/specs/authTokenDelete.write.spec.ts#L291) | WRITE | Rendered auth-token selection confirmation dismisses on negative action, shows cancellation feedback, sends no delete or refresh request, shows no success toast, and preserves both selected token IDs in the grid and independent authorized search. |
 | TEST-AUTHTOKEN-DELETE-SELECTION-ERROR | [tests/ui/specs/authTokenDelete.write.spec.ts:291](../../../tests/ui/specs/authTokenDelete.write.spec.ts#L291) | WRITE | The rendered selection confirmation sends both IDs in items[], receives synthetic HTTP 200 ERROR, displays error feedback, refreshes the active tab and independently verifies both token IDs remain. This does not establish a live backend rejection. |
+| TEST-AUTHTOKEN-DELETE-SELECTION-SUCCESS | [tests/ui/specs/authTokenDelete.write.spec.ts:291](../../../tests/ui/specs/authTokenDelete.write.spec.ts#L291) | WRITE | Creates two disposable synthetic tokens; rendered selection confirmation dispatches their IDs in items[], checks HTTP 200 OK and Authorizations deleted toast, refreshes the active tab, and independently searches for absence of both IDs. |
 
 ## Execution
 
@@ -892,6 +893,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.jAnEvf-20261202T083337Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.jAnEvf-20261202T083337Z/run-summary.json | Explicit spec selection on dirty checkout; 6 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of containers, network and run directory; anonymous database volume identity was not captured. |
 | sp-ui-smoke.FQg72S-20261202T085710Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.FQg72S-20261202T085710Z/run-summary.json | Explicit spec selection on dirty checkout; 7 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded database volume and run directory. |
 | sp-ui-smoke.NjR653-20261202T091440Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 8, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.NjR653-20261202T091440Z/run-summary.json | Explicit spec selection on dirty checkout; eight browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded database volume and run directory. |
+| sp-ui-smoke.RLZDGm-20261202T093312Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 9, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.RLZDGm-20261202T093312Z/run-summary.json | Explicit spec selection on dirty checkout; nine browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory. |
 
 ## Blockers and limits
 

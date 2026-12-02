@@ -287,8 +287,8 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
   });
 }
 
-for (const outcome of ['WARNING', 'cancel', 'ERROR'] as const) {
-test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves selected tokens' : `bulk AuthToken delete sends items[] and reconciles a synthetic ${outcome} outcome`, async ({
+for (const outcome of ['WARNING', 'cancel', 'ERROR', 'OK'] as const) {
+test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves selected tokens' : outcome === 'OK' ? 'bulk AuthToken delete removes selected tokens' : `bulk AuthToken delete sends items[] and reconciles a synthetic ${outcome} outcome`, async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
@@ -347,7 +347,7 @@ test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves select
     );
     await expect(control).toHaveAttribute('data-action-route', 'authToken/delete');
 
-    if (outcome !== 'cancel') await page.route('**/index.php?**', async (route) => {
+    if (outcome !== 'cancel' && outcome !== 'OK') await page.route('**/index.php?**', async (route) => {
       const request = route.request();
       if (request.method() === 'GET' && parseActionRoute(request.url()) === 'authToken/delete') {
         await route.fulfill({
@@ -412,7 +412,13 @@ test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves select
 
     const response = await responsePromise;
     expect(response.status()).toBe(200);
-    expect(await response.json()).toEqual(envelope);
+    const result = await response.json();
+    if (outcome === 'OK') {
+      expect(result.status).toBe('OK');
+      expect(result.description).toBe('Authorizations deleted');
+    } else {
+      expect(result).toEqual(envelope);
+    }
 
     await expect.poll(() => refreshes.length).toBe(1);
     const [refresh] = refreshes;
@@ -420,8 +426,16 @@ test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves select
     expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
     expect((await refreshPromise).status()).toBe(200);
 
-    await expect(page.locator(outcome === 'ERROR' ? '.toast-error' : '.toast-warning').filter({ hasText: message })).toBeVisible();
-    await expect(page.locator('.toast-success')).toHaveCount(0);
+    if (outcome === 'OK') {
+      const toast = page.locator('#toast-container .toast-success .toast-message');
+      await expect(toast).toBeVisible();
+      await expect(toast).toHaveText(result.description);
+      await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+      for (const id of createdIds) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+    } else {
+      await expect(page.locator(outcome === 'ERROR' ? '.toast-error' : '.toast-warning').filter({ hasText: message })).toBeVisible();
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+    }
 
     const searchRead = await page.request.get(
       `/index.php?r=authToken/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
@@ -430,8 +444,9 @@ test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves select
     const searchBody = (await searchRead.json()) as { status: string; data: { html: string } };
     expect(searchBody.status).toBe('OK');
     for (const id of createdIds) {
-      expect(searchBody.data.html).toContain(`data-item-id="${id}"`);
+      expect(searchBody.data.html.includes(`data-item-id="${id}"`)).toBe(outcome !== 'OK');
     }
+    if (outcome === 'OK') createdIds.length = 0;
   } finally {
     page.off('request', onRequest);
     await page.unroute('**/index.php?**');
