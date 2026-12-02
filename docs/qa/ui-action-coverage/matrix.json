@@ -46455,18 +46455,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK"
+        "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK",
+        "TEST-ITEMPRESET-DELETE-ROW-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK",
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK-CURRENT"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK-CURRENT",
+        "EV-ITEMPRESET-DELETE-ROW-SUCCESS",
+        "EV-ITEMPRESET-DELETE-ROW-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7ed88ef64ca34c96358c07c12595b8f3e4e8691f"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -59826,6 +59828,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "case": "Item preset delete reconciles the OK outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered item-preset row confirmation dispatches the live delete, checks HTTP 200 OK and exact Value deleted response and toast, refreshes the active tab and verifies absence with independent reads.",
+      "mocking": "Live synthetic fixture and independent authorized searches.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -113749,6 +113768,42 @@
       "case_titles": [
         "Item preset delete reconciles the ERROR outcome"
       ]
+    },
+    {
+      "id": "EV-ITEMPRESET-DELETE-ROW-SUCCESS",
+      "type": "source_inspection",
+      "commit": "7ed88ef64ca34c96358c07c12595b8f3e4e8691f",
+      "test_id": "TEST-ITEMPRESET-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered item-preset row confirmation dispatches the live delete, checks HTTP 200 OK and exact Value deleted response and toast, refreshes the active tab and verifies absence with independent reads.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-DELETE-ROW-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "7ed88ef64ca34c96358c07c12595b8f3e4e8691f",
+      "test_id": "TEST-ITEMPRESET-DELETE-ROW-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ITEMPRESET-DELETE-ROW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 322
+      },
+      "detail": "Rendered item-preset row confirmation dispatches the live delete, checks HTTP 200 OK and exact Value deleted response and toast, refreshes the active tab and verifies absence with independent reads.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item preset delete reconciles the OK outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122583,16 +122638,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-READ-BACK-BROWSER-WRITE"
@@ -127490,6 +127535,25 @@
       "artifact_sha256": "c0dfa91c12007c907fb6550356152fcee504add2a85316e5fee4f6bebb7213ff",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ghQ99Z-20261202T095158Z/junit.xml",
       "case_artifact_sha256": "d50940c76759eff06f29970255e737d14280c4929c402f3f4abdef629f98f362"
+    },
+    {
+      "id": "RUN-UI-WRITE-ITEMPRESET-DELETE-ROW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 11 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.tGJNPr-20261202T100014Z/run-summary.json",
+      "commit": "7ed88ef64ca34c96358c07c12595b8f3e4e8691f",
+      "external_run_id": "sp-ui-smoke.tGJNPr-20261202T100014Z",
+      "artifact_sha256": "10c6ac86008b1148898c2c3cfa10fc0b6410cdd91396233ae104a941ce058971",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.tGJNPr-20261202T100014Z/junit.xml",
+      "case_artifact_sha256": "0083422a5fba32435ef56fb8289a6fc74f1811c24b9ebbcd52644f707e8cd77c"
     }
   ],
   "unmapped_routes": [

@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for itemPreset/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW
-- Traceability — REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/DeleteController.php, public/js/app-actions.js, tests/ui/specs/itemMetadataDelete.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for itemPreset/delete
 
 Resolve the exact missing evidence described for this scenario.
