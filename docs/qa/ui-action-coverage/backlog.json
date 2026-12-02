@@ -1,52 +1,5 @@
 [
   {
-    "id": "TASK-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
-    "category": "resolve_undefined_contract",
-    "title": "Rejection for client/delete",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CLIENT-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Client/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Cancel, rejection for customField/delete",

@@ -23385,9 +23385,9 @@
       "binding_id": "UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION",
       "backend_action_id": "ACT-GET-CLIENT-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Show the error, refresh the active tab, and preserve the selected clients in persisted state.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "User confirmed intended contract on 2026-12-02. Synthetic browser evidence does not establish live backend rollback; REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB remains open for persistence evidence."
     },
     {
       "id": "SCN-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK",
@@ -45405,13 +45405,17 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR"
+      ],
+      "evidence_ids": [
+        "EV-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR-REVIEWED",
+        "EV-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "0c91cf2ac93e1463e3e05f994ef53464f3988363"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -60126,6 +60130,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1116
+      },
+      "case": "bulk Client delete reconciles a synthetic ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Selects two synthetic clients and confirms the rendered bulk action; checks GET with both IDs, an intercepted ERROR envelope, error feedback, no success toast, active-tab refresh, and fixture preservation by independent search. Interception does not establish backend rejection or rollback.",
+      "mocking": "Intercepted delete response; independent live fixture read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -114599,6 +114620,42 @@
       "case_titles": [
         "bulk Client delete removes selected clients"
       ]
+    },
+    {
+      "id": "EV-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR-REVIEWED",
+      "type": "source_inspection",
+      "commit": "0c91cf2ac93e1463e3e05f994ef53464f3988363",
+      "test_id": "TEST-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1116
+      },
+      "detail": "Selects two synthetic clients and confirms the rendered bulk action; checks GET with both IDs, an intercepted ERROR envelope, error feedback, no success toast, active-tab refresh, and fixture preservation by independent search. Interception does not establish backend rejection or rollback.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "0c91cf2ac93e1463e3e05f994ef53464f3988363",
+      "test_id": "TEST-CLIENT-DELETE-SELECTION-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-CLIENT-DELETE-SELECTION-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 1116
+      },
+      "detail": "Selects two synthetic clients and confirms the rendered bulk action; checks GET with both IDs, an intercepted ERROR envelope, error feedback, no success toast, active-tab refresh, and fixture preservation by independent search. Interception does not establish backend rejection or rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Client delete reconciles a synthetic ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122843,16 +122900,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING"
@@ -128368,6 +128415,25 @@
       "artifact_sha256": "f19076a5946e9e2ffdbbd468eaf5842231edf0ef59a43a24b89e2cb49141980d",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EPgU4B-20261202T134009Z/junit.xml",
       "case_artifact_sha256": "68e4fd22a2c403e3a29db6f6595a26cade7b49011602ff66bc143b1a799aaf7d"
+    },
+    {
+      "id": "RUN-UI-WRITE-CLIENT-DELETE-SELECTION-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected spec on dirty checkout; 24 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. Rejection response is intercepted and does not prove backend rollback.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.H8Eqjh-20261202T134712Z/run-summary.json",
+      "commit": "0c91cf2ac93e1463e3e05f994ef53464f3988363",
+      "external_run_id": "sp-ui-smoke.H8Eqjh-20261202T134712Z",
+      "artifact_sha256": "54e8fa2f9245dd095f9d339db67627fdc718faf36b3d0522ddec93da272d4a76",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.H8Eqjh-20261202T134712Z/junit.xml",
+      "case_artifact_sha256": "2ca9c15f3ed6bff1a6be983fd7b5bd7212447299c4b8fe6fb7fdf5092b4673e0"
     }
   ],
   "unmapped_routes": [
