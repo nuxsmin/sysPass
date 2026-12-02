@@ -237,6 +237,7 @@ sysPass.Triggers = function (log) {
     };
 
     const userTotpWrites = new Map();
+    const confirmedTotpForms = new WeakSet();
     const resetTotpManagement = function (form) {
         form.removeAttribute("data-totp-pending");
         form.querySelectorAll("button[type='submit']").forEach(button => button.removeAttribute("aria-disabled"));
@@ -410,10 +411,45 @@ sysPass.Triggers = function (log) {
         }).on("click", "[data-totp-action]", function () {
             updateUserTotp(this);
         }).on("submit", "[data-totp-management]", function (e) {
-            const confirmation = e.originalEvent?.submitter?.dataset.confirm;
-            if (this.hasAttribute("data-totp-pending") || (confirmation && !window.confirm(confirmation))) {
+            if (this.hasAttribute("data-totp-pending")) {
                 e.preventDefault();
                 return;
+            }
+            const submitter = e.originalEvent?.submitter;
+            const confirmation = submitter?.dataset.confirm;
+            if (confirmation && !confirmedTotpForms.has(this)) {
+                if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal
+                    && typeof mdlDialog === "function" && typeof this.requestSubmit === "function") {
+                    e.preventDefault();
+                    const id = "totp-regenerate-confirmation";
+                    if (document.querySelector("#" + id + "[open]")) {
+                        return;
+                    }
+                    submitter.focus();
+                    mdlDialog().show({
+                        id,
+                        confirmation: true,
+                        title: submitter.dataset.confirmTitle,
+                        text: confirmation,
+                        negative: {title: submitter.dataset.cancel},
+                        positive: {title: submitter.dataset.confirmLabel, onClick: () => {
+                            if (!this.isConnected || submitter.form !== this) {
+                                return;
+                            }
+                            confirmedTotpForms.add(this);
+                            try {
+                                this.requestSubmit(submitter);
+                            } finally {
+                                confirmedTotpForms.delete(this);
+                            }
+                        }}
+                    });
+                    return;
+                }
+                if (!window.confirm(confirmation)) {
+                    e.preventDefault();
+                    return;
+                }
             }
             this.querySelector("[data-totp-progress]").textContent = this.dataset.pending;
             this.setAttribute("data-totp-pending", "");

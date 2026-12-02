@@ -134,6 +134,9 @@ async function verifyRecoveryPreferences(page: Page): Promise<void> {
     await expect(acknowledgement).not.toBeChecked();
     await expect(acknowledgement).toHaveCSS('outline-style', 'solid');
   }
+  const confirmation = page.getByRole('dialog', { name: 'Regenerate recovery codes?' });
+  const cancel = confirmation.getByRole('button', { name: 'Cancel' });
+  const confirm = confirmation.getByRole('button', { name: 'Regenerate codes', exact: true });
   const originalViewport = page.viewportSize()!;
   try {
     // At 200% zoom a 1440px-wide desktop has a 720 CSS pixel layout viewport.
@@ -143,17 +146,24 @@ async function verifyRecoveryPreferences(page: Page): Promise<void> {
         `Security panel at ${width}px`).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         `Page at ${width}px`).toBe(true);
+      await regenerate.press('Enter');
+      await expect(confirmation).toBeVisible();
+      await expect(confirmation).toHaveAccessibleDescription(/existing recovery codes will become invalid/);
+      await expect(cancel).toBeFocused();
+      await expect(cancel).toBeInViewport({ ratio: 1 });
+      await expect(confirm).toBeInViewport({ ratio: 1 });
+      await cancel.press('Shift+Tab');
+      await expect(confirm).toBeFocused();
+      await confirm.press('Tab');
+      await expect(cancel).toBeFocused();
+      if (width === 375) await cancel.click();
+      else await cancel.press('Escape');
+      await expect(confirmation).toHaveCount(0);
+      await expect(regenerate).toBeFocused();
     }
   } finally {
     await page.setViewportSize(originalViewport);
   }
-  await regenerate.focus();
-  page.once('dialog', async dialog => {
-    expect(dialog.message()).toContain('invalidate the existing codes');
-    await dialog.dismiss();
-  });
-  await page.keyboard.press('Enter');
-  await expect(regenerate).toBeFocused();
   await expect(page.locator('li code')).toHaveCount(0);
 }
 
@@ -265,10 +275,11 @@ async function submitRecoveryForm(page: Page, button: string, fields: Record<str
     await form.locator(`input[name="${recoverySignIn && name === 'recoveryCode' ? 'verificationCode' : name}"]`).fill(value);
   }
   const posted = page.waitForResponse(response => response.request().method() === 'POST');
-  if (button === 'Regenerate recovery codes') page.once('dialog', dialog => dialog.accept());
   const submitter = form.getByRole('button', { name: recoverySignIn ? 'Sign in' : button, exact: true });
   if (button === 'Regenerate recovery codes') {
     await submitter.press('Enter');
+    await page.getByRole('dialog', { name: 'Regenerate recovery codes?' })
+      .getByRole('button', { name: 'Regenerate codes', exact: true }).click();
   } else {
     await submitter.click();
   }
@@ -536,9 +547,12 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     return route.continue();
   });
   const reset = row.getByRole('button', { name: 'Reset authenticator' });
+  const disableAuthenticator = row.getByRole('button', { name: 'Disable authenticator', exact: true });
   await security.focus();
   await page.keyboard.press('Enter');
   await expect(reset).toBeInViewport({ ratio: 0.95 });
+  await page.keyboard.press('Tab');
+  await expect(disableAuthenticator).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(revoke).toBeFocused();
   await page.keyboard.press('Tab');

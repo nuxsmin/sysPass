@@ -8049,5 +8049,13 @@ msgid "Regenerate recovery codes"
 msgstr "Generar nuevos códigos de recuperación"
 
 #: app/modules/web/themes/material-blue/views/usersettings/security.inc
-msgid "Regenerate recovery codes and invalidate the existing codes?"
-msgstr "¿Quieres generar nuevos códigos de recuperación e invalidar los códigos actuales?"
+msgid "Regenerate recovery codes?"
+msgstr "¿Generar nuevos códigos de recuperación?"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Your existing recovery codes will become invalid. Save the new codes securely after regeneration."
+msgstr "Tus códigos de recuperación actuales dejarán de funcionar. Guarda los nuevos códigos de forma segura después de generarlos."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Regenerate codes"
+msgstr "Generar códigos"

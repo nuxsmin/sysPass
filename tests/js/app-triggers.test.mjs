@@ -212,12 +212,81 @@ test("scrolling a results table dismisses its open TOTP actions", function (t) {
     assert.equal(closed, 1);
 });
 
+test("recovery code regeneration waits for confirmation and submits the original action once", function (t) {
+    const handlers = {};
+    const body = {
+        on(event, selector, handler) {
+            handlers[selector] = handler;
+            return this;
+        },
+        one() {}
+    };
+    const submitter = {
+        dataset: {confirm: "Existing codes become invalid", confirmTitle: "Regenerate?", confirmLabel: "Regenerate", cancel: "Cancel"},
+        focus() {},
+        setAttribute() {}
+    };
+    let pending = false;
+    let posts = 0;
+    const progress = {textContent: ""};
+    const form = {
+        isConnected: true,
+        dataset: {pending: "Updating"},
+        hasAttribute: name => name === "data-totp-pending" && pending,
+        setAttribute: () => { pending = true; },
+        querySelector: () => progress,
+        querySelectorAll: () => [submitter],
+        requestSubmit(button) {
+            assert.equal(button, submitter);
+            submit();
+        }
+    };
+    function submit() {
+        let prevented = false;
+        handlers["[data-totp-management]"].call(form, {
+            originalEvent: {submitter},
+            preventDefault: () => { prevented = true; }
+        });
+        if (!prevented) posts++;
+    }
+    submitter.form = form;
+
+    let dialog;
+    let open = false;
+    t.mock.method(globalThis, "$", () => body);
+    for (const [name, value] of Object.entries({
+        document: {querySelector: () => open},
+        window: {confirm: () => assert.fail("Unexpected native confirmation")},
+        HTMLDialogElement: class { showModal() {} },
+        mdlDialog: () => ({show: options => { dialog = options; open = true; }})
+    })) {
+        const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+        Object.defineProperty(globalThis, name, {value, configurable: true, writable: true});
+        t.after(() => previous ? Object.defineProperty(globalThis, name, previous) : delete globalThis[name]);
+    }
+    globalThis.sysPass.Triggers({info() {}}).bodyHooks();
+    submit();
+    assert.equal(dialog.title, "Regenerate?");
+    assert.equal(dialog.negative.title, "Cancel");
+    assert.equal(posts, 0);
+    open = false;
+    submit();
+    open = false;
+    dialog.positive.onClick();
+    assert.equal(progress.textContent, "Updating");
+    submit();
+    dialog.positive.onClick();
+    assert.equal(posts, 1);
+});
+
 test("self-service TOTP disable keeps failures in Security and follows the confirmed sign-in redirect", function (t) {
     const savedFormData = globalThis.FormData;
     const savedWindow = globalThis.window;
+    const savedDocument = globalThis.document;
     t.after(() => {
         globalThis.FormData = savedFormData;
         globalThis.window = savedWindow;
+        globalThis.document = savedDocument;
     });
     const handlers = {};
     const body = {
@@ -252,12 +321,13 @@ test("self-service TOTP disable keeps failures in Security and follows the confi
     };
     const redirects = [];
     globalThis.window = {location: {assign: url => redirects.push(url)}};
+    globalThis.document = {baseURI: "https://example.test/"};
     let finish;
     globalThis.sysPassApp = {
         requests: {
             getRequestOpts: () => ({}),
             getActionCall: (opts, callback) => {
-                assert.equal(opts.url, "index.php?r=login/recovery");
+                assert.equal(opts.url, "https://example.test/index.php?r=login/recovery");
                 assert.equal(opts.method, "post");
                 assert.deepEqual(opts.data, {action: "disable", csrf: "synthetic-token", confirmDisable: "yes"});
                 finish = callback;

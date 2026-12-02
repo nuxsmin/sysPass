@@ -9,7 +9,7 @@ $canDisable = in_array('disable', $options['actions'], true);
 $canRegenerate = in_array('regenerate', $options['actions'], true);
 $canReplace = in_array('start', $options['actions'], true);
 ?>
-<h2 class="titleNormal sp-totp-recovery-title"><i class="material-icons" aria-hidden="true">security</i> <?= $escape(__('Authenticator recovery')) ?></h2>
+<h2 class="sp-totp-recovery-title"><i class="material-icons" aria-hidden="true">security</i> <?= $escape(__('Authenticator recovery')) ?></h2>
 <?php if ($_getvar('totpRetry')): ?>
     <p role="alert" tabindex="-1" autofocus><?= $escape(__('The recovery change could not be completed. Follow the available steps below.')) ?></p>
 <?php endif; ?>
@@ -50,7 +50,11 @@ $canReplace = in_array('start', $options['actions'], true);
             <p><?= $escape(__('If you regenerate recovery codes, all existing recovery codes will stop working.')) ?></p>
             <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
                     name="action" value="regenerate"
-                    data-confirm="<?= $escape(__('Regenerate recovery codes and invalidate the existing codes?')) ?>"><?= $escape(__('Regenerate recovery codes')) ?></button>
+                    aria-haspopup="dialog"
+                    data-confirm-title="<?= $escape(__('Regenerate recovery codes?')) ?>"
+                    data-confirm="<?= $escape(__('Your existing recovery codes will become invalid. Save the new codes securely after regeneration.')) ?>"
+                    data-confirm-label="<?= $escape(__('Regenerate codes')) ?>"
+                    data-cancel="<?= $escape(__('Cancel')) ?>"><?= $escape(__('Regenerate recovery codes')) ?></button>
         <?php endif; ?>
         <?php if ($canReplace): ?>
             <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
