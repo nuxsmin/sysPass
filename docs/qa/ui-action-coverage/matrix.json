@@ -15316,8 +15316,8 @@
       "backend_action_id": "ACT-POST-ACCOUNTFAVORITE-MARK",
       "category": "audit",
       "expected_outcome": null,
-      "applicability": "undetermined",
-      "rationale": "Audit obligation requires controller and service review."
+      "applicability": "not_applicable",
+      "rationale": "User confirmed that favorite mark and unmark do not require action-specific audit events."
     },
     {
       "id": "SCN-ACT-POST-ACCOUNTFAVORITE-UNMARK-SUCCESS",
@@ -15376,8 +15376,8 @@
       "backend_action_id": "ACT-POST-ACCOUNTFAVORITE-UNMARK",
       "category": "audit",
       "expected_outcome": null,
-      "applicability": "undetermined",
-      "rationale": "Audit obligation requires controller and service review."
+      "applicability": "not_applicable",
+      "rationale": "User confirmed that favorite mark and unmark do not require action-specific audit events."
     },
     {
       "id": "SCN-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS",
@@ -30257,18 +30257,19 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
-        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT"
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT",
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202",
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB",
@@ -30276,18 +30277,19 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
-        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT"
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-CURRENT",
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202",
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB",
@@ -30295,9 +30297,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB-2",
@@ -30305,11 +30309,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB-7",
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202",
+        "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-SUCCESS-PHP-HTTP",
@@ -30369,18 +30374,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTOFAVORITEDBTEST-PHP-ADDCREATESTHEFAVORITERELATION"
+        "TEST-ACCOUNTTOFAVORITEDBTEST-PHP-ADDCREATESTHEFAVORITERELATION",
+        "TEST-ACCOUNT-FAVORITE-ROUTED-DB"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTOFAVORITEDBTEST-PHP-ADDCREATESTHEFAVORITERELATION",
-        "EV-TEST-ACCOUNTTOFAVORITEDBTEST-PHP-ADDCREATESTHEFAVORITERELATION-CURRENT"
+        "EV-TEST-ACCOUNTTOFAVORITEDBTEST-PHP-ADDCREATESTHEFAVORITERELATION-CURRENT",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB",
@@ -30388,24 +30395,27 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-ROUTED-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB-1",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB-2"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB-2",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUDIT-PHP-DB",
       "scenario_id": "SCN-ACT-POST-ACCOUNTFAVORITE-MARK-AUDIT",
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
-      "applicability": "undetermined",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -30413,9 +30423,7 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUDIT-PHP-DB-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-AUDIT-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-SUCCESS-PHP-HTTP",
@@ -30475,18 +30483,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTOFAVORITEDBTEST-PHP-DELETEREMOVESTHEFAVORITERELATIONANDREPORTSSUCCESS"
+        "TEST-ACCOUNTTOFAVORITEDBTEST-PHP-DELETEREMOVESTHEFAVORITERELATIONANDREPORTSSUCCESS",
+        "TEST-ACCOUNT-FAVORITE-ROUTED-DB"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTOFAVORITEDBTEST-PHP-DELETEREMOVESTHEFAVORITERELATIONANDREPORTSSUCCESS",
-        "EV-TEST-ACCOUNTTOFAVORITEDBTEST-PHP-DELETEREMOVESTHEFAVORITERELATIONANDREPORTSSUCCESS-CURRENT"
+        "EV-TEST-ACCOUNTTOFAVORITEDBTEST-PHP-DELETEREMOVESTHEFAVORITERELATIONANDREPORTSSUCCESS-CURRENT",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB",
@@ -30494,24 +30504,27 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FAVORITE-ROUTED-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB-1",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB-2"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB-2",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202",
+        "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUDIT-PHP-DB",
       "scenario_id": "SCN-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUDIT",
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
-      "applicability": "undetermined",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
@@ -30519,9 +30532,7 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUDIT-PHP-DB-3"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUDIT-PHP-DB"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP",
@@ -53720,7 +53731,7 @@
       },
       "case": "readOnlyAndGlobalSearchUsersNotifyOnlyOwnerRequireNonEmptyReasonAndLeaveGrantsUnchanged",
       "layer": "php_http",
-      "assertions": "Checks rendered authorized request, rejects blank reason, asserts no initial notification/tracking writes, and verifies successful notification targets the owner and leaves grants unchanged.",
+      "assertions": "Checks rendered authorized request, rejects blank reason, asserts no initial notification/tracking writes, and verifies successful notification targets the owner and leaves grants unchanged. Rejects blank requests without notification, track or request audit writes. Success persists an owner notification, requester tracking row, unchanged read-only grant, and one INFO request.account event with actor and account/client target. Signed-link content is not printed. Rejection also preserves independently hashed account, grant, favorite, notification and tracking state.",
       "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -53730,7 +53741,8 @@
         "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PERSISTENCE-PHP-DB",
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB"
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB"
       ]
     },
     {
@@ -60868,6 +60880,26 @@
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FAVORITE-ROUTED-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 80
+      },
+      "case": "favoriteMarkAndUnmarkPreserveStateForAnonymousRequests",
+      "layer": "php_db",
+      "assertions": "Anonymous mark and unmark return empty responses and leave independently queried favorite rows unchanged. Authenticated mark creates the user/account row; unmark restores the initial favorite rows. The mark preserves all other favorite pairs.",
+      "mocking": "Synthetic anonymous session for rejection; real repositories and disposable synthetic database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB"
       ]
     }
   ],
@@ -116849,6 +116881,88 @@
       "case_titles": [
         "accountHistoryDeletePersistsAuditAndPreservesDeniedHistory"
       ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202",
+      "type": "source_inspection",
+      "commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661",
+      "test_id": "TEST-ACCOUNT-FAVORITE-ROUTED-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 80
+      },
+      "detail": "Anonymous mark and unmark return empty responses and leave independently queried favorite rows unchanged. Authenticated mark creates the user/account row; unmark restores the initial favorite rows. The mark preserves all other favorite pairs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNT-FAVORITE-ROUTED-DB-20261202-RUN",
+      "type": "local_test_execution",
+      "commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661",
+      "test_id": "TEST-ACCOUNT-FAVORITE-ROUTED-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-FAVORITE-DB-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 80
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "favoriteMarkAndUnmarkPreserveStateForAnonymousRequests"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202",
+      "type": "source_inspection",
+      "commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661",
+      "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
+        "line": 233
+      },
+      "detail": "Rejects blank requests without notification, track or request audit writes. Success persists an owner notification, requester tracking row, unchanged read-only grant, and one INFO request.account event with actor and account/client target. Signed-link content is not printed. Rejection also preserves independently hashed account, grant, favorite, notification and tracking state.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED-20261202-RUN",
+      "type": "local_test_execution",
+      "commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661",
+      "test_id": "TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-REQUEST-DB-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
+        "line": 233
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "readOnlyAndGlobalSearchUsersNotifyOnlyOwnerRequireNonEmptyReasonAndLeaveGrantsUnchanged"
+      ]
     }
   ],
   "gaps": [
@@ -117993,36 +118107,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Compare independent state before and after server rejection, including unintended writes.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEREQUEST-AUDIT-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The action or invoked use case emits request.account. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP"
@@ -118043,36 +118127,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for accountFavorite/mark. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-MARK-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUDIT-PHP-DB"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP"
@@ -118089,36 +118143,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for accountFavorite/unmark. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUDIT-PHP-DB"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract.",
       "blocking_ids": [],
       "security": true
     },
@@ -130424,6 +130448,36 @@
       "notes": "Synthetic MariaDB fixture; 3 tests, 79 assertions, 3 PHPUnit notices. DB configuration supplied through environment.",
       "artifact": ".ai-cli/logs/20261202T194518Z-php-vendor-bin-phpunit-.log",
       "commit": "2a640ca168cd5dc3e04f63c6bd67cf736d8779c6"
+    },
+    {
+      "id": "RUN-FAVORITE-DB-20261202",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter favoriteMarkAndUnmarkPreserveStateForAnonymousRequests tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 1 test, 18 assertions, 1 PHPUnit notice. Database settings supplied through environment.",
+      "artifact": ".ai-cli/logs/20261202T201112Z-php-vendor-bin-phpunit-.log",
+      "commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
+    },
+    {
+      "id": "RUN-REQUEST-DB-20261202",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter readOnlyAndGlobalSearchUsersNotifyOnlyOwnerRequireNonEmptyReasonAndLeaveGrantsUnchanged tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 1 test, 54 assertions, 1 PHPUnit notice. Database settings supplied through environment.",
+      "artifact": ".ai-cli/logs/20261202T201114Z-php-vendor-bin-phpunit-.log",
+      "commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
     }
   ],
   "unmapped_routes": [

@@ -267,6 +267,20 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
             0
         );
 
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'request.account' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $auditBefore = $audit();
+        $logging = ['isGlobalSearch' => false, 'isLogEnabled' => true, 'getLogEvents' => ['request.account']];
+        $relatedState = static function () use ($pdo): string {
+            $state = [];
+            foreach (['Account', 'AccountToUser', 'AccountToUserGroup', 'AccountToFavorite', 'Notification', 'Track'] as $table) {
+                $rows = array_map('serialize', $pdo->query('SELECT * FROM ' . $table)->fetchAll(PDO::FETCH_ASSOC));
+                sort($rows);
+                $state[$table] = $rows;
+            }
+            return hash('sha256', serialize($state));
+        };
+        $stateBefore = $relatedState();
+
         // 1. Whitespace-only & empty reasons rejected on eligible account without persisting Notification or Track
         foreach (['', "   \t\n  "] as $blankDescription) {
             $blankRes = $this->dispatchSessionState(
@@ -278,12 +292,14 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
                 $roProfile,
                 [],
                 ['description' => $blankDescription],
-                ['isGlobalSearch' => false]
+                $logging
             );
             $this->assertJsonDenied($blankRes, 'A description is needed');
         }
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification')->fetchColumn());
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Track')->fetchColumn());
+        self::assertTrue($auditBefore === $audit(), 'Rejected requests must preserve existing request audit events');
+        self::assertTrue(hash_equals($stateBefore, $relatedState()), 'Rejected requests must preserve account, grant, favorite, notification and tracking state');
 
         // 2. Read-only user opens form & submits request even when global search is disabled;
         //    only the owner ($owner->id) is notified — NEVER $lastEditor->id
@@ -296,7 +312,7 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
             $roProfile,
             ['isAjax' => '1'],
             [],
-            ['isGlobalSearch' => false]
+            $logging
         );
         self::assertSame(200, $roFormRes['code']);
         self::assertStringContainsString('RO Requestable Account', $roFormRes['body']);
@@ -313,10 +329,21 @@ final class AccountRequestDbIntegrationTest extends DatabaseIntegrationTestCase
             $roProfile,
             [],
             ['description' => 'Please grant edit access for maintenance'],
-            ['isGlobalSearch' => false]
+            $logging
         );
         $this->assertJsonOk($roSaveRes, 'Request done');
         self::assertStringNotContainsString('secret-req-pass', $roSaveRes['body']);
+        $auditAfter = $audit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertTrue($auditBefore === array_slice($auditAfter, 0, count($auditBefore)), 'Existing request audit events must be unchanged');
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame($roUser->id, (int)$event['userId']);
+        self::assertSame($roUser->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(str_contains($event['description'], 'Account: RO Requestable Account') && str_contains($event['description'], 'Client: Google') && str_contains($event['description'], 'Please grant edit access for maintenance'), 'Request audit must identify the target and request');
+        $track = $pdo->prepare('SELECT COUNT(*) FROM Track WHERE userId = ?');
+        $track->execute([$roUser->id]);
+        self::assertSame(1, (int)$track->fetchColumn());
 
         $rows = $pdo->query('SELECT userId, type, component, description FROM Notification ORDER BY id ASC')
             ->fetchAll(PDO::FETCH_ASSOC);

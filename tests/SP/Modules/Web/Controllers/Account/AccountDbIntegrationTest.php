@@ -76,6 +76,38 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         return hash('sha256', serialize($state));
     }
 
+    #[Test]
+    public function favoriteMarkAndUnmarkPreserveStateForAnonymousRequests(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $rows = static fn() => $pdo->query('SELECT accountId, userId FROM AccountToFavorite ORDER BY accountId, userId')->fetchAll(\PDO::FETCH_ASSOC);
+        $pdo->exec('DELETE FROM AccountToFavorite WHERE accountId = 1 AND userId = 1');
+        $anonymous = self::createStub(SessionContext::class);
+        $anonymous->method('isLoggedIn')->willReturn(false);
+        $anonymous->method('getAuthCompleted')->willReturn(false);
+        $anonymous->method('getUserData')->willReturn(new UserDto());
+
+        $before = $rows();
+        $deniedMark = $this->dispatch('post', 'accountFavorite/mark/1', [], [], [Context::class => $anonymous]);
+        self::assertTrue($deniedMark['body'] === '', 'Anonymous mark must not return a response body');
+        self::assertSame($before, $rows());
+
+        $mark = $this->dispatch('post', 'accountFavorite/mark/1');
+        $this->assertJsonOk($mark, 'Favorite added');
+        $marked = $rows();
+        self::assertCount(count($before) + 1, $marked);
+        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountToFavorite WHERE accountId = 1 AND userId = 1')->fetchColumn());
+        $otherRows = array_values(array_filter($marked, static fn(array $row): bool => (int)$row['accountId'] !== 1 || (int)$row['userId'] !== 1));
+        self::assertSame($before, $otherRows);
+
+        $deniedUnmark = $this->dispatch('post', 'accountFavorite/unmark/1', [], [], [Context::class => $anonymous]);
+        self::assertTrue($deniedUnmark['body'] === '', 'Anonymous unmark must not return a response body');
+        self::assertSame($marked, $rows());
+        $unmark = $this->dispatch('post', 'accountFavorite/unmark/1');
+        $this->assertJsonOk($unmark, 'Favorite deleted');
+        self::assertSame($before, $rows());
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
