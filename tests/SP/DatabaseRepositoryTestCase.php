@@ -32,6 +32,7 @@ use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Database\Ports\DatabaseInterface;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Infrastructure\Database\Database;
+use SP\Infrastructure\Database\MysqlHandler;
 use SP\Infrastructure\Database\QueryData;
 
 /**
@@ -40,6 +41,7 @@ use SP\Infrastructure\Database\QueryData;
 abstract class DatabaseRepositoryTestCase extends DatabaseTestCase
 {
     protected DatabaseInterface          $db;
+    protected MysqlHandler               $dbHandler;
     protected Stateless                  $context;
     protected QueryFactory               $queryFactory;
     protected EventDispatcherInterface   $eventDispatcher;
@@ -51,7 +53,8 @@ abstract class DatabaseRepositoryTestCase extends DatabaseTestCase
         self::loadFixtures();
 
         $this->eventDispatcher = self::createStub(EventDispatcherInterface::class);
-        $this->db = new Database(getDbHandler(), $this->eventDispatcher);
+        $this->dbHandler = getDbHandler();
+        $this->db = new Database($this->dbHandler, $this->eventDispatcher);
         $this->queryFactory = new QueryFactory('mysql');
         $this->context = new Stateless();
         $this->context->initialize();

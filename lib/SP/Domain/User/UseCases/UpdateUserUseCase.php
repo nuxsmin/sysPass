@@ -31,8 +31,11 @@ use LogicException;
 use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
+use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Events\EventMessage;
-use SP\Domain\User\Models\User;
+use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\Ports\UserService;
 use SP\Domain\User\UseCases\Dtos\UpdateUserCommand;
 use SP\Domain\User\UseCases\Dtos\UpdateUserResult;
@@ -46,7 +49,10 @@ final readonly class UpdateUserUseCase implements UseCase
 {
     public function __construct(
         private UserService $userService,
-        private EventEmitter $eventEmitter
+        private EventEmitter $eventEmitter,
+        private UserRepository $userRepository,
+        private CustomFieldDataService $customFields,
+        private UserPassRecoverService $passwordRecovery,
     ) {
     }
 
@@ -56,9 +62,17 @@ final readonly class UpdateUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserCommand::class));
         }
 
-        $this->userService->update($command->model);
-
         $id = (int)$command->model->getId();
+        $recoveryToken = $this->userRepository->transactionAware(function () use ($command, $id): ?string {
+            $this->userService->update($command->model, $command->detailsOnly, $command->actorId);
+            if ($command->detailsOnly) {
+                return null;
+            }
+
+            $this->customFields->saveValuesForItem($id, AclActionsInterface::USER, $command->customFields);
+
+            return $command->model->isChangePass() ? $this->passwordRecovery->requestForUserId($id) : null;
+        }, $this);
 
         $this->eventEmitter->emit(
             'edit.user',
@@ -68,6 +82,6 @@ final readonly class UpdateUserUseCase implements UseCase
                 ->setExtra('userId', [$id])
         );
 
-        return new UpdateUserResult($id);
+        return new UpdateUserResult($id, $recoveryToken);
     }
 }

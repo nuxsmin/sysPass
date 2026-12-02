@@ -1,5 +1,5 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import jsQR from 'jsqr';
@@ -118,22 +118,18 @@ async function verifyRecoveryPreferences(page: Page): Promise<void> {
   await expect(regenerate).toBeVisible();
   const disableGroup = recoveryPanel.getByRole('region', { name: 'Disable authenticator' });
   await expect(disableGroup.getByRole('heading', { name: 'Disable authenticator', level: 3 })).toBeVisible();
-  if (provider === 'browser') {
-    await expect(disableGroup.getByRole('button')).toHaveCount(0);
-  } else {
-    const acknowledgement = disableGroup.getByRole('checkbox', { name: /invalidate my recovery codes.*all Web sessions/ });
-    const disable = disableGroup.getByRole('button', { name: 'Disable authenticator' });
-    await expect(acknowledgement).not.toBeChecked();
-    await expect(disable).toBeEnabled();
-    await disable.click();
-    await expect(acknowledgement).toBeFocused();
-    await expect(acknowledgement).not.toBeChecked();
-    await disableGroup.getByText(/^I understand/).click();
-    await expect(acknowledgement).toBeChecked();
-    await acknowledgement.press('Space');
-    await expect(acknowledgement).not.toBeChecked();
-    await expect(acknowledgement).toHaveCSS('outline-style', 'solid');
-  }
+  const acknowledgement = disableGroup.getByRole('checkbox', { name: /invalidate my recovery codes.*all Web sessions/ });
+  const disable = disableGroup.getByRole('button', { name: 'Disable authenticator' });
+  await expect(acknowledgement).not.toBeChecked();
+  await expect(disable).toBeEnabled();
+  await disable.click();
+  await expect(acknowledgement).toBeFocused();
+  await expect(acknowledgement).not.toBeChecked();
+  await disableGroup.getByText(/^I understand/).click();
+  await expect(acknowledgement).toBeChecked();
+  await acknowledgement.press('Space');
+  await expect(acknowledgement).not.toBeChecked();
+  await expect(acknowledgement).toHaveCSS('outline-style', 'solid');
   const confirmation = page.getByRole('dialog', { name: 'Regenerate recovery codes?' });
   const cancel = confirmation.getByRole('button', { name: 'Cancel' });
   const confirm = confirmation.getByRole('button', { name: 'Regenerate codes', exact: true });
@@ -371,6 +367,78 @@ test('trusted HTTP full-session logout stays signed out without TOTP', async ({ 
   }
 });
 
+async function verifyInlineDisablePrompt(
+  page: Page, action: string, confirm: () => Promise<void>, targetLogin?: string, origin?: Locator,
+): Promise<void> {
+  const isRecovery = (url: URL) => url.searchParams.get('r') === 'login/recovery';
+  const dialog = page.locator('[data-totp-disable-dialog]');
+  const password = dialog.getByLabel('Your password');
+  const code = dialog.getByLabel('Your authenticator code');
+  const submit = dialog.getByRole('button', { name: 'Disable authenticator' });
+  let credentialPosts = 0;
+  await page.route(isRecovery, async route => {
+    const body = new URLSearchParams(route.request().postData() ?? '');
+    expect(body.get('action')).toBe(action);
+    expect(body.get('confirmDisable')).toBe('yes');
+    expect(body.get('verifiedLogin')).toBe(targetLogin ?? null);
+    const verifying = body.has('disableTicket');
+    if (verifying) {
+      credentialPosts++;
+      expect(body.get('disablePassword') === 'synthetic wrong password').toBe(true);
+      expect(body.get('totpCode') === '123456').toBe(true);
+      expect(new URL(route.request().url()).searchParams.has('disablePassword')).toBe(false);
+    }
+    await route.fulfill({ json: {
+      status: 'ERROR',
+      description: verifying ? 'Verification failed. Enter a new code.' : 'Enter a password and a current authenticator code.',
+      data: { disableCredentialsRequired: true, disableTicket: 'synthetic-ticket' },
+    } });
+  });
+  try {
+    await confirm();
+    await expect(password).toBeFocused();
+    if (targetLogin) {
+      await expect(dialog).toContainText(targetLogin);
+    }
+    await password.fill('synthetic wrong password');
+    await code.fill('123456');
+    await submit.click();
+    await expect(dialog.getByRole('status')).toContainText('Verification failed');
+    await expect(password).toHaveValue('');
+    await expect(code).toHaveValue('');
+    await password.fill('synthetic cancelled password');
+    await code.fill('654321');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    expect(credentialPosts).toBe(1);
+    await confirm();
+    await expect(password).toHaveValue('');
+    await expect(code).toHaveValue('');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    expect(credentialPosts).toBe(1);
+    if (origin) {
+      await confirm();
+      await password.fill('synthetic discarded draft');
+      const closed = await origin.evaluate(async button => {
+        const parent = button.parentNode!;
+        const sibling = button.nextSibling;
+        button.remove();
+        try {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+          return document.querySelector('[data-totp-disable-dialog]') === null;
+        } finally {
+          parent.insertBefore(button, sibling);
+        }
+      });
+      expect(closed).toBe(true);
+      expect(credentialPosts).toBe(1);
+    }
+  } finally {
+    await page.unroute(isRecovery);
+  }
+}
+
 test('self-service disable clears an error, prevents duplicate submission and returns to sign-in', async ({ page }) => {
   test.skip(provider !== 'local' || process.env.SP_UI_DISABLE_CHECK !== '1', 'Uses a fresh local synthetic enrollment');
   await primaryLogin(page);
@@ -382,6 +450,8 @@ test('self-service disable clears an error, prevents duplicate submission and re
   const form = page.locator('form[data-totp-disable]');
   const acknowledgement = form.getByRole('checkbox');
   const disable = form.getByRole('button', { name: 'Disable authenticator' });
+  await acknowledgement.check();
+  await verifyInlineDisablePrompt(page, 'disable', () => disable.click(), undefined, disable);
   const recoveryRoute = (url: URL) => url.searchParams.get('r') === 'login/recovery';
   let rejectedPosts = 0;
   await page.route(recoveryRoute, route => {
@@ -424,8 +494,470 @@ test('self-service disable clears an error, prevents duplicate submission and re
   await submitPrimary(page, ADMIN_CREDENTIALS, 'index');
 });
 
+async function submitInlineDisable(page: Page, prompt: Locator, origin?: Locator) {
+  const isRecovery = (url: URL) => url.searchParams.get('r') === 'login/recovery';
+  if (origin) {
+    await page.route(isRecovery, async route => {
+      try {
+        await origin.evaluate(element => element.remove());
+        await expect(prompt).toHaveCount(0);
+      } finally {
+        await route.continue();
+      }
+    }, { times: 1 });
+  }
+  const verification = page.waitForResponse(response => {
+    const request = response.request();
+    return isRecovery(new URL(response.url()))
+      && request.method() === 'POST'
+      && new URLSearchParams(request.postData() ?? '').has('disableTicket');
+  });
+  await prompt.getByRole('button', { name: 'Disable authenticator', exact: true }).click();
+  return verification;
+}
+
+async function verifySelfInlineDisableAfterProofLoss(page: Page, browser: Browser, baseURL: string | undefined, invalidateProof: boolean): Promise<void> {
+  test.setTimeout(invalidateProof ? 120_000 : 420_000);
+  const recoveryOptions = (sessionPage: Page) => sessionPage.evaluate(async () => {
+    const response = await fetch('/index.php?r=login/recovery', { cache: 'no-store' });
+    const result = await response.json();
+    return { status: result.status, actions: result.data?.actions ?? [] };
+  });
+  const signIn = async (sessionPage: Page, code: string) => {
+    await primaryLogin(sessionPage);
+    await sessionPage.locator('input[name="verificationCode"]').fill(code);
+    await sessionPage.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await sessionPage.waitForURL(/r=index$/);
+  };
+  const otherContext = await browser.newContext({ baseURL });
+  try {
+    const firstCode = authenticatorCode(FIXTURE.totpSeed);
+    await signIn(page, firstCode);
+    expect(await recoveryOptions(page)).toMatchObject({ status: 'OK', actions: expect.arrayContaining(['disable']) });
+    await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== firstCode, { timeout: 35_000 }).toBe(true);
+    const second = await otherContext.newPage();
+    const secondCode = authenticatorCode(FIXTURE.totpSeed);
+    await signIn(second, secondCode);
+    expect(await recoveryOptions(second)).toMatchObject({ status: 'OK', actions: expect.arrayContaining(['disable']) });
+
+    if (invalidateProof) {
+      await second.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+      await openAuthenticatorRecovery(second);
+      await submitRecoveryForm(second, 'Regenerate recovery codes');
+      await expect(second.locator('li code')).toHaveCount(10);
+      // The first session still presents fresh proof, but its recovery revision is stale.
+      expect(await recoveryOptions(page)).toMatchObject({ status: 'OK', actions: expect.arrayContaining(['disable']) });
+    } else {
+      await expect.poll(async () => {
+        const current = await recoveryOptions(page);
+        const other = await recoveryOptions(second);
+        return current.status === 'OK' && other.status === 'OK' && !current.actions.includes('disable');
+      }, { timeout: 330_000, intervals: [15_000] }).toBe(true);
+    }
+
+    await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    await page.locator('#users-menu-lower-right').click();
+    await page.locator('#btnPrefs').click();
+    await page.getByRole('tab', { name: 'Security', exact: true }).click();
+    const form = page.locator('form[data-totp-disable]');
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button', { name: 'Disable authenticator' }).click();
+    const prompt = page.locator('[data-totp-disable-dialog]');
+    await expect(prompt).toBeVisible();
+    if (invalidateProof) {
+      expect((await recoveryOptions(page)).actions).not.toContain('disable');
+      await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== secondCode, { timeout: 35_000 }).toBe(true);
+    }
+    await prompt.getByLabel('Your password').fill(ADMIN_CREDENTIALS.password);
+    await prompt.getByLabel('Your authenticator code').fill(authenticatorCode(FIXTURE.totpSeed));
+    const response = await submitInlineDisable(page, prompt, form.locator('button[type="submit"]'));
+    expect(response.status()).toBe(200);
+    await page.waitForURL(/r=login\/index/);
+    await expect(page.locator('#box-login')).toBeVisible();
+
+    const protectedRoute = `account/view/${FIXTURE.ids.accounts.parent}`;
+    const secondResponse = second.waitForResponse(response => new URL(response.url()).searchParams.get('r') === protectedRoute);
+    await second.goto(`/index.php?r=${protectedRoute}`);
+    expect((await secondResponse).status()).toBe(403);
+    expect(await second.evaluate(async () =>
+      (await (await fetch('/index.php?r=bootstrap/getEnvironment', { cache: 'no-store' })).json()).data.loggedin,
+    )).toBe(false);
+  } finally {
+    await otherContext.close();
+  }
+}
+
+test('self-service inline disable with expired proof redirects to sign-in and invalidates a second Web session', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'local' || process.env.SP_UI_SELF_INLINE_DISABLE_CHECK !== '1', 'Uses fresh synthetic local sessions and waits for proof to expire');
+  await verifySelfInlineDisableAfterProofLoss(page, browser, baseURL, false);
+});
+
+test('invalidated actor proof opens inline reauthentication for the confirmed disable', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'local' || process.env.SP_UI_INVALIDATED_PROOF_CHECK !== '1', 'Uses two fresh local sessions to invalidate the first proof');
+  await verifySelfInlineDisableAfterProofLoss(page, browser, baseURL, true);
+});
+
+async function verifyAdministratorInlineDisable(page: Page, browser: Browser, baseURL: string | undefined, renameTarget: boolean): Promise<void> {
+  test.setTimeout(100_000);
+  const isLoggedIn = (sessionPage: Page) => sessionPage.evaluate(async () => {
+    const response = await fetch('/index.php?r=bootstrap/getEnvironment', { cache: 'no-store' });
+    return (await response.json()).data.loggedin;
+  });
+  const signIn = async (sessionPage: Page, credentials: FixtureCredential, code: string) => {
+    await submitPrimary(sessionPage, credentials, 'challenge');
+    await sessionPage.locator('input[name="verificationCode"]').fill(code);
+    await sessionPage.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await sessionPage.waitForURL(/r=index$/);
+    await expect.poll(() => isLoggedIn(sessionPage)).toBe(true);
+  };
+  const targetContext = await browser.newContext({
+    baseURL,
+    httpCredentials: { username: DEMO_CREDENTIALS.login, password: DEMO_CREDENTIALS.password },
+  });
+  try {
+    const target = await targetContext.newPage();
+    await signIn(target, DEMO_CREDENTIALS, authenticatorCode(FIXTURE.totpSeed));
+    const signInCode = authenticatorCode(FIXTURE.totpSeed);
+    await signIn(page, ADMIN_CREDENTIALS, signInCode);
+    await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    await page.locator('#btn-5002').click();
+    await page.getByRole('tab', { name: 'Users' }).click();
+    const users = page.getByRole('tabpanel', { name: 'Users' });
+    const row = users.locator(`tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
+    await expect(row.getByRole('cell', { name: 'Enabled', exact: true })).toBeVisible();
+    await row.getByRole('button', { name: `Security actions for ${DEMO_CREDENTIALS.login}` }).click();
+    await row.getByRole('button', { name: 'Disable authenticator', exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Disable authenticator', exact: true }).click();
+
+    const prompt = page.locator('[data-totp-disable-dialog]');
+    await expect(prompt).toContainText(DEMO_CREDENTIALS.login);
+    if (renameTarget) {
+      const editor = await page.context().newPage();
+      try {
+        await editor.goto('/index.php?r=index');
+        await editor.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+        await editor.locator('#btn-5002').click();
+        await editor.getByRole('tab', { name: 'Users' }).click();
+        const editorRow = editor.getByRole('tabpanel', { name: 'Users' })
+          .locator(`tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
+        await editorRow.locator('[data-action-route="user/edit"]').click();
+        const userForm = editor.locator('#frmUsers');
+        const login = userForm.locator('input[name="login"]');
+        await expect(login).toHaveValue(DEMO_CREDENTIALS.login);
+        await login.fill(`${DEMO_CREDENTIALS.login}-renamed`);
+        const email = userForm.locator('input[name="email"]');
+        if (!(await email.inputValue())) {
+          await email.fill('synthetic-target@example.test');
+        }
+        const saved = editor.waitForResponse(response => response.request().method() === 'POST'
+          && new URL(response.url()).searchParams.get('r') === `user/saveEdit/${FIXTURE.ids.users.demo}`);
+        await editor.locator('button[type="submit"][form="frmUsers"]').click();
+        const savedUser = await (await saved).json();
+        expect(savedUser.status, savedUser.description).toBe('OK');
+      } finally {
+        await editor.close();
+      }
+      await expect(prompt).toContainText(DEMO_CREDENTIALS.login);
+    }
+    await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== signInCode, { timeout: 35_000 }).toBe(true);
+    await prompt.getByLabel('Your password').fill(ADMIN_CREDENTIALS.password);
+    await prompt.getByLabel('Your authenticator code').fill(authenticatorCode(FIXTURE.totpSeed));
+    const response = await submitInlineDisable(page, prompt, renameTarget ? undefined : row.locator('[data-totp-trigger]'));
+    const result = await response.json();
+    if (renameTarget) {
+      expect(new URLSearchParams(response.request().postData() ?? '').get('verifiedLogin')).toBe(DEMO_CREDENTIALS.login);
+      expect(result).toMatchObject({ status: 'ERROR', description: expect.stringContaining('The authenticator could not be disabled') });
+      await expect(prompt).toHaveCount(0);
+      const targetState = await target.evaluate(async () => {
+        const response = await fetch('/index.php?r=login/recovery', { cache: 'no-store' });
+        const state = await response.json();
+        return { status: state.status, active: state.data?.activeEnrollment };
+      });
+      expect(targetState).toEqual({ status: 'OK', active: true });
+      await page.reload();
+      await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+      await page.locator('#btn-5002').click();
+      await page.getByRole('tab', { name: 'Users' }).click();
+      const renamedRow = page.getByRole('tabpanel', { name: 'Users' })
+        .locator(`tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
+      await expect(renamedRow.getByRole('cell', { name: `${DEMO_CREDENTIALS.login}-renamed`, exact: true })).toBeVisible();
+      await expect(renamedRow.getByRole('cell', { name: 'Enabled', exact: true })).toBeVisible();
+      await expect.poll(() => isLoggedIn(target)).toBe(true);
+      await expect.poll(() => isLoggedIn(page)).toBe(true);
+      return;
+    }
+    expect(result).toMatchObject({ status: 'OK', data: { authenticatorDisabled: true } });
+    await expect(prompt).toHaveCount(0);
+    await expect(row.getByRole('cell', { name: 'Disabled', exact: true })).toBeVisible();
+    const protectedRoute = `account/view/${FIXTURE.ids.accounts.parent}`;
+    const targetResponse = target.waitForResponse(response => new URL(response.url()).searchParams.get('r') === protectedRoute);
+    await target.goto(`/index.php?r=${protectedRoute}`);
+    expect((await targetResponse).status()).toBe(403);
+    await expect.poll(() => isLoggedIn(target)).toBe(false);
+    await expect.poll(() => isLoggedIn(page)).toBe(true);
+  } finally {
+    await targetContext.close();
+  }
+}
+
+test('administrator inline disable invalidates the target Web session and preserves the acting session', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'browser' || process.env.SP_UI_ADMIN_DISABLE_CHECK !== '1', 'Uses fresh synthetic administrator and target enrollments');
+  await verifyAdministratorInlineDisable(page, browser, baseURL, false);
+});
+
+test('administrator inline disable rejects a target renamed after confirmation', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'browser' || process.env.SP_UI_STALE_DISABLE_CHECK !== '1', 'Renames the synthetic target in a fresh fixture');
+  await verifyAdministratorInlineDisable(page, browser, baseURL, true);
+});
+
+async function verifyLdapInlineDisable(page: Page, browser: Browser, baseURL: string | undefined): Promise<void> {
+  test.setTimeout(100_000);
+  const signInCode = authenticatorCode(FIXTURE.totpSeed);
+  await primaryLogin(page);
+  await submitRecoveryForm(page, 'Sign in', { verificationCode: signInCode }, ADMIN_CREDENTIALS);
+  await page.waitForURL(/r=index$/);
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+  await openAuthenticatorRecovery(page);
+  await submitRecoveryForm(page, 'Regenerate recovery codes');
+  await expect(page.locator('li code')).toHaveCount(10);
+  const recoveryCode = await page.locator('li code').first().textContent();
+  if (!recoveryCode) throw new Error('Missing synthetic recovery code');
+
+  const recoveryContext = await browser.newContext({ baseURL });
+  try {
+    const actor = await recoveryContext.newPage();
+    await primaryLogin(actor);
+    await submitRecoveryForm(actor, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
+    await actor.waitForURL(/r=index$/);
+    await actor.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    await actor.getByRole('button', { name: 'Open Security' }).click();
+    await expect(actor.getByRole('tab', { name: 'Security', exact: true })).toHaveAttribute('aria-selected', 'true');
+    const form = actor.locator('form[data-totp-disable]');
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button', { name: 'Disable authenticator' }).click();
+    const prompt = actor.locator('[data-totp-disable-dialog]');
+    const password = prompt.getByLabel('Your password');
+    const code = prompt.getByLabel('Your authenticator code');
+    const disable = prompt.getByRole('button', { name: 'Disable authenticator', exact: true });
+    await expect(prompt).toBeVisible();
+    await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== signInCode, { timeout: 35_000 }).toBe(true);
+
+    await password.fill('synthetic incorrect LDAP password');
+    await code.fill(authenticatorCode(FIXTURE.totpSeed));
+    await disable.click();
+    await expect(prompt.getByRole('status')).toContainText('Verification failed');
+    await expect(password).toHaveValue('');
+    await expect(code).toHaveValue('');
+    const stillEnrolled = await actor.evaluate(async () => {
+      const response = await fetch('/index.php?r=login/recovery', { cache: 'no-store' });
+      return (await response.json()).data?.activeEnrollment;
+    });
+    expect(stillEnrolled).toBe(true);
+
+    await password.fill(ADMIN_CREDENTIALS.password);
+    await code.fill(authenticatorCode(FIXTURE.totpSeed));
+    await disable.click();
+    await actor.waitForURL(/r=login\/index/);
+    await expect(actor.locator('#box-login')).toBeVisible();
+    // A new sign-in now completes without the authenticator challenge.
+    await submitPrimary(actor, ADMIN_CREDENTIALS, 'index');
+  } finally {
+    await recoveryContext.close();
+  }
+}
+
+test('LDAP inline disable rejects a wrong password and accepts the current password with a live code', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'ldap' || process.env.SP_UI_LDAP_INLINE_DISABLE_CHECK !== '1', 'Uses the isolated LDAP directory and a fresh synthetic enrollment');
+  await verifyLdapInlineDisable(page, browser, baseURL);
+});
+
+test('LDAP-marked account completes inline disable through database fallback', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'ldap' || process.env.SP_UI_LDAP_FALLBACK_DISABLE_CHECK !== '1', 'Uses a directory password distinct from the database password');
+  await verifyLdapInlineDisable(page, browser, baseURL);
+});
+
+test('inline disable rejects an already-used code and accepts a fresh code', async ({ page }) => {
+  test.skip(provider !== 'browser' || process.env.SP_UI_REPLAY_DISABLE_CHECK !== '1', 'Uses a fresh trusted HTTP session and synthetic enrollment');
+  test.setTimeout(100_000);
+  await primaryLogin(page);
+  const codeGeneratedAt = Date.now();
+  const usedCode = authenticatorCode(FIXTURE.totpSeed);
+  await page.locator('input[name="verificationCode"]').fill(usedCode);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL(/r=index$/);
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+  await openAuthenticatorRecovery(page);
+  const form = page.locator('form[data-totp-disable]');
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button', { name: 'Disable authenticator' }).click();
+  const prompt = page.locator('[data-totp-disable-dialog]');
+  const password = prompt.getByLabel('Your password');
+  const code = prompt.getByLabel('Your authenticator code');
+  const disable = prompt.getByRole('button', { name: 'Disable authenticator', exact: true });
+
+  await password.fill(ADMIN_CREDENTIALS.password);
+  await code.fill(usedCode);
+  // The verifier accepts the current step and its neighbors. Within one step
+  // of generation, this code can only be current or from the previous step.
+  await disable.click();
+  await expect(prompt.getByRole('status')).toContainText('Verification failed');
+  expect(Date.now() - codeGeneratedAt).toBeLessThan(30_000);
+  const enrollment = await page.evaluate(async () => {
+    const response = await fetch('/index.php?r=login/recovery', { cache: 'no-store' });
+    const result = await response.json();
+    return { status: result.status, active: result.data?.activeEnrollment };
+  });
+  expect(enrollment).toEqual({ status: 'OK', active: true });
+
+  await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== usedCode, { timeout: 35_000 }).toBe(true);
+  await password.fill(ADMIN_CREDENTIALS.password);
+  await code.fill(authenticatorCode(FIXTURE.totpSeed));
+  const signIn = page.waitForResponse(response => response.request().isNavigationRequest()
+    && new URL(response.url()).searchParams.get('r') === 'login/index');
+  await disable.click();
+  expect((await signIn).status()).toBe(200);
+});
+
+test('demo mode rejects edits to the protected user and preserves the record', async ({ page }) => {
+  test.skip(provider !== 'browser' || process.env.SP_UI_DEMO_EDIT_CHECK !== '1', 'Uses the isolated fixture with demo mode enabled');
+  await primaryLogin(page);
+  await page.locator('input[name="verificationCode"]').fill(authenticatorCode(FIXTURE.totpSeed));
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL(/r=index$/);
+
+  const openProtectedUser = async () => {
+    await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    await page.locator('#btn-5002').click();
+    await page.getByRole('tab', { name: 'Users' }).click();
+    const row = page.getByRole('tabpanel', { name: 'Users' }).locator(`tr[data-item-id="${FIXTURE.ids.users.demo}"]`);
+    await row.locator('[data-action-route="user/edit"]').click();
+    const userForm = page.locator('#frmUsers');
+    await expect(userForm).toBeVisible();
+    return userForm;
+  };
+  const form = await openProtectedUser();
+  const login = form.locator('input[name="login"]');
+  const name = form.locator('input[name="name"]');
+  const email = form.locator('input[name="email"]');
+  const originalName = await name.inputValue();
+  const originalEmail = await email.inputValue();
+  await expect(login).toHaveValue(DEMO_CREDENTIALS.login);
+  await name.fill('Attempted demo name');
+  await login.fill('attempted-demo-rename');
+  await email.fill('attempted-demo@example.test');
+  const saved = page.waitForResponse(response => response.request().method() === 'POST'
+    && new URL(response.url()).searchParams.get('r') === `user/saveEdit/${FIXTURE.ids.users.demo}`);
+  await page.locator('button[type="submit"][form="frmUsers"]').click();
+  const response = await saved;
+  expect(response.status()).toBe(200);
+  expect(await response.json()).toMatchObject({ status: 'ERROR', description: 'Ey, this is a DEMO!!' });
+
+  await page.reload();
+  const reopened = await openProtectedUser();
+  await expect(reopened.locator('input[name="login"]')).toHaveValue(DEMO_CREDENTIALS.login);
+  await expect(reopened.locator('input[name="name"]')).toHaveValue(originalName);
+  await expect(reopened.locator('input[name="email"]')).toHaveValue(originalEmail);
+});
+
+test('delegated User Edit saves name and notes and rejects account permission changes', async ({ page, browser, baseURL }) => {
+  test.skip(provider !== 'browser' || process.env.SP_UI_DELEGATED_USER_EDIT_CHECK !== '1', 'Uses the synthetic delegated user manager');
+  test.setTimeout(75_000);
+  const targetId = FIXTURE.ids.users.demo;
+  const saveRoute = `user/saveEdit/${targetId}`;
+  const signIn = async (sessionPage: Page, credential: FixtureCredential) => {
+    await submitPrimary(sessionPage, credential, 'challenge');
+    await sessionPage.locator('input[name="verificationCode"]').fill(authenticatorCode(FIXTURE.totpSeed));
+    await sessionPage.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await sessionPage.waitForURL(/r=index$/);
+  };
+  const openEdit = async (sessionPage: Page) => {
+    await sessionPage.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    await sessionPage.locator('#btn-5002').click();
+    await sessionPage.getByRole('tab', { name: 'Users' }).click();
+    const row = sessionPage.getByRole('tabpanel', { name: 'Users' }).locator(`tr[data-item-id="${targetId}"]`);
+    await row.locator('[data-action-route="user/edit"]').click();
+    const form = sessionPage.locator('#frmUsers');
+    await expect(form).toBeVisible();
+    return form;
+  };
+  const readPermissions = async () => {
+    const form = await openEdit(page);
+    return form.evaluate((element: HTMLFormElement) => {
+      const read = (field: string) => {
+        const control = element.elements.namedItem(field) as HTMLInputElement | null;
+        if (!control) throw new Error(`Missing account security field: ${field}`);
+        return control.type === 'checkbox' ? control.checked : control.value;
+      };
+      return Object.fromEntries([
+        'adminapp_enabled', 'adminacc_enabled', 'userprofile_id', 'usergroup_id', 'login', 'email', 'disabled', 'isLdap',
+      ].map(field => [field, read(field)]));
+    });
+  };
+  await signIn(page, ADMIN_CREDENTIALS);
+  const originalPermissions = await readPermissions();
+  expect(originalPermissions.adminapp_enabled).toBe(false);
+  expect(originalPermissions.adminacc_enabled).toBe(false);
+  expect(originalPermissions.userprofile_id).toBe(String(FIXTURE.ids.profiles.demo));
+
+  const managerContext = await browser.newContext({
+    baseURL,
+    httpCredentials: { username: DEMO_CREDENTIALS.login, password: DEMO_CREDENTIALS.password },
+  });
+  try {
+    const manager = await managerContext.newPage();
+    await signIn(manager, DEMO_CREDENTIALS);
+    const form = await openEdit(manager);
+    await expect(form.locator('[name="adminapp_enabled"], [name="userprofile_id"], [name="email"]')).toHaveCount(0);
+    const name = 'Delegated edit name';
+    const notes = 'Delegated edit notes';
+    await form.locator('[name="name"]').fill(name);
+    await form.locator('[name="notes"]').fill(notes);
+    const saved = manager.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).searchParams.get('r') === saveRoute);
+    await manager.locator('button[type="submit"][form="frmUsers"]').click();
+    expect(await (await saved).json()).toMatchObject({ status: 'OK' });
+
+    const rejected = await manager.evaluate(async (route) => {
+      const app = (0, eval)('sysPassApp');
+      const response = await fetch(`/index.php?r=${route}`, {
+        method: 'POST',
+        headers: { 'X-CSRF': app.config.CSRF },
+        body: new URLSearchParams({
+          name: 'Rejected mixed edit',
+          login: 'rejected-edit',
+          notes: 'Rejected mixed notes',
+          adminapp_enabled: '1',
+          adminacc_enabled: '1',
+          userprofile_id: '1',
+          usergroup_id: '1',
+          email: 'rejected@example.test',
+          isAjax: '1',
+          sk: app.sk.get(),
+        }),
+      });
+      return { status: response.status, result: await response.json() };
+    }, saveRoute);
+    expect(rejected).toMatchObject({
+      status: 200,
+      result: { status: 'ERROR', description: 'Only application administrators can change account security fields' },
+    });
+
+    await page.reload();
+    expect(await readPermissions()).toEqual(originalPermissions);
+    await expect(page.locator('#frmUsers [name="name"]')).toHaveValue(name);
+    await expect(page.locator('#frmUsers [name="notes"]')).toHaveValue(notes);
+  } finally {
+    await managerContext.close();
+  }
+});
+
 test('challenge, recovery-code sign-in, and reset re-enrollment protect Web access', async ({ page, browser, baseURL }) => {
-  test.skip(process.env.SP_UI_DISABLE_CHECK === '1', 'The focused self-disable scenario consumes this enrollment');
+  test.skip(process.env.SP_UI_DISABLE_CHECK === '1' || process.env.SP_UI_SELF_INLINE_DISABLE_CHECK === '1'
+    || process.env.SP_UI_ADMIN_DISABLE_CHECK === '1' || process.env.SP_UI_LDAP_INLINE_DISABLE_CHECK === '1'
+    || process.env.SP_UI_REPLAY_DISABLE_CHECK === '1' || process.env.SP_UI_STALE_DISABLE_CHECK === '1'
+    || process.env.SP_UI_DEMO_EDIT_CHECK === '1' || process.env.SP_UI_INVALIDATED_PROOF_CHECK === '1'
+    || process.env.SP_UI_LDAP_FALLBACK_DISABLE_CHECK === '1' || process.env.SP_UI_DELEGATED_USER_EDIT_CHECK === '1',
+  'Runs separately from focused fixture scenarios');
   test.setTimeout(provider === 'local' ? 120_000 : 90_000);
   if (!baseURL) throw new Error('Missing runner-owned origin');
   await primaryLogin(page);
@@ -578,6 +1110,11 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await expect(security).toBeFocused();
   expect(writes).toBe(0);
   await page.unroute(isRecovery);
+  await verifyInlineDisablePrompt(page, 'disable-user', async () => {
+    await security.click();
+    await disableAuthenticator.click();
+    await confirmation.getByRole('button', { name: 'Disable authenticator' }).click();
+  }, DEMO_CREDENTIALS.login);
   const controls = row.locator('[data-totp-controls]');
   const feedback = page.locator('#toast-container');
   const progress = users.locator('[data-totp-progress]');

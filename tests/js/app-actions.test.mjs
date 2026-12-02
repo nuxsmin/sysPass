@@ -542,6 +542,24 @@ test("appMgmt.save closes the form without opening a token modal on metadata-onl
     assert.equal(context.record.dialogs.length, 0);
 });
 
+test("appMgmt.save closes and refreshes User Edit when its warning confirms a commit", function () {
+    for (const [status, committed, shouldRefresh] of [[2, true, true], ["WARNING", true, true], [2, false, false]]) {
+        const context = setup({activeTab: {"tab-route": "accessManager/index", "tab-index": 1}});
+        const form = makeForm({"action-route": "user/saveEdit/42"});
+
+        context.actions.appMgmt.save(form);
+        const response = {status, description: "Password change email could not be sent", data: {committed}};
+        context.record.calls[0].callback(response);
+
+        assert.deepEqual(context.record.out, [response]);
+        assert.equal(context.record.magnificClosed, shouldRefresh ? 1 : 0);
+        assert.equal(context.record.calls.length, shouldRefresh ? 2 : 1);
+        if (shouldRefresh) {
+            assert.match(context.record.calls[1].opts.url, /accessManager/);
+        }
+    }
+});
+
 test("appMgmt.save does not close the form or open a token modal on error status", function () {
     const context = setup();
     const $form = makeForm({"action-route": "authToken/saveCreate"});

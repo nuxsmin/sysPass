@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace SP\Infrastructure\User\Repositories;
 
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserUpdateException;
+use SP\Domain\User\Models\ProfileData;
 
 use Exception;
 use JsonException;
@@ -66,16 +68,74 @@ final class User extends BaseRepository implements UserRepository
      * @throws QueryException
      * @throws DuplicatedItemException
      */
-    public function update(UserModel $user): int
+    public function update(UserModel $user, bool $detailsOnly = false, ?int $actorId = null): int
     {
-        if ($this->checkDuplicatedOnUpdate($user)) {
+        if ($actorId === null) {
+            return $this->writeUser($user, $detailsOnly);
+        }
+
+        return $this->transactionAware(function () use ($user, $detailsOnly, $actorId): int {
+            // Take actor and target locks in the same order used by other User operations.
+            $query = $this->queryFactory
+                ->newSelect()
+                ->cols(['id', 'isAdminApp', 'isDisabled', 'userProfileId'])
+                ->from(UserModel::TABLE)
+                ->where('id IN (:actorId, :targetId)', ['actorId' => $actorId, 'targetId' => $user->getId()])
+                ->orderBy(['id'])
+                ->forUpdate();
+            $lockedUsers = $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class))
+                ->getDataAsArray(UserModel::class);
+
+            foreach ($lockedUsers as $actor) {
+                if ($actor->getId() !== $actorId) {
+                    continue;
+                }
+
+                $profile = $detailsOnly && !$actor->isDisabled() && $actor->isAdminApp() !== true
+                    ? $this->lockUserEditProfile($actor->getUserProfileId())
+                    : null;
+                if (!$actor->canUpdateUsers($detailsOnly, $profile)) {
+                    break;
+                }
+
+                return $this->writeUser($user, $detailsOnly);
+            }
+
+            throw $detailsOnly ? UserUpdateException::editDenied() : UserUpdateException::securityFieldsDenied();
+        }, $this);
+    }
+
+    private function lockUserEditProfile(?int $profileId): ?ProfileData
+    {
+        if ($profileId === null) {
+            return null;
+        }
+
+        $query = $this->queryFactory
+            ->newSelect()
+            ->cols(['profile'])
+            ->from(UserProfileModel::TABLE)
+            ->where('id = :profileId', ['profileId' => $profileId])
+            ->forUpdate();
+        $profile = $this->db->runQuery(QueryData::buildWithMapper($query, UserProfileModel::class))
+            ->getData(UserProfileModel::class);
+
+        return $profile?->hydrate(ProfileData::class);
+    }
+
+    private function writeUser(UserModel $user, bool $detailsOnly): int
+    {
+        if (!$detailsOnly && $this->checkDuplicatedOnUpdate($user)) {
             throw DuplicatedItemException::error(__u('Duplicated user login/email'));
         }
 
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols($user->toArray(null, ['id', 'hashSalt', 'userGroupName', 'userProfileName']))
+            ->cols($user->toArray($detailsOnly ? ['name', 'notes'] : [
+                'login', 'ssoLogin', 'name', 'email', 'notes', 'userGroupId', 'userProfileId',
+                'isAdminApp', 'isAdminAcc', 'isDisabled', 'isChangePass', 'isLdap',
+            ]))
             ->set('lastUpdate', 'NOW()')
             ->where('id = :id', ['id' => $user->getId()]);
 
@@ -101,9 +161,9 @@ final class User extends BaseRepository implements UserRepository
             ->from(UserModel::TABLE)
             ->where('id <> :id')
             ->where(
-                'UPPER(:login) = UPPER(login) 
+                '(UPPER(:login) = UPPER(login)
                 OR (UPPER(:ssoLogin) = UPPER(ssoLogin) AND ssoLogin IS NOT NULL AND ssoLogin <> \'\')
-                OR (UPPER(:email) = UPPER(email) AND email IS NOT NULL AND email <> \'\')'
+                OR (UPPER(:email) = UPPER(email) AND email IS NOT NULL AND email <> \'\'))'
             )
             ->bindValues(
                 [

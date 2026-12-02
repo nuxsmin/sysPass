@@ -545,7 +545,10 @@ echo "Re-applying the synthetic E2E fixture to prove reset is stable..."
 
 TOTP_MODULE_MOUNT=()
 if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
-  "$DOCKER_BIN" run --env "SP_UI_TOTP_ORIGIN=$ORIGIN" "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
+  "$DOCKER_BIN" run --env "SP_UI_TOTP_ORIGIN=$ORIGIN" --env "SP_UI_DEMO_EDIT_CHECK=${SP_UI_DEMO_EDIT_CHECK:-0}" \
+    --env "SP_UI_LDAP_FALLBACK_DISABLE_CHECK=${SP_UI_LDAP_FALLBACK_DISABLE_CHECK:-0}" \
+    --env "SP_UI_DELEGATED_USER_EDIT_CHECK=${SP_UI_DELEGATED_USER_EDIT_CHECK:-0}" \
+    "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
   totp_test_write_overlay "$REPO_ROOT/app/modules/web/module.php" "$RUN_ROOT/totp-module.php" \
     "${SP_UI_TOTP_PROVIDER:-browser}"
   TOTP_MODULE_MOUNT=(-v "$RUN_ROOT/totp-module.php:$REPO_ROOT/app/modules/web/module.php:ro")

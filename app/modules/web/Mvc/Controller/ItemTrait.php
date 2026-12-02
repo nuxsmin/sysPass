@@ -96,7 +96,7 @@ trait ItemTrait
      *
      * @return array|null
      */
-    private static function getCustomFieldsFromRequest(RequestService $request): ?array
+    protected static function getCustomFieldsFromRequest(RequestService $request): ?array
     {
         return $request->analyzeArray(
             'customfield',
@@ -129,7 +129,7 @@ trait ItemTrait
      * Actualizar los campos personalizados del elemento
      *
      * @param int $moduleId
-     * @param int|int[] $itemId
+     * @param int $itemId
      * @param RequestService $request
      * @param CustomFieldDataService $customFieldDataService
      *
@@ -138,30 +138,13 @@ trait ItemTrait
      */
     protected function updateCustomFieldsForItem(
         int                    $moduleId,
-        int|array              $itemId,
+        int                    $itemId,
         RequestService $request,
         CustomFieldDataService $customFieldDataService
     ): void {
         $customFields = self::getCustomFieldsFromRequest($request);
 
-        if (!empty($customFields)) {
-            foreach ($customFields as $id => $value) {
-                $customFieldData = new CustomFieldDataModel(
-                    [
-                        'itemId' => $itemId,
-                        'moduleId' => $moduleId,
-                        'definitionId' => $id,
-                        'data' => $value
-                    ]
-                );
-
-                if (empty($customFieldData->getData())) {
-                    $customFieldDataService->deleteByDefinition((int)$itemId, $moduleId, (int)$id);
-                } else {
-                    $customFieldDataService->updateOrCreate($customFieldData);
-                }
-            }
-        }
+        $customFieldDataService->saveValuesForItem($itemId, $moduleId, $customFields ?? []);
     }
 
     /**

@@ -40,6 +40,7 @@ use function SP\__;
 
 $user = $_getvar('user');
 $isView = (bool)$_getvar('isView');
+$detailsOnly = (bool)$_getvar('detailsOnly');
 ?>
 
 <div id="box-popup"
@@ -55,9 +56,11 @@ $isView = (bool)$_getvar('isView');
             <a href="#user-panel"
                class="mdl-tabs__tab is-active"><?php
                 echo __('User'); ?></a>
+            <?php if (!$detailsOnly): ?>
             <a href="#options-panel"
                class="mdl-tabs__tab"><?php
                 echo __('Options'); ?></a>
+            <?php endif; ?>
 
             <?php
             if ($isView): ?>
@@ -96,6 +99,7 @@ $isView = (bool)$_getvar('isView');
                         </td>
                     </tr>
 
+                    <?php if (!$detailsOnly): ?>
                     <tr>
                         <td class="descField"><label for="login"><?php
                             echo __('Login'); ?></label></td>
@@ -259,6 +263,7 @@ $isView = (bool)$_getvar('isView');
                         </td>
                     </tr>
 
+                    <?php endif; ?>
                     <tr>
                         <td class="descField"><label for="notes"><?php
                             echo __('Notes'); ?></label></td>
@@ -278,7 +283,7 @@ $isView = (bool)$_getvar('isView');
                     </tr>
 
                     <?php
-                    if ($_getvar('customFields')): ?>
+                    if (!$detailsOnly && $_getvar('customFields')): ?>
                         <?php
                         include $this->includeTemplate('aux-customfields', 'common'); ?>
                     <?php
@@ -288,6 +293,7 @@ $isView = (bool)$_getvar('isView');
                 </table>
             </div>
 
+            <?php if (!$detailsOnly): ?>
             <div class="mdl-tabs__panel" id="options-panel">
                 <table class="popup-data">
                     <tbody>
@@ -295,7 +301,7 @@ $isView = (bool)$_getvar('isView');
                         <td>
                             <ul class="user-list-action mdl-list">
                                 <?php
-                                if ($_getvar('ctx_userIsAdminApp') || $_getvar('isDemo')): ?>
+                                if (($_getvar('canEditUserRoles') ?? $_getvar('ctx_userIsAdminApp')) || $_getvar('isDemo')): ?>
                                     <li class="mdl-list__item mdl-list__item--two-line">
                                         <div class="mdl-switch__box">
                                             <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
@@ -395,7 +401,7 @@ $isView = (bool)$_getvar('isView');
                     </tbody>
                 </table>
             </div>
-
+            <?php endif; ?>
             <?php
             if ($isView): ?>
                 <div class="mdl-tabs__panel" id="details-panel">
@@ -474,9 +480,11 @@ $isView = (bool)$_getvar('isView');
             <?php
             endif; ?>
 
+            <?php if (!$detailsOnly): ?>
             <input type="hidden" name="isLdap"
                    value="<?php
                    echo $user->isLdap() ? '1' : '0'; ?>"/>
+            <?php endif; ?>
             <input type="hidden" name="isAjax" value="1">
         </form>
     </div>

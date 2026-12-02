@@ -46,7 +46,8 @@ use SP\Domain\Database\Dtos\QueryResult;
 interface UserRepository extends Repository
 {
     /**
-     * Updates an item
+     * Updates a User. When an actor ID is supplied, checks current authority
+     * and updates the User in the same transaction.
      *
      * @param UserModel $user
      *
@@ -54,8 +55,9 @@ interface UserRepository extends Repository
      * @throws ConstraintException
      * @throws QueryException
      * @throws DuplicatedItemException
+     * @throws \SP\Domain\User\Exceptions\UserUpdateException
      */
-    public function update(UserModel $user): int;
+    public function update(UserModel $user, bool $detailsOnly = false, ?int $actorId = null): int;
 
     /**
      * Updates a user's pass

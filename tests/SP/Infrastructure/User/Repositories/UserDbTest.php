@@ -28,9 +28,14 @@ namespace SP\Tests\Infrastructure\User\Repositories;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Domain\Core\Dtos\ItemSearchDto;
+use SP\Domain\Core\Exceptions\DuplicatedItemException;
+use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\User\Exceptions\UserUpdateException;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Infrastructure\User\Repositories\User;
 use SP\Tests\DatabaseRepositoryTestCase;
+
+use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed tests for the User repository queries.
@@ -45,6 +50,62 @@ final class UserDbTest extends DatabaseRepositoryTestCase
         parent::setUp();
 
         $this->user = new User($this->db, $this->context, $this->eventDispatcher, $this->queryFactory);
+    }
+
+    #[Test]
+    public function concurrentDemotionBlocksAnEditAndTheCommittedRoleDeniesRetry(): void
+    {
+        $edit = $this->dbHandler->getConnection();
+        $demote = getDbHandler()->getConnection();
+        $before = $this->user->getById(3)->getData(UserModel::class);
+        $update = $before->mutate(['name' => 'Changed user']);
+        $previousTimeout = (int)$edit->query('SELECT @@innodb_lock_wait_timeout')->fetchColumn();
+        $edit->exec('SET innodb_lock_wait_timeout = 1');
+        $demote->beginTransaction();
+        try {
+            $demote->exec('UPDATE User SET isAdminApp = 0 WHERE id = 1');
+            self::assertTrue($this->user->getById(1)->getData(UserModel::class)->isAdminApp());
+            try {
+                $this->user->update($update, actorId: 1);
+                self::fail('The edit must wait for the pending role change');
+            } catch (QueryException $e) {
+                self::assertStringContainsString('Lock wait timeout exceeded', $e->getMessage());
+            }
+            self::assertFalse($edit->inTransaction());
+            $demote->commit();
+
+            try {
+                $this->user->update($update, actorId: 1);
+                self::fail('The committed demotion must deny the edit');
+            } catch (UserUpdateException $e) {
+                self::assertSame(UserUpdateException::SECURITY_FIELDS_DENIED, $e->getCode());
+            }
+            self::assertSame($before->getName(), $this->user->getById(3)->getData(UserModel::class)->getName());
+        } finally {
+            if ($demote->inTransaction()) {
+                $demote->rollBack();
+            }
+            $edit->exec('SET innodb_lock_wait_timeout = ' . $previousTimeout);
+        }
+    }
+
+    #[Test]
+    public function authorizedUpdatePersistsTheUserAndRejectsAnotherUsersEmail(): void
+    {
+        $target = $this->user->getById(3)->getData(UserModel::class);
+        $other = $this->user->getById(4)->getData(UserModel::class);
+
+        self::assertSame(1, $this->user->update($target->mutate(['name' => 'Updated']), actorId: 1));
+        self::assertSame('Updated', $this->user->getById(3)->getData(UserModel::class)->getName());
+
+        try {
+            $this->user->update($target->mutate(['email' => $other->getEmail()]), actorId: 1);
+            self::fail('An email already used by another User must be rejected');
+        } catch (DuplicatedItemException) {
+            $after = $this->user->getById(3)->getData(UserModel::class);
+            self::assertSame($target->getEmail(), $after->getEmail());
+            self::assertSame('Updated', $after->getName());
+        }
     }
 
     #[Test]

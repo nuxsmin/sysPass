@@ -30,6 +30,7 @@ use Klein\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use SP\Core\Acl\Acl;
@@ -46,10 +47,13 @@ use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Tag\Ports\TagService;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserUpdateException;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserPreferences;
-use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Domain\User\Models\UserProfile;
+use SP\Domain\User\Ports\UserGroupService;
+use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
 use SP\Infrastructure\File\FileSystem;
 use SP\Tests\IntegrationTestCase;
@@ -64,7 +68,7 @@ use function DI\factory;
  * - User\DeleteController bypassing UserForm::checkDelete() (allows self-deletion and empty batch [])
  * - Privilege escalation: non-isAdminApp manager with isMgmUsers can submit adminapp_enabled=1 & adminacc_enabled=1
  * - UserForm::checkCommon() skipping name/login/email checks when isLdap=1
- * - Fatal PHP Errors in UserForm::isDemo() (getIsAdminApp()), UserSaveBase (unimported __()), and SaveEdit (processException())
+ * - Demo user edit protection and User Edit error responses
  * - UserSettingsGeneral/SaveController accepting invalid theme/locale & non-positive resultsPerPage
  * - Items/* controllers lacking ACL checks (categories, clients, tags, accountsUser) while invalidating
  *   expired sessions under NO_SESSION_ACTIVITY
@@ -164,6 +168,8 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
         $userService = $this->createMock(UserService::class);
         $userService->expects(self::never())->method('delete');
+        $userService->expects(self::once())->method('update')->with(self::isInstanceOf(User::class), true, 25)
+            ->willThrowException(UserUpdateException::editDenied());
         $userService->expects(self::once())
             ->method('updatePass')
             ->with(25, 'NewSecret123!');
@@ -179,7 +185,8 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
                 ['post', 'userProfile/delete/2'],
             ] as [$method, $route]
         ) {
-            $res = $this->dispatchWeb($method, $route, [], [
+            $post = $route === 'user/saveEdit/25' ? ['name' => 'Updated'] : [];
+            $res = $this->dispatchWeb($method, $route, $post, [
                 UserService::class => $userService,
             ]);
             $json = json_decode($res['body'], true, 512, JSON_THROW_ON_ERROR);
@@ -229,16 +236,13 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function nonAdminUserManagerCanEscalateAdminFlagsAndBypassFieldsWithIsLdap(): void
+    public function nonAdminUserManagerCreateAcceptsAdminFlagsAndBypassesFieldsWithIsLdap(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false); // isAdminApp=false
         $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
 
         /** @var User|null $createdModel */
         $createdModel = null;
-        /** @var User|null $updatedModel */
-        $updatedModel = null;
-
         $userService = $this->createMock(UserService::class);
         $userService->expects(self::once())
             ->method('create')
@@ -247,14 +251,6 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
                 return 101;
             });
-        $userService->expects(self::once())
-            ->method('update')
-            ->willReturnCallback(static function (User $user) use (&$updatedModel): int {
-                $updatedModel = $user;
-
-                return 1;
-            });
-
         $createRes = $this->dispatchWeb('post', 'user/saveCreate', [
             'isLdap' => '1',
             // name, login, email intentionally omitted — UserForm skips them when isLdap=1
@@ -277,31 +273,113 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         self::assertTrue($createdModel->isLdap());
         self::assertNull($createdModel->getLogin());
 
-        $editRes = $this->dispatchWeb('post', 'user/saveEdit/30', [
-            'name' => 'Escalated User',
-            'login' => 'user_30',
-            'email' => 'user30@example.com',
-            'usergroup_id' => '1',
-            'userprofile_id' => '1',
-            'adminapp_enabled' => '1',
-            'adminacc_enabled' => '1',
-        ], [
-            UserService::class => $userService,
-            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
-        ]);
-        $editJson = json_decode($editRes['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $editJson['status'] ?? null);
-        self::assertNotNull($updatedModel);
-        self::assertTrue($updatedModel->isAdminApp());
-        self::assertTrue($updatedModel->isAdminAcc());
     }
 
     #[Test]
-    public function userFormDemoAndSaveEditErrorHandlersHitFatalUndefinedSymbols(): void
+    #[TestWith(['adminapp_enabled', '1'])]
+    #[TestWith(['adminacc_enabled', '1'])]
+    #[TestWith(['userprofile_id', '1'])]
+    #[TestWith(['usergroup_id', '1'])]
+    #[TestWith(['login', 'different-login'])]
+    #[TestWith(['login_sso', 'different-sso'])]
+    #[TestWith(['email', 'wrong@example.test'])]
+    #[TestWith(['isLdap', '1'])]
+    #[TestWith(['disabled', '1'])]
+    #[TestWith(['changepass_enabled', '1'])]
+    public function delegatedManagerCannotEditPrivilegedFields(string $field, string $value): void
     {
-        $userService = $this->createStub(UserService::class);
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $userService = $this->createMock(UserService::class);
+        $userService->expects(self::once())->method('update')->with(self::isInstanceOf(User::class), false, 30)
+            ->willThrowException(UserUpdateException::securityFieldsDenied());
 
-        // 1. UserForm::isDemo() calls undefined UserDto::getIsAdminApp() when isDemoEnabled=true & id=2 -> HTTP 500
+        $response = $this->dispatchWeb('post', 'user/saveEdit/30', [
+            $field => $value,
+            'name' => 'Updated ordinary name',
+            'notes' => 'Updated ordinary notes',
+            'login' => 'ordinary',
+            'email' => 'ordinary@example.test',
+            'usergroup_id' => '2',
+            'userprofile_id' => '2',
+        ], [UserService::class => $userService]);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(200, $response['code']);
+        self::assertSame('ERROR', $body['status']);
+        self::assertSame('Only application administrators can change account security fields', $body['description']);
+    }
+
+    #[Test]
+    public function administratorSessionDoesNotOverrideDeniedWrite(): void
+    {
+        $this->sessionUser = $this->makeUserDto(1, true);
+        $userService = $this->createMock(UserService::class);
+        $userService->expects(self::once())->method('update')->with(self::isInstanceOf(User::class), false, 1)
+            ->willThrowException(UserUpdateException::securityFieldsDenied());
+
+        $response = $this->dispatchWeb('post', 'user/saveEdit/30', [
+            'name' => 'Normal User',
+            'login' => 'normal',
+            'email' => 'normal@example.test',
+            'usergroup_id' => '1',
+            'userprofile_id' => '1',
+        ], [UserService::class => $userService]);
+
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $body['status']);
+        self::assertSame('Only application administrators can change account security fields', $body['description']);
+    }
+
+    #[Test]
+    #[TestWith([true, false])]
+    #[TestWith([false, true])]
+    public function userEditFormReflectsTheStoredRole(bool $sessionAdmin, bool $currentAdmin): void
+    {
+        $this->sessionUser = $this->makeUserDto(1, $sessionAdmin);
+        $users = $this->createStub(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User => match ($id) {
+            1 => new User(['id' => 1, 'isAdminApp' => $currentAdmin, 'userProfileId' => 3]),
+            30 => new User(['id' => 30, 'name' => 'Example', 'login' => 'example', 'email' => 'example@example.test']),
+        });
+
+        $profiles = $this->createStub(UserProfileService::class);
+        $profiles->method('getById')->willReturn((new UserProfile())->dehydrate((new ProfileData())->setMgmUsers(true)));
+        $response = $this->dispatchWeb('get', 'user/edit/30', [], [
+            UserService::class => $users,
+            UserGroupService::class => $this->createStub(UserGroupService::class),
+            UserProfileService::class => $profiles,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
+        ]);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $body['status']);
+        self::assertStringContainsString('name="name"', $body['data']['html']);
+        self::assertSame($currentAdmin, str_contains($body['data']['html'], 'name="adminapp_enabled"'));
+    }
+
+    #[Test]
+    public function delegatedManagerCanEditOrdinaryUserDetails(): void
+    {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $userService = $this->createMock(UserService::class);
+        $userService->expects(self::once())->method('update')->with(self::callback(
+            static fn(User $user): bool => $user->getId() === 31
+                && $user->getName() === 'Updated ordinary name'
+                && $user->getNotes() === 'Updated ordinary notes',
+        ), true, 30);
+        $response = $this->dispatchWeb('post', 'user/saveEdit/31', [
+            'name' => 'Updated ordinary name',
+            'notes' => 'Updated ordinary notes',
+        ], [UserService::class => $userService]);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $body['status']);
+    }
+
+    #[Test]
+    public function administratorCannotEditProtectedDemoUser(): void
+    {
+        $userService = $this->createMock(UserService::class);
+        $userService->expects(self::never())->method('update');
+
+        $this->sessionUser = $this->makeUserDto(1, true);
         $this->configOverrides['isDemoEnabled'] = true;
         $demoEditRes = $this->dispatchWeb('post', 'user/saveEdit/2', [
             'name' => 'Demo User',
@@ -312,33 +390,16 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         ], [
             UserService::class => $userService,
         ]);
-        self::assertSame(500, $demoEditRes['code']);
-        self::assertSame(
-            '{"status":"ERROR","description":"Internal error","data":null}',
-            $demoEditRes['body']
-        );
+        self::assertSame(200, $demoEditRes['code']);
+        $body = json_decode($demoEditRes['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $body['status']);
+        self::assertSame('Ey, this is a DEMO!!', $body['description']);
+    }
 
-        // 2. UserSaveBase::checkChangeUserPass() calls unimported __() when changepass_enabled=1 -> HTTP 500
-        $this->configOverrides['isDemoEnabled'] = false;
-        $changePassRes = $this->dispatchWeb('post', 'user/saveEdit/30', [
-            'name' => 'Normal User',
-            'login' => 'normal',
-            'email' => 'normal@example.com',
-            'usergroup_id' => '1',
-            'userprofile_id' => '1',
-            'changepass_enabled' => '1',
-        ], [
-            UserService::class => $userService,
-            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
-            UserPassRecoverService::class => $this->createStub(UserPassRecoverService::class),
-        ]);
-        self::assertSame(500, $changePassRes['code']);
-        self::assertSame(
-            '{"status":"ERROR","description":"Internal error","data":null}',
-            $changePassRes['body']
-        );
-
-        // 3. SaveEditController catch(Exception) calls unimported processException() -> HTTP 500
+    #[Test]
+    public function userEditReturnsAnErrorWhenTheTransactionRollsBack(): void
+    {
+        $this->sessionUser = $this->makeUserDto(1, true);
         $throwingService = $this->createStub(UserService::class);
         $throwingService->method('update')->willThrowException(new RuntimeException('boom'));
         $runtimeErrRes = $this->dispatchWeb('post', 'user/saveEdit/30', [
@@ -350,9 +411,9 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         ], [
             UserService::class => $throwingService,
         ]);
-        self::assertSame(500, $runtimeErrRes['code']);
+        self::assertSame(200, $runtimeErrRes['code']);
         self::assertSame(
-            '{"status":"ERROR","description":"Internal error","data":null}',
+            '{"status":"ERROR","description":"Rollback","data":null}',
             $runtimeErrRes['body']
         );
     }

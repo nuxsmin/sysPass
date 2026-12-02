@@ -34,7 +34,7 @@ use SP\Domain\Common\Dtos\Result;
  */
 final readonly class UpdateUserResult implements Result
 {
-    public function __construct(public int $id)
+    public function __construct(public int $id, #[\SensitiveParameter] public ?string $recoveryToken = null)
     {
     }
 }

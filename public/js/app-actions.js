@@ -1949,8 +1949,9 @@ sysPass.Actions = function (log) {
 
             tabs.state.update($obj);
 
+            const route = $obj.data("action-route");
             const opts = sysPassApp.requests.getRequestOpts();
-            opts.url = ajaxUrl.entrypoint + "?r=" + $obj.data("action-route");
+            opts.url = ajaxUrl.entrypoint + "?r=" + route;
             opts.method = $obj.data("action-method") || "post";
             opts.data = $obj.serialize();
             opts.data += "&sk=" + sysPassApp.sk.get();
@@ -1967,7 +1968,10 @@ sysPass.Actions = function (log) {
                     sysPassApp.msg.out(json);
                 }
 
-                if (json.status === 0 || json.status === "OK") {
+                const committedUserEdit = typeof route === "string" && route.startsWith("user/saveEdit/")
+                    && (json.status === 2 || json.status === "WARNING")
+                    && json.data?.committed === true;
+                if (json.status === 0 || json.status === "OK" || committedUserEdit) {
                     if (typeof onSuccess === "function") {
                         onSuccess(json);
                     }

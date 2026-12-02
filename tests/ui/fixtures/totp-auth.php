@@ -8,6 +8,7 @@ use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
+use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
 
@@ -37,12 +38,16 @@ if (!in_array($provider, ['browser', 'local', 'ldap'], true)) {
 }
 $configFiles = $container->get(ConfigFileService::class);
 $config = $configFiles->getConfigData();
-$applySettings = static function () use ($configFiles, $config, $origin, $provider): void {
+$databaseFallback = $provider === 'ldap' && getenv('SP_UI_LDAP_FALLBACK_DISABLE_CHECK') === '1';
+$applySettings = static function () use ($configFiles, $config, $origin, $provider, $databaseFallback): void {
     $config->setApplicationUrl($origin)
         ->setAuthBasicEnabled($provider === 'browser')
         ->setAuthBasicAutoLoginEnabled($provider === 'browser')
         ->setLdapEnabled($provider === 'ldap')
-        ->setLdapDatabaseEnabled(false);
+        ->setLdapDatabaseEnabled($databaseFallback);
+    if (getenv('SP_UI_DEMO_EDIT_CHECK') === '1') {
+        $config->setDemoEnabled(true);
+    }
     if ($provider === 'ldap') {
         $config->setLdapServer('ldap')->setLdapType(1)->setLdapBindUser('cn=admin,dc=example,dc=test')
             ->setLdapBindPass('synthetic-only')->setLdapBase('dc=example,dc=test')
@@ -86,7 +91,9 @@ if ($provider === 'ldap') {
         $credential = $fixture['credentials'][$account];
         if (!ldap_add($directory, 'uid=' . $credential['login'] . ',dc=example,dc=test', [
             'objectClass' => ['inetOrgPerson'], 'uid' => $credential['login'],
-            'cn' => 'Synthetic ' . $account, 'sn' => $account, 'userPassword' => $credential['password'],
+            'cn' => 'Synthetic ' . $account, 'sn' => $account,
+            'userPassword' => $databaseFallback && $account === 'admin'
+                ? 'synthetic directory-only password' : $credential['password'],
         ])) {
             throw new RuntimeException('Unable to add synthetic LDAP user');
         }
@@ -97,6 +104,23 @@ $lock = $container->get(MasterPasswordRequestLock::class);
 $lock->acquire();
 try {
     $container->get(MasterKeyStore::class)->set($fixture['credentials']['admin']['masterPassword']);
+    if ($provider === 'browser' && getenv('SP_UI_DELEGATED_USER_EDIT_CHECK') === '1') {
+        $profile = (new ProfileData())->setAccView(true)->setMgmUsers(true);
+        $updateProfile = $container->get(DbStorageHandler::class)->getConnection()
+            ->prepare('UPDATE UserProfile SET profile = ? WHERE id = ?');
+        $updateProfile->execute([$profile->toJson(), $fixture['ids']['profiles']['demo']]);
+        if ($updateProfile->rowCount() !== 1) {
+            throw new RuntimeException('Unable to prepare the synthetic delegated user profile');
+        }
+    }
+    if ($databaseFallback) {
+        $markLdap = $container->get(DbStorageHandler::class)->getConnection()
+            ->prepare('UPDATE User SET isLdap = 1 WHERE id = ?');
+        $markLdap->execute([$fixture['ids']['users']['admin']]);
+        if ($markLdap->rowCount() !== 1) {
+            throw new RuntimeException('Unable to mark the database fallback fixture as LDAP-backed');
+        }
+    }
     $enrollments = $container->get(TotpEnrollmentRepository::class);
     $enrollment = new TotpEnrollment($fixture['ids']['users']['admin'], true, $fixture['totpSeed']);
     $enrollments->create($enrollment);

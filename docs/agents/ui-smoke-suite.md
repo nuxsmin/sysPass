@@ -93,12 +93,94 @@ AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
 
 Run the self-service disable retry separately because it consumes the synthetic
-administrator enrollment. This checks a rejected CSRF token, the pending state,
+administrator enrollment. This checks credential dialog cleanup when its
+initiating control disappears, a rejected CSRF token, the pending state,
 duplicate-submit suppression and the sign-in redirect.
 
 ```bash
 TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
   SP_UI_SPECS=totp-auth.spec.ts SP_UI_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the self-service inline expiry scenario on its own fixture. It keeps two
+sessions active for the same User while the server's five-minute proof expires,
+then verifies the sign-in redirect and the second session's rejection.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_SELF_INLINE_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the LDAP inline disable scenario on a separate fresh fixture. It signs
+in through the disposable LDAP directory and uses a recovery code to reach
+Security without disable proof. It checks rejection of an incorrect password
+and then disables the enrollment using the current password and a live code.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=ldap \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_LDAP_INLINE_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run these two selections separately. The local scenario regenerates recovery
+codes in another session to invalidate the first session's proof. It removes
+the initiating control during submission and checks the sign-in redirect.
+The mixed LDAP/database scenario gives a marked account different directory and database
+passwords and verifies that the database password works through fallback.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_INVALIDATED_PROOF_CHECK=1 ./scripts/ui-smoke.sh
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=ldap \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_LDAP_FALLBACK_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the inline replay scenario on a separate fresh fixture. It reuses the
+live code consumed at sign-in, checks that the enrollment stays active, then
+disables the authenticator with a fresh code.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_REPLAY_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the administrator inline disable scenario on a separate fresh fixture.
+It uses two independent Web sessions and checks the target's next protected
+request after the acting administrator verifies a password and live code.
+It also verifies that the Users search refreshes when the initiating control
+disappears during submission.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_ADMIN_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the renamed-target regression on its own fixture. It changes the target's
+login through User Edit in a second administrator tab after confirmation.
+The test verifies that the stale disable request leaves the authenticator
+and target session active.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_STALE_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the demo-mode User Edit regression on a separate fixture. It enables demo
+mode, submits the protected user's edit, and reopens the form to verify that
+the stored values still match.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_DEMO_EDIT_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run delegated User Edit on its own fixture. A synthetic manager saves name
+and notes, then submits a request containing administrator flags, a profile
+change, and a recovery email. A separate administrator session verifies the
+stored details and permissions.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_DELEGATED_USER_EDIT_CHECK=1 ./scripts/ui-smoke.sh
 ```
 
 This partial selection creates active administrator and demo enrollments and an
