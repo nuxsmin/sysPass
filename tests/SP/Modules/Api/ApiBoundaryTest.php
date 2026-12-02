@@ -736,19 +736,46 @@ final class ApiBoundaryTest extends TestCase
             self::assertNull(self::probeLock($other, $statement, $groupId), $name . ' probe before the request');
         }
         $expectedUsage = $unused ? [] : ['UserGroup', $reference];
+        $field = $other->prepare('SELECT 1 FROM CustomFieldData WHERE moduleId = ? AND itemId = ?');
+        $cleanup = $unused ? [
+            CustomFieldDataService::class => decorate(
+                function (CustomFieldDataService $production, ContainerInterface $container) use (
+                    $groupId, $other, $probes, $field
+                ): CustomFieldDataService {
+                    $requestConnection = $container->get(DbStorageHandler::class)->getConnection();
+                    $observer = $this->createMock(CustomFieldDataService::class);
+                    $observer->expects(self::once())->method('delete')->with([$groupId], AclActionsInterface::GROUP)
+                        ->willReturnCallback(static function (array $ids, int $module) use (
+                            $production, $other, $probes, $groupId, $field, $requestConnection
+                        ): void {
+                            $production->delete($ids, $module);
+                            $field->execute([$module, $groupId]);
+                            self::assertSame(1, (int)$field->fetchColumn(), 'Cleanup is still uncommitted');
+                            self::assertEmptyGroupReferenceWrites($other, $probes, $groupId, 1205);
+                            self::assertGroupDeletionTransactionContinues($requestConnection);
+                        });
+                    return $observer;
+                }
+            ),
+        ] : [];
         $response = $this->dispatchJsonRpc([
             'jsonrpc' => '2.0', 'method' => 'userGroup/delete', 'id' => 84,
             'params' => ['authToken' => $token->getToken(), 'id' => $groupId],
         ], [
+            ...$cleanup,
             UserGroupRepository::class => decorate(
-                function (UserGroupRepository $production) use (
+                function (UserGroupRepository $production, ContainerInterface $container) use (
                     $groupId, $unused, $expectedUsage, $other, $probes
                 ): UserGroupRepository {
+                    $requestConnection = $container->get(DbStorageHandler::class)->getConnection();
                     $observer = $this->createMock(UserGroupRepository::class);
                     $observer->method('getById')->willReturnCallback($production->getById(...));
                     $observer->method('getUsageByUsers')->willReturnCallback($production->getUsageByUsers(...));
                     $observer->expects(self::once())->method('getUsageTypesForUpdate')->with($groupId)->willReturnCallback(
-                        static function (int $id) use ($production, $expectedUsage, $other, $probes): array {
+                        static function (int $id) use ($production, $expectedUsage, $other, $probes, $unused, $requestConnection): array {
+                            if ($unused) {
+                                self::markGroupDeletionTransaction($requestConnection);
+                            }
                             $usage = $production->getUsageTypesForUpdate($id);
                             self::assertEqualsCanonicalizing($expectedUsage, $usage);
                             // Probe as soon as the production usage reads return.
@@ -772,9 +799,9 @@ final class ApiBoundaryTest extends TestCase
             $group = $other->prepare('SELECT id FROM UserGroup WHERE id = ?');
             $group->execute([$groupId]);
             self::assertFalse($group->fetchColumn());
-            $field = $other->prepare('SELECT 1 FROM CustomFieldData WHERE moduleId = ? AND itemId = ?');
             $field->execute([AclActionsInterface::GROUP, $groupId]);
             self::assertFalse($field->fetchColumn());
+            self::assertEmptyGroupReferenceWrites($other, $probes, $groupId, null);
             return;
         }
 

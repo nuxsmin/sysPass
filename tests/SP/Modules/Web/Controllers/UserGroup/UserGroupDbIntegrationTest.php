@@ -797,7 +797,7 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
 
     #[Test]
     #[DataProvider('deletionRequests')]
-    public function deletionLocksEmptyReferenceRanges(bool $batch): void
+    public function deletionLocksEmptyReferenceRangesThroughCleanup(bool $batch): void
     {
         $names = $batch ? ['Synthetic batch group one', 'Synthetic batch group two'] : ['Synthetic single unused group'];
         ['session' => $session, 'groupNames' => $groupNames] = $this->createDelegatedDeletionFixture($names, withMembership: false);
@@ -819,14 +819,18 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         $placeholders = implode(', ', array_fill(0, count($groupIds), '?'));
         $groupCount = $other->prepare("SELECT COUNT(*) FROM UserGroup WHERE id IN ($placeholders)");
         $fieldCount = $other->prepare("SELECT COUNT(*) FROM CustomFieldData WHERE itemId IN ($placeholders) AND moduleId = ?");
+        $requestConnection = $this->dbStorageHandler->getConnection();
         $checkedGroupIds = [];
         $groups = \DI\decorate(
             function (UserGroupRepository $production) use (
-                $batch, $groupIds, $groupProbes, $probes, $firstId, $lastId, $other, &$checkedGroupIds
+                $batch, $groupIds, $groupProbes, $probes, $firstId, $lastId, $other, $requestConnection, &$checkedGroupIds
             ): UserGroupRepository {
                 $observer = $this->createMock(UserGroupRepository::class);
                 $observer->method('getUsageTypesForUpdate')->willReturnCallback(
-                    static function (int $id) use ($production, $groupProbes, $other, &$checkedGroupIds): array {
+                    static function (int $id) use ($production, $groupProbes, $other, $requestConnection, &$checkedGroupIds): array {
+                        if ($checkedGroupIds === []) {
+                            self::markGroupDeletionTransaction($requestConnection);
+                        }
                         $checkedGroupIds[] = $id;
                         $usage = $production->getUsageTypesForUpdate($id);
                         self::assertSame([], $usage);
@@ -854,10 +858,14 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
             }
         );
         $fields = \DI\decorate(
-            function (CustomFieldDataService $production) use ($groupIds, $groupCount, $fieldCount): CustomFieldDataService {
+            function (CustomFieldDataService $production) use (
+                $groupIds, $groupCount, $fieldCount, $groupProbes, $other, $requestConnection
+            ): CustomFieldDataService {
                 $observer = $this->createMock(CustomFieldDataService::class);
                 $observer->expects(self::once())->method('delete')
-                    ->willReturnCallback(static function (array $ids, int $module) use ($production, $groupIds, $groupCount, $fieldCount): void {
+                    ->willReturnCallback(static function (array $ids, int $module) use (
+                        $production, $groupIds, $groupCount, $fieldCount, $groupProbes, $other, $requestConnection
+                    ): void {
                         self::assertEqualsCanonicalizing($groupIds, $ids);
                         self::assertSame(AclActionsInterface::GROUP, $module);
                         $production->delete($ids, $module);
@@ -865,6 +873,10 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
                         self::assertSame(count($groupIds), (int)$groupCount->fetchColumn(), 'Deletion is still uncommitted');
                         $fieldCount->execute([...$ids, $module]);
                         self::assertSame(count($groupIds), (int)$fieldCount->fetchColumn(), 'Cleanup is still uncommitted');
+                        foreach ($groupProbes as $groupId => $references) {
+                            self::assertEmptyGroupReferenceWrites($other, $references, $groupId, 1205);
+                        }
+                        self::assertGroupDeletionTransactionContinues($requestConnection);
                     });
                 return $observer;
             }
@@ -884,6 +896,9 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(0, (int)$groupCount->fetchColumn());
         $fieldCount->execute([...$groupIds, AclActionsInterface::GROUP]);
         self::assertSame(0, (int)$fieldCount->fetchColumn());
+        foreach ($groupProbes as $groupId => $references) {
+            self::assertEmptyGroupReferenceWrites($other, $references, $groupId, null);
+        }
     }
 
     #[Test]

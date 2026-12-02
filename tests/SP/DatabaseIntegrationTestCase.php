@@ -40,6 +40,7 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Database\Ports\DatabaseInterface;
+use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\ItemPreset\Models\ItemPreset as ItemPresetModel;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
@@ -65,6 +66,7 @@ abstract class DatabaseIntegrationTestCase extends IntegrationTestCase
     use DatabaseTrait;
 
     protected DatabaseInterface $db;
+    protected DbStorageHandler $dbStorageHandler;
     protected Context $dbContext;
     protected QueryFactory $queryFactory;
 
@@ -77,7 +79,8 @@ abstract class DatabaseIntegrationTestCase extends IntegrationTestCase
 
         self::loadFixtures();
 
-        $this->db = new Database(getDbHandler(), self::createStub(EventDispatcherInterface::class));
+        $this->dbStorageHandler = getDbHandler();
+        $this->db = new Database($this->dbStorageHandler, self::createStub(EventDispatcherInterface::class));
         $this->queryFactory = new QueryFactory('mysql');
         $this->dbContext = new Stateless();
         $this->dbContext->initialize();

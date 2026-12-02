@@ -118,6 +118,44 @@ trait DatabaseTrait
         ];
     }
 
+    protected static function markGroupDeletionTransaction(PDO $connection): void
+    {
+        Assert::assertTrue($connection->inTransaction(), 'Usage reads must run inside the request transaction');
+        $connection->exec('SAVEPOINT test_group_deletion_usage');
+    }
+
+    protected static function assertGroupDeletionTransactionContinues(PDO $connection): void
+    {
+        Assert::assertTrue($connection->inTransaction(), 'Cleanup must finish inside the request transaction');
+        // A commit or full rollback discards the savepoint even if another transaction begins.
+        $connection->exec('RELEASE SAVEPOINT test_group_deletion_usage');
+    }
+
+    /** @param array<string, PDOStatement> $probes */
+    protected static function assertEmptyGroupReferenceWrites(
+        PDO $connection,
+        array $probes,
+        int $groupId,
+        ?int $expectedError
+    ): void {
+        $foreignKeyChecks = (int)$connection->query('SELECT @@SESSION.foreign_key_checks')->fetchColumn();
+        // Isolate contention on the reference range from the deleted parent row.
+        // The probe connection rolls back every write, including successful writes after commit.
+        $connection->exec('SET SESSION foreign_key_checks = 0');
+        try {
+            $phase = $expectedError === null ? 'after commit' : 'through cleanup';
+            foreach ($probes as $reference => $statement) {
+                Assert::assertSame(
+                    $expectedError,
+                    self::probeLock($connection, $statement, $groupId),
+                    "$reference reference range $phase"
+                );
+            }
+        } finally {
+            $connection->exec('SET SESSION foreign_key_checks = ' . $foreignKeyChecks);
+        }
+    }
+
     protected static function setConnection(): void
     {
         if (!self::$conn) {
