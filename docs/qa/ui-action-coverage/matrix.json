@@ -45322,18 +45322,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CLIENT-DELETE-DISPLAYS-A-SYNTHETIC-ERROR"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CLIENT-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CLIENT-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CLIENT-DELETE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-CLIENT-DELETE-ROW-REJECTION-RUN",
+        "EV-CLIENT-DELETE-ROW-REJECTION-REVIEWED"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8877d25f296a855c963ffa416471c71685ca9dcc"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -45358,16 +45359,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENT-DELETE-ROW-CANCEL-REVIEWED"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-CLIENT-DELETE-ROW-CANCEL-REVIEWED",
+        "EV-CLIENT-DELETE-ROW-CANCEL-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8877d25f296a855c963ffa416471c71685ca9dcc"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -60037,6 +60041,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CLIENT-DELETE-ROW-CANCEL-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 839
+      },
+      "case": "Client delete cancellation preserves the client",
+      "layer": "browser_wiring",
+      "assertions": "Rendered client row binding and confirmation; dismisses the dialog, checks no delete or refresh request after quiet, no success toast, and client ID and name in grid and independent authorized search.",
+      "mocking": "Live fixture; no delete is sent.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING"
       ]
     }
   ],
@@ -114326,6 +114347,78 @@
       "case_titles": [
         "bulk Category delete reconciles a synthetic ERROR outcome"
       ]
+    },
+    {
+      "id": "EV-CLIENT-DELETE-ROW-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "8877d25f296a855c963ffa416471c71685ca9dcc",
+      "test_id": "TEST-CLIENT-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 839
+      },
+      "detail": "Rendered client row binding and confirmation; dismisses the dialog, checks no delete or refresh request after quiet, no success toast, and client ID and name in grid and independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CLIENT-DELETE-ROW-CANCEL-RUN",
+      "type": "local_test_execution",
+      "commit": "8877d25f296a855c963ffa416471c71685ca9dcc",
+      "test_id": "TEST-CLIENT-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-CLIENT-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 839
+      },
+      "detail": "Rendered client row binding and confirmation; dismisses the dialog, checks no delete or refresh request after quiet, no success toast, and client ID and name in grid and independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client delete cancellation preserves the client"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-DELETE-ROW-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "8877d25f296a855c963ffa416471c71685ca9dcc",
+      "test_id": "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CLIENT-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-CLIENT-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 91
+      },
+      "detail": "Rendered row dispatch and confirmation; intercepted synthetic ERROR response, active-tab refresh, error feedback, no success toast, and independent client search. This does not demonstrate a backend rejection or rollback.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client delete displays a synthetic ERROR and reloads the active tab"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-DELETE-ROW-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "8877d25f296a855c963ffa416471c71685ca9dcc",
+      "test_id": "TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-CLIENT-DELETE-DISPLAYS-A-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 91
+      },
+      "detail": "Rendered row dispatch and confirmation; intercepted synthetic ERROR response, active-tab refresh, error feedback, no success toast, and independent client search. This does not demonstrate a backend rejection or rollback.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -122580,32 +122673,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "The reviewed browser delete spec has no successful live write through this binding with an independent absence read. Intercepted responses and direct cleanup requests do not establish that behavior.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -128089,6 +128162,25 @@
       "artifact_sha256": "e8a4de5fe57094ef4654898594ae6368d0007ad92010807ee902a2c5a2948fd1",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.sX5cDu-20261202T122017Z/junit.xml",
       "case_artifact_sha256": "c376ce60fd37a0d20e7fa58520ea0583ed256b49c0376bacfdf41aa2f88f9a2e"
+    },
+    {
+      "id": "RUN-UI-WRITE-CLIENT-DELETE-ROW-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Review rerun on dirty checkout; selected spec only, 20 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. Synthetic ERROR is intercepted, not a live rejection.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.DxmmMX-20261202T131058Z/run-summary.json",
+      "commit": "8877d25f296a855c963ffa416471c71685ca9dcc",
+      "external_run_id": "sp-ui-smoke.DxmmMX-20261202T131058Z",
+      "artifact_sha256": "3a155bbe5f0ab5be37712956128bbb6f2d6f1fe896e2361a3de14eb27f16c402",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.DxmmMX-20261202T131058Z/junit.xml",
+      "case_artifact_sha256": "54bd87c79a3353fa312120d7f695ce10b24f35bcef44ed027e81dd47bbf46d16"
     }
   ],
   "unmapped_routes": [
