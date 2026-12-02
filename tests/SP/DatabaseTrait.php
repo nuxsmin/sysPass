@@ -28,6 +28,7 @@ namespace SP\Tests;
 
 use PDO;
 use PDOException;
+use PDOStatement;
 use PHPUnit\Framework\Assert;
 use SP\Domain\Core\Exceptions\DatabaseException;
 use SP\Domain\Core\Exceptions\QueryException;
@@ -73,6 +74,48 @@ trait DatabaseTrait
         $databaseError = $exception->getPrevious();
         Assert::assertInstanceOf(PDOException::class, $databaseError);
         Assert::assertSame(1205, $databaseError->errorInfo[1] ?? null);
+    }
+
+    protected static function probeLock(PDO $connection, PDOStatement $statement, int $groupId): ?int
+    {
+        $connection->beginTransaction();
+        try {
+            $statement->execute([$groupId]);
+            return null;
+        } catch (PDOException $exception) {
+            return (int)($exception->errorInfo[1] ?? 0);
+        } finally {
+            $connection->rollBack();
+        }
+    }
+
+    protected static function assertProtectedGroupReferenceUnlocked(
+        PDO $connection,
+        PDOStatement $lockingRead,
+        int $groupId
+    ): void {
+        $connection->beginTransaction();
+        try {
+            $lockingRead->execute([$groupId]);
+            Assert::assertSame([$groupId], $lockingRead->fetchAll(PDO::FETCH_COLUMN));
+        } finally {
+            $connection->rollBack();
+        }
+    }
+
+    /** @return array<string, PDOStatement> */
+    protected static function prepareEmptyGroupReferenceProbes(PDO $connection): array
+    {
+        return [
+            'Primary user group' => $connection->prepare('UPDATE User SET userGroupId = ? WHERE id = 4'),
+            'Account sharing' => $connection->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId) VALUES (1, ?)'),
+            'Account ownership' => $connection->prepare('UPDATE Account SET userGroupId = ? WHERE id = 1'),
+            'Secondary membership' => $connection->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (3, ?)'),
+            'Item preset' => $connection->prepare(
+                "INSERT INTO ItemPreset (type, userGroupId, hash) VALUES ('account', ?, 'synthetic-group-gap')"
+            ),
+            'Account history' => $connection->prepare('UPDATE AccountHistory SET userGroupId = ? WHERE id = 3'),
+        ];
     }
 
     protected static function setConnection(): void

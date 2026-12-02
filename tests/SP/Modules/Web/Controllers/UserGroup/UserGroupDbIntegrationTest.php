@@ -101,19 +101,6 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
         ]));
     }
 
-    private static function probeLock(\PDO $connection, \PDOStatement $statement, int $groupId): ?int
-    {
-        $connection->beginTransaction();
-        try {
-            $statement->execute([$groupId]);
-            return null;
-        } catch (\PDOException $exception) {
-            return (int)($exception->errorInfo[1] ?? 0);
-        } finally {
-            $connection->rollBack();
-        }
-    }
-
     /**
      * @param non-empty-list<string> $names
      * @return array{
@@ -122,7 +109,7 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
      *     expectedFields: list<array{moduleId: int, itemId: int, definitionId: int, data: string, key: null}>
      * }
      */
-    private function createDelegatedDeletionFixture(array $names): array
+    private function createDelegatedDeletionFixture(array $names, bool $withMembership = true): array
     {
         $profile = (new ProfileData())->setMgmGroups(true);
         $this->setProfile(2, $profile);
@@ -137,7 +124,9 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
             $group = new UserGroup(['name' => $name, 'description' => self::DELETION_FIXTURE_DESCRIPTION]);
             $id = $groups->create($group)->getLastId();
             $groupNames[$id] = $name;
-            $memberships->add($id, [3]);
+            if ($withMembership) {
+                $memberships->add($id, [3]);
+            }
             $field = [
                 'moduleId' => AclActionsInterface::GROUP, 'itemId' => $id, 'definitionId' => 2, 'data' => $name, 'key' => null,
             ];
@@ -807,79 +796,59 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function batchDeletionLocksEmptyReferenceRanges(): void
+    #[DataProvider('deletionRequests')]
+    public function deletionLocksEmptyReferenceRanges(bool $batch): void
     {
-        $profile = (new ProfileData())->setMgmGroups(true);
-        $this->setProfile(2, $profile);
-        $this->setOrdinaryFixtureUser(2, 2, 2);
-        $repository = $this->fixtures->get(UserGroupRepository::class);
-        $groupIds = [
-            $repository->create(new UserGroup(['name' => 'Synthetic batch group one']))->getLastId(),
-            $repository->create(new UserGroup(['name' => 'Synthetic batch group two']))->getLastId(),
-        ];
-        foreach ($groupIds as $groupId) {
-            $this->fixtures->get(CustomFieldDataService::class)->create(new CustomFieldData([
-                'moduleId' => AclActionsInterface::GROUP, 'itemId' => $groupId, 'definitionId' => 2,
-                'data' => 'Synthetic batch cleanup field',
-            ]));
-        }
-
-        $session = $this->createStub(SessionContext::class);
-        $session->method('isLoggedIn')->willReturn(true);
-        $session->method('getAuthCompleted')->willReturn(true);
-        $session->method('getUserData')->willReturn(new UserDto(id: 2, userProfileId: 2, userGroupId: 2, isAdminApp: false));
-        $session->method('getUserProfile')->willReturn($profile);
-        $session->method('getCSRF')->willReturn(null);
-
+        $names = $batch ? ['Synthetic batch group one', 'Synthetic batch group two'] : ['Synthetic single unused group'];
+        ['session' => $session, 'groupNames' => $groupNames] = $this->createDelegatedDeletionFixture($names, withMembership: false);
+        $groupIds = array_keys($groupNames);
+        $firstId = $groupIds[0];
+        $lastId = $groupIds[array_key_last($groupIds)];
         $other = getDbHandler()->getConnection();
         $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
-        $probes = [
-            $groupIds[0] => [
-                'Primary user group' => $other->prepare('UPDATE User SET userGroupId = ? WHERE id = 4'),
-                'Account sharing' => $other->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId) VALUES (1, ?)'),
-                'Account ownership' => $other->prepare('UPDATE Account SET userGroupId = ? WHERE id = 1'),
-            ],
-            $groupIds[1] => [
-                'Secondary membership' => $other->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (3, ?)'),
-                'Item preset' => $other->prepare("INSERT INTO ItemPreset (type, userGroupId, hash) VALUES ('account', ?, 'synthetic-batch-gap')"),
-                'Account history' => $other->prepare('UPDATE AccountHistory SET userGroupId = ? WHERE id = 3'),
-            ],
-        ];
-        foreach ($probes as $groupId => $references) {
+        $probes = self::prepareEmptyGroupReferenceProbes($other);
+        $groupProbes = $batch
+            ? [$firstId => array_slice($probes, 0, 3), $lastId => array_slice($probes, 3)]
+            : [$firstId => $probes];
+        foreach ($groupProbes as $groupId => $references) {
             foreach ($references as $reference => $statement) {
                 self::assertNull(self::probeLock($other, $statement, $groupId), $reference . ' fixture write before the request');
             }
         }
 
-        $groupCount = $other->prepare('SELECT COUNT(*) FROM UserGroup WHERE id IN (?, ?)');
-        $fieldCount = $other->prepare('SELECT COUNT(*) FROM CustomFieldData WHERE itemId IN (?, ?) AND moduleId = ?');
+        $placeholders = implode(', ', array_fill(0, count($groupIds), '?'));
+        $groupCount = $other->prepare("SELECT COUNT(*) FROM UserGroup WHERE id IN ($placeholders)");
+        $fieldCount = $other->prepare("SELECT COUNT(*) FROM CustomFieldData WHERE itemId IN ($placeholders) AND moduleId = ?");
         $checkedGroupIds = [];
         $groups = \DI\decorate(
-            function (UserGroupRepository $production) use ($groupIds, $probes, $other, &$checkedGroupIds): UserGroupRepository {
+            function (UserGroupRepository $production) use (
+                $batch, $groupIds, $groupProbes, $probes, $firstId, $lastId, $other, &$checkedGroupIds
+            ): UserGroupRepository {
                 $observer = $this->createMock(UserGroupRepository::class);
                 $observer->method('getUsageTypesForUpdate')->willReturnCallback(
-                    static function (int $id) use ($production, $probes, $other, &$checkedGroupIds): array {
+                    static function (int $id) use ($production, $groupProbes, $other, &$checkedGroupIds): array {
                         $checkedGroupIds[] = $id;
                         $usage = $production->getUsageTypesForUpdate($id);
                         self::assertSame([], $usage);
                         // Probe before other authorization reads or the DELETE can acquire locks.
-                        foreach ($probes[$id] as $reference => $statement) {
+                        foreach ($groupProbes[$id] as $reference => $statement) {
                             self::assertSame(1205, self::probeLock($other, $statement, $id), $reference . ' reference range');
                         }
 
                         return $usage;
                     }
                 );
-                $observer->expects(self::once())->method('deleteByIdBatch')
-                    ->willReturnCallback(static function (array $ids) use (
-                        $production, $groupIds, $probes, $other, &$checkedGroupIds
+                $delete = $batch ? $production->deleteByIdBatch(...) : $production->delete(...);
+                $observer->expects(self::once())->method($batch ? 'deleteByIdBatch' : 'delete')
+                    ->willReturnCallback(static function (int|array $target) use (
+                        $delete, $groupIds, $probes, $firstId, $lastId, $other, &$checkedGroupIds
                     ): QueryResult {
-                        self::assertEqualsCanonicalizing($groupIds, $ids);
+                        self::assertEqualsCanonicalizing($groupIds, (array)$target);
                         self::assertEqualsCanonicalizing($groupIds, $checkedGroupIds);
                         // Recheck account sharing and item presets after all authorization reads.
-                        self::assertSame(1205, self::probeLock($other, $probes[$groupIds[0]]['Account sharing'], $groupIds[0]));
-                        self::assertSame(1205, self::probeLock($other, $probes[$groupIds[1]]['Item preset'], $groupIds[1]));
-                        return $production->deleteByIdBatch($ids);
+                        self::assertSame(1205, self::probeLock($other, $probes['Account sharing'], $firstId));
+                        self::assertSame(1205, self::probeLock($other, $probes['Item preset'], $lastId));
+                        return $delete($target);
                     });
                 return $observer;
             }
@@ -893,21 +862,23 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
                         self::assertSame(AclActionsInterface::GROUP, $module);
                         $production->delete($ids, $module);
                         $groupCount->execute($ids);
-                        self::assertSame(2, (int)$groupCount->fetchColumn(), 'Deletion is still uncommitted');
+                        self::assertSame(count($groupIds), (int)$groupCount->fetchColumn(), 'Deletion is still uncommitted');
                         $fieldCount->execute([...$ids, $module]);
-                        self::assertSame(2, (int)$fieldCount->fetchColumn(), 'Cleanup is still uncommitted');
+                        self::assertSame(count($groupIds), (int)$fieldCount->fetchColumn(), 'Cleanup is still uncommitted');
                     });
                 return $observer;
             }
         );
 
-        $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $groupIds], [
+        $route = $batch ? 'userGroup/delete' : 'userGroup/delete/' . $firstId;
+        $payload = $batch ? ['items' => $groupIds] : [];
+        $response = $this->dispatch('post', $route, [], $payload, [
             Context::class => $session,
             SessionContext::class => $session,
             UserGroupRepository::class => $groups,
             CustomFieldDataService::class => $fields,
         ]);
-        $this->assertJsonOk($response, 'Groups deleted');
+        $this->assertJsonOk($response, $batch ? 'Groups deleted' : 'Group deleted');
 
         $groupCount->execute($groupIds);
         self::assertSame(0, (int)$groupCount->fetchColumn());
@@ -917,27 +888,36 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
 
     #[Test]
     #[DataProvider('protectedDeletionReferences')]
-    public function deniedBatchDeletionPreservesGroupsMembershipsAndCustomFieldsUnderContention(
+    public function deniedDeletionPreservesGroupsMembershipsAndCustomFieldsUnderContention(
+        bool $batch,
         string $reference,
         \Closure $seedReference
     ): void
     {
+        $names = $batch ? ['Synthetic removable group', 'Synthetic referenced group'] : ['Synthetic referenced group'];
         ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
-            $this->createDelegatedDeletionFixture(['Synthetic removable group', 'Synthetic referenced group']);
-        [$removableId, $referencedId] = array_keys($groupNames);
+            $this->createDelegatedDeletionFixture($names);
+        $ids = array_keys($groupNames);
+        $referencedId = $ids[array_key_last($ids)];
         $seedReference($this, $referencedId);
 
         $other = getDbHandler()->getConnection();
         $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
-        $lockProbes = [
-            $removableId => $other->prepare('SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = 3 FOR UPDATE'),
-            $referencedId => $other->prepare("SELECT userGroupId FROM `$reference` WHERE userGroupId = ? FOR UPDATE"),
-        ];
+        $lockProbes = [];
+        if ($batch) {
+            $lockProbes[$ids[0]] = $other->prepare(
+                'SELECT userId FROM UserToUserGroup WHERE userGroupId = ? AND userId = 3 FOR UPDATE'
+            );
+        }
+        $referenceProbe = $other->prepare("SELECT userGroupId FROM `$reference` WHERE userGroupId = ? FOR UPDATE");
+        $lockProbes[$referencedId] = $referenceProbe;
         $lockResults = [];
         $observer = \DI\decorate(
-            function (UserGroupRepository $production) use ($reference, $referencedId, $other, $lockProbes, &$lockResults): UserGroupRepository {
+            function (UserGroupRepository $production) use (
+                $batch, $ids, $reference, $referencedId, $other, $lockProbes, &$lockResults
+            ): UserGroupRepository {
                 $repository = $this->createMock(UserGroupRepository::class);
-                $repository->expects(self::exactly(2))->method('getUsageTypesForUpdate')->willReturnCallback(
+                $repository->expects(self::exactly(count($ids)))->method('getUsageTypesForUpdate')->willReturnCallback(
                     static function (int $id) use ($production, $reference, $referencedId, $other, $lockProbes, &$lockResults): array {
                         $usage = $production->getUsageTypesForUpdate($id);
                         if ($id === $referencedId) {
@@ -950,45 +930,33 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
                         return $usage;
                     }
                 );
-                $repository->method('deleteByIdBatch')->willReturnCallback($production->deleteByIdBatch(...));
+                $repository->expects(self::never())->method($batch ? 'deleteByIdBatch' : 'delete');
                 return $repository;
             }
         );
-        $ids = [$removableId, $referencedId];
-        $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+        $path = $batch ? 'userGroup/delete' : "userGroup/delete/$referencedId";
+        $response = $this->dispatch('post', $path, [], $batch ? ['items' => $ids] : [], [
             Context::class => $session,
             SessionContext::class => $session,
             UserGroupRepository::class => $observer,
         ]);
         $this->assertJsonDenied($response, self::DENIED_MESSAGE);
-        self::assertSame([1205, 1205], $lockResults, 'Both fixture rows should stay locked until the batch is denied');
+        self::assertSame(array_fill(0, count($lockProbes), 1205), $lockResults);
+        $this->assertRestoredDeletionRows($other, $groupNames, $expectedFields);
+        self::assertProtectedGroupReferenceUnlocked($other, $referenceProbe, $referencedId);
+    }
 
-        $savedGroups = $other->prepare('SELECT id, name FROM UserGroup WHERE id IN (?, ?) ORDER BY id');
-        $savedGroups->execute($ids);
-        self::assertSame($groupNames, $savedGroups->fetchAll(\PDO::FETCH_KEY_PAIR));
-        $savedMembers = $other->prepare('SELECT userGroupId, userId FROM UserToUserGroup WHERE userGroupId IN (?, ?) ORDER BY userGroupId');
-        $savedMembers->execute($ids);
-        self::assertEquals([[$removableId, 3], [$referencedId, 3]], $savedMembers->fetchAll(\PDO::FETCH_NUM));
-        $savedFields = $other->prepare(
-            'SELECT moduleId, itemId, definitionId, data, `key` FROM CustomFieldData
-             WHERE itemId IN (?, ?) AND moduleId = ? ORDER BY itemId, definitionId'
-        );
-        $savedFields->execute([...$ids, AclActionsInterface::GROUP]);
-        self::assertSame($expectedFields, $savedFields->fetchAll(\PDO::FETCH_ASSOC));
-
-        $other->beginTransaction();
-        try {
-            $lockProbes[$removableId]->execute([$removableId]);
-            self::assertSame(3, (int)$lockProbes[$removableId]->fetchColumn());
-            $lockProbes[$referencedId]->execute([$referencedId]);
-            self::assertSame([$referencedId], $lockProbes[$referencedId]->fetchAll(\PDO::FETCH_COLUMN));
-        } finally {
-            $other->rollBack();
+    /** @return iterable<string, array{bool, string, \Closure(self, int): void}> */
+    public static function protectedDeletionReferences(): iterable
+    {
+        foreach (self::protectedDeletionReferenceFixtures() as $name => $fixture) {
+            yield "single $name" => [false, ...$fixture];
+            yield "batch $name" => [true, ...$fixture];
         }
     }
 
     /** @return iterable<string, array{string, \Closure(self, int): void}> */
-    public static function protectedDeletionReferences(): iterable
+    private static function protectedDeletionReferenceFixtures(): iterable
     {
         yield 'primary user group' => [
             'User', static fn(self $test, int $groupId) => $test->setOrdinaryFixtureUser(4, null, $groupId),

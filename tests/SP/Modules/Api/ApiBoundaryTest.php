@@ -57,6 +57,7 @@ use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\DatabaseConnectionData;
 use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserAuthorizationException;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Ports\UserGroupRepository;
@@ -711,6 +712,90 @@ final class ApiBoundaryTest extends TestCase
     }
 
     #[Test]
+    #[DataProvider('singleGroupDeletionReferences')]
+    public function jsonRpcSingleDeletionLocksReferences(?string $reference, ?string $seedProbe): void
+    {
+        $other = getDbHandler()->getConnection();
+        $unused = $reference === null;
+        [
+            'groupId' => $groupId,
+            'memberId' => $memberId,
+            'token' => $token,
+            'groupName' => $groupName,
+            'fieldData' => $fieldData,
+        ] = $this->seedGroupDeletionFixture($other, withMembership: !$unused);
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $emptyProbes = self::prepareEmptyGroupReferenceProbes($other);
+        if ($unused) {
+            $probes = $emptyProbes;
+        } else {
+            $emptyProbes[$seedProbe]->execute([$groupId]);
+            $probes = [$reference => $other->prepare("SELECT userGroupId FROM `$reference` WHERE userGroupId = ? FOR UPDATE")];
+        }
+        foreach ($probes as $name => $statement) {
+            self::assertNull(self::probeLock($other, $statement, $groupId), $name . ' probe before the request');
+        }
+        $expectedUsage = $unused ? [] : ['UserGroup', $reference];
+        $response = $this->dispatchJsonRpc([
+            'jsonrpc' => '2.0', 'method' => 'userGroup/delete', 'id' => 84,
+            'params' => ['authToken' => $token->getToken(), 'id' => $groupId],
+        ], [
+            UserGroupRepository::class => decorate(
+                function (UserGroupRepository $production) use (
+                    $groupId, $unused, $expectedUsage, $other, $probes
+                ): UserGroupRepository {
+                    $observer = $this->createMock(UserGroupRepository::class);
+                    $observer->method('getById')->willReturnCallback($production->getById(...));
+                    $observer->method('getUsageByUsers')->willReturnCallback($production->getUsageByUsers(...));
+                    $observer->expects(self::once())->method('getUsageTypesForUpdate')->with($groupId)->willReturnCallback(
+                        static function (int $id) use ($production, $expectedUsage, $other, $probes): array {
+                            $usage = $production->getUsageTypesForUpdate($id);
+                            self::assertEqualsCanonicalizing($expectedUsage, $usage);
+                            // Probe as soon as the production usage reads return.
+                            foreach ($probes as $name => $statement) {
+                                self::assertSame(1205, self::probeLock($other, $statement, $id), $name . ' reference lock');
+                            }
+                            return $usage;
+                        }
+                    );
+                    $observer->expects($unused ? self::once() : self::never())->method('delete')->with($groupId)
+                        ->willReturnCallback($production->delete(...));
+                    return $observer;
+                }
+            ),
+        ]);
+
+        self::assertSame(84, $response['json']['id'] ?? null);
+        if ($unused) {
+            self::assertSame(0, $response['json']['result']['resultCode'] ?? null, $response['json']['error']['message'] ?? '');
+            self::assertSame('Group deleted', $response['json']['result']['resultMessage'] ?? null);
+            $group = $other->prepare('SELECT id FROM UserGroup WHERE id = ?');
+            $group->execute([$groupId]);
+            self::assertFalse($group->fetchColumn());
+            $field = $other->prepare('SELECT 1 FROM CustomFieldData WHERE moduleId = ? AND itemId = ?');
+            $field->execute([AclActionsInterface::GROUP, $groupId]);
+            self::assertFalse($field->fetchColumn());
+            return;
+        }
+
+        self::assertSame(UserAuthorizationException::DENIED, $response['json']['error']['code'] ?? null);
+        self::assertSame("You don't have permission to do this operation", $response['json']['error']['message'] ?? null);
+        $this->assertRestoredGroupDeletionRows($other, $groupId, $groupName, $memberId, $fieldData);
+        self::assertProtectedGroupReferenceUnlocked($other, $probes[$reference], $groupId);
+    }
+
+    /** @return iterable<string, array{?string, ?string}> */
+    public static function singleGroupDeletionReferences(): iterable
+    {
+        yield 'empty reference ranges' => [null, null];
+        yield 'primary user group' => ['User', 'Primary user group'];
+        yield 'account sharing' => ['AccountToUserGroup', 'Account sharing'];
+        yield 'account ownership' => ['Account', 'Account ownership'];
+        yield 'item preset' => ['ItemPreset', 'Item preset'];
+        yield 'account history' => ['AccountHistory', 'Account history'];
+    }
+
+    #[Test]
     public function jsonRpcGroupDeletionRestoresRowsAndReleasesLocksWhenCleanupFails(): void
     {
         $other = getDbHandler()->getConnection();
@@ -906,7 +991,7 @@ final class ApiBoundaryTest extends TestCase
     }
 
     /** @return array{groupId: int, memberId: int, token: AuthTokenModel, groupName: string, fieldData: string} */
-    private function seedGroupDeletionFixture(PDO $pdo): array
+    private function seedGroupDeletionFixture(PDO $pdo, bool $withMembership = true): array
     {
         $profiles = $pdo->prepare('INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
         $profiles->execute(['Synthetic API deletion manager', Serde::serialize((new ProfileData())->setMgmGroups(true))]);
@@ -918,7 +1003,9 @@ final class ApiBoundaryTest extends TestCase
         $fieldData = 'Synthetic API cleanup field';
         $pdo->prepare('INSERT INTO UserGroup (name) VALUES (?)')->execute([$groupName]);
         $groupId = (int)$pdo->lastInsertId();
-        $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')->execute([$memberId, $groupId]);
+        if ($withMembership) {
+            $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (?, ?)')->execute([$memberId, $groupId]);
+        }
         $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, 2, ?)')
             ->execute([AclActionsInterface::GROUP, $groupId, $fieldData]);
 
