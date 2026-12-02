@@ -49,76 +49,22 @@ Verify mixed batch outcome, scope of deleted rows and preservation of rejected r
 - Blockers — —
 - Acceptance — Verify mixed batch outcome, scope of deleted rows and preservation of rejected rows. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_db / accounts
-
-### TASK-ACT-POST-ACCOUNTFILE-UPLOAD-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-The action or invoked use case emits upload.accountFile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB, GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js
-- Blockers — —
-- Acceptance — The action or invoked use case emits upload.accountFile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-ACCOUNTFILE-UPLOAD-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence, preservation for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-Authorized multipart dispatch checks OK and an independent file-row count. Extend the remaining requirement only where the cited assertions fall short. File type and role rejections check denial without adding the corresponding file rows. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB, REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Authorized multipart dispatch checks OK and an independent file-row count. Extend the remaining requirement only where the cited assertions fall short. File type and role rejections check denial without adding the corresponding file rows. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_db / accounts/shared
 
-### TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for accountFile/delete
+### TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for accountFile/delete
 
 Resolve the exact missing evidence described for this scenario.
 
-Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountFile, delete.accountFile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE, UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB
+- Traceability — REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB, GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountFile, delete.accountFile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent file queries verify denied rows remain and own-row removal after POST controller dispatch. This does not verify the UI GET boundary. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE, UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Independent file queries verify denied rows remain and own-row removal after POST controller dispatch. This does not verify the UI GET boundary. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / security_review / php_db / administration
-
-### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for accountHistoryManager/restore
-
-Resolve the exact missing evidence described for this scenario.
-
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits restore.accountHistory. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE
-- Traceability — REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/AccountHistoryManager/RestoreController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits restore.accountHistory. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for accountManager/delete
 

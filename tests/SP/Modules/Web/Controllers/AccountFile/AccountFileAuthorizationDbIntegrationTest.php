@@ -65,6 +65,125 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
     private const ONE_PIXEL_PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
     #[Test]
+    public function batchFileDeletionEmitsAggregateAuditAndRejectsMixedAccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccFiles(true)->setAccEdit(true)->setAccView(true);
+        $owner = $this->seedUser($pdo, 'file_batch_audit', 5, $profile);
+        $accountId = $this->seedAccount($pdo, 'Synthetic Batch File Audit', $owner->id, 5);
+        $first = $this->seedAccountFile($pdo, $accountId, 'audit-one.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $second = $this->seedAccountFile($pdo, $accountId, 'audit-two.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $foreignAccount = $this->seedAccount($pdo, 'Synthetic Private File Audit', 1, 1, 1, 0);
+        $foreign = $this->seedAccountFile($pdo, $foreignAccount, 'audit-foreign.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['delete.accountFile.selection']];
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.accountFile.selection' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $state = static function () use ($pdo): string {
+            $rows = array_map('serialize', $pdo->query('SELECT * FROM AccountFile')->fetchAll(PDO::FETCH_ASSOC));
+            sort($rows);
+            return hash('sha256', serialize($rows));
+        };
+        $before = $audit();
+        $stateBefore = $state();
+        $denied = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $foreign]], [], $config);
+        $this->assertJsonDenied($denied, "You don't have permission to access this account");
+        self::assertTrue(hash_equals($stateBefore, $state()), 'Denied batch must preserve file rows');
+        self::assertTrue($before === $audit(), 'Denied batch must preserve audit rows');
+        $success = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $second]], [], $config);
+        $this->assertJsonOk($success, 'Files deleted');
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id IN (' . $first . ',' . $second . ')')->fetchColumn());
+        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $foreign)->fetchColumn());
+        $after = $audit();
+        self::assertCount(count($before) + 1, $after);
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit rows must be unchanged');
+        $event = $after[count($before)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue($event['description'] === 'Files deleted', 'Selection audit records aggregate deletion only');
+    }
+
+    #[Test]
+    public function singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccFiles(true)->setAccEdit(true)->setAccView(true);
+        $owner = $this->seedUser($pdo, 'file_delete_audit', 5, $profile);
+        $accountId = $this->seedAccount($pdo, 'Synthetic File Delete Audit', $owner->id, 5);
+        $id = $this->seedAccountFile($pdo, $accountId, 'audit-delete.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $otherId = $this->seedAccountFile($pdo, $accountId, 'audit-keep.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['delete.accountFile']];
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.accountFile' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $state = static function () use ($pdo): string {
+            $rows = array_map('serialize', $pdo->query('SELECT * FROM AccountFile')->fetchAll(PDO::FETCH_ASSOC));
+            sort($rows);
+            return hash('sha256', serialize($rows));
+        };
+        $before = $audit();
+        $stateBefore = $state();
+        $denied = $this->dispatchAsUser('get', 'accountFile/delete/' . $id, $owner, new ProfileData(), [], [], [], $config);
+        $this->assertJsonDenied($denied, "You don't have permission to do this operation");
+        self::assertTrue(hash_equals($stateBefore, $state()), 'Denied delete must preserve file rows');
+        self::assertTrue($before === $audit(), 'Denied delete must preserve audit rows');
+        $success = $this->dispatchAsUser('get', 'accountFile/delete/' . $id, $owner, $profile, [], [], [], $config);
+        $this->assertJsonOk($success, 'File deleted');
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $id)->fetchColumn());
+        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $otherId)->fetchColumn());
+        $after = $audit();
+        self::assertCount(count($before) + 1, $after);
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit rows must be unchanged');
+        $event = $after[count($before)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue($event['description'] === implode(PHP_EOL, ['File deleted', 'File: ' . $id]), 'Delete audit must identify the file');
+    }
+
+    #[Test]
+    public function uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccFiles(true)->setAccEdit(true);
+        $user = $this->seedUser($pdo, 'file_audit_owner', 5, $profile);
+        $id = $this->seedAccount($pdo, 'Synthetic File Audit', $user->id, 5, 0, 0);
+        $config = ['isFilesEnabled' => true, 'getFilesAllowedMime' => ['text/plain'], 'getFilesAllowedSize' => 2, 'isLogEnabled' => true, 'getLogEvents' => ['upload.accountFile']];
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'upload.accountFile' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $state = static function () use ($pdo): string {
+            $rows = array_map('serialize', $pdo->query('SELECT * FROM AccountFile')->fetchAll(PDO::FETCH_ASSOC));
+            sort($rows);
+            return hash('sha256', serialize($rows));
+        };
+        $before = $audit();
+        $stateBefore = $state();
+        $file = tempnam(TMP_PATH, 'synthetic-upload-');
+        self::assertNotFalse($file);
+        try {
+            file_put_contents($file, 'synthetic file payload');
+            $fields = ['inFile' => ['name' => 'synthetic-audit.txt', 'tmp_name' => $file, 'size' => 22, 'type' => 'text/plain']];
+            $denied = $this->dispatchAsUser('post', 'accountFile/upload/' . $id, $user, new ProfileData(), [], [], $fields, $config);
+            $this->assertJsonDenied($denied, "You don't have permission to do this operation");
+            self::assertTrue(hash_equals($stateBefore, $state()), 'Denied upload must preserve file rows');
+            self::assertTrue($before === $audit(), 'Denied upload must preserve upload audit rows');
+
+            $success = $this->dispatchAsUser('post', 'accountFile/upload/' . $id, $user, $profile, [], [], $fields, $config);
+            $this->assertJsonOk($success, 'File saved');
+            $query = $pdo->prepare('SELECT accountId, name, size, type, extension, content FROM AccountFile WHERE accountId = ? AND name = ?');
+            $query->execute([$id, 'synthetic-audit.txt']);
+            $stored = $query->fetch(PDO::FETCH_ASSOC);
+            self::assertTrue(is_array($stored) && (int)$stored['accountId'] === $id && $stored['name'] === 'synthetic-audit.txt' && (int)$stored['size'] === 22 && $stored['type'] === 'text/plain' && $stored['extension'] === 'TXT' && $stored['content'] === 'synthetic file payload', 'Uploaded file data must match synthetic input');
+            $after = $audit();
+            self::assertCount(count($before) + 1, $after);
+            self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit rows must be unchanged');
+            $event = $after[count($before)];
+            self::assertSame($user->id, (int)$event['userId']);
+            self::assertSame($user->login, $event['login']);
+            self::assertSame('INFO', $event['level']);
+            self::assertTrue(str_contains($event['description'], 'File: synthetic-audit.txt') && str_contains($event['description'], 'Account: Synthetic File Audit') && str_contains($event['description'], 'Client: Google') && str_contains($event['description'], 'Type: text/plain'), 'Upload audit must identify file, account, client and type');
+        } finally {
+            @unlink($file);
+        }
+    }
+
+    #[Test]
     public function anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes(): void
     {
         $pdo = getDbHandler()->getConnection();

@@ -154,125 +154,10 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-ACCOUNTFILE-UPLOAD-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit for accountFile/upload",
-    "description": "The action or invoked use case emits upload.accountFile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFILE-UPLOAD"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-6",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-7"
-    ],
-    "missing": "The action or invoked use case emits upload.accountFile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFile/UploadController.php",
-      "public/js/app-actions.js",
-      "public/js/app-triggers.js",
-      "public/js/app-util.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The action or invoked use case emits upload.accountFile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-ACCOUNTFILE-UPLOAD-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence, preservation for accountFile/upload",
-    "description": "Authorized multipart dispatch checks OK and an independent file-row count. Extend the remaining requirement only where the cited assertions fall short. File type and role rejections check denial without adding the corresponding file rows. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFILE-UPLOAD"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE",
-      "SCN-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB",
-      "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB",
-      "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-      "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN"
-    ],
-    "missing": "Authorized multipart dispatch checks OK and an independent file-row count. Extend the remaining requirement only where the cited assertions fall short. File type and role rejections check denial without adding the corresponding file rows. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFile/UploadController.php",
-      "public/js/app-actions.js",
-      "public/js/app-triggers.js",
-      "public/js/app-util.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Authorized multipart dispatch checks OK and an independent file-row count. Extend the remaining requirement only where the cited assertions fall short.",
-      "File type and role rejections check denial without adding the corresponding file rows. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
-    "title": "Audit, preservation for accountFile/delete",
-    "description": "Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountFile, delete.accountFile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "title": "Audit for accountFile/delete",
+    "description": "Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -287,15 +172,12 @@
       "ACT-GET-ACCOUNTFILE-DELETE"
     ],
     "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTFILE-DELETE-AUDIT",
-      "SCN-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION"
+      "SCN-ACT-GET-ACCOUNTFILE-DELETE-AUDIT"
     ],
     "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB",
-      "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB"
+      "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
     ],
     "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
       "GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
     ],
     "existing_evidence": [
@@ -307,10 +189,12 @@
       "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-6",
       "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-7",
       "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-8",
-      "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
-      "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING-CURRENT"
+      "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+      "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN",
+      "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN"
     ],
-    "missing": "Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.accountFile, delete.accountFile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "missing": "Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_db",
     "module": "accounts/shared",
@@ -330,131 +214,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits delete.accountFile, delete.accountFile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence for accountFile/delete",
-    "description": "Independent file queries verify denied rows remain and own-row removal after POST controller dispatch. This does not verify the UI GET boundary. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE",
-      "UI-NEW-ADMIN-FILE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE",
-      "UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTFILE-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
-      "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS-RUN"
-    ],
-    "missing": "Independent file queries verify denied rows remain and own-row removal after POST controller dispatch. This does not verify the UI GET boundary. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "accounts/shared",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFile/DeleteController.php",
-      "app/modules/web/Presenters/Helpers/Grid/FileGrid.php",
-      "public/js/app-actions.js",
-      "public/js/app-triggers.js",
-      "public/js/app-util.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Independent file queries verify denied rows remain and own-row removal after POST controller dispatch. This does not verify the UI GET boundary. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for accountHistoryManager/restore",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits restore.accountHistory. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT",
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE",
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB",
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-6",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT"
-    ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits restore.accountHistory. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AccountHistoryManager/RestoreController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits restore.accountHistory. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

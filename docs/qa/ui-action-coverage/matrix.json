@@ -30600,18 +30600,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN"
+        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN",
+        "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB",
+        "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB",
@@ -30619,18 +30621,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN"
+        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN",
+        "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB",
+        "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB",
@@ -30638,9 +30642,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-2",
@@ -30648,11 +30654,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB-7",
+        "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB",
+        "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP",
@@ -30718,18 +30725,23 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
-        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS-RUN"
+        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS-RUN",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
@@ -30737,18 +30749,23 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
-        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING-CURRENT"
+        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING-CURRENT",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB",
@@ -30756,9 +30773,12 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-2",
@@ -30767,11 +30787,16 @@
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-7",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-8"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-8",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP",
@@ -36271,18 +36296,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+        "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
@@ -36290,18 +36317,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+        "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB",
@@ -36309,20 +36338,23 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-5",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-6"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB-6",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+        "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-SUCCESS-PHP-HTTP",
@@ -60900,6 +60932,82 @@
         "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 142
+      },
+      "case": "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState",
+      "layer": "php_db",
+      "assertions": "Independent SQL checks synthetic file contents and metadata after upload; denied upload preserves file rows and upload events. One persisted INFO event identifies the actor, file, account, client and type.",
+      "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable synthetic database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 106
+      },
+      "case": "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles",
+      "layer": "php_db",
+      "assertions": "GET deletion removes the targeted file and preserves another; denied GET preserves file rows and audit rows. One persisted INFO event identifies actor and file ID.",
+      "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable synthetic database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "case": "batchFileDeletionEmitsAggregateAuditAndRejectsMixedAccess",
+      "layer": "php_db",
+      "assertions": "Mixed-access POST selection preserves all file rows and selection events; authorized two-file selection removes both and preserves a foreign file. One persisted INFO event identifies the actor and aggregate deletion, without file IDs.",
+      "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable synthetic database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 717
+      },
+      "case": "managerRestorePersistsAuditAndPreservesDeniedState",
+      "layer": "php_db",
+      "assertions": "Denied GET restore preserves account-related tables and audit rows; successful GET independently reads the restored account and retained history. One persisted INFO event identifies actor, history ID, account ID and name.",
+      "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable synthetic database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -116963,6 +117071,166 @@
       "case_titles": [
         "readOnlyAndGlobalSearchUsersNotifyOnlyOwnerRequireNonEmptyReasonAndLeaveGrantsUnchanged"
       ]
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB",
+      "type": "source_inspection",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 142
+      },
+      "detail": "Independent SQL checks synthetic file contents and metadata after upload; denied upload preserves file rows and upload events. One persisted INFO event identifies the actor, file, account, client and type.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-POST-ACCOUNTFILE-UPLOAD-UPLOAD-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-DB-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 142
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "type": "source_inspection",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 106
+      },
+      "detail": "GET deletion removes the targeted file and preserves another; denied GET preserves file rows and audit rows. One persisted INFO event identifies actor and file ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-DB-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 106
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+      "type": "source_inspection",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "detail": "Mixed-access POST selection preserves all file rows and selection events; authorized two-file selection removes both and preserves a foreign file. One persisted INFO event identifies the actor and aggregate deletion, without file IDs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-DB-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchFileDeletionEmitsAggregateAuditAndRejectsMixedAccess"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "type": "source_inspection",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 717
+      },
+      "detail": "Denied GET restore preserves account-related tables and audit rows; successful GET independently reads the restored account and retained history. One persisted INFO event identifies actor, history ID, account ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-HISTORY-RESTORE-DB-20261202",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 717
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "managerRestorePersistsAuditAndPreservesDeniedState"
+      ]
     }
   ],
   "gaps": [
@@ -118177,36 +118445,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Authorized multipart dispatch checks OK and an independent file-row count. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "File type and role rejections check denial without adding the corresponding file rows. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits upload.accountFile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
@@ -118237,32 +118475,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent file queries verify denied rows remain and own-row removal after POST controller dispatch. This does not verify the UI GET boundary. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Compare independent state before and after server rejection, including unintended writes.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
       ],
       "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.accountFile, delete.accountFile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "description": "Single-file audit includes actor and file ID. Selection audit includes actor and an aggregate description; acceptance of its lack of file IDs is pending a contract decision.",
       "blocking_ids": [],
       "security": true
     },
@@ -120903,36 +121121,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Compare independent state before and after server rejection, including unintended writes.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits restore.accountHistory. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -130478,6 +130666,36 @@
       "notes": "Synthetic MariaDB fixture; 1 test, 54 assertions, 1 PHPUnit notice. Database settings supplied through environment.",
       "artifact": ".ai-cli/logs/20261202T201114Z-php-vendor-bin-phpunit-.log",
       "commit": "64eb0989ea56f2a4045e3f2f015aebbefac92661"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-DB-20261202",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState|singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles|batchFileDeletionEmitsAggregateAuditAndRejectsMixedAccess' tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 3 tests, 60 assertions, 3 PHPUnit notices. DB configuration supplied through environment.",
+      "artifact": ".ai-cli/logs/20261202T202024Z-php-vendor-bin-phpunit-.log",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
+    },
+    {
+      "id": "RUN-HISTORY-RESTORE-DB-20261202",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter managerRestorePersistsAuditAndPreservesDeniedState tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 1 tests, 20 assertions, 1 PHPUnit notices. DB configuration supplied through environment.",
+      "artifact": ".ai-cli/logs/20261202T201935Z-php-vendor-bin-phpunit-.log",
+      "commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
     }
   ],
   "unmapped_routes": [

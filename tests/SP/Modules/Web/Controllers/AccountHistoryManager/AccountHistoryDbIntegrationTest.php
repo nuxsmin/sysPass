@@ -714,6 +714,38 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function managerRestorePersistsAuditAndPreservesDeniedState(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmAccounts(true)->setAccView(true)->setAccViewHistory(true)->setAccEdit(true)->setAccEditPass(true);
+        $owner = $this->seedUser($pdo, 'history_restore_audit', 5, $profile);
+        $accountId = 9401;
+        $historyId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic Restored History Audit', $owner->id, 5, 'synthetic-only', 0, 1);
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['restore.accountHistory']];
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'restore.accountHistory' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $before = $audit();
+        $stateBefore = $this->accountStateDigest();
+        $denied = $this->dispatchAsUser('get', 'accountHistoryManager/restore/' . $historyId, $owner, new ProfileData(), [], [], null, $config);
+        $this->assertJsonDenied($denied, self::DENIED_OP);
+        self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied restore must preserve account-related state');
+        self::assertTrue($before === $audit(), 'Denied restore must preserve audit rows');
+        $success = $this->dispatchAsUser('get', 'accountHistoryManager/restore/' . $historyId, $owner, $profile, [], [], null, $config);
+        $this->assertJsonOk($success, 'Account restored');
+        self::assertSame('Synthetic Restored History Audit', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accountId));
+        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $historyId . ' AND accountId = ' . $accountId));
+        $after = $audit();
+        self::assertCount(count($before) + 1, $after);
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit rows must be unchanged');
+        $event = $after[count($before)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        $prefix = 'Account restored' . PHP_EOL . 'Data: ';
+        $data = str_starts_with($event['description'], $prefix) ? json_decode(substr($event['description'], strlen($prefix)), true) : null;
+        self::assertTrue(is_array($data) && (int)($data['id'] ?? 0) === $historyId && (int)($data['accountId'] ?? 0) === $accountId && ($data['name'] ?? null) === 'Synthetic Restored History Audit', 'Restore audit must identify the account history');
+    }
+
+    #[Test]
     public function accountHistoryManagerRestoreHandlesRemovedIdPreservationCollisionDisambiguationAndLiveAcl(): void
     {
         $pdo = getDbHandler()->getConnection();
