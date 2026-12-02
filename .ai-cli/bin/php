@@ -14,6 +14,7 @@
 # Env:
 #   PHP_IMAGE       image to run (default php-testing-composer:latest)
 #   XDEBUG_MODE     passed through; default "off" for speed
+#   PHP_DOCKER_ARGS_FILE  optional file with one Docker run argument per line
 #
 # The image is built from scripts/docker/Dockerfile.php-testing:
 #   make -C scripts/docker build
@@ -32,6 +33,9 @@ if ! "$DOCKER_BIN" image inspect "$PHP_IMAGE" > /dev/null 2>&1; then
 fi
 
 EXTRA_ARGS=()
+if [ -n "${PHP_DOCKER_ARGS_FILE:-}" ]; then
+  mapfile -t EXTRA_ARGS < "$PHP_DOCKER_ARGS_FILE"
+fi
 if [ -n "${PHP_DOCKER_NETWORK:-}" ]; then
   EXTRA_ARGS+=(--network "$PHP_DOCKER_NETWORK")
 fi
@@ -42,11 +46,18 @@ for _var in DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS DB_SOCKET; do
 done
 
 # HOME + XDG caches must be writable (image runs as an unprivileged user).
+REPO_MOUNT=(-v "$REPO_ROOT:$REPO_ROOT")
+for _arg in "${EXTRA_ARGS[@]}"; do
+  if [[ "$_arg" == "$REPO_ROOT:$REPO_ROOT" || "$_arg" == "$REPO_ROOT:$REPO_ROOT:"* ]]; then
+    REPO_MOUNT=()
+    break
+  fi
+done
 exec "$DOCKER_BIN" run --rm \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e XDEBUG_MODE="${XDEBUG_MODE:-off}" \
   ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
-  -v "$REPO_ROOT:$REPO_ROOT" \
+  "${REPO_MOUNT[@]}" \
   -w "$REPO_ROOT" \
   "$PHP_IMAGE" php "$@"

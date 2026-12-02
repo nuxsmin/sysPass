@@ -106,6 +106,10 @@ source .ai-cli/env.sh
   for coverage runs. `tests/phpunit.xml` asks for coverage, so pass
   `--no-coverage` (as CI does) or `XDEBUG_MODE=coverage` to get a clean exit.
 - `PHP_IMAGE` overrides the image.
+- `PHP_DOCKER_ARGS_FILE` optionally names a file containing one additional
+  Docker run argument per line, for isolated networks, environment files and
+  mounts. Treat this file as trusted input and keep secrets in an env file,
+  not in Docker arguments. Docker mutation approval rules still apply.
 - Never prefix commands with `php`, `vendor/bin/...` directly, or composer
   scripts that shell out to `php`: use `"$PHP_BIN" <script>` so the container
   PHP is the interpreter.
