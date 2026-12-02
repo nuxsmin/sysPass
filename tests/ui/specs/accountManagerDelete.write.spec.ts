@@ -373,8 +373,8 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const
   });
 }
 
-for (const outcome of ['ERROR', 'cancel'] as const) {
-test(outcome === 'ERROR' ? 'bulk AccountManager delete sends items[] and reconciles a synthetic ERROR outcome' : 'bulk AccountManager delete cancellation preserves selected accounts', async ({
+for (const outcome of ['ERROR', 'cancel', 'OK'] as const) {
+test(outcome === 'ERROR' ? 'bulk AccountManager delete sends items[] and reconciles a synthetic ERROR outcome' : outcome === 'cancel' ? 'bulk AccountManager delete cancellation preserves selected accounts' : 'bulk AccountManager delete removes selected accounts', async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
@@ -511,7 +511,13 @@ test(outcome === 'ERROR' ? 'bulk AccountManager delete sends items[] and reconci
 
     const response = await responsePromise;
     expect(response.status()).toBe(200);
-    expect(await response.json()).toEqual(envelope);
+    const result = await response.json();
+    if (outcome === 'OK') {
+      expect(result.status).toBe('OK');
+      expect(result.description).toBe('Accounts removed');
+    } else {
+      expect(result).toEqual(envelope);
+    }
 
     await expect.poll(() => refreshes.length).toBe(1);
     const [refresh] = refreshes;
@@ -519,8 +525,16 @@ test(outcome === 'ERROR' ? 'bulk AccountManager delete sends items[] and reconci
     expect(new URL(refresh!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
     expect((await refreshPromise).status()).toBe(200);
 
-    await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
-    await expect(page.locator('.toast-success')).toHaveCount(0);
+    if (outcome === 'OK') {
+      const toast = page.locator('#toast-container .toast-success .toast-message');
+      await expect(toast).toBeVisible();
+      await expect(toast).toHaveText(result.description);
+      await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+      for (const id of stringIds) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+    } else {
+      await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+    }
 
     const searchRead = await page.request.get(
       `/index.php?r=accountManager/search&search=${encodeURIComponent(sharedToken)}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
@@ -529,9 +543,15 @@ test(outcome === 'ERROR' ? 'bulk AccountManager delete sends items[] and reconci
     const searchBody = (await searchRead.json()) as { status: string; data: { html: string } };
     expect(searchBody.status).toBe('OK');
     for (const [index, id] of stringIds.entries()) {
-      expect(searchBody.data.html).toContain(`data-item-id="${id}"`);
-      expect(searchBody.data.html).toContain(names[index]!);
+      if (outcome === 'OK') {
+        expect(searchBody.data.html).not.toContain(`data-item-id="${id}"`);
+        expect(searchBody.data.html).not.toContain(names[index]!);
+      } else {
+        expect(searchBody.data.html).toContain(`data-item-id="${id}"`);
+        expect(searchBody.data.html).toContain(names[index]!);
+      }
     }
+    if (outcome === 'OK') createdIds.length = 0;
   } finally {
     page.off('request', onRequest);
     await page.unroute('**/index.php?**');
