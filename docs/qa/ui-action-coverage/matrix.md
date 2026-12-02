@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 42 additional entries, 232 binding records and 160 resolved controller mappings out of 160 action records.
 
-1348 scenarios, 1348 verification requirements and 497 assertion-mapped test cases.
+1348 scenarios, 1348 verification requirements and 504 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,23 +34,23 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 191 | 1190 | 16.1% | 191 | 428 | 2 | 434 | 135 | 0 | 76 | 82 | 0 |
-| Execution-verified requirements | 191 | 1190 | 16.1% | 191 | 428 | 2 | 434 | 135 | 0 | 76 | 82 | 0 |
+| All requirements | 198 | 1190 | 16.6% | 198 | 426 | 2 | 431 | 133 | 0 | 76 | 82 | 0 |
+| Execution-verified requirements | 198 | 1190 | 16.6% | 198 | 426 | 2 | 431 | 133 | 0 | 76 | 82 | 0 |
 | module / accounts | 75 | 231 | 32.5% | 75 | 83 | 0 | 50 | 23 | 0 | 17 | 2 | 0 |
 | module / accounts/shared | 0 | 24 | 0.0% | 0 | 20 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 110 | 685 | 16.1% | 110 | 210 | 0 | 314 | 51 | 0 | 37 | 57 | 0 |
+| module / administration | 113 | 685 | 16.5% | 113 | 208 | 0 | 313 | 51 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
 | module / shared | 1 | 76 | 1.3% | 1 | 42 | 0 | 17 | 16 | 0 | 12 | 15 | 0 |
-| module / shell | 5 | 79 | 6.3% | 5 | 23 | 2 | 19 | 30 | 0 | 0 | 8 | 0 |
+| module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 1 | 141 | 0.7% | 1 | 76 | 0 | 37 | 27 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 140 | 691 | 20.3% | 140 | 223 | 2 | 270 | 56 | 0 | 0 | 50 | 0 |
+| priority / P1 | 147 | 691 | 21.3% | 147 | 221 | 2 | 267 | 54 | 0 | 0 | 50 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
-| testing_layer / browser_wiring | 134 | 423 | 31.7% | 134 | 35 | 2 | 187 | 65 | 0 | 60 | 30 | 0 |
+| testing_layer / browser_wiring | 141 | 423 | 33.3% | 141 | 33 | 2 | 184 | 63 | 0 | 60 | 30 | 0 |
 | testing_layer / browser_write | 24 | 72 | 33.3% | 24 | 12 | 0 | 36 | 0 | 0 | 16 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 2 | 69 | 2.9% | 2 | 49 | 0 | 18 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 2 | 69 | 2.9% | 2 | 26 | 0 | 41 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 24 | 72 | 33.3% | 24 | 12 | 0 | 36 | 0 | 0 | 16 | 4 | 0 |
-| scenario_type / rejection | 33 | 330 | 10.0% | 33 | 66 | 0 | 111 | 120 | 0 | 30 | 26 | 0 |
+| scenario_type / rejection | 37 | 330 | 11.2% | 37 | 65 | 0 | 110 | 118 | 0 | 30 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,15 +87,15 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 46 | 341 | 13.5% | 46 | 172 | 2 | 113 | 8 | 0 | 30 | 15 | 0 |
+| scenario_type / success | 49 | 341 | 14.4% | 49 | 171 | 2 | 111 | 8 | 0 | 30 | 15 | 0 |
 | scenario_type / transport | 2 | 3 | 66.7% | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 1 | 2 | 50.0% | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 6 | 153 | 3.9% | 6 | 142 | 0 | 5 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 3 | 153 | 2.0% | 3 | 57 | 0 | 30 | 63 | 0 | 0 | 7 | 0 |
-| browser_wiring / success | 39 | 178 | 21.9% | 39 | 24 | 2 | 105 | 8 | 0 | 30 | 8 | 0 |
-| browser_wiring / rejection | 30 | 177 | 16.9% | 30 | 9 | 0 | 81 | 57 | 0 | 30 | 9 | 0 |
+| browser_wiring / success | 42 | 178 | 23.6% | 42 | 23 | 2 | 103 | 8 | 0 | 30 | 8 | 0 |
+| browser_wiring / rejection | 34 | 177 | 19.2% | 34 | 8 | 0 | 80 | 55 | 0 | 30 | 9 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,7 +103,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 168 | 0 | 0 | 0 | 345 | 0 |
+| browser_wiring | 173 | 0 | 0 | 0 | 340 | 0 |
 | browser_write | 33 | 0 | 0 | 0 | 59 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -142,8 +142,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-DRAWER · #notifications-drawer | ACT-GET-NOTIFICATION-INDEX | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-HEADER · #btnPrefs | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-HEADER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-DRAWER · .mdl-layout__drawer [data-onclick="user/showSettings"] | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-DRAWER-REJECTION-BROWSER-WIRING |
-| UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-HEADER · #btnUserPass | ACT-GET-USER-EDITPASS | partial | partial | missing | undefined | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING |
-| UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-DRAWER · .mdl-layout__drawer [data-action-route="user/editPass"] | ACT-GET-USER-EDITPASS | partial | partial | missing | undefined | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING |
+| UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-HEADER · #btnUserPass | ACT-GET-USER-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP |
+| UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-DRAWER · .mdl-layout__drawer [data-action-route="user/editPass"] | ACT-GET-USER-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP |
 | UI-NAV-LOGOUT | shell | UI-NAV-LOGOUT-B-HEADER · header [data-onclick="main/logout"] | ACT-GET-LOGIN-LOGOUT | partial | missing / undefined | execution_only / missing | undefined | partial | P1 | GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-HEADER-REJECTION-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-HEADER-READ-BACK-BROWSER-WRITE |
 | UI-NAV-LOGOUT | shell | UI-NAV-LOGOUT-B-DRAWER · .mdl-layout__drawer [data-onclick="main/logout"] | ACT-GET-LOGIN-LOGOUT | partial | missing / undefined | execution_only / missing | undefined | partial | P1 | GAP-ACT-GET-LOGIN-LOGOUT-SUCCESS-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-REJECTION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-LOGIN-LOGOUT-AUDIT-PHP-DB GAP-UI-NAV-LOGOUT-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-DRAWER-REJECTION-BROWSER-WIRING GAP-UI-NAV-LOGOUT-B-DRAWER-READ-BACK-BROWSER-WRITE |
 | UI-NAV-STATUS-RELEASE | shell | UI-NAV-STATUS-RELEASE-B-STATUS-CHECKRELEASE · `main.getUpdates` when `CHECK_UPDATES` is true | ACT-GET-STATUS-CHECKRELEASE | partial | partial | not_applicable | not_applicable | partial | P3 | GAP-ACT-GET-STATUS-CHECKRELEASE-SUCCESS-PHP-HTTP GAP-ACT-GET-STATUS-CHECKRELEASE-REJECTION-PHP-HTTP GAP-ACT-GET-STATUS-CHECKRELEASE-AUTHORIZATION-PHP-HTTP |
@@ -207,8 +207,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USERGROUP-DELETE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USERPROFILE-DELETE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USERPROFILE-DELETE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB |
-| UI-ADM-USER-EDITPASS | administration | UI-ADM-USER-EDITPASS-B-USER-EDITPASS · `#data-table-tblUsers [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`; `#frmUpdUsrPass` | ACT-GET-USER-EDITPASS | partial | partial | covered | missing | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING |
-| UI-ADM-USER-EDITPASS | administration | UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS · `#data-table-tblUsers [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`; `#frmUpdUsrPass` | ACT-POST-USER-SAVEEDITPASS | partial | partial | partial | partial | partial | P1 | GAP-ACT-POST-USER-SAVEEDITPASS-SUCCESS-PHP-HTTP GAP-ACT-POST-USER-SAVEEDITPASS-REJECTION-PHP-HTTP GAP-ACT-POST-USER-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-USER-SAVEEDITPASS-PERSISTENCE-PHP-DB GAP-ACT-POST-USER-SAVEEDITPASS-PRESERVATION-PHP-DB GAP-ACT-POST-USER-SAVEEDITPASS-AUDIT-PHP-DB GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE |
+| UI-ADM-USER-EDITPASS | administration | UI-ADM-USER-EDITPASS-B-USER-EDITPASS · `#data-table-tblUsers [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`; `#frmUpdUsrPass` | ACT-GET-USER-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP |
+| UI-ADM-USER-EDITPASS | administration | UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS · `#data-table-tblUsers [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`; `#frmUpdUsrPass` | ACT-POST-USER-SAVEEDITPASS | partial | partial | partial | covered | partial | P1 | GAP-ACT-POST-USER-SAVEEDITPASS-SUCCESS-PHP-HTTP GAP-ACT-POST-USER-SAVEEDITPASS-REJECTION-PHP-HTTP GAP-ACT-POST-USER-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-USER-SAVEEDITPASS-PERSISTENCE-PHP-DB GAP-ACT-POST-USER-SAVEEDITPASS-PRESERVATION-PHP-DB GAP-ACT-POST-USER-SAVEEDITPASS-AUDIT-PHP-DB GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CLIENT-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CLIENT-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-CLIENT-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-CLIENT-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-CLIENT-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CLIENT-SAVECREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE |
@@ -858,6 +858,13 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-BATCH-NOTIFICATION-SELECTION-CANCEL | [tests/ui/specs/notificationDelete.write.spec.ts:94](../../../tests/ui/specs/notificationDelete.write.spec.ts#L94) | WRITE | Selects two rows and dismisses confirmation; no delete, list or badge refresh or success toast; independent search confirms both remain. |
 | TEST-BATCH-NOTIFICATION-SELECTION-ERROR | [tests/ui/specs/notificationDelete.write.spec.ts:94](../../../tests/ui/specs/notificationDelete.write.spec.ts#L94) | WRITE | Rendered selection sends both IDs; intercepted synthetic ERROR is displayed without success and refreshes list and badge. Independent search verifies fixtures remain under interception; this does not prove live rollback. |
 | TEST-BATCH-NOTIFICATION-SELECTION-OK | [tests/ui/specs/notificationDelete.write.spec.ts:94](../../../tests/ui/specs/notificationDelete.write.spec.ts#L94) | WRITE | Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read. |
+| TEST-BATCH-USER-PASS-ADMIN-OPEN-ERROR | [tests/ui/specs/userDelete.write.spec.ts:472](../../../tests/ui/specs/userDelete.write.spec.ts#L472) | WRITE | Rendered admin row dispatches the form request; intercepted ERROR is displayed and no password form or success toast appears. |
+| TEST-BATCH-USER-PASS-ADMIN-SAVE-ERROR | [tests/ui/specs/userDelete.write.spec.ts:133](../../../tests/ui/specs/userDelete.write.spec.ts#L133) | WRITE | Rendered form submits password fields that are nonempty and differ from the input; intercepted ERROR displays feedback, leaves the form open and independent authentication checks the existing fixture credential. Interception does not prove a live backend rejection. |
+| TEST-BATCH-USER-PASS-ADMIN-SAVE-OK | [tests/ui/specs/userEditPass.write.spec.ts:81](../../../tests/ui/specs/userEditPass.write.spec.ts#L81) | WRITE | Rendered form sends password fields that are nonempty and differ from the input and checks live OK, success feedback and popup closure; isolated authentication distinguishes old and new credentials. |
+| TEST-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS | [tests/ui/specs/userDelete.write.spec.ts:506](../../../tests/ui/specs/userDelete.write.spec.ts#L506) | WRITE | Rendered drawer control sends the current user ID and checks live OK and the rendered password form binding. |
+| TEST-BATCH-USER-PASS-DRAWER-OPEN-REJECTION | [tests/ui/specs/userDelete.write.spec.ts:535](../../../tests/ui/specs/userDelete.write.spec.ts#L535) | WRITE | Rendered drawer control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection. |
+| TEST-BATCH-USER-PASS-HEADER-OPEN-SUCCESS | [tests/ui/specs/userDelete.write.spec.ts:506](../../../tests/ui/specs/userDelete.write.spec.ts#L506) | WRITE | Rendered header control sends the current user ID and checks live OK and the rendered password form binding. |
+| TEST-BATCH-USER-PASS-HEADER-OPEN-REJECTION | [tests/ui/specs/userDelete.write.spec.ts:535](../../../tests/ui/specs/userDelete.write.spec.ts#L535) | WRITE | Rendered header control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection. |
 
 ## Execution
 
@@ -952,6 +959,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.MS04Jx-20261202T181832Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 32, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.MS04Jx-20261202T181832Z/run-summary.json | Selected spec on dirty checkout; 32 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. |
 | sp-ui-smoke.6T2qZN-20261202T182430Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 33, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.6T2qZN-20261202T182430Z/run-summary.json | Selected spec on dirty checkout; 33 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. |
 | sp-ui-smoke.eBQCaH-20261202T184141Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='itemMetadataDelete.write.spec.ts,notificationDelete.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 43, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.eBQCaH-20261202T184141Z/run-summary.json | Review rerun on dirty checkout; selected two specs, 43 browser cases and 357 harness tests passed. Verified removal of run-owned containers, network, captured database volume and temporary directory. Synthetic ERROR responses do not prove live rollback. |
+| sp-ui-smoke.IxT2wF-20261202T190811Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userDelete.write.spec.ts,userEditPass.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 17, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.IxT2wF-20261202T190811Z/run-summary.json | Selected two specs on dirty checkout; 17 browser cases and 357 harness tests passed after two setup-failed runs. Verified removal of run-owned containers, network, captured database volume and temporary directory. Synthetic ERROR responses do not prove live rejection. |
 
 ## Blockers and limits
 

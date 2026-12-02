@@ -21205,9 +21205,9 @@
       "binding_id": "UI-NAV-USER-PASS-B-HEADER",
       "backend_action_id": "ACT-GET-USER-EDITPASS",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Display the error and leave the password-change form unopened.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "User confirmed intended contract on 2026-12-02; synthetic browser evidence does not establish a live backend rejection."
     },
     {
       "id": "SCN-UI-NAV-USER-PASS-B-DRAWER-SUCCESS",
@@ -21225,9 +21225,9 @@
       "binding_id": "UI-NAV-USER-PASS-B-DRAWER",
       "backend_action_id": "ACT-GET-USER-EDITPASS",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Display the error and leave the password-change form unopened.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "User confirmed intended contract on 2026-12-02; synthetic browser evidence does not establish a live backend rejection."
     },
     {
       "id": "SCN-UI-NAV-LOGOUT-B-HEADER-SUCCESS",
@@ -41517,19 +41517,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-USER-PASS-HEADER-OPEN-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING-5",
+        "EV-BATCH-USER-PASS-HEADER-OPEN-SUCCESS-REVIEWED",
+        "EV-BATCH-USER-PASS-HEADER-OPEN-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b4f80edcc0671fd56518b7fcf382800d961da868"
     },
     {
       "id": "REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING",
@@ -41537,13 +41540,17 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-USER-PASS-HEADER-OPEN-REJECTION"
+      ],
+      "evidence_ids": [
+        "EV-BATCH-USER-PASS-HEADER-OPEN-REJECTION-REVIEWED",
+        "EV-BATCH-USER-PASS-HEADER-OPEN-REJECTION-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "b4f80edcc0671fd56518b7fcf382800d961da868"
     },
     {
       "id": "REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING",
@@ -41551,19 +41558,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING-5",
+        "EV-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS-REVIEWED",
+        "EV-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b4f80edcc0671fd56518b7fcf382800d961da868"
     },
     {
       "id": "REQ-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING",
@@ -41571,13 +41581,17 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-USER-PASS-DRAWER-OPEN-REJECTION"
+      ],
+      "evidence_ids": [
+        "EV-BATCH-USER-PASS-DRAWER-OPEN-REJECTION-REVIEWED",
+        "EV-BATCH-USER-PASS-DRAWER-OPEN-REJECTION-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "b4f80edcc0671fd56518b7fcf382800d961da868"
     },
     {
       "id": "REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING",
@@ -44540,20 +44554,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-BATCH-USER-PASS-ADMIN-OPEN-ERROR"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING-4",
         "EV-AUDIT-REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING-5",
-        "EV-AUDIT-REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING-6"
+        "EV-AUDIT-REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING-6",
+        "EV-BATCH-USER-PASS-ADMIN-OPEN-ERROR-REVIEWED",
+        "EV-BATCH-USER-PASS-ADMIN-OPEN-ERROR-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b4f80edcc0671fd56518b7fcf382800d961da868"
     },
     {
       "id": "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING",
@@ -44561,18 +44578,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES"
+        "TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES",
+        "TEST-BATCH-USER-PASS-ADMIN-SAVE-OK"
       ],
       "evidence_ids": [
         "EV-TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES",
-        "EV-TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES-CURRENT"
+        "EV-TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES-CURRENT",
+        "EV-BATCH-USER-PASS-ADMIN-SAVE-OK-REVIEWED",
+        "EV-BATCH-USER-PASS-ADMIN-SAVE-OK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b4f80edcc0671fd56518b7fcf382800d961da868"
     },
     {
       "id": "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING",
@@ -44580,18 +44599,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERDELETE-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-USERDELETE-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-BATCH-USER-PASS-ADMIN-SAVE-ERROR"
       ],
       "evidence_ids": [
         "EV-TEST-USERDELETE-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-USERDELETE-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-USERDELETE-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-BATCH-USER-PASS-ADMIN-SAVE-ERROR-REVIEWED",
+        "EV-BATCH-USER-PASS-ADMIN-SAVE-ERROR-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b4f80edcc0671fd56518b7fcf382800d961da868"
     },
     {
       "id": "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE",
@@ -60492,6 +60513,125 @@
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-USER-PASS-ADMIN-OPEN-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 472
+      },
+      "case": "admin user password form displays a synthetic opening error",
+      "layer": "browser_wiring",
+      "assertions": "Rendered admin row dispatches the form request; intercepted ERROR is displayed and no password form or success toast appears.",
+      "mocking": "Intercepted synthetic ERROR response.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-USER-PASS-ADMIN-SAVE-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 133
+      },
+      "case": "admin user password save displays a synthetic ERROR and keeps the form open",
+      "layer": "browser_wiring",
+      "assertions": "Rendered form submits password fields that are nonempty and differ from the input; intercepted ERROR displays feedback, leaves the form open and independent authentication checks the existing fixture credential. Interception does not prove a live backend rejection.",
+      "mocking": "Intercepted synthetic ERROR response.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-USER-PASS-ADMIN-SAVE-OK",
+      "locator": {
+        "path": "tests/ui/specs/userEditPass.write.spec.ts",
+        "line": 81
+      },
+      "case": "admin user password save changes a disposable user password and closes the popup",
+      "layer": "browser_wiring",
+      "assertions": "Rendered form sends password fields that are nonempty and differ from the input and checks live OK, success feedback and popup closure; isolated authentication distinguishes old and new credentials.",
+      "mocking": "Live synthetic fixture.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 506
+      },
+      "case": "drawer password control opens the rendered password form",
+      "layer": "browser_wiring",
+      "assertions": "Rendered drawer control sends the current user ID and checks live OK and the rendered password form binding.",
+      "mocking": "Live synthetic fixture.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-USER-PASS-DRAWER-OPEN-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 535
+      },
+      "case": "drawer password control displays a synthetic opening error",
+      "layer": "browser_wiring",
+      "assertions": "Rendered drawer control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection.",
+      "mocking": "Intercepted synthetic ERROR response.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-USER-PASS-HEADER-OPEN-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 506
+      },
+      "case": "header password control opens the rendered password form",
+      "layer": "browser_wiring",
+      "assertions": "Rendered header control sends the current user ID and checks live OK and the rendered password form binding.",
+      "mocking": "Live synthetic fixture.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-BATCH-USER-PASS-HEADER-OPEN-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 535
+      },
+      "case": "header password control displays a synthetic opening error",
+      "layer": "browser_wiring",
+      "assertions": "Rendered header control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection.",
+      "mocking": "Intercepted synthetic ERROR response.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -115661,6 +115801,258 @@
       "case_titles": [
         "notification selection delete OK through the rendered control"
       ]
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-ADMIN-OPEN-ERROR-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-ADMIN-OPEN-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 472
+      },
+      "detail": "Rendered admin row dispatches the form request; intercepted ERROR is displayed and no password form or success toast appears.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-ADMIN-OPEN-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-ADMIN-OPEN-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 472
+      },
+      "detail": "Rendered admin row dispatches the form request; intercepted ERROR is displayed and no password form or success toast appears.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "admin user password form displays a synthetic opening error"
+      ]
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-ADMIN-SAVE-ERROR-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-ADMIN-SAVE-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 133
+      },
+      "detail": "Rendered form submits password fields that are nonempty and differ from the input; intercepted ERROR displays feedback, leaves the form open and independent authentication checks the existing fixture credential. Interception does not prove a live backend rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-ADMIN-SAVE-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-ADMIN-SAVE-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 133
+      },
+      "detail": "Rendered form submits password fields that are nonempty and differ from the input; intercepted ERROR displays feedback, leaves the form open and independent authentication checks the existing fixture credential. Interception does not prove a live backend rejection.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "admin user password save displays a synthetic ERROR and keeps the form open"
+      ]
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-ADMIN-SAVE-OK-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-ADMIN-SAVE-OK",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userEditPass.write.spec.ts",
+        "line": 81
+      },
+      "detail": "Rendered form sends password fields that are nonempty and differ from the input and checks live OK, success feedback and popup closure; isolated authentication distinguishes old and new credentials.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-ADMIN-SAVE-OK-RUN",
+      "type": "local_test_execution",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-ADMIN-SAVE-OK",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/userEditPass.write.spec.ts",
+        "line": 81
+      },
+      "detail": "Rendered form sends password fields that are nonempty and differ from the input and checks live OK, success feedback and popup closure; isolated authentication distinguishes old and new credentials.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "admin user password save changes a disposable user password and closes the popup"
+      ]
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 506
+      },
+      "detail": "Rendered drawer control sends the current user ID and checks live OK and the rendered password form binding.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-DRAWER-OPEN-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 506
+      },
+      "detail": "Rendered drawer control sends the current user ID and checks live OK and the rendered password form binding.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "drawer password control opens the rendered password form"
+      ]
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-DRAWER-OPEN-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-DRAWER-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 535
+      },
+      "detail": "Rendered drawer control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-DRAWER-OPEN-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-DRAWER-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 535
+      },
+      "detail": "Rendered drawer control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "drawer password control displays a synthetic opening error"
+      ]
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-HEADER-OPEN-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-HEADER-OPEN-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 506
+      },
+      "detail": "Rendered header control sends the current user ID and checks live OK and the rendered password form binding.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-HEADER-OPEN-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-HEADER-OPEN-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 506
+      },
+      "detail": "Rendered header control sends the current user ID and checks live OK and the rendered password form binding.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "header password control opens the rendered password form"
+      ]
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-HEADER-OPEN-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-HEADER-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 535
+      },
+      "detail": "Rendered header control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BATCH-USER-PASS-HEADER-OPEN-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "test_id": "TEST-BATCH-USER-PASS-HEADER-OPEN-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "locator": {
+        "path": "tests/ui/specs/userDelete.write.spec.ts",
+        "line": 535
+      },
+      "detail": "Rendered header control sends the current user ID and checks an intercepted synthetic ERROR, error feedback, no success toast and no password form. This does not establish a live backend rejection.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "header password control displays a synthetic opening error"
+      ]
     }
   ],
   "gaps": [
@@ -122465,46 +122857,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-USER-PASS-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-USER-PASS-B-HEADER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-USER-PASS-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-USER-PASS-B-DRAWER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-NAV-LOGOUT-B-HEADER-SUCCESS-BROWSER-WIRING"
@@ -123463,36 +123815,6 @@
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for userProfile/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-USER-EDITPASS-B-USER-EDITPASS-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/editPass in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE",
@@ -129408,6 +129730,25 @@
       "artifact_sha256": "0e0669fd97a570ef96ee56ec1c2d13cef3e16720602be883eff8f6914eb0dc7b",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.eBQCaH-20261202T184141Z/junit.xml",
       "case_artifact_sha256": "5bc4f7093778f681b5418294e7bc9960e7315dfc57c1d236eafe7b9b6d5fc5ce"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-PASSWORD-BATCH",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userDelete.write.spec.ts,userEditPass.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected two specs on dirty checkout; 17 browser cases and 357 harness tests passed after two setup-failed runs. Verified removal of run-owned containers, network, captured database volume and temporary directory. Synthetic ERROR responses do not prove live rejection.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.IxT2wF-20261202T190811Z/run-summary.json",
+      "commit": "b4f80edcc0671fd56518b7fcf382800d961da868",
+      "external_run_id": "sp-ui-smoke.IxT2wF-20261202T190811Z",
+      "artifact_sha256": "cf671094ed55711582fc65aa0dda80bf28ef4b5c93d08ac9626d7013c7da93d2",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.IxT2wF-20261202T190811Z/junit.xml",
+      "case_artifact_sha256": "3bdd87982a2fff396b22c6b0830a67566b22e24051460ac7d4b4ff1b9a458871"
     }
   ],
   "unmapped_routes": [

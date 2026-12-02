@@ -468,3 +468,99 @@ test('bulk User delete removes selected disposable users', async ({ sessionPage:
     tracker.dispose();
   }
 });
+
+test('admin user password form displays a synthetic opening error', async ({ sessionPage: { page, context, session } }) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const id = String(FIXTURE.ids.users.restricted);
+  const envelope = { status: 'ERROR', description: 'Synthetic password form error', messages: [], data: null };
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+    const grid = page.locator('#data-table-tblUsers');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    const control = grid.locator(`tr[data-item-id="${id}"] [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`);
+    await expect(control).toHaveAttribute('data-item-id', id);
+    await page.route('**/index.php?**', async (route) => {
+      if (route.request().method() === 'GET' && new URL(route.request().url()).searchParams.get('r') === `user/editPass/${id}`) {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope) });
+      } else await route.continue();
+    });
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `user/editPass/${id}`);
+    await control.click();
+    const response = await responsePromise;
+    expect(response.status()).toBe(200);
+    expect(new URL(response.url()).searchParams.get('isAjax')).toBe('1');
+    expect(await response.json()).toEqual(envelope);
+    await expect(page.locator('.toast-error').filter({ hasText: envelope.description })).toBeVisible();
+    await expect(page.locator('.toast-success')).toHaveCount(0);
+    await expect(page.locator('#frmUpdUsrPass')).toHaveCount(0);
+  } finally {
+    await page.unroute('**/index.php?**');
+    tracker.dispose();
+  }
+});
+
+for (const location of ['drawer', 'header'] as const) {
+  test(`${location} password control opens the rendered password form`, async ({ sessionPage: { page, context, session } }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    const id = String(FIXTURE.ids.users.admin);
+    try {
+      await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+      if (location === 'drawer') await page.setViewportSize({ width: 800, height: 900 });
+      if (location === 'header') await page.locator('#users-menu-lower-right').click();
+      else await page.locator('.mdl-layout__drawer-button').click();
+      const control = location === 'header' ? page.locator('#btnUserPass') : page.locator('.mdl-layout__drawer [data-onclick="appMgmt/show"][data-action-route="user/editPass"]');
+      await expect(control).toHaveAttribute('data-action-route', 'user/editPass');
+      await expect(control).toHaveAttribute('data-item-id', id);
+      const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `user/editPass/${id}`);
+      await control.click();
+      const response = await responsePromise;
+      expect(response.status()).toBe(200);
+      expect(new URL(response.url()).searchParams.get('isAjax')).toBe('1');
+      expect((await response.json()).status).toBe('OK');
+      const form = page.locator('#frmUpdUsrPass');
+      await expect(form).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'user/savePassword');
+      await expect(form).toHaveAttribute('data-action-route', `user/saveEditPass/${id}`);
+    } finally {
+      tracker.dispose();
+    }
+  });
+}
+
+for (const location of ['drawer', 'header'] as const) {
+  test(`${location} password control displays a synthetic opening error`, async ({ sessionPage: { page, context, session } }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    const id = String(FIXTURE.ids.users.admin);
+    const envelope = { status: 'ERROR', description: 'Synthetic password navigation error', messages: [], data: null };
+    try {
+      await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.accessManager);
+      if (location === 'drawer') await page.setViewportSize({ width: 800, height: 900 });
+      if (location === 'header') await page.locator('#users-menu-lower-right').click();
+      else await page.locator('.mdl-layout__drawer-button').click();
+      const control = location === 'header' ? page.locator('#btnUserPass') : page.locator('.mdl-layout__drawer [data-onclick="appMgmt/show"][data-action-route="user/editPass"]');
+      await expect(control).toHaveAttribute('data-action-route', 'user/editPass');
+      await expect(control).toHaveAttribute('data-item-id', id);
+      await page.route('**/index.php?**', async (route) => {
+        if (route.request().method() === 'GET' && new URL(route.request().url()).searchParams.get('r') === `user/editPass/${id}`) {
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope) });
+        } else await route.continue();
+      });
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+      const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `user/editPass/${id}`);
+      await control.click();
+      const response = await responsePromise;
+      expect(response.status()).toBe(200);
+      expect(new URL(response.url()).searchParams.get('isAjax')).toBe('1');
+      expect(await response.json()).toEqual(envelope);
+      await expect(page.locator('.toast-error').filter({ hasText: envelope.description })).toBeVisible();
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+      await expect(page.locator('#frmUpdUsrPass')).toHaveCount(0);
+    } finally {
+      await page.unroute('**/index.php?**');
+      tracker.dispose();
+    }
+  });
+}
