@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for itemPreset/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for itemPreset/delete in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION
-- Traceability — REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-CANCEL-BROWSER-WIRING, REQ-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/delete in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for itemPreset/delete
 
 Resolve the exact missing evidence described for this scenario.

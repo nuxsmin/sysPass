@@ -479,3 +479,103 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
     }
   });
 }
+
+for (const outcome of ['cancel', 'ERROR'] as const) {
+  test(`bulk Item preset delete reconciles the ${outcome} outcome`, async ({ sessionPage: { page, context, session } }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    const priorities = ['191', '192'];
+    const ids: string[] = [];
+    const refreshes: PlaywrightRequest[] = [];
+    let deletes = 0;
+    let security: { sk: string; csrf: string } | null = null;
+    const message = 'Synthetic bulk item preset error';
+    const onRequest = (request: PlaywrightRequest) => {
+      if (request.method() !== 'GET') return;
+      const action = parseActionRoute(request.url());
+      if (action === 'itemPreset/delete') deletes++;
+      if (action === 'itemManager/index') refreshes.push(request);
+    };
+    try {
+      await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+      security = await page.evaluate(() => {
+        const app = (0, eval)('sysPassApp');
+        return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+      });
+      for (const priority of priorities) {
+        const created = await page.request.post('/index.php?r=itemPreset/saveCreate', {
+          headers: { 'X-CSRF': security.csrf },
+          form: { type: 'session.timeout', user_id: String(FIXTURE.ids.users.admin), ip_address: '127.0.0.1', timeout: '300', priority, sk: security.sk, isAjax: '1' },
+        });
+        expect(created.status()).toBe(200);
+        expect((await created.json()).status).toBe('OK');
+      }
+      await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+      const grid = page.locator('#data-table-tblItemPreset');
+      const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+      const panelId = await panel.getAttribute('id');
+      const tabIndex = await panel.getAttribute('data-tab-index');
+      expect(tabIndex).toBeTruthy();
+      await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+      for (const priority of priorities) {
+        const row = grid.locator('tr').filter({ hasText: 'session.timeout' }).filter({ has: page.locator('td.cell-data', { hasText: new RegExp(`^${priority}$`) }) });
+        await expect(row).toHaveCount(1);
+        const id = await row.getAttribute('data-item-id');
+        expect(id).toMatch(/^\d+$/);
+        ids.push(id!);
+        await row.locator('label.mdl-checkbox').click();
+        await expect(row).toHaveClass(/is-selected/);
+      }
+      const control = panel.locator('[data-onclick="appMgmt/delete"][data-selection="#data-table-tblItemPreset"]');
+      await expect(control).toHaveAttribute('data-action-route', 'itemPreset/delete');
+      if (outcome === 'ERROR') await page.route('**/index.php?**', async (route) => {
+        if (route.request().method() === 'GET' && parseActionRoute(route.request().url()) === 'itemPreset/delete') {
+          await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ERROR', description: message, messages: [], data: null }) });
+        } else await route.continue();
+      });
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+      page.on('request', onRequest);
+      await panel.locator('#menu-tblItemPreset-menu-lower-right').click();
+      await control.click();
+      const dialog = page.locator('#orrsDiag');
+      await expect(dialog.locator('#alert-text')).toBeVisible();
+      if (outcome === 'cancel') {
+        const button = dialog.locator('#negative');
+        const label = await button.innerText();
+        expect(label.trim().length).toBeGreaterThan(0);
+        const since = Date.now();
+        await button.click();
+        await expect(dialog).toBeHidden();
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+        await tracker.waitForQuiet(since);
+        expect(deletes).toBe(0);
+        expect(refreshes).toHaveLength(0);
+        for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveClass(/is-selected/);
+      } else {
+        const responsePromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'itemPreset/delete');
+        const refreshPromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'itemManager/index');
+        await dialog.locator('#positive').click();
+        const response = await responsePromise;
+        const params = new URL(response.url()).searchParams;
+        expect(params.get('isAjax')).toBe('1');
+        expect(params.getAll('items[]').sort()).toEqual([...ids].sort());
+        expect(response.status()).toBe(200);
+        expect(await response.json()).toEqual({ status: 'ERROR', description: message, messages: [], data: null });
+        await expect.poll(() => refreshes.length).toBe(1);
+        expect(new URL(refreshes[0]!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+        expect((await refreshPromise).status()).toBe(200);
+        await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
+      }
+      await expect(page.locator('.toast-success')).toHaveCount(0);
+      const read = await page.request.get(`/index.php?r=itemPreset/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+      expect(read.status()).toBe(200);
+      const body = await read.json();
+      expect(body.status).toBe('OK');
+      for (const id of ids) expect(body.data.html).toContain(`data-item-id="${id}"`);
+    } finally {
+      page.off('request', onRequest);
+      await page.unroute('**/index.php?**');
+      if (security) for (const id of ids) await page.request.get(`/index.php?r=itemPreset/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+      tracker.dispose();
+    }
+  });
+}
