@@ -716,8 +716,8 @@ test('Category delete removes a disposable category through the rendered row', a
   }
 });
 
-for (const outcome of ['cancel', 'OK'] as const) {
-test(outcome === 'cancel' ? 'bulk Category delete cancellation preserves selected categories' : 'bulk Category delete removes selected categories', async ({ sessionPage: { page, context, session } }) => {
+for (const outcome of ['cancel', 'OK', 'ERROR'] as const) {
+test(outcome === 'cancel' ? 'bulk Category delete cancellation preserves selected categories' : outcome === 'OK' ? 'bulk Category delete removes selected categories' : 'bulk Category delete reconciles a synthetic ERROR outcome', async ({ sessionPage: { page, context, session } }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const names = [`E2E CAT A ${suffix}`, `E2E CAT B ${suffix}`];
@@ -762,6 +762,12 @@ test(outcome === 'cancel' ? 'bulk Category delete cancellation preserves selecte
     }
     const control = panel.locator('[data-onclick="appMgmt/delete"][data-selection="#data-table-tblCategories"]');
     await expect(control).toHaveAttribute('data-action-route', 'category/delete');
+    const message = 'Synthetic bulk category error';
+    if (outcome === 'ERROR') await page.route('**/index.php?**', async (route) => {
+      if (route.request().method() === 'GET' && parseActionRoute(route.request().url()) === 'category/delete') {
+        await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'ERROR', description: message, messages: [], data: null }) });
+      } else await route.continue();
+    });
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', onRequest);
     await panel.locator('#menu-tblCategories-menu-lower-right').click();
@@ -791,17 +797,26 @@ test(outcome === 'cancel' ? 'bulk Category delete cancellation preserves selecte
       expect(params.getAll('items[]').sort()).toEqual([...ids].sort());
       expect(response.status()).toBe(200);
       const result = await response.json();
-      expect(result.status).toBe('OK');
-      expect(result.description).toBe('Categories deleted');
+      if (outcome === 'OK') {
+        expect(result.status).toBe('OK');
+        expect(result.description).toBe('Categories deleted');
+      } else {
+        expect(result).toEqual({ status: 'ERROR', description: message, messages: [], data: null });
+      }
       const refreshed = await refreshPromise;
       expect(refreshed.status()).toBe(200);
       expect(new URL(refreshed.url()).searchParams.get('tabIndex')).toBe(tabIndex);
       await expect.poll(() => refreshes).toBe(1);
-      const toast = page.locator('#toast-container .toast-success .toast-message');
-      await expect(toast).toBeVisible();
-      await expect(toast).toHaveText(result.description);
-      await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
-      for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+      if (outcome === 'OK') {
+        const toast = page.locator('#toast-container .toast-success .toast-message');
+        await expect(toast).toBeVisible();
+        await expect(toast).toHaveText(result.description);
+        await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+        for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+      } else {
+        await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
+        await expect(page.locator('.toast-success')).toHaveCount(0);
+      }
     }
     const read = await page.request.get(`/index.php?r=category/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
     expect(read.status()).toBe(200);
@@ -814,6 +829,7 @@ test(outcome === 'cancel' ? 'bulk Category delete cancellation preserves selecte
     if (outcome === 'OK') ids.length = 0;
   } finally {
     page.off('request', onRequest);
+    await page.unroute('**/index.php?**');
     if (security) for (const id of ids) await page.request.get(`/index.php?r=category/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
     tracker.dispose();
   }

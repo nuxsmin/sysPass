@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / browser_wiring / administration
 
-### TASK-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for category/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION
-- Traceability — REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel, rejection for client/delete
 
 Resolve the exact missing evidence described for this scenario.

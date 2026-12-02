@@ -45541,13 +45541,17 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-DELETE-SELECTION-ERROR"
+      ],
+      "evidence_ids": [
+        "EV-CATEGORY-DELETE-SELECTION-ERROR",
+        "EV-CATEGORY-DELETE-SELECTION-ERROR-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "02f177c65cd8a2a733babfe4b1e58f1a89751a89"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -60016,6 +60020,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-DELETE-SELECTION-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 720
+      },
+      "case": "bulk Category delete reconciles a synthetic ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "The rendered selection confirmation sends both IDs in items[], receives synthetic HTTP 200 ERROR, displays error feedback, refreshes the active tab and independently verifies both category IDs remain. This does not establish a live backend rejection.",
+      "mocking": "Intercepted synthetic ERROR with live independent read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -114269,6 +114290,42 @@
       "case_titles": [
         "bulk Category delete removes selected categories"
       ]
+    },
+    {
+      "id": "EV-CATEGORY-DELETE-SELECTION-ERROR",
+      "type": "source_inspection",
+      "commit": "02f177c65cd8a2a733babfe4b1e58f1a89751a89",
+      "test_id": "TEST-CATEGORY-DELETE-SELECTION-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 720
+      },
+      "detail": "The rendered selection confirmation sends both IDs in items[], receives synthetic HTTP 200 ERROR, displays error feedback, refreshes the active tab and independently verifies both category IDs remain. This does not establish a live backend rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-DELETE-SELECTION-ERROR-RUN",
+      "type": "local_test_execution",
+      "commit": "02f177c65cd8a2a733babfe4b1e58f1a89751a89",
+      "test_id": "TEST-CATEGORY-DELETE-SELECTION-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-CATEGORY-DELETE-SELECTION-ERROR",
+      "locator": {
+        "path": "tests/ui/specs/itemMetadataDelete.write.spec.ts",
+        "line": 720
+      },
+      "detail": "The rendered selection confirmation sends both IDs in items[], receives synthetic HTTP 200 ERROR, displays error feedback, refreshes the active tab and independently verifies both category IDs remain. This does not establish a live backend rejection.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Category delete reconciles a synthetic ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -122593,16 +122650,6 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW-SUCCESS-BROWSER-WIRING"
@@ -128023,6 +128070,25 @@
       "artifact_sha256": "a52ceab3de61c95f710ead118fb3e88a720dfaef662f86eb7a26ff73f289d492",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8LwmGk-20261130T182349Z/junit.xml",
       "case_artifact_sha256": "1cede0abd7695650b9103f938c65623ffeee5f8a6600bd4319abeaa7bfc7549a"
+    },
+    {
+      "id": "RUN-UI-WRITE-CATEGORY-DELETE-SELECTION-ERROR",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemMetadataDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 19 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.sX5cDu-20261202T122017Z/run-summary.json",
+      "commit": "02f177c65cd8a2a733babfe4b1e58f1a89751a89",
+      "external_run_id": "sp-ui-smoke.sX5cDu-20261202T122017Z",
+      "artifact_sha256": "e8a4de5fe57094ef4654898594ae6368d0007ad92010807ee902a2c5a2948fd1",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.sX5cDu-20261202T122017Z/junit.xml",
+      "case_artifact_sha256": "c376ce60fd37a0d20e7fa58520ea0583ed256b49c0376bacfdf41aa2f88f9a2e"
     }
   ],
   "unmapped_routes": [
