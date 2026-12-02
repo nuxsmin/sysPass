@@ -46039,18 +46039,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-ERROR"
+        "TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-ERROR",
+        "TEST-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-ERROR",
-        "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-ERROR-CURRENT"
+        "EV-TEST-AUTHTOKENDELETE-WRITE-SPEC-TS-AUTHTOKEN-DELETE-RECONCILES-THE-ERROR-CURRENT",
+        "EV-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED",
+        "EV-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1021b26b3f36db676ff92c226f2f731c512fa639"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE",
@@ -46077,16 +46079,19 @@
       "layer": "browser_wiring",
       "assertion": "Dismiss the actual confirmation and assert no write and no success feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING-2",
+        "EV-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED",
+        "EV-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1021b26b3f36db676ff92c226f2f731c512fa639"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
@@ -59666,6 +59671,40 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "case": "AuthToken delete reconciles the cancel outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same token ID in the grid and independent authorized search.",
+      "mocking": "Live fixture; no delete is sent.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "case": "AuthToken delete reconciles the ERROR outcome",
+      "layer": "browser_wiring",
+      "assertions": "Rendered row confirmation dispatches the token ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved token ID.",
+      "mocking": "Intercepted synthetic ERROR with live independent read.",
+      "real_persistence": false,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -113299,6 +113338,78 @@
       "case_titles": [
         "bulk AccountManager delete sends items[] and reconciles a synthetic ERROR outcome"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED",
+      "type": "source_inspection",
+      "commit": "1021b26b3f36db676ff92c226f2f731c512fa639",
+      "test_id": "TEST-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same token ID in the grid and independent authorized search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "1021b26b3f36db676ff92c226f2f731c512fa639",
+      "test_id": "TEST-AUTHTOKEN-DELETE-ROW-CANCEL-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-AUTHTOKEN-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered row confirmation is dismissed with the negative button; checks cancellation feedback, no delete or refresh request or success toast, and the same token ID in the grid and independent authorized search.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AuthToken delete reconciles the cancel outcome"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "1021b26b3f36db676ff92c226f2f731c512fa639",
+      "test_id": "TEST-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered row confirmation dispatches the token ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved token ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "1021b26b3f36db676ff92c226f2f731c512fa639",
+      "test_id": "TEST-AUTHTOKEN-DELETE-ROW-REJECTION-REVIEWED",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-AUTHTOKEN-DELETE-ROW-FAILURES",
+      "locator": {
+        "path": "tests/ui/specs/authTokenDelete.write.spec.ts",
+        "line": 66
+      },
+      "detail": "Rendered row confirmation dispatches the token ID, receives synthetic HTTP 200 ERROR, shows the error toast, refreshes the active tab and independently reads the preserved token ID.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "AuthToken delete reconciles the ERROR outcome"
+      ]
     }
   ],
   "gaps": [
@@ -121973,32 +122084,12 @@
       "security": true
     },
     {
-      "id": "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-READ-BACK-BROWSER-WRITE"
       ],
       "category": "add_ui_write_test",
       "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW-CANCEL-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The routed delete specs confirm removal. Their positive confirmation, synthetic failure and read-back assertions leave browser dismissal and absence of a write request unverified. A JavaScript cancellation unit does not exercise this rendered binding.",
       "blocking_ids": [],
       "security": true
     },
@@ -127016,6 +127107,25 @@
       "artifact_sha256": "c6231f4159f7292fa67ce804ad7665a3062cf5646b129f3f060ca5e81bda790e",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.c5ShTG-20261202T070423Z/junit.xml",
       "case_artifact_sha256": "40866107ef7388422bd568c5f840602a06568ec8f2774f2f353c71d98ab0cf53"
+    },
+    {
+      "id": "RUN-UI-WRITE-AUTHTOKEN-DELETE-ROW-FAILURES",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenDelete.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit spec selection on dirty checkout; 6 browser cases passed first attempt and 357 harness tests passed. Partial WRITE selection. Verified removal of both containers, network, recorded anonymous database volume and run directory.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.iZIMzi-20261202T081647Z/run-summary.json",
+      "commit": "1021b26b3f36db676ff92c226f2f731c512fa639",
+      "external_run_id": "sp-ui-smoke.iZIMzi-20261202T081647Z",
+      "artifact_sha256": "cde9460b39a04b121bd35f3caf2b9723f5aaa24dbdb0e38d7e25373c07b9093a",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.iZIMzi-20261202T081647Z/junit.xml",
+      "case_artifact_sha256": "32bd6789716ff9c914c7672f7be89b92731bee1429797f993a1b6006d173d085"
     }
   ],
   "unmapped_routes": [

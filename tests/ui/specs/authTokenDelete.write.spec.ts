@@ -1,3 +1,10 @@
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ */
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
@@ -55,15 +62,17 @@ async function createSyntheticToken(
   expect(createdJson.status).toBe('OK');
 }
 
-for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport'] as const).entries()) {
+for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const).entries()) {
   test(`AuthToken delete reconciles the ${outcome} outcome`, async ({
     sessionPage: { page, context, session },
   }) => {
     const tracker = new ActionTracker(page, context, { sessionEstablished: false });
-    const actionId = SINGLE_TOKEN_ACTION_IDS[index]!;
+    const actionId = SINGLE_TOKEN_ACTION_IDS[index % SINGLE_TOKEN_ACTION_IDS.length]!;
     const message = `Synthetic auth token ${outcome}`;
     const refreshes: PlaywrightRequest[] = [];
+    let deletes = 0;
     const onRequest = (request: PlaywrightRequest) => {
+      if (request.method() === 'GET' && parseActionRoute(request.url()) === 'authToken/delete') deletes++;
       if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accessManager/index') {
         refreshes.push(request);
       }
@@ -108,7 +117,7 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport'] as const
 
       const deleteRoute = `authToken/delete/${id}`;
 
-      if (outcome !== 'OK') {
+      if (outcome !== 'OK' && outcome !== 'cancel') {
         await page.route('**/index.php?**', async (route) => {
           const request = route.request();
           if (
@@ -139,9 +148,31 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport'] as const
         nodes.forEach((node) => node.remove()),
       );
       await grid.evaluate((element) => element.setAttribute('data-test-stale-grid', 'true'));
+      if (outcome === 'cancel') page.on('request', onRequest);
       await control.click();
       await expect(page.locator('#orrsDiag #alert-text')).toBeVisible();
 
+      if (outcome === 'cancel') {
+        const dialog = page.locator('#orrsDiag');
+        const cancel = dialog.locator('#negative');
+        const label = await cancel.innerText();
+        expect(label.trim().length).toBeGreaterThan(0);
+        const since = Date.now();
+        await cancel.click();
+        await expect(dialog).toBeHidden();
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(label);
+        await tracker.waitForQuiet(since);
+        expect(deletes).toBe(0);
+        expect(refreshes).toHaveLength(0);
+        await expect(page.locator('.toast-success')).toHaveCount(0);
+        await expect(row).toHaveAttribute('data-item-id', id!);
+        const read = await page.request.get(`/index.php?r=authToken/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+        expect(read.status()).toBe(200);
+        const body = await read.json();
+        expect(body.status).toBe('OK');
+        expect(String(body.data.html).includes(`data-item-id="${id}"`)).toBe(true);
+        return;
+      }
       page.on('request', onRequest);
       const requestPromise = page.waitForRequest(
         (request) =>
