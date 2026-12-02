@@ -480,7 +480,7 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
   });
 }
 
-for (const outcome of ['cancel', 'ERROR'] as const) {
+for (const outcome of ['cancel', 'ERROR', 'OK'] as const) {
   test(`bulk Item preset delete reconciles the ${outcome} outcome`, async ({ sessionPage: { page, context, session } }) => {
     const tracker = new ActionTracker(page, context, { sessionEstablished: false });
     const priorities = ['191', '192'];
@@ -559,18 +559,33 @@ for (const outcome of ['cancel', 'ERROR'] as const) {
         expect(params.get('isAjax')).toBe('1');
         expect(params.getAll('items[]').sort()).toEqual([...ids].sort());
         expect(response.status()).toBe(200);
-        expect(await response.json()).toEqual({ status: 'ERROR', description: message, messages: [], data: null });
+        const result = await response.json();
+        if (outcome === 'OK') {
+          expect(result.status).toBe('OK');
+          expect(result.description).toBe('Values deleted');
+        } else {
+          expect(result).toEqual({ status: 'ERROR', description: message, messages: [], data: null });
+        }
         await expect.poll(() => refreshes.length).toBe(1);
         expect(new URL(refreshes[0]!.url()).searchParams.get('tabIndex')).toBe(tabIndex);
         expect((await refreshPromise).status()).toBe(200);
-        await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
+        if (outcome === 'OK') {
+          const toast = page.locator('#toast-container .toast-success .toast-message');
+          await expect(toast).toBeVisible();
+          await expect(toast).toHaveText(result.description);
+          await expect(page.locator('.toast-error, .toast-warning')).toHaveCount(0);
+          for (const id of ids) await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(0);
+        } else {
+          await expect(page.locator('.toast-error').filter({ hasText: message })).toBeVisible();
+        }
       }
-      await expect(page.locator('.toast-success')).toHaveCount(0);
+      if (outcome !== 'OK') await expect(page.locator('.toast-success')).toHaveCount(0);
       const read = await page.request.get(`/index.php?r=itemPreset/search&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
       expect(read.status()).toBe(200);
       const body = await read.json();
       expect(body.status).toBe('OK');
-      for (const id of ids) expect(body.data.html).toContain(`data-item-id="${id}"`);
+      for (const id of ids) expect(body.data.html.includes(`data-item-id="${id}"`)).toBe(outcome !== 'OK');
+      if (outcome === 'OK') ids.length = 0;
     } finally {
       page.off('request', onRequest);
       await page.unroute('**/index.php?**');
