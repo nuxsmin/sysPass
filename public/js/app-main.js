@@ -367,11 +367,11 @@ sysPass.Main = function () {
 
     // Mostrar mensaje de aviso
     const msg = {
-        ok: function (msg) {
-            toastr.success(msg);
+        ok: function (msg, options) {
+            toastr.success(msg, undefined, options);
         },
-        error: function (msg) {
-            toastr.error(msg);
+        error: function (msg, options) {
+            toastr.error(msg, undefined, options);
         },
         warn: function (msg) {
             toastr.warning(msg);

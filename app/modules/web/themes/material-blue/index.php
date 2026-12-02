@@ -44,6 +44,6 @@ return [
         'toastr.min.css',
         'styles.min.css',
         'management-accessibility.css',
-        'recovery.css'
+        'recovery.min.css'
     ]
 ];

@@ -236,79 +236,119 @@ sysPass.Triggers = function (log) {
         tab.focus();
     };
 
-    const userTotpWrites = new Set();
+    const userTotpWrites = new Map();
+    const resetTotpManagement = function (form) {
+        form.removeAttribute("data-totp-pending");
+        form.querySelectorAll("button[type='submit']").forEach(button => button.removeAttribute("aria-disabled"));
+        form.querySelector("[data-totp-progress]").textContent = "";
+    };
 
     const updateUserTotp = function (button) {
         const controls = button.closest("[data-totp-controls]");
-        const row = controls.closest("[data-totp-row]");
+        const row = controls.closest("tr");
         const panel = row.closest("[role='tabpanel']");
-        const targetId = row.closest("tr").dataset.itemId;
-        if (userTotpWrites.has(targetId) || !window.confirm(button.dataset.confirm)) {
+        const targetId = row.dataset.itemId;
+        if (userTotpWrites.has(targetId)) {
             return;
         }
 
-        const feedback = panel.querySelector("[data-totp-feedback]");
-        const buttons = controls.querySelectorAll("button");
+        const trigger = row.querySelector("[data-totp-trigger]");
+        const form = panel.querySelector("#frmSearchUser");
+        const progress = panel.querySelector("[data-totp-progress]");
         const action = button.dataset.totpAction;
         const login = controls.dataset.login;
-        const hadFocus = document.activeElement === button;
-        userTotpWrites.add(targetId);
-        buttons.forEach(control => control.setAttribute("aria-disabled", "true"));
-        feedback.textContent = controls.dataset.pending;
-
-        const finish = function (result) {
-            userTotpWrites.delete(targetId);
-            if (!panel.isConnected) {
+        const noticeOptions = {escapeHtml: true};
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            Object.assign(noticeOptions, {showDuration: 0, hideDuration: 0});
+        }
+        const confirm = function () {
+            if (userTotpWrites.has(targetId)) {
                 return;
             }
-            buttons.forEach(control => control.removeAttribute("aria-disabled"));
-            const currentRow = panel.querySelector(`tr[data-item-id="${CSS.escape(targetId)}"] [data-totp-row]`);
-            const currentControls = currentRow?.querySelector("[data-totp-controls]");
-            const sameUser = currentControls?.dataset.login === login;
-            const focusLost = hadFocus && !row.isConnected && document.activeElement === document.body;
-            const reset = action === "reset-user";
-            if (result?.status !== 0 || !(reset ? result.data?.resetPending : result.data?.codesRevoked)) {
-                feedback.textContent = controls.dataset.failure;
-                if (sameUser && !panel.hidden && focusLost) {
-                    currentControls.querySelector(`[data-totp-action="${action}"]`).focus();
+            if (!row.isConnected) {
+                sysPassApp.msg.error(controls.dataset.failure, noticeOptions);
+                if (form.isConnected && !panel.hidden) {
+                    (panel.querySelector(`tr[data-item-id="${CSS.escape(targetId)}"] [data-totp-trigger]`)
+                        || form.querySelector('input[type="text"]'))?.focus();
                 }
                 return;
             }
 
-            feedback.textContent = button.dataset.success;
-            sysPassApp.actions.appMgmt.refreshPendingUserSearch(panel.querySelector("#frmSearchUser"));
-            if (!sameUser) {
-                return;
-            }
-            if (reset) {
-                const restoreFocus = !panel.hidden && (currentControls.contains(document.activeElement) || focusLost);
-                const status = currentRow.querySelector("[data-totp-status]");
-                status.textContent = controls.dataset.setupPending;
-                currentControls.remove();
-                if (restoreFocus) {
-                    status.focus();
+            userTotpWrites.set(targetId, panel);
+            trigger.setAttribute("aria-disabled", "true");
+            progress.textContent = trigger.dataset.pending;
+
+            const finish = function (result) {
+                userTotpWrites.delete(targetId);
+                trigger.removeAttribute("aria-disabled");
+                if (!Array.from(userTotpWrites.values()).includes(panel)) {
+                    progress.textContent = "";
                 }
-            } else if (!panel.hidden && focusLost) {
-                currentControls.querySelector('[data-totp-action="revoke-codes"]').focus();
-            }
+
+                const reset = action === "reset-user";
+                if (result?.status !== 0 || !(reset ? result.data?.resetPending : result.data?.codesRevoked)) {
+                    const message = typeof result?.description === "string" && result.description;
+                    sysPassApp.msg.error(message || controls.dataset.failure, noticeOptions);
+                    return;
+                }
+
+                sysPassApp.msg.ok(button.dataset.success, noticeOptions);
+                if (form.isConnected) {
+                    if (reset) {
+                        const currentRow = panel.querySelector(`tr[data-item-id="${CSS.escape(targetId)}"]`);
+                        const currentControls = currentRow?.querySelector("[data-totp-controls]");
+                        if (currentControls?.dataset.login === login) {
+                            const currentTrigger = currentRow.querySelector("[data-totp-trigger]");
+                            const status = currentRow.querySelector("[data-totp-status]");
+                            status.className = "sp-totp-status sp-totp-status--pending";
+                            status.textContent = currentControls.dataset.setupPending;
+                            if (document.activeElement === currentTrigger || currentControls.contains(document.activeElement)) {
+                                status.focus();
+                            }
+                            currentTrigger.remove();
+                            currentControls.remove();
+                        }
+                    }
+                    sysPassApp.actions.appMgmt.refreshUserSearch(form);
+                }
+            };
+
+            const opts = sysPassApp.requests.getRequestOpts();
+            opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
+                r: "login/recovery",
+                isAjax: 1
+            });
+            opts.method = "post";
+            opts.useLoading = false;
+            opts.timeout = 15000;
+            opts.data = {
+                action,
+                csrf: controls.dataset.csrf,
+                targetId,
+                verifiedLogin: login,
+                confirmReset: "yes"
+            };
+            sysPassApp.requests.getActionCall(opts, finish, finish);
         };
 
-        const opts = sysPassApp.requests.getRequestOpts();
-        opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
-            r: "login/recovery",
-            isAjax: 1
+        if (controls.hidePopover && controls.matches(":popover-open")) {
+            controls.hidePopover();
+            trigger.focus();
+        }
+        if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
+            if (window.confirm(button.dataset.confirm)) {
+                confirm();
+            }
+            return;
+        }
+
+        mdlDialog().show({
+            confirmation: true,
+            title: button.textContent.trim(),
+            text: button.dataset.confirm,
+            negative: {title: controls.dataset.cancel},
+            positive: {title: button.dataset.confirmLabel, onClick: confirm}
         });
-        opts.method = "post";
-        opts.useLoading = false;
-        opts.timeout = 15000;
-        opts.data = {
-            action,
-            csrf: controls.dataset.csrf,
-            targetId,
-            verifiedLogin: login,
-            confirmReset: "yes"
-        };
-        sysPassApp.requests.getActionCall(opts, finish, finish);
     };
 
     const bodyHooks = function () {
@@ -332,13 +372,20 @@ sysPass.Triggers = function (log) {
                 e.preventDefault();
                 selectTab(tabs[destinations[e.key]]);
             }
+        }).on("click", "[data-totp-trigger][aria-disabled='true']", function (e) {
+            e.preventDefault();
         }).on("click", "[data-totp-action]", function () {
             updateUserTotp(this);
         }).on("submit", "[data-totp-management]", function (e) {
             const confirmation = e.originalEvent?.submitter?.dataset.confirm;
-            if (confirmation && !window.confirm(confirmation)) {
+            if (this.hasAttribute("data-totp-pending") || (confirmation && !window.confirm(confirmation))) {
                 e.preventDefault();
+                return;
             }
+            this.querySelector("[data-totp-progress]").textContent = this.dataset.pending;
+            this.setAttribute("data-totp-pending", "");
+            this.querySelectorAll("button[type='submit']").forEach(button => button.setAttribute("aria-disabled", "true"));
+            $(window).one("pageshow", () => resetTotpManagement(this));
         }).on("click", "button.btn-action[data-onclick][type='button']" +
             ",li.btn-action[data-onclick]" +
             ",span.btn-action[data-onclick]" +

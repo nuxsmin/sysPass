@@ -36,7 +36,6 @@ use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
-use SP\Modules\Web\Html\DataGrid\UserGridData;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 if (!isset($data)) {
@@ -218,10 +217,10 @@ $index = $index ?? 0;
 </div>
 
 <?php
-$gridData = $data->getData();
-if ($gridData instanceof UserGridData && $gridData->totpCsrf !== null): ?>
-    <div role="status" data-totp-feedback></div>
-<?php endif; ?>
+if (($beforeTableTemplate = $data->getBeforeTableTemplate()) !== null) {
+    include $beforeTableTemplate;
+}
+?>
 
 <div id="data-table-<?php
 echo $data->getId(); ?>">

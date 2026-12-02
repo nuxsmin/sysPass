@@ -38,10 +38,10 @@ use SP\Modules\Web\Controllers\Login\TotpManagementOptions;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
+use SP\Modules\Web\Html\DataGrid\DataGridData;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeader;
-use SP\Modules\Web\Html\DataGrid\UserGridData;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Domain\Database\Dtos\QueryResult;
 
@@ -118,7 +118,14 @@ final class UserGrid extends GridBase
         $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
         $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
         $gridTab->setHeader($this->getHeader());
-        $gridTab->setData($this->getData());
+        $session = $this->context;
+        $csrf = $session instanceof Session ? $this->management->administratorCsrf($session) : null;
+        if ($csrf !== null) {
+            $gridTab->setBeforeTableTemplate('user-totp-progress', 'grid');
+            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_PROPERTIES, 'user-totp-properties', 'grid');
+            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_ACTIONS, 'user-totp-actions', 'grid');
+        }
+        $gridTab->setData($this->getData($csrf));
         $gridTab->setTitle(__('Users'));
 
         return $gridTab;
@@ -143,20 +150,37 @@ final class UserGrid extends GridBase
     /**
      * @throws SPException
      */
-    protected function getData(): UserGridData
+    protected function getData(?string $csrf = null): DataGridData
     {
-        $status = [];
         $session = $this->context;
-        $csrf = $session instanceof Session ? $this->management->administratorCsrf($session) : null;
-        $actorId = null;
+        $gridData = new DataGridData();
         if ($session instanceof Session && $csrf !== null) {
             $actorId = $session->getUserData()->id;
             foreach ($this->queryResult->getDataAsArray() as $user) {
-                $status[$user->id] = $this->totpStatus($user->id);
+                $status = $this->totpStatus($user->id);
+                [$label, $icon] = match ($status) {
+                    'active' => [__('TOTP active'), 'check_circle'],
+                    'inactive' => [__('TOTP inactive'), 'remove_circle_outline'],
+                    'pending' => [__('TOTP setup pending'), null],
+                    'unenrolled' => [__('TOTP not enrolled'), null],
+                    default => [__('TOTP status unavailable'), null],
+                };
+                $gridData->setRowAddition($user->id, DataGridInterface::ROW_SLOT_PROPERTIES, [
+                    'status' => $status,
+                    'label' => $label,
+                    'icon' => $icon,
+                ]);
+
+                if ((int)$user->id !== $actorId && in_array($status, ['active', 'inactive'], true)) {
+                    $gridData->setRowAddition(
+                        $user->id,
+                        DataGridInterface::ROW_SLOT_ACTIONS,
+                        $this->getTotpActions($user->login, $status, $csrf)
+                    );
+                }
             }
         }
 
-        $gridData = new UserGridData($status, $csrf, $actorId);
         $gridData->setDataRowSourceId('id');
         $gridData->addDataRowSource('name');
         $gridData->addDataRowSource('login');
@@ -181,6 +205,40 @@ final class UserGrid extends GridBase
         $gridData->setData($this->queryResult);
 
         return $gridData;
+    }
+
+    private function getTotpActions(string $login, string $status, string $csrf): array
+    {
+        $actions = [];
+        if ($status === 'active') {
+            $actions[] = [
+                'name' => 'revoke-codes',
+                'label' => __('Revoke recovery codes'),
+                'confirmLabel' => __('Revoke codes'),
+                'confirm' => sprintf(__('Existing recovery codes for %s will stop working. Their authenticator will remain active. They can generate replacement codes in Security after signing in with their authenticator.'), $login),
+                'success' => sprintf(__('Recovery codes revoked for %s.'), $login),
+            ];
+        }
+        $actions[] = [
+            'name' => 'reset-user',
+            'label' => __('Reset authenticator'),
+            'confirmLabel' => __('Reset authenticator'),
+            'confirm' => sprintf(__('The authenticator and recovery codes for %s will stop working. Their existing web sessions will end, and they must set up an authenticator at their next sign-in.'), $login),
+            'success' => sprintf(__('Authenticator reset for %s.'), $login),
+        ];
+
+        return [
+            'icon' => 'more_horiz',
+            'title' => __('Security actions'),
+            'label' => sprintf(__('Security actions for %s'), $login),
+            'pending' => __('Updating authenticator recovery…'),
+            'setupPending' => __('TOTP setup pending'),
+            'cancel' => __('Cancel'),
+            'failure' => __('The update could not be confirmed. Refresh the Users results and try again.'),
+            'csrf' => $csrf,
+            'login' => $login,
+            'actions' => $actions,
+        ];
     }
 
     private function totpStatus(int $userId): string

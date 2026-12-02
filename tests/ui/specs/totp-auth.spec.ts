@@ -70,14 +70,28 @@ async function expectRecoveryStylesheets(page: Page): Promise<void> {
       return {
         signed: url.searchParams.get('r') === 'resource/css' && url.searchParams.has('h'),
         status: request?.responseStatus ?? 0,
-        recovery: url.searchParams.get('f')?.split(',').includes('recovery.css') ?? false,
+        recovery: url.searchParams.get('f')?.split(',').includes('recovery.min.css') ?? false,
       };
     })
   )), { message: 'Chromium should fetch both signed CSS bundles' }).toEqual([
     { signed: true, status: 200, recovery: false },
     { signed: true, status: 200, recovery: true },
   ]);
-  await expect(page.locator('.sp-recovery button').first()).toHaveCSS('min-height', '44px');
+  const recoveryButton = page.locator('.sp-recovery button').first();
+  await expect(recoveryButton).toHaveCSS('min-height', '44px');
+  const themedColors = await recoveryButton.evaluate(button => {
+    const inlineStyle = button.getAttribute('style');
+    button.style.setProperty('--sp-accent', 'rgb(35, 51, 74)');
+    button.style.setProperty('--sp-on-accent', 'rgb(248, 249, 250)');
+    const { backgroundColor, color } = getComputedStyle(button);
+    if (inlineStyle === null) {
+      button.removeAttribute('style');
+    } else {
+      button.setAttribute('style', inlineStyle);
+    }
+    return { backgroundColor, color };
+  });
+  expect(themedColors).toEqual({ backgroundColor: 'rgb(35, 51, 74)', color: 'rgb(248, 249, 250)' });
 }
 
 async function openAuthenticatorRecovery(page: Page): Promise<void> {
@@ -400,43 +414,69 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   const pager = users.locator('#frmSearchUser input[name="start"], #frmSearchUser input[name="count"]');
   const initialPage = await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value));
   const revoke = row.getByRole('button', { name: 'Revoke recovery codes' });
-  const controls = row.locator('[data-totp-controls]');
-  const feedback = users.locator('[data-totp-feedback]');
-  await controls.evaluate(element => (element as HTMLElement).dataset.login = 'stale-synthetic-login');
-  page.once('dialog', dialog => dialog.accept());
+  const security = row.getByRole('button', { name: `Security actions for ${DEMO_CREDENTIALS.login}` });
+  const confirmation = page.getByRole('dialog');
+  const cancel = confirmation.getByRole('button', { name: 'Cancel' });
+  const isRecovery = (url: URL) => url.searchParams.get('r') === 'login/recovery';
+  let writes = 0;
+  await page.route(isRecovery, route => {
+    writes++;
+    return route.continue();
+  });
+  await security.focus();
+  await security.press('Enter');
+  await revoke.press('Enter');
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(confirmation.getByRole('button', { name: 'Revoke codes' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(confirmation).toBeHidden();
+  await expect(security).toBeFocused();
+  await security.click();
   await revoke.click();
-  await expect(feedback).toContainText('could not be confirmed');
-  await expect(revoke).toBeFocused();
+  await cancel.click();
+  await expect(confirmation).toBeHidden();
+  await expect(security).toBeFocused();
+  expect(writes).toBe(0);
+  await page.unroute(isRecovery);
+  const controls = row.locator('[data-totp-controls]');
+  const feedback = page.locator('#toast-container');
+  const progress = users.locator('[data-totp-progress]');
+  await expect(progress).toHaveAttribute('role', 'status');
+  await controls.evaluate(element => (element as HTMLElement).dataset.login = 'stale-synthetic-login');
+  await security.click();
+  await revoke.click();
+  await confirmation.getByRole('button', { name: 'Revoke codes' }).click();
+  await expect(feedback.getByText('Recovery verification failed', { exact: true })).toBeVisible();
+  await expect(security).toBeFocused();
   await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
   expect(await pager.evaluateAll(inputs => inputs.map(input => (input as HTMLInputElement).value))).toEqual(initialPage);
   await controls.evaluate((element, login) => (element as HTMLElement).dataset.login = login, DEMO_CREDENTIALS.login);
-  const isRecovery = (url: URL) => url.searchParams.get('r') === 'login/recovery';
   let releaseRequest!: () => void;
   const pendingRequest = new Promise<void>(resolve => { releaseRequest = resolve; });
-  let writes = 0;
   await page.route(isRecovery, async route => {
     writes++;
     await pendingRequest;
     await route.continue();
   });
-  page.once('dialog', dialog => {
-    expect(dialog.message()).toContain(DEMO_CREDENTIALS.login);
-    return dialog.accept();
-  });
   try {
+    await security.click();
     await revoke.click();
-    await expect(feedback).toContainText('Updating authenticator recovery');
-    await expect(revoke).toHaveAttribute('aria-disabled', 'true');
-    await revoke.evaluate((button: HTMLButtonElement) => button.click());
+    await expect(confirmation).toContainText(DEMO_CREDENTIALS.login);
+    await confirmation.getByRole('button', { name: 'Revoke codes' }).click();
+    await expect(security).toHaveAttribute('aria-disabled', 'true');
+    await expect(progress).toHaveText('Updating authenticator recovery…');
+    await controls.locator('[data-totp-action="revoke-codes"]').evaluate((button: HTMLButtonElement) => button.click());
     await expect.poll(() => writes).toBe(1);
   } finally {
     releaseRequest();
   }
   await expect(feedback).toContainText('Recovery codes revoked');
+  await expect(progress).toBeEmpty();
   await page.unroute(isRecovery);
   expect(writes).toBe(1);
   await expect(row.getByText('TOTP active')).toBeVisible();
-  await expect(revoke).toBeFocused();
+  await expect(security).toBeFocused();
   await expect(search).toHaveValue(DEMO_CREDENTIALS.login);
   const isUsersSearch = (url: URL) => url.searchParams.get('r') === 'user/search';
   let releaseSearch!: () => void;
@@ -454,13 +494,12 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   const freshResponse = page.waitForResponse(response => isUsersSearch(new URL(response.url()))
     && response.headers()['x-test-users-snapshot'] !== 'stale');
   const staleResponse = page.waitForResponse(response => response.headers()['x-test-users-snapshot'] === 'stale');
-  page.once('dialog', dialog => {
-    expect(dialog.message()).toContain('must re-enroll');
-    return dialog.accept();
-  });
   try {
+    await security.click();
     await row.getByRole('button', { name: 'Reset authenticator' }).click();
-    await expect(feedback).toContainText('must re-enroll at sign-in');
+    await expect(confirmation).toContainText('set up an authenticator at their next sign-in');
+    await confirmation.getByRole('button', { name: 'Reset authenticator' }).click();
+    await expect(feedback).toContainText('Authenticator reset');
     await (await freshResponse).finished();
   } finally {
     releaseSearch();
@@ -474,6 +513,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await page.locator('#btn-5002').click();
   const inactive = users.locator(`#data-table-tblUsers tr[data-item-id="${FIXTURE.ids.users.restricted}"]`);
   await expect(inactive.getByText('TOTP inactive')).toBeVisible();
+  await inactive.locator('[data-totp-trigger]').click();
   await expect(inactive.getByRole('button', { name: 'Revoke recovery codes' })).toHaveCount(0);
   await expect(inactive.getByRole('button', { name: 'Reset authenticator' })).toBeVisible();
   await openAuthenticatorRecovery(page);

@@ -9,7 +9,7 @@
 
 use SP\Domain\Common\Providers\Html;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
-use SP\Modules\Web\Html\DataGrid\UserGridData;
+use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 if (!isset($data)) {
@@ -17,6 +17,7 @@ if (!isset($data)) {
 }
 
 $dataGridData = $data->getData();
+$rowAdditionTemplates = $data->getRowAdditionTemplates();
 ?>
 
 <!-- Rows -->
@@ -25,6 +26,7 @@ if ($dataGridData->getDataCount() > 0):
     $numFields = count($data->getData()->getDataRowSources());
     foreach ($dataGridData->getData() as $dataIndex => $dataItem):
         $itemId = $dataItem->{$dataGridData->getDataRowSourceId()};
+        $rowAdditions = $dataGridData->getRowAdditions($itemId);
         ?>
         <tr data-item-id="<?php echo $itemId; ?>">
             <?php
@@ -74,8 +76,11 @@ if ($dataGridData->getDataCount() > 0):
                         endif; ?>
                     <?php
                     endforeach; ?>
-                    <?php if ($dataGridData instanceof UserGridData && isset($dataGridData->totpStatus[$itemId])) {
-                        include __DIR__ . '/user-totp-properties.inc';
+                    <?php
+                    $slot = DataGridInterface::ROW_SLOT_PROPERTIES;
+                    if (isset($rowAdditions[$slot], $rowAdditionTemplates[$slot])) {
+                        $rowAddition = $rowAdditions[$slot];
+                        include $rowAdditionTemplates[$slot];
                     } ?>
                 </td>
             <?php
@@ -129,6 +134,12 @@ if ($dataGridData->getDataCount() > 0):
                             endif; ?>
                         <?php
                         endforeach; ?>
+                        <?php
+                        $slot = DataGridInterface::ROW_SLOT_ACTIONS;
+                        if (isset($rowAdditions[$slot], $rowAdditionTemplates[$slot])) {
+                            $rowAddition = $rowAdditions[$slot];
+                            include $rowAdditionTemplates[$slot];
+                        } ?>
                     </div>
                 </td>
             <?php

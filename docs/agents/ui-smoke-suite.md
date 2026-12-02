@@ -63,6 +63,11 @@ All selections exercise both authenticator and recovery codes and open
 notice and the one-time code page's **Back to Security** link.
 In **Access Management → Users**, they check the enrolled User's TOTP status,
 CSRF before visiting Security, stale login rejection, codes-only revocation and full reset.
+The spec opens the row's Security actions with the keyboard, checks initial
+Cancel focus and focus containment, and verifies that Escape and Cancel send
+no recovery request. It checks that the loading status contains progress text
+while the request is pending and clears after completion. It checks success
+and failure notifications in the existing toast container.
 The test holds a pre-reset search response until after the replacement read. The flow checks
 that feedback, focus and the current search stay in the Users view and then
 signs the reset User in through restricted enrollment.
@@ -71,8 +76,10 @@ the test-only jsQR dependency and confirms the displayed seed with a TOTP code.
 It also checks that the QR code and recovery-code pages contain no scripts and
 that the script restriction is present.
 The Web integration tests fetch the signed stylesheets from the enrollment
-page, and the browser spec verifies that Chromium loads and parses them
-during the pending challenge and enrollment.
+page, and the browser spec verifies that Chromium loads and parses the
+stylesheet bundle, including `recovery.min.css`, during the pending challenge
+and enrollment. It also checks that the recovery button's computed background
+and text colors follow runtime theme token overrides.
 The trusted HTTP selection also checks automatic login,
 disabled-user denial, sign-out from a pending challenge and full-session
 sign-out with and without TOTP. These sign-out paths return to a login page

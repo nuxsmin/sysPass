@@ -16,16 +16,18 @@ $canReplace = in_array('start', $options['actions'], true);
     <p><?= $escape(__('You signed in with a recovery code. Replace your authenticator or regenerate your recovery codes.')) ?></p>
 <?php endif; ?>
 <?php if ($canRegenerate || $canReplace): ?>
-    <form method="post" action="index.php?r=login/recovery" data-totp-management>
+    <form method="post" action="index.php?r=login/recovery" data-totp-management
+          data-pending="<?= $escape(__('Updating authenticator recovery…')) ?>">
         <input type="hidden" name="csrf" value="<?= $escape($options['csrf']) ?>">
+        <div role="status" class="sp-totp-progress" data-totp-progress></div>
         <?php if ($canRegenerate): ?>
             <p><?= $escape(__('If you regenerate recovery codes, all existing recovery codes will stop working.')) ?></p>
-            <button type="submit" class="mdl-button mdl-js-button mdl-button--raised"
+            <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
                     name="action" value="regenerate"
                     data-confirm="<?= $escape(__('Regenerate recovery codes and invalidate the existing codes?')) ?>"><?= $escape(__('Regenerate recovery codes')) ?></button>
         <?php endif; ?>
         <?php if ($canReplace): ?>
-            <button type="submit" class="mdl-button mdl-js-button mdl-button--raised"
+            <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
                     name="action" value="start"><?= $escape(__('Replace authenticator')) ?></button>
         <?php endif; ?>
     </form>

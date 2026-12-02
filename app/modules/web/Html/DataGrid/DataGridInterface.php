@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -36,6 +36,9 @@ use SP\Modules\Web\Html\DataGrid\Layout\DataGridPagerInterface;
  */
 interface DataGridInterface
 {
+    public const ROW_SLOT_PROPERTIES = 'properties';
+    public const ROW_SLOT_ACTIONS = 'actions';
+
     public function setId(string $id);
 
     public function getId(): string;
@@ -92,6 +95,11 @@ interface DataGridInterface
      * Devolver la plantilla utilizada para el paginador
      */
     public function getDataPagerTemplate(): ?string;
+
+    public function getBeforeTableTemplate(): ?string;
+
+    /** @return array{properties?: string, actions?: string} */
+    public function getRowAdditionTemplates(): array;
 
     /**
      * Establcer la plantilla utilizada para los datos de la consulta

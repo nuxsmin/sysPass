@@ -2139,11 +2139,8 @@ sysPass.Actions = function (log) {
 
             grid.search($obj);
         },
-        refreshPendingUserSearch: function (form) {
-            const pending = userGridReads.get(form);
-            if (pending) {
-                grid.search($(form), pending.data);
-            }
+        refreshUserSearch: function (form) {
+            grid.search($(form), userGridReads.get(form)?.data);
         },
         nav: function ($obj) {
             log.info("appMgmt:nav");
@@ -2449,7 +2446,6 @@ sysPass.Actions = function (log) {
                     if (userGridReads.get(form) !== read) {
                         return;
                     }
-                    userGridReads.delete(form);
                     if (!form.isConnected) {
                         return;
                     }
@@ -2461,13 +2457,13 @@ sysPass.Actions = function (log) {
                     const itemId = $target[0].contains(focused)
                         ? focused.closest("tr[data-item-id]")?.dataset.itemId
                         : null;
-                    const action = focused?.dataset?.totpAction;
+                    const securityFocus = focused.closest("[data-totp-trigger], [data-totp-controls]");
                     $target.html(json.data.html);
                     componentHandler.upgradeDom();
-                    if (itemId && (action || focused.hasAttribute("data-totp-status"))) {
+                    if (itemId && (securityFocus || focused.hasAttribute("data-totp-status"))) {
                         const row = $target[0].querySelector(`tr[data-item-id="${CSS.escape(itemId)}"]`);
-                        const control = action && row?.querySelector(`[data-totp-action="${CSS.escape(action)}"]`);
-                        (control || row?.querySelector("[data-totp-status]"))?.focus();
+                        const control = securityFocus && row?.querySelector("[data-totp-trigger]");
+                        (control || row?.querySelector("[data-totp-status]") || form.querySelector('input[type="text"]'))?.focus();
                     }
                 };
                 opts.useLoading = false;
