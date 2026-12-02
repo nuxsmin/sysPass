@@ -1131,6 +1131,60 @@ final class UserGroupDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function batchDeletionRollsBackWhenGroupDeleteTimesOut(): void
+    {
+        ['session' => $session, 'groupNames' => $groupNames, 'expectedFields' => $expectedFields] =
+            $this->createDelegatedDeletionFixture(['Synthetic DELETE timeout one', 'Synthetic DELETE timeout two']);
+        $ids = array_keys($groupNames);
+        $this->db->runQueryRaw('SET SESSION innodb_lock_wait_timeout = 1');
+        $other = getDbHandler()->getConnection();
+        $other->exec('SET SESSION innodb_lock_wait_timeout = 1');
+        $groupLock = $other->prepare('SELECT id FROM UserGroup WHERE id = ? FOR UPDATE');
+        $groups = \DI\decorate(
+            function (UserGroupRepository $production) use ($ids): UserGroupRepository {
+                $observer = $this->createMock(UserGroupRepository::class);
+                $observer->method('getUsageTypesForUpdate')->willReturnCallback($production->getUsageTypesForUpdate(...));
+                $observer->expects(self::once())->method('deleteByIdBatch')->willReturnCallback(
+                    static function (array $deletedIds) use ($production, $ids): never {
+                        self::assertEqualsCanonicalizing($ids, $deletedIds);
+                        try {
+                            $production->deleteByIdBatch($deletedIds);
+                            self::fail('MariaDB should reject the batch DELETE while the second connection holds the group lock');
+                        } catch (QueryException $exception) {
+                            self::assertQueryLockWaitTimeout($exception);
+                            throw $exception;
+                        }
+                    }
+                );
+                return $observer;
+            }
+        );
+        $fields = $this->createMock(CustomFieldDataService::class);
+        $fields->expects(self::never())->method('delete');
+
+        $other->beginTransaction();
+        try {
+            $groupLock->execute([$ids[1]]);
+            self::assertSame($ids[1], $groupLock->fetchColumn());
+            $groupLock->closeCursor();
+            $response = $this->dispatch('post', 'userGroup/delete', [], ['items' => $ids], [
+                Context::class => $session,
+                SessionContext::class => $session,
+                UserGroupRepository::class => $groups,
+                CustomFieldDataService::class => $fields,
+            ]);
+        } finally {
+            $other->rollBack();
+        }
+
+        $this->assertResponseWasDispatched($response);
+        $json = $this->decodeJson($response['body']);
+        self::assertSame('ERROR', $json['status'] ?? null);
+        self::assertIsString($json['description'] ?? null);
+        $this->assertRestoredDeletionRows($other, $groupNames, $expectedFields);
+    }
+
+    #[Test]
     public function managerCanAddMemberToAnotherGroupWhenManagerOwnsItsAccount(): void
     {
         $pdo = getDbHandler()->getConnection();

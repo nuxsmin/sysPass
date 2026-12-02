@@ -65,7 +65,12 @@ trait DatabaseTrait
     {
         $queryError = $exception->getPrevious();
         Assert::assertInstanceOf(QueryException::class, $queryError);
-        $databaseError = $queryError->getPrevious();
+        self::assertQueryLockWaitTimeout($queryError);
+    }
+
+    protected static function assertQueryLockWaitTimeout(QueryException $exception): void
+    {
+        $databaseError = $exception->getPrevious();
         Assert::assertInstanceOf(PDOException::class, $databaseError);
         Assert::assertSame(1205, $databaseError->errorInfo[1] ?? null);
     }
