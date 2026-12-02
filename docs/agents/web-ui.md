@@ -9,6 +9,23 @@ for visual design and [ADR-0011](../adr/0011-keep-server-side-rendering-with-an-
 for rendering architecture. Verify the affected route and binder in source
 before applying accepted routing or rendering migration targets.
 
+## Reuse existing theme components
+
+1. **Find a shipped reference.** Prefer a shared component for the same
+   interaction in the active theme. Otherwise, look for a comparable control
+   on the same screen, then on a similar screen. If no suitable reference
+   exists, use the theme's existing components and layout conventions and
+   document the choice.
+2. **Reuse the full pattern.** Use shipped templates as the source of truth
+   for structure, styling, layout and initialization. Preserve the affected
+   control's semantics, accessibility, validation and behavior.
+3. **Verify the result in the browser.** Compare the changed control with its
+   reference at desktop and narrow widths. Check alignment, spacing, keyboard
+   focus and applicable validation states. If the region is replaced
+   asynchronously, check the control again after replacement. Record the
+   reference or chosen theme conventions and the checks performed in the
+   handoff.
+
 ## Choose the scope of each update
 
 | User interaction | Expected behavior |
