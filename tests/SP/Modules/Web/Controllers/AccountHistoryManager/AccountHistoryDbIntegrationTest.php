@@ -923,6 +923,36 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function managerDeleteGetRejectsLinkedParentForRowAndSelection(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmAccounts(true)->setAccView(true)->setAccDelete(true);
+        $owner = $this->seedUser($pdo, 'account_delete_parent', 5, $profile);
+        $parent = $this->seedAccount($pdo, 'Synthetic Parent', $owner->id, 5);
+        $this->seedAccountWithParent($pdo, 'Synthetic Child', $owner->id, 5, $parent);
+        $unrelated = $this->seedAccount($pdo, 'Synthetic Deletable Account', $owner->id, 5);
+        $stateBefore = $this->accountStateDigest();
+
+        foreach ([
+            ['accountManager/delete/' . $parent, []],
+            ['accountManager/delete', ['items' => [$unrelated, $parent]]],
+        ] as [$route, $query]) {
+            $result = $this->dispatchAsUser('get', $route, $owner, $profile, $query);
+            $json = json_decode($result['body'], true);
+            self::assertSame(500, $result['code']);
+            self::assertTrue(
+                ($json['status'] ?? null) === 'ERROR'
+                    && ($json['description'] ?? null) === 'Error while deleting the account',
+                'GET deletion must report the linked-parent business error'
+            );
+            self::assertTrue(
+                hash_equals($stateBefore, $this->accountStateDigest()),
+                'Linked-parent rejection must preserve all account state'
+            );
+        }
+    }
+
+    #[Test]
     public function bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup(): void
     {
         $pdo = getDbHandler()->getConnection();

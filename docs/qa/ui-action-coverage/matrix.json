@@ -34514,22 +34514,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN",
-        "TEST-ACT-GET-AUTHTOKEN-DELETE-GET-20261203"
+        "TEST-ACT-GET-AUTHTOKEN-DELETE-GET-20261203",
+        "TEST-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN",
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN-RUN",
         "EV-ACT-GET-AUTHTOKEN-DELETE-GET-20261203-AUTHORIZATION-PHP-HTTP",
-        "EV-ACT-GET-AUTHTOKEN-DELETE-GET-20261203-RUN"
+        "EV-ACT-GET-AUTHTOKEN-DELETE-GET-20261203-RUN",
+        "EV-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203",
+        "EV-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "assessment_commit": "57da0a4de8ec4b1c30c4138b9c3b0497f91c821b"
+      "gap_ids": [],
+      "assessment_commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB",
@@ -36166,18 +36167,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
+        "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT",
+        "EV-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203",
+        "EV-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -61161,6 +61164,40 @@
         "REQ-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB",
         "REQ-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 926
+      },
+      "case": "managerDeleteGetRejectsLinkedParentForRowAndSelection",
+      "layer": "php_http",
+      "assertions": "An authorized owner cannot delete a linked parent through either GET route. Both the row request and the selection containing a separately deletable account return HTTP 500 with the specific linked-parent ERROR description. Independent SQL digests confirm that neither request changes the account, history or related rows.",
+      "mocking": "Synthetic session and configuration with real Web dispatch, ACL and fixture MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 153
+      },
+      "case": "deleteGetEnforcesOwnershipAclAndSessionBeforeWriting",
+      "layer": "php_http",
+      "assertions": "Real ACL and resource checks run on both GET delete routes. A token manager attempting to delete another user token receives HTTP 403, and an owner without token-management permission receives the action ERROR. Anonymous, incomplete and expired sessions receive the JSON timeout response, with the expiry branch required to restart the session. Independent SQL digests verify no writes after each rejection. A live application-admin session can delete another user token through either route, with SQL verifying removal of the targeted tokens and custom fields.",
+      "mocking": "Synthetic session and configuration with real Web dispatch, ACL and fixture MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -117746,6 +117783,78 @@
       "case_titles": [
         "mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds"
       ]
+    },
+    {
+      "id": "EV-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203",
+      "type": "source_inspection",
+      "commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068",
+      "test_id": "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 926
+      },
+      "detail": "An authorized owner cannot delete a linked parent through either GET route. Both the row request and the selection containing a separately deletable account return HTTP 500 with the specific linked-parent ERROR description. Independent SQL digests confirm that neither request changes the account, history or related rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068",
+      "test_id": "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-GET-DELETION-BOUNDARIES-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 926
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "managerDeleteGetRejectsLinkedParentForRowAndSelection"
+      ]
+    },
+    {
+      "id": "EV-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203",
+      "type": "source_inspection",
+      "commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068",
+      "test_id": "TEST-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 153
+      },
+      "detail": "Real ACL and resource checks run on both GET delete routes. A token manager attempting to delete another user token receives HTTP 403, and an owner without token-management permission receives the action ERROR. Anonymous, incomplete and expired sessions receive the JSON timeout response, with the expiry branch required to restart the session. Independent SQL digests verify no writes after each rejection. A live application-admin session can delete another user token through either route, with SQL verifying removal of the targeted tokens and custom fields.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068",
+      "test_id": "TEST-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-GET-DELETION-BOUNDARIES-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 153
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "deleteGetEnforcesOwnershipAclAndSessionBeforeWriting"
+      ]
     }
   ],
   "gaps": [
@@ -120880,16 +120989,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP"
@@ -121456,16 +121555,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence.",
       "blocking_ids": [],
       "security": true
     },
@@ -131138,6 +131227,22 @@
       "artifact": ".ai-cli/logs/20261203T173040Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "855a519a958772e8b4963fc430bdf5fd03d163ada9007b006aea45295c571660",
       "commit": "57da0a4de8ec4b1c30c4138b9c3b0497f91c821b"
+    },
+    {
+      "id": "RUN-GET-DELETION-BOUNDARIES-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter managerDeleteGetRejectsLinkedParentForRowAndSelection|deleteGetEnforcesOwnershipAclAndSessionBeforeWriting|mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 3 tests, 70 assertions, 3 PHPUnit notices. The mixed-token audit case also passed after extracting its existing database digest.",
+      "artifact": ".ai-cli/logs/20261203T173733Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "5816f5e9b5c82b73fa2c688fc255626915efacbeacbfdea8007231e1919d134b",
+      "commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068"
     }
   ],
   "unmapped_routes": [

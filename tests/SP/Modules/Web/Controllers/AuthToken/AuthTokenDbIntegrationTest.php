@@ -29,10 +29,13 @@ namespace SP\Tests\Modules\Web\Controllers\AuthToken;
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use SP\Core\Acl\Acl;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
@@ -43,6 +46,8 @@ use SP\Domain\User\Models\User as UserModel;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
 
+use function DI\autowire;
+use function DI\get;
 use function SP\Tests\getDbHandler;
 
 /**
@@ -88,20 +93,11 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         ];
         $this->insertAuthTokenCustomField($pdo, $ownId, 'synthetic-own-field');
         $this->insertAuthTokenCustomField($pdo, $otherId, 'synthetic-other-field');
-        $state = static function () use ($pdo): string {
-            $snapshot = [];
-            foreach (['AuthToken', 'CustomFieldData'] as $table) {
-                $rows = array_map('serialize', $pdo->query('SELECT * FROM ' . $table)->fetchAll(PDO::FETCH_ASSOC));
-                sort($rows);
-                $snapshot[$table] = $rows;
-            }
-            return hash('sha256', serialize($snapshot));
-        };
-        $stateBefore = $state();
+        $stateBefore = $this->tokenStateDigest($pdo);
         $denied = $this->dispatch('get', 'authToken/delete', ['items' => [$otherId]], [], $overrides);
         self::assertSame(403, $denied['code']);
         self::assertTrue($before === $audit(), 'Denied selection must preserve audit events');
-        self::assertTrue(hash_equals($stateBefore, $state()), 'Denied selection must preserve token and custom-field state');
+        self::assertTrue(hash_equals($stateBefore, $this->tokenStateDigest($pdo)), 'Denied selection must preserve token and custom-field state');
         $response = $this->dispatch('get', 'authToken/delete', ['items' => [$ownId, $otherId, 999999]], [], $overrides);
         $json = json_decode($response['body'], true);
         self::assertTrue(($json['status'] ?? null) === 'WARNING', 'Mixed selection must return WARNING');
@@ -151,6 +147,111 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame($owner->id, (int)$event['userId']);
         self::assertTrue($owner->login === $event['login'], 'Audit must identify the actor login');
         self::assertTrue($event['description'] === implode(PHP_EOL, ['Authorization deleted', 'Authorization: ' . $singleId]), 'Single audit must identify the deleted token');
+    }
+
+    #[Test]
+    public function deleteGetEnforcesOwnershipAclAndSessionBeforeWriting(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $owner = $this->seedUser($pdo, 'token_delete_owner', false);
+        $other = $this->seedUser($pdo, 'token_delete_other', false);
+        $admin = $this->seedUser($pdo, 'token_delete_admin', true);
+        $rowId = $this->insertAuthTokenRow($pdo, $owner->id, 'synthetic-row-token', AclActionsInterface::ACCOUNT_SEARCH, $owner->id);
+        $selectionId = $this->insertAuthTokenRow($pdo, $owner->id, 'synthetic-selection-token', AclActionsInterface::TAG_SEARCH, $owner->id);
+        $this->insertAuthTokenCustomField($pdo, $rowId, 'synthetic-row-field');
+        $this->insertAuthTokenCustomField($pdo, $selectionId, 'synthetic-selection-field');
+
+        $stateBefore = $this->tokenStateDigest($pdo);
+        $denialMessage = "You don't have permission to do this operation";
+        $routes = [
+            ['authToken/delete/' . $rowId, []],
+            ['authToken/delete', ['items' => [$selectionId]]],
+        ];
+        $overrides = [
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            MasterKeyStore::class => $this->buildMasterKeyStore(),
+        ];
+        $managerProfile = (new ProfileData())->setMgmApiTokens(true);
+        $crossUser = $this->buildSessionContext($other, $managerProfile);
+        $withoutPermission = $this->buildSessionContext($owner);
+        $anonymous = self::createStub(SessionContext::class);
+        $anonymous->method('getUserData')->willReturn(new UserDto());
+        $incomplete = $this->buildSessionContext($owner, $managerProfile, authCompleted: false);
+        $adminContext = $this->buildSessionContext($admin);
+        $jsonRequest = ['HTTP_ACCEPT' => 'application/json'];
+
+        foreach ($routes as [$route, $query]) {
+            foreach ([[403, $crossUser], [200, $withoutPermission]] as [$status, $context]) {
+                $result = $this->dispatch('get', $route, $query, [], $overrides + [Context::class => $context], $jsonRequest);
+                $json = json_decode($result['body'], true);
+                self::assertSame($status, $result['code']);
+                self::assertTrue(
+                    ($json['status'] ?? null) === 'ERROR' && ($json['description'] ?? null) === $denialMessage,
+                    'GET deletion must report access denied'
+                );
+                self::assertTrue(
+                    hash_equals($stateBefore, $this->tokenStateDigest($pdo)),
+                    'Denied role must preserve tokens and custom fields'
+                );
+            }
+
+            $loggedIn = true;
+            $expired = $this->createMock(SessionContext::class);
+            $expired->method('getUserData')->willReturn($owner);
+            $expired->method('getUserProfile')->willReturn($managerProfile);
+            $expired->method('getAuthCompleted')->willReturn(true);
+            $expired->method('isLoggedIn')->willReturnCallback(static function () use (&$loggedIn): bool {
+                return $loggedIn;
+            });
+            $expired->method('getLastActivity')->willReturn(time() - 120);
+            $expired->method('getSessionTimeout')->willReturn(60);
+            $expired->expects(self::once())->method('restart')->willReturnCallback(static function () use (&$loggedIn): void {
+                $loggedIn = false;
+            });
+
+            foreach ([$anonymous, $incomplete, $expired] as $context) {
+                $result = $this->dispatch('get', $route, $query, [], $overrides + [Context::class => $context], $jsonRequest);
+                $json = json_decode($result['body'], true);
+                self::assertSame(200, $result['code']);
+                self::assertTrue(
+                    ($json['status'] ?? null) === 10
+                        && ($json['description'] ?? null) === 'Session not started or timed out',
+                    'Invalid session must return the session-timeout response'
+                );
+                self::assertTrue(
+                    hash_equals($stateBefore, $this->tokenStateDigest($pdo)),
+                    'Invalid session must preserve tokens and custom fields'
+                );
+            }
+        }
+
+        foreach ($routes as $index => [$route, $query]) {
+            $result = $this->dispatch('get', $route, $query, [], $overrides + [Context::class => $adminContext], $jsonRequest);
+            $json = json_decode($result['body'], true);
+            $description = $index === 0 ? 'Authorization deleted' : 'Authorizations deleted';
+            self::assertSame(200, $result['code']);
+            self::assertTrue(
+                ($json['status'] ?? null) === 'OK' && ($json['description'] ?? null) === $description,
+                'Application administrator must be able to delete another user token'
+            );
+        }
+        $tokens = $pdo->prepare('SELECT COUNT(*) FROM AuthToken WHERE id IN (?, ?)');
+        $tokens->execute([$rowId, $selectionId]);
+        self::assertSame(0, (int)$tokens->fetchColumn());
+        $fields = $pdo->prepare('SELECT COUNT(*) FROM CustomFieldData WHERE moduleId = ? AND itemId IN (?, ?)');
+        $fields->execute([AclActionsInterface::AUTHTOKEN, $rowId, $selectionId]);
+        self::assertSame(0, (int)$fields->fetchColumn());
+    }
+
+    private function tokenStateDigest(PDO $pdo): string
+    {
+        $snapshot = [];
+        foreach (['AuthToken', 'CustomFieldData'] as $table) {
+            $rows = array_map('serialize', $pdo->query('SELECT * FROM ' . $table)->fetchAll(PDO::FETCH_ASSOC));
+            sort($rows);
+            $snapshot[$table] = $rows;
+        }
+        return hash('sha256', serialize($snapshot));
     }
 
     #[Test]
@@ -852,13 +953,16 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         return $configFileService;
     }
 
-    private function buildSessionContext(UserDto $userDto): SessionContext
-    {
+    private function buildSessionContext(
+        UserDto $userDto,
+        ?ProfileData $profile = null,
+        bool $authCompleted = true
+    ): SessionContext {
         $context = self::createStub(SessionContext::class);
         $context->method('isLoggedIn')->willReturn(true);
-        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn($authCompleted);
         $context->method('getUserData')->willReturn($userDto);
-        $context->method('getUserProfile')->willReturn(new ProfileData());
+        $context->method('getUserProfile')->willReturn($profile ?? new ProfileData());
         $context->method('getCSRF')->willReturn(null);
 
         return $context;

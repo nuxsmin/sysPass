@@ -852,19 +852,6 @@ No adequate successful response assertion was found for the exact GET route acco
 - Blockers — —
 - Acceptance — No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for accountManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW, UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountManager/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
-- Blockers — —
-- Acceptance — The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for authToken/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -877,19 +864,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Sources — app/modules/web/Controllers/AuthToken/CreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route authToken/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for authToken/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW, UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
-- Blockers — —
-- Acceptance — GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-AUTHTOKEN-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/edit
 

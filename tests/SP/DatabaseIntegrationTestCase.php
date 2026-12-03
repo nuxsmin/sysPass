@@ -170,6 +170,7 @@ abstract class DatabaseIntegrationTestCase extends IntegrationTestCase
      * @param array<string, mixed> $paramsGet
      * @param array<string, mixed> $paramsPost
      * @param array<class-string, mixed> $definitionsOverride
+     * @param array<string, mixed> $server
      * @return array{body: string, code: int}
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -180,13 +181,16 @@ abstract class DatabaseIntegrationTestCase extends IntegrationTestCase
         string $route,
         array  $paramsGet = [],
         array  $paramsPost = [],
-        array  $definitionsOverride = []
+        array  $definitionsOverride = [],
+        array  $server = []
     ): array {
         $request = static::buildRequest(
             $method,
             'index.php',
             array_merge(['r' => $route], $paramsGet),
-            $paramsPost
+            $paramsPost,
+            [],
+            $server
         );
 
         $container = $this->buildContainer($request, $definitionsOverride);
