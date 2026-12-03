@@ -49,7 +49,7 @@ final class ClearController extends ControllerBase
         $this->checkLoggedIn();
     }
 
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function clearAction(): ActionResponse
     {
         try {

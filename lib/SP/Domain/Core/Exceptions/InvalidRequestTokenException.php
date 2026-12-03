@@ -23,8 +23,6 @@ declare(strict_types=1);
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-declare(strict_types=1);
-
 namespace SP\Domain\Core\Exceptions;
 
 final class InvalidRequestTokenException extends SPException

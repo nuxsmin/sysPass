@@ -97,7 +97,8 @@ final readonly class Csrf implements CsrfHandler
             return hash_equals($expected, $token);
         }
 
-        return Hash::checkMessage($this->getKey(), $this->configData->getPasswordSalt(), $token);
+        return Hash::checkMessage($this->getKey(), $this->configData->getPasswordSalt(), $token)
+            && hash_equals($expected, $token);
     }
 
     private function isSessionToken(?string $token): bool

@@ -35170,7 +35170,9 @@
         "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-AUTHORIZATION-PHP-HTTP",
         "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-RUN",
         "EV-MUTATING-DELETE-GET-CSRF-20261203",
-        "EV-MUTATING-DELETE-GET-CSRF-20261203-RUN"
+        "EV-MUTATING-DELETE-GET-CSRF-20261203-RUN",
+        "EV-MUTATING-DELETE-GET-CSRF-20261203-REVIEW",
+        "EV-MUTATING-DELETE-GET-CSRF-20261203-REVIEW-RUN"
       ],
       "gap_ids": [],
       "assessment_commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
@@ -36082,7 +36084,9 @@
         "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-AUTHORIZATION-PHP-HTTP",
         "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN",
         "EV-NOTIFICATION-DELETE-GET-CSRF-20261203",
-        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-RUN"
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-RUN",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-REVIEW",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-REVIEW-RUN"
       ],
       "gap_ids": [],
       "assessment_commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
@@ -36134,7 +36138,9 @@
         "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-PRESERVATION-PHP-DB",
         "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN",
         "EV-NOTIFICATION-DELETE-GET-CSRF-20261203",
-        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-RUN"
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-RUN",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-REVIEW",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-REVIEW-RUN"
       ],
       "gap_ids": [],
       "assessment_commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
@@ -61642,15 +61648,15 @@
       "id": "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
-        "line": 300
+        "line": 306
       },
       "case": "notificationDeleteGetRequiresTheCurrentSessionTokenForRowAndSelection",
       "layer": "php_http",
-      "assertions": "With the real CSRF handler, row and selection requests lacking a session token header, bearing a different token, or identifying as AJAX without a token return HTTP 403 and preserve all notifications. The valid current-session token permits both deletes.",
+      "assertions": "Web environment bootstrap replaces the legacy token in the shared synthetic session and returns the same token on a second request. Notification row and selection GETs reject the legacy token, an unrelated token, and missing tokens with or without the AJAX header. Rejection preserves all notification rows. The token returned by bootstrap permits both deletes.",
       "mocking": "Synthetic session and real Web dispatch and fixture MariaDB. CSRF request-boundary cases bind the real handler.",
       "real_persistence": true,
       "independent_read_back": true,
-      "selection": "Targeted Web and CSRF PHPUnit batch",
+      "selection": "Web bootstrap, CSRF, notification, event-log and track PHPUnit batch",
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
@@ -61660,15 +61666,15 @@
       "id": "TEST-MUTATING-DELETE-GET-CSRF-20261203",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
-        "line": 342
+        "line": 370
       },
-      "case": "allMutatingDeleteGetActionsRequireCsrf",
+      "case": "mutatingDeleteAndClearGetActionsRequireCsrf",
       "layer": "php_http",
-      "assertions": "A missing CSRF header returns HTTP 403 and the token error before any of the 16 resolved mutating Web DELETE or saveDelete actions can run. A valid session token permits item-preset row deletion, verified by an independent SQL read.",
+      "assertions": "A missing CSRF header returns HTTP 403 with the token error for the 16 enumerated delete or saveDelete actions and the event-log and track clear actions. A valid session token permits item-preset row deletion, verified by an independent SQL read.",
       "mocking": "Synthetic session and real Web dispatch and fixture MariaDB. CSRF request-boundary cases bind the real handler.",
       "real_persistence": true,
       "independent_read_back": true,
-      "selection": "Targeted Web and CSRF PHPUnit batch",
+      "selection": "Web bootstrap, CSRF, notification, event-log and track PHPUnit batch",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
       ]
@@ -119805,6 +119811,80 @@
       "case_titles": [
         "allMutatingDeleteGetActionsRequireCsrf"
       ]
+    },
+    {
+      "commit": "697059e24b4f5917e8d071da92ba6bcd8a526751",
+      "test_id": "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 306
+      },
+      "id": "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Web environment bootstrap replaces the legacy token in the shared synthetic session and returns the same token on a second request. Notification row and selection GETs reject the legacy token, an unrelated token, and missing tokens with or without the AJAX header. Rejection preserves all notification rows. The token returned by bootstrap permits both deletes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "697059e24b4f5917e8d071da92ba6bcd8a526751",
+      "test_id": "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 306
+      },
+      "id": "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-WEB-CSRF-NOTIFICATION-REVIEW-20261203",
+      "detail": "The exact case passed in the recorded PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notificationDeleteGetRequiresTheCurrentSessionTokenForRowAndSelection"
+      ]
+    },
+    {
+      "commit": "697059e24b4f5917e8d071da92ba6bcd8a526751",
+      "test_id": "TEST-MUTATING-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 370
+      },
+      "id": "EV-MUTATING-DELETE-GET-CSRF-20261203-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A missing CSRF header returns HTTP 403 with the token error for the 16 enumerated delete or saveDelete actions and the event-log and track clear actions. A valid session token permits item-preset row deletion, verified by an independent SQL read.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "697059e24b4f5917e8d071da92ba6bcd8a526751",
+      "test_id": "TEST-MUTATING-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 370
+      },
+      "id": "EV-MUTATING-DELETE-GET-CSRF-20261203-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-WEB-CSRF-NOTIFICATION-REVIEW-20261203",
+      "detail": "The exact case passed in the recorded PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "mutatingDeleteAndClearGetActionsRequireCsrf"
+      ]
     }
   ],
   "gaps": [
@@ -130842,7 +130922,7 @@
         "UI-ADM-NOTIFICATION-SAVE-DELETE"
       ],
       "classification": "assertion_audit",
-      "detail": "The MariaDB-backed notification search test checks the rendered delete buttons and unselectable markers for own, broadcast, sticky and admin-only rows across roles. The theme JavaScript tests verify that Select all skips unselectable rows and is disabled when no row is eligible. The tests cover Web rendering and JavaScript selection behavior.",
+      "detail": "The MariaDB-backed notification search test checks the rendered delete buttons and unselectable markers across roles, including admin-only eligibility. The theme JavaScript tests verify that Select all skips unselectable rows and is disabled when no row is eligible. The request JavaScript tests verify that an ineligible selected row is omitted from items[] and that a selection containing only ineligible rows opens no dialog and sends no request. This evidence covers Web rendering and JavaScript units.",
       "sources": [
         {
           "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
@@ -130851,6 +130931,10 @@
         {
           "path": "tests/js/material-table-selection.test.mjs",
           "line": 72
+        },
+        {
+          "path": "tests/js/app-actions.test.mjs",
+          "line": 871
         }
       ]
     },
@@ -130861,15 +130945,19 @@
         "UI-ADM-ITEMPRESET-DELETE"
       ],
       "classification": "assertion_audit",
-      "detail": "The real Web CSRF gate rejects missing tokens before dispatch for all 16 mutating deletion actions reachable through GET. Session-bound tokens allow the verified notification row, notification selection and item-preset row requests. Environment bootstrap refreshes legacy session tokens.",
+      "detail": "In dispatched Web tests, the real CSRF gate rejects missing headers for the 16 enumerated delete or saveDelete actions and the event-log and track clear actions. Environment bootstrap renews a legacy token and reuses the replacement across requests against the same synthetic session context. Notification deletes reject legacy and wrong tokens and accept the issued token. The legacy validation unit test rejects an otherwise valid signed token that differs from the stored token.",
       "sources": [
         {
           "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
-          "line": 342
+          "line": 306
+        },
+        {
+          "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+          "line": 370
         },
         {
           "path": "tests/SP/Core/Crypt/CsrfTest.php",
-          "line": 79
+          "line": 144
         }
       ]
     }
@@ -132864,6 +132952,38 @@
       "artifact": ".ai-cli/logs/20261203T201421Z-node-tests-js-material-table-selection-test-mjs-.log",
       "artifact_sha256": "20a23e7993ab79ad14d7ba5b8e4e4c60e2c5feee1151c2acd8ccc5a42f6811c9",
       "commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
+    },
+    {
+      "id": "RUN-WEB-CSRF-NOTIFICATION-REVIEW-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Core/Crypt/CsrfTest.php tests/SP/Modules/Web/Controllers/Bootstrap/BootstrapTest.php tests/SP/Modules/Web/Controllers/Eventlog/EventlogTest.php tests/SP/Modules/Web/Controllers/Track/TrackTest.php tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php tests/SP/Modules/Web/Controllers/SecurityManager/SecurityOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 49,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree implementation on the recorded base commit. Synthetic MariaDB fixture; 49 tests, 717 assertions and 49 PHPUnit notices. The batch covers Web bootstrap, CSRF, notification, event log, and track cases.",
+      "artifact": ".ai-cli/logs/20261203T202317Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "b96d35083aac93524ac45ffbc6483807f9de27c50a6f1441bdd35239877f46b7",
+      "commit": "697059e24b4f5917e8d071da92ba6bcd8a526751"
+    },
+    {
+      "id": "RUN-NOTIFICATION-BULK-REQUEST-JS-REVIEW-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "JavaScript unit tests, including the exact notification bulk request assertions. The separate npm run test:js invocation passed all eight test files.",
+      "artifact": ".ai-cli/logs/20261203T202353Z-node-tests-js-app-actions-test-mjs-.log",
+      "artifact_sha256": "010e7419198ff6dfa0469dcd5cdd647e26e8f12cbcf7549a3de623cb9722497a",
+      "commit": "697059e24b4f5917e8d071da92ba6bcd8a526751"
     }
   ],
   "unmapped_routes": [

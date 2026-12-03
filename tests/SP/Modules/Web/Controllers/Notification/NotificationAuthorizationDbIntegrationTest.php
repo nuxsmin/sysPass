@@ -275,7 +275,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $adminOnlyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic protected', $owner->id, 0, 1, 0);
 
         foreach ([
-            [$owner, [$ownId => true, $broadcastId => false, $stickyId => false, $adminOnlyId => false]],
+            [$owner, [$ownId => true, $broadcastId => false, $stickyId => false]],
             [$admin, [$stickyId => true, $adminOnlyId => true]],
         ] as [$actor, $expected]) {
             $result = $this->dispatchAsUser('get', 'notification/search', $actor, $profile);
@@ -283,6 +283,12 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $document = new DOMDocument();
             $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new DOMXPath($document);
+
+            if ($actor === $owner) {
+                self::assertSame(0, $xpath->query(
+                    "//tr[@data-item-id='$adminOnlyId'][not(@data-selection-disabled) or .//button[@data-onclick='notification/delete']]"
+                )->length);
+            }
 
             foreach ($expected as $id => $deletable) {
                 $row = $xpath->query("//tr[@data-item-id='$id']")->item(0);
@@ -303,15 +309,20 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $actor = $this->getUserDataDto();
         $rowId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic CSRF row', $actor->id, 0, 0, 0);
         $bulkId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic CSRF selection', $actor->id, 0, 0, 0);
-        $token = 'v2.' . bin2hex(random_bytes(32));
-        $otherToken = 'v2.' . bin2hex(random_bytes(32));
+        $legacyToken = bin2hex(random_bytes(32));
+        $sessionToken = $legacyToken;
         $context = self::createConfiguredStub(SessionContext::class, [
             'isLoggedIn' => true,
             'getAuthCompleted' => true,
             'getUserData' => $actor,
             'getUserProfile' => $this->getUserProfile(),
-            'getCSRF' => $token,
         ]);
+        $context->method('getCSRF')->willReturnCallback(static function () use (&$sessionToken): string {
+            return $sessionToken;
+        });
+        $context->method('setCSRF')->willReturnCallback(static function (string $token) use (&$sessionToken): void {
+            $sessionToken = $token;
+        });
         $overrides = [
             Context::class => $context,
             CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
@@ -319,11 +330,28 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $readRows = static fn() => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
         $before = $readRows();
 
+        $environment = $this->dispatch('get', 'bootstrap/getEnvironment', [], [], $overrides);
+        $environmentData = json_decode($environment['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(200, $environment['code']);
+        self::assertSame('OK', $environmentData['status'] ?? null);
+        $token = $environmentData['data']['csrf'] ?? null;
+        self::assertTrue(is_string($token) && preg_match('/^v2\.[a-f0-9]{64}$/D', $token) === 1);
+        self::assertTrue($token === $sessionToken);
+        $nextEnvironment = $this->dispatch('get', 'bootstrap/getEnvironment', [], [], $overrides);
+        $nextEnvironmentData = json_decode($nextEnvironment['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(200, $nextEnvironment['code']);
+        self::assertSame('OK', $nextEnvironmentData['status'] ?? null);
+        self::assertTrue(($nextEnvironmentData['data']['csrf'] ?? null) === $token);
+        $otherToken = 'v2.' . bin2hex(random_bytes(32));
+
         foreach ([
             ['notification/delete/' . $rowId, [], 'Notification deleted'],
             ['notification/delete', ['items' => [$bulkId]], 'Notifications deleted'],
         ] as [$route, $query, $description]) {
-            foreach ([[], ['HTTP_X_CSRF' => $otherToken], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']] as $headers) {
+            foreach ([
+                [], ['HTTP_X_CSRF' => $otherToken], ['HTTP_X_CSRF' => $legacyToken],
+                ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'],
+            ] as $headers) {
                 $response = $this->dispatch('get', $route, $query, [], $overrides, $headers);
                 self::assertSame(403, $response['code']);
                 self::assertTrue($before === $readRows(), 'Rejected requests must preserve notifications');
@@ -339,7 +367,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
     }
 
     #[Test]
-    public function allMutatingDeleteGetActionsRequireCsrf(): void
+    public function mutatingDeleteAndClearGetActionsRequireCsrf(): void
     {
         $token = 'v2.' . bin2hex(random_bytes(32));
         $context = self::createConfiguredStub(SessionContext::class, [
@@ -358,6 +386,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             'accountManager/delete', 'authToken/delete', 'category/delete', 'client/delete',
             'customField/delete', 'itemPreset/delete', 'notification/delete', 'plugin/delete',
             'publicLink/delete', 'tag/delete', 'user/delete', 'userGroup/delete', 'userProfile/delete',
+            'eventlog/clear', 'track/clear',
         ] as $route) {
             $response = $this->dispatch('get', $route, ['items' => [900001]], [], $overrides);
             self::assertSame(403, $response['code'], $route);

@@ -868,9 +868,12 @@ test("notification.delete dispatches single delete on confirm and reloads list t
     }
 });
 
-test("notification.delete builds bulk delete route without trailing item id and sends items[]", function () {
+test("notification.delete sends only eligible selected rows via items[]", function () {
+    const disabledRow = makeElement({"item-id": 33});
+    disabledRow.attr("data-selection-disabled", "");
     const selectedRows = [
         makeElement({"item-id": 11}),
+        disabledRow,
         makeElement({"item-id": 22})
     ];
     const gridTable = makeElement();
@@ -900,11 +903,13 @@ test("notification.delete builds bulk delete route without trailing item id and 
     assert.deepEqual(context.record.calls[0].opts.data, {items: [11, 22]});
 });
 
-test("notification.delete aborts without dialog or request when bulk selection is empty", function () {
+test("notification.delete aborts when no selected row is eligible", function () {
+    const disabledRow = makeElement({"item-id": 33});
+    disabledRow.attr("data-selection-disabled", "");
     const gridTable = makeElement();
     gridTable.find = function (selector) {
         if (selector === ".is-selected") {
-            return makeCollection([]);
+            return makeCollection([disabledRow]);
         }
         return this;
     };

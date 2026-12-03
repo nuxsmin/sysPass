@@ -74,7 +74,9 @@ class CsrfTest extends UnitaryTestCase
         $this->sessionContext
             ->expects(self::once())
             ->method('setCSRF')
-            ->with(self::callback(static fn(string $token): bool => preg_match('/^v2\.[a-f0-9]{64}$/D', $token) === 1));
+            ->willReturnCallback(static function (string $token): void {
+                self::assertTrue(preg_match('/^v2\.[a-f0-9]{64}$/D', $token) === 1);
+            });
 
         $this->csrf->initialize();
     }
@@ -85,7 +87,9 @@ class CsrfTest extends UnitaryTestCase
         $this->sessionContext->method('isLoggedIn')->willReturn(true);
         $this->sessionContext->method('getCSRF')->willReturn('legacy-token');
         $this->sessionContext->expects(self::once())->method('setCSRF')
-            ->with(self::callback(static fn(string $token): bool => preg_match('/^v2\.[a-f0-9]{64}$/D', $token) === 1));
+            ->willReturnCallback(static function (string $token): void {
+                self::assertTrue(preg_match('/^v2\.[a-f0-9]{64}$/D', $token) === 1);
+            });
 
         $this->csrf->initialize(renewLegacy: true);
     }
@@ -131,9 +135,32 @@ class CsrfTest extends UnitaryTestCase
         $this->sessionContext
             ->expects(self::once())
             ->method('getCSRF')
-            ->willReturn(self::$faker->sha1);
+            ->willReturn($key);
 
         self::assertTrue($this->csrf->check());
+    }
+
+    #[Test]
+    public function legacyTokenMustMatchTheTokenIssuedToTheSession(): void
+    {
+        $salt = bin2hex(random_bytes(32));
+        $address = '192.0.2.1';
+        $userAgent = 'Synthetic test agent';
+        $token = Hash::signMessage(sha1($userAgent . $address), $salt);
+
+        $this->sessionContext->method('isLoggedIn')->willReturn(true);
+        $this->sessionContext->method('getCSRF')
+            ->willReturn(Hash::signMessage(sha1('Different agent' . $address), $salt));
+        $this->requestInterface->method('getMethod')->willReturn(Method::POST);
+        $this->requestInterface->method('getClientAddress')->willReturn($address);
+        $this->requestInterface->method('getHeader')->willReturnMap([
+            ['X-Requested-With', 'XMLHttpRequest'],
+            ['X-CSRF', $token],
+            ['User-Agent', $userAgent],
+        ]);
+        $this->configData->method('getPasswordSalt')->willReturn($salt);
+
+        self::assertFalse($this->csrf->check());
     }
 
 

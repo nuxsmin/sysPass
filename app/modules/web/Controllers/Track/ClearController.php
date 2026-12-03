@@ -47,7 +47,7 @@ final class ClearController extends TrackBase
         parent::__construct($webControllerHelper);
     }
 
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function clearAction(): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::TRACK_CLEAR)) {

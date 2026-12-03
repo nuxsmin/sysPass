@@ -2495,7 +2495,10 @@ sysPass.Actions = function (log) {
 
             if (selection) {
                 $(selection).find(".is-selected").each(function () {
-                    items.push($(this).data("item-id"));
+                    const $row = $(this);
+                    if ($row.attr("data-selection-disabled") === undefined) {
+                        items.push($row.data("item-id"));
+                    }
                 });
 
                 if (items.length === 0) {
