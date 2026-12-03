@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 42 additional entries, 232 binding records and 160 resolved controller mappings out of 160 action records.
 
-1348 scenarios, 1348 verification requirements and 528 assertion-mapped test cases.
+1348 scenarios, 1348 verification requirements and 529 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 259 | 1188 | 21.8% | 259 | 387 | 2 | 411 | 129 | 0 | 76 | 84 | 0 |
-| Execution-verified requirements | 259 | 1188 | 21.8% | 259 | 387 | 2 | 411 | 129 | 0 | 76 | 84 | 0 |
+| All requirements | 265 | 1188 | 22.3% | 265 | 384 | 2 | 409 | 128 | 0 | 76 | 84 | 0 |
+| Execution-verified requirements | 265 | 1188 | 22.3% | 265 | 384 | 2 | 409 | 128 | 0 | 76 | 84 | 0 |
 | module / accounts | 102 | 229 | 44.5% | 102 | 66 | 0 | 40 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 3 | 24 | 12.5% | 3 | 18 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 144 | 685 | 21.0% | 144 | 188 | 0 | 304 | 49 | 0 | 37 | 57 | 0 |
+| module / administration | 150 | 685 | 21.9% | 150 | 185 | 0 | 302 | 48 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,20 +47,20 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 1 | 141 | 0.7% | 1 | 76 | 0 | 37 | 27 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 208 | 689 | 30.2% | 208 | 182 | 2 | 247 | 50 | 0 | 0 | 52 | 0 |
+| priority / P1 | 214 | 689 | 31.1% | 214 | 179 | 2 | 245 | 49 | 0 | 0 | 52 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
 | testing_layer / browser_wiring | 141 | 423 | 33.3% | 141 | 33 | 2 | 184 | 63 | 0 | 60 | 30 | 0 |
 | testing_layer / browser_write | 29 | 72 | 40.3% | 29 | 7 | 0 | 36 | 0 | 0 | 16 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| testing_layer / php_db | 58 | 215 | 27.0% | 58 | 50 | 0 | 103 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 23 | 461 | 5.0% | 23 | 291 | 0 | 85 | 62 | 0 | 0 | 21 | 0 |
+| testing_layer / php_db | 61 | 215 | 28.4% | 61 | 48 | 0 | 102 | 4 | 0 | 0 | 19 | 0 |
+| testing_layer / php_http | 26 | 461 | 5.6% | 26 | 290 | 0 | 84 | 61 | 0 | 0 | 21 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / audit | 15 | 68 | 22.1% | 15 | 0 | 0 | 49 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 6 | 153 | 3.9% | 6 | 98 | 0 | 49 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / audit | 16 | 68 | 23.5% | 16 | 0 | 0 | 48 | 4 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 7 | 153 | 4.6% | 7 | 98 | 0 | 48 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 27 | 28 | 96.4% | 27 | 0 | 0 | 1 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -72,10 +72,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / duplicate | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / empty_state | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / persistence | 17 | 69 | 24.6% | 17 | 35 | 0 | 17 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / preservation | 17 | 69 | 24.6% | 17 | 15 | 0 | 37 | 0 | 0 | 0 | 6 | 0 |
+| scenario_type / persistence | 18 | 69 | 26.1% | 18 | 34 | 0 | 17 | 0 | 0 | 0 | 6 | 0 |
+| scenario_type / preservation | 18 | 69 | 26.1% | 18 | 14 | 0 | 37 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 29 | 72 | 40.3% | 29 | 7 | 0 | 36 | 0 | 0 | 16 | 4 | 0 |
-| scenario_type / rejection | 41 | 330 | 12.4% | 41 | 63 | 0 | 110 | 116 | 0 | 30 | 26 | 0 |
+| scenario_type / rejection | 42 | 330 | 12.7% | 42 | 63 | 0 | 110 | 115 | 0 | 30 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,13 +87,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 53 | 341 | 15.5% | 53 | 167 | 2 | 111 | 8 | 0 | 30 | 15 | 0 |
+| scenario_type / success | 54 | 341 | 15.8% | 54 | 166 | 2 | 111 | 8 | 0 | 30 | 15 | 0 |
 | scenario_type / transport | 2 | 3 | 66.7% | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 10 | 153 | 6.5% | 10 | 138 | 0 | 5 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 7 | 153 | 4.6% | 7 | 55 | 0 | 30 | 61 | 0 | 0 | 7 | 0 |
+| php_http / success | 11 | 153 | 7.2% | 11 | 137 | 0 | 5 | 0 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 8 | 153 | 5.2% | 8 | 55 | 0 | 30 | 60 | 0 | 0 | 7 | 0 |
 | browser_wiring / success | 42 | 178 | 23.6% | 42 | 23 | 2 | 103 | 8 | 0 | 30 | 8 | 0 |
 | browser_wiring / rejection | 34 | 177 | 19.2% | 34 | 8 | 0 | 80 | 55 | 0 | 30 | 9 | 0 |
 
@@ -107,8 +107,8 @@ A case result establishes execution of the mapped test. Structural status record
 | browser_write | 33 | 0 | 0 | 0 | 59 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
-| php_db | 113 | 0 | 0 | 0 | 121 | 0 |
-| php_http | 321 | 0 | 0 | 0 | 161 | 0 |
+| php_db | 114 | 0 | 0 | 0 | 120 | 0 |
+| php_http | 323 | 0 | 0 | 0 | 159 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 42 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 226 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 222 | 222 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 13 | 232 | Catalogued bindings including excluded/background scope |
+| Full contract | 15 | 232 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -201,8 +201,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERPROFILE-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-USERPROFILE-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERPROFILE-SAVECREATE | partial | missing | missing | missing | partial | P1 | GAP-ACT-POST-USERPROFILE-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-USERPROFILE-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-USERPROFILE-SAVECREATE-AUDIT-PHP-DB GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE-READ-BACK-BROWSER-WRITE |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-POST-USERPROFILE-SAVEEDIT | partial | missing | missing | missing | partial | P1 | GAP-ACT-POST-USERPROFILE-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-USERPROFILE-SAVEEDIT-PERSISTENCE-PHP-DB GAP-ACT-POST-USERPROFILE-SAVEEDIT-PRESERVATION-PHP-DB GAP-ACT-POST-USERPROFILE-SAVEEDIT-AUDIT-PHP-DB GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT-READ-BACK-BROWSER-WRITE |
-| UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USER-DELETE | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USER-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USER-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USER-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USER-DELETE-AUDIT-PHP-DB |
-| UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USER-DELETE | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USER-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USER-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USER-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USER-DELETE-AUDIT-PHP-DB |
+| UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USER-DELETE | covered | covered | covered | covered | covered | P1 |  |
+| UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USERGROUP-DELETE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-USERGROUP-DELETE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB |
 | UI-ADM-ACCESS-DELETE | administration | UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-USERPROFILE-DELETE | partial | missing / undefined | covered | covered | partial | P1 | GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB |
@@ -889,6 +889,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP-20261203 | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:153](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L153) | Targeted PHPUnit database integration case | Real ACL and resource checks run on both GET delete routes. A token manager attempting to delete another user token receives HTTP 403, and an owner without token-management permission receives the action ERROR. Anonymous, incomplete and expired sessions receive the JSON timeout response, with the expiry branch required to restart the session. Independent SQL digests verify no writes after each rejection. A live application-admin session can delete another user token through either route, with SQL verifying removal of the targeted tokens and custom fields. |
 | TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203 | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:61](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L61) | Targeted PHPUnit database integration case | GET row and selection return the exact 200 OK envelopes with Category deleted and Categories deleted, respectively. Independent SQL checks the requested deletions. GET row deletion of a referenced category, and GET selection containing that referenced row plus an unused row, return HTTP 500 with ERROR, Integrity constraint, and null data. Neither request changes related state. A logged-in user without metadata-management permissions receives the exact action-denied ERROR envelope on both GET routes under the real ACL, with no row changes or deletion events. The fixture administrator succeeds on the same unused targets. Independent ordered SQL reads verify that GET row and selection delete only the requested category rows and their custom-field data and retain the other rows, fields and account references. Immediate independent SQL before/after comparisons show unchanged category rows, custom-field data and live and historical account references after each GET ACL denial and foreign-key rejection. ACL denial and foreign-key rejection leave deletion audit rows unchanged. GET row success adds exactly one delete.category event with actor and target ID. GET selection adds exactly one aggregate delete.category event with actor and description Categories deleted. Prior events remain unchanged. |
 | TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203 | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:67](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L67) | Targeted PHPUnit database integration case | GET row and selection return the exact 200 OK envelopes with Client deleted and Clients deleted, respectively. Independent SQL checks the requested deletions. GET row deletion of a referenced client, and GET selection containing that referenced row plus an unused row, return HTTP 500 with ERROR, Integrity constraint, and null data. Neither request changes related state. A logged-in user without metadata-management permissions receives the exact action-denied ERROR envelope on both GET routes under the real ACL, with no row changes or deletion events. The fixture administrator succeeds on the same unused targets. Independent ordered SQL reads verify that GET row and selection delete only the requested client rows and their custom-field data and retain the other rows, fields and account references. Immediate independent SQL before/after comparisons show unchanged client rows, custom-field data and live and historical account references after each GET ACL denial and foreign-key rejection. ACL denial and foreign-key rejection leave deletion audit rows unchanged. GET row success adds exactly one delete.client event with actor and target ID. GET selection adds exactly one aggregate delete.client.selection event with actor and description Clients deleted. Prior events remain unchanged. |
+| TEST-ACT-GET-USER-DELETE-ROW-AND-SELECTION-20261203 | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:156](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L156) | Targeted PHPUnit database integration case | Real ACL denies both GET routes to a logged-in user without user-management permission. Anonymous and incomplete sessions receive the exact JSON timeout envelope. Each denial preserves the SQL state and audit rows. The fixture administrator succeeds on the same unused targets. GET row and selection return exact HTTP 200 OK envelopes with User deleted and Users deleted, respectively. Independent SQL checks removal of the targeted users and their related rows. An authorized GET of a user referenced by a notification, and a GET selection combining that user with a deletable user, both return HTTP 200 with ERROR and Integrity constraint. The diagnostic field identifies the notification foreign key. Independent SQL and audit reads confirm preservation in both cases. Ordered SQL reads after GET row and selection verify deletion of only the requested users, their group memberships, presets and user custom fields. Unrelated rows remain unchanged. Immediate ordered SQL comparisons verify unchanged users, presets, memberships, custom fields and notifications after each GET ACL denial, session rejection and notification foreign-key rejection. The mixed selection includes a deletable user and preserves both targets. ACL, session and notification foreign-key rejections preserve both deletion event streams. GET row success appends exactly one delete.user event with actor and target ID. GET selection success appends exactly one aggregate delete.user.selection event with the actor. Prior events remain unchanged. |
 
 ## Execution
 
@@ -1000,6 +1001,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ACT-GET-AUTHTOKEN-DELETE-GET-20261203 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261203T173040Z-php-vendor-bin-phpunit-.log | Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 1 test, 26 assertions, 1 PHPUnit notice. |
 | RUN-GET-DELETION-BOUNDARIES-20261203 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter managerDeleteGetRejectsLinkedParentForRowAndSelection&#124;deleteGetEnforcesOwnershipAclAndSessionBeforeWriting&#124;mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261203T173733Z-php-vendor-bin-phpunit-.log | Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 3 tests, 70 assertions, 3 PHPUnit notices. The mixed-token audit case also passed after extracting its existing database digest. |
 | RUN-GET-CATEGORY-CLIENT-DELETION-20261203 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '(category&#124;client)DeletePersistsScopedAuditAndPreservesRejectedRows' tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261203T192458Z-php-vendor-bin-phpunit-.log | Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 2 tests, 56 assertions, 2 PHPUnit notices. |
+| RUN-ACT-GET-USER-DELETE-ROW-AND-SELECTION-20261203 | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter userDeleteGetEnforcesAccessPreservesRejectedUsersAndAuditsSuccess tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261203T193247Z-php-vendor-bin-phpunit-.log | Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 1 test, 36 assertions, 1 PHPUnit notice. |
 
 ## Blockers and limits
 

@@ -140,32 +140,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-USER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for user/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The action or invoked use case emits delete.user, delete.user.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USER-DELETE-AUDIT-PHP-DB, GAP-ACT-GET-USER-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/User/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The action or invoked use case emits delete.user, delete.user.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USER-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence, preservation for user/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-SQL verifies account-independent preset cascades and deleted user row after POST to the shared controller. Extend the remaining requirement only where the cited assertions fall short. POST test dispatch reaches the shared delete controller. SQL verifies the rejected referenced user remains, while authorized deletion removes the user and related preset. GET request-boundary checks remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USER-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-USER-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-USER-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-USER-DELETE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/User/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
-- Blockers — —
-- Acceptance — SQL verifies account-independent preset cascades and deleted user row after POST to the shared controller. Extend the remaining requirement only where the cited assertions fall short. POST test dispatch reaches the shared delete controller. SQL verifies the rejected referenced user remains, while authorized deletion removes the user and related preset. GET request-boundary checks remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USERGROUP-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for userGroup/delete
 
 Resolve the exact missing evidence described for this scenario.
@@ -1163,45 +1137,6 @@ The GET request dispatches to user/create through the in-process bootstrap. outp
 - Sources — app/modules/web/Controllers/User/CreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/User/UserTest.php
 - Blockers — —
 - Acceptance — The GET request dispatches to user/create through the in-process bootstrap. outputCheckerCreateForm at line 190 uses assertCount, assertIsArray, assertSame, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USER-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for user/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route user/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USER-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-USER-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route user/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USER-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for user/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches user/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 214) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USER-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-USER-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches user/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 214) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USER-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for user/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USER-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USER-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-USER-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-USER-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/edit
 
