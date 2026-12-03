@@ -36,19 +36,6 @@ After the rendered binding writes, read back the resulting state through an inde
 
 ## P1 / security_review / php_db / administration
 
-### TASK-ACT-GET-CUSTOMFIELD-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for customField/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/delete. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.customField, delete.customField.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-CUSTOMFIELD-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-CUSTOMFIELD-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CUSTOMFIELD-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-CUSTOMFIELD-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CUSTOMFIELD-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/CustomField/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/delete. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.customField, delete.customField.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ITEMPRESET-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for itemPreset/delete
 
 Resolve the exact missing evidence described for this scenario.
@@ -100,32 +87,6 @@ Checks affected rows and independently reads exact survivors across single and b
 - Sources — app/modules/web/Controllers/Notification/DeleteController.php, public/js/app-actions.js, tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php
 - Blockers — —
 - Acceptance — Checks affected rows and independently reads exact survivors across single and batch repository operations. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TAG-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for tag/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.tag, delete.tag.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-TAG-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-TAG-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-TAG-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-TAG-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Tag/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.tag, delete.tag.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TAG-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for tag/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent read checks the tag row is absent. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-TAG-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-TAG-DELETE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Tag/DeleteController.php, public/js/app-actions.js, tests/SP/Infrastructure/Tag/Repositories/TagDbTest.php
-- Blockers — —
-- Acceptance — Independent read checks the tag row is absent. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for track/unlock
 
@@ -826,45 +787,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route customField/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CUSTOMFIELD-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for customField/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route customField/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route customField/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CUSTOMFIELD-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for customField/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches customField/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 245) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches customField/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 245) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CUSTOMFIELD-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for customField/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CUSTOMFIELD-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for customField/edit
 
 Resolve the exact missing evidence described for this scenario.
@@ -1020,45 +942,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Sources — app/modules/web/Controllers/Notification/EditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route notification/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TAG-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route tag/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-TAG-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-TAG-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route tag/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TAG-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for tag/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches tag/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 224) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-TAG-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-TAG-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Tag/TagTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches tag/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 224) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-TAG-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for tag/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-TAG-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-TAG-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-TAG-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-TAG-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/edit
 

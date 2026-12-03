@@ -37,6 +37,7 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Tests\DatabaseIntegrationTestCase;
 
@@ -92,23 +93,7 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
             $field->execute([$moduleId, $id, $definitionId, 'synthetic-field']);
         }
 
-        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
-            'isLogEnabled' => true,
-            'getLogEvents' => array_values(array_unique([$rowAction, $bulkAction])),
-        ]));
-        $configFile = $this->createStub(ConfigFileService::class);
-        $configFile->method('getConfigData')->willReturn($config);
-        $overrides = [
-            ConfigDataInterface::class => $config,
-            ConfigFileService::class => $configFile,
-            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
-        ];
-        $unprivileged = self::createConfiguredStub(SessionContext::class, [
-            'isLoggedIn' => true,
-            'getAuthCompleted' => true,
-            'getUserData' => $this->getUserDataDto()->mutate(['isAdminApp' => false, 'isAdminAcc' => false]),
-            'getUserProfile' => new ProfileData(),
-        ]);
+        [$overrides, $unprivileged] = $this->metadataDeletionContext($rowAction, $bulkAction);
 
         $auditQuery = $pdo->prepare('SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN (?, ?) ORDER BY id');
         $audit = static function () use ($auditQuery, $rowAction, $bulkAction): array {
@@ -187,6 +172,193 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
             );
             $auditBefore = $events;
         }
+    }
+
+    #[Test]
+    public function tagDeleteGetPreservesRejectedRowsAndAuditsSuccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $insert = $pdo->prepare('INSERT INTO Tag (name, hash) VALUES (?, ?)');
+        $link = $pdo->prepare('INSERT INTO AccountToTag (accountId, tagId) VALUES (1, ?)');
+        $pdo->exec(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic tag field', "
+            . AclActionsInterface::TAG . ', 1, 0)'
+        );
+        $definitionId = (int)$pdo->lastInsertId();
+        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
+        $ids = [];
+        foreach (['row', 'batch-a', 'batch-b'] as $label) {
+            $insert->execute(['Synthetic tag ' . $label, 'synthetic-tag-' . $label]);
+            $id = (int)$pdo->lastInsertId();
+            $ids[] = $id;
+            $link->execute([$id]);
+            $field->execute([AclActionsInterface::TAG, $id, $definitionId, 'synthetic-tag-value']);
+        }
+
+        $this->assertCascadingDeleteContract(
+            $pdo,
+            'tag',
+            $ids,
+            'Tag removed',
+            'Tags deleted',
+            'Tag not found',
+            'Error while removing the tags',
+            'Tag removed' . PHP_EOL . 'ID: ' . $ids[0],
+            ['Tag' => 'id', 'AccountToTag' => 'tagId', 'CustomFieldData' => 'itemId']
+        );
+    }
+
+    #[Test]
+    public function customFieldDeleteGetPreservesRejectedRowsAndAuditsSuccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $definition = $pdo->prepare(
+            'INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES (?, ?, 1, 0)'
+        );
+        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
+        $ids = [];
+        foreach (['row', 'batch-a', 'batch-b'] as $label) {
+            $definition->execute(['Synthetic account field ' . $label, AclActionsInterface::ACCOUNT]);
+            $id = (int)$pdo->lastInsertId();
+            $ids[] = $id;
+            $field->execute([AclActionsInterface::ACCOUNT, 1, $id, 'synthetic-account-field']);
+            $field->execute([AclActionsInterface::ACCOUNT, 2, $id, 'synthetic-account-field']);
+        }
+
+        $this->assertCascadingDeleteContract(
+            $pdo,
+            'customField',
+            $ids,
+            'Field deleted',
+            'Fields deleted',
+            'Field not found',
+            'Error while deleting the fields',
+            null,
+            ['CustomFieldDefinition' => 'id', 'CustomFieldData' => 'definitionId']
+        );
+    }
+
+    /**
+     * @param list<int> $ids
+     * @param array<string, string> $cascadeColumns
+     */
+    private function assertCascadingDeleteContract(
+        PDO $pdo,
+        string $route,
+        array $ids,
+        string $rowMessage,
+        string $selectionMessage,
+        string $missingMessage,
+        string $missingSelectionMessage,
+        ?string $rowAuditDescription,
+        array $cascadeColumns
+    ): void {
+        $rowAction = 'delete.' . $route;
+        $selectionAction = $rowAction . '.selection';
+        [$overrides, $unprivileged] = $this->metadataDeletionContext($rowAction, $selectionAction);
+        $anonymous = self::createConfiguredStub(SessionContext::class, ['getUserData' => new UserDto()]);
+        $incomplete = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => $this->getUserProfile(),
+        ]);
+
+        $auditQuery = $pdo->prepare('SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN (?, ?) ORDER BY id');
+        $readAudit = static function () use ($auditQuery, $rowAction, $selectionAction): array {
+            $auditQuery->execute([$rowAction, $selectionAction]);
+            return $auditQuery->fetchAll(PDO::FETCH_ASSOC);
+        };
+        $readState = static fn() => [
+            'Tag' => $pdo->query('SELECT * FROM Tag ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            'AccountToTag' => $pdo->query('SELECT * FROM AccountToTag ORDER BY accountId, tagId')->fetchAll(PDO::FETCH_ASSOC),
+            'CustomFieldDefinition' => $pdo->query('SELECT * FROM CustomFieldDefinition ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            'CustomFieldData' => $pdo->query('SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId')->fetchAll(PDO::FETCH_ASSOC),
+            'Account' => $pdo->query('SELECT id FROM Account ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+        ];
+        $auditBefore = $readAudit();
+        $stateBefore = $readState();
+        $jsonRequest = ['HTTP_ACCEPT' => 'application/json'];
+        [$rowId, $firstBatchId, $secondBatchId] = $ids;
+        $routes = [
+            [$route . '/delete/' . $rowId, []],
+            [$route . '/delete', ['items' => [$firstBatchId, $secondBatchId]]],
+        ];
+
+        foreach ($routes as [$path, $query]) {
+            $result = $this->dispatch('get', $path, $query, [], $overrides + [Context::class => $unprivileged], $jsonRequest);
+            $this->assertMetadataDeleteResponse($result, 200, 'ERROR', "You don't have permission to do this operation");
+            self::assertTrue($stateBefore === $readState() && $auditBefore === $readAudit(), 'ACL denial must preserve rows and deletion events');
+            foreach ([$anonymous, $incomplete] as $context) {
+                $result = $this->dispatch('get', $path, $query, [], $overrides + [Context::class => $context], $jsonRequest);
+                self::assertSame(200, $result['code']);
+                self::assertTrue(
+                    json_decode($result['body'], true) === [
+                        'status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => [],
+                    ],
+                    'Invalid session must return the session-timeout envelope'
+                );
+                self::assertTrue($stateBefore === $readState() && $auditBefore === $readAudit(), 'Session rejection must preserve rows and deletion events');
+            }
+        }
+
+        $missingIds = [900001, 900002];
+        foreach ([
+            [$route . '/delete/' . $missingIds[0], [], $missingMessage],
+            [$route . '/delete', ['items' => $missingIds], $missingSelectionMessage],
+        ] as [$path, $query, $description]) {
+            $result = $this->dispatch('get', $path, $query, [], $overrides, $jsonRequest);
+            $this->assertMetadataDeleteResponse($result, 200, 'ERROR', $description);
+            self::assertTrue($stateBefore === $readState() && $auditBefore === $readAudit(), 'Missing-target rejection must preserve rows and deletion events');
+        }
+
+        foreach ([
+            [$routes[0], [$rowId], $rowAction, $rowMessage, $rowAuditDescription],
+            [$routes[1], [$firstBatchId, $secondBatchId], $selectionAction, $selectionMessage, $selectionMessage],
+        ] as [[$path, $query], $deletedIds, $action, $message, $description]) {
+            $result = $this->dispatch('get', $path, $query, [], $overrides, $jsonRequest);
+            $this->assertMetadataDeleteResponse($result, 200, 'OK', $message);
+            foreach ($cascadeColumns as $table => $column) {
+                $stateBefore[$table] = array_values(array_filter(
+                    $stateBefore[$table],
+                    static fn(array $row): bool => !in_array((int)$row[$column], $deletedIds, true)
+                        || ($table === 'CustomFieldData' && $route === 'tag' && (int)$row['moduleId'] !== AclActionsInterface::TAG)
+                ));
+            }
+            self::assertTrue($stateBefore === $readState(), 'Successful deletion must remove only the requested rows and their dependents');
+            $events = $readAudit();
+            self::assertCount(count($auditBefore) + 1, $events);
+            self::assertTrue($auditBefore === array_slice($events, 0, count($auditBefore)), 'Existing audit events must be preserved');
+            $event = $events[count($auditBefore)];
+            self::assertTrue(
+                $event['action'] === $action && (int)$event['userId'] === 1 && $event['login'] === 'admin'
+                    && $event['level'] === 'INFO' && $event['description'] === $description,
+                'Deletion audit must record the expected action, actor and description'
+            );
+            $auditBefore = $events;
+        }
+    }
+
+    private function metadataDeletionContext(string $rowAction, string $bulkAction): array
+    {
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => array_values(array_unique([$rowAction, $bulkAction])),
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $overrides = [
+            ConfigDataInterface::class => $config,
+            ConfigFileService::class => $configFile,
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+        ];
+        $unprivileged = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate(['isAdminApp' => false, 'isAdminAcc' => false]),
+            'getUserProfile' => new ProfileData(),
+        ]);
+
+        return [$overrides, $unprivileged];
     }
 
     private function assertMetadataDeleteResponse(array $result, int $code, string $status, string $description): void
