@@ -32,6 +32,7 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Domain\ItemPreset\Models\ItemPreset;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\ItemPreset\UseCases\Dtos\DeleteItemPresetsCommand;
@@ -59,7 +60,15 @@ final readonly class DeleteItemPresetsUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteItemPresetsCommand::class));
         }
 
-        $this->itemPresetService->deleteByIdBatch($command->ids);
+        if ($command->ids === []) {
+            return new DeleteItemPresetsResult([]);
+        }
+
+        try {
+            $this->itemPresetService->deleteByIdBatch($command->ids);
+        } catch (TransactionCommittedException) {
+            // The rows were committed before the transaction-end observer failed.
+        }
 
         $this->eventEmitter->emit(
             'delete.itemPreset.selection',

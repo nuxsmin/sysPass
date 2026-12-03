@@ -166,6 +166,10 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
             self::assertTrue($auditBefore === $readAudit(), 'Rejected selection must not emit deletion events');
         }
 
+        $empty = $this->dispatch('get', 'itemPreset/delete', ['items' => []], [], $overrides, $jsonRequest);
+        $this->assertDeletionResponse($empty, 'OK', 'Values deleted');
+        self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Empty selection must preserve presets and deletion events');
+
         foreach ([
             [$routes[0], [$rowId], 'delete.itemPreset', 'Value deleted', 'Value deleted' . PHP_EOL . 'ID: ' . $rowId],
             [$routes[1], [$firstBatchId, $secondBatchId], 'delete.itemPreset.selection', 'Values deleted', 'Values deleted'],

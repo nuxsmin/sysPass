@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use SP\Core\Messages\EventMessageFormatter;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Notification\Models\Notification;
@@ -116,6 +117,33 @@ final class NotificationUseCasesTest extends TestCase
             ->execute(new DeleteNotificationsCommand([1, 2], false));
 
         self::assertSame([1, 2], $result->ids);
+        self::assertEvent('delete.notification.selection', 'Notifications deleted');
+    }
+
+    #[Test]
+    public function emptySelectionDoesNotDeleteOrEmitAnAuditEvent(): void
+    {
+        $this->service->expects($this->never())->method('deleteByIdBatch');
+        $this->service->expects($this->never())->method('deleteAdminBatch');
+
+        $result = (new DeleteNotificationsUseCase($this->service, $this->eventEmitter))
+            ->execute(new DeleteNotificationsCommand([], false));
+
+        self::assertSame([], $result->ids);
+        self::assertSame([], $this->eventEmitter->getEvents());
+    }
+
+    #[Test]
+    public function committedSelectionEmitsAuditWhenTransactionEndObserverFails(): void
+    {
+        $this->service->expects($this->once())->method('deleteAdminBatch')->with([1, 2])
+            ->willThrowException(new TransactionCommittedException('Synthetic transaction-end observer failure'));
+
+        $result = (new DeleteNotificationsUseCase($this->service, $this->eventEmitter))
+            ->execute(new DeleteNotificationsCommand([1, 2], true));
+
+        self::assertSame([1, 2], $result->ids);
+        self::assertSame(1, $this->eventEmitter->getEventCount());
         self::assertEvent('delete.notification.selection', 'Notifications deleted');
     }
 

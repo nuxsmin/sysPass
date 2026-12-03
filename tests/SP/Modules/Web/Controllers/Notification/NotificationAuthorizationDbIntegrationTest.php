@@ -344,6 +344,12 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             self::assertTrue($auditBefore === $readAudit(), 'Rejected selection must not emit deletion events');
         }
 
+        foreach ([$owner, $admin] as $actor) {
+            $empty = $dispatch('notification/delete', ['items' => []], $actor);
+            $this->assertDeletionResponse($empty, 'OK', 'Notifications deleted');
+            self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Empty selection must preserve notifications and deletion events');
+        }
+
         foreach ([
             [$routes[0], [$rowId], $owner, 'delete.notification', 'Notification deleted', 'Notification deleted' . PHP_EOL . 'Notification: ' . $rowId],
             [$routes[1], [$firstBatchId, $secondBatchId], $owner, 'delete.notification.selection', 'Notifications deleted', 'Notifications deleted'],

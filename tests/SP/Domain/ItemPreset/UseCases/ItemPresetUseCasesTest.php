@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use SP\Core\Messages\EventMessageFormatter;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\ItemPreset\Models\ItemPreset;
@@ -111,6 +112,32 @@ final class ItemPresetUseCasesTest extends TestCase
             ->execute(new DeleteItemPresetsCommand([3, 4]));
 
         self::assertSame([3, 4], $result->ids);
+        self::assertEvent('delete.itemPreset.selection', 'Values deleted');
+    }
+
+    #[Test]
+    public function emptySelectionDoesNotDeleteOrEmitAnAuditEvent(): void
+    {
+        $this->service->expects($this->never())->method('deleteByIdBatch');
+
+        $result = (new DeleteItemPresetsUseCase($this->service, $this->eventEmitter))
+            ->execute(new DeleteItemPresetsCommand([]));
+
+        self::assertSame([], $result->ids);
+        self::assertSame([], $this->eventEmitter->getEvents());
+    }
+
+    #[Test]
+    public function committedSelectionEmitsAuditWhenTransactionEndObserverFails(): void
+    {
+        $this->service->expects($this->once())->method('deleteByIdBatch')->with([1, 2])
+            ->willThrowException(new TransactionCommittedException('Synthetic transaction-end observer failure'));
+
+        $result = (new DeleteItemPresetsUseCase($this->service, $this->eventEmitter))
+            ->execute(new DeleteItemPresetsCommand([1, 2]));
+
+        self::assertSame([1, 2], $result->ids);
+        self::assertSame(1, $this->eventEmitter->getEventCount());
         self::assertEvent('delete.itemPreset.selection', 'Values deleted');
     }
 

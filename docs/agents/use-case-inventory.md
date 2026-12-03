@@ -109,7 +109,7 @@ Classes are in `lib/SP/Domain/ItemPreset/UseCases/`. Preset types include permis
 | UC-PRESET-GET | Get an Item Preset | `GetItemPresetUseCase` | Existing vs missing preset and type |
 | UC-PRESET-SEARCH | Search Item Presets | `SearchItemPresetsUseCase` | Type filtering, ordering, paging, empty result |
 | UC-PRESET-DELETE | Delete an Item Preset | `DeleteItemPresetUseCase` | Existing vs missing preset and references |
-| UC-PRESET-DELETE-BATCH | Delete selected Item Presets | `DeleteItemPresetsUseCase` | The selection commits as a unit. Missing or duplicate IDs cause an error and roll back the deletion. |
+| UC-PRESET-DELETE-BATCH | Delete selected Item Presets | `DeleteItemPresetsUseCase` | The selection commits as a unit. Missing or duplicate IDs cause an error and roll back the deletion. An empty selection preserves both presets and deletion audit events. |
 
 ### Notification — Admin manages; User receives/marks; W
 
@@ -131,7 +131,7 @@ Classes are in `lib/SP/Domain/Notification/UseCases/`. **Target:** Users may vie
 
 **Notification polling source:** `app/modules/web/Controllers/Items/NotificationsController.php` requires completed login and returns a count and truncated, tag-stripped descriptions from `getAllActiveForCurrentUser`; the action has no explicit notification-Action check. The service chooses an administrator or non-administrator query using the current User. Both active queries filter the shared `checked` field and include sticky notifications; the non-administrator query also filters `onlyAdmin`, while the administrator query includes null-recipient notifications (`lib/SP/Domain/Notification/Services/Notification.php`; `lib/SP/Infrastructure/Notification/Repositories/Notification.php`). Compare polling and search results for targeted, broadcast, sticky and admin-only notices across Users, including after one User checks a notice. Verify dispatch, rendered data and database state against the approved audience and per-recipient targets; these predicates alone do not establish runtime results.
 
-**Notification deletion source:** The single and batch use cases select the administrator or non-administrator service methods. The batch service verifies the affected-row count in the same transaction as the delete. A missing, duplicate or ineligible target rolls back the full selection. The Web action returns the existing error envelope, and the use case emits the deletion audit event only after the service returns successfully.
+**Notification deletion source:** The single and batch use cases select the administrator or non-administrator service methods. The batch service verifies the affected-row count in the same transaction as the delete. A missing, duplicate or ineligible target rolls back the full selection. The Web action returns the existing error envelope on rejection. The use case emits a deletion audit event after the delete commits, including when a transaction-end observer fails after commit.
 
 | ID | Intent | Domain Use Case | BDD focus |
 |---|---|---|---|
@@ -141,7 +141,7 @@ Classes are in `lib/SP/Domain/Notification/UseCases/`. **Target:** Users may vie
 | UC-NOTIF-SEARCH | Search notifications | `SearchNotificationsUseCase` | Recipient scoping, filters, ordering, paging, empty result |
 | UC-NOTIF-CHECK | Mark a notification as read | `CheckNotificationUseCase` | **Target:** broadcast read state is independent per User; sticky notices remain visible to their intended audience after being marked read. Cover unread-to-read transition, repeated check, cross-user denial and authorized override. |
 | UC-NOTIF-DELETE | Delete a notification | `DeleteNotificationUseCase` | Recipient and admin access, sticky and broadcast restrictions, missing and inaccessible targets, and persisted audit. |
-| UC-NOTIF-DELETE-BATCH | Delete selected notifications | `DeleteNotificationsUseCase` | Applies the same access rules as row deletion. The selection commits as a unit. Missing, duplicate or ineligible targets roll back all changes. The existing empty selection remains a no-op. |
+| UC-NOTIF-DELETE-BATCH | Delete selected notifications | `DeleteNotificationsUseCase` | Applies the same access rules as row deletion. The selection commits as a unit. Missing, duplicate or ineligible targets roll back all changes. An empty selection preserves both notifications and deletion audit events. The earlier product target for per-recipient dismissal, empty-selection rejection, deduplication and partial outcomes is tracked separately from this bulk deletion contract. |
 
 ### Plugin — Admin; W
 

@@ -35245,10 +35245,12 @@
         "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
         "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN",
         "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-AUDIT-PHP-DB",
-        "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-RUN"
+        "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-RUN",
+        "EV-ACT-GET-ITEMPRESET-DELETE-AUDIT-REVIEW-20261203",
+        "EV-ACT-GET-ITEMPRESET-DELETE-AUDIT-REVIEW-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "bf2607fe7e7808a95479710fb882e5fdf7f9020b"
+      "assessment_commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874"
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP",
@@ -36151,10 +36153,12 @@
         "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
         "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN",
         "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-AUDIT-PHP-DB",
-        "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN"
+        "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN",
+        "EV-ACT-GET-NOTIFICATION-DELETE-AUDIT-REVIEW-20261203",
+        "EV-ACT-GET-NOTIFICATION-DELETE-AUDIT-REVIEW-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "bf2607fe7e7808a95479710fb882e5fdf7f9020b"
+      "assessment_commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP",
@@ -119611,6 +119615,78 @@
       "case_titles": [
         "deleteGetEnforcesOwnershipAndAtomicSelectionsWithPersistedAudit"
       ]
+    },
+    {
+      "commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-AUDIT-REVIEW-20261203",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Empty GET selection returns the existing OK envelope and preserves presets and deletion audit rows. Successful deletion adds the expected row or aggregate event. Rejected requests preserve prior audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-AUDIT-REVIEW-20261203-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-GET-ITEMPRESET-NOTIFICATION-DELETION-AUDIT-REVIEW-20261203",
+      "detail": "The containing integration class passed in full in the recorded batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "deleteGetEnforcesAccessAndRecordsPersistedPresetDeletion"
+      ]
+    },
+    {
+      "commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-AUDIT-REVIEW-20261203",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Empty GET selection for either role returns the existing OK envelope and preserves notifications and deletion audit rows. Successful deletion adds the expected row or aggregate event. Rejected requests preserve prior audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-AUDIT-REVIEW-20261203-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-GET-ITEMPRESET-NOTIFICATION-DELETION-AUDIT-REVIEW-20261203",
+      "detail": "The containing integration class passed in full in the recorded batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "deleteGetEnforcesOwnershipAndAtomicSelectionsWithPersistedAudit"
+      ]
     }
   ],
   "gaps": [
@@ -132585,6 +132661,22 @@
       "artifact": ".ai-cli/logs/20261203T195102Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "128b279f01dee8162011dc26668eb192eea18b17ae8ef3d3a826b486337c0fe4",
       "commit": "bf2607fe7e7808a95479710fb882e5fdf7f9020b"
+    },
+    {
+      "id": "RUN-GET-ITEMPRESET-NOTIFICATION-DELETION-AUDIT-REVIEW-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php tests/SP/Domain/ItemPreset/Services/ItemPresetTest.php tests/SP/Domain/ItemPreset/UseCases/ItemPresetUseCasesTest.php tests/SP/Domain/Notification/Services/NotificationTest.php tests/SP/Domain/Notification/UseCases/NotificationUseCasesTest.php tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php tests/SP/Infrastructure/Notification/Repositories/NotificationTest.php tests/SP/Infrastructure/Database/DatabaseTest.php tests/SP/Architecture/LayerDependencyTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree implementation and tests on the recorded base commit. Synthetic MariaDB fixture; 141 tests, 921 assertions, 1 warning, 118 PHPUnit notices. The GET cases confirm persisted audit behavior; the two use-case suites cover empty batches and the typed post-commit exception. Database and architecture tests also ran.",
+      "artifact": ".ai-cli/logs/20261203T195826Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "0f0c56233c59bbbe82d39a9b7a06dc30dc4c6e46a0ed15e0f0336f130fc8d8d1",
+      "commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874"
     }
   ],
   "unmapped_routes": [

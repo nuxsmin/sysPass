@@ -31,6 +31,7 @@ use SP\Domain\Common\Dtos\Command;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationsCommand;
 use SP\Domain\Notification\UseCases\Dtos\DeleteNotificationsResult;
@@ -57,10 +58,18 @@ final readonly class DeleteNotificationsUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', DeleteNotificationsCommand::class));
         }
 
-        if ($command->admin) {
-            $this->notificationService->deleteAdminBatch($command->ids);
-        } else {
-            $this->notificationService->deleteByIdBatch($command->ids);
+        if ($command->ids === []) {
+            return new DeleteNotificationsResult([]);
+        }
+
+        try {
+            if ($command->admin) {
+                $this->notificationService->deleteAdminBatch($command->ids);
+            } else {
+                $this->notificationService->deleteByIdBatch($command->ids);
+            }
+        } catch (TransactionCommittedException) {
+            // The rows were committed before the transaction-end observer failed.
         }
 
         $this->eventEmitter->emit(
