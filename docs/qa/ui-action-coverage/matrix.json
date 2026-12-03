@@ -17015,9 +17015,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CLIENT-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "GET row or selection deletion of a client referenced by an account or account history returns HTTP 500 with the Integrity constraint ERROR envelope and preserves persisted state.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The foreign-key restriction and the existing Web exception response define this business rejection."
     },
     {
       "id": "SCN-ACT-GET-CLIENT-DELETE-AUTHORIZATION",
@@ -17075,9 +17075,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CATEGORY-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "GET row or selection deletion of a category referenced by an account or account history returns HTTP 500 with the Integrity constraint ERROR envelope and preserves persisted state.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The foreign-key restriction and the existing Web exception response define this business rejection."
     },
     {
       "id": "SCN-ACT-GET-CATEGORY-DELETE-AUTHORIZATION",
@@ -33623,21 +33623,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-CLIENTTEST-PHP-DELETEMULTIPLE",
-        "TEST-CLIENTTEST-PHP-DELETESINGLE"
+        "TEST-CLIENTTEST-PHP-DELETESINGLE",
+        "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-TEST-CLIENTTEST-PHP-DELETEMULTIPLE",
         "EV-TEST-CLIENTTEST-PHP-DELETESINGLE",
         "EV-TEST-CLIENTTEST-PHP-DELETEMULTIPLE-CURRENT",
-        "EV-TEST-CLIENTTEST-PHP-DELETESINGLE-CURRENT"
+        "EV-TEST-CLIENTTEST-PHP-DELETESINGLE-CURRENT",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP",
@@ -33645,19 +33647,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP-5",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -33665,19 +33670,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP-5",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB",
@@ -33685,18 +33693,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CLIENTDBTEST-PHP-DELETEREMOVESASINGLECLIENT"
+        "TEST-CLIENTDBTEST-PHP-DELETEREMOVESASINGLECLIENT",
+        "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CLIENTDBTEST-PHP-DELETEREMOVESASINGLECLIENT",
-        "EV-AUDITED-TEST-CLIENTDBTEST-PHP-DELETEREMOVESASINGLECLIENT-RUN"
+        "EV-AUDITED-TEST-CLIENTDBTEST-PHP-DELETEREMOVESASINGLECLIENT-RUN",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB",
@@ -33704,19 +33714,22 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB-5",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB",
@@ -33724,9 +33737,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB-2",
@@ -33735,11 +33750,12 @@
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB-7",
-        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB-8"
+        "EV-AUDIT-REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB-8",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+        "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP",
@@ -33747,21 +33763,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-CATEGORYTEST-PHP-DELETEMULTIPLE",
-        "TEST-CATEGORYTEST-PHP-DELETESINGLE"
+        "TEST-CATEGORYTEST-PHP-DELETESINGLE",
+        "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-TEST-CATEGORYTEST-PHP-DELETEMULTIPLE",
         "EV-TEST-CATEGORYTEST-PHP-DELETESINGLE",
         "EV-TEST-CATEGORYTEST-PHP-DELETEMULTIPLE-CURRENT",
-        "EV-TEST-CATEGORYTEST-PHP-DELETESINGLE-CURRENT"
+        "EV-TEST-CATEGORYTEST-PHP-DELETESINGLE-CURRENT",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP",
@@ -33769,19 +33787,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP-5",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -33789,19 +33810,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP-5",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB",
@@ -33813,16 +33837,19 @@
       "execution_status": "passed",
       "test_ids": [
         "TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY",
-        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203"
+        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+        "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY",
         "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY-RUN",
         "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
-        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN"
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
@@ -33833,7 +33860,8 @@
       "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203"
+        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+        "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-1",
@@ -33842,10 +33870,12 @@
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-5",
         "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
-        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN"
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB",
@@ -33856,7 +33886,8 @@
       "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203"
+        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+        "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-1",
@@ -33867,10 +33898,12 @@
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-7",
         "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
-        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN"
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+        "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
+      "assessment_commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     },
     {
       "id": "REQ-ACT-GET-TAG-DELETE-SUCCESS-PHP-HTTP",
@@ -61198,6 +61231,50 @@
       "selection": "Targeted PHPUnit database integration case",
       "requirement_ids": [
         "REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 61
+      },
+      "case": "categoryDeletePersistsScopedAuditAndPreservesRejectedRows",
+      "layer": "php_http",
+      "assertions": "GET row and selection return the exact 200 OK envelopes with Category deleted and Categories deleted, respectively. Independent SQL checks the requested deletions. GET row deletion of a referenced category, and GET selection containing that referenced row plus an unused row, return HTTP 500 with ERROR, Integrity constraint, and null data. Neither request changes related state. A logged-in user without metadata-management permissions receives the exact action-denied ERROR envelope on both GET routes under the real ACL, with no row changes or deletion events. The fixture administrator succeeds on the same unused targets. Independent ordered SQL reads verify that GET row and selection delete only the requested category rows and their custom-field data and retain the other rows, fields and account references. Immediate independent SQL before/after comparisons show unchanged category rows, custom-field data and live and historical account references after each GET ACL denial and foreign-key rejection. ACL denial and foreign-key rejection leave deletion audit rows unchanged. GET row success adds exactly one delete.category event with actor and target ID. GET selection adds exactly one aggregate delete.category event with actor and description Categories deleted. Prior events remain unchanged.",
+      "mocking": "Synthetic session and logging configuration with real Web dispatch, ACL, persistence and audit logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 67
+      },
+      "case": "clientDeletePersistsScopedAuditAndPreservesRejectedRows",
+      "layer": "php_http",
+      "assertions": "GET row and selection return the exact 200 OK envelopes with Client deleted and Clients deleted, respectively. Independent SQL checks the requested deletions. GET row deletion of a referenced client, and GET selection containing that referenced row plus an unused row, return HTTP 500 with ERROR, Integrity constraint, and null data. Neither request changes related state. A logged-in user without metadata-management permissions receives the exact action-denied ERROR envelope on both GET routes under the real ACL, with no row changes or deletion events. The fixture administrator succeeds on the same unused targets. Independent ordered SQL reads verify that GET row and selection delete only the requested client rows and their custom-field data and retain the other rows, fields and account references. Immediate independent SQL before/after comparisons show unchanged client rows, custom-field data and live and historical account references after each GET ACL denial and foreign-key rejection. ACL denial and foreign-key rejection leave deletion audit rows unchanged. GET row success adds exactly one delete.client event with actor and target ID. GET selection adds exactly one aggregate delete.client.selection event with actor and description Clients deleted. Prior events remain unchanged.",
+      "mocking": "Synthetic session and logging configuration with real Web dispatch, ACL, persistence and audit logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -117855,6 +117932,248 @@
       "case_titles": [
         "deleteGetEnforcesOwnershipAclAndSessionBeforeWriting"
       ]
+    },
+    {
+      "id": "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "GET row and selection return the exact 200 OK envelopes with Category deleted and Categories deleted, respectively. Independent SQL checks the requested deletions.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "GET row deletion of a referenced category, and GET selection containing that referenced row plus an unused row, return HTTP 500 with ERROR, Integrity constraint, and null data. Neither request changes related state.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "A logged-in user without metadata-management permissions receives the exact action-denied ERROR envelope on both GET routes under the real ACL, with no row changes or deletion events. The fixture administrator succeeds on the same unused targets.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "Independent ordered SQL reads verify that GET row and selection delete only the requested category rows and their custom-field data and retain the other rows, fields and account references.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "Immediate independent SQL before/after comparisons show unchanged category rows, custom-field data and live and historical account references after each GET ACL denial and foreign-key rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "ACL denial and foreign-key rejection leave deletion audit rows unchanged. GET row success adds exactly one delete.category event with actor and target ID. GET selection adds exactly one aggregate delete.category event with actor and description Categories deleted. Prior events remain unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-GET-CATEGORY-CLIENT-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 61
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "categoryDeletePersistsScopedAuditAndPreservesRejectedRows"
+      ]
+    },
+    {
+      "id": "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "GET row and selection return the exact 200 OK envelopes with Client deleted and Clients deleted, respectively. Independent SQL checks the requested deletions.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "GET row deletion of a referenced client, and GET selection containing that referenced row plus an unused row, return HTTP 500 with ERROR, Integrity constraint, and null data. Neither request changes related state.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "A logged-in user without metadata-management permissions receives the exact action-denied ERROR envelope on both GET routes under the real ACL, with no row changes or deletion events. The fixture administrator succeeds on the same unused targets.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "Independent ordered SQL reads verify that GET row and selection delete only the requested client rows and their custom-field data and retain the other rows, fields and account references.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "Immediate independent SQL before/after comparisons show unchanged client rows, custom-field data and live and historical account references after each GET ACL denial and foreign-key rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 72
+      },
+      "detail": "ACL denial and foreign-key rejection leave deletion audit rows unchanged. GET row success adds exactly one delete.client event with actor and target ID. GET selection adds exactly one aggregate delete.client.selection event with actor and description Clients deleted. Prior events remain unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87",
+      "test_id": "TEST-ACT-GET-CLIENT-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-GET-CATEGORY-CLIENT-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 67
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "clientDeletePersistsScopedAuditAndPreservesRejectedRows"
+      ]
     }
   ],
   "gaps": [
@@ -120595,96 +120914,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits edit.customField. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route client/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Lookup verifies the deleted row is absent and exactly three clients remain. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for client/delete. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "User accepts the existing aggregate bulk client deletion audit event; add persisted-event coverage for the defined scope.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route category/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
       "blocking_ids": [],
       "security": true
     },
@@ -131243,6 +131472,22 @@
       "artifact": ".ai-cli/logs/20261203T173733Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "5816f5e9b5c82b73fa2c688fc255626915efacbeacbfdea8007231e1919d134b",
       "commit": "3fef41bde1bf0d9afe2dd2da29d68d6dc5899068"
+    },
+    {
+      "id": "RUN-GET-CATEGORY-CLIENT-DELETION-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '(category|client)DeletePersistsScopedAuditAndPreservesRejectedRows' tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 2 tests, 56 assertions, 2 PHPUnit notices.",
+      "artifact": ".ai-cli/logs/20261203T192458Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "d1c87397a671c3f46c1d0a5c0c0650c7b3828bc52b02706f18dd04f8d5223326",
+      "commit": "bd76c786419698932d13f18fe355aade7bbb9d87"
     }
   ],
   "unmapped_routes": [

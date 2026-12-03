@@ -26,13 +26,22 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\Category;
 
+use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use SP\Core\Acl\Acl;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\User\Models\ProfileData;
 use SP\Tests\DatabaseIntegrationTestCase;
 
+use function DI\autowire;
+use function DI\get;
 use function SP\Tests\getDbHandler;
 
 /**
@@ -51,41 +60,142 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function categoryDeletePersistsScopedAuditAndPreservesRejectedRows(): void
     {
+        $this->assertMetadataDeleteContract('category', AclActionsInterface::CATEGORY, 'Categories deleted', 'delete.category');
+    }
+
+    #[Test]
+    public function clientDeletePersistsScopedAuditAndPreservesRejectedRows(): void
+    {
+        $this->assertMetadataDeleteContract('client', AclActionsInterface::CLIENT, 'Clients deleted', 'delete.client.selection');
+    }
+
+    private function assertMetadataDeleteContract(string $route, int $moduleId, string $bulkMessage, string $bulkAction): void
+    {
         $pdo = getDbHandler()->getConnection();
-        $pdo->exec("INSERT INTO Category (name, description, hash) VALUES ('Synthetic Audit A', '', 'synthetic-audit-a'), ('Synthetic Audit B', '', 'synthetic-audit-b')");
-        $ids = $pdo->query("SELECT id FROM Category WHERE name IN ('Synthetic Audit A', 'Synthetic Audit B') ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN);
-        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), ['isLogEnabled' => true, 'getLogEvents' => ['delete.category']]));
-        $configFile = self::createStub(ConfigFileService::class);
+        $table = ucfirst($route);
+        $rowAction = 'delete.' . $route;
+        $rowMessage = $table . ' deleted';
+        $insert = $pdo->prepare("INSERT INTO $table (name, description, hash) VALUES (?, '', ?)");
+        $ids = [];
+        foreach (['row', 'batch-a', 'batch-b'] as $label) {
+            $insert->execute(['Synthetic ' . $label, 'synthetic-' . $label]);
+            $ids[] = (int)$pdo->lastInsertId();
+        }
+        [$rowId, $firstBatchId, $secondBatchId] = $ids;
+        $fieldDefinition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic field', ?, 1, 0)"
+        );
+        $fieldDefinition->execute([$moduleId]);
+        $definitionId = (int)$pdo->lastInsertId();
+        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
+        foreach ([1, ...$ids] as $id) {
+            $field->execute([$moduleId, $id, $definitionId, 'synthetic-field']);
+        }
+
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => array_values(array_unique([$rowAction, $bulkAction])),
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
         $configFile->method('getConfigData')->willReturn($config);
-        $overrides = [ConfigDataInterface::class => $config, ConfigFileService::class => $configFile];
-        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.category' ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC);
-        $before = $audit();
-        $categories = $pdo->query('SELECT * FROM Category ORDER BY id')->fetchAll(\PDO::FETCH_ASSOC);
-        $denied = $this->dispatch('get', 'category/delete/1', [], [], $overrides);
-        self::assertSame(500, $denied['code']);
-        self::assertTrue($categories === $pdo->query('SELECT * FROM Category ORDER BY id')->fetchAll(\PDO::FETCH_ASSOC), 'Rejected deletion must preserve categories');
-        self::assertTrue($before === $audit(), 'Rejected deletion must preserve audit events');
-        $single = $this->dispatch('get', 'category/delete/3', [], [], $overrides);
-        $this->assertJsonOk($single, 'Category deleted');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Category WHERE id = 3')->fetchColumn());
-        $afterSingle = $audit();
-        self::assertCount(count($before) + 1, $afterSingle);
-        $event = $afterSingle[count($before)];
-        self::assertSame(1, (int)$event['userId']);
-        self::assertSame('admin', $event['login']);
-        self::assertSame('INFO', $event['level']);
-        self::assertTrue($event['description'] === implode(PHP_EOL, ['Category deleted', 'Category: 3']), 'Single audit must identify category');
-        $batch = $this->dispatch('post', 'category/delete', [], ['items' => $ids], $overrides);
-        $this->assertJsonOk($batch, 'Categories deleted');
-        self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM Category WHERE name IN ('Synthetic Audit A', 'Synthetic Audit B')")->fetchColumn());
-        $afterBatch = $audit();
-        self::assertCount(count($afterSingle) + 1, $afterBatch);
-        self::assertTrue($afterSingle === array_slice($afterBatch, 0, count($afterSingle)), 'Existing audit events must be preserved');
-        $event = $afterBatch[count($afterSingle)];
-        self::assertSame(1, (int)$event['userId']);
-        self::assertSame('admin', $event['login']);
-        self::assertSame('INFO', $event['level']);
-        self::assertTrue($event['description'] === 'Categories deleted', 'Batch audit is aggregate');
+        $overrides = [
+            ConfigDataInterface::class => $config,
+            ConfigFileService::class => $configFile,
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+        ];
+        $unprivileged = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate(['isAdminApp' => false, 'isAdminAcc' => false]),
+            'getUserProfile' => new ProfileData(),
+        ]);
+
+        $auditQuery = $pdo->prepare('SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN (?, ?) ORDER BY id');
+        $audit = static function () use ($auditQuery, $rowAction, $bulkAction): array {
+            $auditQuery->execute([$rowAction, $bulkAction]);
+            return $auditQuery->fetchAll(PDO::FETCH_ASSOC);
+        };
+        $readItems = static fn() => $pdo->query("SELECT * FROM $table ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $readFields = static fn() => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $readReferences = static fn() => [
+            $pdo->query('SELECT id, categoryId, clientId FROM Account ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            $pdo->query('SELECT id, categoryId, clientId FROM AccountHistory ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+        ];
+        $auditBefore = $audit();
+        $itemsBefore = $readItems();
+        $fieldsBefore = $readFields();
+        $referencesBefore = $readReferences();
+
+        foreach ([
+            [$route . '/delete/' . $rowId, []],
+            [$route . '/delete', ['items' => [$firstBatchId, $secondBatchId]]],
+        ] as [$path, $query]) {
+            $result = $this->dispatch('get', $path, $query, [], $overrides + [Context::class => $unprivileged]);
+            $this->assertMetadataDeleteResponse($result, 200, 'ERROR', "You don't have permission to do this operation");
+            self::assertTrue(
+                $itemsBefore === $readItems() && $fieldsBefore === $readFields() && $referencesBefore === $readReferences(),
+                'Unauthorized deletion must preserve metadata, fields and account references'
+            );
+            self::assertTrue($auditBefore === $audit(), 'Unauthorized deletion must preserve deletion events');
+        }
+
+        // Fixture ID 1 is referenced by both live accounts and account history.
+        foreach ([
+            [$route . '/delete/1', []],
+            [$route . '/delete', ['items' => [$firstBatchId, 1]]],
+        ] as [$path, $query]) {
+            $result = $this->dispatch('get', $path, $query, [], $overrides);
+            $this->assertMetadataDeleteResponse($result, 500, 'ERROR', 'Integrity constraint');
+            self::assertTrue(
+                $itemsBefore === $readItems() && $fieldsBefore === $readFields() && $referencesBefore === $readReferences(),
+                'Integrity rejection must preserve metadata, fields and account references'
+            );
+            self::assertTrue($auditBefore === $audit(), 'Integrity rejection must preserve deletion events');
+        }
+
+        $deletions = [
+            [$route . '/delete/' . $rowId, [], [$rowId], $rowAction, $rowMessage, $rowMessage . PHP_EOL . $table . ': ' . $rowId],
+            [$route . '/delete', ['items' => [$firstBatchId, $secondBatchId]], [$firstBatchId, $secondBatchId], $bulkAction, $bulkMessage, $bulkMessage],
+        ];
+        foreach ($deletions as [$path, $query, $deletedIds, $action, $message, $description]) {
+            $result = $this->dispatch('get', $path, $query, [], $overrides);
+            $this->assertMetadataDeleteResponse($result, 200, 'OK', $message);
+            $itemsBefore = array_values(array_filter(
+                $itemsBefore,
+                static fn(array $row): bool => !in_array((int)$row['id'], $deletedIds, true)
+            ));
+            $fieldsBefore = array_values(array_filter(
+                $fieldsBefore,
+                static fn(array $row): bool => (int)$row['moduleId'] !== $moduleId
+                    || !in_array((int)$row['itemId'], $deletedIds, true)
+            ));
+            self::assertTrue(
+                $itemsBefore === $readItems() && $fieldsBefore === $readFields() && $referencesBefore === $readReferences(),
+                'Successful deletion must remove only the requested metadata and its custom fields'
+            );
+
+            $events = $audit();
+            self::assertCount(count($auditBefore) + 1, $events);
+            self::assertTrue($auditBefore === array_slice($events, 0, count($auditBefore)), 'Existing audit events must be preserved');
+            $event = $events[count($auditBefore)];
+            self::assertTrue(
+                $event['action'] === $action && (int)$event['userId'] === 1 && $event['login'] === 'admin'
+                    && $event['level'] === 'INFO' && $event['description'] === $description,
+                'Deletion audit must identify the actor and use the expected row or aggregate event'
+            );
+            $auditBefore = $events;
+        }
+    }
+
+    private function assertMetadataDeleteResponse(array $result, int $code, string $status, string $description): void
+    {
+        self::assertSame($code, $result['code']);
+        self::assertTrue(
+            json_decode($result['body'], true) === ['status' => $status, 'description' => $description, 'data' => null],
+            'GET deletion must return the expected response envelope'
+        );
     }
 
     #[Test]

@@ -36,32 +36,6 @@ After the rendered binding writes, read back the resulting state through an inde
 
 ## P1 / security_review / php_db / administration
 
-### TASK-ACT-GET-CLIENT-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for client/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for client/delete. No independent database read verifies the required preservation for this action in the identified cases. User accepts the existing aggregate bulk client deletion audit event; add persisted-event coverage for the defined scope.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Client/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for client/delete. No independent database read verifies the required preservation for this action in the identified cases. User accepts the existing aggregate bulk client deletion audit event; add persisted-event coverage for the defined scope. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CLIENT-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for client/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Lookup verifies the deleted row is absent and exactly three clients remain. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-CLIENT-DELETE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Client/DeleteController.php, public/js/app-actions.js, tests/SP/Infrastructure/Client/Repositories/ClientDbTest.php
-- Blockers — —
-- Acceptance — Lookup verifies the deleted row is absent and exactly three clients remain. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CUSTOMFIELD-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for customField/delete
 
 Resolve the exact missing evidence described for this scenario.
@@ -878,45 +852,6 @@ The GET request dispatches to authToken/edit through the in-process bootstrap. o
 - Blockers — —
 - Acceptance — The GET request dispatches to authToken/edit through the in-process bootstrap. outputCheckerEdit at line 658 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CATEGORY-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for category/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route category/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CATEGORY-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route category/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CATEGORY-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for category/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-CATEGORY-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CATEGORY-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for category/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-CATEGORY-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CATEGORY-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for category/edit
 
 Resolve the exact missing evidence described for this scenario.
@@ -929,45 +864,6 @@ Assert the response contract and action-specific observable result. Assert requi
 - Sources — app/modules/web/Controllers/Category/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CLIENT-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for client/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route client/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CLIENT-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CLIENT-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for client/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-CLIENT-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Client/ClientTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CLIENT-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for client/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-CLIENT-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for client/edit
 
