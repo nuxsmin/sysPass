@@ -156,9 +156,71 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
     public function userDeleteGetEnforcesAccessPreservesRejectedUsersAndAuditsSuccess(): void
     {
         $pdo = getDbHandler()->getConnection();
+        $this->assertGetDeletionContract(
+            $pdo,
+            'user',
+            'User',
+            AclActionsInterface::USER,
+            $this->seedUserDeletionTargets($pdo),
+            2,
+            'fk_Notification_userId',
+            ['User' => 'id', 'ItemPreset' => 'userId', 'UserToUserGroup' => 'userId']
+        );
+    }
+
+    #[Test]
+    public function userGroupDeleteGetEnforcesAccessPreservesRejectedGroupsAndAuditsSuccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        [$ids, $referencedId] = $this->seedGroupOrProfileDeletionTargets($pdo, 'UserGroup', 'userGroupId', AclActionsInterface::GROUP);
+        $this->assertGetDeletionContract(
+            $pdo,
+            'userGroup',
+            'Group',
+            AclActionsInterface::GROUP,
+            $ids,
+            $referencedId,
+            'fk_User_userGroupId',
+            ['UserGroup' => 'id', 'ItemPreset' => 'userGroupId', 'UserToUserGroup' => 'userGroupId', 'AccountToUserGroup' => 'userGroupId']
+        );
+    }
+
+    #[Test]
+    public function userProfileDeleteGetEnforcesAccessPreservesRejectedProfilesAndAuditsSuccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        [$ids, $referencedId] = $this->seedGroupOrProfileDeletionTargets($pdo, 'UserProfile', 'userProfileId', AclActionsInterface::PROFILE);
+        $this->assertGetDeletionContract(
+            $pdo,
+            'userProfile',
+            'Profile',
+            AclActionsInterface::PROFILE,
+            $ids,
+            $referencedId,
+            'fk_User_userProfileId',
+            ['UserProfile' => 'id', 'ItemPreset' => 'userProfileId']
+        );
+    }
+
+    /**
+     * @param list<int> $ids
+     * @param array<string, string> $cascadeColumns
+     */
+    private function assertGetDeletionContract(
+        PDO $pdo,
+        string $resource,
+        string $label,
+        int $moduleId,
+        array $ids,
+        int $referencedId,
+        string $constraint,
+        array $cascadeColumns
+    ): void {
+        $rowAction = 'delete.' . $resource;
+        $selectionAction = $rowAction . '.selection';
         $this->configOverrides = [
             'isLogEnabled' => true,
-            'getLogEvents' => ['delete.user', 'delete.user.selection'],
+            'getLogEvents' => [$rowAction, $selectionAction],
         ];
         $overrides = [
             AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
@@ -182,42 +244,47 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             'getUserProfile' => $this->getUserProfile(),
         ]);
 
-        $ids = $this->seedUserDeletionTargets($pdo);
         [$rowId, $firstBatchId, $secondBatchId] = $ids;
         $readState = static fn() => [
             'User' => $pdo->query('SELECT * FROM User ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            'UserGroup' => $pdo->query('SELECT * FROM UserGroup ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            'UserProfile' => $pdo->query('SELECT * FROM UserProfile ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            'AccountToUserGroup' => $pdo->query('SELECT * FROM AccountToUserGroup ORDER BY accountId, userGroupId')->fetchAll(PDO::FETCH_ASSOC),
             'ItemPreset' => $pdo->query('SELECT * FROM ItemPreset ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
             'UserToUserGroup' => $pdo->query('SELECT * FROM UserToUserGroup ORDER BY userId, userGroupId')->fetchAll(PDO::FETCH_ASSOC),
             'CustomFieldData' => $pdo->query('SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId')->fetchAll(PDO::FETCH_ASSOC),
             'Notification' => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
         ];
-        $readAudit = static fn() => $pdo->query(
-            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN ('delete.user', 'delete.user.selection') ORDER BY id"
-        )->fetchAll(PDO::FETCH_ASSOC);
+        $auditQuery = $pdo->prepare(
+            'SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN (?, ?) ORDER BY id'
+        );
+        $readAudit = static function () use ($auditQuery, $rowAction, $selectionAction): array {
+            $auditQuery->execute([$rowAction, $selectionAction]);
+            return $auditQuery->fetchAll(PDO::FETCH_ASSOC);
+        };
         $stateBefore = $readState();
         $auditBefore = $readAudit();
         $jsonRequest = ['HTTP_ACCEPT' => 'application/json'];
         $routes = [
-            ['user/delete/' . $rowId, []],
-            ['user/delete', ['items' => [$firstBatchId, $secondBatchId]]],
+            [$resource . '/delete/' . $rowId, []],
+            [$resource . '/delete', ['items' => [$firstBatchId, $secondBatchId]]],
         ];
 
         foreach ($routes as [$route, $query]) {
             $result = $this->dispatch('get', $route, $query, [], $overrides + [Context::class => $unprivileged], $jsonRequest);
-            $this->assertUserDeleteResponse($result, 'ERROR', "You don't have permission to do this operation");
+            $this->assertDeletionResponse($result, 'ERROR', "You don't have permission to do this operation");
             self::assertTrue($stateBefore === $readState() && $auditBefore === $readAudit(), 'ACL denial must preserve user state and deletion events');
 
             foreach ([$anonymous, $incomplete] as $context) {
                 $result = $this->dispatch('get', $route, $query, [], $overrides + [Context::class => $context], $jsonRequest);
-                $this->assertUserDeleteResponse($result, 10, 'Session not started or timed out', []);
+                $this->assertDeletionResponse($result, 10, 'Session not started or timed out', []);
                 self::assertTrue($stateBefore === $readState() && $auditBefore === $readAudit(), 'Session rejection must preserve user state and deletion events');
             }
         }
 
-        // Fixture user 2 is referenced by a notification that does not cascade on deletion.
         foreach ([
-            ['user/delete/2', []],
-            ['user/delete', ['items' => [$firstBatchId, 2]]],
+            [$resource . '/delete/' . $referencedId, []],
+            [$resource . '/delete', ['items' => [$firstBatchId, $referencedId]]],
         ] as [$route, $query]) {
             $result = $this->dispatch('get', $route, $query, [], $overrides, $jsonRequest);
             $json = json_decode($result['body'], true);
@@ -225,20 +292,22 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             self::assertTrue(
                 ($json['status'] ?? null) === 'ERROR'
                     && ($json['description'] ?? null) === 'Integrity constraint'
-                    && is_string($json['data'] ?? null) && str_contains($json['data'], 'fk_Notification_userId'),
-                'GET deletion of a referenced user must report the notification integrity constraint'
+                    && is_string($json['data'] ?? null) && str_contains($json['data'], $constraint),
+                'GET deletion of a referenced row must report the expected integrity constraint'
             );
-            self::assertTrue($stateBefore === $readState() && $auditBefore === $readAudit(), 'Foreign-key rejection must preserve all selected users, their dependents and deletion events');
+            self::assertTrue($stateBefore === $readState() && $auditBefore === $readAudit(), 'Foreign-key rejection must preserve the selection, its dependents and deletion events');
         }
 
+        $rowMessage = $label . ' deleted';
+        $selectionMessage = $label . 's deleted';
         $deletions = [
-            [$routes[0], [$rowId], 'delete.user', 'User deleted', 'User deleted' . PHP_EOL . 'User: ' . $rowId],
-            [$routes[1], [$firstBatchId, $secondBatchId], 'delete.user.selection', 'Users deleted', 'Users deleted'],
+            [$routes[0], [$rowId], $rowAction, $rowMessage, $rowMessage . PHP_EOL . $label . ': ' . $rowId],
+            [$routes[1], [$firstBatchId, $secondBatchId], $selectionAction, $selectionMessage, $selectionMessage],
         ];
         foreach ($deletions as [[$route, $query], $deletedIds, $action, $message, $description]) {
             $result = $this->dispatch('get', $route, $query, [], $overrides, $jsonRequest);
-            $this->assertUserDeleteResponse($result, 'OK', $message);
-            foreach (['User' => 'id', 'ItemPreset' => 'userId', 'UserToUserGroup' => 'userId'] as $table => $column) {
+            $this->assertDeletionResponse($result, 'OK', $message);
+            foreach ($cascadeColumns as $table => $column) {
                 $stateBefore[$table] = array_values(array_filter(
                     $stateBefore[$table],
                     static fn(array $row): bool => !in_array((int)$row[$column], $deletedIds, true)
@@ -246,10 +315,10 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             }
             $stateBefore['CustomFieldData'] = array_values(array_filter(
                 $stateBefore['CustomFieldData'],
-                static fn(array $row): bool => (int)$row['moduleId'] !== AclActionsInterface::USER
+                static fn(array $row): bool => (int)$row['moduleId'] !== $moduleId
                     || !in_array((int)$row['itemId'], $deletedIds, true)
             ));
-            self::assertTrue($stateBefore === $readState(), 'GET success must remove only the selected users, memberships, presets and user fields');
+            self::assertTrue($stateBefore === $readState(), 'GET success must remove only the requested rows and their dependents');
 
             $events = $readAudit();
             self::assertCount(count($auditBefore) + 1, $events);
@@ -262,6 +331,43 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             );
             $auditBefore = $events;
         }
+    }
+
+    /** @return array{list<int>, int} */
+    private function seedGroupOrProfileDeletionTargets(PDO $pdo, string $table, string $foreignKey, int $moduleId): array
+    {
+        $isGroup = $moduleId === AclActionsInterface::GROUP;
+        $insert = $pdo->prepare($isGroup
+            ? 'INSERT INTO UserGroup (name, description) VALUES (?, ?)'
+            : 'INSERT INTO UserProfile (name, profile) VALUES (?, ?)');
+        $details = $isGroup ? 'Synthetic group' : serialize(new ProfileData());
+        $preset = $pdo->prepare("INSERT INTO ItemPreset (type, $foreignKey, hash) VALUES ('sessionTimeout', ?, ?)");
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic deletion field', ?, 1, 0)"
+        );
+        $definition->execute([$moduleId]);
+        $definitionId = (int)$pdo->lastInsertId();
+        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
+        $membership = $pdo->prepare('INSERT INTO UserToUserGroup (userId, userGroupId) VALUES (3, ?)');
+        $grant = $pdo->prepare('INSERT INTO AccountToUserGroup (accountId, userGroupId, isEdit) VALUES (1, ?, 0)');
+
+        $ids = [];
+        foreach (['row', 'batch_a', 'batch_b', 'referenced'] as $label) {
+            $insert->execute(['Synthetic ' . $table . ' ' . $label, $details]);
+            $id = (int)$pdo->lastInsertId();
+            $ids[] = $id;
+            $preset->execute([$id, 'synthetic-' . $table . '-' . $label]);
+            $field->execute([$moduleId, $id, $definitionId, 'synthetic-field']);
+            if ($isGroup) {
+                $membership->execute([$id]);
+                $grant->execute([$id]);
+            }
+        }
+
+        $referencedId = array_pop($ids);
+        $reference = $pdo->prepare("UPDATE User SET $foreignKey = ? WHERE id = 4");
+        $reference->execute([$referencedId]);
+        return [$ids, $referencedId];
     }
 
     /** @return list<int> */
@@ -292,14 +398,14 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         return $ids;
     }
 
-    private function assertUserDeleteResponse(array $result, string|int $status, string $description, ?array $data = null): void
+    private function assertDeletionResponse(array $result, string|int $status, string $description, ?array $data = null): void
     {
         self::assertSame(200, $result['code']);
         $expected = ['status' => $status, 'description' => $description, 'data' => $data];
         if ($status === 10) {
             $expected['messages'] = [];
         }
-        self::assertTrue(json_decode($result['body'], true) === $expected, 'GET user deletion must return the expected response envelope');
+        self::assertTrue(json_decode($result['body'], true) === $expected, 'GET deletion must return the expected response envelope');
     }
 
     /**

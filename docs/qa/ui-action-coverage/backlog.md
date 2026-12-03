@@ -140,45 +140,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-USERGROUP-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for userGroup/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/delete. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.userGroup, delete.userGroup.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/UserGroup/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/delete. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.userGroup, delete.userGroup.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USERPROFILE-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for userProfile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for userProfile/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.userProfile, delete.userProfile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/UserProfile/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for userProfile/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.userProfile, delete.userProfile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USERPROFILE-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for userProfile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-POST test dispatch reaches the shared controller and independently verifies removal of the unused profile and related preset. Browser GET dispatch is separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/UserProfile/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
-- Blockers — —
-- Acceptance — POST test dispatch reaches the shared controller and independently verifies removal of the unused profile and related preset. Browser GET dispatch is separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for accountManager/saveBulkEdit
 
 Resolve the exact missing evidence described for this scenario.
@@ -1164,45 +1125,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userGroup/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-USERGROUP-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route userGroup/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userGroup/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USERGROUP-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for userGroup/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches userGroup/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 233) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches userGroup/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 233) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USERGROUP-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for userGroup/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERGROUP-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USERGROUP-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for userGroup/edit
 
 Resolve the exact missing evidence described for this scenario.
@@ -1228,45 +1150,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Sources — app/modules/web/Controllers/UserProfile/CreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userProfile/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USERPROFILE-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userProfile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route userProfile/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserProfile/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userProfile/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USERPROFILE-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for userProfile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches userProfile/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 242) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserProfile/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/UserProfile/UserProfileTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches userProfile/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 242) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-USERPROFILE-DELETE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for userProfile/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-ROW, UI-ADM-ACCESS-DELETE-B-USERPROFILE-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserProfile/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-USERPROFILE-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userProfile/edit
 

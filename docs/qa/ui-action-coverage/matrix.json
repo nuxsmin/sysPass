@@ -16115,9 +16115,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-USERGROUP-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "GET deletion of a group still assigned to a user, separately or in a selection, returns HTTP 200 with the Integrity constraint ERROR and preserves the selected rows and their dependents.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The User foreign key and the existing Web exception response define this business rejection."
     },
     {
       "id": "SCN-ACT-GET-USERGROUP-DELETE-AUTHORIZATION",
@@ -16175,9 +16175,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-USERPROFILE-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "GET deletion of a profile still assigned to a user, separately or in a selection, returns HTTP 200 with the Integrity constraint ERROR and preserves the selected rows and their dependents.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The User foreign key and the existing Web exception response define this business rejection."
     },
     {
       "id": "SCN-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION",
@@ -31937,18 +31937,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPTEST-PHP-DELETEMULTIPLE"
+        "TEST-USERGROUPTEST-PHP-DELETEMULTIPLE",
+        "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERGROUPTEST-PHP-DELETEMULTIPLE",
-        "EV-AUDITED-TEST-USERGROUPTEST-PHP-DELETEMULTIPLE-RUN"
+        "EV-AUDITED-TEST-USERGROUPTEST-PHP-DELETEMULTIPLE-RUN",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP",
@@ -31956,18 +31958,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP-4",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -31975,18 +31980,21 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP-4",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB",
@@ -31994,18 +32002,21 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB-4",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB",
@@ -32013,18 +32024,21 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB-4",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB",
@@ -32032,9 +32046,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB-2",
@@ -32042,11 +32058,12 @@
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB-7",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+        "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP",
@@ -32054,18 +32071,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERPROFILETEST-PHP-DELETEMULTIPLE"
+        "TEST-USERPROFILETEST-PHP-DELETEMULTIPLE",
+        "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERPROFILETEST-PHP-DELETEMULTIPLE",
-        "EV-AUDITED-TEST-USERPROFILETEST-PHP-DELETEMULTIPLE-RUN"
+        "EV-AUDITED-TEST-USERPROFILETEST-PHP-DELETEMULTIPLE-RUN",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP",
@@ -32073,19 +32092,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP-5",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -32093,19 +32115,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP-5",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB",
@@ -32113,18 +32138,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERANDUNUSEDUSERPROFILEDELETIONSCASCADEITEMPRESETROWS"
+        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERANDUNUSEDUSERPROFILEDELETIONSCASCADEITEMPRESETROWS",
+        "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERANDUNUSEDUSERPROFILEDELETIONSCASCADEITEMPRESETROWS",
-        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERANDUNUSEDUSERPROFILEDELETIONSCASCADEITEMPRESETROWS-RUN"
+        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERANDUNUSEDUSERPROFILEDELETIONSCASCADEITEMPRESETROWS-RUN",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB",
@@ -32132,19 +32159,22 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB-5",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB",
@@ -32152,9 +32182,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB-2",
@@ -32163,11 +32195,12 @@
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB-7",
-        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB-8"
+        "EV-AUDIT-REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB-8",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+        "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVEEDITPASS-SUCCESS-PHP-HTTP",
@@ -61312,6 +61345,50 @@
         "REQ-ACT-GET-USER-DELETE-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-USER-DELETE-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-USER-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 172
+      },
+      "case": "userGroupDeleteGetEnforcesAccessPreservesRejectedGroupsAndAuditsSuccess",
+      "layer": "php_http",
+      "assertions": "Both GET group deletion routes deny a user without management permission under the real ACL. Anonymous and incomplete sessions receive the exact JSON timeout envelope. Each denial preserves the SQL state and audit rows. The fixture administrator succeeds on the same unused targets. GET row and selection return exact HTTP 200 OK envelopes with Group deleted and Groups deleted, respectively. Independent SQL checks removal of the requested rows and dependents. Attempting to delete a group still assigned to a user, as a GET row or within a GET selection that includes an unused group, returns HTTP 200 with ERROR and Integrity constraint. The diagnostic field identifies fk_User_userGroupId. Ordered SQL reads after GET row and selection show deletion of only the requested group rows and their presets, custom fields, memberships and account grants. Unrelated rows remain unchanged. Immediate ordered SQL comparisons verify unchanged group rows, user assignments and dependent rows after each GET ACL denial, session rejection and foreign-key rejection. A rejected selection preserves both its referenced and unused targets. Rejected GET requests preserve the deletion audit rows. GET row success appends exactly one delete.userGroup event identifying the actor and target. GET selection success appends exactly one aggregate delete.userGroup.selection event identifying the actor. Prior events remain unchanged.",
+      "mocking": "Synthetic session and logging configuration with real Web dispatch, ACL, use cases, persistence and audit logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 189
+      },
+      "case": "userProfileDeleteGetEnforcesAccessPreservesRejectedProfilesAndAuditsSuccess",
+      "layer": "php_http",
+      "assertions": "Both GET profile deletion routes deny a user without management permission under the real ACL. Anonymous and incomplete sessions receive the exact JSON timeout envelope. Each denial preserves the SQL state and audit rows. The fixture administrator succeeds on the same unused targets. GET row and selection return exact HTTP 200 OK envelopes with Profile deleted and Profiles deleted, respectively. Independent SQL checks removal of the requested rows and dependents. Attempting to delete a profile still assigned to a user, as a GET row or within a GET selection that includes an unused profile, returns HTTP 200 with ERROR and Integrity constraint. The diagnostic field identifies fk_User_userProfileId. Ordered SQL reads after GET row and selection show deletion of only the requested profile rows and their presets and custom fields. Unrelated rows remain unchanged. Immediate ordered SQL comparisons verify unchanged profile rows, user assignments and dependent rows after each GET ACL denial, session rejection and foreign-key rejection. A rejected selection preserves both its referenced and unused targets. Rejected GET requests preserve the deletion audit rows. GET row success appends exactly one delete.userProfile event identifying the actor and target. GET selection success appends exactly one aggregate delete.userProfile.selection event identifying the actor. Prior events remain unchanged.",
+      "mocking": "Synthetic session and logging configuration with real Web dispatch, ACL, use cases, persistence and audit logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -118332,6 +118409,248 @@
       "case_titles": [
         "userDeleteGetEnforcesAccessPreservesRejectedUsersAndAuditsSuccess"
       ]
+    },
+    {
+      "id": "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Both GET group deletion routes deny a user without management permission under the real ACL. Anonymous and incomplete sessions receive the exact JSON timeout envelope. Each denial preserves the SQL state and audit rows. The fixture administrator succeeds on the same unused targets.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "GET row and selection return exact HTTP 200 OK envelopes with Group deleted and Groups deleted, respectively. Independent SQL checks removal of the requested rows and dependents.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Attempting to delete a group still assigned to a user, as a GET row or within a GET selection that includes an unused group, returns HTTP 200 with ERROR and Integrity constraint. The diagnostic field identifies fk_User_userGroupId.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Ordered SQL reads after GET row and selection show deletion of only the requested group rows and their presets, custom fields, memberships and account grants. Unrelated rows remain unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Immediate ordered SQL comparisons verify unchanged group rows, user assignments and dependent rows after each GET ACL denial, session rejection and foreign-key rejection. A rejected selection preserves both its referenced and unused targets.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Rejected GET requests preserve the deletion audit rows. GET row success appends exactly one delete.userGroup event identifying the actor and target. GET selection success appends exactly one aggregate delete.userGroup.selection event identifying the actor. Prior events remain unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERGROUP-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-GET-USER-GROUP-PROFILE-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 172
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userGroupDeleteGetEnforcesAccessPreservesRejectedGroupsAndAuditsSuccess"
+      ]
+    },
+    {
+      "id": "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Both GET profile deletion routes deny a user without management permission under the real ACL. Anonymous and incomplete sessions receive the exact JSON timeout envelope. Each denial preserves the SQL state and audit rows. The fixture administrator succeeds on the same unused targets.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "GET row and selection return exact HTTP 200 OK envelopes with Profile deleted and Profiles deleted, respectively. Independent SQL checks removal of the requested rows and dependents.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Attempting to delete a profile still assigned to a user, as a GET row or within a GET selection that includes an unused profile, returns HTTP 200 with ERROR and Integrity constraint. The diagnostic field identifies fk_User_userProfileId.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Ordered SQL reads after GET row and selection show deletion of only the requested profile rows and their presets and custom fields. Unrelated rows remain unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Immediate ordered SQL comparisons verify unchanged profile rows, user assignments and dependent rows after each GET ACL denial, session rejection and foreign-key rejection. A rejected selection preserves both its referenced and unused targets.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 209
+      },
+      "detail": "Rejected GET requests preserve the deletion audit rows. GET row success appends exactly one delete.userProfile event identifying the actor and target. GET selection success appends exactly one aggregate delete.userProfile.selection event identifying the actor. Prior events remain unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5",
+      "test_id": "TEST-ACT-GET-USERPROFILE-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-GET-USER-GROUP-PROFILE-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 189
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userProfileDeleteGetEnforcesAccessPreservesRejectedProfilesAndAuditsSuccess"
+      ]
     }
   ],
   "gaps": [
@@ -120112,126 +120431,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits edit.userProfile. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches userGroup/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 233) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route userGroup/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/delete. No independent database read verifies the required persistence for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-DELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/delete. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERGROUP-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.userGroup, delete.userGroup.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches userProfile/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 242) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route userProfile/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "POST test dispatch reaches the shared controller and independently verifies removal of the unused profile and related preset. Browser GET dispatch is separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-DELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userProfile/delete. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-USERPROFILE-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.userProfile, delete.userProfile.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -131602,6 +131801,22 @@
       "artifact": ".ai-cli/logs/20261203T193247Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "7a06bd39454598376dc8c854c40012d32bee7b6d535b10ec8d7df2dab9338d10",
       "commit": "40ad0ca1ef9a3b0726b8e7f50842505f91651a7d"
+    },
+    {
+      "id": "RUN-GET-USER-GROUP-PROFILE-DELETION-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'user(Group|Profile)?DeleteGetEnforcesAccessPreservesRejected' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 3 tests, 108 assertions, 3 PHPUnit notices. The existing user GET deletion case also passed with the shared assertions.",
+      "artifact": ".ai-cli/logs/20261203T193634Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "1d9b26f387bbeeed2181ede7c142cad43417908a3400e840435890b511e32ca9",
+      "commit": "5c0626d2e58d0b9d3288b27b56ca1efc7a9544c5"
     }
   ],
   "unmapped_routes": [
