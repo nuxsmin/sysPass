@@ -65,6 +65,42 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $owner = $this->seedUser($pdo, 'synthetic_audit_owner', false);
+        $other = $this->seedUser($pdo, 'synthetic_audit_other', false);
+        $ownId = $this->insertAuthTokenRow($pdo, (int)$owner->id, 'synthetic-audit-token', AclActionsInterface::ACCOUNT_SEARCH, (int)$owner->id);
+        $otherId = $this->insertAuthTokenRow($pdo, (int)$other->id, 'synthetic-other-token', AclActionsInterface::TAG_SEARCH, (int)$other->id);
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['delete.authToken.selection'],
+        ]));
+        $configFile = self::createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.authToken.selection' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $before = $audit();
+        $response = $this->dispatch('post', 'authToken/delete', [], ['items' => [$ownId, $otherId, 999999]], [
+            Context::class => $this->buildSessionContext($owner),
+            MasterKeyStore::class => $this->buildMasterKeyStore(),
+            ConfigDataInterface::class => $config,
+            ConfigFileService::class => $configFile,
+        ]);
+        $json = $this->decodeJson($response['body']);
+        self::assertSame('WARNING', $json['status'] ?? null);
+        self::assertSame([$ownId], $json['data']['deleted'] ?? null);
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AuthToken WHERE id = ' . $ownId)->fetchColumn());
+        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AuthToken WHERE id = ' . $otherId)->fetchColumn());
+        $after = $audit();
+        self::assertCount(count($before) + 1, $after);
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit events must be preserved');
+        $event = $after[count($before)];
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertTrue($event['description'] === implode(PHP_EOL, ['Authorizations deleted', 'Authorization IDs: ' . $ownId]), 'Audit must contain only the successfully deleted ID');
+    }
+
+    #[Test]
     public function nonAdminIsScopedAndDeniedCrossUserAccessWhileAdminCanManageAnyTokenInMariaDb(): void
     {
         $pdo = getDbHandler()->getConnection();

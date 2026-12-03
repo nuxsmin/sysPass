@@ -55,27 +55,27 @@ Verify mixed batch outcome, scope of deleted rows and preservation of rejected r
 
 Resolve the exact missing evidence described for this scenario.
 
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.account, delete.account.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW, UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION
 - Traceability — REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/AccountManager/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits delete.account, delete.account.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for authToken/delete
 
 Resolve the exact missing evidence described for this scenario.
 
-The action or invoked use case emits delete.authToken, delete.authToken.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW, UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION
 - Traceability — REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB, GAP-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
 - Blockers — —
-- Acceptance — The action or invoked use case emits delete.authToken, delete.authToken.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence, preservation for authToken/delete
 
@@ -90,44 +90,18 @@ POST reaches the same controller and independent SQL verifies accepted rows and 
 - Blockers — —
 - Acceptance — POST reaches the same controller and independent SQL verifies accepted rows and linked metadata were removed. GET boundary remains separate. Extend the remaining requirement only where the cited assertions fall short. Mixed POST deletion retains denied token and related fields while permitted rows are removed, so the observed atomicity is per item, not whole batch. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CATEGORY-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for category/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for category/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Category/DeleteController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for category/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-CATEGORY-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for category/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Lookup verifies the deleted row is absent and exactly three categories remain. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Category/DeleteController.php, public/js/app-actions.js, tests/SP/Infrastructure/Category/Repositories/CategoryDbTest.php
-- Blockers — —
-- Acceptance — Lookup verifies the deleted row is absent and exactly three categories remain. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CLIENT-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for client/delete
 
 Resolve the exact missing evidence described for this scenario.
 
-Reviewed Web fixture integrations and the corresponding repository and event assertions for client/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.client, delete.client.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+Reviewed Web fixture integrations and the corresponding repository and event assertions for client/delete. No independent database read verifies the required preservation for this action in the identified cases. User accepts the existing aggregate bulk client deletion audit event; add persisted-event coverage for the defined scope.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW, UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION
 - Traceability — REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CLIENT-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/Client/DeleteController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for client/delete. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits delete.client, delete.client.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for client/delete. No independent database read verifies the required preservation for this action in the identified cases. User accepts the existing aggregate bulk client deletion audit event; add persisted-event coverage for the defined scope. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-CLIENT-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for client/delete
 

@@ -28,6 +28,8 @@ namespace SP\Tests\Modules\Web\Controllers\Category;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Tests\DatabaseIntegrationTestCase;
 
@@ -46,6 +48,46 @@ use function SP\Tests\getDbHandler;
 #[Group('integration')]
 final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
 {
+    #[Test]
+    public function categoryDeletePersistsScopedAuditAndPreservesRejectedRows(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec("INSERT INTO Category (name, description, hash) VALUES ('Synthetic Audit A', '', 'synthetic-audit-a'), ('Synthetic Audit B', '', 'synthetic-audit-b')");
+        $ids = $pdo->query("SELECT id FROM Category WHERE name IN ('Synthetic Audit A', 'Synthetic Audit B') ORDER BY id")->fetchAll(\PDO::FETCH_COLUMN);
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), ['isLogEnabled' => true, 'getLogEvents' => ['delete.category']]));
+        $configFile = self::createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $overrides = [ConfigDataInterface::class => $config, ConfigFileService::class => $configFile];
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.category' ORDER BY id")->fetchAll(\PDO::FETCH_ASSOC);
+        $before = $audit();
+        $categories = $pdo->query('SELECT * FROM Category ORDER BY id')->fetchAll(\PDO::FETCH_ASSOC);
+        $denied = $this->dispatch('get', 'category/delete/1', [], [], $overrides);
+        self::assertSame(500, $denied['code']);
+        self::assertTrue($categories === $pdo->query('SELECT * FROM Category ORDER BY id')->fetchAll(\PDO::FETCH_ASSOC), 'Rejected deletion must preserve categories');
+        self::assertTrue($before === $audit(), 'Rejected deletion must preserve audit events');
+        $single = $this->dispatch('get', 'category/delete/3', [], [], $overrides);
+        $this->assertJsonOk($single, 'Category deleted');
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Category WHERE id = 3')->fetchColumn());
+        $afterSingle = $audit();
+        self::assertCount(count($before) + 1, $afterSingle);
+        $event = $afterSingle[count($before)];
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue($event['description'] === implode(PHP_EOL, ['Category deleted', 'Category: 3']), 'Single audit must identify category');
+        $batch = $this->dispatch('post', 'category/delete', [], ['items' => $ids], $overrides);
+        $this->assertJsonOk($batch, 'Categories deleted');
+        self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM Category WHERE name IN ('Synthetic Audit A', 'Synthetic Audit B')")->fetchColumn());
+        $afterBatch = $audit();
+        self::assertCount(count($afterSingle) + 1, $afterBatch);
+        self::assertTrue($afterSingle === array_slice($afterBatch, 0, count($afterSingle)), 'Existing audit events must be preserved');
+        $event = $afterBatch[count($afterSingle)];
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue($event['description'] === 'Categories deleted', 'Batch audit is aggregate');
+    }
+
     #[Test]
     public function normalizedDuplicatesBypassFormHashCheckWithClientPersistingAndCategoryTagThrowing500(): void
     {

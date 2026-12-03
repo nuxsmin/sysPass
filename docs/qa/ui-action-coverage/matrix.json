@@ -33809,18 +33809,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY"
+        "TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY",
+        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY",
-        "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY-RUN"
+        "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-DELETEREMOVESASINGLECATEGORY-RUN",
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
@@ -33828,19 +33830,22 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB-5",
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB",
@@ -33848,9 +33853,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-2",
@@ -33858,11 +33865,12 @@
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB-7",
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-TAG-DELETE-SUCCESS-PHP-HTTP",
@@ -34524,15 +34532,19 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
+        "TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-        "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-RUN",
+        "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB",
@@ -34543,15 +34555,19 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
+        "TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-        "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-RUN",
+        "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB",
@@ -34559,9 +34575,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-2",
@@ -34570,11 +34588,14 @@
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-7",
-        "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-8"
+        "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-8",
+        "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP",
@@ -36173,15 +36194,19 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
+        "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT",
+        "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB",
@@ -36192,15 +36217,19 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
+        "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT",
+        "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB",
@@ -36208,9 +36237,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-2",
@@ -36219,11 +36250,14 @@
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-7",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-8"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-8",
+        "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
+        "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "143f9d19129f556fdf5594fa358d783873e75743"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP",
@@ -61006,6 +61040,63 @@
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 52
+      },
+      "case": "categoryDeletePersistsScopedAuditAndPreservesRejectedRows",
+      "layer": "php_db",
+      "assertions": "GET rejection preserves category and audit rows; GET success deletes category 3 and records actor and category ID; POST selection removes two synthetic categories and records one aggregate event accepted by the user.",
+      "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 68
+      },
+      "case": "mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds",
+      "layer": "php_db",
+      "assertions": "POST mixed selection returns WARNING, deletes only the authorized token, retains the other token and records only the deleted ID and actor in the selection audit. Single GET and single audit remain separate.",
+      "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 868
+      },
+      "case": "bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup",
+      "layer": "php_db",
+      "assertions": "POST selection checks rejected linked-parent deletion, successful deduplicated deletion and related state cleanup, and records the actor and unique account IDs in the selection audit. Single GET and single audit remain separate.",
+      "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -117229,6 +117320,126 @@
       "case_titles": [
         "managerRestorePersistsAuditAndPreservesDeniedState"
       ]
+    },
+    {
+      "id": "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+      "type": "source_inspection",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 52
+      },
+      "detail": "GET rejection preserves category and audit rows; GET success deletes category 3 and records actor and category ID; POST selection removes two synthetic categories and records one aggregate event accepted by the user.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743",
+      "test_id": "TEST-ACT-GET-CATEGORY-DELETE-SCOPED-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-CATEGORY-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 52
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "categoryDeletePersistsScopedAuditAndPreservesRejectedRows"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
+      "type": "source_inspection",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743",
+      "test_id": "TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 68
+      },
+      "detail": "POST mixed selection returns WARNING, deletes only the authorized token, retains the other token and records only the deleted ID and actor in the selection audit. Single GET and single audit remain separate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743",
+      "test_id": "TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-TOKEN-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 68
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds"
+      ]
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
+      "type": "source_inspection",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743",
+      "test_id": "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 868
+      },
+      "detail": "POST selection checks rejected linked-parent deletion, successful deduplicated deletion and related state cleanup, and records the actor and unique account IDs in the selection audit. Single GET and single audit remain separate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743",
+      "test_id": "TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-ACCOUNT-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 868
+      },
+      "detail": "Exact case included in the successful focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup"
+      ]
     }
   ],
   "gaps": [
@@ -120028,7 +120239,7 @@
         "REQ-ACT-GET-CLIENT-DELETE-AUDIT-PHP-DB"
       ],
       "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.client, delete.client.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "description": "User accepts the existing aggregate bulk client deletion audit event; add persisted-event coverage for the defined scope.",
       "blocking_ids": [],
       "security": true
     },
@@ -120059,36 +120270,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact GET route category/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Lookup verifies the deleted row is absent and exactly three categories remain. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-DELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for category/delete. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -120448,7 +120629,7 @@
         "REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB"
       ],
       "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.authToken, delete.authToken.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "description": "Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event.",
       "blocking_ids": [],
       "security": true
     },
@@ -121078,7 +121259,7 @@
         "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB"
       ],
       "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.account, delete.account.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "description": "Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled.",
       "blocking_ids": [],
       "security": true
     },
@@ -130684,6 +130865,51 @@
       "notes": "Synthetic MariaDB fixture; 1 tests, 20 assertions, 1 PHPUnit notices. DB configuration supplied through environment.",
       "artifact": ".ai-cli/logs/20261202T201935Z-php-vendor-bin-phpunit-.log",
       "commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
+    },
+    {
+      "id": "RUN-CATEGORY-DELETION-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categoryDeletePersistsScopedAuditAndPreservesRejectedRows tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 1 test, 26 assertions, 1 PHPUnit notice. Database settings supplied through environment.",
+      "artifact": ".ai-cli/logs/20261203T164315Z-php-vendor-bin-phpunit-.log",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743"
+    },
+    {
+      "id": "RUN-TOKEN-DELETION-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter mixedDeleteAuditsOnlySuccessfullyDeletedTokenIds tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 1 test, 10 assertions, 1 PHPUnit notice. Database settings supplied through environment.",
+      "artifact": ".ai-cli/logs/20261202T213941Z-php-vendor-bin-phpunit-.log",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743"
+    },
+    {
+      "id": "RUN-ACCOUNT-DELETION-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture; 1 test, 46 assertions, 1 PHPUnit notice. Database settings supplied through environment.",
+      "artifact": ".ai-cli/logs/20261203T164113Z-php-vendor-bin-phpunit-.log",
+      "commit": "143f9d19129f556fdf5594fa358d783873e75743"
     }
   ],
   "unmapped_routes": [

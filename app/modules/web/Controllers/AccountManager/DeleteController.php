@@ -81,11 +81,13 @@ final class DeleteController extends ControllerBase
 
         if ($id === null) {
             $ids = $this->getItemsIdFromRequest($this->request);
+            $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn(int $id): bool => $id > 0)));
             $this->accountService->deleteByIdBatch($ids);
 
             $this->eventDispatcher->notify(
                 'delete.account.selection',
-                new Event($this, EventMessage::build()->addDescription(__u('Accounts removed')))
+                new Event($this, EventMessage::build()->addDescription(__u('Accounts removed'))
+                    ->addDetail(__u('Account IDs'), implode(', ', $ids)))
             );
 
             return ActionResponse::ok(__u('Accounts removed'));

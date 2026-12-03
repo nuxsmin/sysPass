@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -64,7 +64,8 @@ final class DeleteController extends AuthTokenSaveBase
             if ($result['deleted'] !== []) {
                 $this->eventDispatcher->notify(
                     'delete.authToken.selection',
-                    new Event($this, EventMessage::build(__u('Authorizations deleted')))
+                    new Event($this, EventMessage::build(__u('Authorizations deleted'))
+                        ->addDetail(__u('Authorization IDs'), implode(', ', $result['deleted'])))
                 );
             }
 

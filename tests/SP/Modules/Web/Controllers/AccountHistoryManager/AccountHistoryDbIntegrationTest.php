@@ -989,15 +989,27 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             ->execute([$a2, AclActionsInterface::ACCOUNT, 'cf-before-batch-del']);
         $this->seedPublicLink($pdo, $a2, $mgrUser->id, 'batch-del-link-a2');
 
+        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.account.selection' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $auditBefore = $audit();
+
         $batchOk = $this->dispatchAsUser(
             'post',
             'accountManager/delete',
             $mgrUser,
             $mgrProfile,
             [],
-            ['items' => [$childAcc, $a2, $a2]]
+            ['items' => [$childAcc, $a2, $a2]],
+            null,
+            ['isLogEnabled' => true, 'getLogEvents' => ['delete.account.selection']]
         );
         $this->assertJsonOk($batchOk, 'Accounts removed');
+        $auditAfter = $audit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertTrue($auditBefore === array_slice($auditAfter, 0, count($auditBefore)), 'Existing account deletion audit rows must be unchanged');
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame($mgrUser->id, (int)$event['userId']);
+        self::assertSame($mgrUser->login, $event['login']);
+        self::assertTrue($event['description'] === implode(PHP_EOL, ['Accounts removed', 'Account IDs: ' . $childAcc . ', ' . $a2]), 'Audit must identify the unique deleted accounts');
 
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id IN (' . $childAcc . ',' . $a2 . ')'));
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = ' . $childAcc . ' AND isDeleted = 1'));
