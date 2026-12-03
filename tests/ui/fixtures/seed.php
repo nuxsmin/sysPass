@@ -194,6 +194,7 @@ function itemHash(string $name): string
  *   restrictedProfileId: int,
  *   parentAccountId: int,
  *   childAccountId: int,
+ *   stickyNotification: array{id: int, description: string},
  *   groups: list<array{label: string, id: int, name: string, description: string}>,
  *   profiles: list<array{label: string, id: int, name: string, copyAdminProfile: bool}>,
  *   users: list<array{
@@ -269,6 +270,10 @@ function buildFixtureSpec(array $raw): array
         'restrictedProfileId' => $restrictedProfileId,
         'parentAccountId' => $parentId,
         'childAccountId' => $childId,
+        'stickyNotification' => [
+            'id' => fixtureId($raw, 'notifications', 'sticky'),
+            'description' => fixtureName($raw, 'stickyNotification'),
+        ],
         'groups' => [
             [
                 'label' => 'demo',
@@ -522,6 +527,8 @@ function cleanFixtureRows(PDO $pdo, QueryFactory $queryFactory, array $spec): vo
     $parentId = $spec['parentAccountId'];
     $childId = $spec['childAccountId'];
 
+    deleteWhere($pdo, $queryFactory, 'Notification', 'id = :id', ['id' => $spec['stickyNotification']['id']]);
+
     deleteWhere(
         $pdo,
         $queryFactory,
@@ -735,6 +742,16 @@ function resetFixture(
                 ['preferences']
             );
         }
+
+        insertRow($pdo, $queryFactory, 'Notification', $spec['stickyNotification'] + [
+            'type' => 'notice',
+            'component' => 'test',
+            'date' => time(),
+            'userId' => null,
+            'sticky' => 1,
+            'onlyAdmin' => 0,
+            'checked' => 1,
+        ]);
 
         foreach ($spec['clients'] as $client) {
             insertRow($pdo, $queryFactory, 'Client', [
@@ -1052,6 +1069,14 @@ function verifyFixture(
 
     $typeId = fetchValue($pdo, "SELECT id FROM CustomFieldType WHERE name = 'text'");
     $check($typeId !== false && (int)$typeId > 0, 'synthetic custom field type is missing');
+
+    $stickyCount = (int)fetchValue(
+        $pdo,
+        'SELECT COUNT(*) FROM Notification WHERE id = :id AND description = :description
+         AND userId IS NULL AND sticky = 1 AND onlyAdmin = 0 AND checked = 1',
+        $spec['stickyNotification']
+    );
+    $check($stickyCount === 1, 'synthetic sticky notification is missing or unexpected');
 
     foreach ($spec['clients'] as $client) {
         $count = (int)fetchValue(

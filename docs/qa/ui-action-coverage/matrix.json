@@ -47554,10 +47554,12 @@
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING-2",
         "EV-BATCH-NOTIFICATION-ROW-OK-REVIEWED",
-        "EV-BATCH-NOTIFICATION-ROW-OK-RUN"
+        "EV-BATCH-NOTIFICATION-ROW-OK-RUN",
+        "EV-BATCH-NOTIFICATION-ROW-OK-BROWSER-CSRF",
+        "EV-BATCH-NOTIFICATION-ROW-OK-BROWSER-CSRF-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
+      "assessment_commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-REJECTION-BROWSER-WIRING",
@@ -47595,10 +47597,12 @@
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE-2",
         "EV-BATCH-NOTIFICATION-ROW-OK-REVIEWED",
-        "EV-BATCH-NOTIFICATION-ROW-OK-RUN"
+        "EV-BATCH-NOTIFICATION-ROW-OK-RUN",
+        "EV-BATCH-NOTIFICATION-ROW-OK-BROWSER-CSRF",
+        "EV-BATCH-NOTIFICATION-ROW-OK-BROWSER-CSRF-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
+      "assessment_commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-CANCEL-BROWSER-WIRING",
@@ -47629,16 +47633,21 @@
       "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-BATCH-NOTIFICATION-SELECTION-OK"
+        "TEST-BATCH-NOTIFICATION-SELECTION-OK",
+        "TEST-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING-2",
         "EV-BATCH-NOTIFICATION-SELECTION-OK-REVIEWED",
-        "EV-BATCH-NOTIFICATION-SELECTION-OK-RUN"
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-RUN",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-BROWSER-CSRF",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-BROWSER-CSRF-RUN",
+        "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF",
+        "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
+      "assessment_commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
@@ -47649,7 +47658,8 @@
       "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-BATCH-NOTIFICATION-SELECTION-ERROR"
+        "TEST-BATCH-NOTIFICATION-SELECTION-ERROR",
+        "TEST-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-1",
@@ -47657,10 +47667,12 @@
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING-4",
         "EV-BATCH-NOTIFICATION-SELECTION-ERROR-REVIEWED",
-        "EV-BATCH-NOTIFICATION-SELECTION-ERROR-RUN"
+        "EV-BATCH-NOTIFICATION-SELECTION-ERROR-RUN",
+        "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF",
+        "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
+      "assessment_commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE",
@@ -47671,16 +47683,21 @@
       "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-BATCH-NOTIFICATION-SELECTION-OK"
+        "TEST-BATCH-NOTIFICATION-SELECTION-OK",
+        "TEST-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE-2",
         "EV-BATCH-NOTIFICATION-SELECTION-OK-REVIEWED",
-        "EV-BATCH-NOTIFICATION-SELECTION-OK-RUN"
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-RUN",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-BROWSER-CSRF",
+        "EV-BATCH-NOTIFICATION-SELECTION-OK-BROWSER-CSRF-RUN",
+        "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF",
+        "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "3ba91267ca7b595c6c36b0bccca014e050a13195"
+      "assessment_commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-CANCEL-BROWSER-WIRING",
@@ -60806,11 +60823,11 @@
       "id": "TEST-BATCH-NOTIFICATION-ROW-OK",
       "locator": {
         "path": "tests/ui/specs/notificationDelete.write.spec.ts",
-        "line": 94
+        "line": 96
       },
       "case": "notification row delete OK through the rendered control",
       "layer": "browser_wiring",
-      "assertions": "Confirms rendered row deletion; checks live GET, OK response, success toast, list and badge refresh, and independent absence read.",
+      "assertions": "Confirms rendered row deletion; checks live GET, OK response, success toast, list and badge refresh, and independent absence read. The browser sends the current session token in its X-CSRF header.",
       "mocking": "Live synthetic fixture and authorized search.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -60858,11 +60875,11 @@
       "id": "TEST-BATCH-NOTIFICATION-SELECTION-OK",
       "locator": {
         "path": "tests/ui/specs/notificationDelete.write.spec.ts",
-        "line": 94
+        "line": 96
       },
       "case": "notification selection delete OK through the rendered control",
       "layer": "browser_wiring",
-      "assertions": "Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read.",
+      "assertions": "Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read. The browser sends the current session token in its X-CSRF header.",
       "mocking": "Live synthetic fixture and authorized search.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -61677,6 +61694,25 @@
       "selection": "Web bootstrap, CSRF, notification, event-log and track PHPUnit batch",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203",
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 215
+      },
+      "case": "notification select all submits only eligible rows and requires the current CSRF token",
+      "layer": "browser_wiring",
+      "assertions": "A non-admin uses Select all on two owned notifications and a sticky broadcast. The browser sends the current session token and exactly the two eligible IDs, even if the ineligible row has a stale selection class. The live server rejects a missing token and a token from the separate administrator session with HTTP 403. The browser displays the token error, and an independent search confirms both owned rows and the sticky row remain. With the current token the server accepts the selection, the UI shows success, and the same search finds only the sticky row among the three fixtures.",
+      "mocking": "Live disposable web application, two browser sessions, and authorized search. Playwright alters only the outgoing CSRF header for rejection; all responses are live.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -119885,6 +119921,122 @@
       "case_titles": [
         "mutatingDeleteAndClearGetActionsRequireCsrf"
       ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 96
+      },
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-OK",
+      "detail": "Confirms rendered row deletion; checks live GET, OK response, success toast, list and badge refresh, and independent absence read. The browser sends the current session token in its X-CSRF header.",
+      "id": "EV-BATCH-NOTIFICATION-ROW-OK-BROWSER-CSRF",
+      "type": "source_inspection",
+      "run_id": null,
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 96
+      },
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "test_id": "TEST-BATCH-NOTIFICATION-ROW-OK",
+      "detail": "Confirms rendered row deletion; checks live GET, OK response, success toast, list and badge refresh, and independent absence read. The browser sends the current session token in its X-CSRF header.",
+      "id": "EV-BATCH-NOTIFICATION-ROW-OK-BROWSER-CSRF-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-NOTIFICATION-DELETE-BROWSER-CSRF-20261203",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification row delete OK through the rendered control"
+      ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 96
+      },
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-OK",
+      "detail": "Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read. The browser sends the current session token in its X-CSRF header.",
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-OK-BROWSER-CSRF",
+      "type": "source_inspection",
+      "run_id": null,
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 96
+      },
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "test_id": "TEST-BATCH-NOTIFICATION-SELECTION-OK",
+      "detail": "Confirms rendered selection deletion; checks live GET with both IDs, OK response, success toast, list and badge refresh, and independent absence read. The browser sends the current session token in its X-CSRF header.",
+      "id": "EV-BATCH-NOTIFICATION-SELECTION-OK-BROWSER-CSRF-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-NOTIFICATION-DELETE-BROWSER-CSRF-20261203",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification selection delete OK through the rendered control"
+      ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 215
+      },
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "test_id": "TEST-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203",
+      "detail": "A non-admin uses Select all on two owned notifications and a sticky broadcast. The browser sends the current session token and exactly the two eligible IDs, even if the ineligible row has a stale selection class. The live server rejects a missing token and a token from the separate administrator session with HTTP 403. The browser displays the token error, and an independent search confirms both owned rows and the sticky row remain. With the current token the server accepts the selection, the UI shows success, and the same search finds only the sticky row among the three fixtures.",
+      "id": "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF",
+      "type": "source_inspection",
+      "run_id": null,
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+        "line": 215
+      },
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "test_id": "TEST-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203",
+      "detail": "A non-admin uses Select all on two owned notifications and a sticky broadcast. The browser sends the current session token and exactly the two eligible IDs, even if the ineligible row has a stale selection class. The live server rejects a missing token and a token from the separate administrator session with HTTP 403. The browser displays the token error, and an independent search confirms both owned rows and the sticky row remain. With the current token the server accepts the selection, the UI shows success, and the same search finds only the sticky row among the three fixtures.",
+      "id": "EV-NOTIFICATION-SELECTION-CSRF-BROWSER-20261203-BROWSER-CSRF-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-NOTIFICATION-DELETE-BROWSER-CSRF-20261203",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification select all submits only eligible rows and requires the current CSRF token"
+      ]
     }
   ],
   "gaps": [
@@ -130960,6 +131112,24 @@
           "line": 144
         }
       ]
+    },
+    {
+      "id": "REC-NOTIFICATION-DELETE-CSRF-BROWSER-20261203",
+      "interaction_ids": [
+        "UI-ADM-NOTIFICATION-SAVE-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "The Chromium WRITE run verifies that notification row deletion sends the current session token and completes with live read-back. The mixed-grid case verifies the exact bulk request IDs, including when a sticky broadcast row has a stale selection class. The application rejects a missing token and a different session token with HTTP 403 and preserves the notifications. The valid token permits the selected rows to be deleted and preserves the sticky broadcast.",
+      "sources": [
+        {
+          "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+          "line": 96
+        },
+        {
+          "path": "tests/ui/specs/notificationDelete.write.spec.ts",
+          "line": 215
+        }
+      ]
     }
   ],
   "runs": [
@@ -132984,6 +133154,44 @@
       "artifact": ".ai-cli/logs/20261203T202353Z-node-tests-js-app-actions-test-mjs-.log",
       "artifact_sha256": "010e7419198ff6dfa0469dcd5cdd647e26e8f12cbcf7549a3de623cb9722497a",
       "commit": "697059e24b4f5917e8d071da92ba6bcd8a526751"
+    },
+    {
+      "id": "RUN-NOTIFICATION-DELETE-BROWSER-CSRF-20261203-FIXTURE-SETUP",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationDelete.write.spec.ts,notificationSave.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 14,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The first working-tree run passed the 14 existing browser cases. The new selection case stopped while creating the sticky notice through the action. This run does not establish a selection or CSRF result for that case.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.T98Ieq-20261203T211222Z/run-summary.json",
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "external_run_id": "sp-ui-smoke.T98Ieq-20261203T211222Z",
+      "artifact_sha256": "9a1976ac5a640a7b8fc8c1616c96aa3f36ee2d34c8c55a7b9ff4908e25868eb9",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.T98Ieq-20261203T211222Z/junit.xml",
+      "case_artifact_sha256": "4011f2db3026f442c64f1151b10391708282b6f8b35daaf5c36655a51b03835f"
+    },
+    {
+      "id": "RUN-NOTIFICATION-DELETE-BROWSER-CSRF-20261203",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationDelete.write.spec.ts,notificationSave.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Selected notification deletion and save specs on the working tree at the recorded base commit. All 357 harness unit tests passed before Chromium ran. Verified removal of the run-owned containers, network, database volume and temporary run root.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8uTlhU-20261203T211538Z/run-summary.json",
+      "commit": "ab4d16215b7bd5997e2ad3d049b4da39745e6308",
+      "external_run_id": "sp-ui-smoke.8uTlhU-20261203T211538Z",
+      "artifact_sha256": "0c5b974a100b60a482aaed10bf41e7576d9d13a6d9ae40113e409b26d949b10b",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8uTlhU-20261203T211538Z/junit.xml",
+      "case_artifact_sha256": "895e120768617f812d570e03ef3c46eb25a7c19c91a97f3037fa074adc330954"
     }
   ],
   "unmapped_routes": [

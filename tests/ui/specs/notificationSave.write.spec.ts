@@ -50,6 +50,7 @@ async function deleteNotificationById(
 ): Promise<void> {
   await page.request.get(
     `/index.php?r=notification/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
+    { headers: { 'X-CSRF': security.csrf } },
   );
 }
 

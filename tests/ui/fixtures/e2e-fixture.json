@@ -44,6 +44,9 @@
       "parent": 1001,
       "child": 1002
     },
+    "notifications": {
+      "sticky": 1001
+    },
     "files": {
       "childDocument": 1
     }
@@ -59,6 +62,7 @@
     "category": "E2E_Category",
     "parentAccount": "E2E_Parent_Account",
     "childAccount": "E2E_Child_Account",
+    "stickyNotification": "E2E sticky broadcast",
     "childFile": "E2E_notes.txt"
   },
   "content": {

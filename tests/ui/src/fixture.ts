@@ -23,6 +23,7 @@ export interface UiFixture {
     categories: { primary: number };
     tags: { primary: number };
     accounts: { parent: number; child: number };
+    notifications: { sticky: number };
     files: { childDocument: number };
   };
   names: {
@@ -36,6 +37,7 @@ export interface UiFixture {
     category: string;
     parentAccount: string;
     childAccount: string;
+    stickyNotification: string;
     childFile: string;
   };
   content: {

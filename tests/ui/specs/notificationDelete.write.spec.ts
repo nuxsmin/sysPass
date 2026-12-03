@@ -1,9 +1,11 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import type { Request as PlaywrightRequest } from '@playwright/test';
 
+import { DEMO_CREDENTIALS, FIXTURE } from '../src/fixture';
+import { loginThroughUi } from '../src/login';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { expect, test } from '../src/session';
-import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
+import { navigateTierBIndex, runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
 // WARNING is a simulated client contract, not an outcome emitted by DeleteController.
 for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
@@ -165,6 +167,10 @@ for (const mode of ['row', 'selection'] as const) {
           const badgePromise = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'items/notifications');
           await dialog.locator('#positive').click();
           const response = await responsePromise;
+          expect(
+            Boolean(security.csrf) && (await response.request().headerValue('x-csrf')) === security.csrf,
+            'The browser must send the current session CSRF token',
+          ).toBe(true);
           const params = new URL(response.url()).searchParams;
           expect(params.get('isAjax')).toBe('1');
           if (mode === 'row') expect(params.get('r')).toBe(`notification/delete/${ids[0]}`);
@@ -197,9 +203,126 @@ for (const mode of ['row', 'selection'] as const) {
       } finally {
         page.off('request', onRequest);
         await page.unroute('**/index.php?**');
-        if (security) for (const id of ids) await page.request.get(`/index.php?r=notification/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`);
+        if (security) for (const id of ids) await page.request.get(`/index.php?r=notification/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`, {
+          headers: { 'X-CSRF': security.csrf },
+        });
         tracker.dispose();
       }
     });
   }
 }
+
+test('notification select all submits only eligible rows and requires the current CSRF token', async ({
+  sessionPage: admin,
+  isolatedPage: demo,
+}) => {
+  const adminTracker = new ActionTracker(admin.page, admin.context, { sessionEstablished: false });
+  const demoTracker = new ActionTracker(demo.page, demo.context, { sessionEstablished: false });
+  const suffix = Date.now().toString(36);
+  const owned = [`E2E owned A ${suffix}`, `E2E owned B ${suffix}`];
+  try {
+    await runTierBIndex(admin.page, adminTracker, admin.session, TIER_B_INDEX_CASES.notification);
+    const adminSecurity = await admin.page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF ?? '') };
+    });
+    for (const name of owned) {
+      const created = await admin.page.request.post('/index.php?r=notification/saveCreate', {
+        headers: { 'X-CSRF': adminSecurity.csrf },
+        form: {
+          notification_type: 'notice',
+          notification_component: suffix,
+          notification_description: name,
+          notification_user: String(FIXTURE.ids.users.demo),
+          notification_checkout: '1',
+          sk: adminSecurity.sk,
+          isAjax: '1',
+        },
+      });
+      expect(created.status()).toBe(200);
+      expect((await created.json()).status).toBe('OK');
+    }
+
+    await loginThroughUi(demo.page, DEMO_CREDENTIALS);
+    demoTracker.setSessionEstablished(true);
+    await navigateTierBIndex(demo.page, demoTracker, TIER_B_INDEX_CASES.notification);
+    const security = await demo.page.evaluate(() => {
+      const app = (0, eval)('sysPassApp');
+      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF ?? '') };
+    });
+    expect(/^v2\.[a-f0-9]{64}$/.test(security.csrf)).toBe(true);
+    expect(adminSecurity.csrf !== '' && adminSecurity.csrf !== security.csrf).toBe(true);
+
+    const grid = demo.page.locator('#data-table-tblNotifications');
+    const eligibleIds: string[] = [];
+    for (const name of owned) {
+      const row = grid.locator('tbody tr').filter({ hasText: name });
+      const id = await row.getAttribute('data-item-id');
+      expect(id).toMatch(/^\d+$/);
+      eligibleIds.push(id!);
+    }
+    const stickyId = String(FIXTURE.ids.notifications.sticky);
+    const stickyRow = grid.locator(`tbody tr[data-item-id="${stickyId}"]`);
+    await expect(stickyRow).toContainText(FIXTURE.names.stickyNotification);
+    await expect(stickyRow).toHaveAttribute('data-selection-disabled', '');
+    await expect(stickyRow.locator('input[type="checkbox"], [data-onclick="notification/delete"]')).toHaveCount(0);
+
+    await grid.locator('thead label.mdl-checkbox').click();
+    await expect(grid.locator('tbody tr.is-selected')).toHaveCount(eligibleIds.length);
+    await expect(stickyRow).not.toHaveClass(/is-selected/);
+    // Verify request construction also excludes a row carrying a stale selection class.
+    await stickyRow.evaluate((element) => element.classList.add('is-selected'));
+
+    for (const tokenMode of ['missing', 'wrong', 'current'] as const) {
+      let sendsSessionToken = false;
+      const pattern = '**/index.php?**';
+      await demo.page.route(pattern, async (route) => {
+        const request = route.request();
+        if (request.method() !== 'GET' || parseActionRoute(request.url()) !== 'notification/delete') {
+          await route.continue();
+          return;
+        }
+        const headers = request.headers();
+        sendsSessionToken = headers['x-csrf'] === security.csrf;
+        if (tokenMode === 'missing') delete headers['x-csrf'];
+        if (tokenMode === 'wrong') headers['x-csrf'] = adminSecurity.csrf;
+        await route.continue({ headers });
+      });
+      try {
+        await demo.page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+        await demo.page.locator('#menu-tblNotifications-menu-lower-right').click();
+        await demo.page.locator('[data-onclick="notification/delete"][data-selection="#data-table-tblNotifications"]').click();
+        const dialog = demo.page.locator('#orrsDiag');
+        await expect(dialog.locator('#alert-text')).toBeVisible();
+        const responsePromise = demo.page.waitForResponse((response) =>
+          response.request().method() === 'GET' && parseActionRoute(response.url()) === 'notification/delete',
+        );
+        await dialog.locator('#positive').click();
+        const response = await responsePromise;
+        expect(sendsSessionToken, 'The browser must send the current session CSRF token').toBe(true);
+        expect(new URL(response.url()).searchParams.getAll('items[]').sort()).toEqual([...eligibleIds].sort());
+        expect(response.status()).toBe(tokenMode === 'current' ? 200 : 403);
+        const result = await response.json();
+        expect(result.status).toBe(tokenMode === 'current' ? 'OK' : 'ERROR');
+        expect(result.description).toBe(tokenMode === 'current' ? 'Notifications deleted' : 'Invalid request token');
+        const toast = tokenMode === 'current' ? '.toast-success' : '.toast-error';
+        await expect(demo.page.locator(toast).filter({ hasText: result.description })).toBeVisible();
+
+        const query = new URLSearchParams({ r: 'notification/search', sk: security.sk, isAjax: '1' });
+        const read = await demo.page.request.get(`/index.php?${query}`, { headers: { 'X-CSRF': security.csrf } });
+        expect(read.status()).toBe(200);
+        const body = await read.json();
+        expect(body.status).toBe('OK');
+        for (const id of eligibleIds) {
+          expect(body.data.html.includes(`data-item-id="${id}"`)).toBe(tokenMode !== 'current');
+        }
+        expect(body.data.html.includes(`data-item-id="${stickyId}"`)).toBe(true);
+      } finally {
+        await demo.page.unroute(pattern);
+      }
+    }
+  } finally {
+    adminTracker.dispose();
+    demoTracker.dispose();
+  }
+});
