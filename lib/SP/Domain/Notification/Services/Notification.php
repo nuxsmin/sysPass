@@ -138,13 +138,15 @@ final class Notification extends Service implements NotificationService
      */
     public function deleteAdminBatch(array $ids): int
     {
-        $count = $this->notificationRepository->deleteAdminBatch($ids)->getAffectedNumRows();
+        return $this->notificationRepository->transactionAware(function () use ($ids): int {
+            $count = $this->notificationRepository->deleteAdminBatch($ids)->getAffectedNumRows();
 
-        if ($count !== count($ids)) {
-            throw ServiceException::warning(__u('Error while deleting the notifications'));
-        }
+            if ($count !== count($ids)) {
+                throw ServiceException::warning(__u('Error while deleting the notifications'));
+            }
 
-        return $count;
+            return $count;
+        }, $this);
     }
 
     /**
@@ -158,13 +160,15 @@ final class Notification extends Service implements NotificationService
      */
     public function deleteByIdBatch(array $ids): int
     {
-        $count = $this->notificationRepository->deleteByIdBatch($ids)->getAffectedNumRows();
+        return $this->notificationRepository->transactionAware(function () use ($ids): int {
+            $count = $this->notificationRepository->deleteByIdBatch($ids)->getAffectedNumRows();
 
-        if ($count !== count($ids)) {
-            throw ServiceException::warning(__u('Error while deleting the notifications'));
-        }
+            if ($count !== count($ids)) {
+                throw ServiceException::warning(__u('Error while deleting the notifications'));
+            }
 
-        return $count;
+            return $count;
+        }, $this);
     }
 
     /**

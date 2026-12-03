@@ -143,11 +143,13 @@ class NotificationTest extends UnitaryTestCase
     {
         $id = self::$faker->randomNumber();
 
+        $actorId = $this->context->getUserData()->id;
         $callback = new Callback(
-            static function (QueryData $arg) use ($id) {
+            static function (QueryData $arg) use ($id, $actorId) {
                 $query = $arg->getQuery();
 
-                return $query->getBindValues()['id'] === $id
+                return $query->getBindValues() === ['id' => $id, 'userId' => $actorId]
+                       && str_contains($query->getStatement(), 'onlyAdmin = 0 AND sticky = 0')
                        && is_a($query, DeleteInterface::class)
                        && !empty($query->getStatement());
             }
@@ -378,12 +380,19 @@ class NotificationTest extends UnitaryTestCase
     {
         $ids = [self::$faker->randomNumber(), self::$faker->randomNumber(), self::$faker->randomNumber()];
 
+        $actorId = $this->context->getUserData()->id;
         $callback = new Callback(
-            static function (QueryData $arg) use ($ids) {
+            static function (QueryData $arg) use ($ids, $actorId) {
                 $query = $arg->getQuery();
                 $values = $query->getBindValues();
 
+                if (!array_key_exists('userId', $values) || $values['userId'] !== $actorId) {
+                    return false;
+                }
+                unset($values['userId']);
+
                 return count($values) === 3
+                       && str_contains($query->getStatement(), 'onlyAdmin = 0 AND sticky = 0')
                        && array_shift($values) === array_shift($ids)
                        && array_shift($values) === array_shift($ids)
                        && array_shift($values) === array_shift($ids)

@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Notification\Models\Notification as NotificationModel;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Infrastructure\Notification\Repositories\Notification;
 use SP\Tests\DatabaseRepositoryTestCase;
 
@@ -156,17 +157,24 @@ final class NotificationDbTest extends DatabaseRepositoryTestCase
         $batch = $this->notification->getByIdBatch([1, 2])->getDataAsArray(NotificationModel::class);
         self::assertSame([1, 2], $this->ids($batch));
 
-        // Non-admin delete preserves sticky notification (id=2), deletes non-sticky (id=1)
+        $this->context->setUserData(new UserDto(id: 2, isAdminApp: false));
+        $ownId = $this->notification->create(new NotificationModel([
+            'type' => 'T',
+            'component' => 'Accounts',
+            'description' => 'Synthetic own notification',
+            'userId' => 2,
+        ]))->getLastId();
         self::assertSame(0, $this->notification->delete(2)->getAffectedNumRows());
+        self::assertSame(0, $this->notification->delete(3)->getAffectedNumRows());
         self::assertSame(1, $this->notification->delete(1)->getAffectedNumRows());
+        self::assertSame([2, 3, $ownId], $this->ids($this->notification->getAll()->getDataAsArray(NotificationModel::class)));
+
+        // The repository reports affected rows; the service handles whole-selection rollback.
+        self::assertSame(1, $this->notification->deleteByIdBatch([2, 3, $ownId])->getAffectedNumRows());
         self::assertSame([2, 3], $this->ids($this->notification->getAll()->getDataAsArray(NotificationModel::class)));
 
-        // Non-admin batch delete skips sticky (id=2) and deletes non-sticky (id=3)
-        self::assertSame(1, $this->notification->deleteByIdBatch([2, 3])->getAffectedNumRows());
-        self::assertSame([2], $this->ids($this->notification->getAll()->getDataAsArray(NotificationModel::class)));
-
-        // Admin delete removes sticky notification (id=2)
         self::assertSame(1, $this->notification->deleteAdmin(2)->getAffectedNumRows());
+        self::assertSame(1, $this->notification->deleteAdmin(3)->getAffectedNumRows());
         self::assertSame(0, $this->notification->getAll()->getNumRows());
 
         $idA = $this->notification->create(new NotificationModel([

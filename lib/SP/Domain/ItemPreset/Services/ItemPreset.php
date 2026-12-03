@@ -172,12 +172,14 @@ final class ItemPreset extends Service implements ItemPresetService
      */
     public function deleteByIdBatch(array $ids): int
     {
-        $count = $this->itemPresetRepository->deleteByIdBatch($ids)->getAffectedNumRows();
+        return $this->itemPresetRepository->transactionAware(function () use ($ids): int {
+            $count = $this->itemPresetRepository->deleteByIdBatch($ids)->getAffectedNumRows();
 
-        if ($count !== count($ids)) {
-            throw ServiceException::warning(__u('Error while deleting the values'));
-        }
+            if ($count !== count($ids)) {
+                throw ServiceException::warning(__u('Error while deleting the values'));
+            }
 
-        return $count;
+            return $count;
+        }, $this);
     }
 }

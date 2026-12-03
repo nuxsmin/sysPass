@@ -259,17 +259,22 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
     }
 
     #[Test]
-    public function deleteGetRecordsAuditAndDistinguishesStickyAndMixedRejections(): void
+    public function deleteGetEnforcesOwnershipAndAtomicSelectionsWithPersistedAudit(): void
     {
         $pdo = getDbHandler()->getConnection();
         $profile = new ProfileData();
         $owner = $this->seedUser($pdo, 'notif_get_owner', 5, $profile);
+        $other = $this->seedUser($pdo, 'notif_get_other', 6, $profile);
         $admin = $this->seedUser($pdo, 'notif_get_admin', 1, $profile, true);
         $rowId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic row', $owner->id, 0, 0, 0);
         $firstBatchId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic batch A', $owner->id, 0, 0, 0);
         $secondBatchId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic batch B', $owner->id, 0, 0, 0);
         $mixedId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic mixed target', $owner->id, 0, 0, 0);
         $stickyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic sticky', $owner->id, 1, 0, 0);
+
+        $foreignId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic other recipient', $other->id, 0, 0, 0);
+        $adminOnlyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic admin only', $owner->id, 0, 1, 0);
+        $broadcastId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic broadcast', null, 0, 0, 0);
 
         $config = [
             'isLogEnabled' => true,
@@ -283,8 +288,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $profile,
             $query,
             configOverrides: $config,
-            server: $server,
-            useMysqlQueryFactory: true
+            server: $server
         );
         $readRows = static fn() => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
         $readAudit = static fn() => $pdo->query(
@@ -308,8 +312,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                     $loggedIn ? $profile : null,
                     $query,
                     configOverrides: $config,
-                    server: $server,
-                    useMysqlQueryFactory: true
+                    server: $server
                 );
                 $this->assertDeletionResponse($result, 10, 'Session not started or timed out');
                 self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Session rejection must preserve notifications and deletion events');
@@ -317,27 +320,35 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         }
 
         $missingId = 900001;
-        foreach ([
-            ['notification/delete/' . $missingId, [], 'Notification not found'],
-            ['notification/delete/' . $stickyId, [], 'Notification not found'],
-            ['notification/delete', ['items' => [$stickyId]], 'Error while deleting the notifications'],
-            ['notification/delete', ['items' => [$missingId, 900002]], 'Error while deleting the notifications'],
-        ] as [$route, $query, $description]) {
-            $result = $dispatch($route, $query, $owner);
-            $this->assertDeletionResponse($result, 'ERROR', $description);
+        foreach ([$missingId, $stickyId, $foreignId, $adminOnlyId, $broadcastId] as $protectedId) {
+            $result = $dispatch('notification/delete/' . $protectedId, [], $owner);
+            $this->assertDeletionResponse($result, 'ERROR', 'Notification not found');
             self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Rejected targets must preserve notifications and deletion events');
         }
 
-        $mixed = $dispatch('notification/delete', ['items' => [$mixedId, $stickyId]], $owner);
-        $this->assertDeletionResponse($mixed, 'ERROR', 'Error while deleting the notifications');
-        $before = array_values(array_filter($before, static fn(array $row): bool => (int)$row['id'] !== $mixedId));
-        self::assertTrue($before === $readRows(), 'Mixed selection must characterize exactly which notification was removed before the error');
-        self::assertTrue($auditBefore === $readAudit(), 'Mixed selection error currently emits no deletion event');
+        foreach ([
+            [$owner, [$stickyId]],
+            [$owner, [$foreignId]],
+            [$owner, [$adminOnlyId]],
+            [$owner, [$broadcastId]],
+            [$owner, [$missingId, 900002]],
+            [$owner, [$mixedId, $stickyId]],
+            [$owner, [$mixedId, $foreignId]],
+            [$owner, [$mixedId, $adminOnlyId]],
+            [$admin, [$mixedId, $missingId]],
+            [$admin, [$mixedId, $mixedId]],
+        ] as [$actor, $ids]) {
+            $result = $dispatch('notification/delete', ['items' => $ids], $actor);
+            $this->assertDeletionResponse($result, 'ERROR', 'Error while deleting the notifications');
+            self::assertTrue($before === $readRows(), 'Rejected selection must preserve every notification');
+            self::assertTrue($auditBefore === $readAudit(), 'Rejected selection must not emit deletion events');
+        }
 
         foreach ([
             [$routes[0], [$rowId], $owner, 'delete.notification', 'Notification deleted', 'Notification deleted' . PHP_EOL . 'Notification: ' . $rowId],
             [$routes[1], [$firstBatchId, $secondBatchId], $owner, 'delete.notification.selection', 'Notifications deleted', 'Notifications deleted'],
             [['notification/delete/' . $stickyId, []], [$stickyId], $admin, 'delete.notification', 'Notification deleted', 'Notification deleted' . PHP_EOL . 'Notification: ' . $stickyId],
+            [['notification/delete', ['items' => [$foreignId, $adminOnlyId, $broadcastId]]], [$foreignId, $adminOnlyId, $broadcastId], $admin, 'delete.notification.selection', 'Notifications deleted', 'Notifications deleted'],
         ] as [[$route, $query], $deletedIds, $actor, $action, $message, $description]) {
             $result = $dispatch($route, $query, $actor);
             $this->assertDeletionResponse($result, 'OK', $message);
@@ -366,108 +377,28 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
     }
 
     #[Test]
-    public function deleteLacksAclCheckAllowsCrossUserAndOnlyAdminDeletionAndIsNonTransactionalOnBatch(): void
+    public function deletePostAlsoPreservesCrossUserRowsAndRejectedSelections(): void
     {
         $pdo = getDbHandler()->getConnection();
-        self::truncateTable('Notification');
+        $profile = new ProfileData();
+        $actor = $this->seedUser($pdo, 'notif_post_actor', 5, $profile);
+        $other = $this->seedUser($pdo, 'notif_post_other', 6, $profile);
+        $foreignId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic other recipient', $other->id, 0, 0, 0);
+        $ownId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic own notification', $actor->id, 0, 0, 0);
+        $readRows = static fn() => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $before = $readRows();
 
-        $emptyProfile = new ProfileData();
-        $userA = $this->seedUser($pdo, 'notif_del_a', 5, $emptyProfile);
-        $userB = $this->seedUser($pdo, 'notif_del_b', 6, $emptyProfile);
-        $admin = $this->seedUser($pdo, 'notif_del_admin', 1, $emptyProfile, true);
+        $single = $this->dispatchAsUser('post', 'notification/delete/' . $foreignId, $actor, $profile);
+        $this->assertDeletionResponse($single, 'ERROR', 'Notification not found');
+        self::assertTrue($before === $readRows(), 'Rejected POST row deletion must preserve notifications');
 
-        $nB1 = $this->seedNotification($pdo, 'PrivB1', 'Accounts', 'User B row 1', $userB->id, 0, 0, 0);
-        $nB2 = $this->seedNotification($pdo, 'PrivB2', 'Accounts', 'User B row 2', $userB->id, 0, 0, 0);
-        $nB3 = $this->seedNotification($pdo, 'PrivB3', 'Accounts', 'User B row 3', $userB->id, 0, 0, 0);
-        $nOnlyAdmin = $this->seedNotification($pdo, 'AdminDel', 'System', 'Admin only row', null, 0, 1, 0);
-        $nSticky = $this->seedNotification($pdo, 'Sticky', 'System', 'Sticky row', null, 1, 0, 0);
-        $nAdminVictim1 = $this->seedNotification($pdo, 'AdmV1', 'System', 'Admin batch victim 1', $userB->id, 0, 0, 0);
-        $nAdminVictim2 = $this->seedNotification($pdo, 'AdmV2', 'System', 'Admin batch victim 2', $userB->id, 0, 0, 0);
+        $batch = $this->dispatchAsUser('post', 'notification/delete', $actor, $profile, paramsPost: ['items' => [$ownId, $foreignId]]);
+        $this->assertDeletionResponse($batch, 'ERROR', 'Error while deleting the notifications');
+        self::assertTrue($before === $readRows(), 'Rejected POST selection must preserve notifications');
 
-        // 1. Under production DI (QueryFactory::mysql), single delete($id) lacks NOTIFICATION_DELETE ACL check:
-        //    non-admin User A deletes User B's notification
-        $delB1 = $this->dispatchAsUser('post', 'notification/delete/' . $nB1, $userA, $emptyProfile);
-        $this->assertJsonOk($delB1, 'Notification deleted');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB1)->fetchColumn());
-
-        // 2. Batch delete also lacks NOTIFICATION_DELETE ACL check: User A deletes User B's row and onlyAdmin=1 row
-        $batchDelCommon = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $userA,
-            $emptyProfile,
-            [],
-            ['items' => [$nB2, $nOnlyAdmin]]
-        );
-        $this->assertJsonOk($batchDelCommon, 'Notifications deleted');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB2)->fetchColumn());
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nOnlyAdmin)->fetchColumn());
-
-        // 3. Non-admin cannot delete sticky=1 row (WHERE id = :id AND sticky = 0)
-        $delSticky = $this->dispatchAsUser('post', 'notification/delete/' . $nSticky, $userA, $emptyProfile);
-        $delStickyJson = $this->decodeJson($delSticky['body']);
-        self::assertSame('ERROR', $delStickyJson['status'] ?? null);
-        self::assertSame('Notification not found', $delStickyJson['description'] ?? null);
-        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nSticky)->fetchColumn());
-
-        // 4. Empty batch items=[] returns OK without DB changes (tested under default QueryFactory::COMMON)
-        $emptyBatch = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $userA,
-            $emptyProfile,
-            [],
-            ['items' => []]
-        );
-        $this->assertJsonOk($emptyBatch, 'Notifications deleted');
-        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB3)->fetchColumn());
-
-        // 5. Non-admin mixed batch [otherUserNonSticky, sticky] permanently deletes otherUserNonSticky without a transaction
-        $nonAdminMixed = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $userA,
-            $emptyProfile,
-            [],
-            ['items' => [$nB3, $nSticky]]
-        );
-        $nonAdminMixedJson = $this->decodeJson($nonAdminMixed['body']);
-        self::assertSame('ERROR', $nonAdminMixedJson['status'] ?? null);
-        self::assertSame('Error while deleting the notifications', $nonAdminMixedJson['description'] ?? null);
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nB3)->fetchColumn());
-        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nSticky)->fetchColumn());
-
-        // 6. Admin mixed [valid, 999999] and duplicate [valid, valid] also delete valid rows outside any transaction
-        $adminMixed = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $admin,
-            $emptyProfile,
-            [],
-            ['items' => [$nAdminVictim1, 999999]]
-        );
-        $adminMixedJson = $this->decodeJson($adminMixed['body']);
-        self::assertSame('ERROR', $adminMixedJson['status'] ?? null);
-        self::assertSame('Error while deleting the notifications', $adminMixedJson['description'] ?? null);
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nAdminVictim1)->fetchColumn());
-
-        $adminDup = $this->dispatchAsUser(
-            'post',
-            'notification/delete',
-            $admin,
-            $emptyProfile,
-            [],
-            ['items' => [$nAdminVictim2, $nAdminVictim2]]
-        );
-        $adminDupJson = $this->decodeJson($adminDup['body']);
-        self::assertSame('ERROR', $adminDupJson['status'] ?? null);
-        self::assertSame('Error while deleting the notifications', $adminDupJson['description'] ?? null);
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nAdminVictim2)->fetchColumn());
-
-        // Admin single delete sticky=1 succeeds with QueryFactory('mysql')
-        $adminDelSticky = $this->dispatchAsUser('post', 'notification/delete/' . $nSticky, $admin, $emptyProfile, [], [], [], [], true);
-        $this->assertJsonOk($adminDelSticky, 'Notification deleted');
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE id = ' . $nSticky)->fetchColumn());
+        $empty = $this->dispatchAsUser('post', 'notification/delete', $actor, $profile, paramsPost: ['items' => []]);
+        $this->assertDeletionResponse($empty, 'OK', 'Notifications deleted');
+        self::assertTrue($before === $readRows(), 'Empty POST selection must preserve notifications');
     }
 
     #[Test]

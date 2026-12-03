@@ -328,6 +328,8 @@ class ItemPresetTest extends UnitaryTestCase
         parent::setUp();
 
         $this->itemPresetRepository = $this->createMock(ItemPresetRepository::class);
+        $this->itemPresetRepository->method('transactionAware')
+            ->willReturnCallback(static fn(\Closure $operation, object $scope): mixed => $operation->call($scope));
 
         $this->itemPreset = new ItemPreset(
             $this->config,

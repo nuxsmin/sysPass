@@ -106,8 +106,8 @@ final class Notification extends BaseRepository implements NotificationRepositor
         $query = $this->queryFactory
             ->newDelete()
             ->from(NotificationModel::TABLE)
-            ->where('id = :id AND sticky = 0', ['id' => $id])
-            ->limit(1);
+            ->where('id = :id', ['id' => $id])
+            ->where('userId = :userId AND onlyAdmin = 0 AND sticky = 0', ['userId' => $this->context->getUserData()->id]);
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while deleting the notification'));
 
@@ -128,8 +128,7 @@ final class Notification extends BaseRepository implements NotificationRepositor
         $query = $this->queryFactory
             ->newDelete()
             ->from(NotificationModel::TABLE)
-            ->where('id = :id', ['id' => $id])
-            ->limit(1);
+            ->where('id = :id', ['id' => $id]);
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while deleting the notification'));
 
@@ -249,7 +248,8 @@ final class Notification extends BaseRepository implements NotificationRepositor
         $query = $this->queryFactory
             ->newDelete()
             ->from(NotificationModel::TABLE)
-            ->where('id IN (:ids) AND sticky = 0', ['ids' => $notificationsId]);
+            ->where('id IN (:ids)', ['ids' => $notificationsId])
+            ->where('userId = :userId AND onlyAdmin = 0 AND sticky = 0', ['userId' => $this->context->getUserData()->id]);
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while deleting the notifications'));
 

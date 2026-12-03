@@ -103,63 +103,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ITEMPRESET-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Preservation for itemPreset/delete",
-    "description": "GET ACL, session and wholly missing-target rejections preserve preset state. Mixed selection returns ERROR after removing an existing preset. The preservation contract for mixed selections remains unresolved.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMPRESET-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW",
-      "UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ITEMPRESET-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ITEMPRESET-DELETE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
-      "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN",
-      "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-4"
-    ],
-    "missing": "GET ACL, session and wholly missing-target rejections preserve preset state. Mixed selection returns ERROR after removing an existing preset. The preservation contract for mixed selections remains unresolved.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/ItemPreset/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "GET ACL, session and wholly missing-target rejections preserve preset state. Mixed selection returns ERROR after removing an existing preset. The preservation contract for mixed selections remains unresolved.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-NOTIFICATION-CHECK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
     "title": "Audit, preservation for notification/check",
@@ -214,63 +157,6 @@
     "acceptance_criteria": [
       "Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/check. No independent database read verifies the required preservation for this action in the identified cases.",
       "The action or invoked use case emits check.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-NOTIFICATION-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Preservation for notification/delete",
-    "description": "GET session, wholly missing-target and wholly sticky non-admin rejections preserve state. Mixed selection returns ERROR after deleting its eligible notification. The preservation contract for mixed selections remains unresolved.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW",
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-NOTIFICATION-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-NOTIFICATION-DELETE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
-      "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-4"
-    ],
-    "missing": "GET session, wholly missing-target and wholly sticky non-admin rejections preserve state. Mixed selection returns ERROR after deleting its eligible notification. The preservation contract for mixed selections remains unresolved.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "GET session, wholly missing-target and wholly sticky non-admin rejections preserve state. Mixed selection returns ERROR after deleting its eligible notification. The preservation contract for mixed selections remains unresolved.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -3729,61 +3615,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "No adequate applicable authorization assertion was identified for the exact GET route notification/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-NOTIFICATION-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Authorization for notification/delete",
-    "description": "GET session guards and the sticky notification role distinction are verified. The broader resource authorization contract requires resolution and request-level verification.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW",
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-NOTIFICATION-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
-      "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-4"
-    ],
-    "missing": "GET session guards and the sticky notification role distinction are verified. The broader resource authorization contract requires resolution and request-level verification.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "GET session guards and the sticky notification role distinction are verified. The broader resource authorization contract requires resolution and request-level verification.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

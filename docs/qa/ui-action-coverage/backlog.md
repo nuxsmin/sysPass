@@ -36,19 +36,6 @@ After the rendered binding writes, read back the resulting state through an inde
 
 ## P1 / security_review / php_db / administration
 
-### TASK-ACT-GET-ITEMPRESET-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Preservation for itemPreset/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-GET ACL, session and wholly missing-target rejections preserve preset state. Mixed selection returns ERROR after removing an existing preset. The preservation contract for mixed selections remains unresolved.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-ROW, UI-ADM-ITEMPRESET-DELETE-B-ITEMPRESET-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/ItemPreset/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php
-- Blockers — —
-- Acceptance — GET ACL, session and wholly missing-target rejections preserve preset state. Mixed selection returns ERROR after removing an existing preset. The preservation contract for mixed selections remains unresolved. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for notification/check
 
 Resolve the exact missing evidence described for this scenario.
@@ -61,19 +48,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/check. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits check.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-NOTIFICATION-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Preservation for notification/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-GET session, wholly missing-target and wholly sticky non-admin rejections preserve state. Mixed selection returns ERROR after deleting its eligible notification. The preservation contract for mixed selections remains unresolved.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW, UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/Notification/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — GET session, wholly missing-target and wholly sticky non-admin rejections preserve state. Mixed selection returns ERROR after deleting its eligible notification. The preservation contract for mixed selections remains unresolved. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for track/unlock
 
@@ -838,19 +812,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Sources — app/modules/web/Controllers/Notification/CreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route notification/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-NOTIFICATION-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for notification/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-GET session guards and the sticky notification role distinction are verified. The broader resource authorization contract requires resolution and request-level verification.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW, UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — GET session guards and the sticky notification role distinction are verified. The broader resource authorization contract requires resolution and request-level verification. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-NOTIFICATION-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for notification/edit
 

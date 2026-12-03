@@ -159,12 +159,12 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
             self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Missing-target rejection must preserve presets and deletion events');
         }
 
-        // The affected-row check runs after deletion, so a partially matching batch reports an error after changing state.
-        $mixed = $this->dispatch('get', 'itemPreset/delete', ['items' => [$mixedId, $missingId]], [], $overrides, $jsonRequest);
-        $this->assertDeletionResponse($mixed, 'ERROR', 'Error while deleting the values');
-        $before = array_values(array_filter($before, static fn(array $row): bool => (int)$row['id'] !== $mixedId));
-        self::assertTrue($before === $readRows(), 'Mixed selection must characterize exactly which preset was removed before the error');
-        self::assertTrue($auditBefore === $readAudit(), 'Mixed selection error currently emits no deletion event');
+        foreach ([[$mixedId, $missingId], [$mixedId, $mixedId]] as $ids) {
+            $mixed = $this->dispatch('get', 'itemPreset/delete', ['items' => $ids], [], $overrides, $jsonRequest);
+            $this->assertDeletionResponse($mixed, 'ERROR', 'Error while deleting the values');
+            self::assertTrue($before === $readRows(), 'Rejected selection must preserve every preset');
+            self::assertTrue($auditBefore === $readAudit(), 'Rejected selection must not emit deletion events');
+        }
 
         foreach ([
             [$routes[0], [$rowId], 'delete.itemPreset', 'Value deleted', 'Value deleted' . PHP_EOL . 'ID: ' . $rowId],

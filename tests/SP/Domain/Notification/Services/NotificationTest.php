@@ -550,6 +550,8 @@ class NotificationTest extends UnitaryTestCase
         parent::setUp();
 
         $this->notificationRepository = $this->createMock(NotificationRepository::class);
+        $this->notificationRepository->method('transactionAware')
+            ->willReturnCallback(static fn(\Closure $operation, object $scope): mixed => $operation->call($scope));
 
         $this->notification = new Notification(
             $this->config,
