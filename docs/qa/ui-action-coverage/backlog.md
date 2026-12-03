@@ -34,61 +34,7 @@ After the rendered binding writes, read back the resulting state through an inde
 - Blockers — —
 - Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_controller / administration
-
-### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-CONTROLLER-EXTEND-PHP-INTEGRATION-ASSERTIONS · Warning for authToken/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Verify mixed batch outcome, scope of deleted rows and preservation of rejected rows.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW, UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER, GAP-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER
-- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Verify mixed batch outcome, scope of deleted rows and preservation of rejected rows. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_db / administration
-
-### TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for accountManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW, UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/AccountManager/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for authToken/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW, UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB, GAP-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence, preservation for authToken/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-POST reaches the same controller and independent SQL verifies accepted rows and linked metadata were removed. GET boundary remains separate. Extend the remaining requirement only where the cited assertions fall short. Mixed POST deletion retains denied token and related fields while permitted rows are removed, so the observed atomicity is per item, not whole batch. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW, UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
-- Blockers — —
-- Acceptance — POST reaches the same controller and independent SQL verifies accepted rows and linked metadata were removed. GET boundary remains separate. Extend the remaining requirement only where the cited assertions fall short. Mixed POST deletion retains denied token and related fields while permitted rows are removed, so the observed atomicity is per item, not whole batch. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-CLIENT-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for client/delete
 
@@ -906,18 +852,18 @@ No adequate successful response assertion was found for the exact GET route acco
 - Blockers — —
 - Acceptance — No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountManager/delete
+### TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for accountManager/delete
 
 Resolve the exact missing evidence described for this scenario.
 
-Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. Extend the remaining requirement only where the cited assertions fall short.
+The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW, UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNTMANAGER-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountManager/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php
+- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP
+- Sources — app/modules/web/Controllers/AccountManager/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for authToken/create
 
@@ -932,18 +878,18 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route authToken/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for authToken/delete
+### TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for authToken/delete
 
 Resolve the exact missing evidence described for this scenario.
 
-Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Actual GET selection dispatch checks the exact access-denied response when every requested item is outside scope. Single-row and other roles remain separate. Extend the remaining requirement only where the cited assertions fall short.
+GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW, UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-AUTHTOKEN-DELETE-REJECTION-PHP-HTTP, REQ-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
+- Traceability — REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/AuthToken/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
 - Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Actual GET selection dispatch checks the exact access-denied response when every requested item is outside scope. Single-row and other roles remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-AUTHTOKEN-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/edit
 

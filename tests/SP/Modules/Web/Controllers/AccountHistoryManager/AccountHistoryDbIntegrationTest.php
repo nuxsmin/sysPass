@@ -865,6 +865,64 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function managerDeleteGetAuditsSingleAndPreservesDeniedSelection(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmAccounts(true)->setAccView(true)->setAccEdit(true)->setAccDelete(true);
+        $owner = $this->seedUser($pdo, 'account_del_audit', 5, $profile);
+        $id = $this->seedAccount($pdo, 'Synthetic Single Delete Audit', $owner->id, 5);
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['delete.account', 'delete.account.selection']];
+        $audit = static fn() => $pdo->query("SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN ('delete.account', 'delete.account.selection') ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $before = $audit();
+        $stateBefore = $this->accountStateDigest();
+        $denied = $this->dispatchAsUser('get', 'accountManager/delete', $owner, new ProfileData(), ['items' => [$id]], [], null, $config);
+        $deniedJson = json_decode($denied['body'], true);
+        self::assertTrue(
+            $denied['code'] < 500 && ($deniedJson['status'] ?? null) === 'ERROR'
+                && ($deniedJson['description'] ?? null) === self::DENIED_OP,
+            'GET deletion must return the expected denied response'
+        );
+        self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied selection must preserve account-related state');
+        self::assertTrue($before === $audit(), 'Denied selection must preserve audit events');
+        $success = $this->dispatchAsUser('get', 'accountManager/delete/' . $id, $owner, $profile, [], [], null, $config);
+        $successJson = json_decode($success['body'], true);
+        self::assertTrue(
+            $success['code'] < 400 && ($successJson['status'] ?? null) === 'OK'
+                && ($successJson['description'] ?? null) === 'Account removed',
+            'GET deletion must return the expected success response'
+        );
+        self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id = ' . $id));
+        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = ' . $id . ' AND isDeleted = 1'));
+        $after = $audit();
+        self::assertCount(count($before) + 1, $after);
+        self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit events must be unchanged');
+        $event = $after[count($before)];
+        self::assertTrue($event['action'] === 'delete.account', 'Audit must record the expected deletion action');
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertTrue($owner->login === $event['login'], 'Audit must identify the actor login');
+        self::assertTrue($event['description'] === implode(PHP_EOL, ['Account removed', 'Account: Synthetic Single Delete Audit', 'Client: Google']), 'Single audit must identify the deleted account');
+        $first = $this->seedAccount($pdo, 'Synthetic Batch Delete One', $owner->id, 5);
+        $second = $this->seedAccount($pdo, 'Synthetic Batch Delete Two', $owner->id, 5);
+        $batch = $this->dispatchAsUser('get', 'accountManager/delete', $owner, $profile, ['items' => [$first, $second, $first]], [], null, $config);
+        $batchJson = json_decode($batch['body'], true);
+        self::assertTrue(
+            $batch['code'] < 400 && ($batchJson['status'] ?? null) === 'OK'
+                && ($batchJson['description'] ?? null) === 'Accounts removed',
+            'GET deletion must return the expected batch response'
+        );
+        self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id IN (' . $first . ',' . $second . ')'));
+        self::assertSame(2, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId IN (' . $first . ',' . $second . ') AND isDeleted = 1'));
+        $afterBatch = $audit();
+        self::assertCount(count($after) + 1, $afterBatch);
+        self::assertTrue($after === array_slice($afterBatch, 0, count($after)), 'Existing audit events must be unchanged');
+        $event = $afterBatch[count($after)];
+        self::assertTrue($event['action'] === 'delete.account.selection', 'Audit must record the expected deletion action');
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertTrue($owner->login === $event['login'], 'Audit must identify the actor login');
+        self::assertTrue($event['description'] === implode(PHP_EOL, ['Accounts removed', 'Account IDs: ' . $first . ', ' . $second]), 'Selection audit must identify unique deleted accounts');
+    }
+
+    #[Test]
     public function bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup(): void
     {
         $pdo = getDbHandler()->getConnection();

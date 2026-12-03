@@ -103,248 +103,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-CONTROLLER-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Warning for authToken/delete",
-    "description": "Verify mixed batch outcome, scope of deleted rows and preservation of rejected rows.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-AUTHTOKEN-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW",
-      "UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-AUTHTOKEN-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-AUTHTOKEN-DELETE-WARNING"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-AUTHTOKEN-DELETE-WARNING-PHP-CONTROLLER"
-    ],
-    "existing_evidence": [
-      "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-      "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT"
-    ],
-    "missing": "Verify mixed batch outcome, scope of deleted rows and preservation of rejected rows.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_controller",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AuthToken/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Verify mixed batch outcome, scope of deleted rows and preservation of rejected rows.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for accountManager/delete",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW",
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTMANAGER-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT",
-      "SCN-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE",
-      "SCN-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB",
-      "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB",
-      "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PERSISTENCE-PHP-DB",
-      "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-PRESERVATION-PHP-DB",
-      "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-6",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-7",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUDIT-PHP-DB-8",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT",
-      "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203",
-      "EV-TEST-ACT-GET-ACCOUNTMANAGER-DELETE-SCOPED-20261203-RUN"
-    ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AccountManager/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "Selection audit now records unique deleted account IDs. Add persisted single-delete actor and target assertions, and verify rejected selection emits no event with logging enabled.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit for authToken/delete",
-    "description": "Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-AUTHTOKEN-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW",
-      "UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-AUTHTOKEN-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-AUTHTOKEN-DELETE-AUDIT"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-6",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-7",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-DELETE-AUDIT-PHP-DB-8",
-      "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
-      "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203-RUN"
-    ],
-    "missing": "Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AuthToken/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Selection audit now records only successfully deleted token IDs. Add persisted single-delete actor and target assertions and verify denied selections do not emit an event.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence, preservation for authToken/delete",
-    "description": "POST reaches the same controller and independent SQL verifies accepted rows and linked metadata were removed. GET boundary remains separate. Extend the remaining requirement only where the cited assertions fall short. Mixed POST deletion retains denied token and related fields while permitted rows are removed, so the observed atomicity is per item, not whole batch. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-AUTHTOKEN-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW",
-      "UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-AUTHTOKEN-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE",
-      "SCN-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB",
-      "REQ-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-AUTHTOKEN-DELETE-PERSISTENCE-PHP-DB",
-      "GAP-ACT-GET-AUTHTOKEN-DELETE-PRESERVATION-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-      "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-RUN",
-      "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203",
-      "EV-TEST-ACT-GET-AUTHTOKEN-DELETE-SCOPED-20261203-RUN"
-    ],
-    "missing": "POST reaches the same controller and independent SQL verifies accepted rows and linked metadata were removed. GET boundary remains separate. Extend the remaining requirement only where the cited assertions fall short. Mixed POST deletion retains denied token and related fields while permitted rows are removed, so the observed atomicity is per item, not whole batch. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AuthToken/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "POST reaches the same controller and independent SQL verifies accepted rows and linked metadata were removed. GET boundary remains separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "Mixed POST deletion retains denied token and related fields while permitted rows are removed, so the observed atomicity is per item, not whole batch. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-CLIENT-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
     "title": "Audit, preservation for client/delete",
@@ -4146,8 +3904,8 @@
   {
     "id": "TASK-ACT-GET-ACCOUNTMANAGER-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for accountManager/delete",
-    "description": "Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. Extend the remaining requirement only where the cited assertions fall short.",
+    "title": "Rejection for accountManager/delete",
+    "description": "The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -4161,29 +3919,19 @@
       "ACT-GET-ACCOUNTMANAGER-DELETE"
     ],
     "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTMANAGER-DELETE-AUTHORIZATION",
-      "SCN-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION",
-      "SCN-ACT-GET-ACCOUNTMANAGER-DELETE-SUCCESS"
+      "SCN-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION"
     ],
     "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-SUCCESS-PHP-HTTP"
+      "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP"
     ],
     "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-AUTHORIZATION-PHP-HTTP"
+      "GAP-ACT-GET-ACCOUNTMANAGER-DELETE-REJECTION-PHP-HTTP"
     ],
     "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTMANAGERTEST-PHP-ACCOUNTMANAGERMUTATIONWITHOUTACTIONISREJECTED",
-      "EV-AUDITED-TEST-ACCOUNTMANAGERTEST-PHP-ACCOUNTMANAGERMUTATIONWITHOUTACTIONISREJECTED-RUN",
       "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT",
-      "EV-TEST-ACCOUNTMANAGERTEST-PHP-DELETESINGLE",
-      "EV-TEST-ACCOUNTMANAGERTEST-PHP-DELETESINGLE-CURRENT"
+      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-BULKEDITANDBATCHDELETEENFORCEATOMICITYPRESETSCHILDLINKSANDFULLCLEANUP-CURRENT"
     ],
-    "missing": "Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. Extend the remaining requirement only where the cited assertions fall short.",
+    "missing": "The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -4192,16 +3940,13 @@
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php"
+      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php"
     ],
     "fixtures": [],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Assert the applicable validation or business rejection and its response shape.",
-      "The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. Extend the remaining requirement only where the cited assertions fall short.",
+      "The linked-parent business rejection is exercised through POST. The corresponding GET business or validation rejection still needs request-boundary evidence.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -4258,8 +4003,8 @@
   {
     "id": "TASK-ACT-GET-AUTHTOKEN-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for authToken/delete",
-    "description": "Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Actual GET selection dispatch checks the exact access-denied response when every requested item is outside scope. Single-row and other roles remain separate. Extend the remaining requirement only where the cited assertions fall short.",
+    "title": "Authorization for authToken/delete",
+    "description": "GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -4273,35 +4018,21 @@
       "ACT-GET-AUTHTOKEN-DELETE"
     ],
     "scenario_ids": [
-      "SCN-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION",
-      "SCN-ACT-GET-AUTHTOKEN-DELETE-REJECTION",
-      "SCN-ACT-GET-AUTHTOKEN-DELETE-SUCCESS"
+      "SCN-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION"
     ],
     "requirement_ids": [
-      "REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-AUTHTOKEN-DELETE-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP"
+      "REQ-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
     ],
     "gap_ids": [
-      "GAP-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-AUTHTOKEN-DELETE-REJECTION-PHP-HTTP",
       "GAP-ACT-GET-AUTHTOKEN-DELETE-AUTHORIZATION-PHP-HTTP"
     ],
     "existing_evidence": [
+      "EV-ACT-GET-AUTHTOKEN-DELETE-GET-20261203-AUTHORIZATION-PHP-HTTP",
+      "EV-ACT-GET-AUTHTOKEN-DELETE-GET-20261203-RUN",
       "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN",
-      "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN-RUN",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEBATCHEMPTYRETURNSERROR",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEBATCHEMPTYRETURNSERROR-CURRENT",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLE",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLE-CURRENT",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN-CURRENT",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEMIXEDPARTIALSUCCESS",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEMIXEDPARTIALSUCCESS-CURRENT",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETESINGLE",
-      "EV-TEST-AUTHTOKENTEST-PHP-DELETESINGLE-CURRENT"
+      "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-DELETEMULTIPLEALLUNAUTHORIZEDISFORBIDDEN-RUN"
     ],
-    "missing": "Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Actual GET selection dispatch checks the exact access-denied response when every requested item is outside scope. Single-row and other roles remain separate. Extend the remaining requirement only where the cited assertions fall short.",
+    "missing": "GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -4310,15 +4041,14 @@
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
+      "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
       "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php"
     ],
     "fixtures": [],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Assert the applicable validation or business rejection and its response shape.",
-      "Actual GET selection dispatch checks the exact access-denied response when every requested item is outside scope. Single-row and other roles remain separate. Extend the remaining requirement only where the cited assertions fall short.",
+      "GET selection covers cross-user denial and own-token success, and GET row covers own-token success. GET row cross-user denial, other roles and session constraints need request-boundary evidence.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

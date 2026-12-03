@@ -74,30 +74,83 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         $otherId = $this->insertAuthTokenRow($pdo, (int)$other->id, 'synthetic-other-token', AclActionsInterface::TAG_SEARCH, (int)$other->id);
         $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
             'isLogEnabled' => true,
-            'getLogEvents' => ['delete.authToken.selection'],
+            'getLogEvents' => ['delete.authToken.selection', 'delete.authToken'],
         ]));
         $configFile = self::createStub(ConfigFileService::class);
         $configFile->method('getConfigData')->willReturn($config);
-        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.authToken.selection' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $audit = static fn() => $pdo->query("SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN ('delete.authToken.selection', 'delete.authToken') ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
         $before = $audit();
-        $response = $this->dispatch('post', 'authToken/delete', [], ['items' => [$ownId, $otherId, 999999]], [
+        $overrides = [
             Context::class => $this->buildSessionContext($owner),
             MasterKeyStore::class => $this->buildMasterKeyStore(),
             ConfigDataInterface::class => $config,
             ConfigFileService::class => $configFile,
-        ]);
-        $json = $this->decodeJson($response['body']);
-        self::assertSame('WARNING', $json['status'] ?? null);
-        self::assertSame([$ownId], $json['data']['deleted'] ?? null);
+        ];
+        $this->insertAuthTokenCustomField($pdo, $ownId, 'synthetic-own-field');
+        $this->insertAuthTokenCustomField($pdo, $otherId, 'synthetic-other-field');
+        $state = static function () use ($pdo): string {
+            $snapshot = [];
+            foreach (['AuthToken', 'CustomFieldData'] as $table) {
+                $rows = array_map('serialize', $pdo->query('SELECT * FROM ' . $table)->fetchAll(PDO::FETCH_ASSOC));
+                sort($rows);
+                $snapshot[$table] = $rows;
+            }
+            return hash('sha256', serialize($snapshot));
+        };
+        $stateBefore = $state();
+        $denied = $this->dispatch('get', 'authToken/delete', ['items' => [$otherId]], [], $overrides);
+        self::assertSame(403, $denied['code']);
+        self::assertTrue($before === $audit(), 'Denied selection must preserve audit events');
+        self::assertTrue(hash_equals($stateBefore, $state()), 'Denied selection must preserve token and custom-field state');
+        $response = $this->dispatch('get', 'authToken/delete', ['items' => [$ownId, $otherId, 999999]], [], $overrides);
+        $json = json_decode($response['body'], true);
+        self::assertTrue(($json['status'] ?? null) === 'WARNING', 'Mixed selection must return WARNING');
+        self::assertTrue(($json['data']['deleted'] ?? null) === [$ownId], 'Mixed selection must report only the deleted token ID');
+        $failed = $json['data']['failed'] ?? null;
+        self::assertTrue(
+            is_array($failed) && count($failed) === 2,
+            'Mixed selection must report exactly two failures'
+        );
+        self::assertTrue(
+            ($failed[$otherId] ?? null) === "You don't have permission to do this operation",
+            'Mixed selection must report permission denied for the other user token'
+        );
+        self::assertTrue(
+            ($failed[999999] ?? null) === 'Token not found',
+            'Mixed selection must report the missing token ID'
+        );
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AuthToken WHERE id = ' . $ownId)->fetchColumn());
         self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AuthToken WHERE id = ' . $otherId)->fetchColumn());
+        $cf = $pdo->prepare('SELECT COUNT(*) FROM CustomFieldData WHERE moduleId = ? AND itemId = ?');
+        $cf->execute([AclActionsInterface::AUTHTOKEN, $ownId]);
+        self::assertSame(0, (int)$cf->fetchColumn());
+        $cf->execute([AclActionsInterface::AUTHTOKEN, $otherId]);
+        self::assertSame(1, (int)$cf->fetchColumn());
         $after = $audit();
         self::assertCount(count($before) + 1, $after);
         self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit events must be preserved');
         $event = $after[count($before)];
+        self::assertTrue($event['action'] === 'delete.authToken.selection', 'Mixed selection must emit only the selection event');
         self::assertSame($owner->id, (int)$event['userId']);
-        self::assertSame($owner->login, $event['login']);
+        self::assertTrue($owner->login === $event['login'], 'Audit must identify the actor login');
         self::assertTrue($event['description'] === implode(PHP_EOL, ['Authorizations deleted', 'Authorization IDs: ' . $ownId]), 'Audit must contain only the successfully deleted ID');
+        $singleId = $this->insertAuthTokenRow($pdo, (int)$owner->id, 'synthetic-single-token', AclActionsInterface::ACCOUNT_SEARCH, (int)$owner->id);
+        $single = $this->dispatch('get', 'authToken/delete/' . $singleId, [], [], $overrides);
+        $singleJson = json_decode($single['body'], true);
+        self::assertTrue(
+            $single['code'] < 400 && ($singleJson['status'] ?? null) === 'OK'
+                && ($singleJson['description'] ?? null) === 'Authorization deleted',
+            'Single deletion must return the expected success response'
+        );
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AuthToken WHERE id = ' . $singleId)->fetchColumn());
+        $singleAfter = $audit();
+        self::assertCount(count($after) + 1, $singleAfter);
+        self::assertTrue($after === array_slice($singleAfter, 0, count($after)), 'Existing single audit rows must be unchanged');
+        $event = $singleAfter[count($after)];
+        self::assertTrue($event['action'] === 'delete.authToken', 'Single deletion must emit only the row event');
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertTrue($owner->login === $event['login'], 'Audit must identify the actor login');
+        self::assertTrue($event['description'] === implode(PHP_EOL, ['Authorization deleted', 'Authorization: ' . $singleId]), 'Single audit must identify the deleted token');
     }
 
     #[Test]
