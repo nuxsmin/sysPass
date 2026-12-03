@@ -17675,9 +17675,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "GET for a missing preset returns HTTP 200 with the Value not found ERROR. GET selection containing only missing IDs returns HTTP 200 with the Error while deleting the values ERROR. Both preserve preset state.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The existing service reports a missing single ID or a selection whose affected-row count differs from the requested count."
     },
     {
       "id": "SCN-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION",
@@ -18155,9 +18155,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-DELETE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "GET for a missing notification or a sticky notification requested by a non-admin returns HTTP 200 with the Notification not found ERROR. GET selection with zero eligible targets returns HTTP 200 with the Error while deleting the notifications ERROR. Both preserve notification rows.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The current notification service checks affected rows and distinguishes standard from application-admin deletion of sticky notifications."
     },
     {
       "id": "SCN-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION",
@@ -35104,18 +35104,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMPRESETTEST-PHP-DELETEMULTIPLE"
+        "TEST-ITEMPRESETTEST-PHP-DELETEMULTIPLE",
+        "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ITEMPRESETTEST-PHP-DELETEMULTIPLE",
-        "EV-AUDITED-TEST-ITEMPRESETTEST-PHP-DELETEMULTIPLE-RUN"
+        "EV-AUDITED-TEST-ITEMPRESETTEST-PHP-DELETEMULTIPLE-RUN",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP",
@@ -35123,18 +35125,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP-4",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -35142,18 +35147,21 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP-4",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB",
@@ -35161,18 +35169,21 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB-4",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB",
@@ -35180,18 +35191,23 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB-4",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB",
@@ -35199,9 +35215,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB-2",
@@ -35209,11 +35227,12 @@
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB-7",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+        "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-ENABLE-SUCCESS-PHP-HTTP",
@@ -35971,11 +35990,12 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-NOTIFICATIONTEST-PHP-DELETESINGLE",
-        "TEST-NOTIFICATIONTEST-PHP-DELETEMULTIPLE"
+        "TEST-NOTIFICATIONTEST-PHP-DELETEMULTIPLE",
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-TEST-NOTIFICATIONTEST-PHP-DELETESINGLE",
@@ -35983,11 +36003,12 @@
         "EV-TEST-NOTIFICATIONTEST-PHP-DELETEMULTIPLE",
         "EV-TEST-NOTIFICATIONTEST-PHP-DELETEMULTIPLE-RUN",
         "EV-TEST-NOTIFICATIONTEST-PHP-DELETESINGLE-CURRENT",
-        "EV-TEST-NOTIFICATIONTEST-PHP-DELETEMULTIPLE-CURRENT"
+        "EV-TEST-NOTIFICATIONTEST-PHP-DELETEMULTIPLE-CURRENT",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP",
@@ -35995,18 +36016,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP-4",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -36014,18 +36038,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-4",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB",
@@ -36033,18 +36062,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONDBTEST-PHP-GETALLGETBYIDBATCHANDDELETEVARIANTSHANDLESTICKYANDEMPTYINPUTS"
+        "TEST-NOTIFICATIONDBTEST-PHP-GETALLGETBYIDBATCHANDDELETEVARIANTSHANDLESTICKYANDEMPTYINPUTS",
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONDBTEST-PHP-GETALLGETBYIDBATCHANDDELETEVARIANTSHANDLESTICKYANDEMPTYINPUTS",
-        "EV-AUDITED-TEST-NOTIFICATIONDBTEST-PHP-GETALLGETBYIDBATCHANDDELETEVARIANTSHANDLESTICKYANDEMPTYINPUTS-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONDBTEST-PHP-GETALLGETBYIDBATCHANDDELETEVARIANTSHANDLESTICKYANDEMPTYINPUTS-RUN",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB",
@@ -36052,18 +36083,23 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-4",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB",
@@ -36071,9 +36107,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB-2",
@@ -36081,11 +36119,12 @@
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB-7",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+        "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP",
@@ -61466,6 +61505,50 @@
         "REQ-ACT-GET-CUSTOMFIELD-DELETE-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-CUSTOMFIELD-DELETE-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-CUSTOMFIELD-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "case": "deleteGetEnforcesAccessAndRecordsPersistedPresetDeletion",
+      "layer": "php_http",
+      "assertions": "Real ACL denies both GET routes to a user without preset-management permission. Anonymous and incomplete sessions receive the exact JSON timeout envelope. Each denial preserves the SQL state and audit rows. The fixture administrator succeeds with the same targets. GET row and selection return exact HTTP 200 OK envelopes with Value deleted and Values deleted, respectively. Independent SQL checks removal of the requested preset rows. GET missing row and all-missing selection return the exact Value not found and Error while deleting the values ERROR envelopes with HTTP 200 and null data. Both preserve preset rows. A mixed selection returns the selection error after deleting its matching row. Ordered SQL reads after GET row and selection success verify that only the requested item presets were removed. Immediate ordered SQL comparisons verify unchanged presets after ACL, session and wholly missing-target rejections. A mixed GET selecting one existing and one missing preset returns ERROR after the existing preset is permanently removed. GET row success appends exactly one delete.itemPreset event identifying the actor and preset ID. GET selection success appends one aggregate delete.itemPreset.selection event identifying the actor. Prior deletion events remain unchanged on rejection, including the mixed error that removes an eligible preset.",
+      "mocking": "Synthetic session and logging configuration with real Web dispatch, ACL, use cases, persistence and audit logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "case": "deleteGetRecordsAuditAndDistinguishesStickyAndMixedRejections",
+      "layer": "php_http",
+      "assertions": "Anonymous and incomplete sessions receive the exact JSON timeout envelope on GET row and selection. A non-admin can delete their own non-sticky notifications but cannot remove a sticky row or an all-sticky selection. An app admin can delete that sticky row. This leaves broader resource authorization unresolved. GET row and selection return exact HTTP 200 OK envelopes with Notification deleted and Notifications deleted, respectively. Independent SQL checks removal of the requested notification rows. GET missing row and non-admin sticky row return the exact Notification not found ERROR envelope. GET all-missing and all-sticky selections return the exact Error while deleting the notifications ERROR envelope. All have HTTP 200 and null data, with no row changes for these cases. A mixed sticky and non-sticky selection returns the selection error after deleting its eligible row. Ordered SQL reads after GET row and selection success verify that only the requested notifications were removed. The administrator can then remove the retained sticky row. Immediate ordered SQL comparisons verify unchanged notifications after session, wholly missing-target and wholly sticky non-admin rejections. A mixed GET selection returns ERROR after the eligible notification is removed and the sticky notification remains. GET row success appends exactly one delete.notification event with the actor and target ID. GET selection success appends one aggregate delete.notification.selection event with the actor. Existing deletion events remain unchanged on rejection, including the mixed error that removes an eligible notification.",
+      "mocking": "Synthetic session and logging configuration with real Web dispatch, ACL, use cases, persistence and audit logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted PHPUnit database integration case",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -118970,6 +119053,248 @@
       "case_titles": [
         "customFieldDeleteGetPreservesRejectedRowsAndAuditsSuccess"
       ]
+    },
+    {
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "detail": "Real ACL denies both GET routes to a user without preset-management permission. Anonymous and incomplete sessions receive the exact JSON timeout envelope. Each denial preserves the SQL state and audit rows. The fixture administrator succeeds with the same targets.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "detail": "GET row and selection return exact HTTP 200 OK envelopes with Value deleted and Values deleted, respectively. Independent SQL checks removal of the requested preset rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "detail": "GET missing row and all-missing selection return the exact Value not found and Error while deleting the values ERROR envelopes with HTTP 200 and null data. Both preserve preset rows. A mixed selection returns the selection error after deleting its matching row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "detail": "Ordered SQL reads after GET row and selection success verify that only the requested item presets were removed.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "detail": "Immediate ordered SQL comparisons verify unchanged presets after ACL, session and wholly missing-target rejections. A mixed GET selecting one existing and one missing preset returns ERROR after the existing preset is permanently removed.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "detail": "GET row success appends exactly one delete.itemPreset event identifying the actor and preset ID. GET selection success appends one aggregate delete.itemPreset.selection event identifying the actor. Prior deletion events remain unchanged on rejection, including the mixed error that removes an eligible preset.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-GET-ITEMPRESET-NOTIFICATION-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 96
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "deleteGetEnforcesAccessAndRecordsPersistedPresetDeletion"
+      ]
+    },
+    {
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "detail": "Anonymous and incomplete sessions receive the exact JSON timeout envelope on GET row and selection. A non-admin can delete their own non-sticky notifications but cannot remove a sticky row or an all-sticky selection. An app admin can delete that sticky row. This leaves broader resource authorization unresolved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "detail": "GET row and selection return exact HTTP 200 OK envelopes with Notification deleted and Notifications deleted, respectively. Independent SQL checks removal of the requested notification rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "detail": "GET missing row and non-admin sticky row return the exact Notification not found ERROR envelope. GET all-missing and all-sticky selections return the exact Error while deleting the notifications ERROR envelope. All have HTTP 200 and null data, with no row changes for these cases. A mixed sticky and non-sticky selection returns the selection error after deleting its eligible row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "detail": "Ordered SQL reads after GET row and selection success verify that only the requested notifications were removed. The administrator can then remove the retained sticky row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "detail": "Immediate ordered SQL comparisons verify unchanged notifications after session, wholly missing-target and wholly sticky non-admin rejections. A mixed GET selection returns ERROR after the eligible notification is removed and the sticky notification remains.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "detail": "GET row success appends exactly one delete.notification event with the actor and target ID. GET selection success appends one aggregate delete.notification.selection event with the actor. Existing deletion events remain unchanged on rejection, including the mixed error that removes an eligible notification.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN",
+      "type": "local_test_execution",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47",
+      "test_id": "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-GET-ITEMPRESET-NOTIFICATION-DELETION-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 262
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "deleteGetRecordsAuditAndDistinguishesStickyAndMixedRejections"
+      ]
     }
   ],
   "gaps": [
@@ -121894,62 +122219,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ITEMPRESET-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches itemPreset/delete through the Web bootstrap. outputCheckerDeleteMultiple (line 255) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route itemPreset/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for itemPreset/delete. No independent database read verifies the required persistence for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-DELETE-PRESERVATION-PHP-DB"
       ],
       "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for itemPreset/delete. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.itemPreset, delete.itemPreset.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "description": "GET ACL, session and wholly missing-target rejections preserve preset state. Mixed selection returns ERROR after removing an existing preset. The preservation contract for mixed selections remains unresolved.",
       "blocking_ids": [],
       "security": true
     },
@@ -122134,42 +122409,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-NOTIFICATION-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route notification/delete. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Checks affected rows and independently reads exact survivors across single and batch repository operations. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
+      "description": "GET session guards and the sticky notification role distinction are verified. The broader resource authorization contract requires resolution and request-level verification.",
       "blocking_ids": [],
       "security": true
     },
@@ -122179,17 +122424,7 @@
         "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
       ],
       "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/delete. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits delete.notification, delete.notification.selection. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "description": "GET session, wholly missing-target and wholly sticky non-admin rejections preserve state. Mixed selection returns ERROR after deleting its eligible notification. The preservation contract for mixed selections remains unresolved.",
       "blocking_ids": [],
       "security": true
     },
@@ -132032,6 +132267,22 @@
       "artifact": ".ai-cli/logs/20261203T194057Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "d84259e0fbf3653c161f6f09a248fa78c9eec1a00a3df6ee1e859127132c1c4c",
       "commit": "bfa9d85af248c5d1b9826ea77160ed492f332e92"
+    },
+    {
+      "id": "RUN-GET-ITEMPRESET-NOTIFICATION-DELETION-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'deleteGetEnforcesAccessAndRecordsPersistedPresetDeletion|deleteGetRecordsAuditAndDistinguishesStickyAndMixedRejections' tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree test changes on the recorded base commit. Synthetic MariaDB fixture; 2 tests, 86 assertions, 2 PHPUnit notices. The cases characterize partial writes on mixed selections without prescribing a production change.",
+      "artifact": ".ai-cli/logs/20261203T194538Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "06be65d91d1b2f1d8c0cbb724bdecfeb5984cd2835f04a3fc53406d2e2290902",
+      "commit": "741e86cde132f7c72c1ebec03500afda54ea9b47"
     }
   ],
   "unmapped_routes": [

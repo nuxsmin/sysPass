@@ -259,6 +259,113 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
     }
 
     #[Test]
+    public function deleteGetRecordsAuditAndDistinguishesStickyAndMixedRejections(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = new ProfileData();
+        $owner = $this->seedUser($pdo, 'notif_get_owner', 5, $profile);
+        $admin = $this->seedUser($pdo, 'notif_get_admin', 1, $profile, true);
+        $rowId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic row', $owner->id, 0, 0, 0);
+        $firstBatchId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic batch A', $owner->id, 0, 0, 0);
+        $secondBatchId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic batch B', $owner->id, 0, 0, 0);
+        $mixedId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic mixed target', $owner->id, 0, 0, 0);
+        $stickyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic sticky', $owner->id, 1, 0, 0);
+
+        $config = [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['delete.notification', 'delete.notification.selection'],
+        ];
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        $dispatch = fn(string $route, array $query, UserDto $actor) => $this->dispatchAsUser(
+            'get',
+            $route,
+            $actor,
+            $profile,
+            $query,
+            configOverrides: $config,
+            server: $server,
+            useMysqlQueryFactory: true
+        );
+        $readRows = static fn() => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn() => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN ('delete.notification', 'delete.notification.selection') ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $before = $readRows();
+        $auditBefore = $readAudit();
+        $routes = [
+            ['notification/delete/' . $rowId, []],
+            ['notification/delete', ['items' => [$firstBatchId, $secondBatchId]]],
+        ];
+
+        foreach ($routes as [$route, $query]) {
+            foreach ([false, true] as $loggedIn) {
+                $result = $this->dispatchSessionState(
+                    'get',
+                    $route,
+                    $loggedIn,
+                    false,
+                    $loggedIn ? $owner : null,
+                    $loggedIn ? $profile : null,
+                    $query,
+                    configOverrides: $config,
+                    server: $server,
+                    useMysqlQueryFactory: true
+                );
+                $this->assertDeletionResponse($result, 10, 'Session not started or timed out');
+                self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Session rejection must preserve notifications and deletion events');
+            }
+        }
+
+        $missingId = 900001;
+        foreach ([
+            ['notification/delete/' . $missingId, [], 'Notification not found'],
+            ['notification/delete/' . $stickyId, [], 'Notification not found'],
+            ['notification/delete', ['items' => [$stickyId]], 'Error while deleting the notifications'],
+            ['notification/delete', ['items' => [$missingId, 900002]], 'Error while deleting the notifications'],
+        ] as [$route, $query, $description]) {
+            $result = $dispatch($route, $query, $owner);
+            $this->assertDeletionResponse($result, 'ERROR', $description);
+            self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Rejected targets must preserve notifications and deletion events');
+        }
+
+        $mixed = $dispatch('notification/delete', ['items' => [$mixedId, $stickyId]], $owner);
+        $this->assertDeletionResponse($mixed, 'ERROR', 'Error while deleting the notifications');
+        $before = array_values(array_filter($before, static fn(array $row): bool => (int)$row['id'] !== $mixedId));
+        self::assertTrue($before === $readRows(), 'Mixed selection must characterize exactly which notification was removed before the error');
+        self::assertTrue($auditBefore === $readAudit(), 'Mixed selection error currently emits no deletion event');
+
+        foreach ([
+            [$routes[0], [$rowId], $owner, 'delete.notification', 'Notification deleted', 'Notification deleted' . PHP_EOL . 'Notification: ' . $rowId],
+            [$routes[1], [$firstBatchId, $secondBatchId], $owner, 'delete.notification.selection', 'Notifications deleted', 'Notifications deleted'],
+            [['notification/delete/' . $stickyId, []], [$stickyId], $admin, 'delete.notification', 'Notification deleted', 'Notification deleted' . PHP_EOL . 'Notification: ' . $stickyId],
+        ] as [[$route, $query], $deletedIds, $actor, $action, $message, $description]) {
+            $result = $dispatch($route, $query, $actor);
+            $this->assertDeletionResponse($result, 'OK', $message);
+            $before = array_values(array_filter($before, static fn(array $row): bool => !in_array((int)$row['id'], $deletedIds, true)));
+            self::assertTrue($before === $readRows(), 'Successful deletion must remove only the requested notifications');
+            $events = $readAudit();
+            self::assertCount(count($auditBefore) + 1, $events);
+            self::assertTrue($auditBefore === array_slice($events, 0, count($auditBefore)), 'Existing audit events must be preserved');
+            $event = $events[count($auditBefore)];
+            self::assertTrue(
+                $event['action'] === $action && (int)$event['userId'] === $actor->id && $event['login'] === $actor->login
+                    && $event['level'] === 'INFO' && $event['description'] === $description,
+                'Deletion audit must identify the actor and record the expected row or selection event'
+            );
+            $auditBefore = $events;
+        }
+    }
+
+    private function assertDeletionResponse(array $result, string|int $status, string $description): void
+    {
+        self::assertSame(200, $result['code']);
+        $expected = $status === 10
+            ? ['status' => 10, 'description' => $description, 'data' => [], 'messages' => []]
+            : ['status' => $status, 'description' => $description, 'data' => null];
+        self::assertTrue(json_decode($result['body'], true) === $expected, 'GET deletion must return the expected response envelope');
+    }
+
+    #[Test]
     public function deleteLacksAclCheckAllowsCrossUserAndOnlyAdminDeletionAndIsNonTransactionalOnBatch(): void
     {
         $pdo = getDbHandler()->getConnection();

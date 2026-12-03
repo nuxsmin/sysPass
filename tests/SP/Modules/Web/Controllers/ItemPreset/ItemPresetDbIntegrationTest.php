@@ -26,19 +26,32 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\ItemPreset;
 
+use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\Acl;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\ItemPreset\Models\AccountPermission;
 use SP\Domain\ItemPreset\Models\Password;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
+use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Models\ProfileData;
 use SP\Tests\DatabaseIntegrationTestCase;
+
+use function DI\autowire;
+use function DI\get;
+use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed HTTP integration tests for account password and permission presets.
@@ -77,6 +90,110 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
             7,
             new AccountPermission([2], [3], [1], [2])
         );
+    }
+
+    #[Test]
+    public function deleteGetEnforcesAccessAndRecordsPersistedPresetDeletion(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $rowId = $this->passwordPresetId;
+        $firstBatchId = $this->permissionPresetId;
+        $password = new Password(12, true, true, true, true, true, false, 30, 4, '^[a-z]+$');
+        $secondBatchId = $this->seedItemPreset(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, 2, null, null, 8, $password);
+        $mixedId = $this->seedItemPreset(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, 2, null, null, 9, $password);
+
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['delete.itemPreset', 'delete.itemPreset.selection'],
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $overrides = [
+            ConfigDataInterface::class => $config,
+            ConfigFileService::class => $configFile,
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+        ];
+        $unprivileged = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate(['id' => 3, 'login' => 'user_a', 'isAdminApp' => false, 'isAdminAcc' => false]),
+            'getUserProfile' => new ProfileData(),
+        ]);
+        $anonymous = self::createConfiguredStub(SessionContext::class, ['getUserData' => new UserDto()]);
+        $incomplete = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => $this->getUserProfile(),
+        ]);
+
+        $readRows = static fn() => $pdo->query('SELECT * FROM ItemPreset ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn() => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN ('delete.itemPreset', 'delete.itemPreset.selection') ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $before = $readRows();
+        $auditBefore = $readAudit();
+        $jsonRequest = ['HTTP_ACCEPT' => 'application/json'];
+        $routes = [
+            ['itemPreset/delete/' . $rowId, []],
+            ['itemPreset/delete', ['items' => [$firstBatchId, $secondBatchId]]],
+        ];
+
+        foreach ($routes as [$route, $query]) {
+            $result = $this->dispatch('get', $route, $query, [], $overrides + [Context::class => $unprivileged], $jsonRequest);
+            $this->assertDeletionResponse($result, 'ERROR', self::DENIED_MESSAGE);
+            self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'ACL denial must preserve presets and deletion events');
+            foreach ([$anonymous, $incomplete] as $context) {
+                $result = $this->dispatch('get', $route, $query, [], $overrides + [Context::class => $context], $jsonRequest);
+                $this->assertDeletionResponse($result, 10, 'Session not started or timed out');
+                self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Session rejection must preserve presets and deletion events');
+            }
+        }
+
+        $missingId = 900001;
+        foreach ([
+            ['itemPreset/delete/' . $missingId, [], 'Value not found'],
+            ['itemPreset/delete', ['items' => [$missingId, 900002]], 'Error while deleting the values'],
+        ] as [$route, $query, $description]) {
+            $result = $this->dispatch('get', $route, $query, [], $overrides, $jsonRequest);
+            $this->assertDeletionResponse($result, 'ERROR', $description);
+            self::assertTrue($before === $readRows() && $auditBefore === $readAudit(), 'Missing-target rejection must preserve presets and deletion events');
+        }
+
+        // The affected-row check runs after deletion, so a partially matching batch reports an error after changing state.
+        $mixed = $this->dispatch('get', 'itemPreset/delete', ['items' => [$mixedId, $missingId]], [], $overrides, $jsonRequest);
+        $this->assertDeletionResponse($mixed, 'ERROR', 'Error while deleting the values');
+        $before = array_values(array_filter($before, static fn(array $row): bool => (int)$row['id'] !== $mixedId));
+        self::assertTrue($before === $readRows(), 'Mixed selection must characterize exactly which preset was removed before the error');
+        self::assertTrue($auditBefore === $readAudit(), 'Mixed selection error currently emits no deletion event');
+
+        foreach ([
+            [$routes[0], [$rowId], 'delete.itemPreset', 'Value deleted', 'Value deleted' . PHP_EOL . 'ID: ' . $rowId],
+            [$routes[1], [$firstBatchId, $secondBatchId], 'delete.itemPreset.selection', 'Values deleted', 'Values deleted'],
+        ] as [[$route, $query], $deletedIds, $action, $message, $description]) {
+            $result = $this->dispatch('get', $route, $query, [], $overrides, $jsonRequest);
+            $this->assertDeletionResponse($result, 'OK', $message);
+            $before = array_values(array_filter($before, static fn(array $row): bool => !in_array((int)$row['id'], $deletedIds, true)));
+            self::assertTrue($before === $readRows(), 'Successful deletion must remove only the requested presets');
+            $events = $readAudit();
+            self::assertCount(count($auditBefore) + 1, $events);
+            self::assertTrue($auditBefore === array_slice($events, 0, count($auditBefore)), 'Existing audit events must be preserved');
+            $event = $events[count($auditBefore)];
+            self::assertTrue(
+                $event['action'] === $action && (int)$event['userId'] === 1 && $event['login'] === 'admin'
+                    && $event['level'] === 'INFO' && $event['description'] === $description,
+                'Deletion audit must identify the actor and record the expected row or selection event'
+            );
+            $auditBefore = $events;
+        }
+    }
+
+    private function assertDeletionResponse(array $result, string|int $status, string $description): void
+    {
+        self::assertSame(200, $result['code']);
+        $expected = $status === 10
+            ? ['status' => 10, 'description' => $description, 'data' => [], 'messages' => []]
+            : ['status' => $status, 'description' => $description, 'data' => null];
+        self::assertTrue(json_decode($result['body'], true) === $expected, 'GET deletion must return the expected response envelope');
     }
 
     /**
