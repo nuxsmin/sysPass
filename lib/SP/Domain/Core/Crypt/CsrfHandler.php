@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -31,12 +31,13 @@ namespace SP\Domain\Core\Crypt;
 interface CsrfHandler
 {
     /**
-     * Check for CSRF token on POST requests
+     * Check the token on ordinary POST and AJAX requests.
      */
     public function check(): bool;
 
-    /**
-     * Initialize the CSRF key
-     */
-    public function initialize(): void;
+    /** Check the session token for an explicitly protected GET action. */
+    public function checkProtectedGet(): bool;
+
+    /** Initialize the token or replace its legacy value during environment bootstrap. */
+    public function initialize(bool $renewLegacy = false): void;
 }

@@ -46,6 +46,7 @@ use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\InitializationException;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
+use SP\Domain\Core\Exceptions\InvalidRequestTokenException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\NoSuchPropertyException;
 use SP\Domain\Core\Exceptions\QueryException;
@@ -275,11 +276,13 @@ final class Init extends HttpModuleBase
             }
 
             if (!$this->csrf->check()) {
-                throw new InitializationException('Invalid request token');
+                throw InvalidRequestTokenException::error('Invalid request token');
             }
 
             // Initialize CSRF
             $this->csrf->initialize();
+        } elseif ($controller === GetEnvironmentController::class) {
+            $this->csrf->initialize(renewLegacy: true);
         }
 
         // Do not keep the PHP's session opened

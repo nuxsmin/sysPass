@@ -72,7 +72,7 @@ final class DeleteController extends ControllerBase
      * @return ActionResponse
      * @throws SPException
      */
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function deleteAction(?int $id = null): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::ACCOUNTMGR_DELETE)) {

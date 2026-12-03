@@ -61,7 +61,7 @@ final class SaveDeleteController extends AccountControllerBase
      * @return ActionResponse
      * @throws SPException
      */
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function saveDeleteAction(int $id): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::ACCOUNT_DELETE)) {

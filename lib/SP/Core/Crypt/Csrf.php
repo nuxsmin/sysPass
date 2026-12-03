@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -41,6 +41,8 @@ use function SP\logger;
 final readonly class Csrf implements CsrfHandler
 {
 
+    private const SESSION_TOKEN_PREFIX = 'v2.';
+
     public function __construct(
         private SessionContext      $context,
         private RequestService      $request,
@@ -57,16 +59,16 @@ final readonly class Csrf implements CsrfHandler
         $with = $this->request->getHeader('X-Requested-With');
 
         if ($this->context->isLoggedIn()
-            && $this->context->getCSRF() !== null
+            && ($expected = $this->context->getCSRF()) !== null
             && ($method === Method::POST
                 || ($method === Method::GET && $with === 'XMLHttpRequest'))
         ) {
             $token = $this->request->getHeader('X-CSRF');
 
             if (empty($token)
-                || !Hash::checkMessage($this->getKey(), $this->configData->getPasswordSalt(), $token)
+                || !$this->matchesToken($expected, $token)
             ) {
-                logger(sprintf('Invalid CSRF token: %s', $token), 'ERROR');
+                logger('Invalid CSRF token', 'ERROR');
 
                 return false;
             }
@@ -75,6 +77,32 @@ final readonly class Csrf implements CsrfHandler
         }
 
         return true;
+    }
+
+    public function checkProtectedGet(): bool
+    {
+        if (!$this->context->isLoggedIn() || !$this->context->getAuthCompleted()) {
+            return true;
+        }
+
+        $expected = $this->context->getCSRF();
+        $token = $this->request->getHeader('X-CSRF');
+
+        return $expected !== null && $this->isSessionToken($expected) && hash_equals($expected, $token);
+    }
+
+    private function matchesToken(string $expected, string $token): bool
+    {
+        if ($this->isSessionToken($expected)) {
+            return hash_equals($expected, $token);
+        }
+
+        return Hash::checkMessage($this->getKey(), $this->configData->getPasswordSalt(), $token);
+    }
+
+    private function isSessionToken(?string $token): bool
+    {
+        return $token !== null && str_starts_with($token, self::SESSION_TOKEN_PREFIX);
     }
 
     /**
@@ -88,16 +116,15 @@ final readonly class Csrf implements CsrfHandler
     /**
      * Initialize the CSRF key
      */
-    public function initialize(): void
+    public function initialize(bool $renewLegacy = false): void
     {
-        if ($this->context->isLoggedIn()
-            && $this->context->getCSRF() === null
-        ) {
-            $key = Hash::signMessage($this->getKey(), $this->configData->getPasswordSalt());
+        if (!$this->context->isLoggedIn()) {
+            return;
+        }
 
-            $this->context->setCSRF($key);
-
-            logger(sprintf('CSRF key (set): %s', $this->context->getCSRF()));
+        $token = $this->context->getCSRF();
+        if ($token === null || ($renewLegacy && !$this->isSessionToken($token))) {
+            $this->context->setCSRF(self::SESSION_TOKEN_PREFIX . bin2hex(random_bytes(32)));
         }
     }
 }

@@ -39,6 +39,7 @@ use SP\Domain\Core\Acl\AccountPermissionException;
 use SP\Domain\Core\Acl\UnauthorizedActionException;
 use SP\Domain\Core\Acl\UnauthorizedPageException;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
@@ -47,12 +48,14 @@ use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Domain\Core\Exceptions\InitializationException;
+use SP\Domain\Core\Exceptions\InvalidRequestTokenException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SessionTimeout;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Domain\Http\Code;
 use SP\Domain\Http\Header;
+use SP\Domain\Http\Method;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Modules\Web\Presenters\Helpers\LayoutHelper;
@@ -127,6 +130,9 @@ final class Bootstrap extends BootstrapBase
             }
 
             $method = $this->getMethod($controllerClass);
+            $action = $method->getAttributes(Action::class)[0]->newInstance();
+            $protectedGet = $action->requireCsrfForGet
+                && $this->buildInstanceFor(RequestService::class)->getMethod() === Method::GET;
 
             try {
                 $this->setCors($response);
@@ -134,6 +140,10 @@ final class Bootstrap extends BootstrapBase
                 $this->initializeCommon();
 
                 $this->module->initialize($controllerClass);
+
+                if ($protectedGet && !$this->buildInstanceFor(CsrfHandler::class)->checkProtectedGet()) {
+                    throw InvalidRequestTokenException::error('Invalid request token');
+                }
 
                 logger(
                     sprintf(
@@ -157,6 +167,9 @@ final class Bootstrap extends BootstrapBase
                 $this->buildResponse($method, $actionResponse, $response);
             } catch (SessionTimeout) {
                 logger('Session timeout');
+            } catch (InvalidRequestTokenException $e) {
+                $this->buildResponse($method, ActionResponse::error($e->getMessage()), $response);
+                $response->code(($protectedGet ? Code::FORBIDDEN : Code::INTERNAL_SERVER_ERROR)->value);
             } catch (UnauthorizedPageException|UnauthorizedActionException|AccountPermissionException $e) {
                 $action = $method->getAttributes(Action::class)[0]->newInstance();
                 if ($action->responseType === ResponseType::PLAIN_TEXT) {

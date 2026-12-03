@@ -25,7 +25,7 @@ if ($dataGridData->getDataCount() > 0):
     foreach ($dataGridData->getData() as $dataIndex => $dataItem):
         $itemId = $dataItem->{$dataGridData->getDataRowSourceId()};
         ?>
-        <tr data-item-id="<?php echo $itemId; ?>">
+        <tr data-item-id="<?php echo $itemId; ?>"<?php if (!empty($dataItem->selectionDisabled)): ?> data-selection-disabled<?php endif; ?>>
             <?php
             foreach ($dataGridData->getDataRowSources() as $rowSrc): ?>
                 <?php

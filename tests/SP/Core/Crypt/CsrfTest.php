@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -67,44 +67,27 @@ class CsrfTest extends UnitaryTestCase
             ->willReturn(true);
 
         $this->sessionContext
-            ->expects(self::exactly(2))
+            ->expects(self::once())
             ->method('getCSRF')
             ->willReturn(null);
-
-        $key = $this->checkGetKey();
 
         $this->sessionContext
             ->expects(self::once())
             ->method('setCSRF')
-            ->with($key);
+            ->with(self::callback(static fn(string $token): bool => preg_match('/^v2\.[a-f0-9]{64}$/D', $token) === 1));
 
         $this->csrf->initialize();
     }
 
-    private function checkGetKey(): string
+    #[Test]
+    public function environmentBootstrapReplacesLegacyTokens(): void
     {
-        $salt = self::$faker->sha1;
-        $userAgent = self::$faker->userAgent;
+        $this->sessionContext->method('isLoggedIn')->willReturn(true);
+        $this->sessionContext->method('getCSRF')->willReturn('legacy-token');
+        $this->sessionContext->expects(self::once())->method('setCSRF')
+            ->with(self::callback(static fn(string $token): bool => preg_match('/^v2\.[a-f0-9]{64}$/D', $token) === 1));
 
-        $this->requestInterface
-            ->expects(self::once())
-            ->method('getHeader')
-            ->with('User-Agent')
-            ->willReturn($userAgent);
-
-        $ipv4 = self::$faker->ipv4;
-
-        $this->requestInterface
-            ->expects(self::once())
-            ->method('getClientAddress')
-            ->willReturn($ipv4);
-
-        $this->configData
-            ->expects(self::once())
-            ->method('getPasswordSalt')
-            ->willReturn($salt);
-
-        return Hash::signMessage(sha1($userAgent . $ipv4), $salt);
+        $this->csrf->initialize(renewLegacy: true);
     }
 
     /**
@@ -279,6 +262,28 @@ class CsrfTest extends UnitaryTestCase
             ->willReturn(null);
 
         self::assertTrue($this->csrf->check());
+    }
+
+    #[Test]
+    public function protectedGetRejectsLegacyTokenEvenWhenTheHeaderMatches(): void
+    {
+        $this->sessionContext->method('isLoggedIn')->willReturn(true);
+        $this->sessionContext->method('getAuthCompleted')->willReturn(true);
+        $this->sessionContext->method('getCSRF')->willReturn('legacy-token');
+        $this->requestInterface->expects(self::once())->method('getHeader')->with('X-CSRF')->willReturn('legacy-token');
+
+        self::assertFalse($this->csrf->checkProtectedGet());
+    }
+
+    #[Test]
+    public function protectedGetRejectsATokenWithoutAnIssuedSessionToken(): void
+    {
+        $this->sessionContext->method('isLoggedIn')->willReturn(true);
+        $this->sessionContext->method('getAuthCompleted')->willReturn(true);
+        $this->sessionContext->method('getCSRF')->willReturn(null);
+        $this->requestInterface->method('getHeader')->willReturn('v2.' . bin2hex(random_bytes(32)));
+
+        self::assertFalse($this->csrf->checkProtectedGet());
     }
 
     protected function setUp(): void

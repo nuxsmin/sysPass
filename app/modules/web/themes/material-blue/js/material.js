@@ -3750,6 +3750,7 @@
             checkbox.checked = row.classList.contains(this.CssClasses_.IS_SELECTED);
             checkbox.addEventListener('change', this.selectRow_(checkbox, row));
         } else if (opt_rows) {
+            checkbox.disabled = opt_rows.length === 0;
             checkbox.addEventListener('change', this.selectRow_(checkbox, null, opt_rows));
         }
         label.appendChild(checkbox);
@@ -3767,14 +3768,17 @@
             var rows = bodyRows.concat(footRows);
             if (this.element_.classList.contains(this.CssClasses_.SELECTABLE)) {
                 var th = document.createElement('th');
-                var headerCheckbox = this.createCheckbox_(null, rows);
+                var selectableRows = bodyRows.filter(function (row) {
+                    return row.querySelector('td') && !row.hasAttribute('data-selection-disabled');
+                });
+                var headerCheckbox = this.createCheckbox_(null, selectableRows);
                 th.appendChild(headerCheckbox);
                 firstHeader.parentElement.insertBefore(th, firstHeader);
                 for (var i = 0; i < rows.length; i++) {
                     var firstCell = rows[i].querySelector('td');
                     if (firstCell) {
                         var td = document.createElement('td');
-                        if (rows[i].parentNode.nodeName.toUpperCase() === 'TBODY') {
+                        if (selectableRows.indexOf(rows[i]) !== -1) {
                             var rowCheckbox = this.createCheckbox_(rows[i]);
                             td.appendChild(rowCheckbox);
                         }

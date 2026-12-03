@@ -50,7 +50,7 @@ final class DeleteController extends AuthTokenSaveBase
      * @return ActionResponse
      * @throws SPException
      */
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function deleteAction(?int $id = null): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::AUTHTOKEN_DELETE)) {

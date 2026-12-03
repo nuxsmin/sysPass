@@ -43,6 +43,7 @@ use ReflectionMethod;
 use ReflectionObject;
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
+use SP\Core\Crypt\Csrf;
 use SP\Core\Definitions\CoreDefinitions;
 use SP\Core\Definitions\DomainDefinitions;
 use SP\Core\UI\ThemeContext;
@@ -65,6 +66,7 @@ use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CryptInterface;
+use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\UI\ThemeContextInterface;
@@ -73,6 +75,7 @@ use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Database\Ports\DatabaseInterface;
 use SP\Domain\Database\Ports\DatabaseUtilInterface;
 use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
@@ -223,6 +226,29 @@ abstract class IntegrationTestCase extends TestCase
         );
 
         return [
+            // Controller tests inject sessions without CSRF tokens. CSRF boundary tests bind the real handler.
+            CsrfHandler::class => factory(static function (RequestService $request, ConfigDataInterface $config, Context $context): CsrfHandler {
+                return new class (new Csrf($context, $request, $config), $context) implements CsrfHandler {
+                    public function __construct(private Csrf $csrf, private SessionContext $context)
+                    {
+                    }
+
+                    public function check(): bool
+                    {
+                        return $this->csrf->check();
+                    }
+
+                    public function checkProtectedGet(): bool
+                    {
+                        return $this->context->getCSRF() === null || $this->csrf->checkProtectedGet();
+                    }
+
+                    public function initialize(bool $renewLegacy = false): void
+                    {
+                        $this->csrf->initialize($renewLegacy);
+                    }
+                };
+            }),
             ConfigFileService::class => $configFileService,
             LdapConnectionHandler::class => self::createStub(LdapConnectionHandler::class),
             'backup.dbArchiveHandler' => self::createStub(ArchiveHandler::class),

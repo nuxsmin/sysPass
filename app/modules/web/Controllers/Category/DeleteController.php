@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -54,7 +54,7 @@ final class DeleteController extends CategorySaveBase
      * @throws QueryException
      * @throws NoSuchItemException
      */
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function deleteAction(?int $id = null): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::CATEGORY_DELETE)) {

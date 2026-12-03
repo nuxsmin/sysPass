@@ -53,7 +53,7 @@ final class DeleteController extends NotificationSaveBase
         parent::__construct($webControllerHelper);
     }
 
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function deleteAction(?int $id = null): ActionResponse
     {
         try {

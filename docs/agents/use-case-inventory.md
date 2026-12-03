@@ -133,6 +133,8 @@ Classes are in `lib/SP/Domain/Notification/UseCases/`. **Target:** Users may vie
 
 **Notification deletion source:** The single and batch use cases select the administrator or non-administrator service methods. The batch service verifies the affected-row count in the same transaction as the delete. A missing, duplicate or ineligible target rolls back the full selection. The Web action returns the existing error envelope on rejection. The use case emits a deletion audit event after the delete commits, including when a transaction-end observer fails after commit.
 
+**Deletion controls and request tokens:** The notification grid renders delete buttons and selection checkboxes using the same ownership, sticky and admin-only rules as the server. Select all selects eligible notifications only. Web actions that mutate through GET deletion require the current session’s `X-CSRF` token before the controller runs. Missing or invalid tokens receive HTTP 403. The browser sends the token in its request headers, and environment bootstrap refreshes legacy tokens when an existing session reloads.
+
 | ID | Intent | Domain Use Case | BDD focus |
 |---|---|---|---|
 | UC-NOTIF-CREATE | Create a notification | `CreateNotificationUseCase` | **Target:** for non-sticky notifications with configured start/end times, the end must be later than the start; start is inclusive and end exclusive, and omitted bounds impose no restriction on that side. Sticky notifications retain the until-removal rule above. Cover recipient/visibility, schedule/content validation, delivery event and saved state. |

@@ -36,7 +36,9 @@ use SP\Domain\Common\Enums\ResponseType;
 final class Action
 {
 
-    public function __construct(public readonly ResponseType $responseType)
-    {
+    public function __construct(
+        public readonly ResponseType $responseType,
+        public readonly bool $requireCsrfForGet = false
+    ) {
     }
 }

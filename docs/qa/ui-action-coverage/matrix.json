@@ -1569,7 +1569,7 @@
           "path": "docs/agents/ui-interaction-inventory.md",
           "line": 183
         },
-        "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete when `checked == 1` and selection `Delete Selected` in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
+        "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
         "dispatch": "GET `notification/create`, `notification/edit/{id}`; POST `notification/saveCreate`, `notification/saveEdit/{id}`; GET `notification/delete/{id}` or `notification/delete` with `items[]`",
         "expected_failure": "Save: HTTP 200 `ERROR` or `WARNING` displays returned status via `msg.out` without `.toast-success`, keeps `#frmNotices` open, and skips `notification/index` + `items/notifications` reload (`json.status === 0` guard); transport failure displays `.toast-error` via `getActionCall` without closing modal or refreshing. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays received status and refreshes `notification/index` then reloads `items/notifications` (`DeleteController` emits `OK` or `ERROR`, not `WARNING`; bulk deletion can partially mutate before `ERROR`); transport failure displays `.toast-error` without refreshing list/badge (observed 1s).",
         "test_references": "WRITE [notificationSave.write.spec.ts](../../tests/ui/specs/notificationSave.write.spec.ts) & [notificationDelete.write.spec.ts](../../tests/ui/specs/notificationDelete.write.spec.ts) (`sp-ui-smoke.fQprOU-20261122T173656Z`); JS unit [app-actions.test.mjs](../../tests/js/app-actions.test.mjs); PHP [NotificationTest.php](../../tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php), [NotificationAuthorizationDbIntegrationTest.php](../../tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php); [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)",
@@ -6525,7 +6525,7 @@
     {
       "id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE",
       "interaction_id": "UI-ADM-NOTIFICATION-SAVE-DELETE",
-      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete when `checked == 1` and selection `Delete Selected` in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
+      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
       "event": "click",
       "context": "Create, edit or delete a notification",
       "handler": "`notification.show` `public/js/app-actions.js:1527-1531`; `notification.save` `1532-1550`; `notification.delete` `1551-1573`",
@@ -6548,7 +6548,7 @@
     {
       "id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT",
       "interaction_id": "UI-ADM-NOTIFICATION-SAVE-DELETE",
-      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete when `checked == 1` and selection `Delete Selected` in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
+      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
       "event": "click",
       "context": "Create, edit or delete a notification",
       "handler": "`notification.show` `public/js/app-actions.js:1527-1531`; `notification.save` `1532-1550`; `notification.delete` `1551-1573`",
@@ -6571,7 +6571,7 @@
     {
       "id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE",
       "interaction_id": "UI-ADM-NOTIFICATION-SAVE-DELETE",
-      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete when `checked == 1` and selection `Delete Selected` in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
+      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
       "event": "submit",
       "context": "Create, edit or delete a notification",
       "handler": "`notification.show` `public/js/app-actions.js:1527-1531`; `notification.save` `1532-1550`; `notification.delete` `1551-1573`",
@@ -6598,7 +6598,7 @@
     {
       "id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT",
       "interaction_id": "UI-ADM-NOTIFICATION-SAVE-DELETE",
-      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete when `checked == 1` and selection `Delete Selected` in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
+      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices`",
       "event": "submit",
       "context": "Create, edit or delete a notification",
       "handler": "`notification.show` `public/js/app-actions.js:1527-1531`; `notification.save` `1532-1550`; `notification.delete` `1551-1573`",
@@ -6625,7 +6625,7 @@
     {
       "id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW",
       "interaction_id": "UI-ADM-NOTIFICATION-SAVE-DELETE",
-      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete when `checked == 1` and selection `Delete Selected` in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [row context]",
+      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [row context]",
       "event": "click",
       "context": "Create, edit or delete a notification",
       "handler": "`notification.show` `public/js/app-actions.js:1527-1531`; `notification.save` `1532-1550`; `notification.delete` `1551-1573`",
@@ -6653,7 +6653,7 @@
     {
       "id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION",
       "interaction_id": "UI-ADM-NOTIFICATION-SAVE-DELETE",
-      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete when `checked == 1` and selection `Delete Selected` in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [selection context]",
+      "trigger": "`#btn-add-1404` (`button[data-onclick=\"notification/show\"][data-action-route=\"notification/create\"]`), `#data-table-tblNotifications [data-onclick=\"notification/show\"][data-action-route=\"notification/edit\"]`, `[data-onclick=\"notification/delete\"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [selection context]",
       "event": "click",
       "context": "Create, edit or delete a notification",
       "handler": "`notification.show` `public/js/app-actions.js:1527-1531`; `notification.save` `1532-1550`; `notification.delete` `1551-1573`",
@@ -17685,7 +17685,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-DELETE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Authenticated GET deletion requires the active session’s CSRF header and the applicable deletion permission. A missing or invalid token returns HTTP 403 before deletion runs.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18165,7 +18165,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-DELETE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Authenticated GET deletion requires the active session’s CSRF header and the applicable deletion permission. A missing or invalid token returns HTTP 403 before deletion runs.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -35157,7 +35157,8 @@
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203",
-        "TEST-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203"
+        "TEST-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203",
+        "TEST-MUTATING-DELETE-GET-CSRF-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP-1",
@@ -35167,10 +35168,12 @@
         "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
         "EV-ACT-GET-ITEMPRESET-DELETE-ROW-AND-SELECTION-20261203-RUN",
         "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-AUTHORIZATION-PHP-HTTP",
-        "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-RUN"
+        "EV-ACT-GET-ITEMPRESET-DELETE-ATOMIC-20261203-RUN",
+        "EV-MUTATING-DELETE-GET-CSRF-20261203",
+        "EV-MUTATING-DELETE-GET-CSRF-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "bf2607fe7e7808a95479710fb882e5fdf7f9020b"
+      "assessment_commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-DELETE-PERSISTENCE-PHP-DB",
@@ -36066,7 +36069,8 @@
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
-        "TEST-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203"
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203",
+        "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP-1",
@@ -36076,10 +36080,12 @@
         "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-AUTHORIZATION-PHP-HTTP",
         "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN",
         "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-AUTHORIZATION-PHP-HTTP",
-        "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN"
+        "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "bf2607fe7e7808a95479710fb882e5fdf7f9020b"
+      "assessment_commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB",
@@ -36115,7 +36121,8 @@
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203",
-        "TEST-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203"
+        "TEST-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203",
+        "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB-1",
@@ -36125,10 +36132,12 @@
         "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-PRESERVATION-PHP-DB",
         "EV-ACT-GET-NOTIFICATION-DELETE-ROW-AND-SELECTION-20261203-RUN",
         "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-PRESERVATION-PHP-DB",
-        "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN"
+        "EV-ACT-GET-NOTIFICATION-DELETE-ATOMIC-20261203-RUN",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203",
+        "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "bf2607fe7e7808a95479710fb882e5fdf7f9020b"
+      "assessment_commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB",
@@ -61627,6 +61636,41 @@
         "REQ-ACT-GET-NOTIFICATION-DELETE-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-NOTIFICATION-DELETE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 300
+      },
+      "case": "notificationDeleteGetRequiresTheCurrentSessionTokenForRowAndSelection",
+      "layer": "php_http",
+      "assertions": "With the real CSRF handler, row and selection requests lacking a session token header, bearing a different token, or identifying as AJAX without a token return HTTP 403 and preserve all notifications. The valid current-session token permits both deletes.",
+      "mocking": "Synthetic session and real Web dispatch and fixture MariaDB. CSRF request-boundary cases bind the real handler.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted Web and CSRF PHPUnit batch",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-MUTATING-DELETE-GET-CSRF-20261203",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 342
+      },
+      "case": "allMutatingDeleteGetActionsRequireCsrf",
+      "layer": "php_http",
+      "assertions": "A missing CSRF header returns HTTP 403 and the token error before any of the 16 resolved mutating Web DELETE or saveDelete actions can run. A valid session token permits item-preset row deletion, verified by an independent SQL read.",
+      "mocking": "Synthetic session and real Web dispatch and fixture MariaDB. CSRF request-boundary cases bind the real handler.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Targeted Web and CSRF PHPUnit batch",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -119687,6 +119731,80 @@
       "case_titles": [
         "deleteGetEnforcesOwnershipAndAtomicSelectionsWithPersistedAudit"
       ]
+    },
+    {
+      "commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac",
+      "test_id": "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 300
+      },
+      "id": "EV-NOTIFICATION-DELETE-GET-CSRF-20261203",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "With the real CSRF handler, row and selection requests lacking a session token header, bearing a different token, or identifying as AJAX without a token return HTTP 403 and preserve all notifications. The valid current-session token permits both deletes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac",
+      "test_id": "TEST-NOTIFICATION-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 300
+      },
+      "id": "EV-NOTIFICATION-DELETE-GET-CSRF-20261203-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-WEB-GET-DELETION-CSRF-GRID-20261203",
+      "detail": "The exact case passed in the recorded filtered batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notificationDeleteGetRequiresTheCurrentSessionTokenForRowAndSelection"
+      ]
+    },
+    {
+      "commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac",
+      "test_id": "TEST-MUTATING-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 342
+      },
+      "id": "EV-MUTATING-DELETE-GET-CSRF-20261203",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A missing CSRF header returns HTTP 403 and the token error before any of the 16 resolved mutating Web DELETE or saveDelete actions can run. A valid session token permits item-preset row deletion, verified by an independent SQL read.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac",
+      "test_id": "TEST-MUTATING-DELETE-GET-CSRF-20261203",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 342
+      },
+      "id": "EV-MUTATING-DELETE-GET-CSRF-20261203-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-WEB-GET-DELETION-CSRF-GRID-20261203",
+      "detail": "The exact case passed in the recorded filtered batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "allMutatingDeleteGetActionsRequireCsrf"
+      ]
     }
   ],
   "gaps": [
@@ -130717,6 +130835,43 @@
           "line": 137
         }
       ]
+    },
+    {
+      "id": "REC-NOTIFICATION-DELETE-GRID-ELIGIBILITY-20261203",
+      "interaction_ids": [
+        "UI-ADM-NOTIFICATION-SAVE-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "The MariaDB-backed notification search test checks the rendered delete buttons and unselectable markers for own, broadcast, sticky and admin-only rows across roles. The theme JavaScript tests verify that Select all skips unselectable rows and is disabled when no row is eligible. The tests cover Web rendering and JavaScript selection behavior.",
+      "sources": [
+        {
+          "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+          "line": 266
+        },
+        {
+          "path": "tests/js/material-table-selection.test.mjs",
+          "line": 72
+        }
+      ]
+    },
+    {
+      "id": "REC-MUTATING-GET-DELETION-CSRF-20261203",
+      "interaction_ids": [
+        "UI-ADM-NOTIFICATION-SAVE-DELETE",
+        "UI-ADM-ITEMPRESET-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "The real Web CSRF gate rejects missing tokens before dispatch for all 16 mutating deletion actions reachable through GET. Session-bound tokens allow the verified notification row, notification selection and item-preset row requests. Environment bootstrap refreshes legacy session tokens.",
+      "sources": [
+        {
+          "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+          "line": 342
+        },
+        {
+          "path": "tests/SP/Core/Crypt/CsrfTest.php",
+          "line": 79
+        }
+      ]
     }
   ],
   "runs": [
@@ -132677,6 +132832,38 @@
       "artifact": ".ai-cli/logs/20261203T195826Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "0f0c56233c59bbbe82d39a9b7a06dc30dc4c6e46a0ed15e0f0336f130fc8d8d1",
       "commit": "fdc73d5340e65f7125c49d019419fb4aa2d0c874"
+    },
+    {
+      "id": "RUN-WEB-GET-DELETION-CSRF-GRID-20261203",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '([dD]elet|[cC][sS][rR][fF]|notificationGrid|[eE]nvironment|[eE]xpired|[iI]nitialize)' tests/SP/Modules/Web tests/SP/Core/Crypt/CsrfTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 139,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree implementation on the recorded base commit. Synthetic MariaDB fixture; 139 tests, 1556 assertions and 138 PHPUnit notices. The filter selects all three exact grid and CSRF cases.",
+      "artifact": ".ai-cli/logs/20261203T201330Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "68c7458233b4d65682beb41e43fb46d16377868be79829f3bc83948d6b4e7286",
+      "commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
+    },
+    {
+      "id": "RUN-NOTIFICATION-SELECTABLE-ROWS-JS-20261203",
+      "command": ".ai-cli/bin/ai-run -- node tests/js/material-table-selection.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "JavaScript unit tests of the theme table component. Select all changes only eligible rows, skips the footer, and is disabled on a table without eligible rows.",
+      "artifact": ".ai-cli/logs/20261203T201421Z-node-tests-js-material-table-selection-test-mjs-.log",
+      "artifact_sha256": "20a23e7993ab79ad14d7ba5b8e4e4c60e2c5feee1151c2acd8ccc5a42f6811c9",
+      "commit": "a665ee0f43d6389bf13cc3a7aea19e51ad7170ac"
     }
   ],
   "unmapped_routes": [

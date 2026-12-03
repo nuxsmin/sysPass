@@ -56,7 +56,7 @@ final class DeleteController extends ControllerBase
         $this->checkLoggedIn();
     }
 
-    #[Action(ResponseType::JSON)]
+    #[Action(ResponseType::JSON, requireCsrfForGet: true)]
     public function deleteAction(?int $id = null): ActionResponse
     {
         if (!$this->acl->checkUserAccess(AclActionsInterface::PLUGIN_DELETE)) {

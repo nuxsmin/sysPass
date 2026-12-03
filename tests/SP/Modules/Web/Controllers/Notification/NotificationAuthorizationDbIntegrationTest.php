@@ -26,11 +26,14 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\Notification;
 
+use DOMDocument;
+use DOMXPath;
 use Klein\Response;
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Core\Acl\Acl;
+use SP\Core\Crypt\Csrf;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
@@ -38,6 +41,7 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\User\Dtos\UserDto;
@@ -256,6 +260,122 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             1,
             (int)$pdo->query('SELECT checked FROM Notification WHERE id = ' . $nStickyBroadcast)->fetchColumn()
         );
+    }
+
+    #[Test]
+    public function notificationGridOffersDeletionOnlyForEligibleRows(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = new ProfileData();
+        $owner = $this->seedUser($pdo, 'notif_grid_owner', 5, $profile);
+        $admin = $this->seedUser($pdo, 'notif_grid_admin', 1, $profile, true);
+        $ownId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic own', $owner->id, 0, 0, 0);
+        $broadcastId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic broadcast', null, 0, 0, 0);
+        $stickyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic sticky', null, 1, 0, 0);
+        $adminOnlyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic protected', $owner->id, 0, 1, 0);
+
+        foreach ([
+            [$owner, [$ownId => true, $broadcastId => false, $stickyId => false, $adminOnlyId => false]],
+            [$admin, [$stickyId => true, $adminOnlyId => true]],
+        ] as [$actor, $expected]) {
+            $result = $this->dispatchAsUser('get', 'notification/search', $actor, $profile);
+            $html = $this->assertJsonOk($result)['data']['html'];
+            $document = new DOMDocument();
+            $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+            $xpath = new DOMXPath($document);
+
+            foreach ($expected as $id => $deletable) {
+                $row = $xpath->query("//tr[@data-item-id='$id']")->item(0);
+                self::assertNotNull($row);
+                self::assertSame(!$deletable, $row->hasAttribute('data-selection-disabled'));
+                self::assertSame($deletable ? 1 : 0, $xpath->query(
+                    ".//button[@data-onclick='notification/delete']",
+                    $row
+                )->length);
+            }
+        }
+    }
+
+    #[Test]
+    public function notificationDeleteGetRequiresTheCurrentSessionTokenForRowAndSelection(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $actor = $this->getUserDataDto();
+        $rowId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic CSRF row', $actor->id, 0, 0, 0);
+        $bulkId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic CSRF selection', $actor->id, 0, 0, 0);
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $otherToken = 'v2.' . bin2hex(random_bytes(32));
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $actor,
+            'getUserProfile' => $this->getUserProfile(),
+            'getCSRF' => $token,
+        ]);
+        $overrides = [
+            Context::class => $context,
+            CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+        ];
+        $readRows = static fn() => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $before = $readRows();
+
+        foreach ([
+            ['notification/delete/' . $rowId, [], 'Notification deleted'],
+            ['notification/delete', ['items' => [$bulkId]], 'Notifications deleted'],
+        ] as [$route, $query, $description]) {
+            foreach ([[], ['HTTP_X_CSRF' => $otherToken], ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']] as $headers) {
+                $response = $this->dispatch('get', $route, $query, [], $overrides, $headers);
+                self::assertSame(403, $response['code']);
+                self::assertTrue($before === $readRows(), 'Rejected requests must preserve notifications');
+            }
+            $response = $this->dispatch('get', $route, $query, [], $overrides, [
+                'HTTP_X_CSRF' => $token,
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            ]);
+            $this->assertDeletionResponse($response, 'OK', $description);
+            $before = $readRows();
+        }
+        self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM Notification WHERE id IN ($rowId, $bulkId)")->fetchColumn());
+    }
+
+    #[Test]
+    public function allMutatingDeleteGetActionsRequireCsrf(): void
+    {
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => $this->getUserProfile(),
+            'getCSRF' => $token,
+        ]);
+        $overrides = [
+            Context::class => $context,
+            CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+        ];
+        foreach ([
+            'account/saveDelete/900001', 'accountFile/delete/900001', 'accountHistoryManager/delete',
+            'accountManager/delete', 'authToken/delete', 'category/delete', 'client/delete',
+            'customField/delete', 'itemPreset/delete', 'notification/delete', 'plugin/delete',
+            'publicLink/delete', 'tag/delete', 'user/delete', 'userGroup/delete', 'userProfile/delete',
+        ] as $route) {
+            $response = $this->dispatch('get', $route, ['items' => [900001]], [], $overrides);
+            self::assertSame(403, $response['code'], $route);
+            $body = json_decode($response['body'], true);
+            self::assertTrue(
+                ($body['status'] ?? null) === 'ERROR' && ($body['description'] ?? null) === 'Invalid request token',
+                'The CSRF gate must reject the request before the delete action runs'
+            );
+        }
+
+        $pdo = getDbHandler()->getConnection();
+        $presetId = (int)$pdo->query('SELECT MIN(id) FROM ItemPreset')->fetchColumn();
+        self::assertGreaterThan(0, $presetId);
+        $response = $this->dispatch('get', 'itemPreset/delete/' . $presetId, [], [], $overrides, [
+            'HTTP_X_CSRF' => $token,
+        ]);
+        $this->assertDeletionResponse($response, 'OK', 'Value deleted');
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM ItemPreset WHERE id = ' . $presetId)->fetchColumn());
     }
 
     #[Test]

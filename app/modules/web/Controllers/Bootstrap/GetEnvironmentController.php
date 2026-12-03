@@ -42,7 +42,6 @@ use SP\Domain\File\Ports\FileSystemService;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
 
-use function SP\logger;
 use function SP\processException;
 
 /**
@@ -92,7 +91,7 @@ final class GetEnvironmentController extends SimpleControllerBase
             'import_allowed_mime' => ImportStrategyService::ALLOWED_MIME,
             'files_allowed_mime' => $this->configData->getFilesAllowedMime(),
             'session_timeout' => $this->configData->getSessionTimeout(),
-            'csrf' => $this->getCSRF(),
+            'csrf' => $this->session->getCSRF(),
         ];
 
         return ActionResponse::ok('', $data);
@@ -164,17 +163,5 @@ final class GetEnvironmentController extends SimpleControllerBase
 
             return '';
         }
-    }
-
-    /**
-     * Generate the CSRF token if not set
-     *
-     * @return string|null
-     */
-    private function getCSRF(): ?string
-    {
-        logger(sprintf('CSRF key (get): %s', $this->session->getCSRF()));
-
-        return $this->session->getCSRF();
     }
 }

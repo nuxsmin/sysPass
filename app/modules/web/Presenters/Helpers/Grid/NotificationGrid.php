@@ -25,6 +25,7 @@
 namespace SP\Modules\Web\Presenters\Helpers\Grid;
 
 
+use SP\Domain\Notification\Models\Notification;
 use SP\Domain\Common\Adapters\Date;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Exceptions\SPException;
@@ -59,7 +60,17 @@ final class NotificationGrid extends GridBase
      */
     public function getGrid(QueryResult $queryResult): DataGridInterface
     {
-        $this->queryResult = $queryResult;
+        $actor = $this->context->getUserData();
+        $this->isAdminApp = $actor->isAdminApp;
+        $this->queryResult = $queryResult->mutateWithCallback(static function (Notification $notification) use ($actor): object {
+            $canDelete = $actor->isAdminApp || (
+                $notification->getUserId() === $actor->id
+                && $notification->isSticky() === false
+                && $notification->isOnlyAdmin() === false
+            );
+
+            return (object) array_merge($notification->toArray(), ['selectionDisabled' => !$canDelete]);
+        });
 
         $grid = $this->getGridLayout();
 
@@ -67,8 +78,6 @@ final class NotificationGrid extends GridBase
 
         $grid->addDataAction($searchAction);
         $grid->setPager($this->getPager($searchAction));
-
-        $this->isAdminApp = $this->context->getUserData()->isAdminApp;
 
         if ($this->isAdminApp) {
             $grid->addDataAction($this->getCreateAction());
@@ -81,14 +90,12 @@ final class NotificationGrid extends GridBase
             $grid->addDataAction($this->setNonAdminFilter($this->getEditAction()));
         }
 
-        $grid->addDataAction($this->setNonAdminFilter($this->getDeleteAction()));
+        $grid->addDataAction($this->getDeleteAction());
         $grid->addDataAction(
-            $this->setNonAdminFilter(
-                $this->getDeleteAction()
-                     ->setTitle(__('Delete Selected'))
-                     ->setName(__('Delete Selected'))
-                     ->setIsSelection(true)
-            ),
+            $this->getDeleteAction()
+                ->setTitle(__('Delete Selected'))
+                ->setName(__('Delete Selected'))
+                ->setIsSelection(true),
             true
         );
 
@@ -307,7 +314,7 @@ final class NotificationGrid extends GridBase
         $gridAction->setTitle(__('Delete Notification'));
         $gridAction->setIcon($this->icons->delete());
         $gridAction->setOnClickFunction('notification/delete');
-        $gridAction->setFilterRowSource('checked', 0);
+        $gridAction->setFilterRowSource('selectionDisabled');
         $gridAction->addData(
             'action-route',
             $this->acl->getRouteFor(AclActionsInterface::NOTIFICATION_DELETE)
