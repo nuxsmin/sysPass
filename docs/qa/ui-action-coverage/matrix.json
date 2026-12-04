@@ -21667,9 +21667,9 @@
       "binding_id": "UI-ACC-FILES-LIST-B-VIEW",
       "backend_action_id": "ACT-GET-ACCOUNTFILE-LIST",
       "category": "rejection",
-      "expected_outcome": "Report received errors or malformed payloads without replacing the account content.",
+      "expected_outcome": "The rendered View binding sends the account-specific GET with del=0. When the account no longer exists, the server returns the plain-text Account denial. The UI shows the error in the file panel and toast without replacing the surrounding account page.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "A disposable account is deleted after the page sends its list GET. The test pauses that GET and forwards it unchanged after successful deletion, so the error comes from the live server."
     },
     {
       "id": "SCN-UI-ACC-FILES-LIST-B-EDIT-SUCCESS",
@@ -21687,9 +21687,9 @@
       "binding_id": "UI-ACC-FILES-LIST-B-EDIT",
       "backend_action_id": "ACT-GET-ACCOUNTFILE-LIST",
       "category": "rejection",
-      "expected_outcome": "Report received errors or malformed payloads without replacing the account content.",
+      "expected_outcome": "The rendered Edit binding sends the account-specific GET with del=1. When the account no longer exists, the server returns the plain-text Account denial. The UI shows the error in the file panel and toast without replacing the surrounding account page.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "A disposable account is deleted after the page sends its list GET. The test pauses that GET and forwards it unchanged after successful deletion, so the error comes from the live server."
     },
     {
       "id": "SCN-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS",
@@ -42843,18 +42843,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-REJECTS-JSON-ERROR"
+        "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-REJECTS-JSON-ERROR",
+        "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-VIEW"
       ],
       "evidence_ids": [
         "EV-P2-REQ-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING",
-        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-REJECTS-JSON-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-REJECTS-JSON-ERROR-CURRENT",
+        "EV-ACCOUNT-FILE-LIST-VIEW-LIVE-REJECTION-REVIEWED",
+        "EV-ACCOUNT-FILE-LIST-VIEW-LIVE-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2a1814965ba4f09a98cecb782540c1584b4e772b"
     },
     {
       "id": "REQ-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING",
@@ -42882,18 +42884,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-HANDLES-403"
+        "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-HANDLES-403",
+        "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-EDIT"
       ],
       "evidence_ids": [
         "EV-P2-REQ-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING",
-        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-HANDLES-403-CURRENT"
+        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-HANDLES-403-CURRENT",
+        "EV-ACCOUNT-FILE-LIST-EDIT-LIVE-REJECTION-REVIEWED",
+        "EV-ACCOUNT-FILE-LIST-EDIT-LIVE-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2a1814965ba4f09a98cecb782540c1584b4e772b"
     },
     {
       "id": "REQ-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING",
@@ -62746,6 +62750,40 @@
       "selection": "PHPUnit integration, AccountFileTest",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-VIEW",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 174
+      },
+      "case": "accountFile/list shows the live missing-account rejection on account/view",
+      "layer": "browser_wiring",
+      "assertions": "Opens the rendered account/view page and verifies its accountFile/list GET targets the disposable Account with del=0. Deletes only that Account while the original request is paused, then forwards it unchanged. The live server returns HTTP 200 and the exact plain-text Account denial. The test verifies the error toast and file-panel message, absence of successful list markup, and unchanged surrounding Account form ID and name.",
+      "mocking": "The original request is paused for fixture setup and forwarded unchanged. The response is live.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE, explicit accountListFiles.write.spec.ts in the verified run",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-EDIT",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 174
+      },
+      "case": "accountFile/list shows the live missing-account rejection on account/edit",
+      "layer": "browser_wiring",
+      "assertions": "Opens the rendered account/edit page and verifies its accountFile/list GET targets the disposable Account with del=1. Deletes only that Account while the original request is paused, then forwards it unchanged. The live server returns HTTP 200 and the exact plain-text Account denial. The test verifies the error toast and file-panel message, absence of successful list markup, and unchanged surrounding Account form ID and name.",
+      "mocking": "The original request is paused for fixture setup and forwarded unchanged. The response is live.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE, explicit accountListFiles.write.spec.ts in the verified run",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -124790,6 +124828,78 @@
       "case_titles": [
         "accountFile/list loads the seeded file list on account/view and account/edit"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-VIEW-LIVE-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "2a1814965ba4f09a98cecb782540c1584b4e772b",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-VIEW",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 195
+      },
+      "detail": "Opens the rendered account/view page and verifies its accountFile/list GET targets the disposable Account with del=0. Deletes only that Account while the original request is paused, then forwards it unchanged. The live server returns HTTP 200 and the exact plain-text Account denial. The test verifies the error toast and file-panel message, absence of successful list markup, and unchanged surrounding Account form ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-VIEW-LIVE-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "2a1814965ba4f09a98cecb782540c1584b4e772b",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-VIEW",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-LIST-EDIT-VIEW-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 174
+      },
+      "detail": "Retained sanitized JUnit records the exact live missing-account case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountFile/list shows the live missing-account rejection on account/view"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-EDIT-LIVE-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "2a1814965ba4f09a98cecb782540c1584b4e772b",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-EDIT",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 195
+      },
+      "detail": "Opens the rendered account/edit page and verifies its accountFile/list GET targets the disposable Account with del=1. Deletes only that Account while the original request is paused, then forwards it unchanged. The live server returns HTTP 200 and the exact plain-text Account denial. The test verifies the error toast and file-panel message, absence of successful list markup, and unchanged surrounding Account form ID and name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-EDIT-LIVE-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "2a1814965ba4f09a98cecb782540c1584b4e772b",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-LIVE-MISSING-ACCOUNT-EDIT",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-LIST-EDIT-VIEW-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 174
+      },
+      "detail": "Retained sanitized JUnit records the exact live missing-account case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountFile/list shows the live missing-account rejection on account/edit"
+      ]
     }
   ],
   "gaps": [
@@ -130450,26 +130560,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "This context asserts narrower intercepted failure feedback and preservation of the surrounding account page; generalized or live rejection is separate.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "This context asserts narrower intercepted failure feedback and preservation of the surrounding account page; generalized or live rejection is separate.",
       "blocking_ids": [],
       "security": false
     },
@@ -138445,6 +138535,55 @@
       "notes": "54 JavaScript Action tests passed, including the shared account.listFiles response handling cases.",
       "artifact": null,
       "commit": "6cc95270e8a71312f2e7d943def6886153605b2d"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-FILE-LIST-EDIT-VIEW-LIVE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountListFiles.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --log --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE spec on a disposable synthetic instance. Both live rejection cases and all other file-list cases passed on their first attempt. All 357 harness unit tests passed. Verified removal of the run directory, containers, network and database volume.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.GpteQb-20261204T190252Z/run-summary.json",
+      "commit": "2a1814965ba4f09a98cecb782540c1584b4e772b",
+      "external_run_id": "sp-ui-smoke.GpteQb-20261204T190252Z",
+      "artifact_sha256": "9748c59a91993c354f743e951c7fa5915f7da42f09bf6cd03ed10086b9c63534",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.GpteQb-20261204T190252Z/junit.xml",
+      "case_artifact_sha256": "1ddcb052eecce2a4ab9d1cf0c7b2147b10120b69b9c6b9b3323147b4006f2e09"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-LIST-LIVE-REJECTION-TYPECHECK",
+      "command": "npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "UI TypeScript check completed with no errors.",
+      "artifact": null,
+      "commit": "2a1814965ba4f09a98cecb782540c1584b4e772b"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-LIST-LIVE-REJECTION-JS-REGRESSION",
+      "command": "node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "54 JavaScript tests passed, including the shared account.listFiles response handling cases.",
+      "artifact": null,
+      "commit": "2a1814965ba4f09a98cecb782540c1584b4e772b"
     }
   ],
   "unmapped_routes": [

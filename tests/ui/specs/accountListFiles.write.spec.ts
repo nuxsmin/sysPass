@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import type { Page } from '@playwright/test';
 
 import { FIXTURE, RESTRICTED_CREDENTIALS } from '../src/fixture';
@@ -68,6 +70,20 @@ async function createDisposableAccount(
   });
 
   return { id: envelope.data!.itemId!, sk: security.sk, csrf: security.csrf };
+}
+
+async function deleteDisposableAccount(
+  page: Page,
+  account: Awaited<ReturnType<typeof createDisposableAccount>>,
+): Promise<void> {
+  const response = await page.request.post(`/index.php?r=account/saveDelete/${account.id}`, {
+    headers: { 'X-CSRF': account.csrf },
+    form: { sk: account.sk, isAjax: '1' },
+  }).catch(() => {
+    throw new Error('Deleting the disposable file-list account failed');
+  });
+  expect(response.status()).toBe(200);
+  expect((await response.json()).status).toBe('OK');
 }
 
 test('accountFile/list loads the seeded file list on account/view and account/edit', async ({
@@ -146,15 +162,76 @@ test('accountFile/list renders the empty-state no_records_found message for an a
     );
     await expect(page.locator('#list-account-files p.error')).toHaveCount(0);
   } finally {
-    if (created) {
-      await page.request.post(`/index.php?r=account/saveDelete/${created.id}`, {
-        headers: { 'X-CSRF': created.csrf },
-        form: { sk: created.sk, isAjax: '1' },
-      });
+    try {
+      if (created) await deleteDisposableAccount(page, created);
+    } finally {
+      tracker.dispose();
     }
-    tracker.dispose();
   }
 });
+
+for (const mode of ['view', 'edit'] as const) {
+  test(`accountFile/list shows the live missing-account rejection on account/${mode}`, async ({
+    sessionPage: { page, context, session },
+  }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    let created: Awaited<ReturnType<typeof createDisposableAccount>> | null = null;
+    let releaseList: (() => void) | undefined;
+    const listGate = new Promise<void>((resolve) => { releaseList = resolve; });
+    const pattern = '**/index.php?**';
+
+    try {
+      created = await createDisposableAccount(page, tracker, session);
+      const { id } = created;
+      const listRoute = `accountFile/list/${id}`;
+      const matchesList = (method: string, url: string) =>
+        method === 'GET' && new URL(url).searchParams.get('r') === listRoute;
+      await page.route(pattern, async (route) => {
+        const request = route.request();
+        if (matchesList(request.method(), request.url())) await listGate;
+        await route.continue();
+      });
+
+      const pendingList = page.waitForRequest((request) => matchesList(request.method(), request.url()));
+      await page.goto(`/index.php?r=account/${mode}/${id}`, { waitUntil: 'domcontentloaded' });
+      const request = await pendingList;
+      expect(new URL(request.url()).searchParams.get('del')).toBe(mode === 'edit' ? '1' : '0');
+      const accountForm = page.locator('#content #frmAccount');
+      await expect(accountForm).toHaveAttribute('data-item-id', String(id));
+      const name = await accountForm.locator('#name').inputValue();
+      expect(name).toMatch(/^FilesEmpty /);
+      await expect(page.locator('#list-account-files')).toHaveAttribute('data-action-route', 'accountFile/list');
+
+      // Re-create a stale page by deleting the account while its original list request is paused.
+      await deleteDisposableAccount(page, created);
+      created = null;
+      const pendingResponse = page.waitForResponse((response) =>
+        matchesList(response.request().method(), response.url()),
+      );
+      releaseList?.();
+      const response = await pendingResponse;
+      expect(response.status()).toBe(200);
+      const denial = await response.text();
+      expect(denial).toBe("You don't have permission to access this account");
+
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(denial);
+      await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+      await page.locator('a[href="#file-panel"]').click();
+      await expect(page.locator('#list-account-files p.error.round')).toHaveText(denial);
+      await expect(page.locator('#list-account-files #files-wrap')).toHaveCount(0);
+      await expect(accountForm).toHaveAttribute('data-item-id', String(id));
+      await expect(accountForm.locator('#name')).toHaveValue(name);
+    } finally {
+      releaseList?.();
+      try {
+        await page.unroute(pattern);
+        if (created) await deleteDisposableAccount(page, created);
+      } finally {
+        tracker.dispose();
+      }
+    }
+  });
+}
 
 for (const outcome of ['ERROR', 'WARNING'] as const) {
   test(`accountFile/list rejects JSON ${outcome} envelope without injecting raw JSON or overwriting #content`, async ({
