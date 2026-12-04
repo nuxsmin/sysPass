@@ -2221,69 +2221,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection for account/saveEditRestore",
-    "description": "Assert the applicable validation or business rejection and its response shape. Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-HISTORY-RESTORE"
-    ],
-    "binding_ids": [
-      "UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNT-SAVEEDITRESTORE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION",
-      "SCN-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP",
-      "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
-      "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS-RUN",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS-CURRENT",
-      "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED",
-      "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-CURRENT",
-      "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-RUN",
-      "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
-      "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED-CURRENT",
-      "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED-RUN"
-    ],
-    "missing": "Assert the applicable validation or business rejection and its response shape. Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/SaveEditRestoreController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the applicable validation or business rejection and its response shape.",
-      "Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-ACCOUNT-SAVEREQUEST-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, rejection, success for account/saveRequest",

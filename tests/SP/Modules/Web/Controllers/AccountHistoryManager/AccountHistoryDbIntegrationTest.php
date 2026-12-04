@@ -350,33 +350,44 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $ownerWithPass = $this->seedUser($pdo, 'restore_with_pass_owner', 5, $restoreWithPassProfile);
         $sharedRoUser = $this->seedUser($pdo, 'restore_ro_user', 6, $restoreWithPassProfile);
 
-        // 1. User lacking accViewHistory cannot restore
+        // 1. Restoring requires account edit and account history access
         $accNoHist = $this->seedAccount($pdo, 'Acc No Hist', $ownerNoHist->id, 5);
         $histNoHist = $this->seedAccountHistory($pdo, null, $accNoHist, 'Old Name NoHist', $ownerNoHist->id, 5, 'old-pass');
-        $deniedNoHist = $this->dispatchAsUser(
-            'post',
-            'account/saveEditRestore/' . $histNoHist . '/' . $accNoHist,
-            $ownerNoHist,
-            $noHistRestoreProfile
-        );
-        $this->assertJsonDenied($deniedNoHist, self::DENIED_OP);
-        self::assertSame('Acc No Hist', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accNoHist));
+        $historyOnlyProfile = (new ProfileData())->setAccView(true)->setAccViewHistory(true);
+        $before = $this->accountStateDigest();
+        foreach ([$noHistRestoreProfile, $historyOnlyProfile] as $profile) {
+            $denied = $this->dispatchAsUser(
+                'post',
+                'account/saveEditRestore/' . $histNoHist . '/' . $accNoHist,
+                $ownerNoHist,
+                $profile
+            );
+            self::assertSame(200, $denied['code']);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => self::DENIED_OP, 'data' => null],
+                $this->decodeJson($denied['body'])
+            );
+            self::assertSame($before, $this->accountStateDigest());
+        }
 
         // 2. Mismatched historyId and accountId must be rejected even if user owns both
         $accA = $this->seedAccount($pdo, 'Acc A Current', $ownerWithPass->id, 5, null, 0, 0, 'cur-a-pass');
         $accB = $this->seedAccount($pdo, 'Acc B Current', $ownerWithPass->id, 5, null, 0, 0, 'cur-b-pass');
         $histB = $this->seedAccountHistory($pdo, null, $accB, 'Acc B Old', $ownerWithPass->id, 5, 'old-b-pass');
 
+        $before = $this->accountStateDigest();
         $mismatchRes = $this->dispatchAsUser(
             'post',
             'account/saveEditRestore/' . $histB . '/' . $accA,
             $ownerWithPass,
             $restoreWithPassProfile
         );
-        $mismatchJson = $this->decodeJson($mismatchRes['body']);
-        self::assertSame('ERROR', $mismatchJson['status'] ?? null);
-        self::assertSame('Acc A Current', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accA));
-        self::assertSame('Acc B Current', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accB));
+        self::assertSame(200, $mismatchRes['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Error on restoring the account', 'data' => null],
+            $this->decodeJson($mismatchRes['body'])
+        );
+        self::assertSame($before, $this->accountStateDigest());
 
         // 3. Restoring without ACCOUNT_EDIT_PASS restores non-pass fields + historical CFs, retains live password/owner/privacy/grants/tags/files/favorites, revokes PublicLink
         $accNoPassId = $this->seedAccount($pdo, 'Current Live Name', $ownerNoPass->id, 5, null, 1, 0, 'KeepLivePass!');
@@ -437,6 +448,50 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->assertJsonOk($restoreWithPassRes, 'Account restored');
         self::assertSame('Restored Name With Pass', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accWithPassId));
         self::assertSame('RestoredOldPass!', $this->decryptAccountPassword($pdo, $accWithPassId));
+    }
+
+    #[Test]
+    public function saveEditRestoreRejectsMissingSessionAuthorizationOrRequestToken(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setAccView(true)->setAccEdit(true)->setAccViewHistory(true);
+        $owner = $this->seedUser($pdo, 'restore_session_owner', 5, $profile);
+        $accountId = $this->seedAccount($pdo, 'Synthetic Session Restore Target', $owner->id, 5);
+        $historyId = $this->seedAccountHistory($pdo, null, $accountId, 'Synthetic Session Restore History', $owner->id, 5, 'synthetic-only');
+        $route = 'account/saveEditRestore/' . $historyId . '/' . $accountId;
+        $token = 'v2.synthetic-restore-token';
+        $sessionError = [
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ];
+        $tokenError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
+        $before = $this->accountStateDigest();
+
+        foreach ([
+            'anonymous' => [false, false, $token, 200, $sessionError],
+            'incomplete' => [true, false, $token, 200, $sessionError],
+            'missing token' => [true, true, '', 500, $tokenError],
+            'invalid token' => [true, true, 'v2.synthetic-invalid-restore-token', 500, $tokenError],
+        ] as $case => [$loggedIn, $authCompleted, $requestToken, $code, $expected]) {
+            $result = $this->dispatch(
+                'post',
+                $route,
+                [],
+                [],
+                [
+                    Context::class => $this->buildSessionContext($owner, $profile, $loggedIn, $authCompleted, $token),
+                    AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+                    AccountAclService::class => autowire(AccountAcl::class)->constructorParameter('fileCache', null),
+                ],
+                ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $requestToken]
+            );
+
+            self::assertSame($code, $result['code'], $case);
+            self::assertSame($expected, $this->decodeJson($result['body']), $case);
+            self::assertSame($before, $this->accountStateDigest(), $case);
+        }
     }
 
     #[Test]
@@ -890,9 +945,14 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(1, (int)$this->fetchValue('SELECT clientId FROM Account WHERE id = ' . $target));
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $history));
 
+        $before = $this->accountStateDigest();
         $restore = $this->dispatchAsUser('post', 'account/saveEditRestore/' . $history . '/' . $target, $user, $profile);
-        self::assertSame('ERROR', $this->decodeJson($restore['body'])['status'] ?? null);
-        self::assertSame(1, (int)$this->fetchValue('SELECT clientId FROM Account WHERE id = ' . $target));
+        self::assertSame(400, $restore['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'A client is needed', 'data' => null],
+            $this->decodeJson($restore['body'])
+        );
+        self::assertSame($before, $this->accountStateDigest());
     }
 
     #[Test]
@@ -1191,7 +1251,8 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         UserDto $user,
         ProfileData $profile,
         bool $loggedIn = true,
-        bool $authCompleted = true
+        bool $authCompleted = true,
+        ?string $csrf = null
     ): SessionContext {
         $sidStartTime = time();
         $vault = self::createStub(VaultInterface::class);
@@ -1205,7 +1266,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $context->method('getAuthCompleted')->willReturn($authCompleted);
         $context->method('getUserData')->willReturn($user);
         $context->method('getUserProfile')->willReturn($profile);
-        $context->method('getCSRF')->willReturn(null);
+        $context->method('getCSRF')->willReturn($csrf);
         $context->method('getSearchFilters')->willReturn(null);
         $context->method('getSidStartTime')->willReturn($sidStartTime);
         $context->method('getVault')->willReturn($vault);

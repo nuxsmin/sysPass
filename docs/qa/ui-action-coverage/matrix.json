@@ -15077,7 +15077,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEEDITRESTORE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Mismatched Account and history IDs return HTTP 200 with Error on restoring the account. An ineligible Client returns HTTP 400 with A client is needed. Both have JSON status ERROR and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15087,7 +15087,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEEDITRESTORE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Restore requires a complete session, valid request token, account edit and history privileges, and edit access to the target Account.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -29938,18 +29938,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
+        "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS-CURRENT",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-MISMATCH-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-MISMATCH-RUN",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP",
@@ -29957,12 +29961,14 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
         "TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED",
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
+        "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN",
+        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED",
@@ -29972,11 +29978,16 @@
         "EV-TEST-ACCOUNTTEST-PHP-UNAUTHENTICATEDACCOUNTMUTATIONSAREREJECTED-CURRENT",
         "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTMUTATIONWITHOUTVISIBILITYISREJECTED-CURRENT",
         "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
-        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS-RUN"
+        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS-RUN",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN-RUN",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-ACTION-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-ACTION-RUN",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-RESOURCE-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-RESOURCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PERSISTENCE-PHP-DB",
@@ -57168,7 +57179,8 @@
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVEDELETE-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-ACCOUNT-SAVEDELETE-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -62544,6 +62556,40 @@
       "selection": "PHPUnit modules integration, AccountDbIntegrationTest",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 454
+      },
+      "case": "saveEditRestoreRejectsMissingSessionAuthorizationOrRequestToken",
+      "layer": "php_http",
+      "assertions": "The POST targets an actual snapshot and an editable Account. Anonymous and incomplete sessions return the exact HTTP 200 session error. Missing and mismatched CSRF tokens return the exact HTTP 500 invalid-token envelope. Independent SQL snapshots show that the Account and related state are unchanged.",
+      "mocking": "Synthetic session and fixture configuration. Web guards, ACL, and MariaDB persistence are real.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration, AccountHistoryDbIntegrationTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 922
+      },
+      "case": "bulkEditAndHistoryRestoreRejectAnIneligibleClient",
+      "layer": "php_http",
+      "assertions": "An authorized owner attempts to restore a corresponding snapshot whose Client is ineligible. Asserts HTTP 400 and the exact ERROR envelope with description A client is needed and null data. Independent SQL verifies unchanged Account and related state.",
+      "mocking": "Synthetic session and fixture configuration. Web guards, ACL, and MariaDB persistence are real.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration, AccountHistoryDbIntegrationTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -123548,6 +123594,186 @@
       "case_titles": [
         "saveEditPassPersistsPasswordAndRunsEventClosure"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN-REVIEWED",
+      "type": "source_inspection",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 454
+      },
+      "detail": "The POST targets an actual snapshot and an editable Account. Anonymous and incomplete sessions return the exact HTTP 200 session error. Missing and mismatched CSRF tokens return the exact HTTP 500 invalid-token envelope. Independent SQL snapshots show that the Account and related state are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN-RUN",
+      "type": "local_test_execution",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 454
+      },
+      "detail": "saveEditRestoreRejectsMissingSessionAuthorizationOrRequestToken passed in the focused restore regression run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditRestoreRejectsMissingSessionAuthorizationOrRequestToken"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-ACTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 354
+      },
+      "detail": "Real ACL rejects an owner who has account edit without history access and an owner who has history access without account edit. Both receive HTTP 200 with the exact operation-denial JSON envelope, and database snapshots verify preservation. The same case confirms an allowed owner restore.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-ACTION-RUN",
+      "type": "local_test_execution",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 326
+      },
+      "detail": "saveEditRestoreValidatesIdCorrespondenceAclAndPasswordScopeWhilePreservingLiveSettings passed in the focused restore regression run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditRestoreValidatesIdCorrespondenceAclAndPasswordScopeWhilePreservingLiveSettings"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-RESOURCE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 515
+      },
+      "detail": "With the restore action privileges present, a read-only grant on the target Account returns HTTP 200 and the exact resource-denial JSON envelope. The path uses the real Account ACL over the persisted grant.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-RESOURCE-RUN",
+      "type": "local_test_execution",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-READONLYACCOUNTTOUSERANDGROUPAREDENIEDONEDITFORMANDALLSAVEMUTATIONS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 412
+      },
+      "detail": "readOnlyAccountToUserAndGroupAreDeniedOnEditFormAndAllSaveMutations passed in the focused restore regression run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "readOnlyAccountToUserAndGroupAreDeniedOnEditFormAndAllSaveMutations"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-MISMATCH-REVIEWED",
+      "type": "source_inspection",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 378
+      },
+      "detail": "An owner who may edit both Accounts submits a history row belonging to a different Account. Asserts HTTP 200 and the exact ERROR envelope with description Error on restoring the account and null data. Independent SQL verifies unchanged Account and related state.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-MISMATCH-RUN",
+      "type": "local_test_execution",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-SAVEEDITRESTOREVALIDATESIDCORRESPONDENCEACLANDPASSWORDSCOPEWHILEPRESERVINGLIVESETTINGS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 326
+      },
+      "detail": "saveEditRestoreValidatesIdCorrespondenceAclAndPasswordScopeWhilePreservingLiveSettings passed in the focused restore regression run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditRestoreValidatesIdCorrespondenceAclAndPasswordScopeWhilePreservingLiveSettings"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT-REVIEWED",
+      "type": "source_inspection",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 948
+      },
+      "detail": "An authorized owner attempts to restore a corresponding snapshot whose Client is ineligible. Asserts HTTP 400 and the exact ERROR envelope with description A client is needed and null data. Independent SQL verifies unchanged Account and related state.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT-RUN",
+      "type": "local_test_execution",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 922
+      },
+      "detail": "bulkEditAndHistoryRestoreRejectAnIneligibleClient passed in the focused restore regression run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulkEditAndHistoryRestoreRejectAnIneligibleClient"
+      ]
     }
   ],
   "gaps": [
@@ -124308,26 +124534,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Checks the denied edit page and absence of the password form. Scope is the tested ACL case. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -136919,6 +137125,70 @@
       "artifact": ".ai-cli/logs/20261204T173212Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "3946a5bee821ef2da1da4180753f1fa334117437cc95ba2a7f6cb994367c80ca",
       "commit": "1e9e2d3bcd22d2bc9780b88edf9c947f7ddb2344"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-LINT-HISTORY",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "No syntax errors detected.",
+      "artifact": ".ai-cli/logs/20261204T173804Z-php-.log",
+      "artifact_sha256": "973403e78aa97abdd7c0ac5aa57d9f87d10e13206e11bb0fa31f5bdb9d46b7f4",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-LINT-ACL",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "No syntax errors detected.",
+      "artifact": ".ai-cli/logs/20261204T173805Z-php-.log",
+      "artifact_sha256": "baa90cc37dad12851a912a03d3e0248b1d5cec9e8daa02bfefa1868d3e7213de",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'saveEditRestore|accountRestorePersistsAuditAndPreservesDeniedAccount|bulkEditAndHistoryRestoreRejectAnIneligibleClient|readOnlyAccountToUserAndGroupAreDeniedOnEditFormAndAllSaveMutations' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "5 tests and 125 assertions, with 5 PHPUnit notices. The uncommitted tests ran on disposable MariaDB 10.3.39 using PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, with DB_SOCKET unset and a synthetic DB_PASS.",
+      "artifact": ".ai-cli/logs/20261204T173741Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "9101f96d19394154b66a767b7564877ad12345f0b850dc2af9add096f3901a2b",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 180 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "35 tests passed with 1018 assertions and 35 PHPUnit notices. Used the same disposable MariaDB fixture as the focused run. Verified removal of the container after execution.",
+      "artifact": ".ai-cli/logs/20261204T173806Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "9b240b6712300956e7578e6340d736efa8604f9f6b7a218ef4c969d450b2d51d",
+      "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84"
     }
   ],
   "unmapped_routes": [

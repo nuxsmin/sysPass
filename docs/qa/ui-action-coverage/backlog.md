@@ -480,19 +480,6 @@ Assert the response contract and action-specific observable result. Assert the a
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection for account/saveEditRestore
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the applicable validation or business rejection and its response shape. Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVEEDITRESTORE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the applicable validation or business rejection and its response shape. Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-ACCOUNT-SAVEREQUEST-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveRequest
 
 Resolve the exact missing evidence described for this scenario.

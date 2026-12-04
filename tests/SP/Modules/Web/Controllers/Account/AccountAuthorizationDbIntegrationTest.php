@@ -518,7 +518,11 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             $roUser,
             $profile
         );
-        $this->assertJsonDenied($restoreRes, self::DENIED_ACCOUNT);
+        self::assertSame(200, $restoreRes['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => self::DENIED_ACCOUNT, 'data' => null],
+            $this->decodeJson($restoreRes['body'])
+        );
 
         $this->assertDeleteRejectedWithoutWrites($userAccountId, $roUser, $profile, self::DENIED_ACCOUNT);
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id = ' . $userAccountId));
