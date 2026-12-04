@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 565 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 566 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 364 | 1194 | 30.5% | 364 | 334 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| Execution-verified requirements | 362 | 1194 | 30.3% | 364 | 334 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| module / accounts | 127 | 229 | 55.5% | 127 | 47 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
+| All requirements | 367 | 1194 | 30.7% | 367 | 331 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| Execution-verified requirements | 365 | 1194 | 30.6% | 367 | 331 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| module / accounts | 130 | 229 | 56.8% | 130 | 44 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 193 | 685 | 28.2% | 193 | 172 | 0 | 278 | 42 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -48,19 +48,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 279 | 689 | 40.5% | 279 | 147 | 2 | 218 | 43 | 0 | 0 | 52 | 0 |
-| priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
+| priority / P2 | 22 | 223 | 9.9% | 22 | 71 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 149 | 423 | 35.2% | 149 | 29 | 2 | 182 | 61 | 0 | 62 | 30 | 0 |
 | testing_layer / browser_write | 34 | 72 | 47.2% | 34 | 4 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 94 | 218 | 43.1% | 94 | 39 | 0 | 81 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 79 | 464 | 17.0% | 79 | 256 | 0 | 74 | 55 | 0 | 0 | 21 | 0 |
+| testing_layer / php_http | 82 | 464 | 17.7% | 82 | 253 | 0 | 74 | 55 | 0 | 0 | 21 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 27 | 69 | 39.1% | 27 | 0 | 0 | 38 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 25 | 154 | 16.2% | 25 | 88 | 0 | 41 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 26 | 154 | 16.9% | 26 | 87 | 0 | 41 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 29 | 70 | 41.4% | 29 | 27 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 29 | 70 | 41.4% | 29 | 12 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 34 | 72 | 47.2% | 34 | 4 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 63 | 331 | 19.0% | 63 | 52 | 0 | 108 | 108 | 0 | 31 | 26 | 0 |
+| scenario_type / rejection | 64 | 331 | 19.3% | 64 | 51 | 0 | 108 | 108 | 0 | 31 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,13 +87,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 74 | 342 | 21.6% | 74 | 150 | 2 | 109 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 75 | 342 | 21.9% | 75 | 149 | 2 | 109 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 28 | 154 | 18.2% | 28 | 122 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 26 | 154 | 16.9% | 26 | 46 | 0 | 28 | 54 | 0 | 0 | 7 | 0 |
+| php_http / success | 29 | 154 | 18.8% | 29 | 121 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 27 | 154 | 17.5% | 27 | 45 | 0 | 28 | 54 | 0 | 0 | 7 | 0 |
 | browser_wiring / success | 45 | 178 | 25.3% | 45 | 22 | 2 | 102 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 37 | 177 | 20.9% | 37 | 6 | 0 | 80 | 54 | 0 | 31 | 9 | 0 |
 
@@ -161,8 +161,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-VIEW | accounts | UI-ACC-VIEW-B-ACCOUNT-VIEW · `#search-rows [data-onclick="account/view"]` | ACT-GET-ACCOUNT-VIEW | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-VIEW-B-ACCOUNT-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-VIEW-B-ACCOUNT-VIEW-REJECTION-BROWSER-WIRING |
 | UI-ACC-EDIT-OPEN | accounts | UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT · `.item-actions [data-onclick="account/edit"]` | ACT-GET-ACCOUNT-EDIT | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ACC-HISTORY-OPEN | accounts | UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY · history selector `data-action-route="account/viewHistory"` | ACT-GET-ACCOUNT-VIEWHISTORY | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING |
-| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-VIEW · #list-account-files on account view | ACT-GET-ACCOUNTFILE-LIST | partial | partial | partial | partial | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING |
-| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-EDIT · #list-account-files on edit | ACT-GET-ACCOUNTFILE-LIST | partial | partial | partial | partial | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING |
+| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-VIEW · #list-account-files on account view | ACT-GET-ACCOUNTFILE-LIST | covered | covered | partial | partial | partial | P2 | GAP-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING |
+| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-EDIT · #list-account-files on edit | ACT-GET-ACCOUNTFILE-LIST | covered | covered | partial | partial | partial | P2 | GAP-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-VIEW | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-DOWNLOAD | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-REJECTION-BROWSER-WIRING |
 | UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT | covered | covered | excluded | excluded | covered | P3 |  |
@@ -927,6 +927,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTEDIT-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-MIME-REJECTION | [tests/ui/specs/accountEdit.write.spec.ts:389](../../../tests/ui/specs/accountEdit.write.spec.ts#L389) | WRITE, explicit accountEdit.write.spec.ts in the verified run | Drops a small untyped synthetic binary file onto the rendered #drop-account-files binding. Asserts the actual multipart POST targets the exact accountFile/upload route with the fixture Account ID and includes the active CSRF header. The server returns the exact HTTP 500 MIME rejection envelope. The browser renders the returned message as an error toast with no success toast or list reload. Independent authorized before-and-after reads verify the existing file and ID are preserved and the rejected file is absent. |
 | TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php:291](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php#L291) | PHPUnit integration, AccountFileAuthorizationDbIntegrationTest | A routed upload with a valid synthetic file and JSON Accept receives HTTP 200 and the complete session error envelope for both anonymous and incomplete sessions. Independent SQL checks that the attachment count is unchanged. |
 | TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php:232](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php#L232) | PHPUnit integration, AccountFileAuthorizationDbIntegrationTest | Real profile ACL rejects each missing permission independently with HTTP 200 and the exact operation ERROR envelope. A permitted owner with missing or mismatched CSRF receives HTTP 500 and the exact invalid-token envelope. Independent file and audit reads remain unchanged for each denial. The authorized owner submits a synthetic text attachment with a valid CSRF token. The live route returns HTTP 200 with the exact OK envelope, File saved and null data. An independent database query verifies Account ID, filename, size, MIME, extension and bytes, and reads one scoped upload audit row. |
+| TEST-ACCOUNTFILETEST-PHP-LISTFILESRETURNSGENERICHTTPERRORWHENSTORAGEFAILS | [tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php:173](../../../tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php#L173) | PHPUnit integration, AccountFileTest | The authorized list GET queries the supplied Account ID. When the repository reports a QueryException, the Web boundary returns exactly HTTP 500 and the plain-text Internal error body without the injected storage details. |
 
 ## Execution
 
@@ -1103,6 +1104,11 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ACCOUNTFILE-UPLOAD-HTTP-LINT | `.ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'files'} | .ai-cli/logs/20261204T181147Z-php-.log | No syntax errors detected. |
 | RUN-ACCOUNTFILE-UPLOAD-HTTP-FOCUSED | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'upload&#124;anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes' tests/SP/Modules/Web/Controllers/AccountFile` | passed | 0 | {'passed': 10, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T181132Z-php-vendor-bin-phpunit-.log | 10 tests, 149 assertions, 10 PHPUnit notices and 0 skips. The uncommitted tests ran on disposable MariaDB 10.3.39 with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, with DB_SOCKET unset and a synthetic DB_PASS. The container was removed afterward. |
 | RUN-ACCOUNTFILE-UPLOAD-HTTP-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountFile` | passed | 0 | {'passed': 66, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T181149Z-php-vendor-bin-phpunit-.log | 66 tests, 592 assertions, 66 PHPUnit notices and 0 skips. The uncommitted tests ran on disposable MariaDB 10.3.39 with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, with DB_SOCKET unset and a synthetic DB_PASS. The container was removed afterward. |
+| RUN-ACCOUNTFILE-LIST-HTTP-INITIAL | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'listFiles&#124;with data set "list&#124;anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes&#124;fileReadAndDeleteBoundariesAndUploadAuthorization&#124;authorizedOwnerReadsAndDeletesOwnFilesButNotOthers' tests/SP/Modules/Web/Controllers/AccountFile` | failed | 2 | {'passed': 8, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | — | 9 tests, 142 assertions, 8 PHPUnit notices. The owner-list assertion errored because the optional CSS selector component is absent. XPath assertions resolved the test-harness issue. Used the approved disposable MariaDB 10.3.39 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, DB_SOCKET unset and a synthetic DB_PASS. |
+| RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'listFiles&#124;with data set "list&#124;anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes&#124;fileReadAndDeleteBoundariesAndUploadAuthorization&#124;authorizedOwnerReadsAndDeletesOwnFilesButNotOthers' tests/SP/Modules/Web/Controllers/AccountFile` | passed | 0 | {'passed': 9, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 9 tests, 210 assertions, 9 PHPUnit notices. Both list authorization and response contracts passed. Used the approved disposable MariaDB 10.3.39 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, DB_SOCKET unset and a synthetic DB_PASS. |
+| RUN-ACCOUNTFILE-LIST-HTTP-LINT-FIXTURE | `.ai-cli/bin/ai-run --log -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'files'} | .ai-cli/logs/20261204T183619Z-php-OxpxhX.log | No syntax errors detected. |
+| RUN-ACCOUNTFILE-LIST-HTTP-LINT-CONTROLLER | `.ai-cli/bin/ai-run --log -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'files'} | .ai-cli/logs/20261204T183620Z-php-YGjcoO.log | No syntax errors detected. |
+| RUN-ACCOUNTFILE-LIST-HTTP-REGRESSION | `.ai-cli/bin/ai-run --log -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountFile` | passed | 0 | {'passed': 67, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T183620Z-php-RpXmKg.log | 67 tests, 622 assertions, 67 PHPUnit notices and 0 skips. Used the approved disposable MariaDB 10.3.39 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, DB_SOCKET unset and a synthetic DB_PASS. The container was removed afterward. |
 
 ## Blockers and limits
 

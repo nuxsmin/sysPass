@@ -32,9 +32,11 @@ use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Account\Models\File;
+use SP\Domain\Account\Ports\AccountFileRepository;
 use SP\Domain\Account\Ports\AccountService;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Domain\Core\Exceptions\QueryException;
 use SP\Tests\Generators\AccountDataGenerator;
 use SP\Infrastructure\Database\QueryData;
 use SP\Domain\Database\Dtos\QueryResult;
@@ -165,6 +167,27 @@ class AccountFileTest extends IntegrationTestCase
         );
 
         IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    public function listFilesReturnsGenericHttpErrorWhenStorageFails(): void
+    {
+        $repository = $this->createMock(AccountFileRepository::class);
+        $repository->expects(self::once())
+            ->method('getByAccountId')
+            ->with(100)
+            ->willThrowException(QueryException::error('Synthetic attachment storage failure'));
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'accountFile/list/100', 'isAjax' => '1']),
+            $this->accessibleAccount() + [AccountFileRepository::class => $repository]
+        );
+        $this->expectOutputString('Internal error');
+
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(500, $response->code());
+        self::assertSame('Internal error', $response->body());
     }
 
     /**

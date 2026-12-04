@@ -14407,7 +14407,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-LIST",
       "category": "success",
-      "expected_outcome": "PLAIN_TEXT",
+      "expected_outcome": "HTTP 200 returns an HTML fragment with the selected Account’s file metadata and scoped actions, or an empty-list message for an Account without attachments.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -14417,7 +14417,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-LIST",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An inaccessible or missing Account returns HTTP 200 with the plain-text Account denial. A storage failure returns HTTP 500 and the generic plain-text Internal error without storage details.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -14427,7 +14427,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTFILE-LIST",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A complete session with file-list permission and view access may list an Account’s files, including on a read-only grant. Inaccessible and missing Accounts return the same response.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -28451,18 +28451,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILETEST-PHP-LISTFILES"
+        "TEST-ACCOUNTFILETEST-PHP-LISTFILES",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILETEST-PHP-LISTFILES",
-        "EV-TEST-ACCOUNTFILETEST-PHP-LISTFILES-CURRENT"
+        "EV-TEST-ACCOUNTFILETEST-PHP-LISTFILES-CURRENT",
+        "EV-ACCOUNTFILE-LIST-HTTP-SUCCESS-REVIEWED",
+        "EV-ACCOUNTFILE-LIST-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP",
@@ -28470,18 +28472,23 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+        "TEST-ACCOUNTFILETEST-PHP-LISTFILESRETURNSGENERICHTTPERRORWHENSTORAGEFAILS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN"
+        "EV-AUDITED-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-RUN",
+        "EV-ACCOUNTFILE-LIST-HTTP-MISSING-ACCOUNT-REVIEWED",
+        "EV-ACCOUNTFILE-LIST-HTTP-MISSING-ACCOUNT-RUN",
+        "EV-ACCOUNTFILE-LIST-HTTP-STORAGE-REVIEWED",
+        "EV-ACCOUNTFILE-LIST-HTTP-STORAGE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP",
@@ -28489,21 +28496,28 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-DENIES-A-RESTRICTED-USER"
+        "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-DENIES-A-RESTRICTED-USER",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
         "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-DENIES-A-RESTRICTED-USER",
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT",
-        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-DENIES-A-RESTRICTED-USER-CURRENT"
+        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-DENIES-A-RESTRICTED-USER-CURRENT",
+        "EV-ACCOUNTFILE-LIST-HTTP-SESSION-REVIEWED",
+        "EV-ACCOUNTFILE-LIST-HTTP-SESSION-RUN",
+        "EV-ACCOUNTFILE-LIST-HTTP-PROFILE-REVIEWED",
+        "EV-ACCOUNTFILE-LIST-HTTP-PROFILE-RUN",
+        "EV-ACCOUNTFILE-LIST-HTTP-RESOURCE-REVIEWED",
+        "EV-ACCOUNTFILE-LIST-HTTP-RESOURCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP",
@@ -58288,7 +58302,10 @@
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB"
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -62690,7 +62707,8 @@
       "independent_read_back": true,
       "selection": "PHPUnit integration, AccountFileAuthorizationDbIntegrationTest",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -62709,6 +62727,23 @@
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILETEST-PHP-LISTFILESRETURNSGENERICHTTPERRORWHENSTORAGEFAILS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 173
+      },
+      "case": "listFilesReturnsGenericHttpErrorWhenStorageFails",
+      "layer": "php_http",
+      "assertions": "The authorized list GET queries the supplied Account ID. When the repository reports a QueryException, the Web boundary returns exactly HTTP 500 and the plain-text Internal error body without the injected storage details.",
+      "mocking": "Authorized account fixture and repository fault injection. Web routing and the exception response are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit integration, AccountFileTest",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -124465,6 +124500,222 @@
       "case_titles": [
         "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState"
       ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-SESSION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 313
+      },
+      "detail": "Anonymous and incompletely authenticated GETs with JSON Accept receive HTTP 200 and the exact session-error JSON envelope. The database fixture retains its file rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 292
+      },
+      "detail": "anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes passed in the focused Account File list HTTP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-PROFILE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 398
+      },
+      "detail": "An active session without the real file-list profile permission receives HTTP 200 and the exact plain-text operation-denial body without file metadata.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-PROFILE-RUN",
+      "type": "local_test_execution",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 366
+      },
+      "detail": "fileReadAndDeleteBoundariesAndUploadAuthorization passed in the focused Account File list HTTP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "fileReadAndDeleteBoundariesAndUploadAuthorization"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-RESOURCE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 641
+      },
+      "detail": "The authorized owner receives the same exact HTTP 200 plain-text Account denial for an unrelated private Account and an absent Account. A read-only Account grant permits listing that Account’s file.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-RESOURCE-RUN",
+      "type": "local_test_execution",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 596
+      },
+      "detail": "authorizedOwnerReadsAndDeletesOwnFilesButNotOthers passed in the focused Account File list HTTP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "authorizedOwnerReadsAndDeletesOwnFilesButNotOthers"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-MISSING-ACCOUNT-REVIEWED",
+      "type": "source_inspection",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 641
+      },
+      "detail": "A missing Account and an inaccessible private Account both return HTTP 200 with the same plain-text Account-denial response and no file metadata.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-MISSING-ACCOUNT-RUN",
+      "type": "local_test_execution",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 596
+      },
+      "detail": "authorizedOwnerReadsAndDeletesOwnFilesButNotOthers passed in the focused Account File list HTTP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "authorizedOwnerReadsAndDeletesOwnFilesButNotOthers"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-STORAGE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILETEST-PHP-LISTFILESRETURNSGENERICHTTPERRORWHENSTORAGEFAILS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 173
+      },
+      "detail": "The authorized list GET queries the supplied Account ID. When the repository reports a QueryException, the Web boundary returns exactly HTTP 500 and the plain-text Internal error body without the injected storage details.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-STORAGE-RUN",
+      "type": "local_test_execution",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILETEST-PHP-LISTFILESRETURNSGENERICHTTPERRORWHENSTORAGEFAILS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+        "line": 173
+      },
+      "detail": "listFilesReturnsGenericHttpErrorWhenStorageFails passed in the focused Account File list HTTP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "listFilesReturnsGenericHttpErrorWhenStorageFails"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 608
+      },
+      "detail": "Routed MariaDB-backed GET returns HTTP 200 and renders only the selected Account’s attachment. The view, download and delete controls identify the stored attachment and correct routes, and the response does not include raw file contents. The same test checks the HTTP 200 empty-list response and read-only list markup with del=0.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-LIST-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-AUTHORIZEDOWNERREADSANDDELETESOWNFILESBUTNOTOTHERS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 596
+      },
+      "detail": "authorizedOwnerReadsAndDeletesOwnFilesButNotOthers passed in the focused Account File list HTTP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "authorizedOwnerReadsAndDeletesOwnFilesButNotOthers"
+      ]
     }
   ],
   "gaps": [
@@ -124955,36 +125206,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "GET history cases assert denial and omission of concealed snapshot content, including missing or ambiguous history state. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
       "blocking_ids": [],
       "security": true
     },
@@ -138058,6 +138279,84 @@
       "artifact": ".ai-cli/logs/20261204T181149Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "9bf1180433cc329684be3f6435e8738d9d97d24673318ff0a0c3eba2ab9000f0",
       "commit": "221b169039303992bf35c26401b671aca7c378c5"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-LIST-HTTP-INITIAL",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'listFiles|with data set \"list|anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes|fileReadAndDeleteBoundariesAndUploadAuthorization|authorizedOwnerReadsAndDeletesOwnFilesButNotOthers' tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "failed",
+      "exit_code": 2,
+      "counts": {
+        "passed": 8,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "9 tests, 142 assertions, 8 PHPUnit notices. The owner-list assertion errored because the optional CSS selector component is absent. XPath assertions resolved the test-harness issue. Used the approved disposable MariaDB 10.3.39 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, DB_SOCKET unset and a synthetic DB_PASS.",
+      "artifact": null,
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-LIST-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'listFiles|with data set \"list|anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes|fileReadAndDeleteBoundariesAndUploadAuthorization|authorizedOwnerReadsAndDeletesOwnFilesButNotOthers' tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "9 tests, 210 assertions, 9 PHPUnit notices. Both list authorization and response contracts passed. Used the approved disposable MariaDB 10.3.39 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, DB_SOCKET unset and a synthetic DB_PASS.",
+      "artifact": null,
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-LIST-HTTP-LINT-FIXTURE",
+      "command": ".ai-cli/bin/ai-run --log -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "No syntax errors detected.",
+      "artifact": ".ai-cli/logs/20261204T183619Z-php-OxpxhX.log",
+      "artifact_sha256": "a43937fe29a2c851b0fafe729d2e913ca8e5db9b39e6c998ae2b64299b4ffeba",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-LIST-HTTP-LINT-CONTROLLER",
+      "command": ".ai-cli/bin/ai-run --log -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "No syntax errors detected.",
+      "artifact": ".ai-cli/logs/20261204T183620Z-php-YGjcoO.log",
+      "artifact_sha256": "663604771c1d592ff9f38ff6dd720fda6da417952ae9b45c042b9b6ede71505a",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-LIST-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --log -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "67 tests, 622 assertions, 67 PHPUnit notices and 0 skips. Used the approved disposable MariaDB 10.3.39 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, DB_SOCKET unset and a synthetic DB_PASS. The container was removed afterward.",
+      "artifact": ".ai-cli/logs/20261204T183620Z-php-RpXmKg.log",
+      "artifact_sha256": "c60f6ddc1447996f5f9a09644abe8d2f49154d4f5c968fdfae6d3d19fc301ff3",
+      "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
     }
   ],
   "unmapped_routes": [

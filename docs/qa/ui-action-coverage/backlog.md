@@ -4297,19 +4297,6 @@ Assert the response contract and action-specific observable result. GET history 
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. GET history cases assert denial and omission of concealed snapshot content, including missing or ambiguous history state. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ACCOUNTFILE-LIST-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountFile/list
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-FILES-LIST-B-EDIT, UI-ACC-FILES-LIST-B-VIEW
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-LIST-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-LIST-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFile/ListController.php, public/js/app-actions.js, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php, tests/ui/specs/accountListFiles.write.spec.ts
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Live GET returns the asserted plain denial or application ERROR for the selected file operation without exposing unauthorized file content. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ## P2 / security_review / php_http / accounts/shared
 
 ### TASK-ACT-GET-ACCOUNTFILE-DOWNLOAD-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountFile/download

@@ -54,6 +54,7 @@ use SP\Domain\User\Models\UserPreferences;
 use SP\Infrastructure\Database\Database;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\autowire;
 use function DI\get;
@@ -298,13 +299,26 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
             ->setAccEdit(true)
             ->setMgmFiles(true);
         $user = $this->seedUser($pdo, 'file_incomplete_user', 5, $profile);
+        $sessionError = [
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ];
 
         foreach ([
             'anonymous' => [false, false, null, null],
             'incomplete' => [true, false, $user, $profile],
         ] as $label => [$loggedIn, $authCompleted, $actor, $actorProfile]) {
+            $list = $this->dispatchSessionState(
+                'get', 'accountFile/list/1', $loggedIn, $authCompleted, $actor, $actorProfile,
+                configOverrides: ['isFilesEnabled' => true],
+                server: ['HTTP_ACCEPT' => 'application/json']
+            );
+            self::assertSame(200, $list['code'], $label);
+            self::assertSame($sessionError, $this->decodeJson($list['body']), $label);
+
             foreach ([
-                ['get', 'accountFile/list/1'],
                 ['get', 'accountFile/search'],
                 ['get', 'accountFile/view/1'],
                 ['get', 'accountFile/download/1'],
@@ -339,12 +353,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
                     server: ['HTTP_ACCEPT' => 'application/json']
                 );
                 self::assertSame(200, $uploadRes['code'], $label);
-                self::assertSame([
-                    'status' => 10,
-                    'description' => 'Session not started or timed out',
-                    'data' => [],
-                    'messages' => [],
-                ], $this->decodeJson($uploadRes['body']), $label);
+                self::assertSame($sessionError, $this->decodeJson($uploadRes['body']), $label);
             } finally {
                 @unlink($tmpUpload);
             }
@@ -396,7 +405,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
             [],
             ['isFilesEnabled' => true]
         );
-        $this->assertResponseWasDispatched($listRes);
+        self::assertSame(200, $listRes['code']);
         self::assertSame("You don't have permission to do this operation", $listRes['body']);
         self::assertStringNotContainsString('a-private-secret.txt', $listRes['body']);
 
@@ -597,10 +606,28 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $otherFileId = $this->seedAccountFile($pdo, $otherAccountId, 'other.txt', 'text/plain', 'TXT', 'OTHER_PAYLOAD', 'no_thumb');
 
         $list = $this->dispatchAsUser(
-            'get', 'accountFile/list/' . $ownAccountId, $owner, $profile, [], [], [], ['isFilesEnabled' => true]
+            'get', 'accountFile/list/' . $ownAccountId, $owner, $profile, ['del' => '1'], [], [], ['isFilesEnabled' => true]
         );
-        $this->assertResponseWasDispatched($list);
-        self::assertStringContainsString('own.txt', $list['body']);
+        self::assertSame(200, $list['code']);
+        $rows = (new Crawler($list['body']))->filterXPath('//ul[@id="files-list"]/li[contains(@class, "sp-file-row")]');
+        self::assertCount(1, $rows);
+        self::assertSame('own.txt', trim($rows->filterXPath('.//*[contains(@class, "sp-file-row__name")]')->text()));
+        foreach (['view', 'download', 'delete'] as $action) {
+            $control = $rows->filterXPath('.//button[@data-onclick="file/' . $action . '"]');
+            self::assertCount(1, $control);
+            self::assertSame((string)$ownFileId, $control->attr('data-item-id'));
+            self::assertSame('accountFile/' . $action, $control->attr('data-action-route'));
+        }
+        self::assertStringNotContainsString('other.txt', $list['body']);
+        self::assertStringNotContainsString('OWN_PAYLOAD', $list['body']);
+
+        $emptyAccountId = $this->seedAccount($pdo, 'Empty Files Account', $owner->id, 5);
+        $empty = $this->dispatchAsUser(
+            'get', 'accountFile/list/' . $emptyAccountId, $owner, $profile, [], [], [], ['isFilesEnabled' => true]
+        );
+        self::assertSame(200, $empty['code']);
+        self::assertStringContainsString('There are no linked files for the account', $empty['body']);
+        self::assertCount(0, (new Crawler($empty['body']))->filterXPath('//li[contains(@class, "sp-file-row")]'));
 
         $view = $this->assertJsonOk($this->dispatchAsUser('get', 'accountFile/view/' . $ownFileId, $owner, $profile));
         self::assertStringContainsString('OWN_PAYLOAD', (string)($view['data']['html'] ?? ''));
@@ -611,10 +638,13 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
 
         // The files of an account the user cannot access (and missing files) get the very same denial
         $noAccount = "You don't have permission to access this account";
-        $denied = $this->dispatchAsUser(
-            'get', 'accountFile/list/' . $otherAccountId, $owner, $profile, [], [], [], ['isFilesEnabled' => true]
-        );
-        self::assertSame($noAccount, $denied['body']);
+        foreach ([$otherAccountId, 999999] as $unavailableId) {
+            $denied = $this->dispatchAsUser(
+                'get', 'accountFile/list/' . $unavailableId, $owner, $profile, [], [], [], ['isFilesEnabled' => true]
+            );
+            self::assertSame(200, $denied['code']);
+            self::assertSame($noAccount, $denied['body']);
+        }
         foreach ([$otherFileId, 999999] as $fileId) {
             $this->assertJsonDenied($this->dispatchAsUser('get', 'accountFile/view/' . $fileId, $owner, $profile), $noAccount);
             self::assertSame(
@@ -636,6 +666,15 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $readOnlyFileId = $this->seedAccountFile($pdo, $readOnlyAccountId, 'ro.txt', 'text/plain', 'TXT', 'RO', 'no_thumb');
         $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 0)')
             ->execute([$readOnlyAccountId, $owner->id]);
+        $readOnly = $this->dispatchAsUser(
+            'get', 'accountFile/list/' . $readOnlyAccountId, $owner, $profile, ['del' => '0'], [], [], ['isFilesEnabled' => true]
+        );
+        self::assertSame(200, $readOnly['code']);
+        $readOnlyRows = (new Crawler($readOnly['body']))->filterXPath('//ul[@id="files-list"]/li[contains(@class, "sp-file-row")]');
+        self::assertCount(1, $readOnlyRows);
+        self::assertSame('ro.txt', trim($readOnlyRows->filterXPath('.//*[contains(@class, "sp-file-row__name")]')->text()));
+        self::assertSame((string)$readOnlyFileId, $readOnlyRows->filterXPath('.//button[@data-onclick="file/download"]')->attr('data-item-id'));
+        self::assertCount(0, $readOnlyRows->filterXPath('.//button[@data-onclick="file/delete"]'));
         $this->assertJsonDenied(
             $this->dispatchAsUser('post', 'accountFile/delete/' . $readOnlyFileId, $owner, $profile),
             $noAccount
