@@ -91,11 +91,11 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $before = $audit();
         $stateBefore = $state();
         $denied = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $first, $foreign]], [], $config);
-        $this->assertFileDeletionResponse($denied, 'ERROR', "You don't have permission to access this account");
+        $this->assertFileActionResponse($denied, 'ERROR', "You don't have permission to access this account");
         self::assertTrue(hash_equals($stateBefore, $state()), 'Denied batch must preserve file rows');
         self::assertTrue($before === $audit(), 'Denied batch must preserve audit rows');
         $success = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $first, $second]], [], $config);
-        $this->assertFileDeletionResponse($success, 'OK', 'Files deleted');
+        $this->assertFileActionResponse($success, 'OK', 'Files deleted');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id IN (' . $first . ',' . $second . ')')->fetchColumn());
         self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $foreign)->fetchColumn());
         $after = $audit();
@@ -170,7 +170,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
 
             foreach ([$viewOnlyProfile, $editOnlyProfile] as $deniedProfile) {
                 $denied = $this->dispatchAsUser('get', $route, $owner, $deniedProfile, $query, [], [], $config);
-                $this->assertFileDeletionResponse($denied, 'ERROR', "You don't have permission to do this operation");
+                $this->assertFileActionResponse($denied, 'ERROR', "You don't have permission to do this operation");
                 $assertPreserved();
             }
         }
@@ -178,15 +178,15 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $accountDenied = "You don't have permission to access this account";
         foreach ([$privateId, $readOnlyId, $missingId] as $unavailableId) {
             $denied = $this->dispatchAsUser('get', $selectionRoute . '/' . $unavailableId, $owner, $profile, [], [], [], $config);
-            $this->assertFileDeletionResponse($denied, 'ERROR', $accountDenied);
+            $this->assertFileActionResponse($denied, 'ERROR', $accountDenied);
             $assertPreserved();
             $mixed = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$id, $id, $unavailableId]], [], [], $config);
-            $this->assertFileDeletionResponse($mixed, 'ERROR', $accountDenied);
+            $this->assertFileActionResponse($mixed, 'ERROR', $accountDenied);
             $assertPreserved();
         }
 
         $success = $this->dispatchAsUser('get', $rowRoute, $owner, $profile, [], [], [], $config);
-        $this->assertFileDeletionResponse($success, 'OK', 'File deleted');
+        $this->assertFileActionResponse($success, 'OK', 'File deleted');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $id)->fetchColumn());
         self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $otherId)->fetchColumn());
         $after = $audit();
@@ -200,7 +200,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         self::assertTrue($event['description'] === implode(PHP_EOL, ['File deleted', 'File: ' . $id]), 'Delete audit must identify the file');
 
         $selection = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$otherId, $otherId, $batchId]], [], [], $config);
-        $this->assertFileDeletionResponse($selection, 'OK', 'Files deleted');
+        $this->assertFileActionResponse($selection, 'OK', 'Files deleted');
         self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($otherId, $batchId)")->fetchColumn());
         self::assertSame(2, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($privateId, $readOnlyId)")->fetchColumn());
         $afterSelection = $audit();
@@ -214,7 +214,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         self::assertTrue($event['description'] === 'Files deleted', 'Selection audit records aggregate deletion only');
     }
 
-    private function assertFileDeletionResponse(
+    private function assertFileActionResponse(
         array $response,
         string $status,
         string $description,
@@ -225,7 +225,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
             'status' => $status,
             'description' => $description,
             'data' => null,
-        ], 'Unexpected file deletion response for: ' . $description);
+        ], 'Unexpected file action response for: ' . $description);
     }
 
     #[Test]
@@ -249,13 +249,27 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         try {
             file_put_contents($file, 'synthetic file payload');
             $fields = ['inFile' => ['name' => 'synthetic-audit.txt', 'tmp_name' => $file, 'size' => 22, 'type' => 'text/plain']];
-            $denied = $this->dispatchAsUser('post', 'accountFile/upload/' . $id, $user, new ProfileData(), [], [], $fields, $config);
-            $this->assertJsonDenied($denied, "You don't have permission to do this operation");
-            self::assertTrue(hash_equals($stateBefore, $state()), 'Denied upload must preserve file rows');
-            self::assertTrue($before === $audit(), 'Denied upload must preserve upload audit rows');
+            $route = 'accountFile/upload/' . $id;
+            foreach ([(new ProfileData())->setAccEdit(true), (new ProfileData())->setAccFiles(true)] as $deniedProfile) {
+                $denied = $this->dispatchAsUser('post', $route, $user, $deniedProfile, [], [], $fields, $config);
+                $this->assertFileActionResponse($denied, 'ERROR', "You don't have permission to do this operation");
+                self::assertTrue(hash_equals($stateBefore, $state()), 'Denied upload must preserve file rows');
+                self::assertTrue($before === $audit(), 'Denied upload must preserve upload audit rows');
+            }
 
-            $success = $this->dispatchAsUser('post', 'accountFile/upload/' . $id, $user, $profile, [], [], $fields, $config);
-            $this->assertJsonOk($success, 'File saved');
+            $token = 'v2.synthetic-account-file-upload-token';
+            $dispatchUpload = fn(string $requestToken): array => $this->dispatchSessionState(
+                'post', $route, true, true, $user, $profile, [], [], $fields, $config,
+                ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $requestToken],
+                $token
+            );
+            foreach (['', 'v2.synthetic-invalid-upload-token'] as $requestToken) {
+                $this->assertFileActionResponse($dispatchUpload($requestToken), 'ERROR', 'Invalid request token', 500);
+                self::assertTrue(hash_equals($stateBefore, $state()), 'Invalid request token must preserve file rows');
+                self::assertTrue($before === $audit(), 'Invalid request token must preserve upload audit rows');
+            }
+
+            $this->assertFileActionResponse($dispatchUpload($token), 'OK', 'File saved');
             $query = $pdo->prepare('SELECT accountId, name, size, type, extension, content FROM AccountFile WHERE accountId = ? AND name = ?');
             $query->execute([$id, 'synthetic-audit.txt']);
             $stored = $query->fetch(PDO::FETCH_ASSOC);
@@ -281,6 +295,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
 
         $profile = (new ProfileData())
             ->setAccFiles(true)
+            ->setAccEdit(true)
             ->setMgmFiles(true);
         $user = $this->seedUser($pdo, 'file_incomplete_user', 5, $profile);
 
@@ -320,9 +335,16 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
                             'size' => filesize($tmpUpload),
                             'type' => 'text/plain',
                         ],
-                    ]
+                    ],
+                    server: ['HTTP_ACCEPT' => 'application/json']
                 );
-                self::assertSame('', $uploadRes['body'], "$label accountFile/upload/1");
+                self::assertSame(200, $uploadRes['code'], $label);
+                self::assertSame([
+                    'status' => 10,
+                    'description' => 'Session not started or timed out',
+                    'data' => [],
+                    'messages' => [],
+                ], $this->decodeJson($uploadRes['body']), $label);
             } finally {
                 @unlink($tmpUpload);
             }
@@ -446,7 +468,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
                 ]],
                 ['isFilesEnabled' => true, 'getFilesAllowedMime' => ['text/plain'], 'getFilesAllowedSize' => 2]
             );
-            $this->assertJsonDenied($crossAccount, "You don't have permission to access this account");
+            $this->assertFileActionResponse($crossAccount, 'ERROR', "You don't have permission to access this account");
             self::assertSame(0, (int)$pdo->query(
                 "SELECT COUNT(*) FROM AccountFile WHERE accountId = $privateAccId AND name = 'denied-cross.txt'"
             )->fetchColumn());
@@ -461,7 +483,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
                 ]],
                 ['isFilesEnabled' => true, 'getFilesAllowedMime' => ['text/plain'], 'getFilesAllowedSize' => 2]
             );
-            $this->assertJsonDenied($readOnly, "You don't have permission to access this account");
+            $this->assertFileActionResponse($readOnly, 'ERROR', "You don't have permission to access this account");
             self::assertSame(0, (int)$pdo->query(
                 "SELECT COUNT(*) FROM AccountFile WHERE accountId = $readOnlyAccountId AND name = 'denied-readonly.txt'"
             )->fetchColumn());
@@ -477,6 +499,24 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
             self::assertSame(1, (int)$pdo->query(
                 "SELECT COUNT(*) FROM AccountFile WHERE accountId = $uploadAccountId AND name = 'owner-upload.txt'"
             )->fetchColumn());
+
+            $readFiles = static fn() => $pdo->query('SELECT * FROM AccountFile ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+            $before = $readFiles();
+            $uploadRoute = 'accountFile/upload/' . $uploadAccountId;
+            $invalidMime = $this->dispatchAsUser(
+                'post', $uploadRoute, $uploadUser, $uploadProfile, [], [],
+                ['inFile' => [
+                    'name' => 'unsupported.bin', 'tmp_name' => $binarySpoofFile,
+                    'size' => strlen($spoofPayload), 'type' => 'application/octet-stream',
+                ]],
+                $uploadConfig
+            );
+            $this->assertFileActionResponse($invalidMime, 'ERROR', 'File type not allowed', 500);
+            self::assertTrue($before === $readFiles(), 'A MIME rejection must preserve file rows');
+
+            $missingFile = $this->dispatchAsUser('post', $uploadRoute, $uploadUser, $uploadProfile, [], [], [], $uploadConfig);
+            $this->assertFileActionResponse($missingFile, 'ERROR', 'INVALID QUERY', 500);
+            self::assertTrue($before === $readFiles(), 'A missing upload must preserve file rows');
 
             // 1001 bytes exceeds allowedSize=1 * 1000 (decimal, not 1024 KiB)
             $overRes = $this->dispatchAsUser(
@@ -496,9 +536,8 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
                 ],
                 $uploadConfig
             );
-            $overJson = $this->decodeJson($overRes['body']);
-            self::assertSame('ERROR', $overJson['status'] ?? null);
-            self::assertSame('File size exceeded', $overJson['description'] ?? null);
+            $this->assertFileActionResponse($overRes, 'ERROR', 'File size exceeded', 500);
+            self::assertTrue($before === $readFiles(), 'A size rejection must preserve file rows');
 
             // 0-byte upload fails FileHandler::readToString() (ValueError caught -> FileException)
             $emptyRes = $this->dispatchAsUser(
@@ -518,9 +557,8 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
                 ],
                 $uploadConfig
             );
-            $emptyJson = $this->decodeJson($emptyRes['body']);
-            self::assertSame('ERROR', $emptyJson['status'] ?? null);
-            self::assertSame('Internal error while reading the file', $emptyJson['description'] ?? null);
+            $this->assertFileActionResponse($emptyRes, 'ERROR', 'Internal error while reading the file', 500);
+            self::assertTrue($before === $readFiles(), 'An empty file rejection must preserve file rows');
         } finally {
             @unlink($binarySpoofFile);
             @unlink($oversize1001File);
@@ -806,7 +844,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
             self::assertTrue($observed, 'The planned database observer must run');
             self::assertFalse($pdo->inTransaction(), 'The file transaction must be closed before responding');
             if ($phase === 'end') {
-                $this->assertFileDeletionResponse($response, 'OK', 'Files deleted');
+                $this->assertFileActionResponse($response, 'OK', 'Files deleted');
                 self::assertCount(0, $files());
                 $afterAudit = $audit();
                 self::assertTrue($beforeAudit === array_slice($afterAudit, 0, count($beforeAudit)));
@@ -817,7 +855,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
                 self::assertTrue($event['description'] === 'Files deleted');
             } else {
                 $error = $phase === 'begin' ? 'Internal error' : 'Error while deleting the files';
-                $this->assertFileDeletionResponse($response, 'ERROR', $error, 500);
+                $this->assertFileActionResponse($response, 'ERROR', $error, 500);
                 self::assertTrue($beforeFiles === $files(), 'The failed transaction must preserve the files');
                 self::assertTrue($beforeAudit === $audit(), 'The failed transaction must preserve the audit log');
             }
@@ -878,9 +916,10 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         array        $paramsPost = [],
         array        $files = [],
         array        $configOverrides = [],
-        array        $server = []
+        array        $server = [],
+        ?string      $csrf = null
     ): array {
-        $context = $this->buildSessionContext($loggedIn, $authCompleted, $user, $profile);
+        $context = $this->buildSessionContext($loggedIn, $authCompleted, $user, $profile, $csrf);
         $configData = self::createConfiguredStub(
             ConfigDataInterface::class,
             array_merge($this->getConfigData(), $configOverrides)
@@ -931,7 +970,8 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         bool         $loggedIn,
         bool         $authCompleted,
         ?UserDto     $user,
-        ?ProfileData $profile
+        ?ProfileData $profile,
+        ?string      $csrf = null
     ): SessionContext {
         $sidStartTime = time();
         $vault = self::createStub(VaultInterface::class);
@@ -944,7 +984,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $context->method('getAuthCompleted')->willReturn($authCompleted);
         $context->method('getUserData')->willReturn($user ?? new UserDto());
         $context->method('getUserProfile')->willReturn($profile);
-        $context->method('getCSRF')->willReturn(null);
+        $context->method('getCSRF')->willReturn($csrf);
         $context->method('getSearchFilters')->willReturn(null);
         $context->method('getSidStartTime')->willReturn($sidStartTime);
         $context->method('getVault')->willReturn($vault);

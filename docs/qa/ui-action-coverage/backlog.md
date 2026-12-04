@@ -519,19 +519,6 @@ No adequate applicable authorization assertion was identified for the exact POST
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNTFILE-UPLOAD-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP, REQ-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php, tests/SP/Modules/Web/Controllers/AccountFile/UploadAuthorizationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration
 
 ### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountHistoryManager/restore

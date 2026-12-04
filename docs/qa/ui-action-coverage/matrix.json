@@ -15487,7 +15487,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNTFILE-UPLOAD",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized valid upload returns HTTP 200 OK, File saved and null data, and the specified attachment is stored on the target Account.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15497,7 +15497,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNTFILE-UPLOAD",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Authorized invalid uploads return HTTP 500 JSON ERROR and null data. Unsupported MIME, a missing attachment, oversized content and an empty unreadable upload each return the corresponding validation or file-read error, with existing attachments preserved.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15507,7 +15507,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNTFILE-UPLOAD",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A complete session with a valid request token and both upload and account-edit privileges can upload to an editable Account. Session and ACL denials return their established JSON envelopes; missing or invalid CSRF returns HTTP 500 ERROR. Denials preserve stored attachments.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -30787,18 +30787,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILETEST-PHP-UPLOADEVALUATESTHESAVEDFILEEVENT"
+        "TEST-ACCOUNTFILETEST-PHP-UPLOADEVALUATESTHESAVEDFILEEVENT",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILETEST-PHP-UPLOADEVALUATESTHESAVEDFILEEVENT",
-        "EV-TEST-ACCOUNTFILETEST-PHP-UPLOADEVALUATESTHESAVEDFILEEVENT-CURRENT"
+        "EV-TEST-ACCOUNTFILETEST-PHP-UPLOADEVALUATESTHESAVEDFILEEVENT-CURRENT",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-SUCCESS-REVIEWED",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "221b169039303992bf35c26401b671aca7c378c5"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP",
@@ -30806,21 +30808,23 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREQUIRESBOTHPROFILEACTIONS",
-        "TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREJECTSANINACCESSIBLEACCOUNTBEFOREWRITING"
+        "TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREJECTSANINACCESSIBLEACCOUNTBEFOREWRITING",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
       ],
       "evidence_ids": [
         "EV-TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREQUIRESBOTHPROFILEACTIONS",
         "EV-TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREJECTSANINACCESSIBLEACCOUNTBEFOREWRITING",
         "EV-TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREQUIRESBOTHPROFILEACTIONS-CURRENT",
-        "EV-TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREJECTSANINACCESSIBLEACCOUNTBEFOREWRITING-CURRENT"
+        "EV-TEST-UPLOADAUTHORIZATIONTEST-PHP-UPLOADREJECTSANINACCESSIBLEACCOUNTBEFOREWRITING-CURRENT",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-VALIDATION-REVIEWED",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-VALIDATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "221b169039303992bf35c26401b671aca7c378c5"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP",
@@ -30828,18 +30832,25 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES",
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT"
+        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-SESSION-REVIEWED",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-SESSION-RUN",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-ACTION-TOKEN-REVIEWED",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-ACTION-TOKEN-RUN",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-RESOURCE-REVIEWED",
+        "EV-ACCOUNTFILE-UPLOAD-HTTP-RESOURCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "221b169039303992bf35c26401b671aca7c378c5"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PERSISTENCE-PHP-DB",
@@ -53862,7 +53873,8 @@
         "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-ACCOUNTFILE-LIST-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP",
-        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP"
+        "REQ-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP"
       ]
     },
     {
@@ -62662,6 +62674,41 @@
       "selection": "WRITE, explicit accountEdit.write.spec.ts in the verified run",
       "requirement_ids": [
         "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 291
+      },
+      "case": "anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes",
+      "layer": "php_http",
+      "assertions": "A routed upload with a valid synthetic file and JSON Accept receives HTTP 200 and the complete session error envelope for both anonymous and incomplete sessions. Independent SQL checks that the attachment count is unchanged.",
+      "mocking": "Synthetic session and test configuration. The Web routing, ACL, request-token check, upload controller and MariaDB adapter are real.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration, AccountFileAuthorizationDbIntegrationTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 232
+      },
+      "case": "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState",
+      "layer": "php_http",
+      "assertions": "Real profile ACL rejects each missing permission independently with HTTP 200 and the exact operation ERROR envelope. A permitted owner with missing or mismatched CSRF receives HTTP 500 and the exact invalid-token envelope. Independent file and audit reads remain unchanged for each denial. The authorized owner submits a synthetic text attachment with a valid CSRF token. The live route returns HTTP 200 with the exact OK envelope, File saved and null data. An independent database query verifies Account ID, filename, size, MIME, extension and bytes, and reads one scoped upload audit row.",
+      "mocking": "Synthetic session and test configuration. The Web routing, ACL, request-token check, upload controller and MariaDB adapter are real.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration, AccountFileAuthorizationDbIntegrationTest",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -124238,6 +124285,186 @@
       "case_titles": [
         "account file upload shows a live MIME rejection without reloading or persisting"
       ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-SESSION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 322
+      },
+      "detail": "A routed upload with a valid synthetic file and JSON Accept receives HTTP 200 and the complete session error envelope for both anonymous and incomplete sessions. Independent SQL checks that the attachment count is unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDONACCOUNTFILEROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 291
+      },
+      "detail": "anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes passed in the focused Account File HTTP run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-ACTION-TOKEN-REVIEWED",
+      "type": "source_inspection",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 252
+      },
+      "detail": "Real profile ACL rejects each missing permission independently with HTTP 200 and the exact operation ERROR envelope. A permitted owner with missing or mismatched CSRF receives HTTP 500 and the exact invalid-token envelope. Independent file and audit reads remain unchanged for each denial.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-ACTION-TOKEN-RUN",
+      "type": "local_test_execution",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 232
+      },
+      "detail": "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState passed in the focused Account File HTTP run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-RESOURCE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 463
+      },
+      "detail": "An actor with both action permissions cannot upload to a private Account or one shared read-only. The real Web, ACL, and MariaDB path returns HTTP 200 with the exact Account access ERROR envelope and persists no candidate attachment.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-RESOURCE-RUN",
+      "type": "local_test_execution",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 357
+      },
+      "detail": "fileReadAndDeleteBoundariesAndUploadAuthorization passed in the focused Account File HTTP run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "fileReadAndDeleteBoundariesAndUploadAuthorization"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-VALIDATION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 506
+      },
+      "detail": "An authorized owner submits unsupported MIME, missing attachment, over-limit 1001-byte attachment, and empty file. Each returns HTTP 500 with the exact ERROR envelope, scenario-specific description and null data. Independent SQL snapshots confirm unchanged AccountFile rows after every request.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-VALIDATION-RUN",
+      "type": "local_test_execution",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 357
+      },
+      "detail": "fileReadAndDeleteBoundariesAndUploadAuthorization passed in the focused Account File HTTP run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "fileReadAndDeleteBoundariesAndUploadAuthorization"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 272
+      },
+      "detail": "The authorized owner submits a synthetic text attachment with a valid CSRF token. The live route returns HTTP 200 with the exact OK envelope, File saved and null data. An independent database query verifies Account ID, filename, size, MIME, extension and bytes, and reads one scoped upload audit row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNTFILE-UPLOAD-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5",
+      "test_id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-UPLOADPERSISTSFILEANDSCOPEDAUDITWHILEREJECTEDUPLOADPRESERVESSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-FOCUSED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 232
+      },
+      "detail": "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState passed in the focused Account File HTTP run against MariaDB 10.3.39.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "uploadPersistsFileAndScopedAuditWhileRejectedUploadPreservesState"
+      ]
     }
   ],
   "gaps": [
@@ -125158,36 +125385,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact POST route accountFavorite/unmark. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
       "blocking_ids": [],
       "security": true
     },
@@ -137813,6 +138010,54 @@
       "notes": "19 JavaScript utility tests passed.",
       "artifact": null,
       "commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "No syntax errors detected.",
+      "artifact": ".ai-cli/logs/20261204T181147Z-php-.log",
+      "artifact_sha256": "49029f7071cfc4340723f14fa69894b4610d9f6912130a0eb9410a5db504ff4c",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'upload|anonymousAndIncompleteSessionsAreRejectedOnAccountFileRoutes' tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "10 tests, 149 assertions, 10 PHPUnit notices and 0 skips. The uncommitted tests ran on disposable MariaDB 10.3.39 with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, with DB_SOCKET unset and a synthetic DB_PASS. The container was removed afterward.",
+      "artifact": ".ai-cli/logs/20261204T181132Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "cf94e46436bd110789cb7cf042297e8ccc4964b0b4c651d43b22c4252d2002ae",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5"
+    },
+    {
+      "id": "RUN-ACCOUNTFILE-UPLOAD-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "66 tests, 592 assertions, 66 PHPUnit notices and 0 skips. The uncommitted tests ran on disposable MariaDB 10.3.39 with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, with DB_SOCKET unset and a synthetic DB_PASS. The container was removed afterward.",
+      "artifact": ".ai-cli/logs/20261204T181149Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "9bf1180433cc329684be3f6435e8738d9d97d24673318ff0a0c3eba2ab9000f0",
+      "commit": "221b169039303992bf35c26401b671aca7c378c5"
     }
   ],
   "unmapped_routes": [
