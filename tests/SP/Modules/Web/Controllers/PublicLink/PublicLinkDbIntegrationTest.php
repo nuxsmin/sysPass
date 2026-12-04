@@ -34,6 +34,7 @@ use SP\Core\Acl\Acl;
 use SP\Core\Crypt\Csrf;
 use SP\Domain\Account\Dtos\PublicLinkKey;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\PublickLinkType;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Account\Services\PublicLink as PublicLinkServiceImpl;
 use SP\Domain\Common\Adapters\Serde;
@@ -558,6 +559,101 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(200, $visitorResult['code']);
         self::assertStringContainsString(self::ACCOUNT_SECRET, $visitorResult['body']);
         self::assertSame(3, (int) $this->fetchValue('SELECT countViews FROM PublicLink WHERE id = ' . $linkId));
+    }
+
+    #[Test]
+    public function accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('TRUNCATE TABLE PublicLink');
+        // Account 2 inherits its password from Account 1.
+        $this->seedRealEncryptedPasswordForAccount(1, self::ACCOUNT_SECRET);
+        $this->seedRealPublicLinkRow(1, 4, self::ACCOUNT_SECRET);
+        $pdo->exec('UPDATE Account SET isPrivate = 1, isPrivateGroup = 1, userId = 1, userGroupId = 1 WHERE id = 3');
+        $missingAccountId = (int) $pdo->query('SELECT MAX(id) + 1 FROM Account')->fetchColumn();
+
+        $profile = (new ProfileData())->setAccView(true)->setAccViewPass(true)->setAccPublicLinks(true);
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $creator = $this->realActorOverrides(3, $profile, $token);
+        $incomplete = $this->realActorOverrides(3, $profile, $token, false);
+        $noCreate = $this->realActorOverrides(3, (clone $profile)->setAccPublicLinks(false), $token);
+        $noPasswordView = $this->realActorOverrides(3, (clone $profile)->setAccViewPass(false), $token);
+
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_replace($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['create.publicLink.account'],
+        ]));
+        $configFile = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $config]);
+        $dispatch = fn(int $accountId, array $actor) => $this->dispatch(
+            'get',
+            'publicLink/saveCreateFromAccount/' . $accountId . '/1',
+            [],
+            [],
+            $actor + [
+                ConfigFileService::class => $configFile,
+                ConfigDataInterface::class => $config,
+                CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+            ],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_X_CSRF' => $token]
+        );
+
+        $reader = getDbHandler()->getConnection();
+        $readLinks = static fn() => $reader->query('SELECT * FROM PublicLink ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readAccounts = static fn() => $reader->query('SELECT * FROM Account ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn() => $reader->query('SELECT * FROM EventLog ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $linksBefore = $readLinks();
+        $accountsBefore = $readAccounts();
+        $auditBefore = $readAudit();
+
+        $accountDenied = "You don't have permission to access this account";
+        foreach ([
+            [2, [Context::class => $this->getUnauthenticatedContext()], 10, 'Session not started or timed out'],
+            [2, $incomplete, 10, 'Session not started or timed out'],
+            [2, $noCreate, 'ERROR', self::DENIED_OP],
+            [2, $noPasswordView, 'ERROR', $accountDenied],
+            [3, $creator, 'ERROR', $accountDenied],
+            [$missingAccountId, $creator, 'ERROR', $accountDenied],
+        ] as [$accountId, $actor, $status, $message]) {
+            self::assertActionResponse($dispatch($accountId, $actor), 200, $message, $status);
+            self::assertTrue($linksBefore === $readLinks(), 'Rejected creation must preserve all links');
+            self::assertTrue($accountsBefore === $readAccounts(), 'Rejected creation must preserve accounts');
+            self::assertTrue($auditBefore === $readAudit(), 'Rejected creation must preserve audit rows');
+        }
+
+        $earliestExpiry = time() + $config->getPublinksMaxTime();
+        self::assertActionResponse($dispatch(2, $creator), 200, 'Link created', 'OK');
+        $latestExpiry = time() + $config->getPublinksMaxTime();
+        $linksAfter = $readLinks();
+        self::assertCount(count($linksBefore) + 1, $linksAfter);
+        self::assertTrue($linksBefore === array_slice($linksAfter, 0, count($linksBefore)), 'Existing links must be unchanged');
+        $link = $linksAfter[count($linksBefore)];
+        $user = $creator[Context::class]->getUserData();
+        self::assertSame(2, (int) $link['itemId']);
+        self::assertSame($user->id, (int) $link['userId']);
+        self::assertSame(PublickLinkType::Account->value, (int) $link['typeId']);
+        self::assertSame(1, (int) $link['notify']);
+        self::assertGreaterThanOrEqual($earliestExpiry, (int) $link['dateExpire']);
+        self::assertLessThanOrEqual($latestExpiry, (int) $link['dateExpire']);
+        self::assertSame(0, (int) $link['countViews']);
+        self::assertSame($config->getPublinksMaxViews(), (int) $link['maxCountViews']);
+        self::assertTrue(preg_match('/^[0-9a-f]{60}$/D', $link['hash']) === 1, 'Expected a generated link hash');
+        self::assertTrue(is_string($link['data']) && $link['data'] !== '', 'Expected a persisted link payload');
+        self::assertTrue($accountsBefore === $readAccounts(), 'Link creation must preserve accounts');
+
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertTrue($auditBefore === array_slice($auditAfter, 0, count($auditBefore)), 'Existing audit rows must be unchanged');
+        $event = $auditAfter[count($auditBefore)];
+        self::assertTrue(
+            $event['action'] === 'create.publicLink.account' && (int) $event['userId'] === $user->id
+            && $event['login'] === $user->login && $event['level'] === 'INFO' && $event['description'] === null,
+            'Account link creation audit must identify the action and actor without link data'
+        );
+
+        self::assertActionResponse($dispatch(2, $creator), 200, 'Link already created', 'ERROR');
+        self::assertTrue($linksAfter === $readLinks(), 'Duplicate creation must preserve all links');
+        self::assertTrue($accountsBefore === $readAccounts(), 'Duplicate creation must preserve accounts');
+        self::assertTrue($auditAfter === $readAudit(), 'Duplicate creation must preserve audit rows');
     }
 
     /**

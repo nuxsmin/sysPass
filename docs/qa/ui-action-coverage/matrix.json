@@ -28433,18 +28433,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID"
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID-RUN",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-SUCCESS-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-SUCCESS-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP",
@@ -28452,18 +28454,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP-4",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-REJECTION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-REJECTION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP",
@@ -28471,18 +28476,21 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP-4",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUTHORIZATION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB",
@@ -28490,18 +28498,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID"
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID-RUN",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PERSISTENCE-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PERSISTENCE-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB",
@@ -28509,18 +28519,21 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB-4",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PRESERVATION-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PRESERVATION-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB",
@@ -28528,20 +28541,23 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB-5",
-        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB-6"
+        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB-6",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUDIT-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUDIT-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP",
@@ -54178,7 +54194,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 402
+        "line": 403
       },
       "case": "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated",
       "layer": "php_http",
@@ -58586,7 +58602,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 88
+        "line": 93
       },
       "case": "saveCreateAndSaveCreateFromAccountPersistWithCreatorUserId",
       "layer": "php_http",
@@ -58604,7 +58620,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 290
+        "line": 291
       },
       "case": "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement",
       "layer": "php_http",
@@ -61976,6 +61992,28 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 565
+      },
+      "case": "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests",
+      "layer": "php_http",
+      "assertions": "Routed AJAX GET checks session, creation and password-view permissions, Account visibility, missing and duplicate account requests, and the exact success envelope. Separate SQL verifies the scoped insertion, preserved rows after rejection, and one persisted account-link creation audit event.",
+      "mocking": "Synthetic session and logging configuration. Real Web routing, ACL, CSRF handler, repositories and event logger backed by disposable MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -121792,6 +121830,222 @@
       "case_titles": [
         "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement"
       ]
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 608
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUTHORIZATION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Anonymous and incomplete sessions return the status-10 session envelope at the routed GET boundary. A completed session without create permission receives the operation denial. A creator without password-view permission and a creator requesting a private Account both receive the Account denial.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 608
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204",
+      "detail": "The routed GET account-link creation case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests"
+      ]
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 653
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-REJECTION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Retrying creation for the same Account returns HTTP 200 with ERROR, Link already created and null data. The missing Account case also verifies HTTP 200 with the Account-denied ERROR envelope and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 653
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-REJECTION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204",
+      "detail": "The routed GET account-link creation case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests"
+      ]
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 624
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-SUCCESS-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "An authorized routed GET with notifications enabled returns HTTP 200, OK, Link created and null data. Independent SQL then confirms insertion of exactly one new row for the requested Account.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 624
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-SUCCESS-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204",
+      "detail": "The routed GET account-link creation case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests"
+      ]
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 626
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PERSISTENCE-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A separate PDO connection confirms the new link belongs to the requested Account and creator, with the Account link type, requested notify flag, configured expiry and view limit, zero views, generated hash and a stored payload. Existing links and Accounts are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 626
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PERSISTENCE-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204",
+      "detail": "The routed GET account-link creation case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests"
+      ]
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 617
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PRESERVATION-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent SQL snapshots verify that session, profile, password-view, private Account and missing Account rejections preserve all PublicLink, Account and EventLog rows. A duplicate request preserves the successfully inserted link and audit event as well.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 617
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-PRESERVATION-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204",
+      "detail": "The routed GET account-link creation case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests"
+      ]
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 643
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUDIT-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent SQL confirms one new INFO create.publicLink.account event identifying the actor by ID and login, with a null description. Earlier audit rows remain intact, and rejected requests append no audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 643
+      },
+      "id": "EV-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-AUDIT-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204",
+      "detail": "The routed GET account-link creation case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests"
+      ]
     }
   ],
   "gaps": [
@@ -122372,66 +122626,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Authorized GET reaches the link creation action and asserts the application success envelope. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "The reviewed tests do not assert a sufficient rejection outcome for this exact GET route. Related controller-level and other-method tests do not establish the mapped response boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate authorization assertion was found at the exact GET request boundary for this route. A direct controller case or a different request method cannot establish that boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent SQL verifies the row and creator identity after the GET creation action. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The reviewed test bodies do not independently read the required stored state for this exact action outcome. Substituted services and response assertions cannot establish persistence or preservation.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.",
       "blocking_ids": [],
       "security": true
     },
@@ -135060,6 +135254,22 @@
       "artifact": ".ai-cli/logs/20261204T165052Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "4564bd87b6d93a3d51774f14d33f5024b21deafafb3ca19b5d6858720ce04967",
       "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
+    },
+    {
+      "id": "RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests|creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement|batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated' tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The routed GET creation case and the refresh and deletion regressions passed on disposable synthetic MariaDB 10.3, with 209 assertions and three PHPUnit notices. Verified removal of the fixture container and anonymous volume and release of its loopback port.",
+      "artifact": ".ai-cli/logs/20261204T165612Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "cedc7dd9ffc01aa48d4665a1a966dffdde444a9d7527a3d26afd32afdc60c971",
+      "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
     }
   ],
   "unmapped_routes": [

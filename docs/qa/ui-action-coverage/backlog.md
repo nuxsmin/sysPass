@@ -6685,34 +6685,6 @@ The broad rejection scenario does not specify a non-authorization trigger or exp
 - Blockers — —
 - Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
 
-## P3 / security_review / php_db / accounts
-
-### TASK-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for publicLink/saveCreateFromAccount
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed test bodies do not independently read the required stored state for this exact action outcome. Substituted services and response assertions cannot establish persistence or preservation. The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT
-- Traceability — REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB, REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB, GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB, GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/PublicLink/SaveCreateFromAccountController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed test bodies do not independently read the required stored state for this exact action outcome. Substituted services and response assertions cannot establish persistence or preservation. The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for publicLink/saveCreateFromAccount
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent SQL verifies the row and creator identity after the GET creation action. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT
-- Traceability — REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB, GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/PublicLink/SaveCreateFromAccountController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Independent SQL verifies the row and creator identity after the GET creation action. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ## P3 / security_review / php_db / administration
 
 ### TASK-ACT-POST-CONFIGACCOUNT-SAVE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for configAccount/save
@@ -6989,32 +6961,6 @@ Exact routed GET and its delegated body checker assert OK, the rendered response
 - Sources — app/modules/web/Controllers/Account/ViewPassHistoryController.php, public/js/app-actions.js, public/js/app-main.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
 - Blockers — —
 - Acceptance — Exact routed GET and its delegated body checker assert OK, the rendered response structure and the expected output mode for a synthetic fixture. Browser coverage stays excluded. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, rejection for publicLink/saveCreateFromAccount
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed tests do not assert a sufficient rejection outcome for this exact GET route. Related controller-level and other-method tests do not establish the mapped response boundary. No adequate authorization assertion was found at the exact GET request boundary for this route. A direct controller case or a different request method cannot establish that boundary.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT
-- Traceability — REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/PublicLink/SaveCreateFromAccountController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed tests do not assert a sufficient rejection outcome for this exact GET route. Related controller-level and other-method tests do not establish the mapped response boundary. No adequate authorization assertion was found at the exact GET request boundary for this route. A direct controller case or a different request method cannot establish that boundary. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for publicLink/saveCreateFromAccount
-
-Resolve the exact missing evidence described for this scenario.
-
-Authorized GET reaches the link creation action and asserts the application success envelope. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT
-- Traceability — REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/PublicLink/SaveCreateFromAccountController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Authorized GET reaches the link creation action and asserts the application success envelope. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P3 / security_review / php_http / administration
 
