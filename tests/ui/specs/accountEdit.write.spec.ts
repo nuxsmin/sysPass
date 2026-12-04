@@ -109,8 +109,15 @@ async function uploadSyntheticAccountFile(page: Page, accountId: number, name: s
   return { sk, fileId: fileId! };
 }
 
-async function deleteSyntheticAccountFile(page: Page, fileId: string, sk: string): Promise<void> {
-  const response = await page.request.get(`/index.php?r=accountFile/delete/${fileId}&sk=${encodeURIComponent(sk)}&isAjax=1`);
+async function deleteSyntheticAccountFile(page: Page, fileId: string): Promise<void> {
+  const csrf = await page.evaluate(() => (0, eval)('sysPassApp').config.CSRF as string);
+  expect(Boolean(csrf), 'Fixture cleanup requires the current request token').toBe(true);
+  const response = await page.request.get('/index.php', {
+    params: { r: `accountFile/delete/${fileId}`, isAjax: '1' },
+    headers: { 'X-CSRF': csrf },
+  }).catch(() => {
+    throw new Error('Deleting the synthetic Account File fixture failed');
+  });
   expect(response.status()).toBe(200);
   expect((await response.json()).status).toBe('OK');
 }
@@ -213,9 +220,7 @@ test('account file delete cancellation leaves the persisted file intact', async 
   } finally {
     page.off('request', onRequest);
     try {
-      if (uploaded) await deleteSyntheticAccountFile(page, uploaded.fileId, uploaded.sk).catch(() => {
-        throw new Error('Synthetic cancellation fixture cleanup failed');
-      });
+      if (uploaded) await deleteSyntheticAccountFile(page, uploaded.fileId);
     } finally {
       tracker.dispose();
     }
@@ -294,7 +299,7 @@ for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
       page.off('request', onRequest);
       await page.unroute('**/index.php?**');
       if (uploaded) {
-        await deleteSyntheticAccountFile(page, uploaded.fileId, uploaded.sk);
+        await deleteSyntheticAccountFile(page, uploaded.fileId);
       }
       tracker.dispose();
     }
@@ -374,7 +379,7 @@ for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
       page.off('request', onRequest);
       await page.unroute('**/index.php?**');
       if (uploaded) {
-        await deleteSyntheticAccountFile(page, uploaded.fileId, uploaded.sk);
+        await deleteSyntheticAccountFile(page, uploaded.fileId);
       }
       tracker.dispose();
     }

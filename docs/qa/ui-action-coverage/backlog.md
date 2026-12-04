@@ -1335,31 +1335,18 @@ Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unma
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountFavorite/unmark in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection, transport for accountFile/upload
+### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFile/upload
 
 Resolve the exact missing evidence described for this scenario.
 
-The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Assert the distinct client response path and preservation of independently readable state.
+The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.
 
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING, REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING
+- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
 - Blockers — —
-- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Assert the distinct client response path and preservation of independently readable state. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/requestAccess
 
@@ -2861,19 +2848,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Sources — app/modules/web/Controllers/AccountFavorite/UnmarkController.php, app/modules/web/themes/material-blue/js/app-theme.js, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFile/upload
-
-Resolve the exact missing evidence described for this scenario.
-
-After the rendered binding writes, read back the resulting state through an independent authorized request.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD
-- Traceability — REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveRequest
 

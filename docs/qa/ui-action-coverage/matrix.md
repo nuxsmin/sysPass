@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 357 | 1194 | 29.9% | 357 | 341 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| Execution-verified requirements | 355 | 1194 | 29.7% | 357 | 341 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| module / accounts | 120 | 229 | 52.4% | 120 | 54 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
+| All requirements | 360 | 1194 | 30.2% | 360 | 338 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| Execution-verified requirements | 358 | 1194 | 30.0% | 360 | 338 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| module / accounts | 123 | 229 | 53.7% | 123 | 51 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 193 | 685 | 28.2% | 193 | 172 | 0 | 278 | 42 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -47,11 +47,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 272 | 689 | 39.5% | 272 | 154 | 2 | 218 | 43 | 0 | 0 | 52 | 0 |
+| priority / P1 | 275 | 689 | 39.9% | 275 | 151 | 2 | 218 | 43 | 0 | 0 | 52 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 146 | 423 | 34.5% | 146 | 32 | 2 | 182 | 61 | 0 | 62 | 30 | 0 |
-| testing_layer / browser_write | 33 | 72 | 45.8% | 33 | 5 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 148 | 423 | 35.0% | 148 | 30 | 2 | 182 | 61 | 0 | 62 | 30 | 0 |
+| testing_layer / browser_write | 34 | 72 | 47.2% | 34 | 4 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 94 | 218 | 43.1% | 94 | 39 | 0 | 81 | 4 | 0 | 0 | 19 | 0 |
@@ -74,7 +74,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 29 | 70 | 41.4% | 29 | 27 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 29 | 70 | 41.4% | 29 | 12 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 33 | 72 | 45.8% | 33 | 5 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / read_back | 34 | 72 | 47.2% | 34 | 4 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 61 | 331 | 18.4% | 61 | 54 | 0 | 108 | 108 | 0 | 31 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,14 +87,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 72 | 342 | 21.1% | 72 | 152 | 2 | 109 | 7 | 0 | 31 | 15 | 0 |
-| scenario_type / transport | 2 | 3 | 66.7% | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| scenario_type / success | 73 | 342 | 21.3% | 73 | 151 | 2 | 109 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 27 | 154 | 17.5% | 27 | 123 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 25 | 154 | 16.2% | 25 | 47 | 0 | 28 | 54 | 0 | 0 | 7 | 0 |
-| browser_wiring / success | 44 | 178 | 24.7% | 44 | 23 | 2 | 102 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 45 | 178 | 25.3% | 45 | 22 | 2 | 102 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 36 | 177 | 20.3% | 36 | 7 | 0 | 80 | 54 | 0 | 31 | 9 | 0 |
 
 ## Execution status by testing layer
@@ -187,7 +187,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-REQUEST | accounts | UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST · request action `data-action-route="account/requestAccess"`; `#frmRequestModify` submit | ACT-POST-ACCOUNT-SAVEREQUEST | partial | partial | missing | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE |
 | UI-ACC-FAVORITE | accounts | UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK · `#search-rows i.icon-favorite` | ACT-POST-ACCOUNTFAVORITE-MARK | covered | partial | missing | missing | partial | P1 | GAP-ACT-POST-ACCOUNTFAVORITE-MARK-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-REJECTION-BROWSER-WIRING GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-READ-BACK-BROWSER-WRITE |
 | UI-ACC-FAVORITE | accounts | UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK · `#search-rows i.icon-favorite` | ACT-POST-ACCOUNTFAVORITE-UNMARK | covered | partial | missing | missing | partial | P1 | GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-REJECTION-BROWSER-WIRING GAP-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-UNMARK-READ-BACK-BROWSER-WRITE |
-| UI-ACC-FILE-UPLOAD-DELETE | accounts | UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD · `#drop-account-files` (`app/modules/web/themes/material-blue/views/account/files.inc:55-85`); `.list-actions [data-onclick="file/delete"]` (`files-list.inc:73-86`) | ACT-POST-ACCOUNTFILE-UPLOAD | partial | partial | partial | partial | partial | P1 | GAP-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING |
+| UI-ACC-FILE-UPLOAD-DELETE | accounts | UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD · `#drop-account-files` (`app/modules/web/themes/material-blue/views/account/files.inc:55-85`); `.list-actions [data-onclick="file/delete"]` (`files-list.inc:73-86`) | ACT-POST-ACCOUNTFILE-UPLOAD | partial | partial | covered | partial | partial | P1 | GAP-ACT-POST-ACCOUNTFILE-UPLOAD-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNTFILE-UPLOAD-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILE-UPLOAD-DELETE | accounts | UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE · `#drop-account-files` (`app/modules/web/themes/material-blue/views/account/files.inc:55-85`); `.list-actions [data-onclick="file/delete"]` (`files-list.inc:73-86`) | ACT-GET-ACCOUNTFILE-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-CREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING |
@@ -1090,6 +1090,9 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.7YLBYT-20261204T175304Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 13, 'failed': 7, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.7YLBYT-20261204T175304Z/run-summary.json | Explicit reporting-only WRITE spec on a disposable synthetic instance. The live rejection, intercepted error and success/readback cases passed on their first attempts. Seven unchanged Account File cases failed during fixture cleanup, where the direct cleanup requests receive HTTP 403. All 357 harness tests passed. Verified removal of the run directory, containers, network and database volume. |
 | RUN-ACCOUNT-SAVEEDITRESTORE-UI-REJECTION-TYPECHECK | `npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | UI TypeScript check completed with no errors. |
 | RUN-ACCOUNT-SAVEEDITRESTORE-UI-REJECTION-JS-REGRESSION | `node tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 54, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 54 JavaScript tests passed, including the restore Action success and error regressions. |
+| sp-ui-smoke.H6zicT-20261204T180006Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 20, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.H6zicT-20261204T180006Z/run-summary.json | Explicit reporting-only WRITE spec on a disposable synthetic instance. All 20 browser cases and 357 harness tests passed. Seven cases that previously failed at direct Account File fixture cleanup now pass their existing HTTP 200 and JSON OK cleanup checks. The baseline run RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-LIVE-REJECTION records the HTTP 403 failures before the test-only X-CSRF header fix. Verified removal of the run directory, containers, network and database volume. |
+| RUN-ACCOUNT-FILE-CLEANUP-UI-TYPECHECK | `npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | UI TypeScript check completed with no errors. |
+| RUN-ACCOUNT-FILE-CLEANUP-JS-REGRESSION | `node tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 54, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 54 JavaScript tests passed. |
 
 ## Blockers and limits
 

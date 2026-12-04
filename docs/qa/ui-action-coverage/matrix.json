@@ -44031,18 +44031,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SUCCESS-BROWSER-WIRING-REVIEWED",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING",
@@ -44069,18 +44070,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-READ-BACK-BROWSER-WRITE-REVIEWED",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-CANCEL-BROWSER-WIRING",
@@ -44174,7 +44176,8 @@
         "EV-AUDIT-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING-2",
         "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
         "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL-LABEL-FAILURE",
-        "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL-RUN"
+        "EV-ACCOUNT-FILE-DELETE-RENDERED-CANCEL-RUN",
+        "EV-ACCOUNT-FILE-CLEANUP-DELETE-CANCEL-BROWSER-WIRING-RUN"
       ],
       "gap_ids": [],
       "assessment_commit": "5850e41e0e757f47b8202be462ed645f0662586a"
@@ -51666,7 +51669,8 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-TRANSPORT",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-TRANSPORT-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-TRANSPORT-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-DELETE-TRANSPORT-BROWSER-WIRING-RUN"
       ],
       "gap_ids": [],
       "assessment_commit": "7e6ab643568feef8c2e6103f117eec0a7f364920"
@@ -51677,18 +51681,19 @@
       "layer": "browser_wiring",
       "assertion": "Assert the distinct client response path and preservation of independently readable state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-TRANSPORT"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-TRANSPORT",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-TRANSPORT-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-TRANSPORT-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-TRANSPORT-BROWSER-WIRING-REVIEWED",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-TRANSPORT-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5"
     },
     {
       "id": "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING",
@@ -52258,7 +52263,8 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SIMULATED-ERROR-BROWSER-WIRING-RUN"
       ],
       "gap_ids": []
     },
@@ -52275,7 +52281,8 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-WARNING",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-WARNING-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-WARNING-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SIMULATED-WARNING-BROWSER-WIRING-RUN"
       ],
       "gap_ids": []
     },
@@ -52292,7 +52299,8 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-DELETE-SIMULATED-ERROR-BROWSER-WIRING-RUN"
       ],
       "gap_ids": []
     },
@@ -52309,7 +52317,8 @@
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING-CURRENT",
+        "EV-ACCOUNT-FILE-CLEANUP-DELETE-SIMULATED-WARNING-BROWSER-WIRING-RUN"
       ],
       "gap_ids": []
     },
@@ -123946,6 +123955,234 @@
       "case_titles": [
         "account history restore displays a synthetic error without navigating or changing the account"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SUCCESS-BROWSER-WIRING-REVIEWED",
+      "type": "source_inspection",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 46
+      },
+      "detail": "The rendered upload binding sends a multipart POST to the exact accountFile/upload route with the selected Account ID. It receives HTTP 200 OK, displays success feedback and reloads the same account’s rendered file list with the synthetic filename.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 46
+      },
+      "detail": "The reporting-only JUnit result records account file upload dispatches and persists a synthetic file as passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file upload dispatches and persists a synthetic file"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-READ-BACK-BROWSER-WRITE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 46
+      },
+      "detail": "Separate authorized accountFile/list GETs before and after the multipart upload show that the unique synthetic filename is absent before the write and present afterward.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 46
+      },
+      "detail": "The reporting-only JUnit result records account file upload dispatches and persists a synthetic file as passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file upload dispatches and persists a synthetic file"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-TRANSPORT-BROWSER-WIRING-REVIEWED",
+      "type": "source_inspection",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-TRANSPORT",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 310
+      },
+      "detail": "Aborts only the rendered multipart upload request for the fixture Account. Verifies the request error toast, no success toast or list reload, and independent file-list preservation including absence of the proposed file. The authenticated cleanup GET succeeds afterward.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-TRANSPORT-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-TRANSPORT",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 310
+      },
+      "detail": "The reporting-only JUnit result records account file upload handles a transport outcome without persisting or reloading as passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file upload handles a transport outcome without persisting or reloading"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-DELETE-CANCEL-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-RENDERED-CANCEL",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 173
+      },
+      "detail": "The case passed on the first attempt after sending the active X-CSRF header on its protected cleanup GET. The existing cleanup assertions confirm HTTP 200 and application OK.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file delete cancellation leaves the persisted file intact"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-DELETE-SIMULATED-ERROR-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-ERROR-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 231
+      },
+      "detail": "The case passed on the first attempt after sending the active X-CSRF header on its protected cleanup GET. The existing cleanup assertions confirm HTTP 200 and application OK.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file delete handles a ERROR outcome without reloading or deleting"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SIMULATED-ERROR-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SIMULATED-ERROR-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 310
+      },
+      "detail": "The case passed on the first attempt after sending the active X-CSRF header on its protected cleanup GET. The existing cleanup assertions confirm HTTP 200 and application OK.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file upload handles a ERROR outcome without persisting or reloading"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-DELETE-SIMULATED-WARNING-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-WARNING",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-SIMULATED-WARNING-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 231
+      },
+      "detail": "The case passed on the first attempt after sending the active X-CSRF header on its protected cleanup GET. The existing cleanup assertions confirm HTTP 200 and application OK.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file delete handles a WARNING outcome without reloading or deleting"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-UPLOAD-SIMULATED-WARNING-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-WARNING",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SIMULATED-WARNING-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 310
+      },
+      "detail": "The case passed on the first attempt after sending the active X-CSRF header on its protected cleanup GET. The existing cleanup assertions confirm HTTP 200 and application OK.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file upload handles a WARNING outcome without persisting or reloading"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-CLEANUP-DELETE-TRANSPORT-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-HANDLES-A-TRANSPORT",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE-TRANSPORT-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 231
+      },
+      "detail": "The case passed on the first attempt after sending the active X-CSRF header on its protected cleanup GET. The existing cleanup assertions confirm HTTP 200 and application OK.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file delete handles a transport outcome without reloading or deleting"
+      ]
     }
   ],
   "gaps": [
@@ -129920,32 +130157,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "blocking_ids": [],
       "security": false
     },
@@ -132276,16 +132493,6 @@
       ],
       "category": "add_js_test",
       "description": "The reviewed handler and browser cases do not assert this exact user action and resulting UI state. Related handler tests, direct requests and other bindings do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-TRANSPORT-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Assert the distinct client response path and preservation of independently readable state.",
       "blocking_ids": [],
       "security": false
     },
@@ -137448,6 +137655,55 @@
       "notes": "54 JavaScript tests passed, including the restore Action success and error regressions.",
       "artifact": null,
       "commit": "1352639e902a2b99aae6da8a7ed88eccb0800277"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-EDIT-FILE-CLEANUP",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE spec on a disposable synthetic instance. All 20 browser cases and 357 harness tests passed. Seven cases that previously failed at direct Account File fixture cleanup now pass their existing HTTP 200 and JSON OK cleanup checks. The baseline run RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-LIVE-REJECTION records the HTTP 403 failures before the test-only X-CSRF header fix. Verified removal of the run directory, containers, network and database volume.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.H6zicT-20261204T180006Z/run-summary.json",
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5",
+      "external_run_id": "sp-ui-smoke.H6zicT-20261204T180006Z",
+      "artifact_sha256": "8ca399f1880e162dca582ecb3134de81d6aab1bf92f2dc98038275880a19bae6",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.H6zicT-20261204T180006Z/junit.xml",
+      "case_artifact_sha256": "e9355959d3739b40dd86b72a1fe553443ea74501f0fb18e287c3def60ab75bc0"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-CLEANUP-UI-TYPECHECK",
+      "command": "npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "UI TypeScript check completed with no errors.",
+      "artifact": null,
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-CLEANUP-JS-REGRESSION",
+      "command": "node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "54 JavaScript tests passed.",
+      "artifact": null,
+      "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5"
     }
   ],
   "unmapped_routes": [
