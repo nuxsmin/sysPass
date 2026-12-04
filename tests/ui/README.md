@@ -100,14 +100,15 @@ TESTS_UI_ENABLED=true SP_UI_TIER=WRITE ./scripts/ui-smoke.sh
 The runner provisions the same isolated, runner-owned seeded instance used by
 the seeded tiers and retains evidence under `summaries/tier-write/`.
 
-The Account Manager bulk-edit spec selects two synthetic accounts and submits
-the rendered bulk-edit form. It checks the success toast and active-tab
-refresh, then independently reads each account to verify the new client.
+The Account Manager bulk-edit spec selects two synthetic accounts and checks
+that opening the form sends both IDs and renders the returned form. On submit,
+it checks the success toast and active-tab refresh, then independently reads
+each account to verify the new client.
 The validation case submits a stale client selection, checks that the toast
 shows the server's message and the form stays open on the same tab, and reads
 both accounts again to confirm their clients are unchanged.
 Use `SP_UI_SPECS=accountManagerBulkEdit.write.spec.ts` with the WRITE command
-above to run this case by itself.
+above to run this spec by itself.
 
 The create spec creates exactly one synthetic Account per run. It fills a unique
 name/login derived from the run timestamp, selects the fixture client and

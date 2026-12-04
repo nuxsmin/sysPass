@@ -2376,6 +2376,8 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/AccountManager/BulkEditController.php",
+      "app/modules/web/Presenters/Helpers/Grid/AccountGrid.php",
+      "app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -7083,60 +7085,10 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for accountManager/bulkEdit",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for accountManager/bulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTMANAGER-BULKEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for accountManager/bulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AccountManager/BulkEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for accountManager/bulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for accountManager/bulkEdit",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "description": "Define a business rejection for the form-opening GET and its expected feedback and popup state. The controller ACL denial belongs to HTTP authorization coverage.",
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -7157,13 +7109,17 @@
     "gap_ids": [
       "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
     ],
-    "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "existing_evidence": [
+      "EV-BULK-EDIT-OPEN-REJECTION-SCOPE"
+    ],
+    "missing": "Define a business rejection for the form-opening GET and its expected feedback and popup state. The controller ACL denial belongs to HTTP authorization coverage.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "browser_wiring",
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/AccountManager/BulkEditController.php",
+      "app/modules/web/Presenters/Helpers/Grid/AccountGrid.php",
+      "app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -7173,7 +7129,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "Define a business rejection for the form-opening GET and its expected feedback and popup state. The controller ACL denial belongs to HTTP authorization coverage.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -13807,6 +13763,8 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/AccountManager/BulkEditController.php",
+      "app/modules/web/Presenters/Helpers/Grid/AccountGrid.php",
+      "app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],

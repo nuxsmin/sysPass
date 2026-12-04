@@ -78,10 +78,29 @@ for (const rejection of [false, true]) {
       }
 
       await panel.locator('#menu-tblAccounts-menu-lower-right').click();
-      await panel.locator('[data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]').click();
-      const form = page.locator('#frmAccountBulkEdit');
+      const bulkEdit = panel.locator('[data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]');
+      await expect(bulkEdit).toHaveAttribute('data-selection', '#data-table-tblAccounts');
+      const formResponse = page.waitForResponse(
+        (response) => parseActionRoute(response.url()) === 'accountManager/bulkEdit',
+      );
+      await bulkEdit.click();
+      const opened = await formResponse;
+      const query = new URL(opened.url()).searchParams;
+      const selectedIds = createdIds.map(String).sort();
+      expect(opened.request().method()).toBe('GET');
+      expect(query.getAll('items[]').sort()).toEqual(selectedIds);
+      expect(query.get('isAjax')).toBe('1');
+      expect(opened.status()).toBe(200);
+      expect(await opened.json()).toMatchObject({
+        status: 'OK',
+        data: { html: expect.stringContaining('id="frmAccountBulkEdit"') },
+      });
+
+      const form = page.locator('#box-popup #frmAccountBulkEdit');
+      await expect(form).toBeVisible();
       await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
       await expect(form).toHaveAttribute('data-action-route', 'accountManager/saveBulkEdit');
+      expect((await form.locator('input[name="itemsId"]').inputValue()).split(',').sort()).toEqual(selectedIds);
       const clientId = rejection ? '999999' : String(FIXTURE.ids.clients.secondary);
       const client = form.locator('select[name="client_id"]');
       await expect(client).toHaveClass(/selectized/);
@@ -108,7 +127,7 @@ for (const rejection of [false, true]) {
       const saved = await saveResponse;
       const payload = new URLSearchParams(saved.request().postData() ?? '');
       expect(saved.request().headers()['content-type']).toContain('application/x-www-form-urlencoded');
-      expect(payload.get('itemsId')?.split(',').sort()).toEqual(createdIds.map(String).sort());
+      expect(payload.get('itemsId')?.split(',').sort()).toEqual(selectedIds);
       expect(payload.get('client_id')).toBe(clientId);
       expect(payload.get('isAjax')).toBe('1');
       const result = await saved.json();

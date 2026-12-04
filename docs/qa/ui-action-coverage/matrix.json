@@ -6739,23 +6739,33 @@
     {
       "id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT",
       "interaction_id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE",
-      "trigger": "`#data-table-tblAccounts [data-onclick=\"appMgmt/show\"][data-action-route=\"accountManager/bulkEdit\"]`, `[data-onclick=\"appMgmt/delete\"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick=\"accountManager/restore\"]`, `[data-onclick=\"appMgmt/delete\"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`)",
+      "trigger": "Account Manager selection menu control `[data-onclick=\"appMgmt/show\"][data-action-route=\"accountManager/bulkEdit\"]` scoped to `#data-table-tblAccounts`",
       "event": "click",
       "context": "Account and history management: bulk edit, delete, restore",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1222-1264`; `appMgmt.delete` `1265-1290`; `grid.delete` `1663-1693`; `accountManager.restore` `1773-1805`",
+      "handler": "`appMgmt.show` reads the grid selection, requests the form, and opens it with `showFloatingBox`.",
       "backend_action_ids": [
         "ACT-GET-ACCOUNTMANAGER-BULKEDIT"
       ],
       "sources": [
         {
           "path": "public/js/app-actions.js",
-          "line": 1222
+          "line": 2008
+        },
+        {
+          "path": "app/modules/web/Presenters/Helpers/Grid/AccountGrid.php",
+          "line": 196
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc",
+          "line": 64
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`ACCOUNTMGR_BULK_EDIT`, `ACCOUNTMGR_DELETE`, `ACCOUNTMGR_HISTORY_DELETE`, `ACCOUNTMGR_HISTORY_RESTORE`; controllers `app/modules/web/Controllers/AccountManager/DeleteController.php:76-109` and `app/modules/web/Controllers/AccountHistoryManager/DeleteController.php:75-109`",
-      "request_sequence": null,
-      "success": "Delete: confirm `#orrsDiag`, 200 + `OK` (`Account removed` / `Accounts removed`), display `.toast-success` via `msg.out`, refresh the active `itemManager/index` tab (`tabIndex`). Bulk edit / restore: JSON `OK`; refresh the active tab (untested).",
+      "preconditions": "Authenticated Account Manager with `ACCOUNTMGR_BULK_EDIT` and selected account rows.",
+      "request_sequence": [
+        "GET accountManager/bulkEdit with items[] and isAjax=1"
+      ],
+      "success": "The selected rows are sent as items[] on GET accountManager/bulkEdit. HTTP 200 returns an OK Action envelope with the bulk-edit form HTML. The form opens in the popup with the same IDs and the saveBulkEdit submit binding.",
       "failure": null,
       "cancellation": "For confirmed deletes, dismissing the dialog should prevent mutation; UI feedback is assessed by the cancellation scenario."
     },
@@ -24587,7 +24597,7 @@
       "binding_id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT",
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-BULKEDIT",
       "category": "success",
-      "expected_outcome": "Delete: confirm `#orrsDiag`, 200 + `OK` (`Account removed` / `Accounts removed`), display `.toast-success` via `msg.out`, refresh the active `itemManager/index` tab (`tabIndex`). Bulk edit / restore: JSON `OK`; refresh the active tab (untested).",
+      "expected_outcome": "The selected rows are sent as items[] on GET accountManager/bulkEdit. HTTP 200 returns an OK Action envelope with the bulk-edit form HTML. The form opens in the popup with the same IDs and the saveBulkEdit submit binding.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24599,7 +24609,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "The form-opening rejection contract is undefined. Source review found an ACL denial from the controller, which is a backend authorization case. A separate browser business rejection and expected feedback and popup state require maintainer definition."
     },
     {
       "id": "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-CANCEL",
@@ -48154,16 +48164,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-UPDATES-SELECTED-ACCOUNTS",
+        "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-BULK-EDIT-OPEN-SAVE-OK-ASSERTIONS",
+        "EV-BULK-EDIT-OPEN-SAVE-OK-RUN",
+        "EV-BULK-EDIT-OPEN-SAVE-REJECTION-ASSERTIONS",
+        "EV-BULK-EDIT-OPEN-SAVE-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cf671c103819bb76dee43977a4f8840f202797d5"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING",
@@ -48174,10 +48190,13 @@
       "assessment_status": "undefined",
       "execution_status": "not_run",
       "test_ids": [],
-      "evidence_ids": [],
+      "evidence_ids": [
+        "EV-BULK-EDIT-OPEN-REJECTION-SCOPE"
+      ],
       "gap_ids": [
         "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      ],
+      "assessment_commit": "cf671c103819bb76dee43977a4f8840f202797d5"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-CANCEL-BROWSER-WIRING",
@@ -62862,14 +62881,15 @@
       },
       "case": "bulk Account Manager edit updates the selected accounts and refreshes the active tab",
       "layer": "browser_write",
-      "assertions": "Two synthetic rows are selected through the Account Manager grid. The rendered bulk-edit menu opens #frmAccountBulkEdit, and its submit sends a form-urlencoded POST to accountManager/saveBulkEdit with both selected IDs, the new client and isAjax=1. The live HTTP 200 OK envelope has null data, its description appears in the success toast, the form closes and the GET refresh uses the original tabIndex. Independent authenticated account/view reads parse the returned account form for each selected ID. Both accounts have the fixture primary client before the rendered submit and the secondary client after the live success response.",
+      "assertions": "Two synthetic rows are selected through the Account Manager grid. The rendered bulk-edit menu opens #frmAccountBulkEdit, and its submit sends a form-urlencoded POST to accountManager/saveBulkEdit with both selected IDs, the new client and isAjax=1. The live HTTP 200 OK envelope has null data, its description appears in the success toast, the form closes and the GET refresh uses the original tabIndex. Independent authenticated account/view reads parse the returned account form for each selected ID. Both accounts have the fixture primary client before the rendered submit and the secondary client after the live success response. The browser clicks the rendered selection menu control and asserts its grid binding. The live form-opening action uses GET with both selected IDs as items[] and isAjax=1. HTTP 200 returns an OK envelope containing the bulk-edit form. The visible popup form retains both IDs and renders the appMgmt/save submit hook for accountManager/saveBulkEdit.",
       "mocking": "Live browser and server on a disposable synthetic MariaDB instance. No interception of save or readback.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE (reporting-only)",
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -62880,13 +62900,14 @@
       },
       "case": "bulk Account Manager edit shows a validation rejection and preserves selected accounts",
       "layer": "browser_wiring",
-      "assertions": "The rendered form submits both synthetic IDs and a nonexistent client option through the live POST. The resulting HTTP 400 ERROR envelope matches the validation contract. The error toast contains exactly its description, the form retains the selection, and the same tab and search remain active with no refresh request. Authorized account/view requests read the original client for both IDs after rejection.",
+      "assertions": "The rendered form submits both synthetic IDs and a nonexistent client option through the live POST. The resulting HTTP 400 ERROR envelope matches the validation contract. The error toast contains exactly its description, the form retains the selection, and the same tab and search remain active with no refresh request. Authorized account/view requests read the original client for both IDs after rejection. The browser clicks the rendered selection menu control and asserts its grid binding. The live form-opening action uses GET with both selected IDs as items[] and isAjax=1. HTTP 200 returns an OK envelope containing the bulk-edit form. The visible popup form retains both IDs and renders the appMgmt/save submit hook for accountManager/saveBulkEdit.",
       "mocking": "Live disposable browser/server fixture. A synthetic nonexistent option represents a stale selection; the POST and readback are unmodified.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE (reporting-only)",
       "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -125339,7 +125360,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 80
+        "line": 117
       },
       "detail": "Two synthetic rows are selected through the Account Manager grid. The rendered bulk-edit menu opens #frmAccountBulkEdit, and its submit sends a form-urlencoded POST to accountManager/saveBulkEdit with both selected IDs, the new client and isAjax=1. The live HTTP 200 OK envelope has null data, its description appears in the success toast, the form closes and the GET refresh uses the original tabIndex.",
       "assertion_status": "reviewed"
@@ -125355,7 +125376,7 @@
       "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-BULK-EDIT",
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 80
+        "line": 117
       },
       "detail": "The exact browser case passed on the first attempt in the retained JUnit result.",
       "assertion_status": null,
@@ -125375,7 +125396,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 130
+        "line": 149
       },
       "detail": "Independent authenticated account/view reads parse the returned account form for each selected ID. Both accounts have the fixture primary client before the rendered submit and the secondary client after the live success response.",
       "assertion_status": "reviewed"
@@ -125391,7 +125412,7 @@
       "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-BULK-EDIT",
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 130
+        "line": 149
       },
       "detail": "The exact browser case passed on the first attempt in the retained JUnit result.",
       "assertion_status": null,
@@ -125491,7 +125512,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 115
+        "line": 134
       },
       "detail": "The rendered form submits both synthetic IDs and a nonexistent client option through the live POST. The resulting HTTP 400 ERROR envelope matches the validation contract. The error toast contains exactly its description, the form retains the selection, and the same tab and search remain active with no refresh request. Authorized account/view requests read the original client for both IDs after rejection.",
       "assertion_status": "reviewed"
@@ -125507,7 +125528,7 @@
       "run_id": "RUN-UI-WRITE-BULK-EDIT-VALIDATION-GREEN",
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 115
+        "line": 134
       },
       "detail": "The rejection case passed on its first attempt in the post-fix WRITE run.",
       "assertion_status": null,
@@ -125515,6 +125536,94 @@
       "case_titles": [
         "bulk Account Manager edit shows a validation rejection and preserves selected accounts"
       ]
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-SAVE-OK-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "cf671c103819bb76dee43977a4f8840f202797d5",
+      "test_id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-UPDATES-SELECTED-ACCOUNTS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
+        "line": 80
+      },
+      "detail": "The browser clicks the rendered selection menu control and asserts its grid binding. The live form-opening action uses GET with both selected IDs as items[] and isAjax=1. HTTP 200 returns an OK envelope containing the bulk-edit form. The visible popup form retains both IDs and renders the appMgmt/save submit hook for accountManager/saveBulkEdit.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-SAVE-OK-RUN",
+      "type": "local_test_execution",
+      "commit": "cf671c103819bb76dee43977a4f8840f202797d5",
+      "test_id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-UPDATES-SELECTED-ACCOUNTS",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-BULK-EDIT-OPEN",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
+        "line": 80
+      },
+      "detail": "The case verified the form-opening assertions on its first attempt in the retained browser run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Account Manager edit updates the selected accounts and refreshes the active tab"
+      ]
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-SAVE-REJECTION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "cf671c103819bb76dee43977a4f8840f202797d5",
+      "test_id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
+        "line": 80
+      },
+      "detail": "The browser clicks the rendered selection menu control and asserts its grid binding. The live form-opening action uses GET with both selected IDs as items[] and isAjax=1. HTTP 200 returns an OK envelope containing the bulk-edit form. The visible popup form retains both IDs and renders the appMgmt/save submit hook for accountManager/saveBulkEdit.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-SAVE-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "cf671c103819bb76dee43977a4f8840f202797d5",
+      "test_id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-BULK-EDIT-OPEN",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
+        "line": 80
+      },
+      "detail": "The case verified the form-opening assertions on its first attempt in the retained browser run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Account Manager edit shows a validation rejection and preserves selected accounts"
+      ]
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-REJECTION-SCOPE",
+      "type": "source_inspection",
+      "commit": "cf671c103819bb76dee43977a4f8840f202797d5",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/AccountManager/BulkEditController.php",
+        "line": 83
+      },
+      "detail": "The controller has an explicit ACL denial and otherwise returns the form HTML. No separate business rejection contract is defined for the rendered GET.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -132399,22 +132508,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for accountManager/bulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "description": "Define a business rejection for the form-opening GET and its expected feedback and popup state. The controller ACL denial belongs to HTTP authorization coverage.",
       "blocking_ids": [],
       "security": false
     },
@@ -139350,6 +139449,40 @@
       "notes": "UI harness TypeScript check passed.",
       "artifact": null,
       "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNTMANAGER-BULK-EDIT-OPEN",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerBulkEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only WRITE selection on a fresh synthetic instance. Both cases verified the opening GET and rendered form before their existing save assertions. All 357 harness unit tests passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ubDOs0-20261204T193602Z/run-summary.json",
+      "commit": "cf671c103819bb76dee43977a4f8840f202797d5",
+      "external_run_id": "sp-ui-smoke.ubDOs0-20261204T193602Z",
+      "artifact_sha256": "eb752418a60af8316cafa470c264d27271fe53a6c2607075f651a303caf3a86f",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ubDOs0-20261204T193602Z/junit.xml",
+      "case_artifact_sha256": "c77160dbe303bcab12d3952df43dd68739ee59bfbfe024bde07d0387d7380892"
+    },
+    {
+      "id": "RUN-ACCOUNTMANAGER-BULK-EDIT-OPEN-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript check passed for the UI test harness.",
+      "artifact": null,
+      "commit": "cf671c103819bb76dee43977a4f8840f202797d5"
     }
   ],
   "unmapped_routes": [

@@ -517,7 +517,7 @@ No adequate successful response assertion was found for the exact GET route acco
 - Category and status — `add_php_integration_test`, `open`
 - Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT
 - Traceability — REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, app/modules/web/Presenters/Helpers/Grid/AccountGrid.php, app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
@@ -1675,31 +1675,18 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountManager/bulkEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountManager/bulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT
-- Traceability — REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountManager/bulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountManager/bulkEdit
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Use the rendered control and assert dispatch, resulting UI and user feedback.
+Define a business rejection for the form-opening GET and its expected feedback and popup state. The controller ACL denial belongs to HTTP authorization coverage.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT
 - Traceability — REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, app/modules/web/Presenters/Helpers/Grid/AccountGrid.php, app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc, public/js/app-actions.js
 - Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Define a business rejection for the form-opening GET and its expected feedback and popup state. The controller ACL denial belongs to HTTP authorization coverage. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for eventlog/clear
 
@@ -3416,7 +3403,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT
 - Traceability — REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, app/modules/web/Presenters/Helpers/Grid/AccountGrid.php, app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
