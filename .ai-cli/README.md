@@ -25,9 +25,10 @@ This sets:
 - `PHP_BIN="$AI_CLI_ROOT/bin/php"` — **always use `$PHP_BIN`, never bare `php`** (runs PHP in Docker)
 - `PHP_IMAGE` — PHP image to run (default `php-testing-composer:latest`)
 - `AI_CLI_ROOT`, `AI_CLI_LOG_DIR`
-- strict mode: `set -euo pipefail`
+- strict mode in noninteractive shells: `set -euo pipefail`
 
-Verify:
+Sourcing exports configuration without probing tools. Check the tools needed
+for the task on demand.
 
 ```sh
 "$GH_BIN" --version
@@ -38,11 +39,16 @@ Verify:
 
 ```sh
 .ai-cli/bin/ai-run --timeout 60 -- "$GH_BIN" issue list --state open --limit 10
-.ai-cli/bin/ai-run -- "$GH_BIN" issue view 1 --comments
+.ai-cli/bin/ai-run --log -- "$GH_BIN" issue view 1 --comments
 ```
 
-`ai-run` adds: timeout (default 120s), timestamped log to `.ai-cli/logs/`,
-exit-code echo, no interactive prompts.
+`ai-run` enforces a timeout (120 seconds by default) and returns the command's
+exit status. By default, stdout and stderr go directly to the caller. Use
+`--log` before `--` to combine both streams and save a timestamped copy
+with the exit status in `.ai-cli/logs/`. Enable it only for commands whose
+output is safe to retain.
+
+Run the runner regression checks with `bash tests/ai-cli-run.sh`.
 
 ## 3. Use templates, don't improvise
 
@@ -106,12 +112,14 @@ source .ai-cli/env.sh
   for coverage runs. `tests/phpunit.xml` asks for coverage, so pass
   `--no-coverage` (as CI does) or `XDEBUG_MODE=coverage` to get a clean exit.
 - `PHP_IMAGE` overrides the image.
+- Each invocation uses the local image with `docker run --rm --pull=never`.
+  Docker reports a missing image directly.
 - Never prefix commands with `php`, `vendor/bin/...` directly, or composer
   scripts that shell out to `php`: use `"$PHP_BIN" <script>` so the container
   PHP is the interpreter.
 
-If Docker is available on the host but the sandbox cannot access it, the
-wrapper may report that Docker or the PHP image is missing. Retry the same
+If Docker is available on the host but the sandbox cannot access it, Docker
+may report a permissions or connection error. Retry the same
 approved PHP wrapper command with the execution tool's elevated sandbox
 permissions (for Codex, `sandbox_permissions: "require_escalated"`). This
 still runs PHP in the ephemeral container. Verify access before concluding
