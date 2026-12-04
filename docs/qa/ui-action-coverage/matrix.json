@@ -2988,6 +2988,41 @@
         "UI-NEW-PASSWORD-COMPLEXITY-B-CONTROL"
       ],
       "kind": "client"
+    },
+    {
+      "id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE",
+      "parent_inventory_id": null,
+      "module": "shared",
+      "context": "Security manager New Public Link form submission",
+      "handler": "appMgmt.save via tabs.save",
+      "acl": "Completed session, valid CSRF token, PUBLICLINK_CREATE, Account visibility and ACCOUNT_VIEW_PASS",
+      "success": "HTTP 200, OK, Link created and null data",
+      "failure": "JSON ERROR on validation or business rejection",
+      "priority": "P3",
+      "historical_status": null,
+      "original": null,
+      "sources": [
+        {
+          "path": "app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php",
+          "line": 177
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/public_link.inc",
+          "line": 47
+        },
+        {
+          "path": "app/modules/web/Controllers/PublicLink/CreateController.php",
+          "line": 68
+        },
+        {
+          "path": "public/js/app-actions.js",
+          "line": 1953
+        }
+      ],
+      "binding_ids": [
+        "UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE"
+      ],
+      "kind": "configuration"
     }
   ],
   "bindings": [
@@ -9152,6 +9187,39 @@
       "success": "Open the password complexity dialog.",
       "failure": null,
       "cancellation": null
+    },
+    {
+      "id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE",
+      "interaction_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE",
+      "trigger": "form#frmPublickLink[data-action-route=\"publicLink/saveCreate\"]",
+      "event": "submit",
+      "context": "Security manager New Public Link form submission",
+      "handler": "appMgmt.save via tabs.save",
+      "backend_action_ids": [
+        "ACT-POST-PUBLICLINK-SAVECREATE"
+      ],
+      "sources": [
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/public_link.inc",
+          "line": 47
+        },
+        {
+          "path": "app/modules/web/Controllers/PublicLink/CreateController.php",
+          "line": 68
+        },
+        {
+          "path": "public/js/app-actions.js",
+          "line": 1953
+        }
+      ],
+      "observed_at_runtime": null,
+      "preconditions": "Completed session, valid CSRF token, PUBLICLINK_CREATE, Account visibility and ACCOUNT_VIEW_PASS",
+      "request_sequence": [
+        "POST publicLink/saveCreate"
+      ],
+      "success": "HTTP 200, OK, Link created and null data",
+      "failure": "JSON ERROR on validation or business rejection",
+      "cancellation": null
     }
   ],
   "backend_actions": [
@@ -13756,6 +13824,40 @@
       ],
       "observed_use_case_receivers": [],
       "parameter_observation_scope": "Literal controller source. Inherited code, DTO helpers and middleware may add requirements."
+    },
+    {
+      "id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "route": "publicLink/saveCreate",
+      "http_method": "POST",
+      "controller": "SP\\Modules\\Web\\Controllers\\PublicLink\\SaveCreateController::saveCreateAction",
+      "source": {
+        "path": "app/modules/web/Controllers/PublicLink/SaveCreateController.php",
+        "line": 51
+      },
+      "route_parameters": [],
+      "request_fields": [
+        "accountId",
+        "notify"
+      ],
+      "response_type": "JSON",
+      "authorization": "Completed session, valid CSRF token, PUBLICLINK_CREATE, Account visibility and ACCOUNT_VIEW_PASS",
+      "mutation": true,
+      "service": "PublicLinkService",
+      "audit_effects": [
+        "create.publicLink"
+      ],
+      "persistence_effect": "Insert one PublicLink row for the Account and creator.",
+      "observed_acl_checks": [
+        "PUBLICLINK_CREATE"
+      ],
+      "observed_envelope_factories": [
+        "error",
+        "ok"
+      ],
+      "observed_use_case_receivers": [
+        "createPublicLinkUseCase"
+      ],
+      "parameter_observation_scope": "Controller and PublicLinkForm source. The form reads accountId and an optional notify flag."
     }
   ],
   "scenarios": [
@@ -27238,6 +27340,96 @@
       "expected_outcome": "Concurrent credential rotation waits for active account creation; a stale write is rejected and independently verified absent.",
       "applicability": "applicable",
       "rationale": null
+    },
+    {
+      "id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-AUTHORIZATION",
+      "interaction_id": null,
+      "binding_id": null,
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "authorization",
+      "expected_outcome": "The POST returns the session envelope for anonymous and incomplete sessions. It checks creation permission, password-view permission and Account visibility, and returns HTTP 500 with the invalid-token error when a logged-in request omits CSRF.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-REJECTION",
+      "interaction_id": null,
+      "binding_id": null,
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "rejection",
+      "expected_outcome": "A form POST without accountId returns HTTP 200, ERROR, An account is needed and null data. A missing Account returns the Account-denied envelope, and a duplicate returns Link already created with null data.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS",
+      "interaction_id": null,
+      "binding_id": null,
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "success",
+      "expected_outcome": "The authorized form POST returns HTTP 200, OK, Link created and null data. Separate SQL confirms that the requested Account link was inserted.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE",
+      "interaction_id": null,
+      "binding_id": null,
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "persistence",
+      "expected_outcome": "A separate PDO connection confirms exactly one new row with the requested Account and creator, Account link type, selected notify flag, configured expiry and view limit, zero views, generated hash and a stored payload. Existing links and Accounts are unchanged.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-PRESERVATION",
+      "interaction_id": null,
+      "binding_id": null,
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "preservation",
+      "expected_outcome": "Independent SQL snapshots confirm that session, CSRF, permission, Account, missing-field and duplicate rejections preserve all PublicLink, Account and EventLog rows.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-AUDIT",
+      "interaction_id": null,
+      "binding_id": null,
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "audit",
+      "expected_outcome": "Independent SQL confirms one new INFO create.publicLink event with the actor ID and login and a null description. Earlier audit rows remain intact, and rejected requests append no audit rows.",
+      "applicability": "applicable",
+      "rationale": null
+    },
+    {
+      "id": "SCN-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-SUCCESS",
+      "interaction_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE",
+      "binding_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE",
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "success",
+      "expected_outcome": null,
+      "applicability": "excluded",
+      "rationale": "ADR-0012 excludes public links from browser workflow verification pending a separate maintainer decision and security review."
+    },
+    {
+      "id": "SCN-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-REJECTION",
+      "interaction_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE",
+      "binding_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE",
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "rejection",
+      "expected_outcome": null,
+      "applicability": "excluded",
+      "rationale": "ADR-0012 excludes public links from browser workflow verification pending a separate maintainer decision and security review."
+    },
+    {
+      "id": "SCN-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-READ-BACK",
+      "interaction_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE",
+      "binding_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE",
+      "backend_action_id": "ACT-POST-PUBLICLINK-SAVECREATE",
+      "category": "read_back",
+      "expected_outcome": null,
+      "applicability": "excluded",
+      "rationale": "ADR-0012 excludes public links from browser workflow verification pending a separate maintainer decision and security review."
     }
   ],
   "verification_requirements": [
@@ -52317,6 +52509,156 @@
         "EV-TEST-MASTERPASSWORDCONCURRENTWRITETEST-PHP-TESTWEBACCOUNTWRITEHOLDSLOCKUNTILCONTROLLERCOMPLETES-CURRENT"
       ],
       "gap_ids": []
+    },
+    {
+      "id": "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+      "scenario_id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-AUTHORIZATION",
+      "layer": "php_http",
+      "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS"
+      ],
+      "evidence_ids": [
+        "EV-PUBLIC-LINK-SAVECREATE-POST-AUTHORIZATION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-AUTHORIZATION-PHP-HTTP-20261204-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
+    },
+    {
+      "id": "REQ-ACT-POST-PUBLICLINK-SAVECREATE-REJECTION-PHP-HTTP",
+      "scenario_id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-REJECTION",
+      "layer": "php_http",
+      "assertion": "Assert the applicable validation or business rejection and its response shape.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS"
+      ],
+      "evidence_ids": [
+        "EV-PUBLIC-LINK-SAVECREATE-POST-REJECTION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-REJECTION-PHP-HTTP-20261204-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
+    },
+    {
+      "id": "REQ-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS-PHP-HTTP",
+      "scenario_id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS",
+      "layer": "php_http",
+      "assertion": "Assert the response contract and action-specific observable result.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID"
+      ],
+      "evidence_ids": [
+        "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204-RUN",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204-PRIOR",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204-PRIOR-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
+    },
+    {
+      "id": "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB",
+      "scenario_id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE",
+      "layer": "php_db",
+      "assertion": "Read authoritative state independently after success; verify persistence and related state.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID"
+      ],
+      "evidence_ids": [
+        "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204-RUN",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204-PRIOR",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204-PRIOR-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
+    },
+    {
+      "id": "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PRESERVATION-PHP-DB",
+      "scenario_id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-PRESERVATION",
+      "layer": "php_db",
+      "assertion": "Compare independent state before and after server rejection, including unintended writes.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS"
+      ],
+      "evidence_ids": [
+        "EV-PUBLIC-LINK-SAVECREATE-POST-PRESERVATION-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-PRESERVATION-PHP-DB-20261204-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
+    },
+    {
+      "id": "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUDIT-PHP-DB",
+      "scenario_id": "SCN-ACT-POST-PUBLICLINK-SAVECREATE-AUDIT",
+      "layer": "php_db",
+      "assertion": "Where the action is required to emit an event, assert the event and its scope.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS"
+      ],
+      "evidence_ids": [
+        "EV-PUBLIC-LINK-SAVECREATE-POST-AUDIT-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-SAVECREATE-POST-AUDIT-PHP-DB-20261204-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
+    },
+    {
+      "id": "REQ-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-SUCCESS-BROWSER-WIRING",
+      "scenario_id": "SCN-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-SUCCESS",
+      "layer": "browser_wiring",
+      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "applicability": "excluded",
+      "assessment_status": "excluded",
+      "execution_status": "not_run",
+      "test_ids": [],
+      "evidence_ids": [],
+      "gap_ids": []
+    },
+    {
+      "id": "REQ-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-REJECTION-BROWSER-WIRING",
+      "scenario_id": "SCN-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-REJECTION",
+      "layer": "browser_wiring",
+      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "applicability": "excluded",
+      "assessment_status": "excluded",
+      "execution_status": "not_run",
+      "test_ids": [],
+      "evidence_ids": [],
+      "gap_ids": []
+    },
+    {
+      "id": "REQ-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-READ-BACK-BROWSER-WRITE",
+      "scenario_id": "SCN-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE-READ-BACK",
+      "layer": "browser_write",
+      "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
+      "applicability": "excluded",
+      "assessment_status": "excluded",
+      "execution_status": "not_run",
+      "test_ids": [],
+      "evidence_ids": [],
+      "gap_ids": []
     }
   ],
   "tests": [
@@ -58606,14 +58948,16 @@
       },
       "case": "saveCreateAndSaveCreateFromAccountPersistWithCreatorUserId",
       "layer": "php_http",
-      "assertions": "Authorized GET reaches the link creation action and asserts the application success envelope. Independent SQL verifies the row and creator identity after the GET creation action.",
+      "assertions": "Authorized GET reaches the link creation action and asserts the application success envelope. Independent SQL verifies the row and creator identity after the GET creation action. The same case dispatches POST publicLink/saveCreate and independently confirms the matching row and creator.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP",
-        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB"
       ]
     },
     {
@@ -62014,6 +62358,28 @@
         "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 571
+      },
+      "case": "publicLinkPostCreationValidatesPersistsAndAudits",
+      "layer": "php_http",
+      "assertions": "Routed form POST asserts session, CSRF, profile permission and Account constraints, form validation, duplicate rejection and the exact success envelope. Independent SQL reads verify the new link, preserved rows after rejection and one persisted creation audit event.",
+      "mocking": "Synthetic session and logging configuration. Real Web routing, ACL, CSRF handler, form validation, repositories and event logger backed by disposable MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -122046,6 +122412,294 @@
       "case_titles": [
         "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests"
       ]
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 625
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-AUTHORIZATION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The POST returns the session envelope for anonymous and incomplete sessions. It checks creation permission, password-view permission and Account visibility, and returns HTTP 500 with the invalid-token error when a logged-in request omits CSRF.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 625
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-AUTHORIZATION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SAVECREATE-POST-20261204",
+      "detail": "The exact routed POST case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "publicLinkPostCreationValidatesPersistsAndAudits"
+      ]
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 633
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-REJECTION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A form POST without accountId returns HTTP 200, ERROR, An account is needed and null data. A missing Account returns the Account-denied envelope, and a duplicate returns Link already created with null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 633
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-REJECTION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SAVECREATE-POST-20261204",
+      "detail": "The exact routed POST case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "publicLinkPostCreationValidatesPersistsAndAudits"
+      ]
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 645
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The authorized form POST returns HTTP 200, OK, Link created and null data. Separate SQL confirms that the requested Account link was inserted.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 645
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SAVECREATE-POST-20261204",
+      "detail": "The exact routed POST case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "publicLinkPostCreationValidatesPersistsAndAudits"
+      ]
+    },
+    {
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204-PRIOR",
+      "type": "source_inspection",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 88
+      },
+      "detail": "The mixed-method case explicitly dispatches POST publicLink/saveCreate, checks Link created and reads the POST-created Account link and creator through SQL.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-SUCCESS-PHP-HTTP-20261204-PRIOR-RUN",
+      "type": "local_test_execution",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-MARIADB-MODULES",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 88
+      },
+      "detail": "Exact case match in the retained modules JUnit artifact.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCreateAndSaveCreateFromAccountPersistWithCreatorUserId"
+      ]
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 647
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A separate PDO connection confirms exactly one new row with the requested Account and creator, Account link type, selected notify flag, configured expiry and view limit, zero views, generated hash and a stored payload. Existing links and Accounts are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 647
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SAVECREATE-POST-20261204",
+      "detail": "The exact routed POST case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "publicLinkPostCreationValidatesPersistsAndAudits"
+      ]
+    },
+    {
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204-PRIOR",
+      "type": "source_inspection",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 88
+      },
+      "detail": "The mixed-method case explicitly dispatches POST publicLink/saveCreate, checks Link created and reads the POST-created Account link and creator through SQL.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-PERSISTENCE-PHP-DB-20261204-PRIOR-RUN",
+      "type": "local_test_execution",
+      "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-MARIADB-MODULES",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 88
+      },
+      "detail": "Exact case match in the retained modules JUnit artifact.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCreateAndSaveCreateFromAccountPersistWithCreatorUserId"
+      ]
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 638
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-PRESERVATION-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent SQL snapshots confirm that session, CSRF, permission, Account, missing-field and duplicate rejections preserve all PublicLink, Account and EventLog rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 638
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-PRESERVATION-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SAVECREATE-POST-20261204",
+      "detail": "The exact routed POST case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "publicLinkPostCreationValidatesPersistsAndAudits"
+      ]
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 664
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-AUDIT-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent SQL confirms one new INFO create.publicLink event with the actor ID and login and a null description. Earlier audit rows remain intact, and rejected requests append no audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
+      "requirement_ids": [
+        "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 664
+      },
+      "id": "EV-PUBLIC-LINK-SAVECREATE-POST-AUDIT-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SAVECREATE-POST-20261204",
+      "detail": "The exact routed POST case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "publicLinkPostCreationValidatesPersistsAndAudits"
+      ]
     }
   ],
   "gaps": [
@@ -130947,6 +131601,16 @@
       ],
       "authority": "docs/adr/0012-ui-interaction-coverage.md",
       "reason": "Configuration-dependent or credential-related surface. Preserve the maintainer review boundary."
+    },
+    {
+      "id": "EX-UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE",
+      "binding_id": "UI-NEW-PUBLICLINK-GRID-SAVECREATE-B-PUBLICLINK-SAVECREATE",
+      "layers": [
+        "browser_wiring",
+        "browser_write"
+      ],
+      "authority": "docs/adr/0012-ui-interaction-coverage.md",
+      "reason": "ADR-0012 excludes public links from browser workflow verification pending a separate maintainer decision and security review."
     }
   ],
   "reconciliation": [
@@ -132973,6 +133637,32 @@
         {
           "path": "app/modules/web/Presenters/Helpers/Grid/FileGrid.php",
           "line": 203
+        }
+      ]
+    },
+    {
+      "id": "REC-UI-NEW-PUBLICLINK-GRID-SAVECREATE",
+      "interaction_ids": [
+        "UI-NEW-PUBLICLINK-GRID-SAVECREATE"
+      ],
+      "classification": "new",
+      "detail": "Source review maps the former unmatched POST to the New Public Link form. CreateController assigns its route, and appMgmt.save uses tabs.save to POST the form. Verification covers the routed PHP and database boundaries.",
+      "sources": [
+        {
+          "path": "app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php",
+          "line": 177
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/public_link.inc",
+          "line": 47
+        },
+        {
+          "path": "app/modules/web/Controllers/PublicLink/CreateController.php",
+          "line": 68
+        },
+        {
+          "path": "public/js/app-actions.js",
+          "line": 1953
         }
       ]
     }
@@ -135270,6 +135960,22 @@
       "artifact": ".ai-cli/logs/20261204T165612Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "cedc7dd9ffc01aa48d4665a1a966dffdde444a9d7527a3d26afd32afdc60c971",
       "commit": "166bc30da0fba0eb6877c79cd402eb2bb781dc6b"
+    },
+    {
+      "id": "RUN-PUBLIC-LINK-SAVECREATE-POST-20261204",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'publicLinkPostCreationValidatesPersistsAndAudits|accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests' tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The routed POST creation case and GET regression passed against disposable synthetic MariaDB 10.3, with 128 assertions and two PHPUnit notices. Verified removal of the fixture container and anonymous volume and release of its loopback port.",
+      "artifact": ".ai-cli/logs/20261204T170043Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "1d2375ca734f225a94ea07311f50a7ce887d4f11e86c4446e557bddf2f0c66e6",
+      "commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
     }
   ],
   "unmapped_routes": [
@@ -135429,16 +136135,6 @@
       "source": {
         "path": "app/modules/web/Controllers/PublicLink/EditController.php",
         "line": 60
-      },
-      "classification": "unclassified",
-      "reason": "No mapped direct user binding. Review direct entry, follow-up or internal calling context."
-    },
-    {
-      "id": "ROUTE-PUBLICLINK-SAVECREATE",
-      "route": "publicLink/saveCreate",
-      "source": {
-        "path": "app/modules/web/Controllers/PublicLink/SaveCreateController.php",
-        "line": 51
       },
       "classification": "unclassified",
       "reason": "No mapped direct user binding. Review direct entry, follow-up or internal calling context."

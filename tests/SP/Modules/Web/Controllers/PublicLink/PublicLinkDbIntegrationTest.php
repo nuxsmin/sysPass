@@ -564,6 +564,17 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests(): void
     {
+        $this->verifyPublicLinkCreation('get', 'create.publicLink.account');
+    }
+
+    #[Test]
+    public function publicLinkPostCreationValidatesPersistsAndAudits(): void
+    {
+        $this->verifyPublicLinkCreation('post', 'create.publicLink');
+    }
+
+    private function verifyPublicLinkCreation(string $method, string $eventAction): void
+    {
         $pdo = getDbHandler()->getConnection();
         $pdo->exec('TRUNCATE TABLE PublicLink');
         // Account 2 inherits its password from Account 1.
@@ -581,21 +592,26 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
 
         $config = self::createConfiguredStub(ConfigDataInterface::class, array_replace($this->getConfigData(), [
             'isLogEnabled' => true,
-            'getLogEvents' => ['create.publicLink.account'],
+            'getLogEvents' => [$eventAction],
         ]));
         $configFile = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $config]);
-        $dispatch = fn(int $accountId, array $actor) => $this->dispatch(
-            'get',
-            'publicLink/saveCreateFromAccount/' . $accountId . '/1',
-            [],
-            [],
-            $actor + [
+        $isPost = $method === 'post';
+        $dispatch = function (?int $accountId, array $actor, bool $sendToken = true) use (
+            $method, $isPost, $configFile, $config, $token
+        ): array {
+            $route = $isPost ? 'publicLink/saveCreate' : 'publicLink/saveCreateFromAccount/' . $accountId . '/1';
+            $post = $isPost && $accountId !== null ? ['accountId' => (string) $accountId, 'notify' => 'on'] : [];
+
+            return $this->dispatch($method, $route, [], $post, $actor + [
                 ConfigFileService::class => $configFile,
                 ConfigDataInterface::class => $config,
                 CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
-            ],
-            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_X_CSRF' => $token]
-        );
+            ], [
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+                'HTTP_X_CSRF' => $sendToken ? $token : '',
+            ]);
+        };
 
         $reader = getDbHandler()->getConnection();
         $readLinks = static fn() => $reader->query('SELECT * FROM PublicLink ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
@@ -606,15 +622,20 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         $auditBefore = $readAudit();
 
         $accountDenied = "You don't have permission to access this account";
-        foreach ([
-            [2, [Context::class => $this->getUnauthenticatedContext()], 10, 'Session not started or timed out'],
-            [2, $incomplete, 10, 'Session not started or timed out'],
-            [2, $noCreate, 'ERROR', self::DENIED_OP],
-            [2, $noPasswordView, 'ERROR', $accountDenied],
-            [3, $creator, 'ERROR', $accountDenied],
-            [$missingAccountId, $creator, 'ERROR', $accountDenied],
-        ] as [$accountId, $actor, $status, $message]) {
-            self::assertActionResponse($dispatch($accountId, $actor), 200, $message, $status);
+        $rejections = [
+            [2, [Context::class => $this->getUnauthenticatedContext()], true, 200, 10, 'Session not started or timed out'],
+            [2, $incomplete, true, 200, 10, 'Session not started or timed out'],
+            [2, $noCreate, true, 200, 'ERROR', self::DENIED_OP],
+            [2, $noPasswordView, true, 200, 'ERROR', $accountDenied],
+            [3, $creator, true, 200, 'ERROR', $accountDenied],
+            [$missingAccountId, $creator, true, 200, 'ERROR', $accountDenied],
+        ];
+        if ($isPost) {
+            $rejections[] = [null, $creator, true, 200, 'ERROR', 'An account is needed'];
+            $rejections[] = [2, $creator, false, 500, 'ERROR', 'Invalid request token'];
+        }
+        foreach ($rejections as [$accountId, $actor, $sendToken, $httpCode, $status, $message]) {
+            self::assertActionResponse($dispatch($accountId, $actor, $sendToken), $httpCode, $message, $status);
             self::assertTrue($linksBefore === $readLinks(), 'Rejected creation must preserve all links');
             self::assertTrue($accountsBefore === $readAccounts(), 'Rejected creation must preserve accounts');
             self::assertTrue($auditBefore === $readAudit(), 'Rejected creation must preserve audit rows');
@@ -645,7 +666,7 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue($auditBefore === array_slice($auditAfter, 0, count($auditBefore)), 'Existing audit rows must be unchanged');
         $event = $auditAfter[count($auditBefore)];
         self::assertTrue(
-            $event['action'] === 'create.publicLink.account' && (int) $event['userId'] === $user->id
+            $event['action'] === $eventAction && (int) $event['userId'] === $user->id
             && $event['login'] === $user->login && $event['level'] === 'INFO' && $event['description'] === null,
             'Account link creation audit must identify the action and actor without link data'
         );
