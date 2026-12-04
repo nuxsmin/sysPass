@@ -510,19 +510,6 @@ Assert the response contract and action-specific observable result. Verifies ide
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Verifies identical generic denial responses across unavailable or concealed resources. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountHistoryManager/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short. Assert the applicable validation or business rejection and its response shape.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW, UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION
-- Traceability — REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountHistoryManager/DeleteController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php
-- Blockers — —
-- Acceptance — Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short. Assert the applicable validation or business rejection and its response shape. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-ACCOUNT-SAVECOPY-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveCopy
 
 Resolve the exact missing evidence described for this scenario.

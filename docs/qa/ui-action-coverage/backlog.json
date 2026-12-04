@@ -2302,69 +2302,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for accountHistoryManager/delete",
-    "description": "Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short. Assert the applicable validation or business rejection and its response shape.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ACC-HISTORY-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW",
-      "UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTHISTORYMANAGER-DELETE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION",
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION",
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
-      "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-RUN",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
-      "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-CURRENT",
-      "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-DELETESINGLE",
-      "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-DELETESINGLE-CURRENT"
-    ],
-    "missing": "Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short. Assert the applicable validation or business rejection and its response shape.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountHistoryManager/DeleteController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short.",
-      "Assert the applicable validation or business rejection and its response shape.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-ACCOUNT-SAVECOPY-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, rejection, success for account/saveCopy",

@@ -648,61 +648,82 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $pdo->prepare('INSERT INTO CustomFieldData (itemId, moduleId, definitionId, data, `key`) VALUES (?, ?, 1, ?, NULL)')
             ->execute([$ownLiveHist1, AclActionsInterface::ACCOUNT_HISTORY_VIEW, 'cf-snap-1']);
 
-        // 1. User lacking ACCOUNTMGR_HISTORY_DELETE is denied
-        $unprivRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $ownLiveHist1, $noMgrUser, $noMgrProfile);
-        $this->assertJsonDenied($unprivRes, self::DENIED_OP);
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $ownLiveHist1));
+        $before = $this->accountStateDigest();
+        $rowRoute = 'accountHistoryManager/delete/' . $ownLiveHist1;
+        $selectionRoute = 'accountHistoryManager/delete';
+        foreach ([$rowRoute => [], $selectionRoute => ['items' => [$ownLiveHist1]]] as $route => $query) {
+            foreach ([false, true] as $loggedIn) {
+                $response = $this->dispatch(
+                    'get',
+                    $route,
+                    $query,
+                    [],
+                    [Context::class => $this->buildSessionContext($mgrUser, $mgrProfile, $loggedIn, false)],
+                    ['HTTP_ACCEPT' => 'application/json']
+                );
+                self::assertSame(200, $response['code']);
+                self::assertTrue(json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR) === [
+                    'status' => 10,
+                    'description' => 'Session not started or timed out',
+                    'data' => [],
+                    'messages' => [],
+                ], 'History deletion must require a completed session');
+                self::assertTrue(hash_equals($before, $this->accountStateDigest()), 'Session rejection must preserve account-related state');
+            }
+        }
 
-        // 2. Manager cannot delete other user's private or read-only live history (single or batch)
+        // A completed session still needs the history deletion action and edit access to each account.
+        $unprivRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $ownLiveHist1, $noMgrUser, $noMgrProfile);
+        $this->assertHistoryDeletionResponse($unprivRes, 200, 'ERROR', self::DENIED_OP);
+        $unprivSelection = $this->dispatchAsUser('get', $selectionRoute, $noMgrUser, $noMgrProfile, ['items' => [$ownLiveHist1]]);
+        $this->assertHistoryDeletionResponse($unprivSelection, 200, 'ERROR', self::DENIED_OP);
+
+        $hint = 'Please contact to the administrator';
         $crossPrivRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $otherPrivHist, $mgrUser, $mgrProfile);
-        $crossPrivJson = $this->decodeJson($crossPrivRes['body']);
-        self::assertSame('ERROR', $crossPrivJson['status'] ?? null);
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $otherPrivHist));
+        $this->assertHistoryDeletionResponse($crossPrivRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
 
         $roRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $roHist, $mgrUser, $mgrProfile);
-        $roJson = $this->decodeJson($roRes['body']);
-        self::assertSame('ERROR', $roJson['status'] ?? null);
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $roHist));
+        $this->assertHistoryDeletionResponse($roRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
+        self::assertTrue(hash_equals($before, $this->accountStateDigest()), 'Denied row deletes must preserve account-related state');
 
-        // 3. Batch containing valid + unauthorized/missing ID rolls back EVERYTHING (all-or-none)
         $mixedBatchRes = $this->dispatchAsUser(
-            'post',
-            'accountHistoryManager/delete',
+            'get',
+            $selectionRoute,
             $mgrUser,
             $mgrProfile,
-            [],
             ['items' => [$ownLiveHist1, $ownLiveHist1, $otherPrivHist]]
         );
-        $mixedBatchJson = $this->decodeJson($mixedBatchRes['body']);
-        self::assertSame('ERROR', $mixedBatchJson['status'] ?? null);
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $ownLiveHist1));
+        $this->assertHistoryDeletionResponse($mixedBatchRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
+        self::assertTrue(hash_equals($before, $this->accountStateDigest()), 'A denied selection must preserve all account-related state');
 
-        // 4. For a deleted Account, cannot delete its isDeleted=1 snapshot while older modify history remains, unless ALL remaining history is in the same batch
+        $missingId = (int)$this->fetchValue('SELECT MAX(id) + 1 FROM AccountHistory');
+        $missing = $this->dispatchAsUser('get', $selectionRoute, $mgrUser, $mgrProfile, ['items' => [$ownLiveHist1, $missingId]]);
+        $this->assertHistoryDeletionResponse($missing, 500, 'ERROR', "Error while retrieving account's data");
+        self::assertTrue(hash_equals($before, $this->accountStateDigest()), 'A selection with a missing ID must preserve all account-related state');
+
+        // Preserve the authorization snapshot until all remaining history is selected.
         $delModHist = $this->seedAccountHistory($pdo, null, 9301, 'Del Mod Hist', $mgrUser->id, 5, 'pm', 1, 0);
         $delSnapHist = $this->seedAccountHistory($pdo, null, 9301, 'Del Snap Hist', $mgrUser->id, 5, 'pd', 0, 1);
+        $beforeSnapshots = $this->accountStateDigest();
 
         $singleSnapRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $delSnapHist, $mgrUser, $mgrProfile);
-        $singleSnapJson = $this->decodeJson($singleSnapRes['body']);
-        self::assertSame('ERROR', $singleSnapJson['status'] ?? null);
-        self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $delSnapHist));
+        $this->assertHistoryDeletionResponse($singleSnapRes, 500, 'ERROR', 'Error while deleting the account');
+        $snapSelection = $this->dispatchAsUser('get', $selectionRoute, $mgrUser, $mgrProfile, ['items' => [$delSnapHist]]);
+        $this->assertHistoryDeletionResponse($snapSelection, 500, 'ERROR', 'Error while deleting the account');
+        self::assertTrue(hash_equals($beforeSnapshots, $this->accountStateDigest()), 'Snapshot rejection must preserve both history rows and their related state');
 
-        // Deleting ALL remaining history of deleted Account 9301 together succeeds and removes last recovery snapshot with warning
         $batchAllDeleted = $this->dispatchAsUser(
-            'post',
-            'accountHistoryManager/delete',
+            'get',
+            $selectionRoute,
             $mgrUser,
             $mgrProfile,
-            [],
             ['items' => [$delModHist, $delSnapHist]]
         );
-        $batchAllJson = $this->decodeJson($batchAllDeleted['body']);
-        self::assertContains($batchAllJson['status'] ?? null, ['OK', 'WARNING']);
+        $this->assertHistoryDeletionResponse($batchAllDeleted, 200, 'OK', 'Accounts removed');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = 9301'));
 
-        // 5. Authorized delete removes live history row + its historical CF snapshot
-        $okDel = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $ownLiveHist1, $mgrUser, $mgrProfile);
-        $okDelJson = $this->decodeJson($okDel['body']);
-        self::assertContains($okDelJson['status'] ?? null, ['OK', 'WARNING']);
+        $okDel = $this->dispatchAsUser('get', $rowRoute, $mgrUser, $mgrProfile);
+        $this->assertHistoryDeletionResponse($okDel, 200, 'OK', 'Account removed');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $ownLiveHist1));
         self::assertSame(
             0,
@@ -711,6 +732,16 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             )
         );
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $ownLiveHist2));
+    }
+
+    private function assertHistoryDeletionResponse(array $response, int $code, string $status, string $description, ?string $data = null): void
+    {
+        self::assertSame($code, $response['code'], $description);
+        self::assertTrue(json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR) === [
+            'status' => $status,
+            'description' => $description,
+            'data' => $data,
+        ], 'Unexpected history deletion response for: ' . $description);
     }
 
     #[Test]
@@ -1156,8 +1187,12 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         );
     }
 
-    private function buildSessionContext(UserDto $user, ProfileData $profile): SessionContext
-    {
+    private function buildSessionContext(
+        UserDto $user,
+        ProfileData $profile,
+        bool $loggedIn = true,
+        bool $authCompleted = true
+    ): SessionContext {
         $sidStartTime = time();
         $vault = self::createStub(VaultInterface::class);
         $vault->method('getData')->willReturn(self::MASTER_PASS);
@@ -1166,8 +1201,8 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $transient = ['_masterpass' => self::MASTER_PASS];
 
         $context = self::createStub(SessionContext::class);
-        $context->method('isLoggedIn')->willReturn(true);
-        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('isLoggedIn')->willReturn($loggedIn);
+        $context->method('getAuthCompleted')->willReturn($authCompleted);
         $context->method('getUserData')->willReturn($user);
         $context->method('getUserProfile')->willReturn($profile);
         $context->method('getCSRF')->willReturn(null);

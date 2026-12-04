@@ -29820,7 +29820,7 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-DELETESINGLE",
@@ -29830,11 +29830,12 @@
         "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-DELETESINGLE",
         "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-DELETESINGLE-CURRENT",
         "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
-        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-RUN"
+        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-RUN",
+        "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-SUCCESS-20261204",
+        "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-SUCCESS-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9f028112a6fa93eebecffbb433b9aba648c735c9"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP",
@@ -29842,18 +29843,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-CURRENT",
+        "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-REJECTION-20261204",
+        "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-REJECTION-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9f028112a6fa93eebecffbb433b9aba648c735c9"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -29861,18 +29863,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
-        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-RUN"
+        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY-RUN",
+        "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-AUTHORIZATION-20261204",
+        "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-AUTHORIZATION-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9f028112a6fa93eebecffbb433b9aba648c735c9"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-PERSISTENCE-PHP-DB",
@@ -53057,11 +53060,11 @@
       "id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 492
+        "line": 627
       },
       "case": "accountHistoryManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity",
       "layer": "php_http",
-      "assertions": "Asserts rejection and database state for ACL and failed mixed selections, and checks deletion/snapshot retention. Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established.",
+      "assertions": "Routed row and selection GETs return the session-timeout JSON envelope for anonymous and incomplete sessions. A completed session without the history deletion action receives the operation-denied envelope. Private or read-only account history and a mixed selection containing a private row receive HTTP 403 with the account-denial text and hint. Independent state digests verify preservation. A GET selection containing a missing history ID returns HTTP 500 and the retrieval ERROR with null data. Row and selection GETs that would delete the only authorization snapshot while older history remains return HTTP 500 and the deletion ERROR with null data. Independent state digests verify preservation. A permitted row GET returns HTTP 200, OK, Account removed, and null data. Independent SQL verifies removal of the row and its historical custom field and preservation of sibling history. A permitted GET selection of all remaining history for a deleted account returns HTTP 200, OK, Accounts removed, and null data. Independent SQL verifies all selected history is gone.",
       "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -120167,6 +120170,114 @@
       "case_titles": [
         "notification select all submits only eligible rows and requires the current CSRF token"
       ]
+    },
+    {
+      "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 654
+      },
+      "id": "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-AUTHORIZATION-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Routed row and selection GETs return the session-timeout JSON envelope for anonymous and incomplete sessions. A completed session without the history deletion action receives the operation-denied envelope. Private or read-only account history and a mixed selection containing a private row receive HTTP 403 with the account-denial text and hint. Independent state digests verify preservation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 654
+      },
+      "id": "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-AUTHORIZATION-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-DELETE-GET-20261204",
+      "detail": "The exact routed case passed in the focused PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity"
+      ]
+    },
+    {
+      "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 699
+      },
+      "id": "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-REJECTION-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A GET selection containing a missing history ID returns HTTP 500 and the retrieval ERROR with null data. Row and selection GETs that would delete the only authorization snapshot while older history remains return HTTP 500 and the deletion ERROR with null data. Independent state digests verify preservation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 699
+      },
+      "id": "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-REJECTION-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-DELETE-GET-20261204",
+      "detail": "The exact routed case passed in the focused PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity"
+      ]
+    },
+    {
+      "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 715
+      },
+      "id": "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-SUCCESS-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A permitted row GET returns HTTP 200, OK, Account removed, and null data. Independent SQL verifies removal of the row and its historical custom field and preservation of sibling history. A permitted GET selection of all remaining history for a deleted account returns HTTP 200, OK, Accounts removed, and null data. Independent SQL verifies all selected history is gone.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERDELETEENFORCESACLSNAPSHOTRETENTIONANDBATCHATOMICITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 715
+      },
+      "id": "EV-ACCOUNT-HISTORY-MANAGER-DELETE-GET-SUCCESS-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-DELETE-GET-20261204",
+      "detail": "The exact routed case passed in the focused PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity"
+      ]
     }
   ],
   "gaps": [
@@ -121157,36 +121268,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Checks real scoped denial and SQL snapshot preservation. Successful GET row delete permits OK or WARNING and independently checks row absence, so the exact success envelope is only partially established. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -131260,6 +131341,28 @@
           "line": 216
         }
       ]
+    },
+    {
+      "id": "REC-ACCOUNT-HISTORY-MANAGER-DELETE-GET-20261204",
+      "interaction_ids": [
+        "UI-ACC-HISTORY-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "The routed PHPUnit case verifies completed-session, history-action and account-edit constraints, exact GET row and selection success responses, and state preservation on denial, missing history and retention rejection. Both successful responses report OK. The use-case inventory’s recovery-warning target remains open.",
+      "sources": [
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+          "line": 654
+        },
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+          "line": 699
+        },
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+          "line": 715
+        }
+      ]
     }
   ],
   "runs": [
@@ -133356,6 +133459,22 @@
       "artifact_sha256": "1eed824dd3de60cb1e164838783ec4dbd4f1a3073014b73e632b34bbf142e8c0",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.bzcGbS-20261204T144203Z/junit.xml",
       "case_artifact_sha256": "e6fd1922790601b12852de4f26df15407dbb800d37fa60856c908361c2508c35"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-DELETE-GET-20261204",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountHistory(ManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity|DeletePersistsAuditAndPreservesDeniedHistory)' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB fixture on the working tree at the recorded base commit. Two focused cases passed with 76 assertions and 2 PHPUnit notices. The deletion boundary case exercises GET for rows and selections. The existing audit case uses GET for row deletion and POST for selection deletion. Verified fixture removal.",
+      "artifact": ".ai-cli/logs/20261204T145342Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "0dce5d783eb2419a9c3d0a1be0ee6a39c682a7162cd50cfd2cc3dca63899614d",
+      "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9"
     }
   ],
   "unmapped_routes": [
