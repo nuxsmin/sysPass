@@ -97,6 +97,13 @@ class AccountManagerTest extends IntegrationTestCase
                 ['items' => [100, 200, 300]],
                 AclActionsInterface::ACCOUNTMGR_BULK_EDIT,
             ],
+            'bulkEditViewGet' => [
+                'accountManager/bulkEdit',
+                'get',
+                null,
+                ['items' => [100, 200, 300], 'isAjax' => '1'],
+                AclActionsInterface::ACCOUNTMGR_BULK_EDIT,
+            ],
             'deleteSingle' => [
                 'accountManager/delete/100',
                 'get',
@@ -132,7 +139,7 @@ class AccountManagerTest extends IntegrationTestCase
         string  $route,
         string  $method,
         ?string $serviceMethod,
-        array   $paramsPost,
+        array   $params,
         int     $deniedAction
     ): void {
         $acl = $this->createMock(AclInterface::class);
@@ -145,8 +152,12 @@ class AccountManagerTest extends IntegrationTestCase
             $accountService->expects(self::never())->method($serviceMethod);
         }
 
+        $query = ['r' => $route];
+        $request = $method === 'get'
+            ? self::buildRequest($method, 'index.php', $query + $params)
+            : self::buildRequest($method, 'index.php', $query, $params);
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $paramsPost),
+            $request,
             [
                 AclInterface::class => $acl,
                 AccountService::class => $accountService,
@@ -158,6 +169,31 @@ class AccountManagerTest extends IntegrationTestCase
         self::assertSame(200, $container->get(Response::class)->code());
         $this->expectOutputString(
             '{"status":"ERROR","description":"You don\'t have permission to do this operation","data":null}'
+        );
+    }
+
+    #[Test]
+    public function bulkEditWithoutSessionIsRejected(): void
+    {
+        $context = self::createStub(SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(false);
+        $context->method('getUserData')->willReturn($this->getUserDataDto());
+        $context->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $request = self::buildRequest(
+            'get',
+            'index.php',
+            ['r' => 'accountManager/bulkEdit', 'items' => [100], 'isAjax' => '1'],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [Context::class => $context]);
+        self::runApp($container);
+
+        self::assertSame(200, $container->get(Response::class)->code());
+        $this->expectOutputString(
+            '{"status":10,"description":"Session not started or timed out","data":[],"messages":[]}'
         );
     }
 

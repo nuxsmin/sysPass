@@ -2335,64 +2335,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNTMANAGER-BULKEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Authorization, success for accountManager/bulkEdit",
-    "description": "No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTMANAGER-BULKEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION",
-      "SCN-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP-3"
-    ],
-    "missing": "No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AccountManager/BulkEditController.php",
-      "app/modules/web/Presenters/Helpers/Grid/AccountGrid.php",
-      "app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate.",
-      "No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
     "title": "Authorization for authToken/create",

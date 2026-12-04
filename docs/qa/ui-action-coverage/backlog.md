@@ -508,19 +508,6 @@ Assert the response contract and action-specific observable result. Assert the a
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ACCOUNTMANAGER-BULKEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, success for accountManager/bulkEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT
-- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, app/modules/web/Presenters/Helpers/Grid/AccountGrid.php, app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate. No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for authToken/create
 
 Resolve the exact missing evidence described for this scenario.

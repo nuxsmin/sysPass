@@ -52,6 +52,7 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\autowire;
 use function DI\get;
@@ -932,11 +933,20 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $history = $this->seedAccountHistory($pdo, null, $target, 'Historical Target', $user->id, 5, 'synthetic-pass');
         $pdo->prepare('UPDATE AccountHistory SET clientId = ? WHERE id = ?')->execute([$clientId, $history]);
 
-        $form = $this->dispatchAsUser('post', 'accountManager/bulkEdit', $user, $profile, [], [
+        $form = $this->dispatchAsUser('get', 'accountManager/bulkEdit', $user, $profile, [
             'items' => [$target],
+            'isAjax' => '1',
         ]);
-        $formJson = $this->assertJsonOk($form);
-        self::assertStringNotContainsString('History Hidden Client', $formJson['data']['html'] ?? '');
+        self::assertSame(200, $form['code']);
+        $formJson = $this->assertJsonOk($form, '');
+        $markup = $formJson['data']['html'] ?? '';
+        $popup = (new Crawler($markup))->filterXPath('//div[@id="box-popup"]//form[@id="frmAccountBulkEdit"]');
+        self::assertSame('accountManager/saveBulkEdit', $popup->attr('data-action-route'));
+        self::assertSame((string)$target, $popup->filterXPath('.//input[@name="itemsId"]')->attr('value'));
+        $clients = $popup->filterXPath('.//select[@name="client_id"]');
+        self::assertCount(1, $clients->filterXPath('.//option[@value="1"]'));
+        self::assertCount(0, $clients->filterXPath('.//option[@value="' . $clientId . '"]'));
+        self::assertStringNotContainsString('History Hidden Client', $markup);
 
         $bulk = $this->dispatchAsUser('post', 'accountManager/saveBulkEdit', $user, $profile, [], [
             'itemsId' => (string)$target, 'client_id' => (string)$clientId, 'delete_history' => 'true',

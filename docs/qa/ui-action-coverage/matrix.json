@@ -12174,9 +12174,12 @@
         "line": 83
       },
       "route_parameters": [],
-      "request_fields": null,
+      "request_fields": [
+        "items[]",
+        "isAjax"
+      ],
       "response_type": "JSON",
-      "authorization": "`ACCOUNTMGR_BULK_EDIT`, `ACCOUNTMGR_DELETE`, `ACCOUNTMGR_HISTORY_DELETE`, `ACCOUNTMGR_HISTORY_RESTORE`; controllers `app/modules/web/Controllers/AccountManager/DeleteController.php:76-109` and `app/modules/web/Controllers/AccountHistoryManager/DeleteController.php:75-109`",
+      "authorization": "Requires a completed authenticated session and ACCOUNTMGR_BULK_EDIT. CLIENT permission controls access to the full client list; other users receive eligible clients.",
       "mutation": false,
       "service": null,
       "audit_effects": [
@@ -18377,7 +18380,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-BULKEDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 returns an OK Action envelope containing the bulk-edit form. The hidden itemsId carries the requested selection and the form targets accountManager/saveBulkEdit.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18397,7 +18400,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-BULKEDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A missing session returns the AJAX session-expired envelope. An authenticated user without ACCOUNTMGR_BULK_EDIT receives the operation-denied ERROR envelope. A permitted user without CLIENT permission receives eligible clients.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -36617,17 +36620,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP-3",
+        "EV-BULK-EDIT-GET-HTTP-FORM-ASSERTIONS",
+        "EV-BULK-EDIT-GET-HTTP-FORM-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5543d783ee259226e40ad08274151963b8c9b2a4"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP",
@@ -36653,17 +36659,26 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTMANAGERTEST-PHP-ACCOUNTMANAGERMUTATIONWITHOUTACTIONISREJECTED",
+        "TEST-ACCOUNTMANAGERTEST-PHP-BULKEDITWITHOUTSESSIONISREJECTED",
+        "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP-3",
+        "EV-BULK-EDIT-GET-HTTP-ACL-ASSERTIONS",
+        "EV-BULK-EDIT-GET-HTTP-ACL-RUN",
+        "EV-BULK-EDIT-GET-HTTP-SESSION-ASSERTIONS",
+        "EV-BULK-EDIT-GET-HTTP-SESSION-RUN",
+        "EV-BULK-EDIT-GET-HTTP-CLIENT-SCOPE-ASSERTIONS",
+        "EV-BULK-EDIT-GET-HTTP-CLIENT-SCOPE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5543d783ee259226e40ad08274151963b8c9b2a4"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-SUCCESS-PHP-HTTP",
@@ -55505,7 +55520,7 @@
       "id": "TEST-ACCOUNTMANAGERTEST-PHP-SAVEBULKEDIT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 405
+        "line": 441
       },
       "case": "saveBulkEdit",
       "layer": "php_http",
@@ -57823,18 +57838,19 @@
       "id": "TEST-ACCOUNTMANAGERTEST-PHP-ACCOUNTMANAGERMUTATIONWITHOUTACTIONISREJECTED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 128
+        "line": 138
       },
       "case": "accountManagerMutationWithoutActionIsRejected",
       "layer": "php_http",
-      "assertions": "The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. The saveBulkEdit provider case denies ACCOUNTMGR_BULK_EDIT at the POST boundary, returns HTTP 200 and the exact operation-denied ERROR envelope, and never invokes the bulk mutation.",
+      "assertions": "The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. The saveBulkEdit provider case denies ACCOUNTMGR_BULK_EDIT at the POST boundary, returns HTTP 200 and the exact operation-denied ERROR envelope, and never invokes the bulk mutation. The bulkEditViewGet provider case sends the IDs on the GET query, denies ACCOUNTMGR_BULK_EDIT and asserts HTTP 200 with the exact operation-denied ERROR envelope and null data.",
       "mocking": "Substituted dependencies or fixture setup as described.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTMANAGER-DELETE-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -62687,17 +62703,19 @@
       "id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 922
+        "line": 923
       },
       "case": "bulkEditAndHistoryRestoreRejectAnIneligibleClient",
       "layer": "php_http",
-      "assertions": "An authorized owner attempts to restore a corresponding snapshot whose Client is ineligible. Asserts HTTP 400 and the exact ERROR envelope with description A client is needed and null data. Independent SQL verifies unchanged Account and related state.",
+      "assertions": "An authorized owner attempts to restore a corresponding snapshot whose Client is ineligible. Asserts HTTP 400 and the exact ERROR envelope with description A client is needed and null data. Independent SQL verifies unchanged Account and related state. The real GET with the selected account ID returns HTTP 200 and an OK envelope with an empty description. The popup form carries the selected ID and targets accountManager/saveBulkEdit. An authenticated user allowed to open the form sees the eligible fixture client option. The private ineligible client is absent by ID and by name in the returned markup. Real ACL and database query run through the GET boundary.",
       "mocking": "Synthetic session and fixture configuration. Web guards, ACL, and MariaDB persistence are real.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration, AccountHistoryDbIntegrationTest",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -62843,7 +62861,7 @@
       "id": "TEST-ACCOUNTMANAGERTEST-PHP-SAVEBULKEDITWITHOUTSESSIONISREJECTED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 165
+        "line": 201
       },
       "case": "saveBulkEditWithoutSessionIsRejected",
       "layer": "php_http",
@@ -62860,7 +62878,7 @@
       "id": "TEST-ACCOUNTMANAGERTEST-PHP-SAVEBULKEDITWITHOUTVISIBILITYISREJECTED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 228
+        "line": 264
       },
       "case": "saveBulkEditWithoutVisibilityIsRejected",
       "layer": "php_http",
@@ -62908,6 +62926,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTMANAGERTEST-PHP-BULKEDITWITHOUTSESSIONISREJECTED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+        "line": 176
+      },
+      "case": "bulkEditWithoutSessionIsRejected",
+      "layer": "php_http",
+      "assertions": "An AJAX GET with a selection and no authenticated session returns HTTP 200 with the exact session-timeout envelope and status 10.",
+      "mocking": "Stub session through the Web integration test bootstrap.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -125036,7 +125071,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1135
+        "line": 1145
       },
       "detail": "Existing assertions independently verify the accepted account moves to client 2, applies the fixed privacy preset, retains one replacement history snapshot and loses its public link. The out-of-scope account keeps its client and history; the subsequent no-op history purge returns OK and independently reads back zero history rows.",
       "assertion_status": "reviewed"
@@ -125052,7 +125087,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-DB-COVERAGE",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1135
+        "line": 1145
       },
       "detail": "The exact DB integration case passed in the focused synthetic MariaDB run.",
       "assertion_status": null,
@@ -125072,7 +125107,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1076
+        "line": 1086
       },
       "detail": "The POST submits a nonexistent client for two editable accounts and requests history deletion. The test checks dispatch and the ERROR envelope status, then compares independently queried row digests for accounts, history, custom data, user/group/tag/favorite associations, attachments and public links before and after the rejection.",
       "assertion_status": "reviewed"
@@ -125088,7 +125123,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-DB-COVERAGE",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1076
+        "line": 1086
       },
       "detail": "The exact DB integration case passed in the focused synthetic MariaDB run.",
       "assertion_status": null,
@@ -125108,7 +125143,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1069
+        "line": 1079
       },
       "detail": "With bulk-edit logging enabled, independent ordered EventLog reads verify invalid-client rejection preserves matching rows. The accepted mixed selection includes a duplicate editable ID and a skipped private account. It appends exactly one action-wide edit.account.bulk event with INFO level, the acting manager ID and login, and the exact Accounts updated description, preserving prior rows.",
       "assertion_status": "reviewed"
@@ -125124,7 +125159,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-AUDIT-DB",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1144
+        "line": 1154
       },
       "detail": "The exact case passed with the persisted EventLog assertions enabled.",
       "assertion_status": null,
@@ -125144,7 +125179,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 405
+        "line": 441
       },
       "detail": "A fully accepted POST returns HTTP 200 and the exact OK / Accounts updated / null-data JSON envelope.",
       "assertion_status": "reviewed"
@@ -125160,7 +125195,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-HTTP-CONTRACT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 405
+        "line": 441
       },
       "detail": "The targeted test case passed in the corresponding recorded run.",
       "assertion_status": null,
@@ -125180,7 +125215,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1129
+        "line": 1139
       },
       "detail": "With both editable and inaccessible IDs, the real POST returns HTTP 200 and the exact WARNING / Accounts updated / null-data envelope. Independent SQL reads verify the accepted changes and preservation of the skipped account.",
       "assertion_status": "reviewed"
@@ -125196,7 +125231,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-HTTP-CONTRACT-DB",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1129
+        "line": 1139
       },
       "detail": "The targeted test case passed in the corresponding recorded run.",
       "assertion_status": null,
@@ -125216,7 +125251,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1091
+        "line": 1101
       },
       "detail": "The POST with a nonexistent client and request to purge history returns HTTP 400 and the exact ERROR / A client is needed / null-data envelope.",
       "assertion_status": "reviewed"
@@ -125232,7 +125267,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-HTTP-CONTRACT-DB",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1091
+        "line": 1101
       },
       "detail": "The targeted test case passed in the corresponding recorded run.",
       "assertion_status": null,
@@ -125252,7 +125287,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 131
+        "line": 138
       },
       "detail": "The saveBulkEdit provider case denies ACCOUNTMGR_BULK_EDIT at the POST boundary, returns HTTP 200 and the exact operation-denied ERROR envelope, and never invokes the bulk mutation.",
       "assertion_status": "reviewed"
@@ -125268,7 +125303,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-HTTP-CONTRACT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 131
+        "line": 138
       },
       "detail": "The targeted test case passed in the corresponding recorded run.",
       "assertion_status": null,
@@ -125288,7 +125323,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 165
+        "line": 201
       },
       "detail": "An AJAX POST without a session returns HTTP 200 and the exact session-timeout envelope with status 10. The bulk mutation is never invoked.",
       "assertion_status": "reviewed"
@@ -125304,7 +125339,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-HTTP-CONTRACT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 165
+        "line": 201
       },
       "detail": "The targeted test case passed in the corresponding recorded run.",
       "assertion_status": null,
@@ -125324,7 +125359,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 228
+        "line": 264
       },
       "detail": "A POST with no visible target returns HTTP 200 and the exact account-denied ERROR envelope. Neither the repository bulk update nor the history purge is invoked.",
       "assertion_status": "reviewed"
@@ -125340,7 +125375,7 @@
       "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-HTTP-CONTRACT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 228
+        "line": 264
       },
       "detail": "The targeted test case passed in the corresponding recorded run.",
       "assertion_status": null,
@@ -125496,7 +125531,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 1091
+        "line": 1101
       },
       "detail": "Existing DB assertions cover the invalid-client HTTP 400 ERROR envelope and compare the stored account state and bulk-edit audit rows before and after the rejection. These are backend assertions.",
       "assertion_status": "scope_reviewed"
@@ -125624,6 +125659,150 @@
       },
       "detail": "The controller has an explicit ACL denial and otherwise returns the form HTML. No separate business rejection contract is defined for the rendered GET.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-FORM-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 936
+      },
+      "detail": "The real GET with the selected account ID returns HTTP 200 and an OK envelope with an empty description. The popup form carries the selected ID and targets accountManager/saveBulkEdit.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-FORM-RUN",
+      "type": "local_test_execution",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 936
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulkEditAndHistoryRestoreRejectAnIneligibleClient"
+      ]
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-ACL-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNTMANAGERTEST-PHP-ACCOUNTMANAGERMUTATIONWITHOUTACTIONISREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+        "line": 100
+      },
+      "detail": "The bulkEditViewGet provider case sends the IDs on the GET query, denies ACCOUNTMGR_BULK_EDIT and asserts HTTP 200 with the exact operation-denied ERROR envelope and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNTMANAGERTEST-PHP-ACCOUNTMANAGERMUTATIONWITHOUTACTIONISREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+        "line": 100
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountManagerMutationWithoutActionIsRejected with data set \"bulkEditViewGet\""
+      ]
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-SESSION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNTMANAGERTEST-PHP-BULKEDITWITHOUTSESSIONISREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+        "line": 176
+      },
+      "detail": "An AJAX GET with a selection and no authenticated session returns HTTP 200 with the exact session-timeout envelope and status 10.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNTMANAGERTEST-PHP-BULKEDITWITHOUTSESSIONISREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+        "line": 176
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulkEditWithoutSessionIsRejected"
+      ]
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-CLIENT-SCOPE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 946
+      },
+      "detail": "An authenticated user allowed to open the form sees the eligible fixture client option. The private ineligible client is absent by ID and by name in the returned markup. Real ACL and database query run through the GET boundary.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-GET-HTTP-CLIENT-SCOPE-RUN",
+      "type": "local_test_execution",
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4",
+      "test_id": "TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 946
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulkEditAndHistoryRestoreRejectAnIneligibleClient"
+      ]
     }
   ],
   "gaps": [
@@ -128378,16 +128557,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate successful response assertion was found for the exact GET route accountManager/bulkEdit. Repository and other-method evidence is separate.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP"
@@ -128396,16 +128565,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route accountManager/bulkEdit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP",
@@ -139483,6 +139642,51 @@
       "notes": "TypeScript check passed for the UI test harness.",
       "artifact": null,
       "commit": "cf671c103819bb76dee43977a4f8840f202797d5"
+    },
+    {
+      "id": "RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Account Manager HTTP suite passed on the working tree. 36 assertions and 14 PHPUnit notices.",
+      "artifact": null,
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4"
+    },
+    {
+      "id": "RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP-DB-PARSER",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'bulkEditAndHistoryRestoreRejectAnIneligibleClient|bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 2,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The initial DB run reached the GET response, but the new DOM check used CSS selection without the optional CssSelector package. The other DB case passed.",
+      "artifact": null,
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4"
+    },
+    {
+      "id": "RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'bulkEditAndHistoryRestoreRejectAnIneligibleClient|bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Disposable MariaDB 10.3 synthetic fixtures. The GET form and client-scope assertions and the related bulk-edit persistence case passed after using XPath. 74 assertions and 2 PHPUnit notices.",
+      "artifact": null,
+      "commit": "5543d783ee259226e40ad08274151963b8c9b2a4"
     }
   ],
   "unmapped_routes": [
