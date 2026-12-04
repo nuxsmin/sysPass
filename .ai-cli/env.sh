@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 # Source this file at the start of every AI session:
 #   source .ai-cli/env.sh
 #
@@ -15,7 +16,7 @@ esac
 # --- Kit locations ---
 # Resolve relative to this script so sourcing works from any cwd,
 # even outside the repo.
-_AI_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+_AI_SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export AI_CLI_ROOT="$_AI_SCRIPT_DIR"
 export AI_CLI_LOG_DIR="$AI_CLI_ROOT/logs"
 export AI_CLI_TEMPLATES="$AI_CLI_ROOT/command-templates"
@@ -36,8 +37,7 @@ export HOST_SPAWN
 
 # --- Pinned binaries (do not change to bare names) ---
 # `gh` MUST be invoked as `$GH_BIN` (wrapper execs host gh via host-spawn
-# inside Flatpak). aws / terraform run on the host the same way; they are
-# optional (warn only).
+# inside Flatpak). aws / terraform run on the host the same way.
 GH_BIN="$AI_CLI_ROOT/bin/gh"
 AWS_BIN="$AI_CLI_ROOT/bin/aws"
 TERRAFORM_BIN="$AI_CLI_ROOT/bin/terraform"
@@ -50,22 +50,3 @@ export GH_BIN AWS_BIN TERRAFORM_BIN DOCKER_BIN PHP_BIN PHP_IMAGE
 
 # Never let the AWS CLI open an interactive pager.
 export AWS_PAGER=""
-
-# --- Health checks (gh required; aws / terraform optional, warn only) ---
-if ! "$GH_BIN" --version > /dev/null 2>&1; then
-  echo "ERROR: gh not found using $GH_BIN" >&2
-  echo "Expected: host /usr/bin/gh reachable via the bin/gh wrapper" >&2
-  return 1 2>/dev/null || exit 1
-fi
-
-if ! "$AWS_BIN" --version > /dev/null 2>&1; then
-  echo "WARNING: aws not found via $AWS_BIN — aws commands unavailable" >&2
-fi
-if ! "$TERRAFORM_BIN" --version > /dev/null 2>&1; then
-  echo "WARNING: terraform not found via $TERRAFORM_BIN — tf commands unavailable" >&2
-fi
-if ! "$DOCKER_BIN" version > /dev/null 2>&1; then
-  echo "WARNING: docker not found via $DOCKER_BIN — docker/php commands unavailable" >&2
-elif ! "$DOCKER_BIN" image inspect "$PHP_IMAGE" > /dev/null 2>&1; then
-  echo "WARNING: PHP image '$PHP_IMAGE' not found — build it with: make -C scripts/docker build" >&2
-fi
