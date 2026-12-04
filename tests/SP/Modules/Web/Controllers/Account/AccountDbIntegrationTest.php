@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Acl\Acl;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Ports\AccountAclService;
 use SP\Domain\Common\Adapters\Serde;
@@ -38,6 +39,7 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\Crypt;
@@ -50,6 +52,8 @@ use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\InjectCrypt;
 use SP\Tests\InjectVault;
 
+use function DI\autowire;
+use function DI\get;
 use function SP\Tests\getDbHandler;
 
 /**
@@ -544,6 +548,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     public function saveEditPassPersistsPasswordAndRunsEventClosure(): void
     {
         $passDate = (int)$this->fetchValue('SELECT passDate FROM Account WHERE id = 1');
+        $previousPass = $this->fetchValue('SELECT pass FROM Account WHERE id = 1');
 
         $result = $this->dispatch(
             'post',
@@ -553,13 +558,18 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
                 'password' => 'new-password',
                 'password_repeat' => 'new-password',
                 'owner_id' => '1',
-            ]
+            ],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))]
         );
 
-        $json = $this->assertJsonOk($result, 'Password updated');
-        self::assertSame(1, $json['data']['itemId'] ?? null);
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Password updated', 'data' => ['itemId' => 1, 'nextAction' => 'account/view']],
+            $this->decodeJson($result['body'])
+        );
 
-        self::assertSame('some_data', $this->fetchValue('SELECT pass FROM Account WHERE id = 1'));
+        $storedPass = $this->fetchValue('SELECT pass FROM Account WHERE id = 1');
+        self::assertTrue($storedPass === 'some_data' && $storedPass !== $previousPass, 'The fixture ciphertext must replace the stored credential');
         self::assertSame(1, (int)$this->fetchValue('SELECT userEditId FROM Account WHERE id = 1'));
         self::assertGreaterThan(
             $passDate,
@@ -726,6 +736,12 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     public function saveEditPassIsDeniedWithoutAccountEditPassAccessAndDoesNotMutateData(): void
     {
         $pass = $this->fetchValue('SELECT pass FROM Account WHERE id = 1');
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate(['isAdminApp' => false, 'isAdminAcc' => false]),
+            'getUserProfile' => (new ProfileData())->setAccEdit(true),
+        ]);
 
         $result = $this->dispatch(
             'post',
@@ -735,12 +751,80 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
                 'password' => 'hacked-password',
                 'password_repeat' => 'hacked-password',
             ],
-            [AclInterface::class => $this->denyAclFor(AclActionsInterface::ACCOUNT_EDIT_PASS)]
+            [
+                Context::class => $context,
+                AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            ]
         );
 
-        $this->assertJsonDenied($result, self::DENIED_OP);
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => self::DENIED_OP, 'data' => null],
+            $this->decodeJson($result['body'])
+        );
 
         self::assertSame($pass, $this->fetchValue('SELECT pass FROM Account WHERE id = 1'));
+    }
+
+    #[Test]
+    public function saveEditPassRejectsMismatchedPasswordsWithoutMutatingAccountState(): void
+    {
+        $before = $this->accountStateDigest();
+        $result = $this->dispatch(
+            'post',
+            'account/saveEditPass/1',
+            [],
+            ['password' => 'SyntheticNewAccountPass1!', 'password_repeat' => 'SyntheticOtherAccountPass2!'],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))]
+        );
+
+        self::assertSame(400, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Passwords do not match', 'data' => null],
+            $this->decodeJson($result['body'])
+        );
+        self::assertSame($before, $this->accountStateDigest());
+    }
+
+    #[Test]
+    public function saveEditPassRejectsMissingSessionAuthorizationOrRequestToken(): void
+    {
+        $token = 'v2.synthetic-account-password-token';
+        $sessionError = [
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ];
+        $tokenError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
+        $before = $this->accountStateDigest();
+
+        foreach ([
+            'anonymous' => [false, false, $token, 200, $sessionError],
+            'incomplete' => [true, false, $token, 200, $sessionError],
+            'missing token' => [true, true, '', 500, $tokenError],
+            'invalid token' => [true, true, 'v2.synthetic-other-token', 500, $tokenError],
+        ] as $case => [$loggedIn, $authCompleted, $requestToken, $code, $expected]) {
+            $context = self::createConfiguredStub(SessionContext::class, [
+                'isLoggedIn' => $loggedIn,
+                'getAuthCompleted' => $authCompleted,
+                'getUserData' => $this->getUserDataDto(),
+                'getUserProfile' => $this->getUserProfile(),
+                'getCSRF' => $token,
+            ]);
+            $result = $this->dispatch(
+                'post',
+                'account/saveEditPass/1',
+                [],
+                ['password' => 'SyntheticAccountPass3!', 'password_repeat' => 'SyntheticAccountPass3!'],
+                [Context::class => $context],
+                ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $requestToken]
+            );
+
+            self::assertSame($code, $result['code'], $case);
+            self::assertSame($expected, $this->decodeJson($result['body']), $case);
+            self::assertSame($before, $this->accountStateDigest(), $case);
+        }
     }
 
     #[Test]

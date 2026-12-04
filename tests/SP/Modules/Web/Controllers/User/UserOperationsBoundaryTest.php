@@ -72,6 +72,8 @@ use function DI\factory;
 #[Group('integration')]
 final class UserOperationsBoundaryTest extends IntegrationTestCase
 {
+    private const PASSWORD_CHANGE_CSRF = 'v2.synthetic-password-change-token';
+
     private bool $sessionLoggedIn = true;
     private bool $sessionAuthCompleted = true;
     private ?UserDto $sessionUser = null;
@@ -98,6 +100,73 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             'getAccountCount' => 10,
             'getSessionTimeout' => 3600,
         ];
+    }
+
+    public static function passwordChangeAuthorizationCases(): array
+    {
+        $token = self::PASSWORD_CHANGE_CSRF;
+        $sessionError = 'Session not started or timed out';
+        $tokenError = 'Invalid request token';
+
+        return [
+            'anonymous' => ['anonymous', true, 2, $token, 200, 10, $sessionError],
+            'incomplete authentication' => ['incomplete', true, 2, $token, 200, 10, $sessionError],
+            'expired' => ['expired', true, 2, $token, 200, 10, $sessionError],
+            'missing request token' => ['active', true, 2, null, 500, 'ERROR', $tokenError],
+            'invalid request token' => ['active', true, 2, 'v2.synthetic-invalid-token', 500, 'ERROR', $tokenError],
+            'unprivileged cross-user change' => ['active', false, 2, $token, 200, 'ERROR', "You don't have permission to do this operation"],
+            'self change' => ['active', false, 25, $token, 200, 'OK', 'Password updated'],
+            'manager cross-user change' => ['active', true, 2, $token, 200, 'OK', 'Password updated'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('passwordChangeAuthorizationCases')]
+    public function passwordChangeEnforcesSessionTokenAndTargetAuthorization(
+        string $session,
+        bool $manageUsers,
+        int $targetId,
+        ?string $requestToken,
+        int $code,
+        int|string $status,
+        string $description
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, false);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers);
+        $this->sessionLoggedIn = $session !== 'anonymous';
+        $this->sessionAuthCompleted = $session !== 'anonymous' && $session !== 'incomplete';
+        if ($session === 'expired') {
+            $this->sessionLastActivity = 1;
+        }
+
+        $candidate = 'SyntheticAuthorizedPass4!';
+        $userService = $this->createMock(UserService::class);
+        if ($status === 'OK') {
+            $userService->expects(self::once())->method('updatePass')->with($targetId, $candidate);
+        } else {
+            $userService->expects(self::never())->method('updatePass');
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($requestToken !== null) {
+            $server['HTTP_X_CSRF'] = $requestToken;
+        }
+        $result = $this->dispatchWeb(
+            'post',
+            'user/saveEditPass/' . $targetId,
+            ['password' => $candidate, 'password_repeat' => $candidate],
+            [UserService::class => $userService],
+            $server,
+            self::PASSWORD_CHANGE_CSRF
+        );
+
+        $expected = ['status' => $status, 'description' => $description, 'data' => null];
+        if ($status === 10) {
+            $expected['data'] = [];
+            $expected['messages'] = [];
+        }
+        self::assertSame($code, $result['code']);
+        self::assertSame($expected, json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
     }
 
     public static function identityAndItemsRoutesProvider(): array
@@ -514,11 +583,18 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     /**
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides
+     * @param array<string, string> $server
      * @return array{body: string, code: int}
      */
-    private function dispatchWeb(string $method, string $route, array $post = [], array $overrides = []): array
-    {
-        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $post);
+    private function dispatchWeb(
+        string $method,
+        string $route,
+        array $post = [],
+        array $overrides = [],
+        array $server = [],
+        ?string $sessionCsrf = null
+    ): array {
+        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $post, [], $server);
 
         $user = $this->sessionUser ?? $this->makeUserDto(1, false);
         $profile = $this->sessionProfile ?? new ProfileData();
@@ -537,7 +613,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $sessionStub->method('getUserData')->willReturn($user);
         $sessionStub->method('getUserProfile')->willReturn($profile);
         $sessionStub->method('getLocale')->willReturn('en_US');
-        $sessionStub->method('getCSRF')->willReturn(null);
+        $sessionStub->method('getCSRF')->willReturn($sessionCsrf);
         $sessionStub->method('getLastActivity')->willReturnCallback(static function () use (&$lastActivity): int {
             return $lastActivity;
         });
@@ -585,7 +661,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $response = $container->get(Response::class);
 
         return [
-            'body' => $output,
+            'body' => (string)$response->body() ?: $output,
             'code' => $response->status()->getCode(),
         ];
     }

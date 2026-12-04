@@ -4,36 +4,6 @@
 
 Unknown results require an assertion audit before test implementation. Existing tests may close these tasks without a new test. Each backend requirement is shared across its UI bindings. Priorities reproduce the original ADR inventory where assigned.
 
-## P1 / security_review / browser_write / accounts
-
-### TASK-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/accountEditPass.write.spec.ts
-- Blockers — —
-- Acceptance — Clicks the rendered password action and Save, observes OK and account view follow-up, then independently verifies the changed credential through the fixture read and checks the history row. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / security_review / browser_write / administration
-
-### TASK-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for user/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-After the rendered binding writes, read back the resulting state through an independent authorized request.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS
-- Traceability — REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/User/SaveEditPassController.php, public/js/app-actions.js, tests/ui/specs/userEditPass.write.spec.ts
-- Blockers — —
-- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_db / administration
 
 ### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for notification/check
@@ -296,32 +266,6 @@ Exercises real write errors and independently verifies untouched user fields. Th
 - Blockers — —
 - Acceptance — Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USER-SAVEEDITPASS-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for user/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveEditPass. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.user.pass. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS
-- Traceability — REQ-ACT-POST-USER-SAVEEDITPASS-AUDIT-PHP-DB, REQ-ACT-POST-USER-SAVEEDITPASS-PRESERVATION-PHP-DB, GAP-ACT-POST-USER-SAVEEDITPASS-PRESERVATION-PHP-DB, GAP-ACT-POST-USER-SAVEEDITPASS-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/User/SaveEditPassController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveEditPass. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.user.pass. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USER-SAVEEDITPASS-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for user/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent read verifies the updated stored password field and cleared legacy salt. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS
-- Traceability — REQ-ACT-POST-USER-SAVEEDITPASS-PERSISTENCE-PHP-DB, GAP-ACT-POST-USER-SAVEEDITPASS-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/User/SaveEditPassController.php, public/js/app-actions.js, tests/SP/Infrastructure/User/Repositories/UserDbTest.php
-- Blockers — —
-- Acceptance — Independent read verifies the updated stored password field and cleared legacy salt. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence for userGroup/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -535,19 +479,6 @@ Assert the response contract and action-specific observable result. Assert the a
 - Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-ACCOUNT-SAVEEDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Checks application rejection and independently compares the stored field after an ACL-denied edit. Extend the remaining requirement only where the cited assertions fall short. Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-REJECTION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVEEDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveEditPassController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Checks application rejection and independently compares the stored field after an ACL-denied edit. Extend the remaining requirement only where the cited assertions fall short. Fixture-backed rejection confirms the relevant edit privilege boundary. This case covers the asserted actor and object variants. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-ACCOUNT-SAVEEDITRESTORE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection for account/saveEditRestore
 
@@ -1096,32 +1027,6 @@ Literal POST request reaches user/saveEdit through the Web bootstrap. outputChec
 - Sources — app/modules/web/Controllers/User/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/User/UserTest.php
 - Blockers — —
 - Acceptance — Literal POST request reaches user/saveEdit through the Web bootstrap. outputCheckerSaveEdit (line 229) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USER-SAVEEDITPASS-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for user/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for user/saveEditPass. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS
-- Traceability — REQ-ACT-POST-USER-SAVEEDITPASS-REJECTION-PHP-HTTP, GAP-ACT-POST-USER-SAVEEDITPASS-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/SaveEditPassController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for user/saveEditPass. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USER-SAVEEDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/saveEditPass
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal POST request reaches user/saveEditPass through the Web bootstrap. outputCheckerSaveEditPass (line 234) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS
-- Traceability — REQ-ACT-POST-USER-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-USER-SAVEEDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-POST-USER-SAVEEDITPASS-SUCCESS-PHP-HTTP, GAP-ACT-POST-USER-SAVEEDITPASS-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/SaveEditPassController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/User/UserTest.php
-- Blockers — —
-- Acceptance — Literal POST request reaches user/saveEditPass through the Web bootstrap. outputCheckerSaveEditPass (line 234) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/saveCreate
 

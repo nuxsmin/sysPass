@@ -38,6 +38,7 @@ use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Crypt\Adapters\HashServiceAdapter;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
@@ -66,6 +67,84 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         parent::setUp();
 
         $this->configOverrides = [];
+    }
+
+    #[Test]
+    public function userSaveEditPassRejectsMismatchedPasswordsAndPreservesStoredCredential(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $readUser = static fn() => $pdo->query('SELECT * FROM User WHERE id = 3')->fetch(PDO::FETCH_ASSOC);
+        $before = $readUser();
+        self::assertTrue(is_string($before['pass'] ?? null) && $before['pass'] !== '', 'Fixture user must have a stored credential');
+
+        $result = $this->dispatch(
+            'post',
+            'user/saveEditPass/3',
+            [],
+            ['password' => 'SyntheticNewPass1!', 'password_repeat' => 'SyntheticDifferentPass2!'],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertTrue(
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR) === [
+                'status' => 'ERROR',
+                'description' => 'Passwords do not match',
+                'data' => null,
+            ],
+            'The password change must return the mismatch validation error'
+        );
+        self::assertTrue($before === $readUser(), 'The rejected password change must preserve the stored credential and user row');
+    }
+
+    #[Test]
+    public function userSaveEditPassPersistsCredentialAndAuditEvent(): void
+    {
+        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => ['edit.']];
+        $pdo = getDbHandler()->getConnection();
+        $readCredential = static fn() => $pdo->query(
+            'SELECT pass, hashSalt, isChangePass, isChangedPass FROM User WHERE id = 3'
+        )->fetch(PDO::FETCH_ASSOC);
+        $readEvents = static fn() => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.user.pass' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $before = $readCredential();
+        $eventsBefore = $readEvents();
+        $candidate = 'SyntheticUpdatedPass3!';
+        $hashService = new HashServiceAdapter();
+        self::assertTrue(is_string($before['pass'] ?? null) && $before['pass'] !== '', 'Fixture user must have a stored credential');
+        self::assertFalse($hashService->checkHashKey($candidate, $before['pass']), 'The candidate must differ from the original credential');
+
+        $result = $this->dispatch(
+            'post',
+            'user/saveEditPass/3',
+            [],
+            ['password' => $candidate, 'password_repeat' => $candidate],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Password updated', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        $after = $readCredential();
+        self::assertTrue(is_string($after['pass'] ?? null) && $hashService->checkHashKey($candidate, $after['pass']), 'The stored hash must verify the new credential');
+        self::assertSame('', $after['hashSalt']);
+        self::assertSame(0, (int)$after['isChangePass']);
+        self::assertSame(1, (int)$after['isChangedPass']);
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('edit.user.pass', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Password updated' . PHP_EOL . 'User: 3', $event['description']);
     }
 
     /**

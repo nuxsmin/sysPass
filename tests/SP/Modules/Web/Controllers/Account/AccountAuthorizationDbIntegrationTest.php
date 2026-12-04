@@ -504,7 +504,11 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
                 'owner_id' => '1',
             ]
         );
-        $this->assertJsonDenied($saveEditPass, self::DENIED_ACCOUNT);
+        self::assertSame(200, $saveEditPass['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => self::DENIED_ACCOUNT, 'data' => null],
+            $this->decodeJson($saveEditPass['body'])
+        );
         $newPassHash = sha1((string)$this->fetchValue('SELECT pass FROM Account WHERE id = ' . $userAccountId));
         self::assertSame($oldPassHash, $newPassHash);
 
