@@ -60,7 +60,7 @@ git diff --stat
 ./.ai-cli/bin/php vendor/bin/phpcs
 ./.ai-cli/bin/php vendor/bin/phpunit --coverage-*
 
-# --- Mutations: allowed, logged via bin/ai-run ---
+# --- Mutations: allowed via bin/ai-run (file logging via --log) ---
 # UI smoke runner: creates and removes only runner-owned Docker resources for a
 # synthetic, isolated instance. Run it only with explicit approval; never point
 # it at developer configuration or an existing server.
