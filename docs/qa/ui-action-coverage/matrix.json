@@ -30699,7 +30699,8 @@
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
-        "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204"
+        "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+        "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
@@ -30707,10 +30708,12 @@
         "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204",
         "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204-RUN",
         "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-REJECTION-PHP-HTTP-20261204",
-        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-REJECTION-PHP-HTTP-20261204-RUN"
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-REJECTION-PHP-HTTP-20261204-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-REJECTION-PHP-HTTP-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-REJECTION-PHP-HTTP-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
+      "assessment_commit": "36dd607fd24fb1b19815d5093a348bf77b207d37"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -30770,7 +30773,8 @@
       "test_ids": [
         "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
         "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
-        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB"
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+        "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
@@ -30780,10 +30784,12 @@
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN",
         "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PRESERVATION-PHP-DB-20261204",
-        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PRESERVATION-PHP-DB-20261204-RUN"
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PRESERVATION-PHP-DB-20261204-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-PRESERVATION-PHP-DB-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-PRESERVATION-PHP-DB-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
+      "assessment_commit": "36dd607fd24fb1b19815d5093a348bf77b207d37"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB",
@@ -30795,7 +30801,8 @@
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
-        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB"
+        "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
+        "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB-1",
@@ -30811,10 +30818,12 @@
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN",
         "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-AUDIT-PHP-DB-20261204",
-        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-AUDIT-PHP-DB-20261204-RUN"
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-AUDIT-PHP-DB-20261204-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-AUDIT-PHP-DB-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-AUDIT-PHP-DB-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
+      "assessment_commit": "36dd607fd24fb1b19815d5093a348bf77b207d37"
     },
     {
       "id": "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP",
@@ -61766,6 +61775,25 @@
         "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 756
+      },
+      "case": "batchFileDeletionAuditsOnlyTheCommittedSelection",
+      "layer": "php_db",
+      "assertions": "GET and POST selections submit two distinct files and a repeated ID. A failure at begin, a failure in the query observer, or a short delete returns an error, closes the transaction and preserves both the files and audit rows. If the completion observer fails after commit, both files are removed and one aggregate audit event is persisted.",
+      "mocking": "Routed Web dispatch and MariaDB. A synthetic database observer injects controlled failures on the same connection as the deletion. The repository and transaction implementation are real.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit account-file suites",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -120602,6 +120630,114 @@
       "case_titles": [
         "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
       ]
+    },
+    {
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 808
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-REJECTION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A GET selection with repeated IDs receives the exact HTTP 500 error envelope when the database observer fails on transaction begin or query, or when the delete affects too few rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 808
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-REJECTION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-REVIEW-20261204",
+      "detail": "The routed regression case passed for every GET and POST data set in the account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchFileDeletionAuditsOnlyTheCommittedSelection"
+      ]
+    },
+    {
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 821
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-PRESERVATION-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent reads confirm the GET transaction closes and both file rows and selection audit history survive a begin failure, query failure, or short delete.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 821
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-PRESERVATION-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-REVIEW-20261204",
+      "detail": "The routed regression case passed for every GET and POST data set in the account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchFileDeletionAuditsOnlyTheCommittedSelection"
+      ]
+    },
+    {
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 811
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-AUDIT-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "After the GET deletion commits, a genuine transaction-completion observer failure still yields the success response, both distinct files are gone, and one aggregate INFO event names the actor. A failed operation leaves previous audit rows intact.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 811
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-AUDIT-AUDIT-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-REVIEW-20261204",
+      "detail": "The routed regression case passed for every GET and POST data set in the account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchFileDeletionAuditsOnlyTheCommittedSelection"
+      ]
     }
   ],
   "gaps": [
@@ -131701,6 +131837,20 @@
           "line": 716
         }
       ]
+    },
+    {
+      "id": "REC-ACCOUNT-FILE-DELETE-AUDIT-REVIEW-20261204",
+      "interaction_ids": [
+        "UI-NEW-ADMIN-FILE-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "MariaDB-backed GET and POST tests cover transaction begin, short delete, query observer failure and committed deletion with a completion observer failure. Pre-commit failures leave file and audit rows intact and close the transaction. Each committed nonempty selection removes its distinct files and adds one aggregate audit event.",
+      "sources": [
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+          "line": 756
+        }
+      ]
     }
   ],
   "runs": [
@@ -133861,6 +134011,38 @@
       "artifact": ".ai-cli/logs/20261204T151048Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "c236b8b9bd90891f916698c3c6e1c0a494d267b7ab5e6a0c27ff44f2c74047d3",
       "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-REVIEW-20261204-BEFORE",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter batchFileDeletionAuditsOnlyTheCommittedSelection tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 4,
+        "failed": 4,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree regression tests with one fixture connection for the observer and deletion. On both GET and POST, the existing service returned success after a begin failure and left a transaction open after a query observer failure. 42 assertions and 4 PHPUnit notices. The private fixture container, network and volume were removed and verified absent.",
+      "artifact": ".ai-cli/logs/20261204T154104Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "f7a094fea60b59980d68f0b44559f411549a358dc8027de2426c1ff0f1120789",
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-REVIEW-20261204",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Domain/Account/Services/AccountFileTest.php tests/SP/Infrastructure/Account/Repositories/AccountFileTest.php tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 87,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree review fix on the recorded base commit. The account-file service, repository, and Web suites passed, including all eight GET and POST data sets covering begin and query failures, a short delete and a failure after commit. 645 assertions and 87 PHPUnit notices. The private fixture container, network and volume were removed and verified absent.",
+      "artifact": ".ai-cli/logs/20261204T154149Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "889242c5ff89ccd3a4b7c5e5612c1f00ca251e577f3aad812249f9471627fa74",
+      "commit": "36dd607fd24fb1b19815d5093a348bf77b207d37"
     }
   ],
   "unmapped_routes": [

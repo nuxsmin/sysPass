@@ -138,9 +138,15 @@ final class AccountFile extends Service implements AccountFileService
             return 0;
         }
 
+        $verifiedCount = null;
         try {
-            return $this->accountFileRepository->transactionAware(function () use ($ids): int {
-                $count = $this->accountFileRepository->deleteByIdBatch($ids);
+            return $this->accountFileRepository->transactionAware(function () use ($ids, &$verifiedCount): int {
+                try {
+                    $count = $this->accountFileRepository->deleteByIdBatch($ids);
+                } catch (TransactionCommittedException $error) {
+                    // This batch is still in progress when a query observer throws.
+                    throw new ServiceException(__u('Error while deleting the files'), previous: $error);
+                }
 
                 if ($count !== count($ids)) {
                     throw new ServiceException(
@@ -149,11 +155,15 @@ final class AccountFile extends Service implements AccountFileService
                     );
                 }
 
+                $verifiedCount = $count;
                 return $count;
             }, $this);
-        } catch (TransactionCommittedException) {
-            // The affected-row check passed and the deletion committed before the observer failed.
-            return count($ids);
+        } catch (TransactionCommittedException $error) {
+            if ($verifiedCount === null) {
+                throw $error;
+            }
+
+            return $verifiedCount;
         }
     }
 

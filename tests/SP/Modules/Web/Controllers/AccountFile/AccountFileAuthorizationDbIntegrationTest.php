@@ -30,6 +30,7 @@ use Klein\Response;
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use SP\Core\Acl\Acl;
 use SP\Domain\Account\Ports\AccountAclService;
 use SP\Domain\Account\Ports\AccountFileService;
@@ -44,10 +45,13 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\VaultInterface;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
+use SP\Infrastructure\Database\Database;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
 
@@ -87,11 +91,11 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $before = $audit();
         $stateBefore = $state();
         $denied = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $first, $foreign]], [], $config);
-        $this->assertJsonDenied($denied, "You don't have permission to access this account");
+        $this->assertFileDeletionResponse($denied, 'ERROR', "You don't have permission to access this account");
         self::assertTrue(hash_equals($stateBefore, $state()), 'Denied batch must preserve file rows');
         self::assertTrue($before === $audit(), 'Denied batch must preserve audit rows');
         $success = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $first, $second]], [], $config);
-        $this->assertJsonOk($success, 'Files deleted');
+        $this->assertFileDeletionResponse($success, 'OK', 'Files deleted');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id IN (' . $first . ',' . $second . ')')->fetchColumn());
         self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $foreign)->fetchColumn());
         $after = $audit();
@@ -166,7 +170,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
 
             foreach ([$viewOnlyProfile, $editOnlyProfile] as $deniedProfile) {
                 $denied = $this->dispatchAsUser('get', $route, $owner, $deniedProfile, $query, [], [], $config);
-                $this->assertGetFileDeletionResponse($denied, 'ERROR', "You don't have permission to do this operation");
+                $this->assertFileDeletionResponse($denied, 'ERROR', "You don't have permission to do this operation");
                 $assertPreserved();
             }
         }
@@ -174,15 +178,15 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $accountDenied = "You don't have permission to access this account";
         foreach ([$privateId, $readOnlyId, $missingId] as $unavailableId) {
             $denied = $this->dispatchAsUser('get', $selectionRoute . '/' . $unavailableId, $owner, $profile, [], [], [], $config);
-            $this->assertGetFileDeletionResponse($denied, 'ERROR', $accountDenied);
+            $this->assertFileDeletionResponse($denied, 'ERROR', $accountDenied);
             $assertPreserved();
             $mixed = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$id, $id, $unavailableId]], [], [], $config);
-            $this->assertGetFileDeletionResponse($mixed, 'ERROR', $accountDenied);
+            $this->assertFileDeletionResponse($mixed, 'ERROR', $accountDenied);
             $assertPreserved();
         }
 
         $success = $this->dispatchAsUser('get', $rowRoute, $owner, $profile, [], [], [], $config);
-        $this->assertGetFileDeletionResponse($success, 'OK', 'File deleted');
+        $this->assertFileDeletionResponse($success, 'OK', 'File deleted');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $id)->fetchColumn());
         self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $otherId)->fetchColumn());
         $after = $audit();
@@ -196,7 +200,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         self::assertTrue($event['description'] === implode(PHP_EOL, ['File deleted', 'File: ' . $id]), 'Delete audit must identify the file');
 
         $selection = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$otherId, $otherId, $batchId]], [], [], $config);
-        $this->assertGetFileDeletionResponse($selection, 'OK', 'Files deleted');
+        $this->assertFileDeletionResponse($selection, 'OK', 'Files deleted');
         self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($otherId, $batchId)")->fetchColumn());
         self::assertSame(2, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($privateId, $readOnlyId)")->fetchColumn());
         $afterSelection = $audit();
@@ -210,9 +214,13 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         self::assertTrue($event['description'] === 'Files deleted', 'Selection audit records aggregate deletion only');
     }
 
-    private function assertGetFileDeletionResponse(array $response, string $status, string $description): void
-    {
-        self::assertSame(200, $response['code'], $description);
+    private function assertFileDeletionResponse(
+        array $response,
+        string $status,
+        string $description,
+        int $httpCode = 200
+    ): void {
+        self::assertSame($httpCode, $response['code'], $description);
         self::assertTrue(json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR) === [
             'status' => $status,
             'description' => $description,
@@ -734,6 +742,90 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         }
 
         self::assertTrue($before === $read(), 'A short delete must roll back the file removal');
+    }
+
+    #[Test]
+    #[TestWith(['get', 'begin'])]
+    #[TestWith(['post', 'begin'])]
+    #[TestWith(['get', 'short-delete'])]
+    #[TestWith(['post', 'short-delete'])]
+    #[TestWith(['get', 'query'])]
+    #[TestWith(['post', 'query'])]
+    #[TestWith(['get', 'end'])]
+    #[TestWith(['post', 'end'])]
+    public function batchFileDeletionAuditsOnlyTheCommittedSelection(string $method, string $phase): void
+    {
+        $handler = getDbHandler();
+        $pdo = $handler->getConnection();
+        $profile = (new ProfileData())->setAccFiles(true)->setAccEdit(true)->setAccView(true);
+        $owner = $this->seedUser($pdo, 'file_transaction_audit', 5, $profile);
+        $accountId = $this->seedAccount($pdo, 'Synthetic File Transaction Audit', $owner->id, 5);
+        $first = $this->seedAccountFile($pdo, $accountId, 'transaction-first.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $second = $this->seedAccountFile($pdo, $accountId, 'transaction-second.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $files = static fn() => $pdo->query("SELECT * FROM AccountFile WHERE id IN ($first, $second) ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $audit = static fn() => $pdo->query(
+            "SELECT id, userId, level, description FROM EventLog WHERE action = 'delete.accountFile.selection' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $beforeFiles = $files();
+        $beforeAudit = $audit();
+        $observed = false;
+        $observer = $this->createStub(EventDispatcherInterface::class);
+        $observer->method('notify')->willReturnCallback(static function (string $name) use (
+            $phase,
+            $pdo,
+            $second,
+            &$observed
+        ): void {
+            if ($name === 'database.transaction.begin' && $phase === 'short-delete') {
+                $observed = true;
+                $pdo->exec('DELETE FROM AccountFile WHERE id = ' . $second);
+            }
+            if (($name === 'database.transaction.begin' && $phase === 'begin')
+                || ($name === 'database.query' && $phase === 'query' && $pdo->inTransaction())
+            ) {
+                $observed = true;
+                throw new TransactionCommittedException('Synthetic failure before the file transaction commits');
+            }
+            if ($name === 'database.transaction.end' && $phase === 'end') {
+                $observed = true;
+                throw new \RuntimeException('Synthetic failure in the file transaction completion observer');
+            }
+        });
+        $this->db = new Database($handler, $observer);
+        $items = ['items' => [$first, $first, $second]];
+        try {
+            $response = $this->dispatchAsUser(
+                $method,
+                'accountFile/delete',
+                $owner,
+                $profile,
+                $method === 'get' ? $items : [],
+                $method === 'post' ? $items : [],
+                configOverrides: ['isLogEnabled' => true, 'getLogEvents' => ['delete.accountFile.selection']]
+            );
+            self::assertTrue($observed, 'The planned database observer must run');
+            self::assertFalse($pdo->inTransaction(), 'The file transaction must be closed before responding');
+            if ($phase === 'end') {
+                $this->assertFileDeletionResponse($response, 'OK', 'Files deleted');
+                self::assertCount(0, $files());
+                $afterAudit = $audit();
+                self::assertTrue($beforeAudit === array_slice($afterAudit, 0, count($beforeAudit)));
+                self::assertCount(count($beforeAudit) + 1, $afterAudit);
+                $event = $afterAudit[count($beforeAudit)];
+                self::assertSame($owner->id, (int)$event['userId']);
+                self::assertSame('INFO', $event['level']);
+                self::assertTrue($event['description'] === 'Files deleted');
+            } else {
+                $error = $phase === 'begin' ? 'Internal error' : 'Error while deleting the files';
+                $this->assertFileDeletionResponse($response, 'ERROR', $error, 500);
+                self::assertTrue($beforeFiles === $files(), 'The failed transaction must preserve the files');
+                self::assertTrue($beforeAudit === $audit(), 'The failed transaction must preserve the audit log');
+            }
+        } finally {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+        }
     }
 
     /**
