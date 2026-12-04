@@ -6713,34 +6713,6 @@ Independent SQL verifies the row and creator identity after the GET creation act
 - Blockers — —
 - Acceptance — Independent SQL verifies the row and creator identity after the GET creation action. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-## P3 / security_review / php_db / accounts/shared
-
-### TASK-ACT-GET-PUBLICLINK-REFRESH-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for publicLink/refresh
-
-Resolve the exact missing evidence described for this scenario.
-
-The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-REFRESH, UI-NEW-PUBLICLINK-GRID-REFRESH-B-PUBLICLINK-REFRESH
-- Traceability — REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB, GAP-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/PublicLink/RefreshController.php, app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-PUBLICLINK-REFRESH-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence, preservation for publicLink/refresh
-
-Resolve the exact missing evidence described for this scenario.
-
-Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-REFRESH, UI-NEW-PUBLICLINK-GRID-REFRESH-B-PUBLICLINK-REFRESH
-- Traceability — REQ-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB, REQ-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB, GAP-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB, GAP-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/PublicLink/RefreshController.php, app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ## P3 / security_review / php_db / administration
 
 ### TASK-ACT-POST-CONFIGACCOUNT-SAVE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for configAccount/save
@@ -7043,21 +7015,6 @@ Authorized GET reaches the link creation action and asserts the application succ
 - Sources — app/modules/web/Controllers/PublicLink/SaveCreateFromAccountController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php
 - Blockers — —
 - Acceptance — Authorized GET reaches the link creation action and asserts the application success envelope. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-## P3 / security_review / php_http / accounts/shared
-
-### TASK-ACT-GET-PUBLICLINK-REFRESH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for publicLink/refresh
-
-Resolve the exact missing evidence described for this scenario.
-
-Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-REFRESH, UI-NEW-PUBLICLINK-GRID-REFRESH-B-PUBLICLINK-REFRESH
-- Traceability — REQ-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/PublicLink/RefreshController.php, app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P3 / security_review / php_http / administration
 

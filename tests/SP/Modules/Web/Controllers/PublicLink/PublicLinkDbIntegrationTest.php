@@ -283,9 +283,8 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     /**
-     * When the link creator loses visibility to the underlying Account (account becomes private to another user),
-     * refreshing fails AccountPermissionException and leaves hash and dateExpire untouched in MariaDB,
-     * while management view and delete still succeed for the creator holding mgmPublicLinks.
+     * Verify the routed refresh response, persisted changes and audit, then
+     * revoke Account access and verify that the rejected refresh preserves state.
      */
     #[Test]
     public function creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement(): void
@@ -294,38 +293,108 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         $pdo->exec('TRUNCATE TABLE PublicLink');
         $this->seedRealEncryptedPasswordForAccount(1, self::ACCOUNT_SECRET);
 
-        $creatorOverrides = $this->realActorOverrides(
-            3,
-            (new ProfileData())
-                ->setAccView(true)
-                ->setAccViewPass(true)
-                ->setAccPublicLinks(true)
-                ->setMgmPublicLinks(true)
+        $profile = (new ProfileData())
+            ->setAccView(true)
+            ->setAccViewPass(true)
+            ->setAccPublicLinks(true)
+            ->setMgmPublicLinks(true);
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $creator = $this->realActorOverrides(3, $profile, $token);
+        $incomplete = $this->realActorOverrides(3, $profile, $token, false);
+        $otherManager = $this->realActorOverrides(4, $profile, $token);
+        $limitedProfile = (clone $profile)->setMgmPublicLinks(false)->setAccPublicLinks(false);
+        $limited = $this->realActorOverrides(3, $limitedProfile, $token);
+
+        [$linkId] = $this->seedRealPublicLinkRow(1, 3, self::ACCOUNT_SECRET);
+        [$otherLinkId] = $this->seedRealPublicLinkRow(2, 4, self::ACCOUNT_SECRET);
+        $pdo->exec('UPDATE PublicLink SET dateExpire = 1, maxCountViews = 5 WHERE id = ' . $linkId);
+
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_replace($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['edit.publicLink.refresh'],
+        ]));
+        $configFile = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $config]);
+        $dispatch = fn(string $route, array $actor) => $this->dispatch(
+            'get',
+            $route,
+            [],
+            [],
+            $actor + [
+                ConfigFileService::class => $configFile,
+                ConfigDataInterface::class => $config,
+                CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+            ],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_X_CSRF' => $token]
         );
 
-        [$linkId, $originalHash] = $this->seedRealPublicLinkRow(1, 3, self::ACCOUNT_SECRET);
+        $reader = getDbHandler()->getConnection();
+        $readLinks = static fn() => $reader->query('SELECT * FROM PublicLink ORDER BY id')->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readAccounts = static fn() => $reader->query('SELECT * FROM Account ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn() => $reader->query('SELECT * FROM EventLog ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $linksBefore = $readLinks();
+        $accountsBefore = $readAccounts();
+        $auditBefore = $readAudit();
 
-        // Creator can refresh while Account 1 is visible
-        $this->assertJsonOk($this->dispatch('get', 'publicLink/refresh/' . $linkId, [], [], $creatorOverrides), 'Link updated');
-        $refreshedHash = (string) $this->fetchValue('SELECT hash FROM PublicLink WHERE id = ' . $linkId);
-        $refreshedExpire = (int) $this->fetchValue('SELECT dateExpire FROM PublicLink WHERE id = ' . $linkId);
-        self::assertNotSame($originalHash, $refreshedHash);
+        $route = 'publicLink/refresh/' . $linkId;
+        foreach ([
+            [$route, [Context::class => $this->getUnauthenticatedContext()], 10, 'Session not started or timed out'],
+            [$route, $incomplete, 10, 'Session not started or timed out'],
+            [$route, $limited, 'ERROR', self::DENIED_OP],
+            [$route, $otherManager, 'ERROR', self::DENIED_OP],
+            ['publicLink/refresh/' . ($otherLinkId + 1), $creator, 'ERROR', 'Link not found'],
+        ] as [$rejectedRoute, $actor, $status, $message]) {
+            self::assertActionResponse($dispatch($rejectedRoute, $actor), 200, $message, $status);
+            self::assertTrue($linksBefore === $readLinks(), 'Rejected refresh must preserve all links');
+            self::assertTrue($accountsBefore === $readAccounts(), 'Rejected refresh must preserve accounts');
+            self::assertTrue($auditBefore === $readAudit(), 'Rejected refresh must preserve audit rows');
+        }
 
-        // Revoke user_a's access to Account 1 (make Account 1 private to admin id=1 / group id=1)
+        $earliestExpiry = time() + $config->getPublinksMaxTime();
+        self::assertActionResponse($dispatch($route, $creator), 200, 'Link updated', 'OK');
+        $latestExpiry = time() + $config->getPublinksMaxTime();
+        $refreshedLinks = $readLinks();
+        self::assertSame(array_keys($linksBefore), array_keys($refreshedLinks));
+        $current = $refreshedLinks[$linkId];
+        $original = $linksBefore[$linkId];
+        self::assertTrue(preg_match('/^[0-9a-f]{60}$/D', $current['hash']) === 1 && $original['hash'] !== $current['hash'], 'Refresh must rotate the link hash');
+        self::assertTrue($current['data'] !== null && $original['data'] !== $current['data'], 'Refresh must replace the encrypted payload');
+        self::assertGreaterThanOrEqual($earliestExpiry, (int) $current['dateExpire']);
+        self::assertLessThanOrEqual($latestExpiry, (int) $current['dateExpire']);
+        self::assertSame(0, (int) $current['countViews']);
+        self::assertSame($config->getPublinksMaxViews(), (int) $current['maxCountViews']);
+        $changed = array_flip(['hash', 'data', 'dateExpire', 'countViews', 'maxCountViews']);
+        self::assertTrue(array_diff_key($original, $changed) === array_diff_key($current, $changed), 'Refresh must preserve other link fields');
+        self::assertTrue($linksBefore[$otherLinkId] === $refreshedLinks[$otherLinkId], 'Refresh must preserve the unrelated link');
+        self::assertTrue($accountsBefore === $readAccounts(), 'Refresh must preserve accounts');
+
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertTrue($auditBefore === array_slice($auditAfter, 0, count($auditBefore)), 'Existing audit rows must be unchanged');
+        $event = $auditAfter[count($auditBefore)];
+        $user = $creator[Context::class]->getUserData();
+        self::assertTrue(
+            $event['action'] === 'edit.publicLink.refresh' && (int) $event['userId'] === $user->id
+            && $event['login'] === $user->login && $event['level'] === 'INFO' && $event['description'] === null,
+            'Refresh audit must record the action and actor without link data'
+        );
+
+        // Revoke the creator's access to Account 1 before retrying the refresh.
         $pdo->exec('UPDATE Account SET isPrivate = 1, isPrivateGroup = 1, userId = 1, userGroupId = 1 WHERE id = 1');
+        $privateAccounts = $readAccounts();
+        self::assertActionResponse($dispatch($route, $creator), 200, "You don't have permission to access this account", 'ERROR');
+        self::assertTrue($refreshedLinks === $readLinks(), 'Account denial must preserve the refreshed and unrelated links');
+        self::assertTrue($privateAccounts === $readAccounts(), 'Account denial must preserve accounts');
+        self::assertTrue($auditAfter === $readAudit(), 'Account denial must preserve audit rows');
 
-        $refreshDenied = $this->dispatch('get', 'publicLink/refresh/' . $linkId, [], [], $creatorOverrides);
-        $this->assertResponseWasDispatched($refreshDenied);
-        $decoded = $this->decodeJson($refreshDenied['body']);
-        self::assertSame('ERROR', $decoded['status'] ?? null);
-        self::assertSame($refreshedHash, (string) $this->fetchValue('SELECT hash FROM PublicLink WHERE id = ' . $linkId));
-        self::assertSame($refreshedExpire, (int) $this->fetchValue('SELECT dateExpire FROM PublicLink WHERE id = ' . $linkId));
-
-        // Management view & delete check creator ownership + Acl::PUBLICLINK_*, not Account visibility
-        $viewJson = $this->assertJsonOk($this->dispatch('get', 'publicLink/view/' . $linkId, [], [], $creatorOverrides));
-        self::assertStringContainsString($refreshedHash, (string) ($viewJson['data']['html'] ?? ''));
-
-        $this->assertJsonOk($this->dispatch('get', 'publicLink/delete/' . $linkId, [], [], $creatorOverrides), 'Link deleted');
+        // The creator retains profile-based management access after losing Account access.
+        $view = $dispatch('publicLink/view/' . $linkId, $creator);
+        $viewJson = json_decode($view['body'], true);
+        self::assertSame(200, $view['code']);
+        self::assertTrue(
+            ($viewJson['status'] ?? null) === 'OK' && str_contains((string) ($viewJson['data']['html'] ?? ''), $current['hash']),
+            'Management view must render the refreshed link'
+        );
+        self::assertActionResponse($dispatch('publicLink/delete/' . $linkId, $creator), 200, 'Link deleted', 'OK');
         self::assertSame(0, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE id = ' . $linkId));
     }
 
@@ -402,7 +471,7 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
             }
 
             foreach ($rejections as [$rejectedRoute, $rejectedQuery, $actor, $headerToken, $code, $message, $status]) {
-                self::assertDeleteResponse(
+                self::assertActionResponse(
                     $dispatch($rejectedRoute, $rejectedQuery, $actor, $headerToken),
                     $code,
                     $message,
@@ -413,7 +482,7 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
                 self::assertTrue($expectedAudit === $readAudit(), 'Rejected deletion must preserve audit rows');
             }
 
-            self::assertDeleteResponse($dispatch($route, $query, $creator, $token), 200, $description, 'OK');
+            self::assertActionResponse($dispatch($route, $query, $creator, $token), 200, $description, 'OK');
             foreach ($deletedIds as $deletedId) {
                 unset($expectedLinks[$deletedId]);
             }
@@ -436,7 +505,7 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         }
     }
 
-    private static function assertDeleteResponse(array $response, int $code, string $description, int|string $status): void
+    private static function assertActionResponse(array $response, int $code, string $description, int|string $status): void
     {
         self::assertSame($code, $response['code'], $description);
         $expected = ['status' => $status, 'description' => $description, 'data' => $status === 10 ? [] : null];

@@ -28676,18 +28676,19 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN",
+        "EV-PUBLIC-LINK-REFRESH-GET-SUCCESS-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-REFRESH-GET-SUCCESS-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP",
@@ -28695,18 +28696,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN",
+        "EV-PUBLIC-LINK-REFRESH-GET-REJECTION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-REFRESH-GET-REJECTION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP",
@@ -28714,18 +28716,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN",
+        "EV-PUBLIC-LINK-REFRESH-GET-AUTHORIZATION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-REFRESH-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB",
@@ -28733,18 +28736,19 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN",
+        "EV-PUBLIC-LINK-REFRESH-GET-PERSISTENCE-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-REFRESH-GET-PERSISTENCE-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB",
@@ -28752,18 +28756,19 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT-RUN",
+        "EV-PUBLIC-LINK-REFRESH-GET-PRESERVATION-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-REFRESH-GET-PRESERVATION-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB",
@@ -28771,9 +28776,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB-2",
@@ -28781,11 +28788,12 @@
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB-7",
+        "EV-PUBLIC-LINK-REFRESH-GET-AUDIT-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-REFRESH-GET-AUDIT-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-VIEWPASS-SUCCESS-PHP-HTTP",
@@ -54170,7 +54178,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 333
+        "line": 402
       },
       "case": "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated",
       "layer": "php_http",
@@ -58596,21 +58604,22 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 287
+        "line": 290
       },
       "case": "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement",
       "layer": "php_http",
-      "assertions": "Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved.",
-      "mocking": "Live synthetic fixture; controller dependencies vary.",
+      "assertions": "Routed AJAX GET checks session, profile ACL, ownership, Account access, missing-link rejection and the exact success envelope. Separate SQL reads verify scoped link updates, preserved link and Account rows, and a persisted refresh audit event.",
+      "mocking": "Synthetic session and logging configuration. Real Web routing, ACL, CSRF handler, repositories and event logger backed by disposable MariaDB.",
       "real_persistence": true,
       "independent_read_back": true,
-      "selection": "PHPUnit modules integration",
+      "selection": "PHPUnit integration filter",
       "requirement_ids": [
         "REQ-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP",
         "REQ-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB",
-        "REQ-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB"
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB"
       ]
     },
     {
@@ -121567,6 +121576,222 @@
       "case_titles": [
         "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated"
       ]
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 338
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-AUTHORIZATION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The routed GET returns the status-10 session envelope for anonymous and incomplete sessions. It returns the permission error to an owner lacking both refresh permissions and to another manager targeting the creator's link. After Account access is revoked, the same creator receives the Account permission error.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 338
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-REFRESH-GET-20261204",
+      "detail": "The expanded routed GET refresh case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement"
+      ]
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 338
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-REJECTION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A stale link ID returns HTTP 200 with ERROR, Link not found and null data. After Account access is revoked, refresh returns HTTP 200 with ERROR, the Account permission description and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 338
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-REJECTION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-REFRESH-GET-20261204",
+      "detail": "The expanded routed GET refresh case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement"
+      ]
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 352
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-SUCCESS-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "An authorized creator's routed AJAX GET returns HTTP 200 with OK, Link updated and null data. Independent SQL reads confirm that the target link was refreshed.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 352
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-SUCCESS-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-REFRESH-GET-20261204",
+      "detail": "The expanded routed GET refresh case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement"
+      ]
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 355
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-PERSISTENCE-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A separate PDO connection confirms rotation of the stored link hash and encrypted payload, renewal of the expiry within the configured time window, reset of the view count, and application of the configured view limit. Other fields, the unrelated link and all Account rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 355
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-PERSISTENCE-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-REFRESH-GET-20261204",
+      "detail": "The expanded routed GET refresh case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement"
+      ]
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 345
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-PRESERVATION-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent SQL snapshots confirm that session, profile, ownership and missing-ID rejections do not change any PublicLink, Account or EventLog row. The same check after Account access is removed verifies that the successfully refreshed link and existing audit event are preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 345
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-PRESERVATION-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-REFRESH-GET-20261204",
+      "detail": "The expanded routed GET refresh case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement"
+      ]
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 370
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-AUDIT-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent SQL confirms one new INFO edit.publicLink.refresh event identifying the actor by ID and login. The persisted description is null. Earlier audit rows remain intact, and rejected refreshes append no audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 370
+      },
+      "id": "EV-PUBLIC-LINK-REFRESH-GET-AUDIT-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-REFRESH-GET-20261204",
+      "detail": "The expanded routed GET refresh case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement"
+      ]
     }
   ],
   "gaps": [
@@ -122204,66 +122429,6 @@
       "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB",
       "requirement_ids": [
         "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Authorized GET checks OK and independently reads the changed link state. The same creator after account access is removed receives ERROR, and SQL checks the previously stored state is preserved. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB"
       ],
       "category": "add_database_integration_test",
       "description": "The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.",
@@ -134879,6 +135044,22 @@
       "artifact": ".ai-cli/logs/20261204T164343Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "eab1450bcb4ca7304aa4fbb01eb655c49b640ebbd9efaf2e7b159fa7ab6cf638",
       "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
+    },
+    {
+      "id": "RUN-PUBLIC-LINK-REFRESH-GET-20261204",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement|batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated' tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The expanded working-tree refresh case and the routed GET deletion regression both passed on disposable synthetic MariaDB 10.3, with 150 assertions and two PHPUnit notices. The fixture container and anonymous volume were removed and its loopback port was released.",
+      "artifact": ".ai-cli/logs/20261204T165052Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "4564bd87b6d93a3d51774f14d33f5024b21deafafb3ca19b5d6858720ce04967",
+      "commit": "2f373a4ba7e434f0b7149543a211bc0bdf59f83d"
     }
   ],
   "unmapped_routes": [
