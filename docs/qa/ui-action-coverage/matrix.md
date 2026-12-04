@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 383 | 1194 | 32.1% | 383 | 322 | 2 | 368 | 119 | 0 | 79 | 84 | 0 |
-| Execution-verified requirements | 381 | 1194 | 31.9% | 383 | 322 | 2 | 368 | 119 | 0 | 79 | 84 | 0 |
+| All requirements | 383 | 1192 | 32.1% | 383 | 322 | 2 | 368 | 117 | 0 | 79 | 86 | 0 |
+| Execution-verified requirements | 381 | 1192 | 32.0% | 383 | 322 | 2 | 368 | 117 | 0 | 79 | 86 | 0 |
 | module / accounts | 134 | 229 | 58.5% | 134 | 40 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 205 | 685 | 29.9% | 205 | 167 | 0 | 272 | 41 | 0 | 37 | 57 | 0 |
+| module / administration | 205 | 683 | 30.0% | 205 | 167 | 0 | 272 | 39 | 0 | 37 | 59 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,15 +47,15 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 291 | 689 | 42.2% | 291 | 142 | 2 | 212 | 42 | 0 | 0 | 52 | 0 |
+| priority / P1 | 291 | 687 | 42.4% | 291 | 142 | 2 | 212 | 40 | 0 | 0 | 54 | 0 |
 | priority / P2 | 26 | 223 | 11.7% | 26 | 67 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 156 | 423 | 36.9% | 156 | 25 | 2 | 180 | 60 | 0 | 62 | 30 | 0 |
+| testing_layer / browser_wiring | 156 | 422 | 37.0% | 156 | 25 | 2 | 180 | 59 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 35 | 72 | 48.6% | 35 | 4 | 0 | 33 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 97 | 218 | 44.5% | 97 | 37 | 0 | 80 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 87 | 464 | 18.8% | 87 | 250 | 0 | 72 | 55 | 0 | 0 | 21 | 0 |
+| testing_layer / php_http | 87 | 463 | 18.8% | 87 | 250 | 0 | 72 | 54 | 0 | 0 | 22 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 30 | 70 | 42.9% | 30 | 26 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 30 | 70 | 42.9% | 30 | 11 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 35 | 72 | 48.6% | 35 | 4 | 0 | 33 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 68 | 331 | 20.5% | 68 | 48 | 0 | 108 | 107 | 0 | 31 | 26 | 0 |
+| scenario_type / rejection | 68 | 329 | 20.7% | 68 | 48 | 0 | 108 | 105 | 0 | 31 | 28 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -93,9 +93,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 31 | 154 | 20.1% | 31 | 120 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 28 | 154 | 18.2% | 28 | 44 | 0 | 28 | 54 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 28 | 153 | 18.3% | 28 | 44 | 0 | 28 | 53 | 0 | 0 | 8 | 0 |
 | browser_wiring / success | 49 | 178 | 27.5% | 49 | 20 | 2 | 100 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 40 | 177 | 22.6% | 40 | 4 | 0 | 80 | 53 | 0 | 31 | 9 | 0 |
+| browser_wiring / rejection | 40 | 176 | 22.7% | 40 | 4 | 0 | 80 | 52 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
 
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 227 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 223 | 223 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 46 | 233 | Catalogued bindings including excluded/background scope |
+| Full contract | 47 | 233 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -259,7 +259,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [row context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [selection context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-CHECK | administration | UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK · `#data-table-tblNotifications [data-onclick="notification/check"]` | ACT-GET-NOTIFICATION-CHECK | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB GAP-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB GAP-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE |
-| UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT · Account Manager selection menu control `[data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]` scoped to `#data-table-tblAccounts` | ACT-GET-ACCOUNTMANAGER-BULKEDIT | covered | partial | covered | undefined | partial | P1 | GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING |
+| UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT · Account Manager selection menu control `[data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]` scoped to `#data-table-tblAccounts` | ACT-GET-ACCOUNTMANAGER-BULKEDIT | covered | covered | covered | not_applicable | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) [row context] | ACT-GET-ACCOUNTMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) [selection context] | ACT-GET-ACCOUNTMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) | ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE | partial | partial | missing | undefined | partial | P1 | GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE |

@@ -18391,8 +18391,8 @@
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-BULKEDIT",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "The GET opens a form after the authenticated-session and action-permission checks. It forwards the selection to the template and has no action-specific business validation or rejection. Session and permission denials are assessed under GET authorization. Shared request and rendering failures are technical failures. The save POST has its own validation contract."
     },
     {
       "id": "SCN-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION",
@@ -24611,8 +24611,8 @@
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-BULKEDIT",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": "The form-opening rejection contract is undefined. Source review found an ACL denial from the controller, which is a backend authorization case. A separate browser business rejection and expected feedback and popup state require maintainer definition."
+      "applicability": "not_applicable",
+      "rationale": "The selection control exits before sending the GET when there are no selectable rows. The GET has no business rejection response for the browser to render. The shared error path handles technical failures, and validation of a submitted edit belongs to the saveBulkEdit binding."
     },
     {
       "id": "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-CANCEL",
@@ -36640,18 +36640,20 @@
       "scenario_id": "SCN-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP-3",
+        "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-CONTROLLER",
+        "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-SELECTION",
+        "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-SAVE-VALIDATION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "871fe798ebc698e7b327e5b5f562627baf43ba89"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP",
@@ -48201,17 +48203,18 @@
       "scenario_id": "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION",
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
-        "EV-BULK-EDIT-OPEN-REJECTION-SCOPE"
+        "EV-BULK-EDIT-OPEN-REJECTION-SCOPE",
+        "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-CONTROLLER",
+        "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-BINDING",
+        "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-SAVE-VALIDATION"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "assessment_commit": "cf671c103819bb76dee43977a4f8840f202797d5"
+      "gap_ids": [],
+      "assessment_commit": "871fe798ebc698e7b327e5b5f562627baf43ba89"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-CANCEL-BROWSER-WIRING",
@@ -125803,6 +125806,72 @@
       "case_titles": [
         "bulkEditAndHistoryRestoreRejectAnIneligibleClient"
       ]
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "871fe798ebc698e7b327e5b5f562627baf43ba89",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP",
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/AccountManager/BulkEditController.php",
+        "line": 83
+      },
+      "detail": "The constructor checks the session. The action returns ERROR only for a denied ACCOUNTMGR_BULK_EDIT check. Otherwise it forwards the parsed selection, loads form options and returns OK with form HTML.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-SELECTION",
+      "type": "source_inspection",
+      "commit": "871fe798ebc698e7b327e5b5f562627baf43ba89",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Mvc/Controller/ItemTrait.php",
+        "line": 179
+      },
+      "detail": "The GET delegates selection parsing to analyzeArray and passes its result to the form. It has no account-selection validation branch or business error envelope.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-BINDING",
+      "type": "source_inspection",
+      "commit": "871fe798ebc698e7b327e5b5f562627baf43ba89",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2008
+      },
+      "detail": "appMgmt.show returns before dispatch when grid.getSelection reports no selectable rows. The remaining branch submits the GET and opens the returned form on OK.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-OPEN-BUSINESS-REJECTION-SCOPE-SAVE-VALIDATION",
+      "type": "source_inspection",
+      "commit": "871fe798ebc698e7b327e5b5f562627baf43ba89",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP",
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/AccountManager/SaveBulkEditController.php",
+        "line": 111
+      },
+      "detail": "Bulk edit field validation and editable-account checks run at the separate save POST boundary.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -128555,16 +128624,6 @@
       "description": "The action or invoked use case emits check.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP",
@@ -132663,16 +132722,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for notification/check in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Define a business rejection for the form-opening GET and its expected feedback and popup state. The controller ACL denial belongs to HTTP authorization coverage.",
       "blocking_ids": [],
       "security": false
     },
