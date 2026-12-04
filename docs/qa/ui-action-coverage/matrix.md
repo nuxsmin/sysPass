@@ -34,10 +34,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 311 | 1188 | 26.2% | 311 | 370 | 2 | 385 | 120 | 0 | 76 | 84 | 0 |
-| Execution-verified requirements | 311 | 1188 | 26.2% | 311 | 370 | 2 | 385 | 120 | 0 | 76 | 84 | 0 |
+| All requirements | 317 | 1188 | 26.7% | 317 | 365 | 2 | 384 | 120 | 0 | 76 | 84 | 0 |
+| Execution-verified requirements | 317 | 1188 | 26.7% | 317 | 365 | 2 | 384 | 120 | 0 | 76 | 84 | 0 |
 | module / accounts | 105 | 229 | 45.9% | 105 | 63 | 0 | 40 | 21 | 0 | 17 | 4 | 0 |
-| module / accounts/shared | 6 | 24 | 25.0% | 6 | 16 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| module / accounts/shared | 12 | 24 | 50.0% | 12 | 11 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 186 | 685 | 27.2% | 186 | 176 | 0 | 281 | 42 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
@@ -49,18 +49,18 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 256 | 689 | 37.2% | 256 | 165 | 2 | 223 | 43 | 0 | 0 | 52 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
-| priority / P3 | 3 | 107 | 2.8% | 3 | 55 | 0 | 47 | 2 | 0 | 54 | 3 | 0 |
+| priority / P3 | 9 | 107 | 8.4% | 9 | 50 | 0 | 46 | 2 | 0 | 54 | 3 | 0 |
 | testing_layer / browser_wiring | 144 | 423 | 34.0% | 144 | 33 | 2 | 183 | 61 | 0 | 60 | 30 | 0 |
 | testing_layer / browser_write | 30 | 72 | 41.7% | 30 | 7 | 0 | 35 | 0 | 0 | 16 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| testing_layer / php_db | 79 | 215 | 36.7% | 79 | 45 | 0 | 87 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 50 | 461 | 10.8% | 50 | 279 | 0 | 77 | 55 | 0 | 0 | 21 | 0 |
+| testing_layer / php_db | 82 | 215 | 38.1% | 82 | 43 | 0 | 86 | 4 | 0 | 0 | 19 | 0 |
+| testing_layer / php_http | 53 | 461 | 11.5% | 53 | 276 | 0 | 77 | 55 | 0 | 0 | 21 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / audit | 22 | 68 | 32.4% | 22 | 0 | 0 | 42 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 15 | 153 | 9.8% | 15 | 96 | 0 | 42 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / audit | 23 | 68 | 33.8% | 23 | 0 | 0 | 41 | 4 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 16 | 153 | 10.5% | 16 | 95 | 0 | 42 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -72,10 +72,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / duplicate | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / empty_state | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / persistence | 24 | 69 | 34.8% | 24 | 31 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / preservation | 24 | 69 | 34.8% | 24 | 14 | 0 | 31 | 0 | 0 | 0 | 6 | 0 |
+| scenario_type / persistence | 25 | 69 | 36.2% | 25 | 30 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
+| scenario_type / preservation | 25 | 69 | 36.2% | 25 | 13 | 0 | 31 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 30 | 72 | 41.7% | 30 | 7 | 0 | 35 | 0 | 0 | 16 | 4 | 0 |
-| scenario_type / rejection | 51 | 330 | 15.5% | 51 | 61 | 0 | 110 | 108 | 0 | 30 | 26 | 0 |
+| scenario_type / rejection | 52 | 330 | 15.8% | 52 | 60 | 0 | 110 | 108 | 0 | 30 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,13 +87,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 63 | 341 | 18.5% | 63 | 159 | 2 | 110 | 7 | 0 | 30 | 15 | 0 |
+| scenario_type / success | 64 | 341 | 18.8% | 64 | 158 | 2 | 110 | 7 | 0 | 30 | 15 | 0 |
 | scenario_type / transport | 2 | 3 | 66.7% | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 19 | 153 | 12.4% | 19 | 130 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 16 | 153 | 10.5% | 16 | 53 | 0 | 30 | 54 | 0 | 0 | 7 | 0 |
+| php_http / success | 20 | 153 | 13.1% | 20 | 129 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 17 | 153 | 11.1% | 17 | 52 | 0 | 30 | 54 | 0 | 0 | 7 | 0 |
 | browser_wiring / success | 43 | 178 | 24.2% | 43 | 23 | 2 | 103 | 7 | 0 | 30 | 8 | 0 |
 | browser_wiring / rejection | 35 | 177 | 19.8% | 35 | 8 | 0 | 80 | 54 | 0 | 30 | 9 | 0 |
 
@@ -107,7 +107,7 @@ A case result establishes execution of the mapped test. Structural status record
 | browser_write | 34 | 0 | 0 | 0 | 58 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
-| php_db | 129 | 0 | 0 | 0 | 105 | 0 |
+| php_db | 130 | 0 | 0 | 0 | 104 | 0 |
 | php_http | 336 | 0 | 0 | 0 | 146 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 42 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 226 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 222 | 222 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 31 | 232 | Catalogued bindings including excluded/background scope |
+| Full contract | 33 | 232 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -166,7 +166,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-VIEW | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-DOWNLOAD | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-REJECTION-BROWSER-WIRING |
 | UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT | partial | missing | excluded | excluded | partial | P3 | GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PERSISTENCE-PHP-DB GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-PRESERVATION-PHP-DB GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB |
-| UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-DELETE · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-DELETE | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB |
+| UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-DELETE · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-DELETE | covered | covered | excluded | excluded | covered | P3 |  |
 | UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-REFRESH · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-REFRESH | partial | partial | excluded | excluded | partial | P3 | GAP-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB GAP-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB GAP-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB |
 | UI-ACC-CREDENTIAL-REVEAL | accounts | UI-ACC-CREDENTIAL-REVEAL-B-ACCOUNT-VIEWPASS · `.item-actions [data-onclick="account/viewPass"]`, `account/copyPass`; `.clip-pass-button` | ACT-GET-ACCOUNT-VIEWPASS | partial | missing | excluded | excluded | partial | P3 | GAP-ACT-GET-ACCOUNT-VIEWPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEWPASS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEWPASS-AUTHORIZATION-PHP-HTTP |
 | UI-ACC-CREDENTIAL-REVEAL | accounts | UI-ACC-CREDENTIAL-REVEAL-B-ACCOUNT-COPYPASS · `.item-actions [data-onclick="account/viewPass"]`, `account/copyPass`; `.clip-pass-button` | ACT-GET-ACCOUNT-COPYPASS | partial | missing | excluded | excluded | partial | P3 | GAP-ACT-GET-ACCOUNT-COPYPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPYPASS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPYPASS-AUTHORIZATION-PHP-HTTP |
@@ -347,7 +347,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-PUBLICLINK-GRID-SEARCH | shared | UI-NEW-PUBLICLINK-GRID-SEARCH-B-PUBLICLINK-SEARCH · [data-action-route="publicLink/search"] | ACT-GET-PUBLICLINK-SEARCH | partial | partial | excluded | excluded | partial | — | GAP-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP |
 | UI-NEW-PUBLICLINK-GRID-VIEW | shared | UI-NEW-PUBLICLINK-GRID-VIEW-B-PUBLICLINK-VIEW · [data-action-route="publicLink/view"] | ACT-GET-PUBLICLINK-VIEW | partial | partial | excluded | excluded | partial | — | GAP-ACT-GET-PUBLICLINK-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-VIEW-AUTHORIZATION-PHP-HTTP |
 | UI-NEW-PUBLICLINK-GRID-REFRESH | shared | UI-NEW-PUBLICLINK-GRID-REFRESH-B-PUBLICLINK-REFRESH · [data-action-route="publicLink/refresh"] | ACT-GET-PUBLICLINK-REFRESH | partial | partial | excluded | excluded | partial | — | GAP-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-REFRESH-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-REFRESH-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-REFRESH-PERSISTENCE-PHP-DB GAP-ACT-GET-PUBLICLINK-REFRESH-PRESERVATION-PHP-DB GAP-ACT-GET-PUBLICLINK-REFRESH-AUDIT-PHP-DB |
-| UI-NEW-PUBLICLINK-GRID-DELETE | shared | UI-NEW-PUBLICLINK-GRID-DELETE-B-PUBLICLINK-DELETE · [data-action-route="publicLink/delete"] | ACT-GET-PUBLICLINK-DELETE | partial | partial | excluded | excluded | partial | — | GAP-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB GAP-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB GAP-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB |
+| UI-NEW-PUBLICLINK-GRID-DELETE | shared | UI-NEW-PUBLICLINK-GRID-DELETE-B-PUBLICLINK-DELETE · [data-action-route="publicLink/delete"] | ACT-GET-PUBLICLINK-DELETE | covered | covered | excluded | excluded | covered | — |  |
 | UI-NEW-ADMIN-FILE-SEARCH | shared | UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH · [data-action-route="accountFile/search"] | ACT-GET-ACCOUNTFILE-SEARCH | partial | missing | undefined | undefined | partial | — | GAP-ACT-GET-ACCOUNTFILE-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-NEW-ADMIN-FILE-VIEW | shared | UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW · [data-action-route="accountFile/view"] | ACT-GET-ACCOUNTFILE-VIEW | partial | partial | undefined | undefined | partial | — | GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-VIEW-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
 | UI-NEW-ADMIN-FILE-DOWNLOAD | shared | UI-NEW-ADMIN-FILE-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD · [data-action-route="accountFile/download"] | ACT-GET-ACCOUNTFILE-DOWNLOAD | partial | partial | undefined | undefined | partial | — | GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ADMIN-FILE-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-REJECTION-BROWSER-WIRING |
@@ -466,7 +466,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ITEMMETADATADELETE-WRITE-SPEC-TS-ITEM-PRESET-DELETE-RECONCILES-THE-OK | [tests/ui/specs/itemMetadataDelete.write.spec.ts:322](../../../tests/ui/specs/itemMetadataDelete.write.spec.ts#L322) | WRITE | OK case confirms the rendered row action, refresh, success feedback and independent absence read. |
 | TEST-ACCOUNTREQUESTDBINTEGRATIONTEST-PHP-READONLYANDGLOBALSEARCHUSERSNOTIFYONLYOWNERREQUIRENONEMPTYREASONANDLEAVEGRANTSUNCHANGED | [tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php:233](../../../tests/SP/Modules/Web/Controllers/Account/AccountRequestDbIntegrationTest.php#L233) | PHPUnit modules integration | Checks rendered authorized request, rejects blank reason, asserts no initial notification/tracking writes, and verifies successful notification targets the owner and leaves grants unchanged. Rejects blank requests without notification, track or request audit writes. Success persists an owner notification, requester tracking row, unchanged read-only grant, and one INFO request.account event with actor and account/client target. Signed-link content is not printed. Rejection also preserves independently hashed account, grant, favorite, notification and tracking state. |
 | TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php:582](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php#L582) | PHPUnit modules integration | Checks restore of a deleted snapshot with free and occupied IDs, independently checks account and related data, and asserts denied or inconsistent snapshots do not write. |
-| TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php:336](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php#L336) | PHPUnit modules integration | Checks empty, missing and disallowed selection, successful duplicate normalization and real row preservation/deletion. |
+| TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php:333](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php#L333) | PHPUnit integration filter | Routed row and selection GETs exercise session and CSRF enforcement, profile ACL, ownership, business rejection and exact success envelopes. Separate SQL reads compare all PublicLink, Account and EventLog rows and verify scoped single-row and aggregate selection audit events. |
 | TEST-ACCESSMANAGER-SPEC-TS-ACCESSMANAGER-INDEX-LOADS-ITS-OWN-TABBED-CONTENT-IN-SHELL | [tests/ui/specs/accessManager.spec.ts:12](../../../tests/ui/specs/accessManager.spec.ts#L12) | B | Tier B helper navigates in the seeded shell and checks the route-specific rendering and readiness contract. |
 | TEST-ITEMMANAGER-SPEC-TS-ITEMMANAGER-INDEX-LOADS-ITS-OWN-TABBED-CONTENT-IN-SHELL | [tests/ui/specs/itemManager.spec.ts:9](../../../tests/ui/specs/itemManager.spec.ts#L9) | B | Tier B helper navigates in the seeded shell and checks the route-specific rendering and readiness contract. |
 | TEST-SECURITYMANAGER-SPEC-TS-SECURITYMANAGER-INDEX-LOADS-ITS-OWN-TABBED-CONTENT-IN-SHELL | [tests/ui/specs/securityManager.spec.ts:8](../../../tests/ui/specs/securityManager.spec.ts#L8) | B | Tier B helper navigates in the seeded shell and checks the route-specific rendering and readiness contract. |
@@ -1044,6 +1044,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.qXe56j-20261204T160707Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFileDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.qXe56j-20261204T160707Z/run-summary.json | All six Item Manager Files row and selection cases passed on the first attempt after all 357 harness unit tests passed. The one-spec selection is partial WRITE coverage. Confirmed cleanup of both run-owned containers, network, database volume and temporary run root. |
 | sp-ui-smoke.oF4rTO-20261204T163340Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFileDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 5, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.oF4rTO-20261204T163340Z/run-summary.json | Five cases passed. The attempted live row rejection stopped during setup because the read-only fixture user had no Item Manager navigation entry. Fixture teardown was verified. The failing setup supplies no row-rejection evidence. |
 | sp-ui-smoke.dy9zlH-20261204T163601Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFileDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.dy9zlH-20261204T163601Z/run-summary.json | Six selected Chromium cases passed on the first attempt after 357 passing harness unit tests. Both rejection cases received live server ERROR responses. The selection is partial WRITE coverage. Ownership-scoped attachment cleanup passed and the run-owned containers, network, volume and temporary run root were removed and verified absent. |
+| RUN-PUBLIC-LINK-DELETE-GET-20261204 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T164343Z-php-vendor-bin-phpunit-.log | The expanded working-tree case ran on the recorded base commit with PHP 8.3.12 and disposable synthetic MariaDB 10.3. It passed with 94 assertions and one case flagged for PHPUnit notices about the base harness ACL mock having no configured expectations. Verified removal of the fixture container and anonymous volume and release of the loopback port. |
 
 ## Blockers and limits
 

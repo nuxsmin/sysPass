@@ -28549,18 +28549,19 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED"
       ],
       "evidence_ids": [
         "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
-        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT"
+        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT",
+        "EV-PUBLIC-LINK-DELETE-GET-SUCCESS-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-DELETE-GET-SUCCESS-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP",
@@ -28568,18 +28569,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED"
       ],
       "evidence_ids": [
         "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
-        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT"
+        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT",
+        "EV-PUBLIC-LINK-DELETE-GET-REJECTION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-DELETE-GET-REJECTION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -28587,18 +28589,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED"
       ],
       "evidence_ids": [
         "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
-        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT"
+        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT",
+        "EV-PUBLIC-LINK-DELETE-GET-AUTHORIZATION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-DELETE-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB",
@@ -28606,18 +28609,19 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED"
       ],
       "evidence_ids": [
         "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
-        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT"
+        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT",
+        "EV-PUBLIC-LINK-DELETE-GET-PERSISTENCE-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-DELETE-GET-PERSISTENCE-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB",
@@ -28625,18 +28629,19 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED"
       ],
       "evidence_ids": [
         "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
-        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT"
+        "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED-CURRENT",
+        "EV-PUBLIC-LINK-DELETE-GET-PRESERVATION-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-DELETE-GET-PRESERVATION-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB",
@@ -28644,9 +28649,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB-2",
@@ -28656,11 +28663,12 @@
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB-7",
         "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB-8",
-        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB-9"
+        "EV-AUDIT-REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB-9",
+        "EV-PUBLIC-LINK-DELETE-GET-AUDIT-PHP-DB-20261204",
+        "EV-PUBLIC-LINK-DELETE-GET-AUDIT-PHP-DB-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-REFRESH-SUCCESS-PHP-HTTP",
@@ -54162,21 +54170,22 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 336
+        "line": 333
       },
       "case": "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated",
       "layer": "php_http",
-      "assertions": "Checks empty, missing and disallowed selection, successful duplicate normalization and real row preservation/deletion.",
-      "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
+      "assertions": "Routed row and selection GETs exercise session and CSRF enforcement, profile ACL, ownership, business rejection and exact success envelopes. Separate SQL reads compare all PublicLink, Account and EventLog rows and verify scoped single-row and aggregate selection audit events.",
+      "mocking": "Synthetic session and logging configuration. Real Web routing, ACL, CSRF handler, repositories and event logger backed by disposable MariaDB.",
       "real_persistence": true,
       "independent_read_back": true,
-      "selection": "PHPUnit modules integration",
+      "selection": "PHPUnit integration filter",
       "requirement_ids": [
         "REQ-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP",
         "REQ-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB",
-        "REQ-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB"
+        "REQ-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB"
       ]
     },
     {
@@ -121342,6 +121351,222 @@
       "case_titles": [
         "Item Manager Files selection delete verifies success"
       ]
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 388
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-AUTHORIZATION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Both routed GET forms require a completed session, the current request token, the Public Link management permission and link ownership for a non-admin. Anonymous and incomplete sessions return the status-10 envelope. Missing or mismatched tokens return HTTP 403. A profile with the account Public Link permission alone and a manager targeting another owner's link receive the permission error.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 388
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-DELETE-GET-20261204",
+      "detail": "The expanded routed GET case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated"
+      ]
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 395
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-REJECTION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A missing row, an empty selection and a selection mixing eligible and missing IDs return HTTP 200 with ERROR, the precise business description and null data. The selection repeats the eligible ID before the missing one.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 395
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-REJECTION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-DELETE-GET-20261204",
+      "detail": "The expanded routed GET case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated"
+      ]
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 416
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-SUCCESS-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The authorized creator receives HTTP 200 with OK, null data, and Link deleted for a row or Links deleted for a selection. The successful selection includes a repeated ID and a second distinct ID. SQL confirms every requested distinct link was removed.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 416
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-SUCCESS-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-DELETE-GET-20261204",
+      "detail": "The expanded routed GET case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated"
+      ]
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 416
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-PERSISTENCE-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "After each successful GET, a separate PDO connection reads every PublicLink and Account row. The persisted set drops exactly the requested distinct links and preserves every surviving link and account row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 416
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-PERSISTENCE-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-DELETE-GET-20261204",
+      "detail": "The expanded routed GET case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated"
+      ]
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 404
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-PRESERVATION-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "After each session, CSRF, ACL, ownership or business rejection for either GET form, separate SQL reads confirm that every link, account and audit row matches the pre-request state. Mixed selections with duplicated eligible IDs preserve all rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 404
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-PRESERVATION-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-DELETE-GET-20261204",
+      "detail": "The expanded routed GET case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated"
+      ]
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 423
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-AUDIT-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A separate query verifies exactly one new INFO EventLog row for each successful GET and unchanged prior audit rows. The event matches the actor ID and login. The row action records delete.publicLink and the deleted link ID. The selection records one aggregate delete.publicLink.selection event. Rejected requests append no audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 423
+      },
+      "id": "EV-PUBLIC-LINK-DELETE-GET-AUDIT-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-DELETE-GET-20261204",
+      "detail": "The expanded routed GET case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated"
+      ]
     }
   ],
   "gaps": [
@@ -121979,66 +122204,6 @@
       "id": "GAP-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB",
       "requirement_ids": [
         "REQ-ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Compare independent state before and after server rejection, including unintended writes.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB"
       ],
       "category": "add_database_integration_test",
       "description": "The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.",
@@ -134698,6 +134863,22 @@
       "artifact_sha256": "173e60feb6b333a9febad6a0665a1a18d1300e10e79af7c2d272c36b0876a0cc",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.dy9zlH-20261204T163601Z/junit.xml",
       "case_artifact_sha256": "49d73c5ee379f9c9b444cd26d9faa1baa0b45729fbd5b996ce8f101b450e7f1e"
+    },
+    {
+      "id": "RUN-PUBLIC-LINK-DELETE-GET-20261204",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The expanded working-tree case ran on the recorded base commit with PHP 8.3.12 and disposable synthetic MariaDB 10.3. It passed with 94 assertions and one case flagged for PHPUnit notices about the base harness ACL mock having no configured expectations. Verified removal of the fixture container and anonymous volume and release of the loopback port.",
+      "artifact": ".ai-cli/logs/20261204T164343Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "eab1450bcb4ca7304aa4fbb01eb655c49b640ebbd9efaf2e7b159fa7ab6cf638",
+      "commit": "3c5144dc261bbf6db5402bc154a5e3548011b9f8"
     }
   ],
   "unmapped_routes": [

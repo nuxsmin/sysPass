@@ -6715,19 +6715,6 @@ Independent SQL verifies the row and creator identity after the GET creation act
 
 ## P3 / security_review / php_db / accounts/shared
 
-### TASK-ACT-GET-PUBLICLINK-DELETE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for publicLink/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-DELETE, UI-NEW-PUBLICLINK-GRID-DELETE-B-PUBLICLINK-DELETE
-- Traceability — REQ-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB, REQ-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB, REQ-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-PUBLICLINK-DELETE-PERSISTENCE-PHP-DB, GAP-ACT-GET-PUBLICLINK-DELETE-PRESERVATION-PHP-DB, GAP-ACT-GET-PUBLICLINK-DELETE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/PublicLink/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action declares an audit event. The reviewed tests assert output, side effects or dispatched events, with no independent read of the persisted event for this action. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-PUBLICLINK-REFRESH-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for publicLink/refresh
 
 Resolve the exact missing evidence described for this scenario.
@@ -7058,19 +7045,6 @@ Authorized GET reaches the link creation action and asserts the application succ
 - Acceptance — Authorized GET reaches the link creation action and asserts the application success envelope. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P3 / security_review / php_http / accounts/shared
-
-### TASK-ACT-GET-PUBLICLINK-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for publicLink/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-PUBLIC-LINK-B-PUBLICLINK-DELETE, UI-NEW-PUBLICLINK-GRID-DELETE-B-PUBLICLINK-DELETE
-- Traceability — REQ-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/PublicLink/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-PUBLICLINK-REFRESH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for publicLink/refresh
 

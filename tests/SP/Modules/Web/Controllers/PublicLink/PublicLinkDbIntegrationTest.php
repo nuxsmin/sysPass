@@ -31,17 +31,21 @@ use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Core\Acl\Acl;
+use SP\Core\Crypt\Csrf;
 use SP\Domain\Account\Dtos\PublicLinkKey;
 use SP\Domain\Account\Ports\AccountAclService;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Account\Services\PublicLink as PublicLinkServiceImpl;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Common\Models\Simple;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\Crypt;
+use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Crypt\Vault;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\User\Dtos\UserDto;
@@ -325,67 +329,121 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(0, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE id = ' . $linkId));
     }
 
-    /**
-     * Batch delete is transactional and deduplicated:
-     * - deleting [$linkId, 999999] fails with ERROR and preserves $linkId in MariaDB,
-     * - deleting empty items [] fails with ERROR and preserves existing rows,
-     * - deleting mixed own + another user's link by non-admin fails with DENIED_OP and preserves both rows,
-     * - deleting duplicate [$linkId, $linkId] succeeds and deletes the row cleanly.
-     */
     #[Test]
     public function batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated(): void
     {
         $pdo = getDbHandler()->getConnection();
         $pdo->exec('TRUNCATE TABLE PublicLink');
-        $this->seedRealEncryptedPasswordForAccount(1, self::ACCOUNT_SECRET);
-        $this->seedRealEncryptedPasswordForAccount(2, self::ACCOUNT_SECRET . '-2');
+        [$unrelatedId] = $this->seedRealPublicLinkRow(1, 1, self::ACCOUNT_SECRET);
+        [$rowId] = $this->seedRealPublicLinkRow(2, 3, self::ACCOUNT_SECRET);
+        [$firstSelectionId] = $this->seedRealPublicLinkRow(3, 3, self::ACCOUNT_SECRET);
+        [$secondSelectionId] = $this->seedRealPublicLinkRow(4, 3, self::ACCOUNT_SECRET);
+        $missingId = $secondSelectionId + 1;
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $creator = $this->realActorOverrides(3, (new ProfileData())->setMgmPublicLinks(true), $token);
+        $limited = $this->realActorOverrides(3, (new ProfileData())->setAccPublicLinks(true), $token);
+        $incomplete = $this->realActorOverrides(3, (new ProfileData())->setMgmPublicLinks(true), $token, false);
 
-        [$adminLinkId] = $this->seedRealPublicLinkRow(1, 1, self::ACCOUNT_SECRET);
-        [$creatorLinkId] = $this->seedRealPublicLinkRow(2, 3, self::ACCOUNT_SECRET . '-2');
-        $adminOverrides = $this->realActorOverrides(1, null);
-        $creatorOverrides = $this->realActorOverrides(
-            3,
-            (new ProfileData())
-                ->setAccView(true)
-                ->setAccViewPass(true)
-                ->setAccPublicLinks(true)
-                ->setMgmPublicLinks(true)
-        );
-
-        $emptyResult = $this->dispatch('get', 'publicLink/delete', ['items' => []], [], $adminOverrides);
-        $this->assertJsonDenied($emptyResult, 'Error while removing the links');
-        self::assertSame(2, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink'));
-
-        $missingResult = $this->dispatch(
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_replace($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['delete.publicLink', 'delete.publicLink.selection'],
+        ]));
+        $configFile = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $config]);
+        $dispatch = fn(string $route, array $query, array $actor, ?string $headerToken) => $this->dispatch(
             'get',
-            'publicLink/delete',
-            ['items' => [$adminLinkId, 999999]],
+            $route,
+            $query,
             [],
-            $adminOverrides
+            $actor + [
+                ConfigFileService::class => $configFile,
+                ConfigDataInterface::class => $config,
+                CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+            ],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $headerToken ?? '']
         );
-        $this->assertJsonDenied($missingResult, 'Link not found');
-        self::assertSame(1, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE id = ' . $adminLinkId));
 
-        $mixedOwnerResult = $this->dispatch(
-            'get',
-            'publicLink/delete',
-            ['items' => [$creatorLinkId, $adminLinkId]],
-            [],
-            $creatorOverrides
-        );
-        $this->assertJsonDenied($mixedOwnerResult, self::DENIED_OP);
-        self::assertSame(2, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink'));
+        $reader = getDbHandler()->getConnection();
+        $readLinks = static function () use ($reader): array {
+            $digests = [];
+            foreach ($reader->query('SELECT * FROM PublicLink ORDER BY id')->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                $digests[(int) $row['id']] = hash('sha256', serialize($row));
+            }
 
-        $dupResult = $this->dispatch(
-            'get',
-            'publicLink/delete',
-            ['items' => [$creatorLinkId, $creatorLinkId]],
-            [],
-            $creatorOverrides
-        );
-        $this->assertJsonOk($dupResult, 'Links deleted');
-        self::assertSame(0, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE id = ' . $creatorLinkId));
-        self::assertSame(1, (int) $this->fetchValue('SELECT COUNT(*) FROM PublicLink WHERE id = ' . $adminLinkId));
+            return $digests;
+        };
+        $readAccounts = static fn() => hash('sha256', serialize(
+            $reader->query('SELECT * FROM Account ORDER BY id')->fetchAll(PDO::FETCH_ASSOC)
+        ));
+        $readAudit = static fn() => $reader->query('SELECT * FROM EventLog ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $expectedLinks = $readLinks();
+        $expectedAccounts = $readAccounts();
+        $expectedAudit = $readAudit();
+
+        $selectionRoute = 'publicLink/delete';
+        foreach ([
+            [$selectionRoute . '/' . $rowId, [], [$rowId], 'delete.publicLink', 'Link deleted'],
+            [$selectionRoute, ['items' => [$firstSelectionId, $firstSelectionId, $secondSelectionId]],
+                [$firstSelectionId, $secondSelectionId], 'delete.publicLink.selection', 'Links deleted'],
+        ] as [$route, $query, $deletedIds, $action, $description]) {
+            $rejections = [
+                [$route, $query, [Context::class => $this->getUnauthenticatedContext()], $token, 200, 'Session not started or timed out', 10],
+                [$route, $query, $incomplete, $token, 200, 'Session not started or timed out', 10],
+                [$route, $query, $creator, null, 403, 'Invalid request token', 'ERROR'],
+                [$route, $query, $creator, 'v2.' . bin2hex(random_bytes(32)), 403, 'Invalid request token', 'ERROR'],
+                [$route, $query, $limited, $token, 200, self::DENIED_OP, 'ERROR'],
+            ];
+            if ($route === $selectionRoute) {
+                $rejections[] = [$route, ['items' => []], $creator, $token, 200, 'Error while removing the links', 'ERROR'];
+                $rejections[] = [$route, ['items' => [$firstSelectionId, $firstSelectionId, $missingId]], $creator, $token, 200, 'Link not found', 'ERROR'];
+                $rejections[] = [$route, ['items' => [$firstSelectionId, $firstSelectionId, $unrelatedId]], $creator, $token, 200, self::DENIED_OP, 'ERROR'];
+            } else {
+                $rejections[] = [$selectionRoute . '/' . $missingId, [], $creator, $token, 200, 'Link not found', 'ERROR'];
+                $rejections[] = [$selectionRoute . '/' . $unrelatedId, [], $creator, $token, 200, self::DENIED_OP, 'ERROR'];
+            }
+
+            foreach ($rejections as [$rejectedRoute, $rejectedQuery, $actor, $headerToken, $code, $message, $status]) {
+                self::assertDeleteResponse(
+                    $dispatch($rejectedRoute, $rejectedQuery, $actor, $headerToken),
+                    $code,
+                    $message,
+                    $status
+                );
+                self::assertTrue($expectedLinks === $readLinks(), 'Rejected deletion must preserve every link');
+                self::assertTrue($expectedAccounts === $readAccounts(), 'Rejected deletion must preserve accounts');
+                self::assertTrue($expectedAudit === $readAudit(), 'Rejected deletion must preserve audit rows');
+            }
+
+            self::assertDeleteResponse($dispatch($route, $query, $creator, $token), 200, $description, 'OK');
+            foreach ($deletedIds as $deletedId) {
+                unset($expectedLinks[$deletedId]);
+            }
+            self::assertTrue($expectedLinks === $readLinks(), 'Only requested links must be deleted');
+            self::assertTrue($expectedAccounts === $readAccounts(), 'Deletion must preserve accounts');
+
+            $audit = $readAudit();
+            self::assertCount(count($expectedAudit) + 1, $audit);
+            self::assertTrue($expectedAudit === array_slice($audit, 0, count($expectedAudit)), 'Existing audit rows must be unchanged');
+            $event = $audit[count($expectedAudit)];
+            $actor = $creator[Context::class]->getUserData();
+            self::assertTrue(
+                $event['action'] === $action && (int) $event['userId'] === $actor->id
+                && $event['login'] === $actor->login && $event['level'] === 'INFO',
+                'Deletion audit must identify the action and actor'
+            );
+            $auditDescription = $route === $selectionRoute ? $description : $description . PHP_EOL . 'Link: ' . $rowId;
+            self::assertTrue($event['description'] === $auditDescription, 'Unexpected deletion audit description');
+            $expectedAudit = $audit;
+        }
+    }
+
+    private static function assertDeleteResponse(array $response, int $code, string $description, int|string $status): void
+    {
+        self::assertSame($code, $response['code'], $description);
+        $expected = ['status' => $status, 'description' => $description, 'data' => $status === 10 ? [] : null];
+        if ($status === 10) {
+            $expected['messages'] = [];
+        }
+        self::assertTrue(json_decode($response['body'], true) === $expected, 'Unexpected envelope for: ' . $description);
     }
 
     /**
@@ -482,8 +540,12 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
     /**
      * @return array<class-string, mixed>
      */
-    private function realActorOverrides(int $userId, ?ProfileData $profileOverride): array
-    {
+    private function realActorOverrides(
+        int $userId,
+        ?ProfileData $profileOverride,
+        ?string $csrf = null,
+        bool $authCompleted = true
+    ): array {
         $pdo = getDbHandler()->getConnection();
         $row = $pdo->query('SELECT * FROM User WHERE id = ' . $userId)->fetch(PDO::FETCH_ASSOC);
         self::assertIsArray($row, 'Fixture user not found: ' . $userId);
@@ -519,10 +581,10 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
 
         $context = self::createStub(SessionContext::class);
         $context->method('isLoggedIn')->willReturn(true);
-        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn($authCompleted);
         $context->method('getUserData')->willReturn($userDto);
         $context->method('getUserProfile')->willReturn($profile);
-        $context->method('getCSRF')->willReturn(null);
+        $context->method('getCSRF')->willReturn($csrf);
 
         $masterKeyStore = new class (self::MASTER_KEY) implements MasterKeyStore {
             public function __construct(private string $masterKey)
