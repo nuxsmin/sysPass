@@ -8059,3 +8059,19 @@ msgstr "Tus códigos de recuperación actuales dejarán de funcionar. Guarda los
 #: app/modules/web/themes/material-blue/views/usersettings/security.inc
 msgid "Regenerate codes"
 msgstr "Generar códigos"
+
+#: app/modules/web/themes/material-blue/views/_partials/totp-disable-dialog.inc
+msgid "Current password"
+msgstr "Contraseña actual"
+
+#: app/modules/web/themes/material-blue/views/_partials/totp-disable-dialog.inc
+msgid "Disabling your authenticator removes TOTP protection, invalidates your recovery codes, and signs you out of all Web sessions."
+msgstr "Al desactivar tu autenticador, se elimina la protección TOTP, se invalidan tus códigos de recuperación y se cierran todas tus sesiones web."
+
+#: app/modules/web/Controllers/Login/WebTotpRecovery.php
+msgid "Enter your sysPass or LDAP password and a current authenticator code."
+msgstr "Introduce tu contraseña de sysPass o LDAP y un código vigente del autenticador."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Verify recovery-code regeneration"
+msgstr "Verificar la regeneración de los códigos de recuperación"

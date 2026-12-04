@@ -653,10 +653,12 @@ sysPass.Triggers = function (log) {
                 if (regenerating) {
                     dialog.querySelector("header").textContent = origin.dataset.verificationTitle;
                     submit.textContent = origin.dataset.confirmLabel;
+                    submit.classList.replace("sp-btn-destructive", "sp-btn-primary");
                     form.dataset.pending = origin.dataset.verificationPending;
                 }
-                dialog.querySelector("[data-totp-target]").textContent = confirmationText;
-                dialog.querySelector("[data-totp-target]").hidden = !confirmationText;
+                if (confirmationText) {
+                    dialog.querySelector("[data-totp-target]").textContent = confirmationText;
+                }
                 const dismiss = function (event) {
                     event.preventDefault();
                     if (!pending) {

@@ -10,9 +10,10 @@ for rendering architecture. Verify the affected route and binder in source
 before applying accepted routing or rendering migration targets.
 
 In **Preferences → Security**, recovery-code regeneration uses the
-**Disable authenticator** verification dialog when the current Web session
-needs fresh proof. Keep the invalidation confirmation before the verification
-prompt. Clear both credential fields on submission, allow another attempt
+same credential verification form as **Disable authenticator** when the current
+Web session needs fresh proof. Each verification dialog describes its own
+operation and consequences. Keep the invalidation confirmation before the
+verification prompt. Clear both credential fields on submission, allow another attempt
 after rejected verification, and return focus to **Regenerate recovery codes**
 on cancellation. Show newly issued codes once in the Security panel and
 remove them on dismissal or departure. If the result is unconfirmed, explain

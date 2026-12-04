@@ -283,8 +283,8 @@ async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   const confirm = page.getByRole('dialog', { name: 'Regenerate recovery codes?' })
     .getByRole('button', { name: 'Regenerate codes', exact: true });
   const verification = page.getByRole('dialog', { name: 'Verify recovery-code regeneration' });
-  const password = verification.getByLabel('Your password');
-  const code = verification.getByLabel('Your authenticator code');
+  const password = verification.getByLabel('Current password');
+  const code = verification.getByLabel('Authenticator code');
   const verify = verification.getByRole('button', { name: 'Regenerate codes', exact: true });
   const routeUrl = (url: URL) => url.searchParams.get('r') === 'login/recovery';
   const restoreSecurity = async () => {
@@ -321,6 +321,8 @@ async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   await regenerate.press('Enter');
   await confirm.click();
   await expect(password).toBeFocused();
+  await expect(verification).toHaveAccessibleDescription(/existing recovery codes will become invalid/i);
+  await expect(verify).toHaveClass(/sp-btn-primary/);
   await password.fill('discarded synthetic password');
   await code.fill('123456');
   await page.keyboard.press('Escape');
@@ -744,8 +746,8 @@ async function verifyInlineDisablePrompt(
 ): Promise<void> {
   const isRecovery = (url: URL) => url.searchParams.get('r') === 'login/recovery';
   const dialog = page.locator('[data-totp-disable-dialog]');
-  const password = dialog.getByLabel('Your password');
-  const code = dialog.getByLabel('Your authenticator code');
+  const password = dialog.getByLabel('Current password');
+  const code = dialog.getByLabel('Authenticator code');
   const submit = dialog.getByRole('button', { name: 'Disable authenticator' });
   let credentialPosts = 0;
   await page.route(isRecovery, async route => {
@@ -757,7 +759,7 @@ async function verifyInlineDisablePrompt(
     if (verifying) {
       credentialPosts++;
       expect(body.get('disablePassword') === 'synthetic wrong password').toBe(true);
-      expect(body.get('totpCode') === '123456').toBe(true);
+      expect(body.get('totpCode') === '012345').toBe(true);
       expect(new URL(route.request().url()).searchParams.has('disablePassword')).toBe(false);
     }
     await route.fulfill({ json: {
@@ -769,11 +771,14 @@ async function verifyInlineDisablePrompt(
   try {
     await confirm();
     await expect(password).toBeFocused();
+    await expect(submit).toHaveClass(/sp-btn-destructive/);
     if (targetLogin) {
       await expect(dialog).toContainText(targetLogin);
+    } else {
+      await expect(dialog).toHaveAccessibleDescription(/invalidates your recovery codes, and signs you out of all Web sessions/i);
     }
     await password.fill('synthetic wrong password');
-    await code.fill('123456');
+    await code.fill('012345');
     await submit.click();
     await expect(dialog.getByRole('status')).toContainText('Verification failed');
     await expect(password).toHaveValue('');
@@ -958,8 +963,8 @@ async function verifySelfInlineDisableAfterProofLoss(page: Page, browser: Browse
       expect((await recoveryOptions(page)).actions).not.toContain('disable');
       await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== secondCode, { timeout: 35_000 }).toBe(true);
     }
-    await prompt.getByLabel('Your password').fill(ADMIN_CREDENTIALS.password);
-    await prompt.getByLabel('Your authenticator code').fill(authenticatorCode(FIXTURE.totpSeed));
+    await prompt.getByLabel('Current password').fill(ADMIN_CREDENTIALS.password);
+    await prompt.getByLabel('Authenticator code').fill(authenticatorCode(FIXTURE.totpSeed));
     const response = await submitInlineDisable(page, prompt, form.locator('button[type="submit"]'));
     expect(response.status()).toBe(200);
     await page.waitForURL(/r=login\/index/);
@@ -1051,8 +1056,8 @@ async function verifyAdministratorInlineDisable(page: Page, browser: Browser, ba
       await expect(prompt).toContainText(DEMO_CREDENTIALS.login);
     }
     await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== signInCode, { timeout: 35_000 }).toBe(true);
-    await prompt.getByLabel('Your password').fill(ADMIN_CREDENTIALS.password);
-    await prompt.getByLabel('Your authenticator code').fill(authenticatorCode(FIXTURE.totpSeed));
+    await prompt.getByLabel('Current password').fill(ADMIN_CREDENTIALS.password);
+    await prompt.getByLabel('Authenticator code').fill(authenticatorCode(FIXTURE.totpSeed));
     const response = await submitInlineDisable(page, prompt, renameTarget ? undefined : row.locator('[data-totp-trigger]'));
     const result = await response.json();
     if (renameTarget) {
@@ -1128,8 +1133,8 @@ async function verifyLdapInlineDisable(page: Page, browser: Browser, baseURL: st
     await form.getByRole('checkbox').check();
     await form.getByRole('button', { name: 'Disable authenticator' }).click();
     const prompt = actor.locator('[data-totp-disable-dialog]');
-    const password = prompt.getByLabel('Your password');
-    const code = prompt.getByLabel('Your authenticator code');
+    const password = prompt.getByLabel('Current password');
+    const code = prompt.getByLabel('Authenticator code');
     const disable = prompt.getByRole('button', { name: 'Disable authenticator', exact: true });
     await expect(prompt).toBeVisible();
     await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== signInCode, { timeout: 35_000 }).toBe(true);
@@ -1183,8 +1188,8 @@ test('inline disable rejects an already-used code and accepts a fresh code', asy
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Disable authenticator' }).click();
   const prompt = page.locator('[data-totp-disable-dialog]');
-  const password = prompt.getByLabel('Your password');
-  const code = prompt.getByLabel('Your authenticator code');
+    const password = prompt.getByLabel('Current password');
+    const code = prompt.getByLabel('Authenticator code');
   const disable = prompt.getByRole('button', { name: 'Disable authenticator', exact: true });
 
   await password.fill(ADMIN_CREDENTIALS.password);
@@ -1365,8 +1370,8 @@ test('regeneration verifies a fresh authenticator code in the active Security ta
 
   await submitRecoveryForm(page, 'Regenerate recovery codes');
   const dialog = page.getByRole('dialog', { name: 'Verify recovery-code regeneration' });
-  const password = dialog.getByLabel('Your password');
-  const code = dialog.getByLabel('Your authenticator code');
+  const password = dialog.getByLabel('Current password');
+  const code = dialog.getByLabel('Authenticator code');
   const verify = dialog.getByRole('button', { name: 'Regenerate codes', exact: true });
   await expect(password).toBeFocused();
   await password.fill(ADMIN_CREDENTIALS.password);

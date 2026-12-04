@@ -238,15 +238,41 @@ dialog.sp-confirmation {
 
 .sp-confirmation .dialog-button-bar #positive,
 .sp-confirmation .dialog-button-bar #positive:hover,
-.sp-confirmation .dialog-button-bar #positive:focus-visible {
+.sp-confirmation .dialog-button-bar #positive:focus-visible,
+.sp-confirmation .dialog-button-bar .sp-btn-destructive:enabled {
   background: var(--sp-error) !important;
   border-color: var(--sp-error);
   color: var(--sp-background) !important;
 }
 
-.sp-confirmation .dialog-button-bar #positive:focus-visible {
+.sp-confirmation .dialog-button-bar #positive:focus-visible,
+.sp-confirmation .dialog-button-bar .sp-btn-destructive:enabled:focus-visible {
   outline: 2px solid var(--sp-background);
   outline-offset: -4px;
+}
+
+.sp-credential-fields {
+  display: grid;
+  gap: var(--sp-space-4);
+  width: min(100%, 300px);
+  padding-block-end: var(--sp-space-2);
+}
+
+.sp-confirmation .sp-credential-body {
+  padding-inline: var(--sp-space-2);
+  margin-inline: calc(-1 * var(--sp-space-2));
+  color: var(--sp-text);
+}
+
+.sp-credential-body + .dialog-button-bar .sp-btn-secondary {
+  border-color: var(--sp-muted);
+}
+.sp-credential-body + .dialog-button-bar .sp-btn-primary:enabled:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--sp-accent), var(--sp-text) 15%) !important;
+}
+.sp-credential-body + .dialog-button-bar .mdl-button:disabled {
+  background-color: var(--sp-surface) !important;
+  color: var(--sp-muted) !important;
 }
 
 .sp-recovery form + form {
@@ -255,14 +281,16 @@ dialog.sp-confirmation {
   padding-top: var(--sp-space-6);
 }
 
-.sp-recovery label {
+.sp-recovery label,
+.sp-credential-fields label {
   display: block;
   font-size: 14px;
   font-weight: 500;
 }
 
 .sp-recovery input:not([type=hidden]):not([type=checkbox]),
-.sp-recovery select {
+.sp-recovery select,
+.sp-credential-fields input {
   box-sizing: border-box;
   display: block;
   width: 100%;
@@ -276,7 +304,17 @@ dialog.sp-confirmation {
   font: inherit;
 }
 
-.sp-recovery input:focus, .sp-recovery select:focus, .sp-recovery button:focus {
+.sp-credential-fields input {
+  border-color: var(--sp-muted);
+  font-size: 16px;
+}
+
+.sp-credential-fields input:user-invalid {
+  border-color: var(--sp-error);
+}
+
+.sp-recovery input:focus, .sp-recovery select:focus, .sp-recovery button:focus,
+.sp-credential-fields input:focus {
   outline: 3px solid var(--sp-focus);
   outline-offset: 2px;
 }
