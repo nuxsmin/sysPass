@@ -119,6 +119,11 @@ then verifies through separate searches that the account and snapshot remain
 absent. Use
 `SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts` to run it by itself.
 
+The Account History Manager search spec uses two synthetic snapshots to verify
+live search and pager requests and rendered results. It also checks the grid
+feedback for a synthetic JSON error from each control. Use
+`SP_UI_SPECS=accountHistoryManagerSearch.write.spec.ts` for this selection.
+
 The create spec creates exactly one synthetic Account per run. It fills a unique
 name/login derived from the run timestamp, selects the fixture client and
 category, types a synthetic password and repeat, and submits through the real

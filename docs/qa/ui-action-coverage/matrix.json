@@ -7497,24 +7497,26 @@
     {
       "id": "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH",
       "interaction_id": "UI-ADM-GRID-SEARCH-NAV",
-      "trigger": "#frmSearchAccountHistory",
+      "trigger": "#frmSearchAccountHistory[data-onsubmit=\"appMgmt/search\"]",
       "event": "submit",
       "context": "Search and page any admin grid",
-      "handler": "`grid.search` `public/js/app-actions.js:1604-1620`; `grid.nav` `1621-1635`",
+      "handler": "`appMgmt.search` delegates to `grid.search`.",
       "backend_action_ids": [
         "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH"
       ],
       "sources": [
         {
           "path": "public/js/app-actions.js",
-          "line": 1604
+          "line": 2432
         }
       ],
       "observed_at_runtime": true,
       "preconditions": "Corresponding `*_SEARCH` ACL action",
-      "request_sequence": null,
-      "success": "200 + JSON `data.html` into the grid target",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "request_sequence": [
+        "GET accountHistoryManager/search with search, start, count and isAjax=1"
+      ],
+      "success": "HTTP 200 with an OK Action envelope renders matching result HTML in the history grid. The form sends the typed query.",
+      "failure": "A JSON ERROR Action envelope renders the returned description as error markup within the history grid. The active tab and search value are preserved.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -7527,24 +7529,26 @@
     {
       "id": "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER",
       "interaction_id": "UI-ADM-GRID-SEARCH-NAV",
-      "trigger": ".btn-action-pager[data-onclick=\"appMgmt/nav\"]",
+      "trigger": "#data-table-tblAccountsHistory .btn-action-pager[data-onclick=\"appMgmt/nav\"]",
       "event": "click",
       "context": "Search and page any admin grid",
-      "handler": "`grid.search` `public/js/app-actions.js:1604-1620`; `grid.nav` `1621-1635`",
+      "handler": "`appMgmt.nav` delegates to `grid.nav`, which updates start and count before calling `grid.search`.",
       "backend_action_ids": [
         "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH"
       ],
       "sources": [
         {
           "path": "public/js/app-actions.js",
-          "line": 1604
+          "line": 2448
         }
       ],
       "observed_at_runtime": null,
       "preconditions": "Corresponding `*_SEARCH` ACL action",
-      "request_sequence": null,
-      "success": "200 + JSON `data.html` into the grid target",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "request_sequence": [
+        "GET accountHistoryManager/search with search, start, count and isAjax=1"
+      ],
+      "success": "HTTP 200 with an OK Action envelope renders matching result HTML in the history grid. The pager retains the query and sends its selected offset and page size.",
+      "failure": "A JSON ERROR Action envelope renders the returned description as error markup within the history grid. The active tab and search value are preserved.",
       "cancellation": null
     },
     {
@@ -25321,7 +25325,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH",
       "category": "success",
-      "expected_outcome": "200 + JSON `data.html` into the grid target",
+      "expected_outcome": "HTTP 200 with an OK Action envelope renders matching result HTML in the history grid. The form sends the typed query.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -25331,7 +25335,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "A JSON ERROR Action envelope renders the returned description as error markup within the history grid. The active tab and search value are preserved.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -25341,7 +25345,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH",
       "category": "success",
-      "expected_outcome": "200 + JSON `data.html` into the grid target",
+      "expected_outcome": "HTTP 200 with an OK Action envelope renders matching result HTML in the history grid. The pager retains the query and sends its selected offset and page size.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -25351,7 +25355,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "A JSON ERROR Action envelope renders the returned description as error markup within the history grid. The active tab and search value are preserved.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -49509,18 +49513,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK"
+        "TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK",
+        "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER"
       ],
       "evidence_ids": [
         "EV-P2-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK-CURRENT"
+        "EV-TEST-ACCOUNTMANAGERDELETE-WRITE-SPEC-TS-ACCOUNTHISTORYMANAGER-DELETE-RECONCILES-OK-CURRENT",
+        "EV-HISTORY-MANAGER-SEARCH-SEARCH-SUCCESS-ASSERTIONS",
+        "EV-HISTORY-MANAGER-SEARCH-SEARCH-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
@@ -49528,19 +49534,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-5",
+        "EV-HISTORY-MANAGER-SEARCH-SEARCH-REJECTION-ASSERTIONS",
+        "EV-HISTORY-MANAGER-SEARCH-SEARCH-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
@@ -49548,19 +49557,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-5",
+        "EV-HISTORY-MANAGER-SEARCH-PAGER-SUCCESS-ASSERTIONS",
+        "EV-HISTORY-MANAGER-SEARCH-PAGER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
@@ -49568,19 +49580,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING-5",
+        "EV-HISTORY-MANAGER-SEARCH-PAGER-REJECTION-ASSERTIONS",
+        "EV-HISTORY-MANAGER-SEARCH-PAGER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -63043,6 +63058,26 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 14
+      },
+      "case": "Account History Manager search and pager render results and rejection feedback",
+      "layer": "browser_wiring",
+      "assertions": "Submitting the history search form sends GET with the entered search, start=0, count=1 and isAjax=1. The live HTTP 200 OK HTML response supplies one matching history row, which renders in the targeted grid. The rendered next-page control targets the history search form and sends GET with the same search, start=1 and count=1. The live OK response replaces the grid with the distinct second matching row. Clicking the rendered previous-page control sends GET with the preserved search, start=0 and count=1. A synthetic HTTP 200 ERROR envelope replaces the history grid rows with scoped error markup and its server-supplied description. The tab remains active and the search input is retained. Submitting the rendered history search form sends GET with the rejected search value and paging fields. A distinct synthetic HTTP 200 ERROR envelope displays its description in the target grid. The tab remains active and the attempted search is retained.",
+      "mocking": "Live disposable browser and server with two synthetic deleted-account snapshots. Success responses are live. Rejection uses intercepted HTTP 200 JSON ERROR envelopes.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE (reporting-only)",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -126462,6 +126497,150 @@
       "case_titles": [
         "accountHistoryManagerRestoreHandlesRemovedIdPreservationCollisionDisambiguationAndLiveAcl"
       ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-SEARCH-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 82
+      },
+      "detail": "Submitting the history search form sends GET with the entered search, start=0, count=1 and isAjax=1. The live HTTP 200 OK HTML response supplies one matching history row, which renders in the targeted grid.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-SEARCH-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-SEARCH",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 82
+      },
+      "detail": "The asserted browser case passed on its first attempt in the retained run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account History Manager search and pager render results and rejection feedback"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-PAGER-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 84
+      },
+      "detail": "The rendered next-page control targets the history search form and sends GET with the same search, start=1 and count=1. The live OK response replaces the grid with the distinct second matching row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-PAGER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-SEARCH",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 84
+      },
+      "detail": "The asserted browser case passed on its first attempt in the retained run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account History Manager search and pager render results and rejection feedback"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-PAGER-REJECTION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 107
+      },
+      "detail": "Clicking the rendered previous-page control sends GET with the preserved search, start=0 and count=1. A synthetic HTTP 200 ERROR envelope replaces the history grid rows with scoped error markup and its server-supplied description. The tab remains active and the search input is retained.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-PAGER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-SEARCH",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 107
+      },
+      "detail": "The asserted browser case passed on its first attempt in the retained run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account History Manager search and pager render results and rejection feedback"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-SEARCH-REJECTION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 111
+      },
+      "detail": "Submitting the rendered history search form sends GET with the rejected search value and paging fields. A distinct synthetic HTTP 200 ERROR envelope displays its description in the target grid. The tab remains active and the attempted search is retained.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-SEARCH-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-SEARCH",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 111
+      },
+      "detail": "The asserted browser case passed on its first attempt in the retained run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account History Manager search and pager render results and rejection feedback"
+      ]
     }
   ],
   "gaps": [
@@ -133806,46 +133985,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Types the search query into the rendered admin grid form, presses Enter and asserts the matching GET, HTTP 200 and expected result row. It does not cover the pager.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
@@ -140428,6 +140567,40 @@
       "notes": "Two restore cases and the history delete regression sharing the response assertion passed against disposable MariaDB 10.3. 94 assertions and 3 PHPUnit notices.",
       "artifact": null,
       "commit": "e061add6497e21b537b5b25e849f6500042fbb81"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-SEARCH",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountHistoryManagerSearch.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE selection on a fresh synthetic instance. The case passed on its first attempt. All 357 harness unit tests passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.JcJdne-20261204T205831Z/run-summary.json",
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd",
+      "external_run_id": "sp-ui-smoke.JcJdne-20261204T205831Z",
+      "artifact_sha256": "bc8d6ee351cfd8b9c1511d10a033b5fadedc7a858ac4f56cc98eaf10854fe232",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.JcJdne-20261204T205831Z/junit.xml",
+      "case_artifact_sha256": "e0532c9f042d1ee6c56bba6019b89613b6756c4386f664593d7790e4fb2e0dbd"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript check passed for the UI test harness.",
+      "artifact": null,
+      "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd"
     }
   ],
   "unmapped_routes": [
