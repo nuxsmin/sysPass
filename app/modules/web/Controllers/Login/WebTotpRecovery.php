@@ -23,18 +23,32 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\Http\Method;
 use SP\Domain\Http\Ports\RequestService;
+use SP\Domain\Totp\Dtos\TotpCandidate;
+use SP\Domain\Totp\Dtos\TotpCandidateFlow;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Exceptions\TotpDisableException;
+use SP\Domain\Totp\Exceptions\TotpEnrollException;
+use SP\Domain\Totp\Ports\TotpPendingEnrollmentResolver;
+use SP\Domain\Totp\Ports\TotpRecoveryEligibility;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
+use SP\Domain\Totp\UseCases\ActivateTotpUseCase;
+use SP\Domain\Totp\UseCases\ConfirmMandatoryTotpEnrollmentUseCase;
 use SP\Domain\Totp\UseCases\DisableTotpUseCase;
+use SP\Domain\Totp\UseCases\Dtos\ActivateTotpCommand;
+use SP\Domain\Totp\UseCases\Dtos\ConfirmMandatoryTotpEnrollmentCommand;
 use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
+use SP\Domain\Totp\UseCases\Dtos\EnrollTotpCommand;
+use SP\Domain\Totp\UseCases\Dtos\RequireTotpByAdministratorCommand;
 use SP\Domain\Totp\UseCases\Dtos\ResetTotpByAdministratorCommand;
+use SP\Domain\Totp\UseCases\EnrollTotpUseCase;
+use SP\Domain\Totp\UseCases\RequireTotpByAdministratorUseCase;
 use SP\Domain\Totp\UseCases\ResetTotpByAdministratorUseCase;
 use SP\Domain\Totp\UseCases\Dtos\RevokeTotpCodesByAdministratorCommand;
 use SP\Domain\Totp\UseCases\RevokeTotpCodesByAdministratorUseCase;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Modules\Web\Controllers\PeerAddress;
 use Throwable;
 
 use function SP\__u;
@@ -58,6 +72,12 @@ final readonly class WebTotpRecovery
         private TotpRecoveryRepository $recoverySets,
         private DisableTotpUseCase $disableTotp,
         private CurrentPasswordVerification $passwordVerification,
+        private TotpRecoveryEligibility $recoveryEligibility,
+        private EnrollTotpUseCase $enrollTotp,
+        private RequireTotpByAdministratorUseCase $administratorRequire,
+        private ActivateTotpUseCase $activateTotp,
+        private ConfirmMandatoryTotpEnrollmentUseCase $confirmMandatoryEnrollment,
+        private TotpPendingEnrollmentResolver $pendingEnrollment,
         private ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
@@ -117,7 +137,19 @@ final readonly class WebTotpRecovery
         $binding = $this->binding();
         $action = $this->request->analyzeString('action');
         try {
-            $administratorAction = in_array($action, ['reset-user', 'revoke-codes', 'disable-user'], true);
+            $enroll = in_array($action, ['enroll-start', 'enroll-confirm', 'activate'], true);
+            if ($enroll) {
+                if (!$this->validPost($session->getTotpEnrollCsrf(), true)) {
+                    return $this->denied();
+                }
+
+                return match ($action) {
+                    'enroll-start' => $this->startSelfEnrollment($session, $userId),
+                    'enroll-confirm' => $this->confirmSelfEnrollment($session, $userId),
+                    'activate' => $this->activateInactiveEnrollment($session, $userId),
+                };
+            }
+            $administratorAction = in_array($action, ['reset-user', 'revoke-codes', 'disable-user', 'require-user'], true);
             $disable = $action === 'disable' || $action === 'disable-user';
             if (!$this->validPost($session->getTotpRecoveryCsrf(), $administratorAction || $disable)
                 && !($disable && $this->validPost($session->getTotpDisableCsrf(), true))
@@ -128,9 +160,14 @@ final readonly class WebTotpRecovery
                 return $this->disable($session, $userId, $binding, $action === 'disable-user');
             }
             if ($administratorAction) {
-                return $user->isAdminApp === true
-                    ? $this->administratorRecovery($userId, $session->getTotpSessionGeneration(), $action === 'reset-user')
-                    : $this->denied();
+                if ($user->isAdminApp !== true) {
+                    return $this->denied();
+                }
+                if ($action === 'require-user') {
+                    return $this->requireEnrollmentByAdministrator($userId, $session->getTotpSessionGeneration());
+                }
+
+                return $this->administratorRecovery($userId, $session->getTotpSessionGeneration(), $action === 'reset-user');
             }
             $proof = $session->getTotpRecoveryProof();
             $purpose = $action === 'regenerate' ? TotpMutationPurpose::Regenerate : TotpMutationPurpose::Replace;
@@ -143,7 +180,7 @@ final readonly class WebTotpRecovery
                 return $this->denied();
             }
             if ($action === 'start') {
-                $seed = $this->startCandidate($session, null);
+                $seed = $this->startCandidate($session, TotpCandidateFlow::Replace, null);
                 $this->persistSession($session);
 
                 return ActionResponse::ok('', ['seed' => $seed]);
@@ -184,7 +221,8 @@ final readonly class WebTotpRecovery
             $session->setTotpRecoveryProof(null);
             $session->setTotpCandidate(null);
         } elseif ($action === 'confirm' && ($candidate = $session->getTotpCandidate()) !== null
-            && $candidate['marker'] === null && $this->candidateIsCurrent($candidate)
+            && $candidate->flow === TotpCandidateFlow::Replace && $candidate->marker === null
+            && $this->candidateIsCurrent($candidate)
             && $proof->permits($userId, $this->binding(), TotpMutationPurpose::Replace, time())
         ) {
             return ActionResponse::error(
@@ -201,9 +239,150 @@ final readonly class WebTotpRecovery
         return ActionResponse::error(__u('Recovery verification failed'), ['retrySecurity' => true]);
     }
 
+    private function startSelfEnrollment(Session $session, int $userId): ActionResponse
+    {
+        if ($this->recovery->resetMarker($userId) !== null || $this->recovery->hasEnrollment($userId)) {
+            return $this->denied();
+        }
+
+        $password = $this->router->request()->paramsPost()->get('enrollPassword');
+        if (!is_string($password) || $password === '') {
+            return ActionResponse::error(__u('Verification failed. Check your password and try again.'));
+        }
+
+        $verifier = $this->passwordVerification->verify($userId, $password);
+        if ($verifier === null) {
+            return ActionResponse::error(__u('Verification failed. Check your password and try again.'));
+        }
+
+        $seed = $this->startCandidate(
+            $session,
+            TotpCandidateFlow::SelfEnroll,
+            null,
+            credentialRevision: TotpMutationProof::credentialRevision($verifier),
+        );
+        $this->persistSession($session);
+
+        return ActionResponse::ok('', ['seed' => $seed, 'enrollFlow' => true]);
+    }
+
+    private function confirmSelfEnrollment(Session $session, int $userId): ActionResponse
+    {
+        $candidate = $session->getTotpCandidate();
+        if ($candidate === null
+            || $candidate->flow !== TotpCandidateFlow::SelfEnroll
+            || $candidate->marker !== null
+            || !$this->candidateIsCurrent($candidate)
+        ) {
+            return $this->denied();
+        }
+
+        $seed = $this->candidateSeed($candidate);
+        $code = $this->request->analyzeUnsafeString('totpCode') ?? '';
+
+        try {
+            $result = $this->enrollTotp->execute(new EnrollTotpCommand(
+                actorId: $userId,
+                seed: $seed,
+                code: $code,
+                seedCreatedAt: $candidate->createdAt,
+                credentialRevision: $candidate->credentialRevision ?? '',
+                actorSessionGeneration: $session->getTotpSessionGeneration(),
+                ipAddress: PeerAddress::fromRequest($this->request),
+            ));
+        } catch (TotpEnrollException $e) {
+            if ($e->getCode() === TotpEnrollException::INVALID_CODE
+                && str_contains($this->request->getHeader('Accept'), 'text/html')
+            ) {
+                return ActionResponse::error(
+                    $e->getMessage(),
+                    ['seed' => Base32::encodeUpperUnpadded($seed), 'enrollFlow' => true],
+                );
+            }
+
+            return $this->denied();
+        }
+
+        $session->setTotpCandidate(null);
+        $this->persistSession($session);
+
+        return ActionResponse::ok('', ['codes' => $result->codes, 'enrollFlow' => true]);
+    }
+
+    private function activateInactiveEnrollment(Session $session, int $userId): ActionResponse
+    {
+        if ($this->recovery->resetMarker($userId) !== null
+            || !$this->recovery->hasEnrollment($userId)
+            || $this->recovery->hasActiveEnrollment($userId)
+        ) {
+            return $this->denied();
+        }
+
+        $password = $this->router->request()->paramsPost()->get('enrollPassword');
+        $code = $this->request->analyzeUnsafeString('totpCode') ?? '';
+        if (!is_string($password) || $password === '' || $code === '') {
+            return ActionResponse::error(
+                __u('Verification failed. Check your password and enter a new authenticator code. If attempts are limited, wait before retrying.'),
+                ['enrollFlow' => true],
+            );
+        }
+
+        $verifier = $this->passwordVerification->verify($userId, $password);
+        $credentialRevision = $verifier === null ? null : TotpMutationProof::credentialRevision($verifier);
+        if ($credentialRevision === null) {
+            return ActionResponse::error(
+                __u('Verification failed. Check your password and enter a new authenticator code. If attempts are limited, wait before retrying.'),
+                ['enrollFlow' => true],
+            );
+        }
+
+        try {
+            $result = $this->activateTotp->execute(new ActivateTotpCommand(
+                actorId: $userId,
+                code: $code,
+                credentialRevision: $credentialRevision,
+                actorSessionGeneration: $session->getTotpSessionGeneration(),
+                ipAddress: PeerAddress::fromRequest($this->request),
+            ));
+        } catch (TotpEnrollException $e) {
+            if ($e->getCode() === TotpEnrollException::INVALID_CODE) {
+                return ActionResponse::error(
+                    __u('Verification failed. Check your password and enter a new authenticator code. If attempts are limited, wait before retrying.'),
+                    ['enrollFlow' => true],
+                );
+            }
+
+            return $this->denied();
+        }
+
+        $session->setTotpCandidate(null);
+        $this->persistSession($session);
+
+        return ActionResponse::ok('', ['codes' => $result->codes, 'enrollFlow' => true]);
+    }
+
+    private function requireEnrollmentByAdministrator(int $actorId, ?string $actorSessionGeneration): ActionResponse
+    {
+        $target = $this->parseAdministratorTarget($actorId, rejectSelf: true);
+        if ($target === null || $this->request->analyzeString('confirmRequire') !== 'yes') {
+            return $this->denied();
+        }
+
+        $this->administratorRequire->execute(new RequireTotpByAdministratorCommand(
+            $actorId,
+            $target['targetId'],
+            $target['verifiedLogin'],
+            PeerAddress::fromRequest($this->request),
+            $actorSessionGeneration,
+        ));
+
+        return ActionResponse::ok('', ['enrollmentRequired' => true]);
+    }
+
     private function disable(Session $session, int $actorId, string $binding, bool $administrator): ActionResponse
     {
-        if ($this->request->analyzeString('confirmDisable') !== 'yes'
+        if (!$this->recoveryEligibility->canStartDisable()
+            || $this->request->analyzeString('confirmDisable') !== 'yes'
             || ($administrator && $session->getUserData()->isAdminApp !== true)
         ) {
             return $this->disableError($administrator);
@@ -211,15 +390,12 @@ final readonly class WebTotpRecovery
         $targetId = $actorId;
         $verifiedLogin = null;
         if ($administrator) {
-            $targetId = filter_var($this->request->analyzeUnsafeString('targetId'), FILTER_VALIDATE_INT, [
-                'options' => ['min_range' => 1, 'max_range' => 65535],
-            ]);
-            $verifiedLogin = $this->request->analyzeUnsafeString('verifiedLogin');
-            if ($targetId === false || $targetId === $actorId || $verifiedLogin === null
-                || $verifiedLogin === '' || mb_strlen($verifiedLogin) > 50
-            ) {
+            $target = $this->parseAdministratorTarget($actorId, rejectSelf: true);
+            if ($target === null) {
                 return $this->denied();
             }
+            $targetId = $target['targetId'];
+            $verifiedLogin = $target['verifiedLogin'];
         }
 
         $proof = $session->getTotpRecoveryProof();
@@ -247,13 +423,12 @@ final readonly class WebTotpRecovery
         }
 
         $session->setTotpDisableConfirmation(null);
-        $peer = $this->request->getServer('REMOTE_ADDR');
         try {
             $this->disableTotp->execute(new DisableTotpCommand(
                 $actorId,
                 $targetId,
                 $verifiedLogin,
-                filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer,
+                PeerAddress::fromRequest($this->request),
                 $session->getTotpSessionGeneration(),
                 $binding,
                 $proof,
@@ -321,21 +496,15 @@ final readonly class WebTotpRecovery
 
     private function administratorRecovery(int $actorId, ?string $actorSessionGeneration, bool $reset): ActionResponse
     {
-        $targetId = filter_var($this->request->analyzeUnsafeString('targetId'), FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1, 'max_range' => 65535],
-        ]);
-        $login = $this->request->analyzeUnsafeString('verifiedLogin');
-        if ($targetId === false || $login === null || $login === '' || mb_strlen($login) > 50
-            || $this->request->analyzeString('confirmReset') !== 'yes'
-        ) {
+        $target = $this->parseAdministratorTarget($actorId, rejectSelf: false);
+        if ($target === null || $this->request->analyzeString('confirmReset') !== 'yes') {
             return $this->denied();
         }
 
-        $peer = $this->request->getServer('REMOTE_ADDR');
-        $ip = filter_var($peer, FILTER_VALIDATE_IP) === false ? '' : $peer;
+        $ip = PeerAddress::fromRequest($this->request);
         if (!$reset) {
             $this->administratorRevocation->execute(new RevokeTotpCodesByAdministratorCommand(
-                $actorId, $targetId, $login, $ip, $actorSessionGeneration,
+                $actorId, $target['targetId'], $target['verifiedLogin'], $ip, $actorSessionGeneration,
             ));
 
             return ActionResponse::ok('', ['codesRevoked' => true]);
@@ -343,8 +512,8 @@ final readonly class WebTotpRecovery
 
         $this->administratorReset->execute(new ResetTotpByAdministratorCommand(
             $actorId,
-            $targetId,
-            $login,
+            $target['targetId'],
+            $target['verifiedLogin'],
             $ip,
             $actorSessionGeneration,
         ));
@@ -420,7 +589,7 @@ final readonly class WebTotpRecovery
             $session->stageVault(function () use ($loadKey, $id, $expected, $usingRecoveryCode, &$verified): void {
                 // The validated store checks the current persisted master password under the request lock.
                 $loadKey();
-                if ($this->recovery->resetMarker($id) !== null || !$this->recovery->hasActiveEnrollment($id)) {
+                if (!$this->recoveryEligibility->canVerifyPendingChallenge($id)) {
                     return;
                 }
                 $code = $this->request->analyzeUnsafeString('verificationCode') ?? '';
@@ -479,16 +648,20 @@ final readonly class WebTotpRecovery
     private function startReset(Session $session, PendingLogin $pending): ActionResponse
     {
         if ($session->getPendingKeyHandle() !== null) {
-            if ($this->localChallenge === null || ($marker = $this->recovery->resetMarker($pending->userId)) === null) {
+            if ($this->localChallenge === null) {
+                return $this->denied();
+            }
+            $enrollment = $this->pendingEnrollment->resolve($pending->userId);
+            if ($enrollment === null) {
                 return $this->denied();
             }
             $claim = $this->localChallenge->enrollment($session, $pending, consume: false);
             $this->localChallenge->revalidate($pending, $claim['revision']);
             $this->localChallenge->verifyTemporaryGrant($claim['temporaryGrant']);
             $seed = null;
-            $session->stageVault(function () use ($session, $claim, $marker, &$seed): void {
+            $session->stageVault(function () use ($session, $claim, $enrollment, &$seed): void {
                 $this->keys->set($claim['key']);
-                $seed = $this->startCandidate($session, $marker);
+                $seed = $this->startCandidate($session, $enrollment['flow'], $enrollment['marker']);
             });
             $this->persistSession($session);
 
@@ -500,15 +673,18 @@ final readonly class WebTotpRecovery
             int $userId, AuthType $provider, callable $loadKey
         ) use ($session, $pending, &$seed): LoginResponseDto {
             if ($pending !== $session->getPendingLogin() || $pending->userId !== $userId || $pending->provider !== $provider
-                || ($marker = $this->recovery->resetMarker($userId)) === null
             ) {
                 throw SPException::error(__u('Recovery verification failed'));
             }
+            $enrollment = $this->pendingEnrollment->resolve($userId);
+            if ($enrollment === null) {
+                throw SPException::error(__u('Recovery verification failed'));
+            }
 
-            $session->stageVault(function () use ($session, $loadKey, $marker, &$seed): void {
+            $session->stageVault(function () use ($session, $loadKey, $enrollment, &$seed): void {
                 // A prepared primary credential wrapper is persisted only by completed login.
                 $loadKey(static function (): void {});
-                $seed = $this->startCandidate($session, $marker);
+                $seed = $this->startCandidate($session, $enrollment['flow'], $enrollment['marker']);
             });
 
             return LoginResponseDto::pending('index.php?r=login/enrollment');
@@ -538,7 +714,10 @@ final readonly class WebTotpRecovery
     private function confirmReset(Session $session, PendingLogin $pending): ActionResponse
     {
         $candidate = $session->getTotpCandidate();
-        if ($candidate === null || $candidate['marker'] === null) {
+        if ($candidate === null
+            || ($candidate->flow !== TotpCandidateFlow::Reset && $candidate->flow !== TotpCandidateFlow::Mandatory)
+            || ($candidate->flow === TotpCandidateFlow::Reset && $candidate->marker === null)
+        ) {
             return $this->denied();
         }
 
@@ -548,9 +727,11 @@ final readonly class WebTotpRecovery
 
         $cookie = bin2hex(random_bytes(32));
         $codes = null;
+        $actorGeneration = $session->getTotpSessionGeneration();
+        $policyGeneration = $session->getTotpPolicySessionGeneration();
         $response = $this->login->doLogin(null, function (
             int $userId, AuthType $provider, callable $loadKey, callable $loadUser
-        ) use ($pending, $candidate, &$codes, $cookie): LoginResponseDto {
+        ) use ($pending, $candidate, &$codes, $cookie, $actorGeneration, $policyGeneration): LoginResponseDto {
             $primaryAt = time();
             $wrapper = null;
 
@@ -562,8 +743,8 @@ final readonly class WebTotpRecovery
                     });
                 },
                 $loadUser,
-                function () use ($candidate, $userId, $primaryAt, &$codes, &$wrapper): void {
-                    $codes = $this->verifyReset($userId, $candidate, $primaryAt, $wrapper);
+                function () use ($candidate, $userId, $primaryAt, &$codes, &$wrapper, $actorGeneration, $policyGeneration): void {
+                    $codes = $this->verifyReset($userId, $candidate, $primaryAt, $wrapper, $actorGeneration, $policyGeneration);
                 },
                 $cookie,
             );
@@ -577,8 +758,7 @@ final readonly class WebTotpRecovery
         return ActionResponse::ok('', ['url' => $response->getRedirect(), 'codes' => $codes]);
     }
 
-    /** @param array{binding:string, marker:string, createdAt:int, payload:string, key:string} $candidate */
-    private function confirmLocalReset(Session $session, PendingLogin $pending, #[\SensitiveParameter] array $candidate): ActionResponse
+    private function confirmLocalReset(Session $session, PendingLogin $pending, #[\SensitiveParameter] TotpCandidate $candidate): ActionResponse
     {
         if ($this->localChallenge === null) {
             return $this->denied();
@@ -596,6 +776,8 @@ final readonly class WebTotpRecovery
                 $this->localChallenge->persistEnrollmentWrapper($user, $claim['wrapper'], $claim['temporaryGrant']);
             }
         };
+        $actorGeneration = $session->getTotpSessionGeneration();
+        $policyGeneration = $session->getTotpPolicySessionGeneration();
         $response = $this->sessions->completePending(
             $pending,
             $id,
@@ -604,8 +786,8 @@ final readonly class WebTotpRecovery
             function () use (&$user): LoginResponseDto {
                 return $this->localChallenge->establish($user);
             },
-            function () use ($id, $candidate, $claim, $commit, &$codes): void {
-                $codes = $this->verifyReset($id, $candidate, $claim['issued'], $commit);
+            function () use ($id, $candidate, $claim, $commit, &$codes, $actorGeneration, $policyGeneration): void {
+                $codes = $this->verifyReset($id, $candidate, $claim['issued'], $commit, $actorGeneration, $policyGeneration);
             },
             $cookie,
         );
@@ -616,62 +798,101 @@ final readonly class WebTotpRecovery
     }
 
     /**
-     * @param array{binding:string, marker:string, createdAt:int, payload:string, key:string} $candidate
      * @param (callable(): void)|null $wrapper
      * @return list<string>
      */
-    private function verifyReset(int $userId, #[\SensitiveParameter] array $candidate, int $primaryAt, ?callable $wrapper): array
-    {
-        return $this->recovery->confirmReset(
-            $userId, $candidate['marker'], $primaryAt, $candidate['createdAt'],
-            $this->candidateSeed($candidate), $this->request->analyzeUnsafeString('totpCode') ?? '',
-            $wrapper,
-        ) ?? throw SPException::error(__u('Recovery verification failed'));
+    private function verifyReset(
+        int $userId,
+        #[\SensitiveParameter] TotpCandidate $candidate,
+        int $primaryAt,
+        ?callable $wrapper,
+        ?string $actorGeneration,
+        ?string $policyGeneration,
+    ): array {
+        $seed = $this->candidateSeed($candidate);
+        $code = $this->request->analyzeUnsafeString('totpCode') ?? '';
+        $ip = PeerAddress::fromRequest($this->request);
+        if ($candidate->flow === TotpCandidateFlow::Reset && $candidate->marker !== null) {
+            return $this->recovery->confirmReset(
+                $userId,
+                $candidate->marker,
+                $primaryAt,
+                $candidate->createdAt,
+                $seed,
+                $code,
+                $wrapper,
+                $ip,
+            ) ?? throw SPException::error(__u('Recovery verification failed'));
+        }
+        if ($candidate->flow !== TotpCandidateFlow::Mandatory) {
+            throw SPException::error(__u('Recovery verification failed'));
+        }
+
+        try {
+            return $this->confirmMandatoryEnrollment->execute(new ConfirmMandatoryTotpEnrollmentCommand(
+                actorId: $userId,
+                seed: $seed,
+                code: $code,
+                primaryVerifiedAt: $primaryAt,
+                seedCreatedAt: $candidate->createdAt,
+                ipAddress: $ip,
+                actorSessionGeneration: $actorGeneration,
+                policySessionGeneration: $policyGeneration,
+                commitWrapper: $wrapper === null ? null : $wrapper(...),
+            ))->codes;
+        } catch (TotpEnrollException) {
+            throw SPException::error(__u('Recovery verification failed'));
+        }
     }
 
-    private function startCandidate(Session $session, ?string $marker): string
-    {
+    private function startCandidate(
+        Session $session,
+        TotpCandidateFlow $flow,
+        ?string $marker,
+        #[\SensitiveParameter] ?string $credentialRevision = null,
+    ): string {
         $seed = random_bytes(20);
         $password = $this->keys->get();
         $key = $this->crypt->makeSecuredKey($password);
         if (!is_string($key)) {
             throw SPException::error(__u('Unable to prepare enrollment'));
         }
-        $session->setTotpCandidate([
-            'binding' => $this->binding(),
-            'marker' => $marker,
-            'createdAt' => time(),
-            'payload' => $this->crypt->encrypt($seed, $key, $password),
-            'key' => $key,
-        ]);
+        $session->setTotpCandidate(new TotpCandidate(
+            flow: $flow,
+            binding: $this->binding(),
+            marker: $marker,
+            createdAt: time(),
+            payload: $this->crypt->encrypt($seed, $key, $password),
+            key: $key,
+            credentialRevision: $credentialRevision,
+        ));
 
         return Base32::encodeUpperUnpadded($seed);
     }
 
-    /** @param array{binding:string, marker:?string, createdAt:int, payload:string, key:string} $candidate */
-    private function candidateSeed(#[\SensitiveParameter] array $candidate): string
+    private function candidateSeed(#[\SensitiveParameter] TotpCandidate $candidate): string
     {
         if (!$this->candidateIsCurrent($candidate)) {
             throw SPException::error(__u('Recovery verification failed'));
         }
 
-        return $this->crypt->decrypt($candidate['payload'], $candidate['key'], $this->keys->get());
+        return $this->crypt->decrypt($candidate->payload, $candidate->key, $this->keys->get());
     }
 
-    /** @param array{binding:string, createdAt:int} $candidate */
-    private function candidateIsCurrent(#[\SensitiveParameter] array $candidate): bool
+    private function candidateIsCurrent(#[\SensitiveParameter] TotpCandidate $candidate): bool
     {
-        $now = time();
-
-        return $candidate['createdAt'] <= $now && $candidate['createdAt'] > $now - 300
-            && hash_equals($candidate['binding'], $this->binding());
+        return $candidate->isCurrent($this->binding(), time());
     }
 
     /** @return list<string>|null */
     private function confirmReplacement(Session $session, int $userId, string $binding, TotpMutationProof $proof): ?array
     {
         $candidate = $session->getTotpCandidate();
-        if ($candidate === null || $candidate['marker'] !== null || !$this->candidateIsCurrent($candidate)) {
+        if ($candidate === null
+            || $candidate->flow !== TotpCandidateFlow::Replace
+            || $candidate->marker !== null
+            || !$this->candidateIsCurrent($candidate)
+        ) {
             return null;
         }
 
@@ -679,6 +900,28 @@ final readonly class WebTotpRecovery
             $userId, $binding, $proof, $this->candidateSeed($candidate),
             $this->request->analyzeUnsafeString('totpCode') ?? '',
         );
+    }
+
+    /** @return array{targetId: int, verifiedLogin: string}|null */
+    private function parseAdministratorTarget(int $actorId, bool $rejectSelf): ?array
+    {
+        $targetId = filter_var($this->request->analyzeUnsafeString('targetId'), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1, 'max_range' => 65535],
+        ]);
+        $verifiedLogin = $this->request->analyzeUnsafeString('verifiedLogin');
+        if ($targetId === false
+            || ($rejectSelf && $targetId === $actorId)
+            || $verifiedLogin === null
+            || $verifiedLogin === ''
+            || mb_strlen($verifiedLogin) > 50
+        ) {
+            return null;
+        }
+
+        return [
+            'targetId' => $targetId,
+            'verifiedLogin' => $verifiedLogin,
+        ];
     }
 
     private function validPost(#[\SensitiveParameter] ?string $token, bool $formToken = false): bool

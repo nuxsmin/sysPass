@@ -81,7 +81,7 @@ final class IndexController extends ControllerBase implements ExtensibleTabContr
         $this->tabsHelper->addTab($this->getUserPreferences());
         if ($this->session instanceof Session) {
             $options = $this->totpManagement->read($this->session)->extra;
-            if (is_array($options) && $options['hasEnrollment']) {
+            if (is_array($options) && (!empty($options['hasEnrollment']) || !empty($options['canEnroll']))) {
                 $template = clone $this->view;
                 $template->addTemplate('security', 'usersettings');
                 $template->assign('totpOptions', $options);

@@ -41,6 +41,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use SessionHandlerInterface;
+use SP\Core\AppLock;
 use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
 use SP\Core\Context\Stateless;
@@ -48,12 +49,17 @@ use SP\Core\Context\StatelessMasterKeyStore;
 use SP\Core\Crypt\ValidatedMasterKeyStore;
 use SP\Core\PhpExtensionChecker;
 use SP\Domain\Account\Ports\AccountMasterPasswordService;
+use SP\Domain\Auth\Ports\LdapAuthService;
+use SP\Domain\Auth\Dtos\PendingLoginStep;
+use SP\Domain\Auth\Providers\AuthType;
+use SP\Domain\Auth\Providers\Ldap\LdapAuthData;
 use SP\Domain\Common\Providers\Version;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Config\Services\Config;
+use SP\Domain\Config\Services\ConfigFile;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\CryptInterface;
@@ -103,7 +109,10 @@ use SP\Infrastructure\Database\PDOWrapper;
 use SP\Infrastructure\Database\PreparedSql;
 use SP\Infrastructure\Database\QueryFactoryAdapter;
 use SP\Infrastructure\File\ArchiveHandlerFactory;
+use SP\Infrastructure\File\FileCache;
+use SP\Infrastructure\File\FileHandler;
 use SP\Infrastructure\File\FileHandlerFactory;
+use SP\Infrastructure\File\XmlFileStorage;
 use SP\Infrastructure\Security\Repositories\Eventlog;
 use SP\Infrastructure\Totp\TotpEnrollmentSchema;
 use SP\Infrastructure\Totp\TotpEnrollmentStorage;
@@ -118,6 +127,7 @@ use SP\Tests\Infrastructure\Crypt\IsolatedMasterPasswordDatabase;
 use SP\Tests\IntegrationTestCase;
 use SP\Tests\Stubs\InMemoryFileHandler;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DomCrawler\Crawler;
 
 #[Group('integration')]
 final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
@@ -163,6 +173,12 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                     }
                     rmdir($path);
                 }
+                foreach (['config.xml', 'config.cache', 'maintenance.lock'] as $file) {
+                    $path = $this->restoreSessionRoot . '/' . $file;
+                    if (is_file($path)) {
+                        unlink($path);
+                    }
+                }
                 rmdir($this->restoreSessionRoot);
             }
         } finally {
@@ -204,7 +220,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             $targetVersion = $recovery->currentVersion(2);
             self::assertNotNull($targetVersion);
             self::assertTrue($recovery->reserveAttempt(2));
-            $verify = new TotpRecovery($enrollments, $recovery, $recovery, new TotpConfirmation());
+            $verify = new TotpRecovery($enrollments, $recovery, $recovery, new TotpConfirmation(), $recovery);
             $code = self::authenticatorCode($seed);
             $actorVersion = $verify->verifyAuthenticator($actorId, $code);
             self::assertNotNull($actorVersion);
@@ -215,6 +231,17 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                 TotpMutationProof::credentialRevision('synthetic original verifier'),
             );
             $command = new DisableTotpCommand($actorId, 2, $administrator ? 'target' : null, '127.0.0.1', null, 'current-session', $proof);
+
+            $pdo->exec('DELETE FROM TotpPolicy WHERE id = 1');
+            $this->assertRejected($recovery->current(...), 'TOTP policy is unavailable');
+            $this->assertRejected(static fn() => $recovery->disable($command), 'TOTP policy is unavailable');
+            self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM TotpPolicy')->fetchColumn());
+            $pdo->exec("INSERT INTO TotpPolicy (id, mandatory, sessionGeneration) VALUES (1, 2, '')");
+            $this->assertRejected($recovery->current(...), 'TOTP policy is unavailable');
+            $this->assertRejected(static fn() => $recovery->disable($command), 'TOTP policy is unavailable');
+            self::assertEquals($targetVersion, $recovery->currentVersion(2));
+            self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.disable'")->fetchColumn());
+            $pdo->exec('UPDATE TotpPolicy SET mandatory = 0 WHERE id = 1');
 
             $pdo->prepare('UPDATE User SET pass = ? WHERE id = ?')->execute(['synthetic changed verifier', $actorId]);
             $this->assertRejected(static fn() => $recovery->disable($command), 'Authenticator disable proof is no longer valid');
@@ -504,6 +531,14 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $recovery = $this->recovery($pdo, $lock, $enrollments);
         // Model the durable state that the later administrator reset will create.
         $this->installWebSchema($pdo);
+        $pdo->exec('ALTER TABLE User ADD login VARCHAR(64)');
+        $pdo->exec("UPDATE User SET login = 'user1' WHERE id = 1");
+        $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . '/schemas/dbstructure.sql');
+        foreach ($schema->parse() as $statement) {
+            if (str_starts_with($statement, 'CREATE TABLE `EventLog`')) {
+                $pdo->exec($statement);
+            }
+        }
         $marker = random_bytes(16);
         $pdo->prepare('INSERT INTO TotpWebState (userId, resetMarker) VALUES (1, ?)')->execute([$marker]);
         $otherSession = new TotpRecoveryStorage($this->storage($pdo), $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
@@ -518,24 +553,31 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             self::assertSame($marker, $recovery->resetMarker(1));
             $enrollment = new TotpEnrollment(1, true, 'synthetic confirmed seed');
             $step = intdiv(time(), 30);
-            self::assertNull($recovery->confirmReset($enrollment, random_bytes(16), time(), time(), $step));
-            self::assertNull($recovery->confirmReset($enrollment, $marker, time(), time() - 300, $step));
+            self::assertNull($recovery->confirmReset($enrollment, random_bytes(16), time(), time(), $step, null, '198.51.100.10'));
+            self::assertNull($recovery->confirmReset($enrollment, $marker, time(), time() - 300, $step, null, '198.51.100.10'));
             self::assertNull($enrollments->find(1));
             self::assertSame($marker, $recovery->resetMarker(1));
             $pdo->exec("CREATE TRIGGER fail_reset_codes BEFORE INSERT ON TotpRecoveryVerifier
                        FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'synthetic failure'");
             $this->assertRejected(
-                static fn() => $recovery->confirmReset($enrollment, $marker, time(), time(), intdiv(time(), 30)),
+                static fn() => $recovery->confirmReset($enrollment, $marker, time(), time(), intdiv(time(), 30), null, '198.51.100.10'),
                 'Unable to update TOTP recovery storage'
             );
             self::assertSame($marker, $recovery->resetMarker(1));
             self::assertNull($enrollments->find(1));
+            self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.enroll'")->fetchColumn());
             $pdo->exec('DROP TRIGGER fail_reset_codes');
             $confirmedStep = intdiv(time(), 30);
-            $codes = $recovery->confirmReset($enrollment, $marker, time(), time(), $confirmedStep);
+            $codes = $recovery->confirmReset($enrollment, $marker, time(), time(), $confirmedStep, null, '198.51.100.10');
             self::assertCount(10, $codes);
             self::assertNull($recovery->resetMarker(1));
-            self::assertNull($recovery->confirmReset($enrollment, $marker, time(), time(), $confirmedStep));
+            $auditRow = $pdo->query("SELECT login, ipAddress, description FROM EventLog WHERE action = 'totp.enroll'")->fetch(PDO::FETCH_ASSOC);
+            self::assertIsArray($auditRow);
+            self::assertSame('user1', $auditRow['login']);
+            self::assertSame('198.51.100.10', $auditRow['ipAddress']);
+            self::assertStringContainsString('web_reset_or_required', (string)$auditRow['description']);
+            self::assertStringContainsString('authenticator_enrolled', (string)$auditRow['description']);
+            self::assertNull($recovery->confirmReset($enrollment, $marker, time(), time(), $confirmedStep, null, '198.51.100.10'));
             self::assertTrue($recovery->consume($recovery->currentVersion(1), $codes[0]));
             $version = $recovery->currentVersion(1);
             self::assertFalse($recovery->consumeTotpStep($version, $confirmedStep));
@@ -557,12 +599,18 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $pdo->exec('ALTER TABLE User ADD pass VARCHAR(255), ADD mPass VARCHAR(255), ADD mKey VARCHAR(255),
             ADD login VARCHAR(64), ADD ssoLogin VARCHAR(64), ADD lastUpdateMPass INT, ADD isMigrate TINYINT,
             ADD isChangedPass TINYINT, ADD isChangePass TINYINT');
-        $pdo->exec("UPDATE User SET mPass = 'old-wrapper', mKey = 'old-key' WHERE id = 1");
+        $pdo->exec("UPDATE User SET login = 'user1', mPass = 'old-wrapper', mKey = 'old-key' WHERE id = 1");
+        $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . '/schemas/dbstructure.sql');
+        foreach ($schema->parse() as $statement) {
+            if (str_starts_with($statement, 'CREATE TABLE `EventLog`')) {
+                $pdo->exec($statement);
+            }
+        }
         $marker = random_bytes(16);
         $pdo->prepare('INSERT INTO TotpWebState (userId, resetMarker) VALUES (1, ?)')->execute([$marker]);
         $events = self::createStub(EventDispatcherInterface::class);
         $users = new UserRepository(new Database($this->storage($pdo), $events, $lock), $this->context, $events, new QueryFactory('mysql'));
-        $expected = new UserDto(id: 1, mPass: 'old-wrapper', mKey: 'old-key');
+        $expected = new UserDto(id: 1, mPass: 'old-wrapper', mKey: 'old-key', login: 'user1');
 
         $lock->acquire();
         try {
@@ -577,16 +625,19 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                     $commit();
                     throw SPException::error('synthetic wrapper failure');
                 },
+                '198.51.100.10',
             ), 'synthetic wrapper failure');
             self::assertSame('old-wrapper', $pdo->query('SELECT mPass FROM User WHERE id = 1')->fetchColumn());
             self::assertSame($marker, $recovery->resetMarker(1));
             self::assertNull($enrollments->find(1));
             self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM TotpRecoveryVerifier')->fetchColumn());
+            self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.enroll'")->fetchColumn());
 
-            self::assertCount(10, $recovery->confirmReset($entry, $marker, time(), time(), intdiv(time(), 30), $commit));
+            self::assertCount(10, $recovery->confirmReset($entry, $marker, time(), time(), intdiv(time(), 30), $commit, '198.51.100.10'));
             self::assertSame('new-wrapper', $pdo->query('SELECT mPass FROM User WHERE id = 1')->fetchColumn());
             self::assertNull($recovery->resetMarker(1));
             self::assertEquals($entry, $enrollments->find(1));
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.enroll'")->fetchColumn());
         } finally {
             $lock->release();
         }
@@ -1421,13 +1472,18 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $pdo->exec('INSERT INTO User (id) VALUES (1)');
         $marker = random_bytes(16);
         $pdo->prepare('INSERT INTO TotpWebState (userId, resetMarker) VALUES (1, ?)')->execute([$marker]);
-        $upgrade->upgrade('320.0', $config);
+        $pdo->exec('CREATE TABLE TotpPolicy (id TINYINT UNSIGNED PRIMARY KEY, mandatory TINYINT UNSIGNED NOT NULL, sessionGeneration VARCHAR(32) NOT NULL) ENGINE=InnoDB');
+        $this->assertRejected(static fn() => $upgrade->upgrade('320.0', $config), 'Incompatible TOTP policy table');
         self::assertSame(UpgradeDatabase::TOTP_WEB_SESSION_SCHEMA_VERSION, $config->getDatabaseVersion());
+        $pdo->exec('DROP TABLE TotpPolicy');
+        $upgrade->upgrade('320.0', $config);
+        self::assertSame(UpgradeDatabase::TOTP_POLICY_SCHEMA_VERSION, $config->getDatabaseVersion());
         self::assertSame(Version::getVersionStringNormalized(), $config->getAppVersion());
         $schema->assertValid();
         $schema->assertRecoveryValid();
         $schema->assertWebStateValid();
         $schema->assertWebSessionGenerationValid();
+        $schema->assertPolicyValid();
         self::assertSame(bin2hex($marker), $pdo->query('SELECT generation FROM TotpWebSessionGeneration WHERE userId = 1')->fetchColumn());
 
         // Retry after the DDL and its database version were persisted, with app progress still lagging.
@@ -1649,6 +1705,280 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     #[TestWith([true])]
     public function webDisableRevokesSessionsAndAllowsPrimaryOnlySignIn(bool $administrator): void
     {
+        [, $dependencies, $seeds] = $this->webTotpFixture();
+        [$pendingId, $authenticatedId] = $this->authenticateBeforeRestore($dependencies, $seeds[1]);
+        if ($administrator) {
+            session_id('');
+            [, $actorId] = $this->authenticateBeforeRestore($dependencies, $seeds[2], 'second');
+            session_id($actorId);
+        }
+        [, $options] = $this->restoreWebRequest($dependencies, 'login/recovery');
+        $data = json_decode((string)$options->body(), true, flags: JSON_THROW_ON_ERROR)['data'];
+        [$actor, $response] = $this->restoreWebRequest($dependencies, 'login/recovery', [
+            'action' => $administrator ? 'disable-user' : 'disable',
+            'csrf' => $data['csrf'],
+            'confirmDisable' => 'yes',
+            'targetId' => '1',
+            'verifiedLogin' => 'first',
+        ]);
+        self::assertTrue(json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR)['data']['authenticatorDisabled'] ?? false, (string)$response->body());
+        self::assertSame($administrator, $actor->getAuthCompleted());
+        foreach ([$pendingId => 'login/challenge', $authenticatedId => 'login/recovery'] as $oldId => $route) {
+            session_id($oldId);
+            [$stale, $response] = $this->restoreWebRequest($dependencies, $route);
+            self::assertSame(403, (int)$response->code());
+            self::assertFalse($stale->getAuthCompleted());
+            self::assertNull($stale->getPendingLogin());
+        }
+        session_id('');
+        [$signedIn] = $this->restoreWebRequest($dependencies, 'login/login', []);
+        self::assertTrue($signedIn->getAuthCompleted());
+        self::assertNull($signedIn->getPendingLogin());
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    #[TestWith([false, false])]
+    #[TestWith([true, false])]
+    #[TestWith([true, true])]
+    public function enablingMandatoryPolicyThroughWebInvalidatesIndependentSessions(bool $maintenance, bool $saveFails): void
+    {
+        [$pdo, $dependencies, $seeds, $config] = $this->webTotpFixture();
+        [$pendingId, $authenticatedId] = $this->authenticateBeforeRestore($dependencies, $seeds[1]);
+
+        session_id('');
+        [, $administratorId] = $this->authenticateBeforeRestore($dependencies, $seeds[2], 'second');
+        session_id($administratorId);
+        [$administrator] = $this->restoreWebRequest($dependencies, 'login/recovery');
+        self::assertTrue($administrator->getAuthCompleted());
+        self::assertNotNull($administrator->getCSRF());
+        self::assertNull($administrator->getTotpPolicySessionGeneration());
+        $headers = [
+            'HTTP_X_CSRF' => $administrator->getCSRF(),
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+        ];
+        $form = [
+            'site_lang' => 'en_US',
+            'totp_policy_present' => '1',
+            'totp_mandatory_enabled' => 'on',
+        ];
+        $xmlPath = $this->restoreSessionRoot . '/config.xml';
+        $cachePath = $this->restoreSessionRoot . '/config.cache';
+        $lockPath = $this->restoreSessionRoot . '/maintenance.lock';
+        $appLock = new AppLock($lockPath, new FileHandlerFactory());
+        $dependencies[AppLockHandler::class] = $appLock;
+        try {
+            if ($maintenance) {
+                $config->setMaintenance(true);
+                $config->setSiteLang('en_US');
+                $config->setSiteTheme('material-blue');
+                $configFile = new ConfigFile(
+                    new XmlFileStorage(new FileHandler($xmlPath, 'w+')),
+                    new FileCache($cachePath),
+                    $this->context,
+                    $config,
+                );
+                $configFile->save($config);
+                $dependencies[ConfigFileService::class] = $configFile;
+                $appLock->lock(2, 'config');
+                [, $denied] = $this->dispatchRestoreWebRequest(
+                    $dependencies, 'configGeneral/save', $form + ['maintenance_enabled' => 'on'], $headers,
+                );
+                $deniedBody = json_decode((string)$denied->body(), true, flags: JSON_THROW_ON_ERROR);
+                self::assertStringContainsString('Disable maintenance mode', $deniedBody['description']);
+                self::assertSame(0, (int)$pdo->query('SELECT mandatory FROM TotpPolicy WHERE id = 1')->fetchColumn());
+                self::assertSame(2, $appLock->getLock());
+            }
+            if ($saveFails) {
+                $failingConfig = self::createStub(ConfigFileService::class);
+                $failingConfig->method('getConfigData')->willReturn($config);
+                $failingConfig->method('save')->willThrowException(new \RuntimeException('Synthetic configuration write failure'));
+                $dependencies[ConfigFileService::class] = $failingConfig;
+            }
+            [$actingSession, $response] = $this->dispatchRestoreWebRequest($dependencies, 'configGeneral/save', $form, $headers);
+            self::assertSame($saveFails ? 2 : false, $appLock->getLock());
+            if ($maintenance) {
+                self::assertFileExists($cachePath);
+                $xml = $this->readConfigFixture($xmlPath, $cachePath);
+                self::assertSame($saveFails, $xml->getConfigData()->isMaintenance());
+                if ($saveFails) {
+                    $storedConfig = (string)file_get_contents($xmlPath);
+                    self::assertStringContainsString('<maintenance>1</maintenance>', $storedConfig);
+                    file_put_contents($xmlPath, str_replace('<maintenance>1</maintenance>', '<maintenance>0</maintenance>', $storedConfig));
+                    unlink($lockPath);
+                    unlink($cachePath);
+                }
+                $reloadedConfig = $this->readConfigFixture($xmlPath, $cachePath);
+                self::assertFalse($reloadedConfig->getConfigData()->isMaintenance());
+                self::assertFalse($appLock->getLock());
+                self::assertFileExists($cachePath);
+                $dependencies[ConfigFileService::class] = $reloadedConfig;
+            }
+        } finally {
+            $appLock->unlock();
+        }
+
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        if ($saveFails) {
+            self::assertSame('ERROR', $body['status']);
+            self::assertTrue($body['data']['policyCommitted']);
+            self::assertTrue($body['data']['maintenanceExitFailed']);
+        } else {
+            self::assertSame('index.php?r=login/index', $body['data']['url'] ?? null, (string)$response->body());
+        }
+        self::assertFalse($actingSession->getAuthCompleted());
+        $policy = $pdo->query('SELECT mandatory, sessionGeneration FROM TotpPolicy WHERE id = 1')->fetch(PDO::FETCH_ASSOC);
+        self::assertIsArray($policy);
+        self::assertSame(1, (int)$policy['mandatory']);
+        self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $policy['sessionGeneration']);
+        self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.policy'")->fetchColumn());
+
+        foreach ([$pendingId => 'login/challenge', $authenticatedId => 'login/recovery'] as $oldId => $route) {
+            session_id($oldId);
+            [$stale, $response] = $this->restoreWebRequest($dependencies, $route);
+            self::assertSame(403, (int)$response->code());
+            self::assertFalse($stale->getAuthCompleted());
+            self::assertNull($stale->getPendingLogin());
+        }
+
+        session_id('');
+        [$fresh, $response] = $this->restoreWebRequest($dependencies, 'login/login', []);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('index.php?r=login/challenge', $body['data']['url'] ?? null, (string)$response->body());
+        self::assertSame($policy['sessionGeneration'], $fresh->getTotpPolicySessionGeneration());
+
+        if ($saveFails) {
+            session_id('');
+            [, $recoveredAdministratorId] = $this->authenticateBeforeRestore($dependencies, $seeds[2], 'second', stepOffset: 1);
+            session_id($recoveredAdministratorId);
+            $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
+            [, $configuration] = $this->restoreWebRequest($dependencies, 'configManager/index');
+            $view = new Crawler((string)$configuration->body());
+            self::assertCount(1, $view->filterXPath('//input[@id="totp_mandatory_enabled" and @checked]'));
+            self::assertCount(1, $view->filterXPath('//input[@id="maintenance_enabled" and not(@checked)]'));
+        }
+
+        if (!$maintenance) {
+            // The provider must encounter a user who would qualify for primary-only login under optional policy.
+            $pdo->exec('DELETE FROM TotpEnrollment WHERE userId = 1');
+            self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM TotpEnrollment WHERE userId = 1')->fetchColumn());
+            self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM TotpWebState WHERE userId = 1 AND resetMarker IS NOT NULL')->fetchColumn());
+            $ldapData = (new LdapAuthData(true))->success();
+            $ldapData->setName('Synthetic directory user');
+            $ldapData->setEmail('directory@example.test');
+            $ldap = self::createStub(LdapAuthService::class);
+            $ldap->method('authenticate')->willReturn($ldapData);
+            $dependencies[LdapAuthService::class] = $ldap;
+            $config->setLdapEnabled(true);
+            $config->setLdapDefaultGroup(1);
+            $config->setLdapDefaultProfile(1);
+            session_id('');
+            [$ldapSession, $response] = $this->restoreWebRequest($dependencies, 'login/login', []);
+            $this->assertMandatoryProviderEnrollment($ldapSession, $response, AuthType::Ldap, $policy['sessionGeneration']);
+
+            $config->setLdapEnabled(false);
+            $config->setAuthBasicEnabled(true);
+            $config->setAuthBasicAutoLoginEnabled(true);
+            session_id('');
+            [$basicSession, $response] = $this->dispatchRestoreWebRequest(
+                $dependencies,
+                'login/login',
+                ['user' => '', 'pass' => ''],
+                ['PHP_AUTH_USER' => 'first', 'REMOTE_USER' => 'first', 'PHP_AUTH_PW' => self::ADMIN_PASSWORD],
+            );
+            $this->assertMandatoryProviderEnrollment($basicSession, $response, AuthType::Browser, $policy['sessionGeneration']);
+        }
+    }
+
+    private function readConfigFixture(string $xmlPath, string $cachePath): ConfigFile
+    {
+        return new ConfigFile(new XmlFileStorage(new FileHandler($xmlPath, 'r+')), new FileCache($cachePath), $this->context);
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function mandatoryPolicyAndAuthenticatorDisableSerializeInBothOrders(bool $enableFirst): void
+    {
+        [$pdo, $dependencies, $seeds] = $this->webTotpFixture();
+        [, $authenticatedId] = $this->authenticateBeforeRestore($dependencies, $seeds[1]);
+        [$authenticated] = $this->restoreWebRequest($dependencies, 'login/recovery');
+        $proof = $authenticated->getTotpRecoveryProof();
+        self::assertNotNull($proof);
+        $verifier = $pdo->query('SELECT pass FROM User WHERE id = 1')->fetchColumn();
+        self::assertIsString($verifier);
+        self::assertTrue($proof->matchesCredential($verifier));
+        $disableInput = json_encode([
+            $proof->version->enrollmentGeneration,
+            $proof->version->setGeneration,
+            TotpMutationProof::credentialRevision($verifier),
+        ], JSON_THROW_ON_ERROR) . "\n";
+
+        $database = $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $barrier = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $database, 'root', getenv('DB_PASS') ?: '');
+        $barrier->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+        $barrier->beginTransaction();
+        try {
+            $barrier->query('SELECT id FROM EventLog WHERE id >= 1 FOR UPDATE')->closeCursor();
+            $this->withMutationWorker($pdo, function ($input, int $threadId) use ($pdo, $barrier, $enableFirst, $disableInput): void {
+                fwrite($input, $enableFirst ? "start\n" : $disableInput);
+                $this->awaitLockingRead($pdo, $threadId, 'INSERT INTO EventLog%');
+
+                $this->withMutationWorker($pdo, function ($queuedInput, int $queuedThread) use ($pdo, $barrier, $enableFirst, $disableInput): void {
+                    fwrite($queuedInput, $enableFirst ? $disableInput : "start\n");
+                    try {
+                        $this->awaitLockingRead(
+                            $pdo, $queuedThread, 'SELECT mandatory, sessionGeneration FROM TotpPolicy WHERE id = 1 FOR UPDATE',
+                        );
+                    } finally {
+                        $barrier->rollBack();
+                    }
+                }, mode: $enableFirst ? 'disable-for-policy-race' : 'enable-policy', expected: $enableFirst ? 'denied' : 'committed');
+            }, mode: $enableFirst ? 'enable-policy' : 'disable-for-policy-race', expected: 'committed');
+        } finally {
+            if ($barrier->inTransaction()) {
+                $barrier->rollBack();
+            }
+        }
+
+        $actions = $pdo->query("SELECT action FROM EventLog WHERE action IN ('totp.disable', 'totp.policy') ORDER BY id")
+            ->fetchAll(PDO::FETCH_COLUMN);
+        self::assertSame($enableFirst ? ['totp.policy'] : ['totp.disable', 'totp.policy'], $actions);
+        self::assertSame((int)$enableFirst, (int)$pdo->query('SELECT COUNT(*) FROM TotpEnrollment WHERE userId = 1')->fetchColumn());
+        $generation = $pdo->query('SELECT sessionGeneration FROM TotpPolicy WHERE id = 1 AND mandatory = 1')->fetchColumn();
+        self::assertIsString($generation);
+        self::assertMatchesRegularExpression('/^[a-f0-9]{32}$/', $generation);
+
+        session_id($authenticatedId);
+        [$stale, $response] = $this->restoreWebRequest($dependencies, 'login/recovery');
+        self::assertSame(403, (int)$response->code());
+        self::assertFalse($stale->getAuthCompleted());
+
+        session_id('');
+        [$fresh, $response] = $this->restoreWebRequest($dependencies, 'login/login', []);
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        $step = $enableFirst ? PendingLoginStep::Challenge : PendingLoginStep::Enrollment;
+        $url = $enableFirst ? 'index.php?r=login/challenge' : 'index.php?r=login/enrollment';
+        self::assertSame($url, $body['data']['url'] ?? null, (string)$response->body());
+        self::assertSame($step, $fresh->getPendingLogin()?->step);
+        self::assertSame($generation, $fresh->getTotpPolicySessionGeneration());
+        self::assertFalse($fresh->getAuthCompleted());
+    }
+
+    private function assertMandatoryProviderEnrollment(Session $session, Response $response, AuthType $provider, string $generation): void
+    {
+        $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('index.php?r=login/enrollment', $body['data']['url'] ?? null, (string)$response->body());
+        self::assertSame($provider, $session->getPendingLogin()?->provider);
+        self::assertSame(PendingLoginStep::Enrollment, $session->getPendingLogin()?->step);
+        self::assertFalse($session->getAuthCompleted());
+        self::assertSame($generation, $session->getTotpPolicySessionGeneration());
+    }
+
+    /** @return array{PDO, array, array<int, string>, ConfigData} */
+    private function webTotpFixture(): array
+    {
         $pdo = $this->restoreDatabaseWithUsers();
         $config = new ConfigData();
         $config->setDbName($pdo->query('SELECT DATABASE()')->fetchColumn());
@@ -1662,6 +1992,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $config->setConfigVersion(Version::getVersionStringNormalized());
         $configFile = $this->createStub(ConfigFileService::class);
         $configFile->method('getConfigData')->willReturn($config);
+        $configFile->method('save')->willReturnSelf();
         $storage = $this->storage($pdo);
         $events = $this->createStub(EventDispatcherInterface::class);
         $lock = new MasterPasswordRequestLock($config, new PDOWrapper());
@@ -1701,41 +2032,16 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             ),
             'webTotpRecoveryEnabled' => true,
             \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => \DI\get(TotpRecoveryStorage::class),
+            \SP\Domain\Totp\Ports\TotpPolicyRepository::class => \DI\get(TotpRecoveryStorage::class),
             'sessionTotpHandoff' => \DI\autowire(LocalTotpChallenge::class)
                 ->constructorParameter('store', null)->constructorParameter('ldap', null),
         ];
-        $this->restoreSessionRoot = sys_get_temp_dir() . '/sp-totp-disable-' . bin2hex(random_bytes(8));
+        $this->restoreSessionRoot = sys_get_temp_dir() . '/sp-totp-web-' . bin2hex(random_bytes(8));
         mkdir($this->restoreSessionRoot . '/before', 0700, true);
         mkdir($this->restoreSessionRoot . '/after', 0700);
         session_save_path($this->restoreSessionRoot . '/before');
-        [$pendingId, $authenticatedId] = $this->authenticateBeforeRestore($dependencies, $seeds[1]);
-        if ($administrator) {
-            session_id('');
-            [, $actorId] = $this->authenticateBeforeRestore($dependencies, $seeds[2], 'second');
-            session_id($actorId);
-        }
-        [, $options] = $this->restoreWebRequest($dependencies, 'login/recovery');
-        $data = json_decode((string)$options->body(), true, flags: JSON_THROW_ON_ERROR)['data'];
-        [$actor, $response] = $this->restoreWebRequest($dependencies, 'login/recovery', [
-            'action' => $administrator ? 'disable-user' : 'disable',
-            'csrf' => $data['csrf'],
-            'confirmDisable' => 'yes',
-            'targetId' => '1',
-            'verifiedLogin' => 'first',
-        ]);
-        self::assertTrue(json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR)['data']['authenticatorDisabled'] ?? false, (string)$response->body());
-        self::assertSame($administrator, $actor->getAuthCompleted());
-        foreach ([$pendingId => 'login/challenge', $authenticatedId => 'login/recovery'] as $oldId => $route) {
-            session_id($oldId);
-            [$stale, $response] = $this->restoreWebRequest($dependencies, $route);
-            self::assertSame(403, (int)$response->code());
-            self::assertFalse($stale->getAuthCompleted());
-            self::assertNull($stale->getPendingLogin());
-        }
-        session_id('');
-        [$signedIn] = $this->restoreWebRequest($dependencies, 'login/login', []);
-        self::assertTrue($signedIn->getAuthCompleted());
-        self::assertNull($signedIn->getPendingLogin());
+
+        return [$pdo, $dependencies, $seeds, $config];
     }
 
     private function restoreDatabaseWithUsers(): PDO
@@ -1884,6 +2190,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
                 }
             ),
             \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => \DI\get(TotpRecoveryStorage::class),
+            \SP\Domain\Totp\Ports\TotpPolicyRepository::class => \DI\get(TotpRecoveryStorage::class),
             'webTotpRecoveryEnabled' => true,
         ];
         $optionThree = is_dir(UatPendingKeyStore::DIRECTORY);
@@ -2155,7 +2462,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     }
 
     /** @return array{string, string} */
-    private function authenticateBeforeRestore(array $dependencies, string $seed, string $login = 'first'): array
+    private function authenticateBeforeRestore(array $dependencies, string $seed, string $login = 'first', int $stepOffset = 0): array
     {
         [$pending, $response] = $this->restoreWebRequest($dependencies, 'login/login', ['user' => $login]);
         $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
@@ -2175,7 +2482,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             'user' => $login,
             'action' => 'authenticator',
             'csrf' => $challenge->getCSRF(),
-            'verificationCode' => self::authenticatorCode($seed),
+            'verificationCode' => self::authenticatorCode($seed, $stepOffset),
         ]);
         self::assertTrue($authenticated->getAuthCompleted());
         self::assertTrue($authenticated->isLoggedIn());
@@ -2303,8 +2610,12 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     }
 
     /** @return array{Session, Response} */
-    private function dispatchRestoreWebRequest(array $dependencies, string $route, ?array $post): array
-    {
+    private function dispatchRestoreWebRequest(
+        array $dependencies,
+        string $route,
+        ?array $post,
+        array $server = [],
+    ): array {
         $name = SessionLifecycleHandler::completionCookieName();
         $previousCookie = $_COOKIE[$name] ?? null;
         unset($_COOKIE[$name]);
@@ -2319,7 +2630,7 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         $factorOnly = in_array($route, ['login/challenge', 'login/enrollment'], true) && isset($_COOKIE[$pendingCookie]);
         $request = self::buildRequest($post === null ? 'get' : 'post', 'index.php', ['r' => $route],
             $post === null || $factorOnly ? ($post ?? []) : $post + ['user' => 'first', 'pass' => self::ADMIN_PASSWORD],
-            [], ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'synthetic restore operator', 'HTTPS' => 'on']);
+            [], $server + ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_USER_AGENT' => 'synthetic restore operator', 'HTTPS' => 'on']);
         $container = $this->buildContainer($request, [Context::class => $session] + $dependencies);
         ob_start();
         try {
@@ -2337,9 +2648,9 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         return [$session, $container->get(Response::class)];
     }
 
-    private static function authenticatorCode(string $seed): string
+    private static function authenticatorCode(string $seed, int $stepOffset = 0): string
     {
-        $digest = hash_hmac('sha1', pack('J', intdiv(time(), 30)), $seed, true);
+        $digest = hash_hmac('sha1', pack('J', intdiv(time(), 30) + $stepOffset), $seed, true);
         $bits = unpack('N', substr($digest, ord($digest[19]) & 0xf, 4))[1];
 
         return sprintf('%06d', ($bits & 0x7fffffff) % 1_000_000);
@@ -2553,9 +2864,462 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         }
     }
 
+    #[Test]
+    public function mandatoryPolicyRequiresEnrolledAdministratorAndBlocksDisable(): void
+    {
+        $pdo = $this->restoreDatabaseWithUsers();
+        $pdo->exec('UPDATE User SET isAdminApp = 1 WHERE id = 1');
+        $pdo->exec('UPDATE User SET isAdminApp = 0 WHERE id = 2');
+        $oldHash = Hash::hashMasterKey(self::OLD);
+        $pdo->prepare('INSERT INTO Config (parameter, value) VALUES (?, ?), (?, ?), (?, ?)')
+            ->execute(['masterPwd', $oldHash, 'masterPasswordActivityLock', '1', 'lastupdatempass', '1']);
+        $databaseName = $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $separate = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $databaseName, 'root', getenv('DB_PASS') ?: '');
+        $configData = $this->createStub(ConfigDataInterface::class);
+        $configData->method('isInstalled')->willReturn(true);
+        $wrapper = $this->createStub(PDOWrapper::class);
+        $wrapper->method('build')->willReturn($separate);
+        $lock = new MasterPasswordRequestLock($configData, $wrapper);
+        $keys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $configData);
+        $storage = $this->storage($pdo);
+        $enrollments = new TotpEnrollmentStorage($storage, $keys, $lock, new Crypt());
+        $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
+
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+
+            // Default policy is optional
+            self::assertFalse($recovery->isMandatory());
+            self::assertNull($recovery->policySessionGeneration());
+
+            // Non-admin cannot update mandatory policy
+            try {
+                $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    actorId: 2,
+                    mandatory: true,
+                    ipAddress: '127.0.0.1',
+                    actorSessionGeneration: null,
+                    policySessionGeneration: null,
+                    actorIsAdminApp: true,
+                ));
+                self::fail('Expected non-admin policy update to fail');
+            } catch (\SP\Domain\Totp\Exceptions\TotpPolicyException $e) {
+                self::assertSame(\SP\Domain\Totp\Exceptions\TotpPolicyException::DENIED, $e->getCode());
+            }
+
+            // Unenrolled application admin cannot enable mandatory policy
+            try {
+                $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    actorId: 1,
+                    mandatory: true,
+                    ipAddress: '127.0.0.1',
+                    actorSessionGeneration: null,
+                    policySessionGeneration: null,
+                    actorIsAdminApp: true,
+                ));
+                self::fail('Expected unenrolled admin policy enable to fail');
+            } catch (\SP\Domain\Totp\Exceptions\TotpPolicyException $e) {
+                self::assertSame(\SP\Domain\Totp\Exceptions\TotpPolicyException::ACTOR_NOT_ENROLLED, $e->getCode());
+            }
+
+            // Self-service enrollment persists active enrollment, issues 10 codes, and audits totp.enroll
+            $passHash = (string)$pdo->query('SELECT pass FROM User WHERE id = 1')->fetchColumn();
+            $revision = TotpMutationProof::credentialRevision($passHash);
+            $codes = $recovery->enroll(
+                new \SP\Domain\Totp\UseCases\Dtos\EnrollTotpCommand(
+                    1,
+                    str_repeat("\x11", 20),
+                    '123456',
+                    time(),
+                    $revision,
+                    null,
+                    '127.0.0.1',
+                ),
+                intdiv(time(), 30),
+            );
+            self::assertCount(10, $codes ?? []);
+            self::assertTrue($recovery->hasEnrollment(1));
+            self::assertTrue($enrollments->find(1)?->active);
+
+            // Administrator can require authenticator for unenrolled enabled user 2
+            self::assertTrue($recovery->requireByAdministrator(
+                actorId: 1,
+                targetId: 2,
+                verifiedLogin: 'second',
+                ipAddress: '127.0.0.1',
+                actorSessionGeneration: $recovery->sessionGeneration(1),
+            ));
+            $user2Marker = $recovery->resetMarker(2);
+            self::assertNotNull($user2Marker);
+            self::assertNotNull($recovery->sessionGeneration(2));
+
+            // Completing required enrollment clears marker, persists enrollment, and audits totp.enroll
+            $now = time();
+            $requiredCodes = $recovery->confirmReset(
+                new TotpEnrollment(2, true, str_repeat("\x33", 20)),
+                $user2Marker,
+                $now,
+                $now,
+                intdiv($now, 30),
+                null,
+                '127.0.0.1',
+            );
+            self::assertCount(10, $requiredCodes ?? []);
+            self::assertNull($recovery->resetMarker(2));
+            self::assertTrue($enrollments->find(2)?->active);
+            $requiredAudit = $pdo->query("SELECT description FROM EventLog WHERE action = 'totp.enroll' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            self::assertIsString($requiredAudit);
+            self::assertStringContainsString('web_reset_or_required', $requiredAudit);
+
+            // Mandatory enrollment confirmation is rejected while policy is optional
+            $pdo->exec("INSERT INTO User (id, name, userGroupId, login, pass, userProfileId, hashSalt) VALUES
+                (3, 'third', 1, 'third', 'synthetic hash', 1, 'synthetic salt'),
+                (4, 'fourth', 1, 'fourth', 'synthetic hash', 1, 'synthetic salt')");
+            $now = time();
+            self::assertNull($recovery->confirmMandatoryEnrollment(
+                new TotpEnrollment(3, true, str_repeat("\x22", 20)),
+                $now,
+                $now,
+                intdiv($now, 30),
+                '127.0.0.1',
+                null,
+                null,
+            ));
+
+            // Enrolled application admin can enable mandatory policy and bumps global policy session generation
+            $enabled = $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                actorId: 1,
+                mandatory: true,
+                ipAddress: '127.0.0.1',
+                actorSessionGeneration: $recovery->sessionGeneration(1),
+                policySessionGeneration: null,
+                actorIsAdminApp: true,
+            ));
+            self::assertTrue($enabled->changed);
+            self::assertTrue($enabled->policy->mandatory);
+            self::assertNotNull($enabled->policy->sessionGeneration);
+            self::assertTrue($recovery->isMandatory());
+            self::assertSame($enabled->policy->sessionGeneration, $recovery->policySessionGeneration());
+
+            // Per-user require action is rejected server-side while site-wide mandatory policy is active
+            self::assertFalse($recovery->requireByAdministrator(
+                actorId: 1,
+                targetId: 4,
+                verifiedLogin: 'fourth',
+                ipAddress: '127.0.0.1',
+                actorSessionGeneration: $recovery->sessionGeneration(1),
+            ));
+            self::assertNull($recovery->resetMarker(4));
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.require'")->fetchColumn());
+
+            $admittedGeneration = $recovery->sessionGeneration(3);
+            $currentGeneration = str_repeat('c', 32);
+            $pdo->prepare('INSERT INTO TotpWebSessionGeneration (userId, generation) VALUES (3, ?)')
+                ->execute([$currentGeneration]);
+            $auditCount = (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.enroll'")->fetchColumn();
+            $candidate = new TotpEnrollment(3, true, str_repeat("\x22", 20));
+            foreach ([
+                [$admittedGeneration, $enabled->policy->sessionGeneration],
+                [$currentGeneration, null],
+            ] as [$actorGeneration, $policyGeneration]) {
+                self::assertNull($recovery->confirmMandatoryEnrollment(
+                    $candidate, $now, $now, intdiv($now, 30), '127.0.0.1',
+                    actorSessionGeneration: $actorGeneration,
+                    policySessionGeneration: $policyGeneration,
+                ));
+                self::assertNull($recovery->currentVersion(3));
+                self::assertSame($auditCount, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.enroll'")->fetchColumn());
+            }
+
+            // Current pending login can confirm mandatory enrollment.
+            $mandatoryCodes = $recovery->confirmMandatoryEnrollment(
+                $candidate, $now, $now, intdiv($now, 30), '127.0.0.1',
+                actorSessionGeneration: $currentGeneration,
+                policySessionGeneration: $enabled->policy->sessionGeneration,
+            );
+            self::assertCount(10, $mandatoryCodes ?? []);
+            self::assertTrue($enrollments->find(3)?->active);
+
+            // Disable is denied inside the transaction while mandatory policy is active
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            $proof = new TotpMutationProof(
+                $version,
+                'session-a',
+                TotpMutationPurpose::PasswordAndAuthenticator,
+                $now,
+                $now,
+                $revision,
+            );
+            self::assertFalse($recovery->disable(new \SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand(
+                actorId: 1,
+                targetId: 1,
+                verifiedLogin: null,
+                ipAddress: '127.0.0.1',
+                actorSessionGeneration: $recovery->sessionGeneration(1),
+                sessionBinding: 'session-a',
+                proof: $proof,
+            )));
+            self::assertTrue($enrollments->find(1)?->active);
+
+            // Disabling mandatory policy restores optional mode without rotating session generation
+            $disabled = $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                actorId: 1,
+                mandatory: false,
+                ipAddress: '127.0.0.1',
+                actorSessionGeneration: $recovery->sessionGeneration(1),
+                policySessionGeneration: $enabled->policy->sessionGeneration,
+                actorIsAdminApp: true,
+            ));
+            self::assertTrue($disabled->changed);
+            self::assertFalse($disabled->policy->mandatory);
+            self::assertFalse($recovery->isMandatory());
+            self::assertSame($enabled->policy->sessionGeneration, $disabled->policy->sessionGeneration);
+            $repeat = $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                1, false, '127.0.0.1', $recovery->sessionGeneration(1),
+                $disabled->policy->sessionGeneration, actorIsAdminApp: true,
+            ));
+            self::assertFalse($repeat->changed);
+            self::assertEquals($disabled->policy, $repeat->policy);
+            self::assertSame(2, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.policy'")->fetchColumn());
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function preservedInactiveEnrollmentCannotBeOverwrittenAndRequiresProofOfPossessionActivation(): void
+    {
+        $pdo = $this->restoreDatabaseWithUsers();
+        $oldHash = Hash::hashMasterKey(self::OLD);
+        $pdo->prepare('INSERT INTO Config (parameter, value) VALUES (?, ?), (?, ?), (?, ?)')
+            ->execute(['masterPwd', $oldHash, 'masterPasswordActivityLock', '1', 'lastupdatempass', '1']);
+        $databaseName = $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $separate = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $databaseName, 'root', getenv('DB_PASS') ?: '');
+        $configData = $this->createStub(ConfigDataInterface::class);
+        $configData->method('isInstalled')->willReturn(true);
+        $wrapper = $this->createStub(PDOWrapper::class);
+        $wrapper->method('build')->willReturn($separate);
+        $lock = new MasterPasswordRequestLock($configData, $wrapper);
+        $keys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $configData);
+        $storage = $this->storage($pdo);
+        $enrollments = new TotpEnrollmentStorage($storage, $keys, $lock, new Crypt());
+        $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
+
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $preservedSeed = str_repeat("\x5a", 20);
+            $enrollments->create(new TotpEnrollment(2, false, $preservedSeed));
+            $passHash = (string)$pdo->query('SELECT pass FROM User WHERE id = 2')->fetchColumn();
+            $revision = TotpMutationProof::credentialRevision($passHash);
+            $step = intdiv(time(), 30);
+
+            // Fresh enroll() must NOT overwrite a preserved inactive enrollment
+            self::assertNull($recovery->enroll(
+                new \SP\Domain\Totp\UseCases\Dtos\EnrollTotpCommand(
+                    2,
+                    str_repeat("\x99", 20),
+                    '123456',
+                    time(),
+                    $revision,
+                    null,
+                    '127.0.0.1',
+                ),
+                $step,
+            ));
+            $stillInactive = $enrollments->find(2);
+            self::assertNotNull($stillInactive);
+            self::assertFalse($stillInactive->active);
+            self::assertSame($preservedSeed, $stillInactive->seed);
+
+            // Wrong credential revision rejects activation
+            self::assertNull($recovery->activateInactive(
+                new \SP\Domain\Totp\UseCases\Dtos\ActivateTotpCommand(2, '123456', str_repeat('0', 64), null, '127.0.0.1'),
+                $step,
+            ));
+            self::assertFalse($enrollments->find(2)?->active);
+
+            // Valid proof-of-possession activation preserves seed, activates row, issues 10 codes, and audits
+            $codes = $recovery->activateInactive(
+                new \SP\Domain\Totp\UseCases\Dtos\ActivateTotpCommand(2, '123456', $revision, null, '127.0.0.1'),
+                $step,
+            );
+            self::assertCount(10, $codes ?? []);
+            $activated = $enrollments->find(2);
+            self::assertNotNull($activated);
+            self::assertTrue($activated->active);
+            self::assertSame($preservedSeed, $activated->seed);
+
+            // Already-active row cannot be activated again
+            self::assertNull($recovery->activateInactive(
+                new \SP\Domain\Totp\UseCases\Dtos\ActivateTotpCommand(2, '123456', $revision, null, '127.0.0.1'),
+                $step + 1,
+            ));
+
+            // Audit recorded totp.enroll with inactive_enrollment_activated
+            $audit = $pdo->query("SELECT description FROM EventLog WHERE action = 'totp.enroll' ORDER BY id DESC LIMIT 1")->fetchColumn();
+            self::assertIsString($audit);
+            self::assertStringContainsString('inactive_enrollment_activated', $audit);
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
+    public function mandatoryPolicyUpdateRejectsIneligibleActorsStaleGenerationsAndMaintenance(): void
+    {
+        $pdo = $this->restoreDatabaseWithUsers();
+        $pdo->exec('UPDATE User SET isAdminApp = 1 WHERE id IN (1, 2)');
+        $pdo->exec("INSERT INTO User (id, name, userGroupId, login, pass, userProfileId, hashSalt, isAdminApp, isDisabled) VALUES
+            (3, 'third', 1, 'third', 'synthetic hash', 1, 'synthetic salt', 1, 0),
+            (4, 'fourth', 1, 'fourth', 'synthetic hash', 1, 'synthetic salt', 1, 1)");
+        $oldHash = Hash::hashMasterKey(self::OLD);
+        $pdo->prepare('INSERT INTO Config (parameter, value) VALUES (?, ?), (?, ?), (?, ?)')
+            ->execute(['masterPwd', $oldHash, 'masterPasswordActivityLock', '1', 'lastupdatempass', '1']);
+        $databaseName = $pdo->query('SELECT DATABASE()')->fetchColumn();
+        $separate = new PDO('mysql:host=' . getenv('DB_SERVER') . ';dbname=' . $databaseName, 'root', getenv('DB_PASS') ?: '');
+        $configData = $this->createStub(ConfigDataInterface::class);
+        $configData->method('isInstalled')->willReturn(true);
+        $wrapper = $this->createStub(PDOWrapper::class);
+        $wrapper->method('build')->willReturn($separate);
+        $lock = new MasterPasswordRequestLock($configData, $wrapper);
+        $keys = new ValidatedMasterKeyStore(new StatelessMasterKeyStore($this->context), $lock, $configData);
+        $storage = $this->storage($pdo);
+        $enrollments = new TotpEnrollmentStorage($storage, $keys, $lock, new Crypt());
+        $recovery = new TotpRecoveryStorage($storage, $lock, new HashServiceAdapter(), $enrollments, $this->preparedSql);
+
+        $assertPolicyCode = static function (callable $op, int $expectedCode): void {
+            try {
+                $op();
+                self::fail("Expected TotpPolicyException code {$expectedCode}");
+            } catch (\SP\Domain\Totp\Exceptions\TotpPolicyException $e) {
+                self::assertSame($expectedCode, $e->getCode());
+            }
+        };
+
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+
+            // Admin 1 has active enrollment; Admin 2 has preserved inactive enrollment; Admin 3 has none; Admin 4 is disabled with active enrollment
+            $enrollments->create(new TotpEnrollment(1, true, str_repeat("\x11", 20)));
+            $enrollments->create(new TotpEnrollment(2, false, str_repeat("\x22", 20)));
+            $enrollments->create(new TotpEnrollment(4, true, str_repeat("\x44", 20)));
+
+            // 1. Admin 2 has only preserved inactive enrollment -> ACTOR_NOT_ENROLLED
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    2, true, '127.0.0.1', null, null, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::ACTOR_NOT_ENROLLED,
+            );
+
+            // 2. Admin 3 has no enrollment even though Admin 1 is enrolled -> ACTOR_NOT_ENROLLED
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    3, true, '127.0.0.1', null, null, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::ACTOR_NOT_ENROLLED,
+            );
+
+            // 3. Disabled admin 4 -> DENIED
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    4, true, '127.0.0.1', null, null, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::DENIED,
+            );
+
+            // 4. Deleted/nonexistent actor -> DENIED
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    999, true, '127.0.0.1', null, null, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::DENIED,
+            );
+
+            // 5. Maintenance active -> MAINTENANCE_ACTIVE
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    1, true, '127.0.0.1', null, null, actorIsAdminApp: true, maintenanceActive: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::MAINTENANCE_ACTIVE,
+            );
+
+            // 6. Reset-pending own enrollment on Admin 1 -> ACTOR_NOT_ENROLLED
+            $pdo->prepare('INSERT INTO TotpWebState (userId, resetMarker) VALUES (1, ?) ON DUPLICATE KEY UPDATE resetMarker = VALUES(resetMarker)')
+                ->execute([random_bytes(16)]);
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    1, true, '127.0.0.1', null, null, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::ACTOR_NOT_ENROLLED,
+            );
+            $pdo->exec('UPDATE TotpWebState SET resetMarker = NULL WHERE userId = 1');
+
+            // 7. Stale actor session generation -> DENIED
+            $pdo->prepare('INSERT INTO TotpWebSessionGeneration (userId, generation) VALUES (1, ?)')->execute([str_repeat('a', 32)]);
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    1, true, '127.0.0.1', str_repeat('b', 32), null, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::DENIED,
+            );
+
+            // 8. Valid enable by Admin 1 commits mandatory=true, fresh policy generation, and one totp.policy audit row
+            $enabled = $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                1, true, '127.0.0.1', str_repeat('a', 32), null, actorIsAdminApp: true,
+            ));
+            self::assertTrue($enabled->policy->mandatory);
+            self::assertNotNull($enabled->policy->sessionGeneration);
+            $auditCount = (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.policy'")->fetchColumn();
+            self::assertSame(1, $auditCount);
+
+            // 9. Stale policy session generation -> DENIED
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    1, false, '127.0.0.1', str_repeat('a', 32), null, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::DENIED,
+            );
+
+            // 10. No-op enable when already enabled leaves generation unchanged and writes no extra audit row
+            $noop = $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                1, true, '127.0.0.1', str_repeat('a', 32), $enabled->policy->sessionGeneration, actorIsAdminApp: true,
+            ));
+            self::assertFalse($noop->changed);
+            self::assertSame($enabled->policy->sessionGeneration, $noop->policy->sessionGeneration);
+            self::assertSame(1, (int)$pdo->query("SELECT COUNT(*) FROM EventLog WHERE action = 'totp.policy'")->fetchColumn());
+
+            // 10b. Admin 2 with preserved inactive enrollment cannot disable mandatory policy -> ACTOR_NOT_ENROLLED
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    2, false, '127.0.0.1', null, $enabled->policy->sessionGeneration, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::ACTOR_NOT_ENROLLED,
+            );
+
+            // 11. Demoted Admin 1 (isAdminApp = 0) cannot disable policy -> DENIED
+            $pdo->exec('UPDATE User SET isAdminApp = 0 WHERE id = 1');
+            $assertPolicyCode(
+                static fn() => $recovery->updatePolicy(new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand(
+                    1, false, '127.0.0.1', str_repeat('a', 32), $enabled->policy->sessionGeneration, actorIsAdminApp: true,
+                )),
+                \SP\Domain\Totp\Exceptions\TotpPolicyException::DENIED,
+            );
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
     private function installWebSchema(PDO $pdo): void
     {
-        foreach (['40026112801', '40026112802'] as $version) {
+        foreach (['40026112801', '40026112802', '40026120201'] as $version) {
             $schema = (new DatabaseFileFactory())->create(dirname(__DIR__, 4) . "/schemas/$version.sql");
             foreach ($schema->parse('$$') as $statement) {
                 $pdo->exec($statement);

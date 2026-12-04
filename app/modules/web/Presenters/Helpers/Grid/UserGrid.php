@@ -33,6 +33,7 @@ use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\UI\ThemeInterface;
 use SP\Domain\Http\Ports\RequestService;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Modules\Web\Controllers\Login\TotpManagementOptions;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
@@ -67,6 +68,7 @@ final class UserGrid extends GridBase
         ThemeInterface $theme,
         private readonly TotpManagementOptions $management,
         private readonly TotpRecoveryService $totp,
+        private readonly TotpPolicyRepository $totpPolicy,
     ) {
         parent::__construct($config, $context, $eventDispatcher, $template, $request, $acl, $theme);
     }
@@ -159,6 +161,7 @@ final class UserGrid extends GridBase
         if ($session instanceof Session && $csrf !== null) {
             $actorId = $session->getUserData()->id;
             $disableCsrf = $session->initializeTotpDisableCsrf();
+            $mandatory = $this->totpPolicy->isMandatory();
             foreach ($this->queryResult->getDataAsArray() as $user) {
                 $status = $this->totpStatus($user->id);
                 $gridData->setRowAddition($user->id, DataGridInterface::ROW_SLOT_STATUS, [
@@ -171,12 +174,16 @@ final class UserGrid extends GridBase
                     },
                 ]);
 
-                if ((int)$user->id !== $actorId && in_array($status, ['active', 'inactive'], true)) {
-                    $gridData->setRowAddition(
-                        $user->id,
-                        DataGridInterface::ROW_SLOT_ACTIONS,
-                        $this->getTotpActions($user->login, $status, $csrf, $disableCsrf, (bool)$user->isDisabled)
-                    );
+                $disabled = method_exists($user, 'isDisabled') ? (bool)$user->isDisabled() : (bool)$user->isDisabled;
+                if ((int)$user->id !== $actorId) {
+                    $actions = $this->getTotpActions($user->login, $status, $csrf, $disableCsrf, $disabled, $mandatory);
+                    if ($actions !== null) {
+                        $gridData->setRowAddition(
+                            $user->id,
+                            DataGridInterface::ROW_SLOT_ACTIONS,
+                            $actions
+                        );
+                    }
                 }
             }
         }
@@ -207,11 +214,18 @@ final class UserGrid extends GridBase
         return $gridData;
     }
 
-    private function getTotpActions(string $login, string $status, string $csrf, string $disableCsrf, bool $disabled): array
-    {
+    /** @return array<string, mixed>|null */
+    private function getTotpActions(
+        string $login,
+        string $status,
+        string $csrf,
+        string $disableCsrf,
+        bool $disabled,
+        bool $mandatory,
+    ): ?array {
         $actions = [];
         if ($status === 'active') {
-            if (!$disabled) {
+            if (!$disabled && !$mandatory) {
                 $actions[] = [
                     'name' => 'disable-user',
                     'label' => __('Disable authenticator'),
@@ -228,13 +242,27 @@ final class UserGrid extends GridBase
                 'success' => sprintf(__('Recovery codes revoked for %s.'), $login),
             ];
         }
-        $actions[] = [
-            'name' => 'reset-user',
-            'label' => __('Reset authenticator'),
-            'confirmLabel' => __('Reset authenticator'),
-            'confirm' => sprintf(__('The authenticator and recovery codes for %s will stop working. Their existing web sessions will end, and they must set up an authenticator at their next sign-in.'), $login),
-            'success' => sprintf(__('Authenticator reset for %s.'), $login),
-        ];
+        if ($status === 'active' || $status === 'inactive') {
+            $actions[] = [
+                'name' => 'reset-user',
+                'label' => __('Reset authenticator'),
+                'confirmLabel' => __('Reset authenticator'),
+                'confirm' => sprintf(__('The authenticator and recovery codes for %s will stop working. Their existing web sessions will end, and they must set up an authenticator at their next sign-in.'), $login),
+                'success' => sprintf(__('Authenticator reset for %s.'), $login),
+            ];
+        } elseif ($status === 'unenrolled' && !$disabled && !$mandatory) {
+            $actions[] = [
+                'name' => 'require-user',
+                'label' => __('Require authenticator'),
+                'confirmLabel' => __('Require authenticator'),
+                'confirm' => sprintf(__('Existing web sessions for %s will end, and they must set up an authenticator at their next sign-in.'), $login),
+                'success' => sprintf(__('Authenticator setup required for %s.'), $login),
+            ];
+        }
+
+        if ($actions === []) {
+            return null;
+        }
 
         return [
             'icon' => 'more_horiz',

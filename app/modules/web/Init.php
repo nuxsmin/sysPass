@@ -64,10 +64,12 @@ use SP\Domain\ItemPreset\Models\SessionTimeout;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\User\Models\ProfileData;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
 use SP\Modules\Web\Controllers\ConfigEncryption\SaveTempController;
+use SP\Modules\Web\Controllers\ConfigGeneral\SaveController as ConfigGeneralSaveController;
 use SP\Modules\Web\Controllers\ConfigManager\IndexController as ConfigManagerIndexController;
 use SP\Modules\Web\Controllers\Error\DatabaseConnectionController;
 use SP\Modules\Web\Controllers\Error\DatabaseErrorController;
@@ -141,6 +143,7 @@ final class Init extends HttpModuleBase
      */
     private const NO_SESSION_CLOSE = [
         GetEnvironmentController::class,
+        ConfigGeneralSaveController::class,
         LoginController::class,
         LogoutController::class,
         ChallengeController::class,
@@ -179,6 +182,7 @@ final class Init extends HttpModuleBase
         private readonly UriContextInterface $uriContext,
         private readonly MasterPasswordRequestLock $masterPasswordRequestLock,
         private readonly WebTotpRecoveryRepository $totpState,
+        private readonly TotpPolicyRepository $totpPolicy,
         private readonly ?SessionHandlerInterface $sessionHandler = null,
         private readonly bool $totpRecoveryEnabled = false,
     ) {
@@ -362,7 +366,10 @@ final class Init extends HttpModuleBase
         }
         $userId = $this->context->getPendingLogin()?->userId
             ?? ($this->context->getAuthCompleted() ? $this->context->getUserData()->id : null);
-        if ($userId !== null && $this->context->getTotpSessionGeneration() !== $this->totpState->sessionGeneration($userId)) {
+        if ($userId !== null && (
+            $this->context->getTotpSessionGeneration() !== $this->totpState->sessionGeneration($userId)
+            || $this->context->getTotpPolicySessionGeneration() !== $this->totpPolicy->policySessionGeneration()
+        )) {
             $this->context->invalidate();
             throw new UnauthorizedPageException(SPException::INFO);
         }

@@ -43,6 +43,7 @@ final class DatabaseTables
         'TotpEnrollment',
         'TotpWebSessionGeneration',
         'TotpWebState',
+        'TotpPolicy',
         'User',
         'Account',
         'AccountToFavorite',

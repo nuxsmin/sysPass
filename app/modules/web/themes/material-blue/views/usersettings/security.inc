@@ -7,12 +7,71 @@ $options = $_getvar('totpOptions');
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $canRegenerate = in_array('regenerate', $options['actions'], true);
 $canReplace = in_array('start', $options['actions'], true);
+$canEnroll = !empty($options['canEnroll']);
+$canActivate = !empty($options['canActivate']);
+$activeEnrollment = !empty($options['activeEnrollment']);
+$mandatory = !empty($options['mandatory']);
+$canDisable = !empty($options['canDisable']);
 ?>
 <h2 class="sp-totp-recovery-title"><i class="material-icons" aria-hidden="true">security</i> <?= $escape(__('Authenticator recovery')) ?></h2>
 <?php if ($_getvar('totpRetry')): ?>
     <p role="alert" tabindex="-1" autofocus><?= $escape(__('The recovery change could not be completed. Follow the available steps below.')) ?></p>
 <?php endif; ?>
-<?php if (!empty($options['activeEnrollment'])): ?>
+<?php if ($canEnroll && !empty($options['enrollCsrf'])): ?>
+<section class="sp-totp-recovery-group" aria-labelledby="totp-enroll-title">
+    <h3 id="totp-enroll-title"><?= $escape(__('Enable authenticator')) ?></h3>
+    <p><?= $escape(__('Protect your account with a time-based one-time password (TOTP) authenticator. Enter your current password to begin setup.')) ?></p>
+    <form method="post" action="index.php?r=login/recovery" data-totp-management
+          data-pending="<?= $escape(__('Preparing authenticator setup…')) ?>">
+        <input type="hidden" name="csrf" value="<?= $escape($options['enrollCsrf']) ?>">
+        <div role="status" class="sp-totp-progress" data-totp-progress></div>
+        <div class="form-control">
+            <div class="mdl-textfield mdl-js-textfield">
+                <label class="mdl-textfield__label" for="totp-enroll-password"><?= $escape(__('Current password')) ?></label>
+                <input id="totp-enroll-password" name="enrollPassword" type="password"
+                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                       maxlength="255" autocomplete="current-password" required>
+            </div>
+        </div>
+        <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
+                name="action" value="enroll-start"><?= $escape(__('Enable authenticator')) ?></button>
+    </form>
+</section>
+<?php elseif ($canActivate && !empty($options['enrollCsrf'])): ?>
+<section class="sp-totp-recovery-group" aria-labelledby="totp-activate-title">
+    <h3 id="totp-activate-title"><?= $escape(__('Activate authenticator')) ?></h3>
+    <p><?= $escape(__('Your previously configured authenticator is stored in an inactive state. Enter your current password and a live code from that authenticator to activate it.')) ?></p>
+    <form method="post" action="index.php?r=login/recovery" data-totp-management
+          data-pending="<?= $escape(__('Activating authenticator…')) ?>">
+        <input type="hidden" name="csrf" value="<?= $escape($options['enrollCsrf']) ?>">
+        <div role="status" class="sp-totp-progress" data-totp-progress></div>
+        <div class="form-control">
+            <div class="mdl-textfield mdl-js-textfield">
+                <label class="mdl-textfield__label" for="totp-activate-password"><?= $escape(__('Current password')) ?></label>
+                <input id="totp-activate-password" name="enrollPassword" type="password"
+                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                       maxlength="255" autocomplete="current-password" required>
+            </div>
+        </div>
+        <div class="form-control">
+            <div class="mdl-textfield mdl-js-textfield">
+                <label class="mdl-textfield__label" for="totp-activate-code"><?= $escape(__('Authenticator code')) ?></label>
+                <input id="totp-activate-code" name="totpCode" type="text"
+                       class="mdl-textfield__input mdl-color-text--indigo-400"
+                       inputmode="numeric" maxlength="12" autocomplete="one-time-code" required>
+            </div>
+        </div>
+        <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
+                name="action" value="activate"><?= $escape(__('Activate authenticator')) ?></button>
+    </form>
+</section>
+<?php endif; ?>
+<?php if ($activeEnrollment && $mandatory): ?>
+<section class="sp-totp-recovery-group" aria-labelledby="totp-mandatory-title">
+    <h3 id="totp-mandatory-title"><?= $escape(__('Authenticator required')) ?></h3>
+    <p><?= $escape(__('An administrator requires two-factor authentication for all Web accounts. Your authenticator cannot be disabled while this policy is active.')) ?></p>
+</section>
+<?php elseif ($canDisable && !empty($options['disableCsrf'])): ?>
 <section class="sp-totp-recovery-group" aria-labelledby="totp-disable-title">
     <h3 id="totp-disable-title"><?= $escape(__('Disable authenticator')) ?></h3>
     <p><?= $escape(__('After disabling your authenticator, you can sign in without an authenticator code.')) ?></p>
@@ -31,6 +90,7 @@ $canReplace = in_array('start', $options['actions'], true);
     </form>
 </section>
 <?php endif; ?>
+<?php if ($activeEnrollment || $canRegenerate || $canReplace): ?>
 <section class="sp-totp-recovery-group" aria-labelledby="totp-codes-title">
     <h3 id="totp-codes-title"><?= $escape(__('Recovery codes')) ?></h3>
 <?php if (!empty($options['usedRecoveryCode'])): ?>
@@ -62,3 +122,4 @@ $canReplace = in_array('start', $options['actions'], true);
     <p><a href="index.php?r=login/logout"><?= $escape(__('Sign in again')) ?></a></p>
 <?php endif; ?>
 </section>
+<?php endif; ?>

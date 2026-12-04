@@ -11,10 +11,11 @@ $data = $_getvar('totpData');
 $error = $_getvar('totpError');
 $qr = $_getvar('totpQr');
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$heading = match ($route) {
-    'login/challenge' => __('Two-factor verification'),
-    'login/enrollment' => __('Set up your authenticator'),
-    'login/recovery' => __('Authenticator recovery'),
+$isEnroll = is_array($data) && !empty($data['enrollFlow']);
+$heading = match (true) {
+    $route === 'login/challenge' => __('Two-factor verification'),
+    $route === 'login/enrollment' || $isEnroll => __('Set up your authenticator'),
+    default => __('Authenticator recovery'),
 };
 ?>
 <div id="box-pub-noheader">
@@ -26,7 +27,8 @@ $heading = match ($route) {
         <h1 class="sp-auth-title"><?= $escape($heading) ?></h1>
         <?php if ($error !== null): ?>
             <p role="alert"><?= $escape(__($error)) ?></p>
-        <?php elseif (isset($data['codes'])): ?>
+        <?php endif; ?>
+        <?php if ($error === null && isset($data['codes'])): ?>
             <p><?= $escape(__('Save these recovery codes now. Each code can be used once.')) ?></p>
             <ul>
                 <?php foreach ($data['codes'] as $code): ?>
@@ -37,9 +39,9 @@ $heading = match ($route) {
             <p><?= $escape(__('Scan this QR code with your authenticator, then enter the six-digit code.')) ?></p>
             <p data-sensitive><img width="216" height="216" alt="<?= $escape(__('Authenticator setup QR code')) ?>"
                                    src="data:image/png;base64,<?= $escape($qr) ?>"></p>
-        <?php elseif (!isset($data['actions'])): ?>
+        <?php elseif ($error === null && !isset($data['actions'])): ?>
             <p><?= $escape(__('Authenticator recovery is unavailable.')) ?></p>
-        <?php elseif ($route === 'login/recovery'): ?>
+        <?php elseif ($error === null && $route === 'login/recovery'): ?>
             <p><?= $escape(__('Open the Security tab in User preferences to manage your authenticator recovery.')) ?></p>
         <?php endif; ?>
 
@@ -48,7 +50,7 @@ $heading = match ($route) {
             <form method="post" action="index.php?r=<?= $escape($route) ?>">
                 <input type="hidden" name="csrf" value="<?= $escape($csrf) ?>">
                 <?php if ($qr !== null || $route === 'login/enrollment'): ?>
-                    <input type="hidden" name="action" value="<?= $qr !== null ? 'confirm' : 'start' ?>">
+                    <input type="hidden" name="action" value="<?= $qr !== null ? ($isEnroll ? 'enroll-confirm' : 'confirm') : 'start' ?>">
                 <?php endif; ?>
                 <?php if ($route !== 'login/recovery') {
                     include __DIR__ . '/recovery-credentials.inc';

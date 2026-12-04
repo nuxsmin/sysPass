@@ -33,9 +33,12 @@ final class RecoveryController extends ControllerBase
         }
 
         $result = $this->recovery->manage($this->session);
+        $csrf = is_array($result->extra) && ($result->extra['enrollFlow'] ?? false) === true
+            ? $this->session->getTotpEnrollCsrf()
+            : $this->session->getTotpRecoveryCsrf();
 
         return $this->page->respond(
-            $this->router->response(), 'login/recovery', $this->session->getTotpRecoveryCsrf(),
+            $this->router->response(), 'login/recovery', $csrf,
             $result,
             $this->session->getUserData()->id,
         );

@@ -35,6 +35,8 @@ use SP\Domain\Core\Context\ContextException;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Totp\Dtos\TotpCandidate;
+use SP\Domain\Totp\Dtos\TotpCandidateFlow;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
@@ -91,8 +93,10 @@ class Session extends ContextBase implements SessionContext
             $this->setContextKey('totpRecoveryProof', null);
             $this->setTotpRecoveryCsrf(null);
             $this->setContextKey('totpDisableCsrf', null);
+            $this->setContextKey('totpEnrollCsrf', null);
             $this->setContextKey('totpDisableConfirmation', null);
             $this->setContextKey('totpSessionGeneration', null);
+            $this->setContextKey('totpPolicySessionGeneration', null);
             $this->setContextKey('totpRecoveryEnabledAtLogin', null);
             $this->setContextKey('totpCandidate', null);
             $this->setContextKey('completionCookieDigest', null);
@@ -153,6 +157,16 @@ class Session extends ContextBase implements SessionContext
     public function getTotpSessionGeneration(): ?string
     {
         return $this->getContextKey('totpSessionGeneration');
+    }
+
+    public function getTotpPolicySessionGeneration(): ?string
+    {
+        return $this->getContextKey('totpPolicySessionGeneration');
+    }
+
+    public function setTotpPolicySessionGeneration(?string $generation): void
+    {
+        $this->setContextKey('totpPolicySessionGeneration', $generation);
     }
 
     public function wasEstablishedWithTotpRecovery(): bool
@@ -232,6 +246,23 @@ class Session extends ContextBase implements SessionContext
         return $token;
     }
 
+    public function getTotpEnrollCsrf(): ?string
+    {
+        return $this->getContextKey('totpEnrollCsrf');
+    }
+
+    // Self-service enrollment opens before any TOTP proof exists and stays open across session ID rotation.
+    public function initializeTotpEnrollCsrf(): string
+    {
+        $token = $this->getTotpEnrollCsrf();
+        if ($token === null) {
+            $token = bin2hex(random_bytes(32));
+            $this->setContextKey('totpEnrollCsrf', $token);
+        }
+
+        return $token;
+    }
+
     public function rotateTotpRecovery(string $oldBinding, string $newBinding, int $now): void
     {
         $proof = $this->getTotpRecoveryProof()?->afterSessionRotation($oldBinding, $newBinding, $now);
@@ -241,25 +272,25 @@ class Session extends ContextBase implements SessionContext
         }
 
         $candidate = $this->getTotpCandidate();
-        if ($proof === null || $candidate === null || $candidate['marker'] !== null
-            || !hash_equals($oldBinding, $candidate['binding'])
-            || $candidate['createdAt'] > $now || $candidate['createdAt'] <= $now - 300
-        ) {
+        $allowedFlow = $candidate !== null && (
+            $candidate->flow === TotpCandidateFlow::SelfEnroll
+            || ($candidate->flow === TotpCandidateFlow::Replace && $proof !== null)
+        );
+        if (!$allowedFlow || !$candidate->isCurrent($oldBinding, $now)) {
             $this->setTotpCandidate(null);
         } else {
-            $candidate['binding'] = $newBinding;
-            $this->setTotpCandidate($candidate);
+            $this->setTotpCandidate($candidate->withBinding($newBinding));
         }
     }
 
-    /** @return array{binding:string, marker:?string, createdAt:int, payload:string, key:string}|null */
-    public function getTotpCandidate(): ?array
+    public function getTotpCandidate(): ?TotpCandidate
     {
-        return $this->getContextKey('totpCandidate');
+        $candidate = $this->getContextKey('totpCandidate');
+
+        return $candidate instanceof TotpCandidate ? $candidate : null;
     }
 
-    /** @param array{binding:string, marker:?string, createdAt:int, payload:string, key:string}|null $candidate */
-    public function setTotpCandidate(#[\SensitiveParameter] ?array $candidate): void
+    public function setTotpCandidate(#[\SensitiveParameter] ?TotpCandidate $candidate): void
     {
         $this->setContextKey('totpCandidate', $candidate);
     }

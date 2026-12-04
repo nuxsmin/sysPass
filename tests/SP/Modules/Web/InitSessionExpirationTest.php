@@ -355,7 +355,159 @@ final class InitSessionExpirationTest extends IntegrationTestCase
         self::assertSame(10, $decoded['status']);
     }
 
-    private function seedPersistedSession(int $lastActivity): string
+    #[Test]
+    public function enablingMandatoryTotpPolicyInvalidatesActingAdminAndOtherWebSession(): void
+    {
+        $policy = new class implements \SP\Domain\Totp\Ports\TotpPolicyRepository {
+            public \SP\Domain\Totp\Dtos\TotpPolicyState $state;
+
+            public function __construct()
+            {
+                $this->state = new \SP\Domain\Totp\Dtos\TotpPolicyState(false, null);
+            }
+
+            public function current(): \SP\Domain\Totp\Dtos\TotpPolicyState
+            {
+                return $this->state;
+            }
+
+            public function isMandatory(): bool
+            {
+                return $this->state->mandatory;
+            }
+
+            public function policySessionGeneration(): ?string
+            {
+                return $this->state->sessionGeneration;
+            }
+
+            public function updatePolicy(\SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand $command): \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyResult
+            {
+                $changed = $this->state->mandatory !== $command->mandatory;
+                $this->state = new \SP\Domain\Totp\Dtos\TotpPolicyState(
+                    $command->mandatory,
+                    $command->mandatory ? 'policy-gen-enabled' : $this->state->sessionGeneration,
+                );
+
+                return new \SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyResult($this->state, $changed);
+            }
+        };
+
+        // 1. Seed a pre-existing authenticated session for another user.
+        session_id('');
+        $this->seedPersistedSession(time(), isAdminApp: false);
+        $otherSessionId = (string)session_id();
+        self::assertNotSame('', $otherSessionId);
+
+        // 2. Seed the acting application administrator's session.
+        session_id('');
+        $adminCsrf = $this->seedPersistedSession(time(), isAdminApp: true);
+        $adminSessionId = (string)session_id();
+        self::assertNotSame('', $adminSessionId);
+        self::assertNotSame($otherSessionId, $adminSessionId);
+
+        // 3. Admin enables mandatory TOTP via configGeneral/save over HTTPS.
+        session_id($adminSessionId);
+        $adminSession = new Session();
+        $params = [
+            'site_lang' => 'en_US',
+            'site_theme' => 'material-blue',
+            'session_timeout' => 300,
+            'app_url' => 'https://example.test',
+            'https_enabled' => true,
+            'debug_enabled' => false,
+            'maintenance_enabled' => false,
+            'check_updates_enabled' => false,
+            'check_notices_enabled' => false,
+            'encrypt_session_enabled' => false,
+            'log_enabled' => true,
+            'syslog_enabled' => false,
+            'syslog_remote_enabled' => false,
+            'syslog_remote_server' => '',
+            'syslog_remote_port' => 0,
+            'log_events' => [],
+            'proxy_enabled' => false,
+            'proxy_server' => '',
+            'proxy_port' => 0,
+            'proxy_user' => '',
+            'proxy_pass' => '',
+            'authbasic_enabled' => false,
+            'authbasic_autologin_enabled' => false,
+            'authbasic_domain' => '',
+            'sso_default_group' => 1,
+            'sso_default_profile' => 1,
+            'totp_policy_present' => '1',
+            'totp_mandatory_enabled' => 'on',
+        ];
+        $configData = self::createConfiguredStub(
+            \SP\Domain\Config\Ports\ConfigDataInterface::class,
+            array_merge($this->getConfigData(), ['getSiteLang' => 'en_US'])
+        );
+        $configService = self::createStub(\SP\Domain\Config\Ports\ConfigFileService::class);
+        $configService->method('getConfigData')->willReturn($configData);
+
+        $adminContainer = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'configGeneral/save'], $params, [], [
+                'HTTPS' => 'on',
+                'HTTP_ACCEPT' => 'application/json',
+                'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+                'HTTP_X_CSRF' => $adminCsrf,
+                'HTTP_USER_AGENT' => self::USER_AGENT,
+                'REMOTE_ADDR' => self::REMOTE_ADDR,
+            ]),
+            [
+                Context::class => $adminSession,
+                \SP\Domain\Config\Ports\ConfigFileService::class => $configService,
+                \SP\Domain\Totp\Ports\TotpPolicyRepository::class => $policy,
+            ]
+        );
+        ob_start();
+        try {
+            self::runApp($adminContainer);
+            $saveOutput = (string)ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        Session::close();
+
+        $decoded = json_decode($saveOutput, true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $decoded['status'], $saveOutput);
+        self::assertSame('index.php?r=login/index', $decoded['data']['url']);
+        self::assertFalse($adminSession->isLoggedIn());
+        self::assertSame('policy-gen-enabled', $policy->policySessionGeneration());
+
+        // 4. The other user's pre-existing session fails its next request due to policy generation mismatch.
+        session_id($otherSessionId);
+        $otherSession = new Session();
+        $otherContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'account/index'], [], [], [
+                'HTTP_USER_AGENT' => self::USER_AGENT,
+                'REMOTE_ADDR' => self::REMOTE_ADDR,
+            ]),
+            [
+                Context::class => $otherSession,
+                \SP\Domain\Totp\Ports\TotpPolicyRepository::class => $policy,
+            ]
+        );
+        ob_start();
+        try {
+            self::runApp($otherContainer);
+        } finally {
+            ob_end_clean();
+        }
+        Session::close();
+
+        self::assertFalse($otherSession->isLoggedIn());
+        self::assertFalse($otherSession->getAuthCompleted());
+
+        /** @var Response $otherResponse */
+        $otherResponse = $otherContainer->get(Response::class);
+        $headers = array_change_key_case($otherResponse->headers()->all(), CASE_LOWER);
+        self::assertSame(403, $otherResponse->code());
+        self::assertSame('1', (string)($headers['x-syspass-access-denied'] ?? ''));
+    }
+
+    private function seedPersistedSession(int $lastActivity, bool $isAdminApp = false): string
     {
         $csrfToken = Hash::signMessage(
             sha1(sprintf('%s%s', self::USER_AGENT, self::REMOTE_ADDR)),
@@ -367,11 +519,12 @@ final class InitSessionExpirationTest extends IntegrationTestCase
 
         $preferences = UserDataGenerator::factory()->buildUserPreferencesData();
         $userDto = UserDto::fromModel(UserDataGenerator::factory()->buildUserData())
-            ->mutate(['preferences' => $preferences]);
+            ->mutate(['preferences' => $preferences, 'isAdminApp' => $isAdminApp]);
 
         $session->setUserData($userDto);
         $session->setUserProfile($this->getUserProfile());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setSessionTimeout(self::SESSION_TIMEOUT);
         $session->setSidStartTime(time());
         $session->setLastActivity($lastActivity);

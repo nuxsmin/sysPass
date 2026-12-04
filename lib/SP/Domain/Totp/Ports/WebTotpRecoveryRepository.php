@@ -31,6 +31,19 @@ interface WebTotpRecoveryRepository
         int $seedCreatedAt,
         int $confirmedStep,
         ?callable $commitWrapper = null,
+        string $ipAddress = '',
+    ): ?array;
+
+    /** @return list<string>|null Codes returned only after commit. */
+    public function confirmMandatoryEnrollment(
+        #[\SensitiveParameter] TotpEnrollment $enrollment,
+        int $primaryVerifiedAt,
+        int $seedCreatedAt,
+        int $confirmedStep,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+        ?string $policySessionGeneration,
+        ?callable $commitWrapper = null,
     ): ?array;
 
     /** @return list<string>|null Codes returned only after commit. */

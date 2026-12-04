@@ -35,6 +35,7 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Html\Ports\CssMinifyService;
 use SP\Domain\Html\Ports\JsMinifyService;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use Psr\Container\ContainerInterface;
 use SP\Domain\Auth\Ports\LdapAuthService;
@@ -81,8 +82,8 @@ return [
         }
     ),
     SessionContext::class => get(Context::class),
-    // Keep disabled until the full offline restore and maintainer review gates in #2167 pass.
-    'webTotpRecoveryEnabled' => false,
+    // Security-sensitive feature gate (ADR-0013 / #2167): enabled on this branch; requires maintainer security review before merge.
+    'webTotpRecoveryEnabled' => true,
     'totpLdapEligibility' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
         $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
     LocalTotpChallenge::class => autowire()->constructorParameter('ldap', get('totpLdapEligibility')),
@@ -103,6 +104,7 @@ return [
         ->constructorParameter('policy', get(PendingLoginPolicy::class))
         ->constructorParameter('totpRecoveryEnabled', get('webTotpRecoveryEnabled'))
         ->constructorParameter('totpState', get(WebTotpRecoveryRepository::class))
+        ->constructorParameter('totpPolicy', get(TotpPolicyRepository::class))
         ->constructorParameter('csrf', get(CsrfHandler::class))
         ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
     CsrfHandler::class => autowire(Csrf::class)

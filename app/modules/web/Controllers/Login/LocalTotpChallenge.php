@@ -310,7 +310,8 @@ final readonly class LocalTotpChallenge
     {
         return hash('sha256', serialize([
             'web-sign-in-challenge', session_id(), $pending->userId, $pending->provider->value,
-            $pending->step->name, $session->getTotpSessionGeneration(), $credential,
+            $pending->step->name, $session->getTotpSessionGeneration(),
+            $session->getTotpPolicySessionGeneration(), $credential,
         ]));
     }
 

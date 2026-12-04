@@ -69,16 +69,24 @@ use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Dtos\TotpPolicyState;
+use SP\Domain\Auth\Ports\CurrentPasswordVerification;
 use SP\Domain\Totp\Exceptions\TotpDisableException;
+use SP\Domain\Totp\Exceptions\TotpEnrollException;
+use SP\Domain\Totp\Ports\TotpAdministratorEnrollmentRequirement;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
 use SP\Domain\Totp\Ports\TotpSeedConfirmation;
+use SP\Domain\Totp\Ports\TotpSelfEnrollment;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpAdministratorReset;
 use SP\Domain\Totp\Ports\TotpEnrollmentDisable;
 use SP\Domain\Totp\Ports\TotpAdministratorCodeRevocation;
+use SP\Domain\Totp\UseCases\Dtos\ActivateTotpCommand;
 use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
+use SP\Domain\Totp\UseCases\Dtos\EnrollTotpCommand;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Ports\UserProfileService;
@@ -416,21 +424,29 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertStringContainsString($token, (string)$response->body());
     }
 
-    #[TestWith([true, true, false, PendingLoginStep::Challenge])]
-    #[TestWith([true, false, false, null])]
-    #[TestWith([false, true, false, null])]
-    #[TestWith([false, false, true, PendingLoginStep::Enrollment])]
+    #[TestWith([true, true, true, false, false, PendingLoginStep::Challenge])]
+    #[TestWith([true, true, false, false, false, null])]
+    #[TestWith([true, false, false, false, false, null])]
+    #[TestWith([true, false, false, false, true, PendingLoginStep::Enrollment])]
+    #[TestWith([true, true, false, false, true, PendingLoginStep::Challenge])]
+    #[TestWith([true, true, true, false, true, PendingLoginStep::Challenge])]
+    #[TestWith([false, true, true, false, false, null])]
+    #[TestWith([false, true, false, true, false, PendingLoginStep::Enrollment])]
     public function testEnrollmentPolicyUsesEffectiveState(
         bool $enabled,
+        bool $hasEnrollment,
         bool $active,
         bool $resetPending,
+        bool $mandatory,
         ?PendingLoginStep $expected,
     ): void {
         $recovery = self::createStub(TotpRecoveryService::class);
         $recovery->method('resetMarker')->willReturn($resetPending ? random_bytes(16) : null);
-        $recovery->method('hasEnrollment')->willReturn(true);
+        $recovery->method('hasEnrollment')->willReturn($hasEnrollment);
         $recovery->method('hasActiveEnrollment')->willReturn($active);
-        $policy = new RecoveryPendingLoginPolicy($recovery, $enabled);
+        $totpPolicy = self::createStub(TotpPolicyRepository::class);
+        $totpPolicy->method('isMandatory')->willReturn($mandatory);
+        $policy = new RecoveryPendingLoginPolicy($recovery, $enabled, $totpPolicy);
         $checked = false;
         self::assertSame($expected, $policy->requiredStep(
             7,
@@ -441,7 +457,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 return $inspect();
             },
         ));
-        self::assertSame($enabled && !$resetPending, $checked);
+        self::assertSame($enabled && !$resetPending && $hasEnrollment && !$mandatory, $checked);
     }
 
     #[TestWith([false, false, false])]
@@ -1877,6 +1893,883 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 return $written;
             }
         };
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testGlobalPolicySessionGenerationInvalidatesExistingSessions(bool $pending): void
+    {
+        $session = new Session();
+        $session->initialize();
+        $session->setTotpRecoveryEnabledAtLogin(true);
+        $session->setTotpPolicySessionGeneration(null);
+        if ($pending) {
+            $session->setPendingLogin(new \SP\Domain\Auth\Dtos\PendingLogin(7, AuthType::Database, PendingLoginStep::Challenge));
+            $session->setSidStartTime(time());
+        } else {
+            $session->setUserData(UserDto::fromModel(new UserModel(['id' => 7, 'login' => 'user', 'userProfileId' => 1])));
+            $session->setAuthCompleted(true);
+            $session->setLastActivity(time());
+            $session->setSidStartTime(time());
+        }
+        Session::close();
+
+        $policy = self::createStub(TotpPolicyRepository::class);
+        $policy->method('policySessionGeneration')->willReturn('policy-gen-rotated');
+        $policy->method('current')->willReturn(new TotpPolicyState(true, 'policy-gen-rotated'));
+        $policy->method('isMandatory')->willReturn(true);
+
+        $route = $pending ? 'login/challenge' : 'bootstrap/getEnvironment';
+        $code = $this->dispatch($route, [
+            TotpPolicyRepository::class => $policy,
+        ]);
+
+        self::assertSame(403, $code);
+        $reopened = new Session();
+        $reopened->initialize();
+        self::assertFalse($reopened->getAuthCompleted());
+        self::assertNull($reopened->getPendingLogin());
+    }
+
+    public function testMandatoryPolicyEnrollmentCompletesWithoutResetMarker(): void
+    {
+        $policy = self::createStub(TotpPolicyRepository::class);
+        $policy->method('isMandatory')->willReturn(true);
+        $policy->method('policySessionGeneration')->willReturn('policy-gen-1');
+        $policy->method('current')->willReturn(new TotpPolicyState(true, 'policy-gen-1'));
+        $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('sessionGeneration')->with(7)->willReturn('actor-gen-1');
+
+        $session = new Session();
+        $session->initialize();
+        $recovery = self::createStub(TotpRecoveryService::class);
+        $recovery->method('resetMarker')->willReturn(null);
+        $recovery->method('hasEnrollment')->willReturn(false);
+
+        $loginPolicy = new RecoveryPendingLoginPolicy($recovery, true, $policy);
+        $result = (new WebLoginSession(
+            $session,
+            $loginPolicy,
+            totpState: $state,
+            totpRecoveryEnabled: true,
+            totpPolicy: $policy,
+        ))->afterPrimary(
+            7,
+            AuthType::Database,
+            static fn() => self::fail('Pending enrollment should not load master key without local handoff'),
+            static fn() => self::fail('Pending enrollment should not load user session'),
+        );
+        self::assertSame(LoginStatus::PENDING, $result->getStatus());
+        self::assertSame('index.php?r=login/enrollment', $result->getRedirect());
+        self::assertSame('actor-gen-1', $session->getTotpSessionGeneration());
+        self::assertSame('policy-gen-1', $session->getTotpPolicySessionGeneration());
+        $csrf = $session->getCSRF();
+        Session::close();
+
+        $state->expects(self::once())->method('reserveAttempt')->with(7)->willReturn(true);
+        $state->expects(self::once())
+            ->method('confirmMandatoryEnrollment')
+            ->with(
+                self::callback(static fn(TotpEnrollment $e): bool => $e->userId === 7 && $e->active && strlen($e->seed) === 20),
+                self::isInt(),
+                self::isInt(),
+                54321,
+                '127.0.0.1',
+                'actor-gen-1',
+                'policy-gen-1',
+                self::isInstanceOf(\Closure::class),
+            )
+            ->willReturn(array_fill(0, 10, 'AAAA-BBBB-CCCC'));
+        $confirmation = self::createStub(TotpSeedConfirmation::class);
+        $confirmation->method('matchingStep')->willReturn(54321);
+
+        $activeSession = null;
+        $login = $this->createStub(LoginService::class);
+        $login->method('doLogin')->willReturnCallback(static function (?callable $override, ?callable $afterPrimary) use (&$activeSession): LoginResponseDto {
+            return $afterPrimary(
+                7,
+                AuthType::Database,
+                static function (callable $persist) use (&$activeSession): void {
+                    CryptSession::saveSessionKey('synthetic master key', $activeSession);
+                    $persist(static function (): void {});
+                },
+                static function () use (&$activeSession): LoginResponseDto {
+                    $activeSession->setUserData(UserDto::fromModel(new UserModel(['id' => 7, 'login' => 'user', 'userProfileId' => 1])));
+
+                    return new LoginResponseDto(LoginStatus::OK, 'index.php');
+                },
+            );
+        });
+
+        $activeSession = new Session();
+        $startContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/enrollment'],
+                ['action' => 'start', 'csrf' => $csrf, 'sk' => $csrf],
+                [],
+                ['HTTPS' => 'on', 'REMOTE_ADDR' => '127.0.0.1'],
+            ),
+            [
+                Context::class => $activeSession,
+                SessionHandlerInterface::class => null,
+                TotpPolicyRepository::class => $policy,
+                TotpRecoveryService::class => $recovery,
+                WebTotpRecoveryRepository::class => $state,
+                LoginService::class => $login,
+                'webTotpRecoveryEnabled' => true,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($startContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $startPayload = json_decode((string)$startContainer->get(Response::class)->body(), true);
+        self::assertSame('OK', $startPayload['status'] ?? null);
+        self::assertNotEmpty($startPayload['data']['seed'] ?? null);
+
+        $activeSession = new Session();
+        $confirmContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/enrollment'],
+                ['action' => 'confirm', 'csrf' => $csrf, 'sk' => $csrf, 'totpCode' => '123456'],
+                [],
+                ['HTTPS' => 'on', 'REMOTE_ADDR' => '127.0.0.1'],
+            ),
+            [
+                Context::class => $activeSession,
+                SessionHandlerInterface::class => null,
+                TotpPolicyRepository::class => $policy,
+                TotpRecoveryService::class => $recovery,
+                WebTotpRecoveryRepository::class => $state,
+                TotpSeedConfirmation::class => $confirmation,
+                LoginService::class => $login,
+                'webTotpRecoveryEnabled' => true,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($confirmContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $confirmPayload = json_decode((string)$confirmContainer->get(Response::class)->body(), true);
+        self::assertSame('OK', $confirmPayload['status'] ?? null, json_encode($confirmPayload));
+        self::assertCount(10, $confirmPayload['data']['codes'] ?? []);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testSelfServiceEnrollmentRequiresHttpsCsrfPasswordAndPersistsOnce(bool $browser): void
+    {
+        $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+            $session->getPendingLogin(),
+            7,
+            AuthType::Database,
+            static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+            function () use ($session): LoginResponseDto {
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => false]));
+                $session->setUserProfile($this->getUserProfile());
+
+                return new LoginResponseDto(LoginStatus::OK);
+            },
+            static function (): void {},
+            $this->completionCookie(),
+        );
+        $agent = 'synthetic agent';
+        $address = '127.0.0.1';
+        $session->setSessionTimeout(600);
+        $generation = bin2hex(random_bytes(16));
+        $session->setTotpSessionGeneration($generation);
+        Session::close();
+
+        $state = self::createStub(WebTotpRecoveryRepository::class);
+        $state->method('hasEnrollment')->willReturn(false);
+        $state->method('resetMarker')->willReturn(null);
+        $state->method('sessionGeneration')->willReturn($generation);
+        $state->method('reserveAttempt')->willReturn(true);
+        $enrollmentRepo = self::createStub(TotpEnrollmentRepository::class);
+        $enrollmentRepo->method('find')->willReturn(null);
+
+        $passwordVerification = self::createStub(CurrentPasswordVerification::class);
+        $passwordVerification->method('verify')->willReturnCallback(
+            static fn(int $id, string $password): ?string => ($id === 7 && $password === 'correct-password')
+                ? '$2y$10$syntheticverifierhash'
+                : null
+        );
+
+        $confirmation = self::createStub(TotpSeedConfirmation::class);
+        $confirmation->method('matchingStep')->willReturnCallback(
+            static fn(string $seed, string $code): ?int => $code === '123456' ? 98765 : null
+        );
+
+        $issuedCodes = array_map(
+            static fn(int $i): string => sprintf('v1-0%d-0123456789abcdef0123456789abcdef', $i),
+            range(1, 10)
+        );
+        $selfEnrollment = $this->createMock(TotpSelfEnrollment::class);
+        $selfEnrollment->expects(self::once())->method('enroll')
+            ->willReturnCallback(static function (
+                EnrollTotpCommand $command,
+                int $confirmedStep,
+            ) use ($generation, $issuedCodes): array {
+                self::assertSame(7, $command->actorId);
+                self::assertSame(20, strlen($command->seed));
+                self::assertGreaterThan(0, $command->seedCreatedAt);
+                self::assertSame('127.0.0.1', $command->ipAddress);
+                self::assertSame($generation, $command->actorSessionGeneration);
+                self::assertSame(TotpMutationProof::credentialRevision('$2y$10$syntheticverifierhash'), $command->credentialRevision);
+                self::assertSame(98765, $confirmedStep);
+
+                return $issuedCodes;
+            });
+
+        $definitions = [
+            SessionHandlerInterface::class => null,
+            WebTotpRecoveryRepository::class => $state,
+            TotpEnrollmentRepository::class => $enrollmentRepo,
+            TotpSeedConfirmation::class => $confirmation,
+            CurrentPasswordVerification::class => $passwordVerification,
+            TotpSelfEnrollment::class => $selfEnrollment,
+            'webTotpRecoveryEnabled' => true,
+        ];
+        $headers = [
+            'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
+            'HTTP_USER_AGENT' => $agent,
+            'REMOTE_ADDR' => $address,
+            'HTTPS' => 'on',
+        ];
+
+        // 1. Discover enrollCsrf from Security tab (browser) or GET login/recovery (JSON)
+        $discoverContainer = $this->buildContainer(
+            self::buildRequest(
+                'get',
+                'index.php',
+                $browser ? ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'] : ['r' => 'login/recovery'],
+                [],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($discoverContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $discoverBody = (string)$discoverContainer->get(Response::class)->body();
+        if ($browser) {
+            self::assertStringContainsString('name="action" value="enroll-start"', $discoverBody);
+            self::assertStringContainsString('name="enrollPassword"', $discoverBody);
+            self::assertStringNotContainsString('name="action" value="disable"', $discoverBody);
+            self::assertStringNotContainsString('name="action" value="regenerate"', $discoverBody);
+            $csrfInput = (new Crawler($discoverBody))->filterXPath(
+                '//form[.//button[@name="action" and @value="enroll-start"]]//input[@name="csrf"]'
+            );
+            self::assertCount(1, $csrfInput);
+            $enrollCsrf = $csrfInput->attr('value');
+        } else {
+            $discoverJson = json_decode($discoverBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $discoverJson['status']);
+            self::assertTrue($discoverJson['data']['canEnroll']);
+            self::assertFalse($discoverJson['data']['hasEnrollment']);
+            self::assertContains('enroll-start', $discoverJson['data']['actions']);
+            $enrollCsrf = $discoverJson['data']['enrollCsrf'];
+        }
+        self::assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $enrollCsrf ?? '');
+
+        // 2. Wrong password is rejected
+        $wrongPassContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'enroll-start', 'csrf' => $enrollCsrf, 'enrollPassword' => 'wrong-password'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($wrongPassContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $wrongPassBody = (string)$wrongPassContainer->get(Response::class)->body();
+        if ($browser) {
+            self::assertStringContainsString('role="alert"', $wrongPassBody);
+            self::assertStringNotContainsString('data:image/png;base64,', $wrongPassBody);
+        } else {
+            $wrongPassJson = json_decode($wrongPassBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $wrongPassJson['status']);
+        }
+
+        // 3. Valid password returns QR/seed with no-store & CSP script-src 'none'
+        $startContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'enroll-start', 'csrf' => $enrollCsrf, 'enrollPassword' => 'correct-password'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($startContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $startResponse = $startContainer->get(Response::class);
+        $startBody = (string)$startResponse->body();
+        self::assertSame('no-store', $startResponse->headers()->get('Cache-Control'));
+        if ($browser) {
+            self::assertSame("script-src 'none'", $startResponse->headers()->get('Content-Security-Policy'));
+            self::assertStringContainsString('Set up your authenticator', $startBody);
+            self::assertStringContainsString('data:image/png;base64,', $startBody);
+            self::assertStringContainsString('name="action" value="enroll-confirm"', $startBody);
+            self::assertStringContainsString('value="' . $enrollCsrf . '"', $startBody);
+        } else {
+            $startJson = json_decode($startBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $startJson['status']);
+            self::assertNotEmpty($startJson['data']['seed']);
+        }
+
+        // 4. Wrong TOTP code fails and keeps candidate for retry
+        $wrongCodeContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '000000'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($wrongCodeContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $wrongCodeBody = (string)$wrongCodeContainer->get(Response::class)->body();
+        if ($browser) {
+            self::assertStringContainsString('role="alert"', $wrongCodeBody);
+            self::assertStringContainsString('name="action" value="enroll-confirm"', $wrongCodeBody);
+        } else {
+            $wrongCodeJson = json_decode($wrongCodeBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $wrongCodeJson['status']);
+        }
+
+        // 5. Valid TOTP code persists enrollment, clears candidate, discloses 10 recovery codes once
+        $confirmContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($confirmContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $confirmResponse = $confirmContainer->get(Response::class);
+        $confirmBody = (string)$confirmResponse->body();
+        self::assertSame('no-store', $confirmResponse->headers()->get('Cache-Control'));
+        if ($browser) {
+            self::assertSame("script-src 'none'", $confirmResponse->headers()->get('Content-Security-Policy'));
+            self::assertStringContainsString($issuedCodes[0], $confirmBody);
+            self::assertStringContainsString($issuedCodes[9], $confirmBody);
+        } else {
+            $confirmJson = json_decode($confirmBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $confirmJson['status']);
+            self::assertSame($issuedCodes, $confirmJson['data']['codes']);
+        }
+
+        // 6. Replay of enroll-confirm is denied because candidate was cleared
+        $replayContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($replayContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $replayBody = (string)$replayContainer->get(Response::class)->body();
+        if ($browser) {
+            self::assertStringNotContainsString($issuedCodes[0], $replayBody);
+        } else {
+            $replayJson = json_decode($replayBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $replayJson['status']);
+        }
+    }
+
+    public function testDisableIsHiddenAndRejectedWhenMandatoryPolicyIsActive(): void
+    {
+        $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+            $session->getPendingLogin(),
+            7,
+            AuthType::Database,
+            static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+            function () use ($session): LoginResponseDto {
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => true]));
+                $session->setUserProfile($this->getUserProfile());
+
+                return new LoginResponseDto(LoginStatus::OK);
+            },
+            static function (): void {},
+            $this->completionCookie(),
+        );
+        $now = time();
+        $binding = hash('sha256', session_id());
+        $proof = new TotpMutationProof(
+            TotpRecoveryVersion::initial(7),
+            $binding,
+            TotpMutationPurpose::PasswordAndAuthenticator,
+            $now,
+            $now,
+            TotpMutationProof::credentialRevision('hash'),
+        );
+        $disableCsrf = $session->initializeTotpDisableCsrf();
+        $session->setTotpRecoveryProof($proof);
+        $session->setSessionTimeout(600);
+        Session::close();
+
+        $policy = self::createStub(TotpPolicyRepository::class);
+        $policy->method('isMandatory')->willReturn(true);
+        $policy->method('policySessionGeneration')->willReturn(null);
+        $policy->method('current')->willReturn(new TotpPolicyState(true, null));
+
+        $state = self::createStub(WebTotpRecoveryRepository::class);
+        $state->method('hasEnrollment')->willReturn(true);
+        $state->method('resetMarker')->willReturn(null);
+        $enrollmentRepo = self::createStub(TotpEnrollmentRepository::class);
+        $enrollmentRepo->method('find')->willReturn(new TotpEnrollment(7, true, 'synthetic enrolled seed'));
+
+        $disable = $this->createMock(TotpEnrollmentDisable::class);
+        $disable->expects(self::never())->method('disable');
+
+        $definitions = [
+            SessionHandlerInterface::class => null,
+            TotpPolicyRepository::class => $policy,
+            WebTotpRecoveryRepository::class => $state,
+            TotpEnrollmentRepository::class => $enrollmentRepo,
+            TotpEnrollmentDisable::class => $disable,
+            'webTotpRecoveryEnabled' => true,
+        ];
+
+        $secContainer = $this->buildContainer(
+            self::buildRequest(
+                'get',
+                'index.php',
+                ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'],
+                [],
+                [],
+                ['HTTP_ACCEPT' => 'text/html', 'HTTP_USER_AGENT' => 'synthetic agent', 'REMOTE_ADDR' => '127.0.0.1', 'HTTPS' => 'on'],
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($secContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $secHtml = (string)$secContainer->get(Response::class)->body();
+        self::assertStringNotContainsString('name="action" value="disable"', $secHtml);
+        self::assertStringContainsString('Authenticator required', $secHtml);
+
+        foreach (['disable', 'disable-user'] as $action) {
+            $post = ['action' => $action, 'csrf' => $disableCsrf, 'confirmDisable' => 'yes'];
+            if ($action === 'disable-user') {
+                $post += ['targetId' => '8', 'verifiedLogin' => 'other'];
+            }
+            $disableContainer = $this->buildContainer(
+                self::buildRequest(
+                    'post',
+                    'index.php',
+                    ['r' => 'login/recovery'],
+                    $post,
+                    [],
+                    ['HTTP_ACCEPT' => 'application/json', 'HTTP_USER_AGENT' => 'synthetic agent', 'REMOTE_ADDR' => '127.0.0.1', 'HTTPS' => 'on'],
+                ),
+                [Context::class => new Session()] + $definitions,
+            );
+            ob_start();
+            try {
+                self::runApp($disableContainer);
+            } finally {
+                ob_end_clean();
+                Session::close();
+            }
+            $json = json_decode((string)$disableContainer->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $json['status']);
+        }
+    }
+
+    #[TestWith([true, true, true, true, true])]
+    #[TestWith([true, false, true, true, true])]
+    #[TestWith([true, true, false, true, true])]
+    #[TestWith([true, true, true, false, true])]
+    #[TestWith([true, true, true, true, false])]
+    public function testAdministratorRequireUserEnforcesAuthHttpsCsrfAndConfirmation(
+        bool $enabled,
+        bool $https,
+        bool $csrf,
+        bool $confirmed,
+        bool $administrator,
+    ): void {
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+            $session->getPendingLogin(),
+            7,
+            AuthType::Database,
+            static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+            function () use ($session, $administrator): LoginResponseDto {
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => $administrator]));
+                $session->setUserProfile($this->getUserProfile());
+
+                return new LoginResponseDto(LoginStatus::OK);
+            },
+            static function (): void {},
+            $this->completionCookie(),
+        );
+        $agent = 'synthetic agent';
+        $address = '127.0.0.1';
+        $token = bin2hex(random_bytes(32));
+        $session->setTotpRecoveryCsrf($token);
+        $session->setSessionTimeout(600);
+        $generation = bin2hex(random_bytes(16));
+        $session->setTotpSessionGeneration($generation);
+        Session::close();
+
+        $allowed = $enabled && $https && $csrf && $confirmed && $administrator;
+        $state = $this->createStub(WebTotpRecoveryRepository::class);
+        $state->method('sessionGeneration')->willReturn($generation);
+        $requirement = $this->createMock(TotpAdministratorEnrollmentRequirement::class);
+        $expectation = $requirement->expects($allowed ? self::once() : self::never())->method('requireByAdministrator');
+        if ($allowed) {
+            $expectation->with(7, 8, 'unenrolled-user', $address, $generation)->willReturn(true);
+        }
+
+        $container = $this->buildContainer(
+            self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], [
+                'action' => 'require-user',
+                'csrf' => $csrf ? $token : 'invalid',
+                'targetId' => '8',
+                'verifiedLogin' => 'unenrolled-user',
+                'confirmRequire' => $confirmed ? 'yes' : '',
+            ], [], [
+                'HTTP_USER_AGENT' => $agent,
+                'REMOTE_ADDR' => $address,
+                'HTTPS' => $https ? 'on' : 'off',
+            ]),
+            [
+                Context::class => new Session(),
+                SessionHandlerInterface::class => null,
+                TotpAdministratorEnrollmentRequirement::class => $requirement,
+                WebTotpRecoveryRepository::class => $state,
+                'webTotpRecoveryEnabled' => $enabled,
+            ],
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $body = json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame($allowed ? 'OK' : 'ERROR', $body['status']);
+        self::assertSame($allowed ? true : null, $body['data']['enrollmentRequired'] ?? null);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testPreservedInactiveEnrollmentOffersActivationAndRequiresProofOfPossession(bool $browser): void
+    {
+        $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
+        $session = $this->beginPending(PendingLoginStep::Challenge);
+        (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
+            $session->getPendingLogin(),
+            7,
+            AuthType::Database,
+            static fn() => CryptSession::saveSessionKey('synthetic master key', $session),
+            function () use ($session): LoginResponseDto {
+                $session->setUserData($this->getUserDataDto()->mutate(['id' => 7, 'isAdminApp' => false]));
+                $session->setUserProfile($this->getUserProfile());
+
+                return new LoginResponseDto(LoginStatus::OK);
+            },
+            static function (): void {},
+            $this->completionCookie(),
+        );
+        $agent = 'synthetic agent';
+        $address = '127.0.0.1';
+        $session->setSessionTimeout(600);
+        $generation = bin2hex(random_bytes(16));
+        $session->setTotpSessionGeneration($generation);
+        Session::close();
+
+        $preservedSeed = str_repeat("\x77", 20);
+        $state = self::createStub(WebTotpRecoveryRepository::class);
+        $state->method('hasEnrollment')->willReturn(true);
+        $state->method('resetMarker')->willReturn(null);
+        $state->method('sessionGeneration')->willReturn($generation);
+        $state->method('reserveAttempt')->willReturn(true);
+
+        $enrollmentRepo = self::createStub(TotpEnrollmentRepository::class);
+        $enrollmentRepo->method('find')->willReturn(new TotpEnrollment(7, false, $preservedSeed));
+
+        $passwordVerification = self::createStub(CurrentPasswordVerification::class);
+        $passwordVerification->method('verify')->willReturnCallback(
+            static fn(int $id, string $password): ?string => ($id === 7 && $password === 'correct-password')
+                ? '$2y$10$syntheticverifierhash'
+                : null
+        );
+
+        $confirmation = self::createStub(TotpSeedConfirmation::class);
+        $confirmation->method('matchingStep')->willReturnCallback(
+            static fn(string $seed, string $code): ?int => ($seed === $preservedSeed && $code === '654321') ? 87654 : null
+        );
+
+        $issuedCodes = array_map(
+            static fn(int $i): string => sprintf('v1-0%d-fedcba9876543210fedcba9876543210', $i),
+            range(1, 10)
+        );
+        $selfEnrollment = $this->createMock(TotpSelfEnrollment::class);
+        $selfEnrollment->expects(self::never())->method('enroll');
+        $selfEnrollment->expects(self::once())->method('activateInactive')
+            ->with(
+                self::callback(static fn(ActivateTotpCommand $command): bool => $command->actorId === 7
+                    && $command->credentialRevision === TotpMutationProof::credentialRevision('$2y$10$syntheticverifierhash')
+                    && $command->actorSessionGeneration === $generation
+                    && $command->ipAddress === '127.0.0.1'),
+                87654,
+            )
+            ->willReturn($issuedCodes);
+
+        $definitions = [
+            SessionHandlerInterface::class => null,
+            WebTotpRecoveryRepository::class => $state,
+            TotpEnrollmentRepository::class => $enrollmentRepo,
+            TotpSeedConfirmation::class => $confirmation,
+            CurrentPasswordVerification::class => $passwordVerification,
+            TotpSelfEnrollment::class => $selfEnrollment,
+            'webTotpRecoveryEnabled' => true,
+        ];
+        $headers = [
+            'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
+            'HTTP_USER_AGENT' => $agent,
+            'REMOTE_ADDR' => $address,
+            'HTTPS' => 'on',
+        ];
+
+        // 1. Security renders Activate authenticator (not Enable authenticator)
+        $discoverContainer = $this->buildContainer(
+            self::buildRequest(
+                'get',
+                'index.php',
+                $browser ? ['r' => 'userSettingsManager/index', 'tab' => 'security', 'isAjax' => '1'] : ['r' => 'login/recovery'],
+                [],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($discoverContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $discoverBody = (string)$discoverContainer->get(Response::class)->body();
+        if ($browser) {
+            self::assertStringContainsString('name="action" value="activate"', $discoverBody);
+            self::assertStringNotContainsString('name="action" value="enroll-start"', $discoverBody);
+            $csrfInput = (new Crawler($discoverBody))->filterXPath(
+                '//form[.//button[@name="action" and @value="activate"]]//input[@name="csrf"]'
+            );
+            self::assertCount(1, $csrfInput);
+            $enrollCsrf = $csrfInput->attr('value');
+        } else {
+            $discoverJson = json_decode($discoverBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $discoverJson['status']);
+            self::assertFalse($discoverJson['data']['canEnroll']);
+            self::assertTrue($discoverJson['data']['canActivate']);
+            self::assertContains('activate', $discoverJson['data']['actions']);
+            self::assertNotContains('enroll-start', $discoverJson['data']['actions']);
+            $enrollCsrf = $discoverJson['data']['enrollCsrf'];
+        }
+
+        // 2. Attempting enroll-start on preserved inactive row is rejected (cannot overwrite seed)
+        $overwriteContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'enroll-start', 'csrf' => $enrollCsrf, 'enrollPassword' => 'correct-password'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($overwriteContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $overwriteBody = (string)$overwriteContainer->get(Response::class)->body();
+        if ($browser) {
+            self::assertStringNotContainsString('data:image/png;base64,', $overwriteBody);
+        } else {
+            $overwriteJson = json_decode($overwriteBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $overwriteJson['status']);
+        }
+
+        // 3. Wrong TOTP code is rejected
+        $badCodeContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'activate', 'csrf' => $enrollCsrf, 'enrollPassword' => 'correct-password', 'totpCode' => '000000'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($badCodeContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $badCodeBody = (string)$badCodeContainer->get(Response::class)->body();
+        if ($browser) {
+            self::assertStringContainsString('role="alert"', $badCodeBody);
+            self::assertStringNotContainsString($issuedCodes[0], $badCodeBody);
+        } else {
+            $badCodeJson = json_decode($badCodeBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $badCodeJson['status']);
+        }
+
+        // 4. Valid password + live code from preserved seed activates and discloses 10 recovery codes once
+        $activateContainer = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'login/recovery'],
+                ['action' => 'activate', 'csrf' => $enrollCsrf, 'enrollPassword' => 'correct-password', 'totpCode' => '654321'],
+                [],
+                $headers,
+            ),
+            [Context::class => new Session()] + $definitions,
+        );
+        ob_start();
+        try {
+            self::runApp($activateContainer);
+        } finally {
+            ob_end_clean();
+            Session::close();
+        }
+        $activateResponse = $activateContainer->get(Response::class);
+        $activateBody = (string)$activateResponse->body();
+        self::assertSame('no-store', $activateResponse->headers()->get('Cache-Control'));
+        if ($browser) {
+            self::assertSame("script-src 'none'", $activateResponse->headers()->get('Content-Security-Policy'));
+            self::assertStringContainsString($issuedCodes[0], $activateBody);
+            self::assertStringContainsString($issuedCodes[9], $activateBody);
+        } else {
+            $activateJson = json_decode($activateBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $activateJson['status']);
+            self::assertSame($issuedCodes, $activateJson['data']['codes']);
+        }
+    }
+
+    #[TestWith([AuthType::Ldap, false, PendingLoginStep::Enrollment, 'index.php?r=login/enrollment'])]
+    #[TestWith([AuthType::Browser, false, PendingLoginStep::Enrollment, 'index.php?r=login/enrollment'])]
+    #[TestWith([AuthType::Database, true, PendingLoginStep::Challenge, 'index.php?r=login/challenge'])]
+    #[TestWith([AuthType::Ldap, true, PendingLoginStep::Challenge, 'index.php?r=login/challenge'])]
+    public function testMandatoryPolicyRoutesPreservedInactiveToChallengeAndLdapOrBrowserToEnrollment(
+        AuthType $provider,
+        bool $preservedInactive,
+        PendingLoginStep $expectedStep,
+        string $expectedRedirect,
+    ): void {
+        $policy = self::createStub(TotpPolicyRepository::class);
+        $policy->method('isMandatory')->willReturn(true);
+        $policy->method('policySessionGeneration')->willReturn('policy-gen-1');
+        $policy->method('current')->willReturn(new TotpPolicyState(true, 'policy-gen-1'));
+
+        $recovery = self::createStub(TotpRecoveryService::class);
+        $recovery->method('resetMarker')->willReturn(null);
+        $recovery->method('hasEnrollment')->willReturn($preservedInactive);
+        $recovery->method('hasActiveEnrollment')->willReturn(false);
+
+        $session = new Session();
+        $session->initialize();
+        $loginPolicy = new RecoveryPendingLoginPolicy($recovery, true, $policy);
+        $result = (new WebLoginSession(
+            $session,
+            $loginPolicy,
+            totpRecoveryEnabled: true,
+            totpPolicy: $policy,
+        ))->afterPrimary(
+            7,
+            $provider,
+            static fn() => self::fail('Mandatory pending login should not load master key'),
+            static fn() => self::fail('Mandatory pending login should not load user session'),
+        );
+
+        self::assertSame(LoginStatus::PENDING, $result->getStatus());
+        self::assertSame($expectedRedirect, $result->getRedirect());
+        self::assertSame($expectedStep, $session->getPendingLogin()?->step);
+        self::assertSame($provider, $session->getPendingLogin()?->provider);
+        self::assertSame('policy-gen-1', $session->getTotpPolicySessionGeneration());
+        Session::close();
     }
 
     private function completionCookie(): string

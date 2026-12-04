@@ -44,5 +44,6 @@ interface TotpRecoveryService
         #[\SensitiveParameter] string $seed,
         #[\SensitiveParameter] string $code,
         ?callable $commitWrapper = null,
+        string $ipAddress = '',
     ): ?array;
 }

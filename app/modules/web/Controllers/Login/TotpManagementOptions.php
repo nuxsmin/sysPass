@@ -10,6 +10,7 @@ use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Http\Method;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use Throwable;
 
@@ -21,6 +22,7 @@ final readonly class TotpManagementOptions
         private bool $enabled,
         private RequestService $request,
         private TotpRecoveryService $recovery,
+        private TotpPolicyRepository $totpPolicy,
     ) {
     }
 
@@ -49,20 +51,34 @@ final readonly class TotpManagementOptions
                 array_push($actions, 'start', 'confirm');
             }
 
+            $mandatory = $this->totpPolicy->isMandatory();
             $hasEnrollment = $this->recovery->hasEnrollment($userId);
-            $activeEnrollment = $hasEnrollment && $this->activeForDisable($userId);
-            if ($activeEnrollment && $proof?->permits($userId, $binding, TotpMutationPurpose::Disable, $now)) {
+            $resetPending = $this->recovery->resetMarker($userId) !== null;
+            $activeEnrollment = $hasEnrollment && !$resetPending && $this->activeForDisable($userId);
+            $canEnroll = !$hasEnrollment && !$resetPending;
+            $canActivate = $hasEnrollment && !$activeEnrollment && !$resetPending;
+            $canDisable = $activeEnrollment && !$mandatory;
+            if ($canDisable && $proof?->permits($userId, $binding, TotpMutationPurpose::Disable, $now)) {
                 $actions[] = 'disable';
             }
-            if (!$hasEnrollment && $actions === [] && $user->isAdminApp !== true) {
-                return $this->denied();
+            if ($canEnroll) {
+                $actions[] = 'enroll-start';
             }
+            if ($canActivate) {
+                $actions[] = 'activate';
+            }
+
             return ActionResponse::ok('', [
                 'actions' => $actions,
                 'csrf' => $this->csrf($session),
-                'disableCsrf' => $activeEnrollment ? $session->initializeTotpDisableCsrf() : null,
+                'disableCsrf' => $canDisable ? $session->initializeTotpDisableCsrf() : null,
+                'enrollCsrf' => ($canEnroll || $canActivate) ? $session->initializeTotpEnrollCsrf() : null,
                 'hasEnrollment' => $hasEnrollment,
                 'activeEnrollment' => $activeEnrollment,
+                'canEnroll' => $canEnroll,
+                'canActivate' => $canActivate,
+                'canDisable' => $canDisable,
+                'mandatory' => $mandatory,
                 'usedRecoveryCode' => $proof?->usedRecoveryCode() ?? false,
             ]);
         } catch (Throwable) {

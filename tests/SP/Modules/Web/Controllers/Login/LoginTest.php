@@ -727,7 +727,7 @@ final class LoginTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
 
-        self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]'));
+        self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]'), $output);
         self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]//div[contains(@class, "sp-auth-brand")]//img[contains(@src, "syspass-stacked-primary.svg")]'));
     }
 
@@ -743,7 +743,14 @@ final class LoginTest extends IntegrationTestCase
         array $definitions = []
     ): void {
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route] + $paramsGet, $paramsPost),
+            IntegrationTestCase::buildRequest(
+                $method,
+                'index.php',
+                ['r' => $route] + $paramsGet,
+                $paramsPost,
+                [],
+                ['REMOTE_ADDR' => '127.0.0.1']
+            ),
             $definitions
         );
 
@@ -775,6 +782,7 @@ final class LoginTest extends IntegrationTestCase
         $session->setUserData($this->getUserDataDto()->mutate(['login' => 'alice', 'isAdminApp' => true]));
         $session->setUserProfile($this->getUserProfile());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setAppStatus('active');
         $session->setLastActivity(time());
         $session->setVault(\SP\Domain\Core\Crypt\Vault::factory(new \SP\Domain\Core\Crypt\Crypt())->saveData('secret-mk', 'seed'));
@@ -830,6 +838,7 @@ final class LoginTest extends IntegrationTestCase
         $session->setUserData($this->getUserDataDto()->mutate(['login' => 'admin', 'isAdminApp' => true]));
         $session->setUserProfile($this->getUserProfile());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setAppStatus('active');
         $session->setLastActivity(time());
 
@@ -886,6 +895,7 @@ final class LoginTest extends IntegrationTestCase
         $session->setUserData($this->getUserDataDto()->mutate(['login' => 'alice', 'isAdminApp' => true]));
         $session->setUserProfile($this->getUserProfile());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setAppStatus('active');
         $session->setLastActivity(time());
 

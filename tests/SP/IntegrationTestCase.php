@@ -221,10 +221,16 @@ abstract class IntegrationTestCase extends TestCase
             )
         );
 
+        $totpPolicy = self::createStub(\SP\Domain\Totp\Ports\TotpPolicyRepository::class);
+        $totpPolicy->method('current')->willReturn(new \SP\Domain\Totp\Dtos\TotpPolicyState(false, null));
+        $totpPolicy->method('isMandatory')->willReturn(false);
+        $totpPolicy->method('policySessionGeneration')->willReturn(null);
+
         return [
             \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => self::createStub(
                 \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class
             ),
+            \SP\Domain\Totp\Ports\TotpPolicyRepository::class => $totpPolicy,
             ConfigFileService::class => $configFileService,
             LdapConnectionHandler::class => self::createStub(LdapConnectionHandler::class),
             DatabaseUtilInterface::class => $databaseUtil,

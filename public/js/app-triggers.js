@@ -415,6 +415,14 @@ sysPass.Triggers = function (log) {
             trigger.setAttribute("aria-disabled", "true");
             progress.textContent = trigger.dataset.pending;
 
+            const userTotpActions = {
+                "disable-user": { successProperty: "authenticatorDisabled", confirmField: "confirmDisable", markPending: false },
+                "reset-user": { successProperty: "resetPending", confirmField: "confirmReset", markPending: true },
+                "require-user": { successProperty: "enrollmentRequired", confirmField: "confirmRequire", markPending: true },
+                "revoke-codes": { successProperty: "codesRevoked", confirmField: "confirmReset", markPending: false }
+            };
+            const actionMeta = userTotpActions[action] || userTotpActions["revoke-codes"];
+
             const finish = function (result, cancelled = false) {
                 userTotpWrites.delete(targetId);
                 trigger.removeAttribute("aria-disabled");
@@ -425,10 +433,8 @@ sysPass.Triggers = function (log) {
                     return;
                 }
 
-                const reset = action === "reset-user";
                 const disabled = action === "disable-user";
-                const successProperty = disabled ? "authenticatorDisabled" : (reset ? "resetPending" : "codesRevoked");
-                if (result?.status !== 0 || !result.data?.[successProperty]) {
+                if (result?.status !== 0 || !result.data?.[actionMeta.successProperty]) {
                     const message = typeof result?.description === "string" && result.description;
                     sysPassApp.msg.error(message || controls.dataset.failure, noticeOptions);
                     return;
@@ -436,7 +442,7 @@ sysPass.Triggers = function (log) {
 
                 sysPassApp.msg.ok(button.dataset.success, noticeOptions);
                 if (form.isConnected) {
-                    if (reset) {
+                    if (actionMeta.markPending) {
                         const currentRow = panel.querySelector(`tr[data-item-id="${CSS.escape(targetId)}"]`);
                         const currentControls = currentRow?.querySelector("[data-totp-controls]");
                         if (currentControls?.dataset.login === login) {
@@ -473,7 +479,7 @@ sysPass.Triggers = function (log) {
                 csrf: action === "disable-user" ? controls.dataset.disableCsrf : controls.dataset.csrf,
                 targetId,
                 verifiedLogin: login,
-                [action === "disable-user" ? "confirmDisable" : "confirmReset"]: "yes"
+                [actionMeta.confirmField]: "yes"
             };
             if (action === "disable-user") {
                 requestTotpDisable(opts, trigger, button.dataset.confirm, finish);

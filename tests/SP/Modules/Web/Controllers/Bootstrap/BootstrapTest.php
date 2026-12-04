@@ -329,6 +329,7 @@ class BootstrapTest extends IntegrationTestCase
         $session->initialize();
         $session->setUserData($this->getUserDataDto());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setCSRF('synthetic-csrf');
         $oldId = session_id();
         Session::close();

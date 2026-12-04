@@ -26,6 +26,7 @@ seeds, and recovery codes stay out of the audit.
 
 An audit failure rolls back the full disable operation. An event emitted after
 commit could report the operation but could not provide that rollback guarantee.
-This exception applies to the disable use case. It adds no mandatory TOTP
-configuration or policy transition. See the [optional TOTP implementation and
-future policy integration](../plans/totp-plugin-retirement.md#recovery-proof).
+This exception applies to the disable use case; [ADR-0015](0015-commit-totp-enrollment-and-policy-with-audit.md)
+extends the same transactional-audit boundary to TOTP enrollment, activation,
+administrator requirement, and site-wide mandatory policy changes. See the
+[optional TOTP implementation and future policy integration](../plans/totp-plugin-retirement.md#recovery-proof).

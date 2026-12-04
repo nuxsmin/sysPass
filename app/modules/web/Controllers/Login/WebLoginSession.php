@@ -36,6 +36,7 @@ use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Dtos\UserDto;
 use Throwable;
@@ -51,6 +52,7 @@ final class WebLoginSession
         private readonly ?WebTotpRecoveryRepository $totpState = null,
         private readonly bool $totpRecoveryEnabled = false,
         private readonly ?LocalTotpChallenge $localChallenge = null,
+        private readonly ?TotpPolicyRepository $totpPolicy = null,
     ) {
     }
 
@@ -71,6 +73,7 @@ final class WebLoginSession
             }
 
             $generation = $this->totpState?->sessionGeneration($userId);
+            $policyGeneration = $this->totpPolicy?->policySessionGeneration();
             $step = $this->policy?->requiredStep(
                 $userId, $provider, fn(callable $inspect): bool => $this->inspectWithKey($loadKey, $inspect)
             );
@@ -86,6 +89,7 @@ final class WebLoginSession
                 $this->session->setPendingLogin($pending);
                 $this->session->setPendingUnlockRequired($unlockRequired);
                 $this->session->setTotpSessionGeneration($generation);
+                $this->session->setTotpPolicySessionGeneration($policyGeneration);
                 $this->session->setTotpRecoveryEnabledAtLogin($this->totpRecoveryEnabled);
                 $this->session->setCSRF(bin2hex(random_bytes(32)));
                 if ($this->totpRecoveryEnabled && $user !== null) {
@@ -103,7 +107,7 @@ final class WebLoginSession
             throw $e;
         }
 
-        return $this->finish($userId, $generation, $loadKey, $loadUser);
+        return $this->finish($userId, $generation, $policyGeneration, $loadKey, $loadUser);
     }
 
     /** @param callable(): bool $inspect */
@@ -143,13 +147,15 @@ final class WebLoginSession
         }
 
         $generation = $this->session instanceof Session ? $this->session->getTotpSessionGeneration() : null;
+        $policyGeneration = $this->session instanceof Session ? $this->session->getTotpPolicySessionGeneration() : null;
 
-        return $this->finish($userId, $generation, $loadKey, $loadUser, $pending, $verifyFactor, $completionCookie);
+        return $this->finish($userId, $generation, $policyGeneration, $loadKey, $loadUser, $pending, $verifyFactor, $completionCookie);
     }
 
     private function finish(
         int $userId,
         ?string $generation,
+        ?string $policyGeneration,
         callable $loadKey,
         callable $loadUser,
         ?PendingLogin $pending = null,
@@ -173,7 +179,9 @@ final class WebLoginSession
                     $verifyFactor();
                 }
             });
-            if ($this->totpState !== null && $generation !== $this->totpState->sessionGeneration($userId)) {
+            if (($this->totpState !== null && $generation !== $this->totpState->sessionGeneration($userId))
+                || ($this->totpPolicy !== null && $policyGeneration !== $this->totpPolicy->policySessionGeneration())
+            ) {
                 throw SPException::error(__u('Your session has changed. Sign in again.'));
             }
             CryptSession::reKey($this->session, $vault);
@@ -185,6 +193,7 @@ final class WebLoginSession
             $this->session->setStartActivity(time());
             $this->session->setLastActivity(time());
             $this->session->setTotpSessionGeneration($generation);
+            $this->session->setTotpPolicySessionGeneration($policyGeneration);
             $this->session->setTotpRecoveryEnabledAtLogin($this->totpRecoveryEnabled);
             if ($completionCookie !== null) {
                 $this->session->requireCompletionCookie($completionCookie);

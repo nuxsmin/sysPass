@@ -409,3 +409,150 @@ test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/vi
     assert.deepEqual(contentCalls, [{data: {r: ["account/view", "42"]}, view: "account"}]);
 });
 
+test("administrator require-user TOTP action confirms, posts confirmRequire, updates row to Setup pending, and refreshes", function (t) {
+    const handlers = {};
+    const body = {
+        on(event, selector, handler) {
+            handlers[selector] = handler;
+            return this;
+        },
+        one() {}
+    };
+    const triggerAttrs = new Map();
+    let triggerRemoved = false;
+    let controlsRemoved = false;
+    const status = {
+        className: "sp-totp-status sp-totp-status--none",
+        textContent: "Not set up",
+        focused: false,
+        focus() { this.focused = true; }
+    };
+    const trigger = {
+        dataset: {pending: "Updating authenticator"},
+        setAttribute: (k, v) => triggerAttrs.set(k, v),
+        removeAttribute: k => triggerAttrs.delete(k),
+        remove: () => { triggerRemoved = true; }
+    };
+    const controls = {
+        dataset: {
+            url: "index.php?r=login/recovery",
+            csrf: "synthetic-csrf",
+            login: "alice",
+            failure: "Failed",
+            setupPending: "Setup pending"
+        },
+        contains: () => false,
+        matches: () => false,
+        hidePopover() {},
+        remove: () => { controlsRemoved = true; }
+    };
+    const row = {
+        isConnected: true,
+        dataset: {itemId: "42"},
+        querySelector(sel) {
+            if (sel === "[data-totp-trigger]") return trigger;
+            if (sel === "[data-totp-controls]") return controls;
+            if (sel === "[data-totp-status]") return status;
+            return null;
+        }
+    };
+    const progress = {textContent: ""};
+    const form = {isConnected: true};
+    const panel = {
+        hidden: false,
+        querySelector(sel) {
+            if (sel === "#frmSearchUser") return form;
+            if (sel === "[data-totp-progress]") return progress;
+            if (sel === 'tr[data-item-id="42"]') return row;
+            return null;
+        }
+    };
+    row.closest = sel => sel === "[role='tabpanel']" ? panel : null;
+    controls.closest = sel => sel === "tr" ? row : null;
+    const button = {
+        textContent: "Require authenticator",
+        dataset: {
+            totpAction: "require-user",
+            confirmTitle: "Require authenticator",
+            confirm: "Require alice to set up an authenticator?",
+            confirmLabel: "Require",
+            cancel: "Cancel",
+            success: "Authenticator setup required"
+        },
+        closest: sel => sel === "[data-totp-controls]" ? controls : null
+    };
+
+    let dialog;
+    let posted;
+    let finishRequest;
+    const okMessages = [];
+    const refreshedForms = [];
+    for (const [name, value] of Object.entries({
+        $: () => body,
+        document: {
+            baseURI: "https://example.test/",
+            activeElement: trigger,
+            querySelector: () => null
+        },
+        window: {
+            matchMedia: () => ({matches: false})
+        },
+        CSS: {escape: s => String(s), supports: () => false},
+        HTMLDialogElement: class { showModal() {} },
+        mdlDialog: () => ({show: options => { dialog = options; }}),
+        sysPassApp: {
+            util: {
+                getUrl: (base, params) => `${base}?r=${params.r}&isAjax=${params.isAjax}`
+            },
+            msg: {
+                ok: msg => okMessages.push(msg),
+                error: msg => assert.fail("Unexpected error: " + msg)
+            },
+            requests: {
+                getRequestOpts: () => ({}),
+                getActionCall: (opts, onOk) => {
+                    posted = opts;
+                    finishRequest = onOk;
+                }
+            },
+            actions: {
+                ajaxUrl: {entrypoint: "https://example.test/index.php"},
+                appMgmt: {
+                    refreshUserSearch: f => refreshedForms.push(f)
+                }
+            }
+        }
+    })) {
+        const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+        Object.defineProperty(globalThis, name, {value, configurable: true, writable: true});
+        t.after(() => previous ? Object.defineProperty(globalThis, name, previous) : delete globalThis[name]);
+    }
+
+    globalThis.sysPass.Triggers({info() {}}).bodyHooks();
+    handlers["[data-totp-action]"].call(button, {preventDefault() {}});
+    assert.equal(dialog.title, "Require authenticator");
+    dialog.positive.onClick();
+
+    assert.equal(posted.url, "https://example.test/index.php?r=login/recovery&isAjax=1");
+    assert.equal(posted.method, "post");
+    assert.deepEqual(posted.data, {
+        action: "require-user",
+        csrf: "synthetic-csrf",
+        targetId: "42",
+        verifiedLogin: "alice",
+        confirmRequire: "yes"
+    });
+    assert.equal(triggerAttrs.get("aria-disabled"), "true");
+    assert.equal(progress.textContent, "Updating authenticator");
+
+    finishRequest({status: 0, data: {enrollmentRequired: true}});
+    assert.equal(progress.textContent, "");
+    assert.deepEqual(okMessages, ["Authenticator setup required"]);
+    assert.equal(status.className, "sp-totp-status sp-totp-status--pending");
+    assert.equal(status.textContent, "Setup pending");
+    assert.equal(status.focused, true);
+    assert.equal(triggerRemoved, true);
+    assert.equal(controlsRemoved, true);
+    assert.deepEqual(refreshedForms, [form]);
+});
+

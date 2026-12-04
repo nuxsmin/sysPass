@@ -591,6 +591,7 @@ DROP TABLE IF EXISTS `TotpRecoverySet`;
 DROP TABLE IF EXISTS `TotpEnrollment`;
 DROP TABLE IF EXISTS `TotpWebSessionGeneration`;
 DROP TABLE IF EXISTS `TotpWebState`;
+DROP TABLE IF EXISTS `TotpPolicy`;
 DROP TABLE IF EXISTS `User`;
 /*!40101 SET @saved_cs_client = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -677,6 +678,16 @@ CREATE TABLE `TotpRecoveryVerifier`
     PRIMARY KEY (`userId`, `slot`),
     CONSTRAINT `fk_TotpRecoveryVerifier_userId` FOREIGN KEY (`userId`) REFERENCES `TotpRecoverySet` (`userId`) ON DELETE CASCADE
 ) ENGINE = InnoDB;
+
+CREATE TABLE `TotpPolicy`
+(
+    `id`                tinyint unsigned    NOT NULL,
+    `mandatory`         tinyint(1) unsigned NOT NULL DEFAULT 0,
+    `sessionGeneration` varbinary(32)       NOT NULL DEFAULT '',
+    PRIMARY KEY (`id`)
+) ENGINE = InnoDB;
+
+INSERT INTO `TotpPolicy` (`id`, `mandatory`, `sessionGeneration`) VALUES (1, 0, '');
 
 --
 -- Table structure for table `UserGroup`

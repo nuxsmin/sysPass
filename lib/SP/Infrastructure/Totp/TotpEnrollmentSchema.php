@@ -82,6 +82,15 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
         ], ['userId'], 'User', 'id', 'Incompatible TOTP Web session generation table');
     }
 
+    public function assertPolicyValid(): void
+    {
+        $this->assertTable('TotpPolicy', [
+            ['id', 'tinyint', true, null],
+            ['mandatory', 'tinyint', true, null],
+            ['sessionGeneration', 'varbinary', false, 32],
+        ], ['id'], null, null, 'Incompatible TOTP policy table');
+    }
+
     /**
      * @param list<array{string, string, bool, ?int, 4?:bool}> $expectedColumns
      * @param list<string> $primaryKey
@@ -90,8 +99,8 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
         string $table,
         array $expectedColumns,
         array $primaryKey,
-        string $parentTable,
-        string $parentColumn,
+        ?string $parentTable,
+        ?string $parentColumn,
         string $message
     ): void {
         $engines = $this->fetchMetadata(
@@ -124,7 +133,9 @@ final readonly class TotpEnrollmentSchema implements TotpEnrollmentSchemaPort
             $table
         );
         $expectedKeys = array_map(static fn(string $column): array => ['primary', $column, null, null, null], $primaryKey);
-        $expectedKeys[] = ['foreign', 'userId', $parentTable, $parentColumn, 'CASCADE'];
+        if ($parentTable !== null && $parentColumn !== null) {
+            $expectedKeys[] = ['foreign', 'userId', $parentTable, $parentColumn, 'CASCADE'];
+        }
 
         if (!is_string($engine)
             || strcasecmp($engine, 'InnoDB') !== 0

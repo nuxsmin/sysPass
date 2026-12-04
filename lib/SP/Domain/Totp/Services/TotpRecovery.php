@@ -9,6 +9,7 @@ use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Ports\TotpEnrollmentRepository;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\Totp\Ports\TotpSeedConfirmation;
@@ -21,6 +22,7 @@ final readonly class TotpRecovery implements TotpRecoveryService
         private TotpRecoveryRepository $recovery,
         private WebTotpRecoveryRepository $state,
         private TotpSeedConfirmation $confirmation,
+        private TotpPolicyRepository $policy,
     ) {
     }
 
@@ -53,8 +55,10 @@ final readonly class TotpRecovery implements TotpRecoveryService
     public function verifyAuthenticator(int $userId, #[\SensitiveParameter] string $code, ?TotpRecoveryVersion $expected = null): ?TotpRecoveryVersion
     {
         $version = $this->admitSignIn($userId);
-        if ($version === null || ($expected !== null && $expected != $version)
-            || !($enrollment = $this->enrollments->find($userId))?->active) {
+        $enrollment = $version !== null && ($expected === null || $expected == $version)
+            ? $this->enrollments->find($userId)
+            : null;
+        if ($enrollment === null || (!$enrollment->active && !$this->policy->isMandatory())) {
             return null;
         }
         $step = $this->confirmation->matchingStep($enrollment->seed, $code, time());
@@ -97,6 +101,7 @@ final readonly class TotpRecovery implements TotpRecoveryService
         #[\SensitiveParameter] string $seed,
         #[\SensitiveParameter] string $code,
         ?callable $commitWrapper = null,
+        string $ipAddress = '',
     ): ?array {
         $step = $this->confirmSeed($userId, $seed, $code);
         if ($step === null) {
@@ -110,6 +115,7 @@ final readonly class TotpRecovery implements TotpRecoveryService
             $seedCreatedAt,
             $step,
             $commitWrapper,
+            $ipAddress,
         );
     }
 

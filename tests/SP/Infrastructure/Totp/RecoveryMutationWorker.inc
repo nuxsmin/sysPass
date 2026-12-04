@@ -35,6 +35,8 @@ use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
+use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
+use SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand;
 use SP\Infrastructure\Crypt\MasterPasswordRequestLock;
 use SP\Infrastructure\Database\MysqlHandler;
 use SP\Infrastructure\Database\PDOWrapper;
@@ -100,6 +102,33 @@ try {
             (string) fgets(STDIN), true, flags: JSON_THROW_ON_ERROR
         );
         $committed = $recovery->resetByAdministrator($actorId, $targetId, $login, '127.0.0.1', $actorGeneration);
+        fwrite(STDOUT, $committed ? "committed\n" : "denied\n");
+
+        return;
+    }
+    if (($argv[1] ?? '') === 'enable-policy') {
+        fgets(STDIN);
+        $result = $recovery->updatePolicy(new UpdateTotpPolicyCommand(
+            2, true, '127.0.0.1', null, null, actorIsAdminApp: true,
+        ));
+        fwrite(STDOUT, $result->changed ? "committed\n" : "denied\n");
+
+        return;
+    }
+    if (($argv[1] ?? '') === 'disable-for-policy-race') {
+        [$enrollmentGeneration, $setGeneration, $credentialRevision] = json_decode(
+            (string) fgets(STDIN), true, flags: JSON_THROW_ON_ERROR,
+        );
+        $now = time();
+        $proof = new TotpMutationProof(
+            new TotpRecoveryVersion(1, $enrollmentGeneration, $setGeneration),
+            'session-a',
+            TotpMutationPurpose::PasswordAndAuthenticator,
+            $now,
+            $now,
+            $credentialRevision,
+        );
+        $committed = $recovery->disable(new DisableTotpCommand(1, 1, null, '127.0.0.1', null, 'session-a', $proof));
         fwrite(STDOUT, $committed ? "committed\n" : "denied\n");
 
         return;

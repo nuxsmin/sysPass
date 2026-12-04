@@ -39,6 +39,7 @@ use SP\Domain\Config\Ports\ConfigService;
 use SP\Domain\Core\AppInfoInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Exceptions\FileException;
+use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\File\MimeType;
 use SP\Domain\Core\File\MimeTypesService;
 use SP\Domain\Core\PhpExtensionCheckerService;
@@ -49,9 +50,12 @@ use SP\Domain\Export\Dtos\BackupFile as BackupFileDto;
 use SP\Domain\Export\Dtos\BackupFiles;
 use SP\Domain\Export\Dtos\BackupType;
 use SP\Domain\File\Ports\FileHandlerFactoryInterface;
+use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Log\Providers\LogInterface;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\Plugin\Ports\PluginManagerService;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserProfileService;
@@ -83,8 +87,23 @@ final readonly class ConfigManagerPresenter
         private BackupFiles              $backupFiles,
         private PathsContext             $pathsContext,
         private FileHandlerFactoryInterface $fileHandlerFactory,
-        private PluginManagerService        $pluginManagerService
+        private PluginManagerService        $pluginManagerService,
+        private TotpPolicyRepository        $totpPolicy,
+        private TotpRecoveryService         $totpRecovery,
+        private RequestService              $request,
     ) {
+    }
+
+    private function hasUsableTotpEnrollment(?int $userId): bool
+    {
+        try {
+            return $userId !== null
+                && $this->totpRecovery->resetMarker($userId) === null
+                && $this->totpRecovery->hasEnrollment($userId)
+                && $this->totpRecovery->hasActiveEnrollment($userId);
+        } catch (SPException) {
+            return false;
+        }
     }
 
     public function getGeneral(): DataTab
@@ -112,6 +131,9 @@ final readonly class ConfigManagerPresenter
             && !$userDto->isAdminApp
         );
         $template->assign('isAdminApp', $userDto->isAdminApp);
+        $template->assign('totpMandatory', $this->totpPolicy->isMandatory());
+        $template->assign('totpPolicyHttps', $this->request->isHttps() === true);
+        $template->assign('totpActorHasActiveEnrollment', $this->hasUsableTotpEnrollment($userDto->id));
         $template->assign(
             'isDisabled',
             $this->configData->isDemoEnabled()

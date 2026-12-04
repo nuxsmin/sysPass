@@ -186,6 +186,7 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
         'TotpRecoveryVerifier',
         'TotpWebState',
         'TotpWebSessionGeneration',
+        'TotpPolicy',
     ];
 
     /**
@@ -199,6 +200,7 @@ final class SchemaContractTest extends DatabaseRepositoryTestCase
         'TotpRecoveryVerifier' => 'recoveryRollbackPreservesTheOldSetAndDoesNotSpendTheCode',
         'TotpWebState' => 'administratorResetRequiresCurrentAuthorityAndCommitsWithItsAudit',
         'TotpWebSessionGeneration' => 'administratorResetRequiresCurrentAuthorityAndCommitsWithItsAudit',
+        'TotpPolicy' => 'mandatoryPolicyRequiresEnrolledAdministratorAndBlocksDisable',
     ];
 
     /**

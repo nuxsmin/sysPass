@@ -36,4 +36,6 @@ interface TotpEnrollmentSchema
     public function assertWebStateValid(): void;
 
     public function assertWebSessionGenerationValid(): void;
+
+    public function assertPolicyValid(): void;
 }

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -35,6 +35,20 @@ use function SP\__;
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
+$isAdminApp = (bool)$_getvar('isAdminApp');
+$totpPolicyHttps = (bool)$_getvar('totpPolicyHttps');
+$totpMandatory = (bool)$_getvar('totpMandatory');
+$totpActorEnrolled = (bool)$_getvar('totpActorHasActiveEnrollment');
+$canManageTotpPolicy = $isAdminApp && $totpPolicyHttps && $totpActorEnrolled;
+$totpPolicySubtitle = !$isAdminApp
+    ? __('Only application administrators can change the mandatory authenticator policy.')
+    : (!$totpPolicyHttps
+        ? __('HTTPS is required to change the mandatory authenticator policy.')
+        : (!$totpActorEnrolled
+            ? ($totpMandatory
+                ? __('Activate or set up your own authenticator in User preferences → Security before changing this policy.')
+                : __('Set up your own authenticator in User preferences → Security before enabling this policy. Enabling signs out all active web sessions.'))
+            : __('Require every web user to confirm a TOTP authenticator. Enabling signs out all active web sessions.')));
 ?>
 
 <div id="title" class="titleNormal">
@@ -84,6 +98,32 @@ use function SP\__;
                             echo __('Use Auth Basic SSO'); ?></span>
                         <span class="mdl-list__item-sub-title"><?php
                             echo __('Use auto-login through Auth Basic'); ?></span>
+                    </span>
+                </li>
+
+                <li class="mdl-list__item mdl-list__item--two-line">
+                    <div class="mdl-switch__box">
+                        <?php if ($canManageTotpPolicy): ?>
+                            <input type="hidden" name="totp_policy_present" value="1"/>
+                        <?php endif; ?>
+                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
+                               for="totp_mandatory_enabled">
+                            <input type="checkbox"
+                                   id="totp_mandatory_enabled"
+                                   class="mdl-switch__input"
+                                   name="totp_mandatory_enabled"
+                                   aria-labelledby="totp_mandatory_label"
+                                   aria-describedby="totp_mandatory_guidance"
+                                <?php echo $totpMandatory ? 'checked' : ''; ?>
+                                <?php echo !$canManageTotpPolicy ? 'disabled' : ''; ?>/>
+                        </label>
+                    </div>
+
+                    <span class="mdl-list__item-primary-content">
+                        <span id="totp_mandatory_label"><?php
+                            echo __('Require two-factor authentication for all users'); ?></span>
+                        <span id="totp_mandatory_guidance" class="mdl-list__item-sub-title"><?php
+                            echo htmlspecialchars($totpPolicySubtitle, ENT_QUOTES); ?></span>
                     </span>
                 </li>
             </ul>

@@ -37,4 +37,9 @@ final readonly class TotpResetUser
             ? $this->id === $target->id
             : $this->mayReset($target, $verifiedLogin));
     }
+
+    public function mayRequireEnrollment(self $target, string $verifiedLogin): bool
+    {
+        return !$target->disabled && $this->mayReset($target, $verifiedLogin);
+    }
 }

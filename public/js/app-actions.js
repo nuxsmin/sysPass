@@ -1976,7 +1976,11 @@ sysPass.Actions = function (log) {
                         onSuccess(json);
                     }
 
-                    if ($obj.data("reload") !== undefined) {
+                    if (typeof json.data?.url === "string" && json.data.url) {
+                        log.info("redirect");
+
+                        sysPassApp.util.redirect(json.data.url);
+                    } else if ($obj.data("reload") !== undefined) {
                         log.info('reload');
 
                         setTimeout(function () {

@@ -35,21 +35,30 @@ use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Totp\Dtos\TotpEnrollment;
 use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\Totp\Dtos\TotpMutationPurpose;
+use SP\Domain\Totp\Dtos\TotpPolicyState;
 use SP\Domain\Totp\Dtos\TotpRecoveryVersion;
 use SP\Domain\Totp\Exceptions\TotpEnrollmentStorageException;
 use SP\Domain\Totp\Exceptions\TotpDisableException;
+use SP\Domain\Totp\Exceptions\TotpPolicyException;
 use SP\Domain\Totp\Models\OfflineTotpResetCase;
 use SP\Domain\Totp\Models\TotpResetUser;
 use SP\Domain\Totp\Ports\OfflineTotpAdministratorReset;
 use SP\Domain\Totp\Ports\RestoredRecoveryCodeRepository;
+use SP\Domain\Totp\Ports\TotpAdministratorEnrollmentRequirement;
 use SP\Domain\Totp\Ports\TotpAdministratorReset;
 use SP\Domain\Totp\Ports\TotpAdministratorCodeRevocation;
 use SP\Domain\Totp\Ports\TotpEnrollmentDisable;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
+use SP\Domain\Totp\Ports\TotpSelfEnrollment;
 use SP\Domain\Totp\Ports\TotpSignInState;
 use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\Totp\Services\TotpRecoveryCode;
+use SP\Domain\Totp\UseCases\Dtos\ActivateTotpCommand;
 use SP\Domain\Totp\UseCases\Dtos\DisableTotpCommand;
+use SP\Domain\Totp\UseCases\Dtos\EnrollTotpCommand;
+use SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand;
+use SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyResult;
 use SP\Infrastructure\Database\PreparedSql;
 
 final readonly class TotpRecoveryStorage implements
@@ -59,7 +68,10 @@ final readonly class TotpRecoveryStorage implements
     WebTotpRecoveryRepository,
     TotpAdministratorReset,
     TotpAdministratorCodeRevocation,
+    TotpAdministratorEnrollmentRequirement,
     TotpEnrollmentDisable,
+    TotpSelfEnrollment,
+    TotpPolicyRepository,
     OfflineTotpAdministratorReset
 {
     private const ATTEMPTS_PER_WINDOW = 5;
@@ -74,9 +86,343 @@ final readonly class TotpRecoveryStorage implements
     ) {
     }
 
+    public function current(): TotpPolicyState
+    {
+        $row = $this->execute(
+            $this->storage->getConnection(),
+            'read_policy',
+            'SELECT mandatory, sessionGeneration FROM TotpPolicy WHERE id = 1',
+            []
+        )->fetch(PDO::FETCH_ASSOC);
+
+        return $this->hydratePolicyState($row);
+    }
+
+    public function isMandatory(): bool
+    {
+        return $this->current()->mandatory;
+    }
+
+    public function policySessionGeneration(): ?string
+    {
+        return $this->current()->sessionGeneration;
+    }
+
+    public function updatePolicy(UpdateTotpPolicyCommand $command): UpdateTotpPolicyResult
+    {
+        return $this->transaction('update_policy', function (PDO $connection) use ($command): UpdateTotpPolicyResult {
+            $current = $this->lockPolicy($connection);
+            $actor = $this->lockResetUser($connection, $command->actorId);
+            if ($actor === null || !$actor->isEnabledAdministrator()) {
+                throw TotpPolicyException::denied();
+            }
+
+            if ($this->lockActorSessionGeneration($connection, $command->actorId) !== $command->actorSessionGeneration
+                || $current->sessionGeneration !== $command->policySessionGeneration
+            ) {
+                throw TotpPolicyException::denied();
+            }
+
+            $active = $this->lockActiveEnrollment($connection, $command->actorId);
+            $reset = $this->execute(
+                $connection,
+                'lock_policy_actor_reset_state',
+                'SELECT resetMarker FROM TotpWebState WHERE userId = ? FOR UPDATE',
+                [$command->actorId],
+            )->fetchColumn();
+            if (!$active || ($reset !== false && $reset !== null)) {
+                throw TotpPolicyException::actorNotEnrolled();
+            }
+
+            if ($current->mandatory === $command->mandatory) {
+                return new UpdateTotpPolicyResult($current, false);
+            }
+
+            if ($command->mandatory && $command->maintenanceActive) {
+                throw TotpPolicyException::maintenanceActive();
+            }
+
+            $nextGeneration = $command->mandatory
+                ? bin2hex(random_bytes(16))
+                : ($current->sessionGeneration ?? '');
+            if ($this->execute(
+                $connection,
+                'update_totp_policy',
+                'UPDATE TotpPolicy SET mandatory = ?, sessionGeneration = ? WHERE id = 1',
+                [$command->mandatory ? 1 : 0, $nextGeneration]
+            )->rowCount() !== 1) {
+                throw $this->writeFailed();
+            }
+
+            $this->writeAdministratorAudit(
+                $connection,
+                $command->actorId,
+                $command->actorId,
+                mb_substr($actor->login, 0, 25),
+                $command->ipAddress,
+                [
+                    'authorization' => 'web_administrator',
+                    'mandatory' => $command->mandatory ? 1 : 0,
+                ],
+                'totp.policy',
+                $command->mandatory ? 'mandatory_enabled' : 'mandatory_disabled',
+            );
+
+            return new UpdateTotpPolicyResult(
+                new TotpPolicyState($command->mandatory, $nextGeneration === '' ? null : $nextGeneration),
+                true,
+            );
+        }, webState: true, audit: true, policy: true);
+    }
+
+    public function enroll(EnrollTotpCommand $command, int $confirmedStep): ?array
+    {
+        $userId = $command->actorId;
+        if ($userId <= 0 || strlen($command->seed) !== 20 || $command->credentialRevision === '') {
+            return null;
+        }
+        $enrollment = new TotpEnrollment($userId, true, $command->seed);
+        [$payload, $key] = $this->enrollments->encode($enrollment);
+        $version = TotpRecoveryVersion::initial($userId);
+        [$codes, $verifiers] = $this->prepareCodes($version);
+
+        return $this->transaction('enroll', function (PDO $connection) use (
+            $userId,
+            $command,
+            $confirmedStep,
+            $payload,
+            $key,
+            $version,
+            $codes,
+            $verifiers,
+        ): ?array {
+            $login = $this->lockSelfServiceUser($connection, $userId, $command->credentialRevision);
+            if ($login === null
+                || $this->lockActorSessionGeneration($connection, $userId) !== $command->actorSessionGeneration
+            ) {
+                return null;
+            }
+
+            $existing = $this->execute(
+                $connection,
+                'lock_active_enrollment',
+                'SELECT payload, protectedKey FROM TotpEnrollment WHERE userId = ? FOR UPDATE',
+                [$userId],
+            )->fetch(PDO::FETCH_ASSOC);
+            if ($existing !== false) {
+                return null;
+            }
+
+            $this->execute(
+                $connection,
+                'initialize_web_state',
+                'INSERT INTO TotpWebState (userId) VALUES (?) ON DUPLICATE KEY UPDATE userId = VALUES(userId)',
+                [$userId]
+            );
+            $reset = $this->execute(
+                $connection,
+                'lock_enroll_reset_state',
+                'SELECT resetMarker FROM TotpWebState WHERE userId = ? FOR UPDATE',
+                [$userId]
+            )->fetchColumn();
+            $now = time();
+            if ($reset !== null
+                || $command->seedCreatedAt <= $now - 300
+                || $command->seedCreatedAt > $now
+                || !$this->isCurrentStep($confirmedStep, $now)
+            ) {
+                return null;
+            }
+
+            $this->persistNewEnrollment($connection, $userId, $payload, $key, $version, $verifiers, $confirmedStep);
+            $this->writeAdministratorAudit(
+                $connection,
+                $userId,
+                $userId,
+                mb_substr($login, 0, 25),
+                $command->ipAddress,
+                ['authorization' => 'web_self_service'],
+                'totp.enroll',
+                'authenticator_enrolled',
+            );
+
+            return array_values($codes);
+        }, webState: true, audit: true);
+    }
+
+    public function activateInactive(ActivateTotpCommand $command, int $confirmedStep): ?array
+    {
+        $userId = $command->actorId;
+        if ($userId <= 0 || $command->credentialRevision === '') {
+            return null;
+        }
+        $version = TotpRecoveryVersion::initial($userId);
+        [$codes, $verifiers] = $this->prepareCodes($version);
+
+        return $this->transaction('activate_inactive', function (PDO $connection) use (
+            $userId,
+            $command,
+            $confirmedStep,
+            $version,
+            $codes,
+            $verifiers,
+        ): ?array {
+            $login = $this->lockSelfServiceUser($connection, $userId, $command->credentialRevision);
+            if ($login === null
+                || $this->lockActorSessionGeneration($connection, $userId) !== $command->actorSessionGeneration
+            ) {
+                return null;
+            }
+
+            $existing = $this->execute(
+                $connection,
+                'lock_active_enrollment',
+                'SELECT payload, protectedKey FROM TotpEnrollment WHERE userId = ? FOR UPDATE',
+                [$userId],
+            )->fetch(PDO::FETCH_ASSOC);
+            if ($existing === false) {
+                return null;
+            }
+            $decoded = $this->enrollments->decode($userId, $existing['payload'], $existing['protectedKey']);
+            if ($decoded->active) {
+                return null;
+            }
+
+            $this->execute(
+                $connection,
+                'initialize_web_state',
+                'INSERT INTO TotpWebState (userId) VALUES (?) ON DUPLICATE KEY UPDATE userId = VALUES(userId)',
+                [$userId]
+            );
+            $state = $this->execute(
+                $connection,
+                'lock_activate_web_state',
+                'SELECT resetMarker, lastTotpStep FROM TotpWebState WHERE userId = ? FOR UPDATE',
+                [$userId]
+            )->fetch(PDO::FETCH_ASSOC);
+            $now = time();
+            if ($state === false
+                || $state['resetMarker'] !== null
+                || !$this->isCurrentStep($confirmedStep, $now)
+                || ($state['lastTotpStep'] !== null && $confirmedStep <= (int)$state['lastTotpStep'])
+            ) {
+                return null;
+            }
+
+            [$payload, $key] = $this->enrollments->encode(new TotpEnrollment($userId, true, $decoded->seed));
+            $this->lockAndReadVersion($connection, $userId);
+            $this->execute($connection, 'delete_user_verifiers', 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
+            $this->execute($connection, 'delete_user_recovery_set', 'DELETE FROM TotpRecoverySet WHERE userId = ?', [$userId]);
+            if ($this->execute(
+                $connection,
+                'update_enrollment',
+                'UPDATE TotpEnrollment SET payload = ?, protectedKey = ? WHERE userId = ?',
+                [$payload, $key, $userId]
+            )->rowCount() !== 1) {
+                throw $this->writeFailed();
+            }
+            $this->execute(
+                $connection,
+                'insert_recovery_set',
+                'INSERT INTO TotpRecoverySet (userId, enrollmentGeneration, setGeneration) VALUES (?, ?, ?)',
+                [$userId, $version->enrollmentGeneration, $version->setGeneration]
+            );
+            $this->insertVerifiers($connection, $userId, $verifiers);
+            if ($this->execute(
+                $connection,
+                'advance_totp_step',
+                'UPDATE TotpWebState SET lastTotpStep = GREATEST(COALESCE(lastTotpStep, 0), ?) WHERE userId = ?',
+                [$confirmedStep, $userId]
+            )->rowCount() !== 1) {
+                throw $this->writeFailed();
+            }
+
+            $this->writeAdministratorAudit(
+                $connection,
+                $userId,
+                $userId,
+                mb_substr($login, 0, 25),
+                $command->ipAddress,
+                ['authorization' => 'web_self_service'],
+                'totp.enroll',
+                'inactive_enrollment_activated',
+            );
+
+            return array_values($codes);
+        }, webState: true, audit: true);
+    }
+
+    public function requireByAdministrator(
+        int $actorId,
+        int $targetId,
+        string $verifiedLogin,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+    ): bool {
+        return $this->transaction('require_by_administrator', function (PDO $connection) use (
+            $actorId,
+            $targetId,
+            $verifiedLogin,
+            $ipAddress,
+            $actorSessionGeneration,
+        ): bool {
+            if ($this->lockPolicy($connection)->mandatory) {
+                return false;
+            }
+
+            $first = $this->lockResetUser($connection, min($actorId, $targetId));
+            $second = $actorId === $targetId ? $first : $this->lockResetUser($connection, max($actorId, $targetId));
+            [$actor, $target] = $actorId <= $targetId ? [$first, $second] : [$second, $first];
+            if ($actor === null || $target === null || !$actor->mayRequireEnrollment($target, $verifiedLogin)) {
+                return false;
+            }
+
+            if ($this->lockActorSessionGeneration($connection, $actorId) !== $actorSessionGeneration
+                || $this->lockEnrollmentRow($connection, $targetId)
+            ) {
+                return false;
+            }
+
+            $reset = $this->execute(
+                $connection,
+                'lock_require_reset_state',
+                'SELECT resetMarker FROM TotpWebState WHERE userId = ? FOR UPDATE',
+                [$targetId],
+            )->fetchColumn();
+            if ($reset !== false && $reset !== null) {
+                return false;
+            }
+
+            $marker = random_bytes(16);
+            $this->advanceWebSessionGeneration($connection, $targetId, $marker);
+            $this->execute(
+                $connection,
+                'write_reset_marker',
+                'INSERT INTO TotpWebState (userId, resetMarker) VALUES (?, ?) ON DUPLICATE KEY UPDATE resetMarker = VALUES(resetMarker)',
+                [$targetId, $marker]
+            );
+            $this->writeAdministratorAudit(
+                $connection,
+                $targetId,
+                $actorId,
+                mb_substr($actor->login, 0, 25),
+                $ipAddress,
+                ['authorization' => 'web_administrator'],
+                'totp.require',
+                'enrollment_required',
+            );
+
+            return true;
+        }, webState: true, audit: true, policy: true);
+    }
+
     public function disable(DisableTotpCommand $command): bool
     {
         return $this->transaction('disable', function (PDO $connection) use ($command): bool {
+            if ($this->lockPolicy($connection)->mandatory) {
+                return false;
+            }
+
             $actorId = $command->actorId;
             $targetId = $command->targetId;
             $first = $this->lockResetUser($connection, min($actorId, $targetId));
@@ -86,13 +432,7 @@ final readonly class TotpRecoveryStorage implements
                 return false;
             }
 
-            $generation = $this->execute(
-                $connection,
-                'lock_actor_session_generation',
-                'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ? FOR UPDATE',
-                [$actorId],
-            )->fetchColumn();
-            if (($generation === false ? null : $generation) !== $command->actorSessionGeneration
+            if ($this->lockActorSessionGeneration($connection, $actorId) !== $command->actorSessionGeneration
                 || !$this->lockActiveEnrollment($connection, $targetId)
                 || ($actorId !== $targetId && !$this->lockActiveEnrollment($connection, $actorId))
             ) {
@@ -139,7 +479,7 @@ final readonly class TotpRecoveryStorage implements
             );
 
             return true;
-        }, webState: true, audit: true);
+        }, webState: true, audit: true, policy: true);
     }
 
     public function resetByAdministrator(
@@ -639,6 +979,7 @@ final readonly class TotpRecoveryStorage implements
         int $seedCreatedAt,
         int $confirmedStep,
         ?callable $commitWrapper = null,
+        string $ipAddress = '',
     ): ?array {
         if (!$enrollment->active || strlen($marker) !== 16) {
             return null;
@@ -654,6 +995,7 @@ final readonly class TotpRecoveryStorage implements
             $primaryVerifiedAt,
             $seedCreatedAt,
             $confirmedStep,
+            $ipAddress,
             $payload,
             $key,
             $version,
@@ -661,7 +1003,8 @@ final readonly class TotpRecoveryStorage implements
             $verifiers,
             $commitWrapper,
         ): ?array {
-            if (!$this->lockEnabledUser($connection, $userId) || $this->lockEnrollmentRow($connection, $userId)) {
+            $login = $this->lockEnabledUserLogin($connection, $userId);
+            if ($login === null || $this->lockEnrollmentRow($connection, $userId)) {
                 return null;
             }
             $current = $this->execute(
@@ -678,36 +1021,120 @@ final readonly class TotpRecoveryStorage implements
             ) {
                 return null;
             }
-            $this->execute(
+            $this->persistNewEnrollment(
                 $connection,
-                'insert_enrollment',
-                'INSERT INTO TotpEnrollment (userId, payload, protectedKey) VALUES (?, ?, ?)',
-                [$userId, $payload, $key]
+                $userId,
+                $payload,
+                $key,
+                $version,
+                $verifiers,
+                $confirmedStep,
+                clearResetMarker: true,
             );
-            $this->execute(
-                $connection,
-                'insert_recovery_set',
-                'INSERT INTO TotpRecoverySet (userId, enrollmentGeneration, setGeneration) VALUES (?, ?, ?)',
-                [$userId, $version->enrollmentGeneration, $version->setGeneration]
-            );
-            $this->insertVerifiers($connection, $userId, $verifiers);
-            if ($this->execute(
-                $connection,
-                'confirm_reset_marker',
-                'UPDATE TotpWebState SET resetMarker = NULL,
-                 lastTotpStep = GREATEST(COALESCE(lastTotpStep, 0), ?) WHERE userId = ?',
-                [$confirmedStep, $userId]
-            )->rowCount() !== 1) {
-                throw $this->writeFailed();
-            }
 
             // The wrapper writer uses the same shared database connection and joins this transaction.
             if ($commitWrapper !== null) {
                 $commitWrapper();
             }
 
+            $this->writeAdministratorAudit(
+                $connection,
+                $userId,
+                $userId,
+                mb_substr($login, 0, 25),
+                $ipAddress,
+                ['authorization' => 'web_reset_or_required'],
+                'totp.enroll',
+                'authenticator_enrolled',
+            );
+
             return array_values($codes);
-        }, webState: true);
+        }, webState: true, audit: true);
+    }
+
+    public function confirmMandatoryEnrollment(
+        #[\SensitiveParameter] TotpEnrollment $enrollment,
+        int $primaryVerifiedAt,
+        int $seedCreatedAt,
+        int $confirmedStep,
+        string $ipAddress,
+        ?string $actorSessionGeneration,
+        ?string $policySessionGeneration,
+        ?callable $commitWrapper = null,
+    ): ?array {
+        if (!$enrollment->active) {
+            return null;
+        }
+        $userId = $enrollment->userId;
+        [$payload, $key] = $this->enrollments->encode($enrollment);
+        $version = TotpRecoveryVersion::initial($userId);
+        [$codes, $verifiers] = $this->prepareCodes($version);
+
+        return $this->transaction('confirm_mandatory_enrollment', function (PDO $connection) use (
+            $userId,
+            $primaryVerifiedAt,
+            $seedCreatedAt,
+            $confirmedStep,
+            $ipAddress,
+            $payload,
+            $key,
+            $version,
+            $codes,
+            $verifiers,
+            $commitWrapper,
+            $actorSessionGeneration,
+            $policySessionGeneration,
+        ): ?array {
+            $policy = $this->lockPolicy($connection);
+            if (!$policy->mandatory || $policy->sessionGeneration !== $policySessionGeneration) {
+                return null;
+            }
+            $login = $this->lockEnabledUserLogin($connection, $userId);
+            if ($login === null
+                || $this->lockActorSessionGeneration($connection, $userId) !== $actorSessionGeneration
+                || $this->lockEnrollmentRow($connection, $userId)
+            ) {
+                return null;
+            }
+            $this->execute(
+                $connection,
+                'initialize_web_state',
+                'INSERT INTO TotpWebState (userId) VALUES (?) ON DUPLICATE KEY UPDATE userId = VALUES(userId)',
+                [$userId]
+            );
+            $current = $this->execute(
+                $connection,
+                'lock_reset_marker',
+                'SELECT resetMarker FROM TotpWebState WHERE userId = ? FOR UPDATE',
+                [$userId]
+            )->fetchColumn();
+            $now = time();
+            if ($current !== null
+                || min($primaryVerifiedAt, $seedCreatedAt) <= $now - 300
+                || max($primaryVerifiedAt, $seedCreatedAt) > $now
+                || !$this->isCurrentStep($confirmedStep, $now)
+            ) {
+                return null;
+            }
+            $this->persistNewEnrollment($connection, $userId, $payload, $key, $version, $verifiers, $confirmedStep);
+
+            if ($commitWrapper !== null) {
+                $commitWrapper();
+            }
+
+            $this->writeAdministratorAudit(
+                $connection,
+                $userId,
+                $userId,
+                mb_substr($login, 0, 25),
+                $ipAddress,
+                ['authorization' => 'mandatory_policy_login'],
+                'totp.enroll',
+                'authenticator_enrolled',
+            );
+
+            return array_values($codes);
+        }, webState: true, audit: true, policy: true);
     }
 
     public function consume(TotpRecoveryVersion $expected, #[\SensitiveParameter] string $code): bool
@@ -894,6 +1321,43 @@ final readonly class TotpRecoveryStorage implements
     }
 
     /** @param array<int,string> $verifiers */
+    private function persistNewEnrollment(
+        PDO $connection,
+        int $userId,
+        #[\SensitiveParameter] string $payload,
+        #[\SensitiveParameter] string $key,
+        TotpRecoveryVersion $version,
+        #[\SensitiveParameter] array $verifiers,
+        int $confirmedStep,
+        bool $clearResetMarker = false,
+    ): void {
+        $this->execute(
+            $connection,
+            'insert_enrollment',
+            'INSERT INTO TotpEnrollment (userId, payload, protectedKey) VALUES (?, ?, ?)',
+            [$userId, $payload, $key]
+        );
+        $this->execute(
+            $connection,
+            'insert_recovery_set',
+            'INSERT INTO TotpRecoverySet (userId, enrollmentGeneration, setGeneration) VALUES (?, ?, ?)',
+            [$userId, $version->enrollmentGeneration, $version->setGeneration]
+        );
+        $this->insertVerifiers($connection, $userId, $verifiers);
+        $sql = $clearResetMarker
+            ? 'UPDATE TotpWebState SET resetMarker = NULL, lastTotpStep = GREATEST(COALESCE(lastTotpStep, 0), ?) WHERE userId = ?'
+            : 'UPDATE TotpWebState SET lastTotpStep = GREATEST(COALESCE(lastTotpStep, 0), ?) WHERE userId = ?';
+        if ($this->execute(
+            $connection,
+            $clearResetMarker ? 'confirm_reset_marker' : 'advance_totp_step',
+            $sql,
+            [$confirmedStep, $userId]
+        )->rowCount() !== 1) {
+            throw $this->writeFailed();
+        }
+    }
+
+    /** @param array<int,string> $verifiers */
     private function insertVerifiers(PDO $connection, int $userId, #[\SensitiveParameter] array $verifiers): void
     {
         foreach ($verifiers as $slot => $verifier) {
@@ -951,6 +1415,20 @@ final readonly class TotpRecoveryStorage implements
         return $disabled !== false && (int)$disabled === 0;
     }
 
+    private function lockEnabledUserLogin(PDO $connection, int $userId): ?string
+    {
+        $user = $this->execute(
+            $connection,
+            'lock_enabled_user_login',
+            'SELECT login, isDisabled FROM `User` WHERE id = ? FOR UPDATE',
+            [$userId]
+        )->fetch(PDO::FETCH_ASSOC);
+
+        return $user !== false && (int)$user['isDisabled'] === 0 && is_string($user['login'])
+            ? $user['login']
+            : null;
+    }
+
     private function lockEnrollmentRow(PDO $connection, int $userId): bool
     {
         return $this->execute(
@@ -992,6 +1470,72 @@ final readonly class TotpRecoveryStorage implements
         }
     }
 
+    private function lockPolicy(PDO $connection): TotpPolicyState
+    {
+        $row = $this->execute(
+            $connection,
+            'lock_totp_policy',
+            'SELECT mandatory, sessionGeneration FROM TotpPolicy WHERE id = 1 FOR UPDATE',
+            []
+        )->fetch(PDO::FETCH_ASSOC);
+        return $this->hydratePolicyState($row);
+    }
+
+    /** @param array<string, mixed>|false $row */
+    private function hydratePolicyState(array|false $row): TotpPolicyState
+    {
+        if ($row === false || !in_array($row['mandatory'], [0, 1, '0', '1'], true)
+            || !is_string($row['sessionGeneration'])
+        ) {
+            throw TotpEnrollmentStorageException::writeFailed('TOTP policy is unavailable');
+        }
+
+        $mandatory = (int)$row['mandatory'] === 1;
+        $generation = $row['sessionGeneration'];
+        if ($generation === '' ? $mandatory : preg_match('/^[a-f0-9]{32}$/D', $generation) !== 1) {
+            throw TotpEnrollmentStorageException::writeFailed('TOTP policy is unavailable');
+        }
+
+        return new TotpPolicyState($mandatory, $generation === '' ? null : $generation);
+    }
+
+    private function lockActorSessionGeneration(PDO $connection, int $actorId): ?string
+    {
+        $generation = $this->execute(
+            $connection,
+            'lock_actor_session_generation',
+            'SELECT generation FROM TotpWebSessionGeneration WHERE userId = ? FOR UPDATE',
+            [$actorId],
+        )->fetchColumn();
+
+        return is_string($generation) ? $generation : null;
+    }
+
+    private function lockSelfServiceUser(
+        PDO $connection,
+        int $userId,
+        #[\SensitiveParameter] string $credentialRevision,
+    ): ?string {
+        $user = $this->execute(
+            $connection,
+            'lock_enroll_user',
+            'SELECT login, pass, isDisabled, isChangePass FROM `User` WHERE id = ? FOR UPDATE',
+            [$userId]
+        )->fetch(PDO::FETCH_ASSOC);
+        if ($user === false || (int)$user['isDisabled'] !== 0 || (int)$user['isChangePass'] !== 0
+            || !is_string($user['pass']) || $user['pass'] === ''
+            || !is_string($user['login'])
+        ) {
+            return null;
+        }
+        $expectedRevision = TotpMutationProof::credentialRevision($user['pass']);
+        if ($expectedRevision === null || !hash_equals($expectedRevision, $credentialRevision)) {
+            return null;
+        }
+
+        return $user['login'];
+    }
+
     /**
      * @template T
      * @param callable(PDO): T $operation
@@ -1002,7 +1546,8 @@ final readonly class TotpRecoveryStorage implements
         callable $operation,
         ?PDO $connection = null,
         bool $webState = false,
-        bool $audit = false
+        bool $audit = false,
+        bool $policy = false
     ): mixed {
         $connection ??= $this->storage->getConnection();
         $this->assertCanStart($connection);
@@ -1011,7 +1556,7 @@ final readonly class TotpRecoveryStorage implements
                 throw $this->writeFailed();
             }
             $this->requestLock->protectWrite($connection);
-            $this->assertTransactionalTables($connection, $webState, $audit);
+            $this->assertTransactionalTables($connection, $webState, $audit, $policy);
             $result = $operation($connection);
             if (!$this->preparedSql->commit($connection, 'totp.recovery.' . $name)) {
                 throw $this->writeFailed();
@@ -1031,7 +1576,7 @@ final readonly class TotpRecoveryStorage implements
         }
     }
 
-    private function assertTransactionalTables(PDO $connection, bool $webState, bool $audit): void
+    private function assertTransactionalTables(PDO $connection, bool $webState, bool $audit, bool $policy = false): void
     {
         // Open the tables first so DDL cannot change their engines before commit.
         $tables = ['User', 'TotpEnrollment', 'TotpRecoverySet', 'TotpRecoveryVerifier'];
@@ -1043,6 +1588,9 @@ final readonly class TotpRecoveryStorage implements
             if ($webState) {
                 $tables[] = 'TotpWebSessionGeneration';
             }
+        }
+        if ($policy) {
+            $tables[] = 'TotpPolicy';
         }
         foreach ($tables as $table) {
             $this->execute($connection, 'lock_table_metadata', "SELECT 1 FROM `$table` LIMIT 0 FOR UPDATE", [])->closeCursor();

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -24,23 +24,30 @@
 
 namespace SP\Modules\Web\Controllers\ConfigGeneral;
 
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Core\Events\EventMessage;
+use SP\Core\Context\Session;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
+use SP\Domain\Common\Enums\ResponseStatus;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Dtos\ConfigInput;
+use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\UnauthorizedActionException;
+use SP\Domain\Core\Events\Event;
+use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Core\Exceptions\SessionTimeout;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\Exceptions\ValidationException;
 use SP\Domain\Core\Ports\AppLockHandler;
+use SP\Domain\Totp\Exceptions\TotpPolicyException;
+use SP\Domain\Totp\UseCases\Dtos\UpdateTotpPolicyCommand;
+use SP\Domain\Totp\UseCases\UpdateTotpPolicyUseCase;
 use SP\Modules\Web\Controllers\ConfigSaveControllerBase;
+use SP\Modules\Web\Controllers\PeerAddress;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
 
 use function SP\__u;
+use function SP\logger;
 
 /**
  * Class SaveController
@@ -51,7 +58,8 @@ final class SaveController extends ConfigSaveControllerBase
 {
     public function __construct(
         SimpleControllerHelper $simpleControllerHelper,
-        private readonly AppLockHandler $appLock
+        private readonly AppLockHandler $appLock,
+        private readonly UpdateTotpPolicyUseCase $updateTotpPolicy,
     ) {
         parent::__construct($simpleControllerHelper);
     }
@@ -72,7 +80,12 @@ final class SaveController extends ConfigSaveControllerBase
         $this->handleProxyConfig($configData, $eventMessage);
         $this->handleAuthConfig($configData, $eventMessage);
 
-        return $this->saveConfig(
+        $policyEnabledTransition = $this->handleTotpPolicyUpdate($configData, $eventMessage);
+        if ($policyEnabledTransition instanceof ActionResponse) {
+            return $policyEnabledTransition;
+        }
+
+        $response = $this->saveConfig(
             $configData,
             $this->config,
             function () use ($eventMessage, $configData) {
@@ -85,6 +98,94 @@ final class SaveController extends ConfigSaveControllerBase
                 $this->eventDispatcher->notify('save.config.general', new Event($this, $eventMessage));
             }
         );
+
+        if ($policyEnabledTransition === true) {
+            if ($this->session instanceof Session) {
+                try {
+                    $this->session->invalidate();
+                } catch (SPException) {
+                }
+            }
+
+            if ($response->status !== ResponseStatus::OK) {
+                logger('Mandatory TOTP policy committed, but saving configuration or exiting maintenance mode failed');
+
+                return ActionResponse::error(
+                    __u('Mandatory two-factor authentication was enabled, but saving configuration or exiting maintenance mode failed. Clear maintenance mode on the server before signing in again.'),
+                    ['policyCommitted' => true, 'maintenanceExitFailed' => true],
+                );
+            }
+
+            return ActionResponse::ok(__u('Configuration updated'), ['url' => 'index.php?r=login/index']);
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param EventMessage<mixed> $eventMessage
+     * @return bool|ActionResponse True when mandatory TOTP was newly enabled, false when unchanged/disabled, or an ActionResponse on error.
+     *
+     * @throws UnauthorizedActionException
+     * @throws ValidationException
+     */
+    private function handleTotpPolicyUpdate(ConfigDataInterface $configData, EventMessage $eventMessage): bool|ActionResponse
+    {
+        if ($configData->isDemoEnabled()) {
+            return false;
+        }
+
+        $policyPresent = $this->request->analyzeString('totp_policy_present') === '1';
+        $rawMandatory = $this->request->analyzeString('totp_mandatory_enabled');
+        if (!$policyPresent && $rawMandatory === null) {
+            return false;
+        }
+
+        $requestedMandatory = $this->request->analyzeBool('totp_mandatory_enabled', false);
+        if ($this->request->isHttps() !== true) {
+            throw new ValidationException(__u('HTTPS is required to change the mandatory authenticator policy'));
+        }
+
+        $userData = $this->session->getUserData();
+        $maintenanceActive = $configData->isMaintenance()
+            || $this->request->analyzeBool('maintenance_enabled', false);
+        $actorSessionGeneration = $this->session instanceof Session ? $this->session->getTotpSessionGeneration() : null;
+        $policySessionGeneration = $this->session instanceof Session
+            ? $this->session->getTotpPolicySessionGeneration()
+            : null;
+
+        try {
+            $result = $this->updateTotpPolicy->execute(new UpdateTotpPolicyCommand(
+                actorId: $userData->id ?? 0,
+                mandatory: $requestedMandatory,
+                ipAddress: PeerAddress::fromRequest($this->request),
+                actorSessionGeneration: $actorSessionGeneration,
+                policySessionGeneration: $policySessionGeneration,
+                actorIsAdminApp: $userData->isAdminApp === true,
+                maintenanceActive: $maintenanceActive,
+            ));
+        } catch (TotpPolicyException $e) {
+            if ($e->getCode() === TotpPolicyException::DENIED && $userData->isAdminApp !== true) {
+                throw new UnauthorizedActionException();
+            }
+            if ($e->getCode() === TotpPolicyException::MAINTENANCE_ACTIVE) {
+                throw new ValidationException($e->getMessage());
+            }
+
+            return ActionResponse::error($e->getMessage());
+        }
+
+        if (!$result->changed) {
+            return false;
+        }
+
+        $eventMessage->addDescription(
+            $result->policy->mandatory
+                ? __u('Mandatory two-factor authentication enabled')
+                : __u('Mandatory two-factor authentication disabled')
+        );
+
+        return $result->policy->mandatory;
     }
 
     private function handleGeneralConfig(ConfigDataInterface $configData): void

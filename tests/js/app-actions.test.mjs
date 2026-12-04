@@ -2280,3 +2280,23 @@ test("file.view re-evaluates scrollable body accessibility on window resize and 
         }
     }
 });
+
+test("tabs.save redirects immediately when response data includes a url", function () {
+    const context = setup();
+    const redirected = [];
+    globalThis.sysPassApp.util.redirect = function (url) {
+        redirected.push(url);
+    };
+
+    const $form = makeElement({"action-route": "configGeneral/save"});
+    context.actions.config.save($form);
+
+    assert.equal(context.record.calls.length, 1);
+    context.record.calls[0].callback({
+        status: "OK",
+        description: "Configuration updated",
+        data: {url: "index.php?r=login/index"}
+    });
+
+    assert.deepEqual(redirected, ["index.php?r=login/index"]);
+});
