@@ -136,6 +136,9 @@ final readonly class WebTotpRecovery
 
         $binding = $this->binding();
         $action = $this->request->analyzeString('action');
+        $inlineReplacement = in_array($action, ['start', 'confirm'], true)
+            && $this->request->analyzeString('inlineReplacement') === '1';
+        $regenerationStarted = false;
         try {
             $enroll = in_array($action, ['enroll-start', 'enroll-confirm', 'activate'], true);
             if ($enroll) {
@@ -143,15 +146,18 @@ final readonly class WebTotpRecovery
                     return $this->denied();
                 }
 
+                $inlineEnrollment = $this->request->analyzeString('inlineEnrollment') === '1';
                 return match ($action) {
-                    'enroll-start' => $this->startSelfEnrollment($session, $userId),
-                    'enroll-confirm' => $this->confirmSelfEnrollment($session, $userId),
+                    'enroll-start' => $this->startSelfEnrollment($session, $userId, $inlineEnrollment),
+                    'enroll-confirm' => $this->confirmSelfEnrollment($session, $userId, $inlineEnrollment),
                     'activate' => $this->activateInactiveEnrollment($session, $userId),
                 };
             }
             $administratorAction = in_array($action, ['reset-user', 'revoke-codes', 'disable-user', 'require-user'], true);
             $disable = $action === 'disable' || $action === 'disable-user';
-            if (!$this->validPost($session->getTotpRecoveryCsrf(), $administratorAction || $disable)
+            if (!$this->validPost(
+                $session->getTotpRecoveryCsrf(), $administratorAction || $disable || $action === 'regenerate' || $inlineReplacement
+            )
                 && !($disable && $this->validPost($session->getTotpDisableCsrf(), true))
             ) {
                 return $action === 'disable' ? $this->disableError(false) : $this->denied();
@@ -172,28 +178,28 @@ final readonly class WebTotpRecovery
             $proof = $session->getTotpRecoveryProof();
             $purpose = $action === 'regenerate' ? TotpMutationPurpose::Regenerate : TotpMutationPurpose::Replace;
             if ($proof === null || !$proof->permits($userId, $binding, $purpose, time())) {
-                if (in_array($action, ['regenerate', 'start', 'confirm'], true)
-                    && str_contains($this->request->getHeader('Accept'), 'text/html')
+                if ($action === 'regenerate' || $inlineReplacement || (in_array($action, ['start', 'confirm'], true)
+                    && str_contains($this->request->getHeader('Accept'), 'text/html'))
                 ) {
                     return $this->restartManagement();
                 }
                 return $this->denied();
             }
             if ($action === 'start') {
-                $seed = $this->startCandidate($session, TotpCandidateFlow::Replace, null);
-                $this->persistSession($session);
-
-                return ActionResponse::ok('', ['seed' => $seed]);
+                return $this->startManagementSetup(
+                    $session, TotpCandidateFlow::Replace, $inlineReplacement ? 'replacementCandidate' : null,
+                );
             }
 
+            $regenerationStarted = $action === 'regenerate';
             $codes = match ($action) {
                 'regenerate' => $this->recovery->regenerate($userId, $binding, $proof),
-                'confirm' => $this->confirmReplacement($session, $userId, $binding, $proof),
+                'confirm' => $this->confirmReplacement($session, $userId, $binding, $proof, $inlineReplacement),
                 default => null,
             };
             if ($codes === null) {
                 if ($action === 'regenerate' || $action === 'confirm') {
-                    return $this->retryManagement($session, $action, $proof);
+                    return $this->retryManagement($session, $action, $proof, $inlineReplacement);
                 }
                 return $this->denied();
             }
@@ -206,13 +212,20 @@ final readonly class WebTotpRecovery
         } catch (TotpDisableException) {
             return $this->disableError($action === 'disable-user');
         } catch (Throwable) {
+            if ($regenerationStarted) {
+                return ActionResponse::error(
+                    __u('Regeneration could not be confirmed. Existing codes may no longer work. Sign in again to generate a new set.'),
+                    ['regenerationUnconfirmed' => true],
+                );
+            }
             return $action === 'disable' ? $this->disableError(false) : $this->denied();
         }
     }
 
-    private function retryManagement(Session $session, string $action, TotpMutationProof $proof): ActionResponse
+    private function retryManagement(Session $session, string $action, TotpMutationProof $proof, bool $inlineReplacement): ActionResponse
     {
-        if (!str_contains($this->request->getHeader('Accept'), 'text/html')) {
+        $html = str_contains($this->request->getHeader('Accept'), 'text/html');
+        if (!$html && !$inlineReplacement && $action !== 'regenerate') {
             return $this->denied();
         }
 
@@ -220,18 +233,25 @@ final readonly class WebTotpRecovery
         if ($this->recoverySets->currentVersion($userId) != $proof->version) {
             $session->setTotpRecoveryProof(null);
             $session->setTotpCandidate(null);
-        } elseif ($action === 'confirm' && ($candidate = $session->getTotpCandidate()) !== null
-            && $candidate->flow === TotpCandidateFlow::Replace && $candidate->marker === null
-            && $this->candidateIsCurrent($candidate)
+            return $this->restartManagement();
+        } elseif ($action === 'confirm' && ($candidate = $this->replacementCandidate($session, $inlineReplacement)) !== null
             && $proof->permits($userId, $this->binding(), TotpMutationPurpose::Replace, time())
         ) {
             return ActionResponse::error(
                 __u('Enter a new code and try again. Wait one minute if attempts are limited.'),
-                ['seed' => Base32::encodeUpperUnpadded($this->candidateSeed($candidate))],
+                $inlineReplacement ? ['retryConfirmation' => true]
+                    : ['seed' => Base32::encodeUpperUnpadded($this->candidateSeed($candidate))],
             );
         }
 
-        return $this->restartManagement();
+        return match (true) {
+            $inlineReplacement => ActionResponse::error(
+                __u('This authenticator setup is no longer current. Select Replace authenticator and scan the new QR code.'),
+                ['restartReplacement' => true],
+            ),
+            $html => $this->restartManagement(),
+            default => $this->denied(),
+        };
     }
 
     private function restartManagement(): ActionResponse
@@ -239,7 +259,7 @@ final readonly class WebTotpRecovery
         return ActionResponse::error(__u('Recovery verification failed'), ['retrySecurity' => true]);
     }
 
-    private function startSelfEnrollment(Session $session, int $userId): ActionResponse
+    private function startSelfEnrollment(Session $session, int $userId, bool $inline): ActionResponse
     {
         if ($this->recovery->resetMarker($userId) !== null || $this->recovery->hasEnrollment($userId)) {
             return $this->denied();
@@ -255,26 +275,51 @@ final readonly class WebTotpRecovery
             return ActionResponse::error(__u('Verification failed. Check your password and try again.'));
         }
 
-        $seed = $this->startCandidate(
+        return $this->startManagementSetup(
             $session,
             TotpCandidateFlow::SelfEnroll,
-            null,
-            credentialRevision: TotpMutationProof::credentialRevision($verifier),
+            $inline ? 'enrollmentCandidate' : null,
+            TotpMutationProof::credentialRevision($verifier),
         );
-        $this->persistSession($session);
-
-        return ActionResponse::ok('', ['seed' => $seed, 'enrollFlow' => true]);
     }
 
-    private function confirmSelfEnrollment(Session $session, int $userId): ActionResponse
+    private function startManagementSetup(
+        Session $session,
+        TotpCandidateFlow $flow,
+        ?string $inlineCandidateField,
+        #[\SensitiveParameter] ?string $credentialRevision = null,
+    ): ActionResponse {
+        $seed = $this->startCandidate($session, $flow, null, $credentialRevision);
+        $candidate = $session->getTotpCandidate();
+        $this->persistSession($session);
+
+        $data = ['seed' => $seed];
+        if ($flow === TotpCandidateFlow::SelfEnroll) {
+            $data['enrollFlow'] = true;
+        }
+        if ($inlineCandidateField !== null) {
+            if ($candidate === null) {
+                return $this->denied();
+            }
+            $data[$inlineCandidateField] = hash('sha256', $candidate->payload);
+        }
+
+        return ActionResponse::ok('', $data);
+    }
+
+    private function confirmSelfEnrollment(Session $session, int $userId, bool $inline): ActionResponse
     {
         $candidate = $session->getTotpCandidate();
         if ($candidate === null
             || $candidate->flow !== TotpCandidateFlow::SelfEnroll
             || $candidate->marker !== null
             || !$this->candidateIsCurrent($candidate)
+            || ($inline && !$this->matchesSetupCandidate($candidate, 'enrollmentCandidate'))
         ) {
-            return $this->denied();
+            return $inline ? ActionResponse::error(
+                __u('This authenticator setup is no longer current. Select Enable authenticator and scan the new QR code.'),
+                ['restartSetup' => true],
+            ) : $this->denied();
         }
 
         $seed = $this->candidateSeed($candidate);
@@ -291,13 +336,16 @@ final readonly class WebTotpRecovery
                 ipAddress: PeerAddress::fromRequest($this->request),
             ));
         } catch (TotpEnrollException $e) {
-            if ($e->getCode() === TotpEnrollException::INVALID_CODE
-                && str_contains($this->request->getHeader('Accept'), 'text/html')
-            ) {
-                return ActionResponse::error(
-                    $e->getMessage(),
-                    ['seed' => Base32::encodeUpperUnpadded($seed), 'enrollFlow' => true],
-                );
+            if ($e->getCode() === TotpEnrollException::INVALID_CODE) {
+                if ($inline) {
+                    return ActionResponse::error($e->getMessage(), ['retryConfirmation' => true]);
+                }
+                if (str_contains($this->request->getHeader('Accept'), 'text/html')) {
+                    return ActionResponse::error(
+                        $e->getMessage(),
+                        ['seed' => Base32::encodeUpperUnpadded($seed), 'enrollFlow' => true],
+                    );
+                }
             }
 
             return $this->denied();
@@ -884,15 +932,36 @@ final readonly class WebTotpRecovery
         return $candidate->isCurrent($this->binding(), time());
     }
 
-    /** @return list<string>|null */
-    private function confirmReplacement(Session $session, int $userId, string $binding, TotpMutationProof $proof): ?array
+    private function replacementCandidate(Session $session, bool $inlineReplacement): ?TotpCandidate
     {
         $candidate = $session->getTotpCandidate();
         if ($candidate === null
             || $candidate->flow !== TotpCandidateFlow::Replace
             || $candidate->marker !== null
             || !$this->candidateIsCurrent($candidate)
+            || ($inlineReplacement && !$this->matchesSetupCandidate($candidate, 'replacementCandidate'))
         ) {
+            return null;
+        }
+
+        return $candidate;
+    }
+
+    private function matchesSetupCandidate(#[\SensitiveParameter] TotpCandidate $candidate, string $field): bool
+    {
+        return hash_equals(hash('sha256', $candidate->payload), $this->request->analyzeString($field) ?? '');
+    }
+
+    /** @return list<string>|null */
+    private function confirmReplacement(
+        Session $session,
+        int $userId,
+        string $binding,
+        TotpMutationProof $proof,
+        bool $inlineReplacement,
+    ): ?array {
+        $candidate = $this->replacementCandidate($session, $inlineReplacement);
+        if ($candidate === null) {
             return null;
         }
 

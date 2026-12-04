@@ -1,5 +1,5 @@
 <?php
-/* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 3);
@@ -25,6 +25,7 @@ if (getenv('SP_UI_TOTP_AUTH') === '1') {
             $fixture['credentials']['demo'],
             $fixture['credentials']['restricted'],
             $fixture['trustedHttpLogout'],
+            $fixture['trustedHttpActivation'],
         ] as $candidate) {
             $expected = 'Basic ' . base64_encode($candidate['login'] . ':' . $candidate['password']);
             if (hash_equals($expected, (string)($_SERVER['HTTP_AUTHORIZATION'] ?? ''))) {

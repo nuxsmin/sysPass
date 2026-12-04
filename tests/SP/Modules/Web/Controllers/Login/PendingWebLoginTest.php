@@ -823,7 +823,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     #[TestWith([false])]
     #[TestWith([true])]
-    public function testRecoveryManagementClearsProofAndDisclosesCommittedCodesOnce(bool $browser): void
+    #[TestWith([false, true])]
+    public function testRecoveryManagementClearsProofAndDisclosesCommittedCodesOnce(bool $browser, bool $failAfterCommit = false): void
     {
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
@@ -854,16 +855,26 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
         $recovery = $this->createMock(TotpRecoveryRepository::class);
         $issued = ['v1-01-0123456789abcdef0123456789abcdef'];
-        $recovery->expects(self::once())->method('regenerate')->with(7, $binding, $proof)->willReturn($issued);
+        $handler = $failAfterCommit ? $this->sessionHandlerWithWriteFailure() : null;
+        $recovery->expects(self::once())->method('regenerate')->with(7, $binding, $proof)
+            ->willReturnCallback(static function () use ($handler, $issued): array {
+                if ($handler !== null) {
+                    $handler->throwOnSave = true;
+                }
+                return $issued;
+            });
         $state = self::createStub(WebTotpRecoveryRepository::class);
         $state->method('hasEnrollment')->willReturn(true);
         $enrollment = self::createStub(TotpEnrollmentRepository::class);
         $enrollment->method('find')->willReturn(new TotpEnrollment(7, true, 'synthetic enrolled seed'));
         $requests = $browser
             ? ['preferences', 'preferences-fallback', 'configuration', 'options', null, true, false]
-            : ['options', true, false];
+            : ['options', null, true, false, 'options-after'];
+        if ($failAfterCommit) {
+            $requests = [true];
+        }
         foreach ($requests as $firstRequest) {
-            $options = $firstRequest === 'options';
+            $options = $firstRequest === 'options' || $firstRequest === 'options-after';
             $route = match ($firstRequest) {
                 'preferences', 'preferences-fallback' => 'userSettingsManager/index',
                 'configuration' => 'configManager/index',
@@ -879,7 +890,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 self::buildRequest($isGet ? 'get' : 'post', 'index.php', $params,
                     $isGet ? [] : ['action' => 'regenerate', 'csrf' => $firstRequest === null ? 'invalid' : $token], [],
                     [
-                        'HTTP_X_CSRF' => $browser ? '' : $token,
+                        'HTTP_X_CSRF' => $browser ? '' : str_repeat('f', 64),
                         'HTTP_ACCEPT' => $browser ? 'text/html' : 'application/json',
                         'HTTP_USER_AGENT' => $agent,
                         'REMOTE_ADDR' => $address,
@@ -887,7 +898,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     ]),
                 [
                     Context::class => new Session(),
-                    SessionHandlerInterface::class => null,
+                    SessionHandlerInterface::class => $handler,
                     TotpRecoveryRepository::class => $recovery,
                     TotpEnrollmentRepository::class => $enrollment,
                     WebTotpRecoveryRepository::class => $state,
@@ -928,8 +939,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 } else {
                     $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
                     self::assertSame('OK', $body['status']);
-                    self::assertContains('regenerate', $body['data']['actions']);
-                    self::assertTrue($body['data']['usedRecoveryCode']);
+                    self::assertSame($firstRequest === 'options', in_array('regenerate', $body['data']['actions'], true));
+                    self::assertSame($firstRequest === 'options', $body['data']['usedRecoveryCode']);
+                    self::assertArrayNotHasKey('codes', $body['data']);
                 }
                 continue;
             }
@@ -950,8 +962,19 @@ final class PendingWebLoginTest extends IntegrationTestCase
             }
             $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+            self::assertSame('no-referrer', $response->headers()->get('Referrer-Policy'));
+            if ($failAfterCommit) {
+                self::assertNotNull($handler->failedId);
+                self::assertSame('ERROR', $body['status']);
+                self::assertTrue($body['data']['regenerationUnconfirmed'] ?? false);
+                self::assertArrayNotHasKey('codes', $body['data']);
+                continue;
+            }
             self::assertSame($firstRequest ? 'OK' : 'ERROR', $body['status']);
             self::assertSame($firstRequest ? $issued : null, $body['data']['codes'] ?? null);
+            if ($firstRequest === false) {
+                self::assertTrue($body['data']['retrySecurity']);
+            }
         }
     }
 
@@ -1072,6 +1095,32 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 self::assertStringContainsString('name="totpCode"', $retryBody);
                 self::assertStringNotContainsString('synthetic-invalid', $retryBody);
                 self::assertStringNotContainsString('<script', $retryBody);
+
+                $inline = $this->recoveryResponse('post', [
+                    'action' => 'start', 'csrf' => $token, 'inlineReplacement' => '1',
+                ], $reset, $dependencies);
+                $inlineData = json_decode((string)$inline->body(), true, flags: JSON_THROW_ON_ERROR)['data'];
+                self::assertSame('no-store', $inline->headers()->get('Cache-Control'));
+                self::assertSame('no-referrer', $inline->headers()->get('Referrer-Policy'));
+                self::assertArrayNotHasKey('seed', $inlineData);
+                self::assertStringStartsWith("\x89PNG", base64_decode($inlineData['qr'], true));
+                $candidate = $inlineData['replacementCandidate'];
+                $retry = $this->requestRecovery('post', [
+                    'action' => 'confirm', 'csrf' => $token, 'totpCode' => 'synthetic-invalid',
+                    'inlineReplacement' => '1', 'replacementCandidate' => $candidate,
+                ], $reset, $dependencies);
+                self::assertSame('ERROR', $retry['status']);
+                self::assertSame(['retryConfirmation' => true], $retry['data']);
+                $stale = $this->requestRecovery('post', [
+                    'action' => 'confirm', 'csrf' => $token, 'totpCode' => '123456',
+                    'inlineReplacement' => '1', 'replacementCandidate' => str_repeat('0', 64),
+                ], $reset, $dependencies);
+                self::assertSame('ERROR', $stale['status']);
+                self::assertSame(['restartReplacement' => true], $stale['data']);
+
+                // Start through the legacy JSON contract again to verify its confirmation remains compatible.
+                $start = $this->requestRecovery('post', ['action' => 'start', 'csrf' => $token], $reset, $dependencies);
+                $seed = $start['data']['seed'];
                 $confirmed = $this->requestRecovery('post', [
                     'action' => 'confirm', 'csrf' => $token, 'totpCode' => '123456',
                 ], $reset, $dependencies);
@@ -1085,6 +1134,13 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     'action' => 'regenerate', 'csrf' => $result['data']['csrf'],
                 ], $reset, $dependencies);
                 self::assertSame('ERROR', $expired['status']);
+                self::assertTrue($expired['data']['retrySecurity']);
+                $expiredReplacement = $this->requestRecovery('post', [
+                    'action' => 'confirm', 'csrf' => $result['data']['csrf'], 'totpCode' => '123456',
+                    'inlineReplacement' => '1', 'replacementCandidate' => str_repeat('0', 64),
+                ], $reset, $dependencies);
+                self::assertSame('ERROR', $expiredReplacement['status']);
+                self::assertSame(['retrySecurity' => true], $expiredReplacement['data']);
             }
         }
     }
@@ -2067,7 +2123,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
 
     #[TestWith([true])]
     #[TestWith([false])]
-    public function testSelfServiceEnrollmentRequiresHttpsCsrfPasswordAndPersistsOnce(bool $browser): void
+    #[TestWith([false, true])]
+    public function testSelfServiceEnrollmentRequiresHttpsCsrfPasswordAndPersistsOnce(bool $browser, bool $inline = false): void
     {
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
@@ -2148,6 +2205,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             'REMOTE_ADDR' => $address,
             'HTTPS' => 'on',
         ];
+        $inlineData = $inline ? ['inlineEnrollment' => '1'] : [];
 
         // 1. Discover enrollCsrf from Security tab (browser) or GET login/recovery (JSON)
         $discoverContainer = $this->buildContainer(
@@ -2195,7 +2253,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-start', 'csrf' => $enrollCsrf, 'enrollPassword' => 'wrong-password'],
+                ['action' => 'enroll-start', 'csrf' => $enrollCsrf, 'enrollPassword' => 'wrong-password'] + $inlineData,
                 [],
                 $headers,
             ),
@@ -2215,6 +2273,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         } else {
             $wrongPassJson = json_decode($wrongPassBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('ERROR', $wrongPassJson['status']);
+            self::assertNull($wrongPassJson['data']['qr'] ?? null);
         }
 
         // 3. Valid password returns QR/seed with no-store & CSP script-src 'none'
@@ -2223,7 +2282,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-start', 'csrf' => $enrollCsrf, 'enrollPassword' => 'correct-password'],
+                ['action' => 'enroll-start', 'csrf' => $enrollCsrf, 'enrollPassword' => 'correct-password'] + $inlineData,
                 [],
                 $headers,
             ),
@@ -2248,7 +2307,29 @@ final class PendingWebLoginTest extends IntegrationTestCase
         } else {
             $startJson = json_decode($startBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('OK', $startJson['status']);
-            self::assertNotEmpty($startJson['data']['seed']);
+            if ($inline) {
+                self::assertArrayNotHasKey('seed', $startJson['data']);
+                self::assertSame('no-referrer', $startResponse->headers()->get('Referrer-Policy'));
+                self::assertStringStartsWith("\x89PNG", base64_decode($startJson['data']['qr'], true));
+                $inlineData['enrollmentCandidate'] = $startJson['data']['enrollmentCandidate'];
+                self::assertMatchesRegularExpression('/\A[a-f0-9]{64}\z/', $inlineData['enrollmentCandidate']);
+                $stale = $this->requestRecovery(
+                    'post',
+                    [
+                        'action' => 'enroll-confirm',
+                        'csrf' => $enrollCsrf,
+                        'totpCode' => '123456',
+                        'inlineEnrollment' => '1',
+                        'enrollmentCandidate' => str_repeat('0', 64),
+                    ],
+                    self::createStub(TotpAdministratorReset::class),
+                    $definitions,
+                );
+                self::assertSame('ERROR', $stale['status']);
+                self::assertSame(['restartSetup' => true], $stale['data']);
+            } else {
+                self::assertNotEmpty($startJson['data']['seed']);
+            }
         }
 
         // 4. Wrong TOTP code fails and keeps candidate for retry
@@ -2257,7 +2338,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '000000'],
+                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '000000'] + $inlineData,
                 [],
                 $headers,
             ),
@@ -2277,6 +2358,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
         } else {
             $wrongCodeJson = json_decode($wrongCodeBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('ERROR', $wrongCodeJson['status']);
+            if ($inline) {
+                self::assertSame(['retryConfirmation' => true], $wrongCodeJson['data']);
+            }
         }
 
         // 5. Valid TOTP code persists enrollment, clears candidate, discloses 10 recovery codes once
@@ -2285,7 +2369,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'],
+                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData,
                 [],
                 $headers,
             ),
@@ -2317,7 +2401,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'],
+                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData,
                 [],
                 $headers,
             ),
@@ -2336,6 +2420,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         } else {
             $replayJson = json_decode($replayBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('ERROR', $replayJson['status']);
+            self::assertNull($replayJson['data']['codes'] ?? null);
         }
     }
 
@@ -2547,6 +2632,16 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $session->setSessionTimeout(600);
         $generation = bin2hex(random_bytes(16));
         $session->setTotpSessionGeneration($generation);
+        if ($browser) {
+            $now = time();
+            $session->setTotpRecoveryProof(new TotpMutationProof(
+                TotpRecoveryVersion::initial(7),
+                hash('sha256', session_id()),
+                TotpMutationPurpose::PasswordAndAuthenticator,
+                $now,
+                $now,
+            ));
+        }
         Session::close();
 
         $preservedSeed = str_repeat("\x77", 20);
@@ -2626,11 +2721,19 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if ($browser) {
             self::assertStringContainsString('name="action" value="activate"', $discoverBody);
             self::assertStringNotContainsString('name="action" value="enroll-start"', $discoverBody);
-            $csrfInput = (new Crawler($discoverBody))->filterXPath(
-                '//form[.//button[@name="action" and @value="activate"]]//input[@name="csrf"]'
-            );
+            $crawler = new Crawler($discoverBody);
+            $section = '//section[@data-totp-recovery-codes][.//button[@name="action" and @value="activate"]]';
+            self::assertCount(1, $crawler->filterXPath($section));
+            self::assertCount(1, $crawler->filterXPath($section . '//*[@data-totp-issued-codes and @hidden]'));
+            self::assertCount(0, $crawler->filterXPath($section . '//*[@data-totp-setup]'));
+            $csrfInput = $crawler->filterXPath($section . '//form//input[@name="csrf"]');
             self::assertCount(1, $csrfInput);
             $enrollCsrf = $csrfInput->attr('value');
+            $recoveryCsrf = $crawler->filterXPath(
+                '//form[.//button[@name="action" and @value="regenerate"]]//input[@name="csrf"]',
+            );
+            self::assertCount(1, $recoveryCsrf);
+            self::assertNotSame($enrollCsrf, $recoveryCsrf->attr('value'));
         } else {
             $discoverJson = json_decode($discoverBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('OK', $discoverJson['status']);
@@ -2694,6 +2797,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         } else {
             $badCodeJson = json_decode($badCodeBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('ERROR', $badCodeJson['status']);
+            self::assertSame(['enrollFlow' => true], $badCodeJson['data']);
         }
 
         // 4. Valid password + live code from preserved seed activates and discloses 10 recovery codes once
@@ -2718,6 +2822,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $activateResponse = $activateContainer->get(Response::class);
         $activateBody = (string)$activateResponse->body();
         self::assertSame('no-store', $activateResponse->headers()->get('Cache-Control'));
+        self::assertSame('no-referrer', $activateResponse->headers()->get('Referrer-Policy'));
         if ($browser) {
             self::assertSame("script-src 'none'", $activateResponse->headers()->get('Content-Security-Policy'));
             self::assertStringContainsString($issuedCodes[0], $activateBody);
@@ -2726,6 +2831,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
             $activateJson = json_decode($activateBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('OK', $activateJson['status']);
             self::assertSame($issuedCodes, $activateJson['data']['codes']);
+            self::assertArrayNotHasKey('seed', $activateJson['data']);
+            self::assertArrayNotHasKey('qr', $activateJson['data']);
         }
     }
 

@@ -95,7 +95,8 @@ AI sessions source `.ai-cli/env.sh` and run the same command through
 Run the self-service disable retry separately because it consumes the synthetic
 administrator enrollment. This checks credential dialog cleanup when its
 initiating control disappears, a rejected CSRF token, the pending state,
-duplicate-submit suppression and the sign-in redirect.
+duplicate-submit suppression and the sign-in redirect without an unload prompt
+when unsaved recovery codes were visible before disable.
 
 ```bash
 TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
@@ -197,8 +198,26 @@ the TOTP challenge. It uses an issued recovery code in a fresh session, checks
 replay denial in another session, and confirms authenticator replacement. It
 also resets the demo User and checks that primary authentication and seed
 generation leave access restricted until the new authenticator is confirmed.
-The spec checks `Cache-Control: no-store` on the recovery form responses and
-checks that revisiting issuance routes does not show issued codes again.
+The spec checks `Cache-Control: no-store` on the recovery form responses.
+It verifies that regeneration keeps the current document and Security tab,
+focuses the inline reveal, prevents duplicate submission, and shows local
+feedback for expired proof, lost responses and uncertain regeneration outcomes.
+The spec verifies that Security stays open while issuance is pending, warns
+before leaving an unsaved reveal, and clears the codes on dismissal or
+confirmed departure.
+Reloading, revisiting Security and using browser history do not show issued
+codes again. The local selection also checks that leaving the tab clears them.
+For replacement, the spec checks that Security displays the QR and confirmation
+form in place, clears the QR and entered code on cancellation or tab departure,
+and keeps the setup available for retry after a rejected code. Successful
+confirmation clears the QR and focuses the same recovery-code reveal.
+The trusted HTTP selection also enables an authenticator from Security for an
+unenrolled User. It checks wrong-password and wrong-code feedback, cancellation,
+the shared recovery-code reveal, and the refreshed Security controls after
+dismissal. A fresh sign-in then reaches the dedicated verification page.
+The same selection activates a separate User's preserved inactive enrollment.
+It checks rejected credentials and inline issuance, then signs in through the
+dedicated verification page using one of the newly issued recovery codes.
 It also checks that the challenge uses the sign-in panel and background.
 The local selection enables a factor-only challenge for ordinary sign-in.
 The local and LDAP selections use the isolated pending-key mount during

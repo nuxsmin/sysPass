@@ -17,6 +17,7 @@ export interface UiFixture {
     restricted: FixtureCredential;
   };
   trustedHttpLogout: Pick<FixtureCredential, 'login' | 'password'>;
+  trustedHttpActivation: Pick<FixtureCredential, 'login' | 'password'>;
   ids: {
     groups: { demo: number; restricted: number };
     profiles: { demo: number; restricted: number };

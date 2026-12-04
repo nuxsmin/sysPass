@@ -31,11 +31,19 @@ final readonly class TotpRecoveryPage
         ?int $userId = null,
     ): ActionResponse {
         $response->header('Cache-Control', 'no-store')->header('Referrer-Policy', 'no-referrer');
+        $data = is_array($result->extra) ? $result->extra : [];
         if (!str_contains($this->request->getHeader('Accept'), 'text/html')) {
+            foreach (['replacementCandidate', 'enrollmentCandidate'] as $field) {
+                if (isset($data[$field], $data['seed'])) {
+                    return ActionResponse::ok('', [
+                        'qr' => self::enrollmentQr($data['seed'], $userId),
+                        $field => $data[$field],
+                    ]);
+                }
+            }
             return $result;
         }
 
-        $data = is_array($result->extra) ? $result->extra : [];
         if (isset($data['retrySecurity'])) {
             $response->redirect('index.php?r=userSettingsManager/index&tab=security&recovery=retry', 303);
 

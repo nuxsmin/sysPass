@@ -41,6 +41,10 @@ sysPass.Actions = function (log) {
     const getContent = function (data, view) {
         log.info("getContent");
 
+        if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
+            return $.Deferred().promise();
+        }
+
         data.isAjax = 1;
         data.sk = sysPassApp.sk.get();
 
@@ -48,6 +52,7 @@ sysPass.Actions = function (log) {
         opts.method = "get";
         opts.type = "html";
         opts.addHistory = true;
+        opts.beforeApply = () => sysPassApp.triggers?.allowTotpDeparture?.() !== false;
         opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, data);
 
         return sysPassApp.requests.getActionCall(opts, function (response) {
@@ -1241,7 +1246,12 @@ sysPass.Actions = function (log) {
      * @type {{logout: main.logout, login: main.login, install: main.install, twofa: main.twofa}}
      */
     const main = {
-        logout: function () {
+        logout: function (forced = false) {
+            if (forced === true) {
+                sysPassApp.triggers?.clearTotpOnSessionEnd?.();
+            } else if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
+                return;
+            }
             sysPassApp.util.redirect("index.php?r=login/logout");
         },
         login: function ($obj) {

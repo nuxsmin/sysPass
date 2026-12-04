@@ -21,6 +21,10 @@
     "login": "E2E_Http_Logout",
     "password": "Synthetic-HTTP-logout-only-42"
   },
+  "trustedHttpActivation": {
+    "login": "E2E_Http_Activation",
+    "password": "Synthetic-HTTP-activation-only-42"
+  },
   "ids": {
     "groups": {
       "demo": 2,

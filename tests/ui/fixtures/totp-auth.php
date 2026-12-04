@@ -1,5 +1,5 @@
 <?php
-/* Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 declare(strict_types=1);
 
 use SP\Domain\Config\Ports\ConfigFileService;
@@ -130,19 +130,27 @@ try {
     $enrollments->create(new TotpEnrollment($fixture['ids']['users']['demo'], true, $fixture['totpSeed']));
     $enrollments->create(new TotpEnrollment($fixture['ids']['users']['restricted'], false, $fixture['totpSeed']));
     if ($provider === 'browser') {
-        $logout = $fixture['trustedHttpLogout'];
-        $logoutUserId = $container->get(UserService::class)->createWithMasterPass(
-            new User([
-                'name' => 'Synthetic HTTP logout user',
-                'login' => $logout['login'],
-                'userGroupId' => $fixture['ids']['groups']['restricted'],
-                'userProfileId' => $fixture['ids']['profiles']['restricted'],
-            ]),
-            $logout['password'],
-            $fixture['credentials']['admin']['masterPassword'],
-        );
-        if ($enrollments->find($logoutUserId) !== null) {
-            throw new RuntimeException('Synthetic HTTP logout user must be unenrolled');
+        foreach ([
+            'trustedHttpLogout' => 'Synthetic HTTP logout user',
+            'trustedHttpActivation' => 'Synthetic HTTP activation user',
+        ] as $key => $name) {
+            $credential = $fixture[$key];
+            $userId = $container->get(UserService::class)->createWithMasterPass(
+                new User([
+                    'name' => $name,
+                    'login' => $credential['login'],
+                    'userGroupId' => $fixture['ids']['groups']['restricted'],
+                    'userProfileId' => $fixture['ids']['profiles']['restricted'],
+                ]),
+                $credential['password'],
+                $fixture['credentials']['admin']['masterPassword'],
+            );
+            if ($enrollments->find($userId) !== null) {
+                throw new RuntimeException('Synthetic HTTP fixture user must start unenrolled');
+            }
+            if ($key === 'trustedHttpActivation') {
+                $enrollments->create(new TotpEnrollment($userId, false, $fixture['totpSeed']));
+            }
         }
     }
     $disable = $container->get(DbStorageHandler::class)->getConnection()

@@ -49,6 +49,7 @@ sysPass.Requests = function (sysPassApp) {
         contentType: "application/x-www-form-urlencoded; charset=UTF-8",
         timeout: 0,
         addHistory: false,
+        beforeApply: null,
         hash: "",
         useLoading: true,
         useFullLoading: false,
@@ -166,7 +167,7 @@ sysPass.Requests = function (sysPassApp) {
             && sysPassApp.actions.main
             && typeof sysPassApp.actions.main.logout === "function"
         ) {
-            sysPassApp.actions.main.logout();
+            sysPassApp.actions.main.logout(true);
         }
     };
 
@@ -231,6 +232,10 @@ sysPass.Requests = function (sysPassApp) {
                     return true;
                 }
 
+                if (typeof opts.beforeApply === "function" && !opts.beforeApply()) {
+                    return;
+                }
+
                 if (response && typeof response.status === "string") {
                     response.status = RESPONSE_STATUS_CODES[response.status] ?? response.status;
                 }
@@ -250,6 +255,10 @@ sysPass.Requests = function (sysPassApp) {
                 }
 
                 if (loggingOut || textStatus === "abort") {
+                    return;
+                }
+
+                if (opts.type === "html" && typeof opts.beforeApply === "function" && !opts.beforeApply()) {
                     return;
                 }
 

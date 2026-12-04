@@ -1,0 +1,39 @@
+<?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+
+use function SP\__;
+
+if ($showActions): ?>
+    <span hidden data-totp-departure
+          data-unsaved="<?= $escape(__('Leave Security? Any recovery codes you have not saved will be discarded.')) ?>"
+          data-pending="<?= $escape(__('Wait for the authenticator change to finish before leaving Security.')) ?>"></span>
+    <p role="alert" tabindex="-1" data-totp-recovery-error hidden
+       data-retry="<?= $escape(__('The recovery change could not be completed. Follow the available steps below.')) ?>"
+       data-discarded="<?= $escape(__('The authenticator change completed, but the new recovery codes were discarded. Sign in again to generate a new set.')) ?>"
+       data-unconfirmed="<?= $escape(__('Regeneration could not be confirmed. Existing codes may no longer work. Sign in again to generate a new set.')) ?>"
+       data-setup-unconfirmed="<?= $escape(match (true) {
+           $activation => __('Activation could not be confirmed. Sign in again to check whether the authenticator was activated.'),
+           $enrollment => __('Enrollment could not be confirmed. Sign in again to check whether the authenticator was enabled.'),
+           default => __('Replacement could not be confirmed. Try signing in with the new authenticator.'),
+       }) ?>"></p>
+    <div data-totp-issued-codes data-sensitive hidden>
+        <h4 tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></h4>
+        <p><?= $escape(__('Save these recovery codes now. Each code can be used once.')) ?></p>
+        <ul data-totp-code-list></ul>
+        <button type="button" class="mdl-button sp-btn-secondary" data-totp-codes-done><?= $escape(__('Done')) ?></button>
+    </div>
+<?php endif; ?>
+<?php if ($enrollment || $activation): ?>
+    <div data-totp-enrollment-complete hidden>
+        <p role="status" data-totp-enrollment-status
+           data-pending="<?= $escape($activation ? __('Authenticator activated. Refreshing Security…') : __('Authenticator enabled. Refreshing Security…')) ?>"
+           data-failure="<?= $escape($activation ? __('Authenticator activated. Security could not be refreshed.') : __('Authenticator enabled. Security could not be refreshed.')) ?>"></p>
+        <button type="button" class="mdl-button sp-btn-secondary" data-totp-security-refresh><?= $escape(__('Refresh Security')) ?></button>
+    </div>
+<?php endif; ?>
+    <div data-totp-sign-in<?= $showActions ? ' hidden' : '' ?>>
+        <?php if (!$enrollment && !$activation): ?>
+        <p><?= $escape(__('Sign in again and open this page within five minutes to regenerate your recovery codes.')) ?></p>
+        <?php endif; ?>
+        <p><a href="index.php?r=login/logout"><?= $escape(__('Sign in again')) ?></a></p>
+    </div>

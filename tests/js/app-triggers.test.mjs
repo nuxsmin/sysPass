@@ -7,6 +7,7 @@ globalThis.sysPass = {};
 
 const require = createRequire(import.meta.url);
 require("../../public/js/app-triggers.js");
+require("../../public/js/app-requests.js");
 
 function makeNode(tag, attrs = {}) {
     return {
@@ -212,7 +213,7 @@ test("scrolling a results table dismisses its open TOTP actions", function (t) {
     assert.equal(closed, 1);
 });
 
-test("recovery code regeneration waits for confirmation and submits the original action once", function (t) {
+test("recovery code regeneration waits for confirmation and posts asynchronously once", function (t) {
     const handlers = {};
     const body = {
         on(event, selector, handler) {
@@ -222,20 +223,26 @@ test("recovery code regeneration waits for confirmation and submits the original
         one() {}
     };
     const submitter = {
+        value: "regenerate",
         dataset: {confirm: "Existing codes become invalid", confirmTitle: "Regenerate?", confirmLabel: "Regenerate", cancel: "Cancel"},
         focus() {},
         setAttribute() {}
     };
     let pending = false;
-    let posts = 0;
+    let documentPosts = 0;
+    const requests = [];
     const progress = {textContent: ""};
+    const feedback = {hidden: true};
+    const region = {querySelector: () => feedback, closest: () => null};
     const form = {
         isConnected: true,
         dataset: {pending: "Updating"},
         hasAttribute: name => name === "data-totp-pending" && pending,
         setAttribute: () => { pending = true; },
-        querySelector: () => progress,
+        querySelector: selector => selector === "[data-totp-progress]" ? progress : feedback,
         querySelectorAll: () => [submitter],
+        getAttribute: () => "index.php?r=login/recovery",
+        closest: () => region,
         requestSubmit(button) {
             assert.equal(button, submitter);
             submit();
@@ -247,7 +254,7 @@ test("recovery code regeneration waits for confirmation and submits the original
             originalEvent: {submitter},
             preventDefault: () => { prevented = true; }
         });
-        if (!prevented) posts++;
+        if (!prevented) documentPosts++;
     }
     submitter.form = form;
 
@@ -255,10 +262,19 @@ test("recovery code regeneration waits for confirmation and submits the original
     let open = false;
     t.mock.method(globalThis, "$", () => body);
     for (const [name, value] of Object.entries({
-        document: {querySelector: () => open},
-        window: {confirm: () => assert.fail("Unexpected native confirmation")},
+        document: {querySelector: () => open, baseURI: "https://example.test/"},
+        window: {
+            confirm: () => assert.fail("Unexpected native confirmation"),
+            addEventListener() {},
+            removeEventListener() {}
+        },
         HTMLDialogElement: class { showModal() {} },
-        mdlDialog: () => ({show: options => { dialog = options; open = true; }})
+        mdlDialog: () => ({show: options => { dialog = options; open = true; }}),
+        FormData: class extends Map { constructor() { super([["csrf", "synthetic-token"]]); } },
+        sysPassApp: {requests: {
+            getRequestOpts: () => ({}),
+            getActionCall: options => requests.push(options)
+        }}
     })) {
         const previous = Object.getOwnPropertyDescriptor(globalThis, name);
         Object.defineProperty(globalThis, name, {value, configurable: true, writable: true});
@@ -268,7 +284,8 @@ test("recovery code regeneration waits for confirmation and submits the original
     submit();
     assert.equal(dialog.title, "Regenerate?");
     assert.equal(dialog.negative.title, "Cancel");
-    assert.equal(posts, 0);
+    assert.equal(documentPosts, 0);
+    assert.equal(requests.length, 0);
     open = false;
     submit();
     open = false;
@@ -276,10 +293,80 @@ test("recovery code regeneration waits for confirmation and submits the original
     assert.equal(progress.textContent, "Updating");
     submit();
     dialog.positive.onClick();
-    assert.equal(posts, 1);
+    assert.equal(documentPosts, 0);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].method, "post");
+    assert.deepEqual(requests[0].data, {csrf: "synthetic-token", action: "regenerate"});
 });
 
-test("self-service TOTP disable keeps failures in Security and follows the confirmed sign-in redirect", function (t) {
+test("activation and regeneration cannot submit concurrently from the same Security panel", function (t) {
+    let submit;
+    const body = {
+        on(event, selector, handler) {
+            if (event === "submit" && selector === "[data-totp-management]") submit = handler;
+            return this;
+        },
+        one() {}
+    };
+    const requests = [];
+    const forms = [];
+    const panel = {
+        querySelector: () => forms.find(form => form.hasAttribute("data-totp-pending")),
+        querySelectorAll: () => []
+    };
+    const section = {querySelector: () => ({}), closest: () => panel};
+    const field = () => ({value: "synthetic", closest: () => null});
+    const makeForm = () => {
+        const attrs = new Set();
+        return {
+            attrs,
+            elements: {enrollPassword: field(), totpCode: field()},
+            dataset: {pending: "Updating"},
+            getAttribute: () => "index.php?r=login/recovery",
+            hasAttribute: name => attrs.has(name),
+            setAttribute: name => attrs.add(name),
+            querySelector: () => ({}),
+            querySelectorAll: () => [],
+            closest: () => section,
+        };
+    };
+    const previous = {};
+    for (const [name, value] of Object.entries({
+        $: () => body,
+        document: {baseURI: "https://example.test/", querySelector: () => null},
+        window: {addEventListener() {}, removeEventListener() {}},
+        FormData: class extends Map { constructor() { super([["csrf", "synthetic-token"]]); } },
+        sysPassApp: {requests: {
+            getRequestOpts: () => ({}),
+            getActionCall: opts => requests.push(opts.data.action)
+        }}
+    })) {
+        previous[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+        Object.defineProperty(globalThis, name, {value, configurable: true, writable: true});
+    }
+    t.after(() => {
+        for (const [name, descriptor] of Object.entries(previous)) {
+            if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+            else delete globalThis[name];
+        }
+    });
+    globalThis.sysPass.Triggers({info() {}}).bodyHooks();
+    forms.push(makeForm(), makeForm());
+    const [activation, regeneration] = forms;
+    const post = (form, action) => submit.call(form, {
+        originalEvent: {submitter: {value: action, dataset: {}}},
+        preventDefault() {}
+    });
+    post(activation, "activate");
+    post(regeneration, "regenerate");
+    assert.deepEqual(requests, ["activate"]);
+    activation.attrs.clear();
+    post(regeneration, "regenerate");
+    post(activation, "activate");
+    assert.deepEqual(requests, ["activate", "regenerate"]);
+});
+
+test("self-service TOTP disable clears the reveal and unload guard only after confirmed success", function (t) {
     const savedFormData = globalThis.FormData;
     const savedWindow = globalThis.window;
     const savedDocument = globalThis.document;
@@ -302,6 +389,7 @@ test("self-service TOTP disable keeps failures in Security and follows the confi
     let focused = false;
     const error = {hidden: true, focus: () => { focused = true; }};
     const progress = {textContent: ""};
+    const trigger = {setAttribute() {}, removeAttribute() {}};
     const form = {
         isConnected: true,
         dataset: {pending: "Disabling", failure: "Try again"},
@@ -309,8 +397,12 @@ test("self-service TOTP disable keeps failures in Security and follows the confi
         hasAttribute: name => attributes.has(name),
         setAttribute: (name, value) => attributes.set(name, value),
         removeAttribute: name => attributes.delete(name),
-        querySelector: selector => selector === "[data-totp-disable-error]" ? error : progress,
-        querySelectorAll: () => []
+        querySelector: selector => ({
+            "[data-totp-disable-error]": error,
+            "[data-totp-progress]": progress,
+            "button[type='submit']": trigger
+        }[selector]),
+        querySelectorAll: () => [trigger]
     };
     globalThis.$ = () => body;
     globalThis.FormData = class {
@@ -320,8 +412,34 @@ test("self-service TOTP disable keeps failures in Security and follows the confi
         }
     };
     const redirects = [];
-    globalThis.window = {location: {assign: url => redirects.push(url)}};
-    globalThis.document = {baseURI: "https://example.test/"};
+    const codes = ["synthetic-recovery-code"];
+    const reveal = {hidden: false, querySelector: () => ({replaceChildren: () => { codes.length = 0; }})};
+    const signIn = {hidden: true};
+    const section = {
+        querySelector: selector => ({
+            "[data-totp-issued-codes]": reveal,
+            "[data-totp-sign-in]": signIn
+        }[selector]),
+        closest: () => null,
+        hasAttribute: () => false,
+        removeAttribute() {}
+    };
+    const listeners = new Set(["beforeunload"]);
+    globalThis.window = {
+        addEventListener: event => listeners.add(event),
+        removeEventListener: event => listeners.delete(event),
+        location: {assign(url) {
+            assert.deepEqual(codes, []);
+            assert.equal(reveal.hidden, true);
+            assert.equal(listeners.has("beforeunload"), false);
+            redirects.push(url);
+        }}
+    };
+    globalThis.document = {
+        baseURI: "https://example.test/",
+        querySelectorAll: () => [section],
+        querySelector: () => reveal.hidden ? null : section
+    };
     let finish;
     globalThis.sysPassApp = {
         requests: {
@@ -348,9 +466,69 @@ test("self-service TOTP disable keeps failures in Security and follows the confi
     assert.equal(focused, true);
     assert.equal(form.hasAttribute("data-totp-pending"), false);
     assert.deepEqual(redirects, []);
+    assert.equal(codes.length, 1);
+    assert.equal(listeners.has("beforeunload"), true);
     submit();
     finish({status: 0, data: {authenticatorDisabled: true, url: "index.php?r=login/index"}});
     assert.deepEqual(redirects, ["index.php?r=login/index"]);
+});
+
+test("Back keeps history when a delayed response is declined and consumes it when navigation applies", function (t) {
+    let back;
+    const requests = [];
+    const $ = () => ({
+        on(event, selector, handler) {
+            if (event === "click" && selector === ".btn-back") back = handler;
+            return this;
+        }
+    });
+    $.ajax = options => requests.push(options);
+    const previousDollar = globalThis.$;
+    globalThis.$ = $;
+    t.after(() => { globalThis.$ = previousDollar; });
+    const log = {info() {}};
+    const app = {
+        config: {APP_ROOT: "https://example.test"},
+        sk: {get: () => "synthetic-current-token"},
+        log,
+    };
+    const previousApp = globalThis.sysPassApp;
+    globalThis.sysPassApp = app;
+    t.after(() => { globalThis.sysPassApp = previousApp; });
+    app.requests = globalThis.sysPass.Requests(app);
+
+    let allowed = true;
+    const applied = [];
+    const previous = Object.assign(app.requests.getRequestOpts(), {
+        url: "/index.php?r=account/index",
+        method: "get",
+        type: "html",
+        hash: "accounts",
+        addHistory: true,
+        beforeApply: () => allowed,
+        callback: html => applied.push(html),
+    });
+    const current = {hash: "preferences"};
+    app.requests.history.add(previous);
+    app.requests.history.add(current);
+    globalThis.sysPass.Triggers(log).bodyHooks();
+
+    back();
+    assert.deepEqual(app.requests.history.get(), [previous, current]);
+    allowed = false;
+    requests[0].success("<main>Accounts</main>");
+    assert.deepEqual(app.requests.history.get(), [previous, current]);
+    assert.deepEqual(applied, []);
+
+    allowed = true;
+    back();
+    back();
+    requests[1].success("<main>Accounts</main>");
+    requests[2].success("<main>Stale response</main>");
+    assert.deepEqual(app.requests.history.get(), [previous]);
+    assert.deepEqual(applied, ["<main>Accounts</main>"]);
+    assert.equal(previous.addHistory, true);
+    assert.equal(previous.data, "");
 });
 
 test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/view/{id} when history is empty", function () {
@@ -389,7 +567,7 @@ test("bodyHooks .btn-back on direct-loaded editPass navigates back to account/vi
     globalThis.sysPassApp = {
         requests: {
             history: {
-                length: () => 0
+                get: () => []
             }
         },
         actions: {
