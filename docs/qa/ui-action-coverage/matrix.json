@@ -4801,7 +4801,7 @@
         "On OK, GET returned nextAction/itemId"
       ],
       "success": "200 + `OK` + `itemId` + `nextAction`; GET view",
-      "failure": null,
+      "failure": "Application ERROR or a live missing-snapshot HTTP 500 ERROR shows error feedback without success navigation. The restore control remains open and an independent read verifies the unchanged live name.",
       "cancellation": null
     },
     {
@@ -22107,9 +22107,9 @@
       "binding_id": "UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVEEDITRESTORE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "When the open history snapshot has been deleted, the rendered restore control sends the original history and account IDs and receives HTTP 500 JSON ERROR. The UI shows the returned error in an error toast, retains the history view, and skips success navigation. The live account keeps its current name.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "An authorized history view can become stale between rendering and submission. A separate intercepted HTTP 200 ERROR case exercises application-envelope handling."
     },
     {
       "id": "SCN-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK",
@@ -43549,18 +43549,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-LIVE-REJECTION"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-ACCOUNT-SAVEEDITRESTORE-BROWSER-REJECTION-LIVE-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-BROWSER-REJECTION-LIVE-RUN",
+        "EV-ACCOUNT-SAVEEDITRESTORE-BROWSER-REJECTION-SYNTHETIC-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1352639e902a2b99aae6da8a7ed88eccb0800277"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE",
@@ -53202,7 +53205,7 @@
       "id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR",
       "locator": {
         "path": "tests/ui/specs/accountEdit.write.spec.ts",
-        "line": 456
+        "line": 691
       },
       "case": "account history restore displays a synthetic error",
       "layer": "browser_wiring",
@@ -62602,7 +62605,7 @@
       "id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS",
       "locator": {
         "path": "tests/ui/specs/accountEdit.write.spec.ts",
-        "line": 571
+        "line": 584
       },
       "case": "account history restore dispatches and independently reads back the restored account",
       "layer": "browser_write",
@@ -62614,6 +62617,23 @@
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 636
+      },
+      "case": "account history restore shows a live rejection when the open snapshot has been deleted",
+      "layer": "browser_wiring",
+      "assertions": "Opens the rendered history restore control for a synthetic Account and deletes its snapshot through an authorized setup request while leaving the history view open. The unchanged binding sends exactly one real POST for the original history/account IDs. HTTP 500 ERROR produces the returned error toast, no success toast or account-view GET, and keeps the history control open. Independent authorized account reads before and after verify the same account and unchanged live name.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE, explicit accountEdit.write.spec.ts in the verified run",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -123870,6 +123890,62 @@
       "case_titles": [
         "account history restore dispatches and independently reads back the restored account"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-BROWSER-REJECTION-LIVE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "1352639e902a2b99aae6da8a7ed88eccb0800277",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 670
+      },
+      "detail": "Opens the rendered history restore control for a synthetic Account and deletes its snapshot through an authorized setup request while leaving the history view open. The unchanged binding sends exactly one real POST for the original history/account IDs. HTTP 500 ERROR produces the returned error toast, no success toast or account-view GET, and keeps the history control open. Independent authorized account reads before and after verify the same account and unchanged live name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-BROWSER-REJECTION-LIVE-RUN",
+      "type": "local_test_execution",
+      "commit": "1352639e902a2b99aae6da8a7ed88eccb0800277",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 636
+      },
+      "detail": "Retained sanitized JUnit records the exact live rejection case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account history restore shows a live rejection when the open snapshot has been deleted"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-BROWSER-REJECTION-SYNTHETIC-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "1352639e902a2b99aae6da8a7ed88eccb0800277",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 691
+      },
+      "detail": "Retained sanitized JUnit records the existing intercepted HTTP 200 ERROR case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account history restore displays a synthetic error without navigating or changing the account"
+      ]
     }
   ],
   "gaps": [
@@ -129680,16 +129756,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
     },
@@ -137333,6 +137399,55 @@
       "notes": "54 JavaScript tests passed, including the restore Action success and error regressions.",
       "artifact": null,
       "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-LIVE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 13,
+        "failed": 7,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE spec on a disposable synthetic instance. The live rejection, intercepted error and success/readback cases passed on their first attempts. Seven unchanged Account File cases failed during fixture cleanup, where the direct cleanup requests receive HTTP 403. All 357 harness tests passed. Verified removal of the run directory, containers, network and database volume.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7YLBYT-20261204T175304Z/run-summary.json",
+      "commit": "1352639e902a2b99aae6da8a7ed88eccb0800277",
+      "external_run_id": "sp-ui-smoke.7YLBYT-20261204T175304Z",
+      "artifact_sha256": "42147f668c40c45c2d34fdac00cb78752d91de2d6e9e3ca48168db1072e11115",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7YLBYT-20261204T175304Z/junit.xml",
+      "case_artifact_sha256": "7760f86a71ebf36bbf5d9279e1148b75305cfb87c3dfbd7c8c14af55c000c803"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-UI-REJECTION-TYPECHECK",
+      "command": "npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "UI TypeScript check completed with no errors.",
+      "artifact": null,
+      "commit": "1352639e902a2b99aae6da8a7ed88eccb0800277"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-UI-REJECTION-JS-REGRESSION",
+      "command": "node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "54 JavaScript tests passed, including the restore Action success and error regressions.",
+      "artifact": null,
+      "commit": "1352639e902a2b99aae6da8a7ed88eccb0800277"
     }
   ],
   "unmapped_routes": [

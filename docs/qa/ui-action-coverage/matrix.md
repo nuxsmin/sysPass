@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 561 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 562 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 356 | 1194 | 29.8% | 356 | 342 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| Execution-verified requirements | 354 | 1194 | 29.6% | 356 | 342 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| module / accounts | 119 | 229 | 52.0% | 119 | 55 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
+| All requirements | 357 | 1194 | 29.9% | 357 | 341 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| Execution-verified requirements | 355 | 1194 | 29.7% | 357 | 341 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| module / accounts | 120 | 229 | 52.4% | 120 | 54 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 193 | 685 | 28.2% | 193 | 172 | 0 | 278 | 42 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -47,10 +47,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 271 | 689 | 39.3% | 271 | 155 | 2 | 218 | 43 | 0 | 0 | 52 | 0 |
+| priority / P1 | 272 | 689 | 39.5% | 272 | 154 | 2 | 218 | 43 | 0 | 0 | 52 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 145 | 423 | 34.3% | 145 | 33 | 2 | 182 | 61 | 0 | 62 | 30 | 0 |
+| testing_layer / browser_wiring | 146 | 423 | 34.5% | 146 | 32 | 2 | 182 | 61 | 0 | 62 | 30 | 0 |
 | testing_layer / browser_write | 33 | 72 | 45.8% | 33 | 5 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 29 | 70 | 41.4% | 29 | 27 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 29 | 70 | 41.4% | 29 | 12 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 33 | 72 | 45.8% | 33 | 5 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 60 | 331 | 18.1% | 60 | 55 | 0 | 108 | 108 | 0 | 31 | 26 | 0 |
+| scenario_type / rejection | 61 | 331 | 18.4% | 61 | 54 | 0 | 108 | 108 | 0 | 31 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | php_http / success | 27 | 154 | 17.5% | 27 | 123 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 25 | 154 | 16.2% | 25 | 47 | 0 | 28 | 54 | 0 | 0 | 7 | 0 |
 | browser_wiring / success | 44 | 178 | 24.7% | 44 | 23 | 2 | 102 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 35 | 177 | 19.8% | 35 | 8 | 0 | 80 | 54 | 0 | 31 | 9 | 0 |
+| browser_wiring / rejection | 36 | 177 | 20.3% | 36 | 7 | 0 | 80 | 54 | 0 | 31 | 9 | 0 |
 
 ## Execution status by testing layer
 
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 227 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 223 | 223 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 41 | 233 | Catalogued bindings including excluded/background scope |
+| Full contract | 42 | 233 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -178,7 +178,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-DELETE | accounts | UI-ACC-DELETE-B-DETAIL · .item-actions [data-onclick="account/delete"] | ACT-POST-ACCOUNT-SAVEDELETE | covered | covered | covered | covered | covered | P0 |  |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-EDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-GET-ACCOUNT-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-ACCOUNT-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDITPASS-AUTHORIZATION-PHP-HTTP |
 | UI-ACC-EDIT-PASS | accounts | UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS · `.item-actions [data-onclick="account/editPass"]`; `#frmEditPass` submit | ACT-POST-ACCOUNT-SAVEEDITPASS | covered | covered | covered | covered | covered | P1 |  |
-| UI-ACC-HISTORY-RESTORE | accounts | UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE · `.item-actions [data-onclick="account/saveEditRestore"]` | ACT-POST-ACCOUNT-SAVEEDITRESTORE | covered | covered | covered | partial | partial | P1 | GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING |
+| UI-ACC-HISTORY-RESTORE | accounts | UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE · `.item-actions [data-onclick="account/saveEditRestore"]` | ACT-POST-ACCOUNT-SAVEEDITRESTORE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [row context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [selection context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-COPY · `.item-actions [data-onclick="account/copy"]`; `#frmAccount` submit | ACT-GET-ACCOUNT-COPY | partial | missing / undefined | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING |
@@ -389,7 +389,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-PASSWORD-EDIT-DISPLAYS-A-SYNTHETIC-ERROR | [tests/ui/specs/accountEdit.write.spec.ts:546](../../../tests/ui/specs/accountEdit.write.spec.ts#L546) | WRITE | Intercepted error verifies form dispatch, error display and no next navigation. No independent password read. |
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR | [tests/ui/specs/accountEdit.write.spec.ts:390](../../../tests/ui/specs/accountEdit.write.spec.ts#L390) | WRITE | Intercepted error checks source suffix, no navigation and independent search for absent proposed copy. The test clicks the rendered copy entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. |
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-MODIFICATION-REQUEST-DISPLAYS-A-SYNTHETIC-ERROR | [tests/ui/specs/accountEdit.write.spec.ts:320](../../../tests/ui/specs/accountEdit.write.spec.ts#L320) | WRITE | Intercepted error through restricted control; no navigation and no matching description in bounded admin notification read. The test clicks the rendered modification request entry control and verifies the opened form and its save-route attribute before the synthetic save rejection. Additional open-path request/response details remain to be asserted. |
-| TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR | [tests/ui/specs/accountEdit.write.spec.ts:456](../../../tests/ui/specs/accountEdit.write.spec.ts#L456) | WRITE | Intercepted error, no navigation, independently checks unchanged name. |
+| TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-HISTORY-RESTORE-DISPLAYS-A-SYNTHETIC-ERROR | [tests/ui/specs/accountEdit.write.spec.ts:691](../../../tests/ui/specs/accountEdit.write.spec.ts#L691) | WRITE | Intercepted error, no navigation, independently checks unchanged name. |
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-DISPATCHES-AND-PERSISTS | [tests/ui/specs/accountEdit.write.spec.ts:45](../../../tests/ui/specs/accountEdit.write.spec.ts#L45) | WRITE | Actual multipart upload returns OK, success toast, list reload and independent file-list read. |
 | TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-DELETE-DISPATCHES-AND-REMOVES | [tests/ui/specs/accountEdit.write.spec.ts:118](../../../tests/ui/specs/accountEdit.write.spec.ts#L118) | WRITE | Confirm the rendered file delete and dispatch GET accountFile/delete/{fileId}. Verify HTTP 200 with JSON OK and description File deleted, a visible success toast matching the returned description, and reload of the same account file list with the target file absent. An independent account file list also confirms the file is absent. |
 | TEST-ADMINNAVIGATION-WIRING-SPEC-TS-ACCESSMANAGER-INDEX | [tests/ui/specs/adminNavigation.wiring.spec.ts:11](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L11) | WIRING | Clicks entry selector, asserts one matching GET, HTTP 200 and route-specific content. |
@@ -922,7 +922,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNT-SAVEEDITPASS-REJECTION-HTTP | [tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php:770](../../../tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php#L770) | PHPUnit modules integration, AccountDbIntegrationTest | POST with mismatched synthetic fields reaches the real AccountForm and returns HTTP 400 with ERROR, Passwords do not match, and null data. Independent SQL snapshots confirm the Account and related rows are unchanged. |
 | TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-SESSION-TOKEN | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php:454](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php#L454) | PHPUnit modules integration, AccountHistoryDbIntegrationTest | The POST targets an actual snapshot and an editable Account. Anonymous and incomplete sessions return the exact HTTP 200 session error. Missing and mismatched CSRF tokens return the exact HTTP 500 invalid-token envelope. Independent SQL snapshots show that the Account and related state are unchanged. |
 | TEST-ACCOUNT-SAVEEDITRESTORE-HTTP-CLIENT | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php:922](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php#L922) | PHPUnit modules integration, AccountHistoryDbIntegrationTest | An authorized owner attempts to restore a corresponding snapshot whose Client is ineligible. Asserts HTTP 400 and the exact ERROR envelope with description A client is needed and null data. Independent SQL verifies unchanged Account and related state. |
-| TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS | [tests/ui/specs/accountEdit.write.spec.ts:571](../../../tests/ui/specs/accountEdit.write.spec.ts#L571) | WRITE, explicit accountEdit.write.spec.ts in the verified run | Clicks the rendered history restore control carrying the synthetic history and Account IDs. Asserts exactly one form-encoded POST carrying both IDs in the route and a nonempty X-CSRF header, HTTP 200 OK with matching itemId and nextAction, the returned message in a success toast, and the GET and rendered Account view. Independent authorized Account GETs before and after the restore check the same Account ID and show the name changing from its current value back to the snapshot value. The read uses a separate request from the automatic follow-up GET. |
+| TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS | [tests/ui/specs/accountEdit.write.spec.ts:584](../../../tests/ui/specs/accountEdit.write.spec.ts#L584) | WRITE, explicit accountEdit.write.spec.ts in the verified run | Clicks the rendered history restore control carrying the synthetic history and Account IDs. Asserts exactly one form-encoded POST carrying both IDs in the route and a nonempty X-CSRF header, HTTP 200 OK with matching itemId and nextAction, the returned message in a success toast, and the GET and rendered Account view. Independent authorized Account GETs before and after the restore check the same Account ID and show the name changing from its current value back to the snapshot value. The read uses a separate request from the automatic follow-up GET. |
+| TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-LIVE-REJECTION | [tests/ui/specs/accountEdit.write.spec.ts:636](../../../tests/ui/specs/accountEdit.write.spec.ts#L636) | WRITE, explicit accountEdit.write.spec.ts in the verified run | Opens the rendered history restore control for a synthetic Account and deletes its snapshot through an authorized setup request while leaving the history view open. The unchanged binding sends exactly one real POST for the original history/account IDs. HTTP 500 ERROR produces the returned error toast, no success toast or account-view GET, and keeps the history control open. Independent authorized account reads before and after verify the same account and unchanged live name. |
 
 ## Execution
 
@@ -1086,6 +1087,9 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.Iz2gkn-20261204T174546Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 12, 'failed': 7, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Iz2gkn-20261204T174546Z/run-summary.json | Explicit reporting-only WRITE spec on a disposable synthetic instance. All 357 harness tests passed. Both restore browser cases passed on their first attempt. The new assertion checks the active X-CSRF header. The aggregate failed because seven unchanged Account File cases encountered HTTP 403 in fixture cleanup. Verified removal of the run directory, containers, network and database volume. |
 | RUN-ACCOUNT-SAVEEDITRESTORE-UI-TYPECHECK | `npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript compilation of the UI harness and modified spec completed with no errors. |
 | RUN-ACCOUNT-SAVEEDITRESTORE-JS-REGRESSION | `node tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 54, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 54 JavaScript tests passed, including the restore Action success and error regressions. |
+| sp-ui-smoke.7YLBYT-20261204T175304Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 13, 'failed': 7, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.7YLBYT-20261204T175304Z/run-summary.json | Explicit reporting-only WRITE spec on a disposable synthetic instance. The live rejection, intercepted error and success/readback cases passed on their first attempts. Seven unchanged Account File cases failed during fixture cleanup, where the direct cleanup requests receive HTTP 403. All 357 harness tests passed. Verified removal of the run directory, containers, network and database volume. |
+| RUN-ACCOUNT-SAVEEDITRESTORE-UI-REJECTION-TYPECHECK | `npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | UI TypeScript check completed with no errors. |
+| RUN-ACCOUNT-SAVEEDITRESTORE-UI-REJECTION-JS-REGRESSION | `node tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 54, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 54 JavaScript tests passed, including the restore Action success and error regressions. |
 
 ## Blockers and limits
 

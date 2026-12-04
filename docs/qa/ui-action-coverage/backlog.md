@@ -1361,19 +1361,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for account/saveEditRestore
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/requestAccess
 
 Resolve the exact missing evidence described for this scenario.

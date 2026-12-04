@@ -559,13 +559,26 @@ async function openSyntheticAccountHistory(
   await expect(control).toHaveAttribute('data-action-route', 'account/saveEditRestore');
   await expect(control).toHaveAttribute('data-history-id', historyId!);
   await expect(control).toHaveAttribute('data-item-id', String(id));
-  return { id, historicalName, currentName, control, restoreRoute: `account/saveEditRestore/${historyId}/${id}` };
+  return { id, historyId, historicalName, currentName, control, restoreRoute: `account/saveEditRestore/${historyId}/${id}` };
 }
 
 function matchesRestore(request: PlaywrightRequest, restoreRoute: string): boolean {
   return request.method() === 'POST'
     && new URL(request.url()).pathname === '/index.php'
     && new URLSearchParams(request.postData() ?? '').get('r') === restoreRoute;
+}
+
+async function readAccountName(page: Page, id: number) {
+  const response = await page.request.get('/index.php', { params: { r: `account/view/${id}` } });
+  expect(response.status()).toBe(200);
+  return page.evaluate((markup) => {
+    const document = new DOMParser().parseFromString(markup, 'text/html');
+    const form = document.querySelector('#frmAccount');
+    return {
+      id: form?.getAttribute('data-item-id'),
+      name: form?.querySelector<HTMLInputElement>('#name')?.value,
+    };
+  }, await response.text());
 }
 
 test('account history restore dispatches and independently reads back the restored account', async ({
@@ -576,20 +589,8 @@ test('account history restore dispatches and independently reads back the restor
   try {
     const { id, historicalName, currentName, control, restoreRoute } = await openSyntheticAccountHistory(page, tracker, session);
     const viewRoute = `account/view/${id}`;
-    const readAccount = async () => {
-      const response = await page.request.get('/index.php', { params: { r: viewRoute } });
-      expect(response.status()).toBe(200);
-      return page.evaluate((markup) => {
-        const document = new DOMParser().parseFromString(markup, 'text/html');
-        const form = document.querySelector('#frmAccount');
-        return {
-          id: form?.getAttribute('data-item-id'),
-          name: form?.querySelector<HTMLInputElement>('#name')?.value,
-        };
-      }, await response.text());
-    };
 
-    expect(await readAccount()).toEqual({ id: String(id), name: currentName });
+    expect(await readAccountName(page, id)).toEqual({ id: String(id), name: currentName });
     expect(currentName).not.toBe(historicalName);
 
     const successToast = page.locator('#toast-container .toast-success .toast-message');
@@ -626,7 +627,62 @@ test('account history restore dispatches and independently reads back the restor
     await tracker.waitForQuiet(since);
     expect(restoreRequests).toHaveLength(1);
 
-    expect(await readAccount()).toEqual({ id: String(id), name: historicalName });
+    expect(await readAccountName(page, id)).toEqual({ id: String(id), name: historicalName });
+  } finally {
+    tracker.dispose();
+  }
+});
+
+test('account history restore shows a live rejection when the open snapshot has been deleted', async ({
+  sessionPage: { page, context, session },
+}) => {
+  test.setTimeout(90_000);
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    const { id, historyId, currentName, control, restoreRoute } = await openSyntheticAccountHistory(page, tracker, session);
+    const before = { id: String(id), name: currentName };
+    expect(await readAccountName(page, id)).toEqual(before);
+
+    // Leave the rendered restore control open while the disposable history row is removed.
+    const csrf = await page.evaluate(() => (0, eval)('sysPassApp').config.CSRF as string);
+    expect(Boolean(csrf)).toBe(true);
+    const deleted = await page.request.get('/index.php', {
+      params: { r: `accountHistoryManager/delete/${historyId}`, isAjax: '1' },
+      headers: { 'X-CSRF': csrf },
+    }).catch(() => {
+      throw new Error('Deleting the disposable snapshot failed');
+    });
+    expect(deleted.status()).toBe(200);
+    expect((await deleted.json()).status).toBe('OK');
+
+    const viewRoute = `account/view/${id}`;
+    const errorToast = page.locator('#toast-container .toast-error .toast-message');
+    const successToast = page.locator('#toast-container .toast-success');
+    await expect(errorToast).toHaveCount(0);
+    await expect(successToast).toHaveCount(0);
+    let restores = 0;
+    let navigations = 0;
+    page.on('request', (request) => {
+      if (matchesRestore(request, restoreRoute)) restores++;
+      if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === viewRoute) navigations++;
+    });
+
+    const rejection = page.waitForResponse((response) => matchesRestore(response.request(), restoreRoute));
+    const since = Date.now();
+    await control.click();
+    const response = await rejection;
+    expect(response.status()).toBe(500);
+    expect(Boolean(response.request().headers()['x-csrf'])).toBe(true);
+    const envelope = await response.json();
+    expect(envelope).toEqual({ status: 'ERROR', description: expect.any(String), data: null });
+    expect(envelope.description).not.toBe('');
+    await expect(errorToast).toContainText(envelope.description);
+    await tracker.waitForQuiet(since);
+    expect(restores).toBe(1);
+    expect(navigations).toBe(0);
+    await expect(successToast).toHaveCount(0);
+    await expect(control).toHaveAttribute('data-history-id', String(historyId));
+    expect(await readAccountName(page, id)).toEqual(before);
   } finally {
     tracker.dispose();
   }
