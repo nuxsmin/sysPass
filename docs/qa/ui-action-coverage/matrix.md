@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 367 | 1194 | 30.7% | 367 | 331 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| Execution-verified requirements | 365 | 1194 | 30.6% | 367 | 331 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
-| module / accounts | 130 | 229 | 56.8% | 130 | 44 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
+| All requirements | 369 | 1194 | 30.9% | 369 | 329 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| Execution-verified requirements | 367 | 1194 | 30.7% | 369 | 329 | 2 | 374 | 120 | 0 | 79 | 84 | 0 |
+| module / accounts | 132 | 229 | 57.6% | 132 | 42 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 193 | 685 | 28.2% | 193 | 172 | 0 | 278 | 42 | 0 | 37 | 57 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -48,9 +48,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 279 | 689 | 40.5% | 279 | 147 | 2 | 218 | 43 | 0 | 0 | 52 | 0 |
-| priority / P2 | 22 | 223 | 9.9% | 22 | 71 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
+| priority / P2 | 24 | 223 | 10.8% | 24 | 69 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 149 | 423 | 35.2% | 149 | 29 | 2 | 182 | 61 | 0 | 62 | 30 | 0 |
+| testing_layer / browser_wiring | 151 | 423 | 35.7% | 151 | 27 | 2 | 182 | 61 | 0 | 62 | 30 | 0 |
 | testing_layer / browser_write | 34 | 72 | 47.2% | 34 | 4 | 0 | 34 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,14 +87,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 75 | 342 | 21.9% | 75 | 149 | 2 | 109 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 77 | 342 | 22.5% | 77 | 147 | 2 | 109 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 29 | 154 | 18.8% | 29 | 121 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 27 | 154 | 17.5% | 27 | 45 | 0 | 28 | 54 | 0 | 0 | 7 | 0 |
-| browser_wiring / success | 45 | 178 | 25.3% | 45 | 22 | 2 | 102 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 47 | 178 | 26.4% | 47 | 20 | 2 | 102 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 37 | 177 | 20.9% | 37 | 6 | 0 | 80 | 54 | 0 | 31 | 9 | 0 |
 
 ## Execution status by testing layer
@@ -161,8 +161,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-VIEW | accounts | UI-ACC-VIEW-B-ACCOUNT-VIEW · `#search-rows [data-onclick="account/view"]` | ACT-GET-ACCOUNT-VIEW | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-VIEW-B-ACCOUNT-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-VIEW-B-ACCOUNT-VIEW-REJECTION-BROWSER-WIRING |
 | UI-ACC-EDIT-OPEN | accounts | UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT · `.item-actions [data-onclick="account/edit"]` | ACT-GET-ACCOUNT-EDIT | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-EDIT-OPEN-B-ACCOUNT-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ACC-HISTORY-OPEN | accounts | UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY · history selector `data-action-route="account/viewHistory"` | ACT-GET-ACCOUNT-VIEWHISTORY | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNT-VIEWHISTORY-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEWHISTORY-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-VIEWHISTORY-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-REJECTION-BROWSER-WIRING |
-| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-VIEW · #list-account-files on account view | ACT-GET-ACCOUNTFILE-LIST | covered | covered | partial | partial | partial | P2 | GAP-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING |
-| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-EDIT · #list-account-files on edit | ACT-GET-ACCOUNTFILE-LIST | covered | covered | partial | partial | partial | P2 | GAP-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING |
+| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-VIEW · #list-account-files on account view | ACT-GET-ACCOUNTFILE-LIST | covered | covered | covered | partial | partial | P2 | GAP-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING |
+| UI-ACC-FILES-LIST | accounts | UI-ACC-FILES-LIST-B-EDIT · #list-account-files on edit | ACT-GET-ACCOUNTFILE-LIST | covered | covered | covered | partial | partial | P2 | GAP-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-VIEW | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-VIEW-REJECTION-BROWSER-WIRING |
 | UI-ACC-FILE-VIEW-DOWNLOAD | accounts | UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD · `.list-actions [data-onclick="file/view"]`, `[data-onclick="file/download"]` | ACT-GET-ACCOUNTFILE-DOWNLOAD | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-DOWNLOAD-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-SUCCESS-BROWSER-WIRING GAP-UI-ACC-FILE-VIEW-DOWNLOAD-B-ACCOUNTFILE-DOWNLOAD-REJECTION-BROWSER-WIRING |
 | UI-ACC-PUBLIC-LINK | accounts | UI-ACC-PUBLIC-LINK-B-PUBLICLINK-SAVECREATEFROMACCOUNT · `.item-actions [data-onclick="link/save"]`, `link/delete`, `link/refresh` | ACT-GET-PUBLICLINK-SAVECREATEFROMACCOUNT | covered | covered | excluded | excluded | covered | P3 |  |
@@ -397,7 +397,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ADMINNAVIGATION-WIRING-SPEC-TS-SECURITYMANAGER-INDEX | [tests/ui/specs/adminNavigation.wiring.spec.ts:11](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L11) | WIRING | Clicks entry selector, asserts one matching GET, HTTP 200 and route-specific content. |
 | TEST-ADMINNAVIGATION-WIRING-SPEC-TS-PLUGIN-INDEX | [tests/ui/specs/adminNavigation.wiring.spec.ts:11](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L11) | WIRING | Clicks entry selector, asserts one matching GET, HTTP 200 and route-specific content. |
 | TEST-ADMINNAVIGATION-WIRING-SPEC-TS-CONFIGMANAGER-INDEX | [tests/ui/specs/adminNavigation.wiring.spec.ts:11](../../../tests/ui/specs/adminNavigation.wiring.spec.ts#L11) | WIRING | Clicks entry selector, asserts one matching GET, HTTP 200 and route-specific content. |
-| TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST | [tests/ui/specs/accountListFiles.write.spec.ts:73](../../../tests/ui/specs/accountListFiles.write.spec.ts#L73) | WRITE | Checks list responses and seeded file rendering in view and edit contexts; automatic initialization. |
+| TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST | [tests/ui/specs/accountListFiles.write.spec.ts:73](../../../tests/ui/specs/accountListFiles.write.spec.ts#L73) | WRITE | Clicks the rendered account/view action for the seeded Child Account. The file-list binding initializes a GET to accountFile/list with the exact fixture Account ID and del=0. Asserts HTTP 200, the seeded filename in #list-account-files, no rendered file-delete control and no list error. Clicks the rendered account/edit action on the same Account. Its file-list binding initializes a GET to the exact accountFile/list route with del=1. Asserts HTTP 200, the seeded filename, one rendered file-delete control and no list error in #list-account-files. |
 | TEST-APP-ACTIONS-TEST-MJS-ACCOUNT-SEARCH-REPORTS-AN-ERROR-ENVELOPE-WITH-NULL-DATA-ONCE | [tests/js/app-actions.test.mjs:310](../../../tests/js/app-actions.test.mjs#L310) | npm run test:js | Fakes ERROR, checks one message and no results clearing or injection. |
 | TEST-APP-ACTIONS-TEST-MJS-ACCOUNT-SEARCH-RENDERS-SUCCESSFUL-RESULTS | [tests/js/app-actions.test.mjs:326](../../../tests/js/app-actions.test.mjs#L326) | npm run test:js | Fakes OK; checks results are replaced and no error message. |
 | TEST-APP-ACTIONS-TEST-MJS-ACCOUNT-PAGER-SENDS-THE-REQUESTED-OFFSET-AND-PRESERVES-THE-ACTIVE-SORT | [tests/js/app-actions.test.mjs:282](../../../tests/js/app-actions.test.mjs#L282) | npm run test:js | Direct handler invocation checks offset and retained sort fields. |
@@ -1109,6 +1109,8 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ACCOUNTFILE-LIST-HTTP-LINT-FIXTURE | `.ai-cli/bin/ai-run --log -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'files'} | .ai-cli/logs/20261204T183619Z-php-OxpxhX.log | No syntax errors detected. |
 | RUN-ACCOUNTFILE-LIST-HTTP-LINT-CONTROLLER | `.ai-cli/bin/ai-run --log -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AccountFile/AccountFileTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'files'} | .ai-cli/logs/20261204T183620Z-php-YGjcoO.log | No syntax errors detected. |
 | RUN-ACCOUNTFILE-LIST-HTTP-REGRESSION | `.ai-cli/bin/ai-run --log -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountFile` | passed | 0 | {'passed': 67, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T183620Z-php-RpXmKg.log | 67 tests, 622 assertions, 67 PHPUnit notices and 0 skips. Used the approved disposable MariaDB 10.3.39 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306, DB_NAME=syspass and DB_USER=root, DB_SOCKET unset and a synthetic DB_PASS. The container was removed afterward. |
+| sp-ui-smoke.wiHgSg-20261204T185233Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountListFiles.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --log --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 9, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.wiHgSg-20261204T185233Z/run-summary.json | Explicit reporting-only WRITE spec on a disposable synthetic instance. Both rendered file-list success bindings passed in the same case on its first attempt. All 357 harness unit tests passed. Verified removal of the run directory, containers, network and database volume. |
+| RUN-ACCOUNT-FILE-LIST-EDIT-VIEW-JS-REGRESSION | `node tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 54, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 54 JavaScript Action tests passed, including the shared account.listFiles response handling cases. |
 
 ## Blockers and limits
 

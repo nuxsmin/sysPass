@@ -4695,19 +4695,6 @@ This context asserts narrower intercepted failure feedback and preservation of t
 - Blockers — —
 - Acceptance — This context asserts narrower intercepted failure feedback and preservation of the surrounding account page; generalized or live rejection is separate. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-FILES-LIST-B-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/list
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FILES-LIST-B-EDIT
-- Traceability — REQ-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/ListController.php, public/js/app-actions.js, public/js/app-triggers.js, tests/ui/specs/accountListFiles.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-FILES-LIST-B-VIEW-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFile/list
 
 Resolve the exact missing evidence described for this scenario.
@@ -4720,19 +4707,6 @@ This context asserts narrower intercepted failure feedback and preservation of t
 - Sources — app/modules/web/Controllers/AccountFile/ListController.php, public/js/app-actions.js, public/js/app-triggers.js, tests/ui/specs/accountListFiles.write.spec.ts
 - Blockers — —
 - Acceptance — This context asserts narrower intercepted failure feedback and preservation of the surrounding account page; generalized or live rejection is separate. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-FILES-LIST-B-VIEW-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountFile/list
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-FILES-LIST-B-VIEW
-- Traceability — REQ-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/ListController.php, public/js/app-actions.js, public/js/app-triggers.js, tests/ui/specs/accountListFiles.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-HISTORY-OPEN-B-ACCOUNT-VIEWHISTORY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/viewHistory
 

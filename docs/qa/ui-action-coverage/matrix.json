@@ -42823,18 +42823,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST",
-        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST-CURRENT"
+        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST-CURRENT",
+        "EV-ACCOUNT-FILE-LIST-VIEW-BROWSER-SUCCESS-REVIEWED",
+        "EV-ACCOUNT-FILE-LIST-VIEW-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "6cc95270e8a71312f2e7d943def6886153605b2d"
     },
     {
       "id": "REQ-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING",
@@ -42861,18 +42862,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST",
-        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST-CURRENT"
+        "EV-TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST-CURRENT",
+        "EV-ACCOUNT-FILE-LIST-EDIT-BROWSER-SUCCESS-REVIEWED",
+        "EV-ACCOUNT-FILE-LIST-EDIT-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "6cc95270e8a71312f2e7d943def6886153605b2d"
     },
     {
       "id": "REQ-UI-ACC-FILES-LIST-B-EDIT-REJECTION-BROWSER-WIRING",
@@ -53383,7 +53385,7 @@
       },
       "case": "accountFile/list loads the seeded file list",
       "layer": "browser_wiring",
-      "assertions": "Checks list responses and seeded file rendering in view and edit contexts; automatic initialization.",
+      "assertions": "Clicks the rendered account/view action for the seeded Child Account. The file-list binding initializes a GET to accountFile/list with the exact fixture Account ID and del=0. Asserts HTTP 200, the seeded filename in #list-account-files, no rendered file-delete control and no list error. Clicks the rendered account/edit action on the same Account. Its file-list binding initializes a GET to the exact accountFile/list route with del=1. Asserts HTTP 200, the seeded filename, one rendered file-delete control and no list error in #list-account-files.",
       "mocking": null,
       "real_persistence": false,
       "independent_read_back": false,
@@ -124716,6 +124718,78 @@
       "case_titles": [
         "authorizedOwnerReadsAndDeletesOwnFilesButNotOthers"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-VIEW-BROWSER-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "6cc95270e8a71312f2e7d943def6886153605b2d",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 83
+      },
+      "detail": "Clicks the rendered account/view action for the seeded Child Account. The file-list binding initializes a GET to accountFile/list with the exact fixture Account ID and del=0. Asserts HTTP 200, the seeded filename in #list-account-files, no rendered file-delete control and no list error.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-VIEW-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "6cc95270e8a71312f2e7d943def6886153605b2d",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-LIST-EDIT-VIEW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 73
+      },
+      "detail": "Retained JUnit records the exact case covering both rendered contexts as passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountFile/list loads the seeded file list on account/view and account/edit"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-EDIT-BROWSER-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "6cc95270e8a71312f2e7d943def6886153605b2d",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 103
+      },
+      "detail": "Clicks the rendered account/edit action on the same Account. Its file-list binding initializes a GET to the exact accountFile/list route with del=1. Asserts HTTP 200, the seeded filename, one rendered file-delete control and no list error in #list-account-files.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-LIST-EDIT-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "6cc95270e8a71312f2e7d943def6886153605b2d",
+      "test_id": "TEST-ACCOUNTLISTFILES-WRITE-SPEC-TS-ACCOUNTFILE-LIST-LOADS-THE-SEEDED-FILE-LIST",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-LIST-EDIT-VIEW-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountListFiles.write.spec.ts",
+        "line": 73
+      },
+      "detail": "Retained JUnit records the exact case covering both rendered contexts as passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountFile/list loads the seeded file list on account/view and account/edit"
+      ]
     }
   ],
   "gaps": [
@@ -130380,32 +130454,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILES-LIST-B-VIEW-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-FILES-LIST-B-VIEW-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "This context asserts narrower intercepted failure feedback and preservation of the surrounding account page; generalized or live rejection is separate.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILES-LIST-B-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
     },
@@ -138357,6 +138411,40 @@
       "artifact": ".ai-cli/logs/20261204T183620Z-php-RpXmKg.log",
       "artifact_sha256": "c60f6ddc1447996f5f9a09644abe8d2f49154d4f5c968fdfae6d3d19fc301ff3",
       "commit": "908ba893f804fd2b5b229c5de8f166979c954cd1"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-FILE-LIST-EDIT-VIEW-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountListFiles.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --log --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE spec on a disposable synthetic instance. Both rendered file-list success bindings passed in the same case on its first attempt. All 357 harness unit tests passed. Verified removal of the run directory, containers, network and database volume.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.wiHgSg-20261204T185233Z/run-summary.json",
+      "commit": "6cc95270e8a71312f2e7d943def6886153605b2d",
+      "external_run_id": "sp-ui-smoke.wiHgSg-20261204T185233Z",
+      "artifact_sha256": "0ff132612f0c0379a014514e2ff84e092dc102c1a8ca0d6abd7dd47bebbbd7e4",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.wiHgSg-20261204T185233Z/junit.xml",
+      "case_artifact_sha256": "90fb4e8c80fe1ef7a27529b14b2fde10b911ddb04b0cf2c113b2bb98a2091891"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-LIST-EDIT-VIEW-JS-REGRESSION",
+      "command": "node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "54 JavaScript Action tests passed, including the shared account.listFiles response handling cases.",
+      "artifact": null,
+      "commit": "6cc95270e8a71312f2e7d943def6886153605b2d"
     }
   ],
   "unmapped_routes": [
