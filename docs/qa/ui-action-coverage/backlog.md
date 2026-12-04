@@ -32,32 +32,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for accountManager/saveBulkEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-The action or invoked use case emits edit.account.bulk. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT
-- Traceability — REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-AUDIT-PHP-DB, GAP-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/AccountManager/SaveBulkEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The action or invoked use case emits edit.account.bulk. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence, preservation for accountManager/saveBulkEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-The bulk edit test rejects an invalid reference and verifies history preservation. Mixed selection checks accepted account updates and related changes while independently confirming the out-of-scope account and history remain unchanged. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT
-- Traceability — REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PERSISTENCE-PHP-DB, REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/AccountManager/SaveBulkEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php
-- Blockers — —
-- Acceptance — The bulk edit test rejects an invalid reference and verifies history preservation. Mixed selection checks accepted account updates and related changes while independently confirming the out-of-scope account and history remain unchanged. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-AUTHTOKEN-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for authToken/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -793,19 +767,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Sources — app/modules/web/Controllers/UserProfile/EditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountManager/saveBulkEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. The bulk edit test rejects an invalid reference and verifies history preservation. Mixed selection checks accepted account updates and related changes while independently confirming the out-of-scope account and history remain unchanged. Extend the remaining requirement only where the cited assertions fall short. The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT
-- Traceability — REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-PHP-HTTP, REQ-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountManager/SaveBulkEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. The bulk edit test rejects an invalid reference and verifies history preservation. Mixed selection checks accepted account updates and related changes while independently confirming the out-of-scope account and history remain unchanged. Extend the remaining requirement only where the cited assertions fall short. The provider covers GET row delete and POST bulk save with respective ACLs denied. Controller emits the exact ERROR envelope and the mocked service must not mutate. The POST batch delete variant supplies no GET batch boundary evidence. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-AUTHTOKEN-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for authToken/saveCreate
 
@@ -1739,19 +1700,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Sources — app/modules/web/Controllers/AccountManager/BulkEditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for accountManager/saveBulkEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for accountManager/saveBulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT
-- Traceability — REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountManager/SaveBulkEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for accountManager/saveBulkEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountManager/saveBulkEdit
 
@@ -2928,19 +2876,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Sources — app/modules/web/Controllers/AccountHistoryManager/RestoreController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountHistoryManager/restore in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountManager/saveBulkEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountManager/saveBulkEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT
-- Traceability — REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountManager/SaveBulkEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountManager/saveBulkEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for eventlog/clear
 

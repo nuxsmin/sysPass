@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\AccountManager;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -43,6 +44,8 @@ use SP\Domain\Client\Models\Client;
 use SP\Domain\Config\Models\Config;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Tag\Models\Tag;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserGroup;
@@ -152,8 +155,39 @@ class AccountManagerTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
+        self::assertSame(200, $container->get(Response::class)->code());
         $this->expectOutputString(
             '{"status":"ERROR","description":"You don\'t have permission to do this operation","data":null}'
+        );
+    }
+
+    #[Test]
+    public function saveBulkEditWithoutSessionIsRejected(): void
+    {
+        $context = self::createStub(SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(false);
+        $context->method('getUserData')->willReturn($this->getUserDataDto());
+        $context->method('getUserProfile')->willReturn($this->getUserProfile());
+        $accountService = $this->createMock(AccountService::class);
+        $accountService->expects(self::never())->method('updateBulk');
+
+        $request = self::buildRequest(
+            'post',
+            'index.php',
+            ['r' => 'accountManager/saveBulkEdit'],
+            ['itemsId' => '100'],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [
+            Context::class => $context,
+            AccountService::class => $accountService,
+        ]);
+        self::runApp($container);
+
+        self::assertSame(200, $container->get(Response::class)->code());
+        $this->expectOutputString(
+            '{"status":10,"description":"Session not started or timed out","data":[],"messages":[]}'
         );
     }
 
@@ -228,7 +262,10 @@ class AccountManagerTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
-        $this->expectOutputRegex("/You don't have permission to access this account/");
+        self::assertSame(200, $container->get(Response::class)->code());
+        $this->expectOutputString(
+            '{"status":"ERROR","description":"You don\'t have permission to access this account","data":null}'
+        );
     }
 
     /**
@@ -405,6 +442,7 @@ class AccountManagerTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
+        self::assertSame(200, $container->get(Response::class)->code());
         $this->expectOutputString('{"status":"OK","description":"Accounts updated","data":null}');
     }
 

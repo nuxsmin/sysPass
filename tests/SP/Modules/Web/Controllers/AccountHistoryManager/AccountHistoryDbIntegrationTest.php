@@ -1066,7 +1066,14 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->seedAccountHistory($pdo, null, $a2, 'A2 Hist Init', $mgrUser->id, 5, 'p2');
         $this->seedPublicLink($pdo, $a1, $mgrUser->id, 'bulk-link-a1');
 
+        $auditConfig = ['isLogEnabled' => true, 'getLogEvents' => ['edit.account.bulk']];
+        $readBulkEditAudit = static fn() => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.account.bulk' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $auditBefore = $readBulkEditAudit();
+
         // 1. Request-wide invalid field (client_id=999999) MUST reject BEFORE deleting history or touching any Account
+        $beforeRejectedBulkEdit = $this->accountStateDigest();
         $badClientRes = $this->dispatchAsUser(
             'post',
             'accountManager/saveBulkEdit',
@@ -1077,11 +1084,21 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
                 'itemsId' => $a1 . ',' . $a2,
                 'client_id' => '999999',
                 'delete_history' => 'true',
-            ]
+            ],
+            null,
+            $auditConfig
         );
-        $badClientJson = $this->decodeJson($badClientRes['body']);
-        self::assertSame('ERROR', $badClientJson['status'] ?? null);
-        self::assertSame(2, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId IN (' . $a1 . ',' . $a2 . ')'));
+        self::assertSame(400, $badClientRes['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'A client is needed', 'data' => null],
+            $this->decodeJson($badClientRes['body'])
+        );
+        self::assertSame(
+            $beforeRejectedBulkEdit,
+            $this->accountStateDigest(),
+            'An invalid client must preserve accounts, history, associations and public links'
+        );
+        self::assertSame($auditBefore, $readBulkEditAudit(), 'A rejected bulk edit must preserve the bulk-edit audit rows');
 
         // 2. Partial success + deduplicated itemsId + fixed AccountPrivate preset + atomic purge-and-update
         $this->seedItemPreset(
@@ -1105,11 +1122,15 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
                 'itemsId' => $a1 . ',' . $a1 . ',' . $otherPriv,
                 'client_id' => '2',
                 'delete_history' => 'true',
-            ]
+            ],
+            null,
+            $auditConfig
         );
-        $mixedBulkJson = $this->decodeJson($mixedBulkRes['body']);
-        self::assertContains($mixedBulkJson['status'] ?? null, ['WARNING', 'OK']);
-        self::assertStringNotContainsString('Secret Other Bulk', $mixedBulkRes['body']);
+        self::assertSame(200, $mixedBulkRes['code']);
+        self::assertSame(
+            ['status' => 'WARNING', 'description' => 'Accounts updated', 'data' => null],
+            $this->decodeJson($mixedBulkRes['body'])
+        );
 
         // a1: old history purged + 1 new snapshot created + client updated + fixed private preset applied + PublicLink revoked
         self::assertSame(2, (int)$this->fetchValue('SELECT clientId FROM Account WHERE id = ' . $a1));
@@ -1119,6 +1140,16 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         // otherPriv: completely untouched (including its history!)
         self::assertSame(1, (int)$this->fetchValue('SELECT clientId FROM Account WHERE id = ' . $otherPriv));
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = ' . $otherPriv));
+
+        $auditAfter = $readBulkEditAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame('edit.account.bulk', $event['action']);
+        self::assertSame($mgrUser->id, (int)$event['userId']);
+        self::assertSame($mgrUser->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Accounts updated', $event['description']);
 
         // 3. No-op bulk edit with delete_history=true purges history WITHOUT adding a new redundant snapshot
         $noopRes = $this->dispatchAsUser(
