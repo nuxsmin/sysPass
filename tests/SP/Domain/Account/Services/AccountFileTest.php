@@ -42,6 +42,7 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Image\Ports\ImageService;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Tests\Generators\FileDataGenerator;
 use SP\Tests\Generators\ItemSearchDataGenerator;
 use SP\Tests\UnitaryTestCase;
@@ -139,17 +140,21 @@ class AccountFileTest extends UnitaryTestCase
     #[Test]
     public function testDeleteByIdBatch(): void
     {
-        $ids = array_map(static fn() => self::$faker->randomNumber(), range(0, 9));
+        $ids = [101, 102, 101];
+        $this->accountFileRepository
+            ->expects(self::once())
+            ->method('transactionAware')
+            ->willReturnCallback(static fn(callable $delete): int => $delete());
 
         $this->accountFileRepository
             ->expects(self::once())
             ->method('deleteByIdBatch')
-            ->with($ids)
-            ->willReturn(count($ids));
+            ->with([101, 102])
+            ->willReturn(2);
 
         $out = $this->accountFile->deleteByIdBatch($ids);
 
-        $this->assertEquals(count($ids), $out);
+        self::assertSame(2, $out);
     }
 
     /**
@@ -160,18 +165,41 @@ class AccountFileTest extends UnitaryTestCase
     #[Test]
     public function testDeleteByIdBatchWithMissingUpdates(): void
     {
-        $ids = array_map(static fn() => self::$faker->randomNumber(), range(0, 9));
+        $ids = [101, 102];
+        $this->accountFileRepository
+            ->expects(self::once())
+            ->method('transactionAware')
+            ->willReturnCallback(static fn(callable $delete): int => $delete());
 
         $this->accountFileRepository
             ->expects(self::once())
             ->method('deleteByIdBatch')
             ->with($ids)
-            ->willReturn(5);
+            ->willReturn(1);
 
         $this->expectException(ServiceException::class);
         $this->expectExceptionMessage('Error while deleting the files');
 
         $this->accountFile->deleteByIdBatch($ids);
+    }
+
+    #[Test]
+    public function batchDeleteReportsTheCommittedCountIfTheCompletionObserverFails(): void
+    {
+        $this->accountFileRepository
+            ->expects(self::once())
+            ->method('transactionAware')
+            ->willReturnCallback(static function (callable $delete): never {
+                $delete();
+                throw new TransactionCommittedException('Synthetic transaction observer failure');
+            });
+        $this->accountFileRepository
+            ->expects(self::once())
+            ->method('deleteByIdBatch')
+            ->with([101])
+            ->willReturn(1);
+
+        self::assertSame(1, $this->accountFile->deleteByIdBatch([101, 101]));
     }
 
     /**

@@ -30682,10 +30682,12 @@
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-4",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-5",
         "EV-ACCOUNT-FILE-DELETE-GET-SUCCESS-20261204",
-        "EV-ACCOUNT-FILE-DELETE-GET-SUCCESS-20261204-RUN"
+        "EV-ACCOUNT-FILE-DELETE-GET-SUCCESS-20261204-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-SUCCESS-PHP-HTTP-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-SUCCESS-PHP-HTTP-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c"
+      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP",
@@ -30703,10 +30705,12 @@
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING-CURRENT",
         "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204",
-        "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204-RUN"
+        "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-REJECTION-PHP-HTTP-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-REJECTION-PHP-HTTP-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c"
+      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -30748,10 +30752,12 @@
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
-        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN"
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PERSISTENCE-PHP-DB-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PERSISTENCE-PHP-DB-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
+      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB",
@@ -30772,10 +30778,12 @@
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
-        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN"
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PRESERVATION-PHP-DB-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PRESERVATION-PHP-DB-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
+      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB",
@@ -30801,10 +30809,12 @@
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB-RUN",
         "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
-        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN"
+        "EV-TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB-RUN",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-AUDIT-PHP-DB-20261204",
+        "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-AUDIT-PHP-DB-20261204-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "97a5222b71f30ce385e945f227c082c14f74e91c"
+      "assessment_commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
     },
     {
       "id": "REQ-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP",
@@ -53201,11 +53211,11 @@
       "id": "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
-        "line": 458
+        "line": 659
       },
       "case": "batchDeleteIsAllOrNothing",
       "layer": "php_http",
-      "assertions": "Exercises failed mixed selection against fixture DB and checks that records are preserved.",
+      "assertions": "Exercises failed mixed selection against fixture DB and checks that records are preserved. POST succeeds for a selection containing only one distinct ID repeated twice.",
       "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -61255,11 +61265,11 @@
       "id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
-        "line": 106
+        "line": 108
       },
       "case": "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles",
       "layer": "php_db",
-      "assertions": "GET deletion removes the targeted file and preserves another; denied GET preserves file rows and audit rows. One persisted INFO event identifies actor and file ID.",
+      "assertions": "Routed GET deletes each distinct requested file, preserves unrelated files, and writes one aggregate success event for the selection. Repeated eligible IDs in a rejected selection do not change file rows or deletion audit events. The row action records the actor and file ID.",
       "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -61274,11 +61284,11 @@
       "id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-BATCH-DB",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
-        "line": 68
+        "line": 70
       },
       "case": "batchFileDeletionEmitsAggregateAuditAndRejectsMixedAccess",
       "layer": "php_db",
-      "assertions": "Mixed-access POST selection preserves all file rows and selection events; authorized two-file selection removes both and preserves a foreign file. One persisted INFO event identifies the actor and aggregate deletion, without file IDs.",
+      "assertions": "A POST selection with a repeated eligible ID and a private file preserves file and audit rows. A selection with two eligible files and a repeated ID removes each file once and preserves the private file. One persisted INFO event identifies the actor and aggregate deletion.",
       "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -61743,11 +61753,11 @@
       "id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
-        "line": 106
+        "line": 108
       },
       "case": "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles",
       "layer": "php_http",
-      "assertions": "Both GET forms return the session-timeout envelope for anonymous and incomplete sessions. A completed session must have the file-delete and Account-edit actions. A private or read-only Account results in the Account-denied envelope for both row deletion and a mixed selection. Independent digests and audit reads verify preservation after each denial. A missing file ID yields HTTP 200 with ERROR, the same Account-denial description as private and read-only file cases, and null data. The row route and the selection containing an eligible and a missing file both preserve all file rows and audit events. A permitted row or selection GET yields HTTP 200 with OK and null data. The exact descriptions are File deleted and Files deleted respectively. SQL confirms removal of the targeted files, preservation of unrelated files, and persisted row and aggregate selection audit events.",
+      "assertions": "Both GET forms return the session-timeout envelope for anonymous and incomplete sessions. A completed session must have the file-delete and Account-edit actions. A private or read-only Account results in the Account-denied envelope for both row deletion and a mixed selection. Independent digests and audit reads verify preservation after each denial. A missing file ID yields HTTP 200 with ERROR, the same Account-denial description as private and read-only file cases, and null data. The row route and the selection containing an eligible and a missing file both preserve all file rows and audit events. A permitted row or selection GET yields HTTP 200 with OK and null data. The exact descriptions are File deleted and Files deleted respectively. SQL confirms removal of the targeted files, preservation of unrelated files, and persisted row and aggregate selection audit events. A selection repeating an eligible ID succeeds and removes each distinct file, including another eligible file. Mixed selections with a repeated eligible ID and a missing or inaccessible file preserve every file and audit row.",
       "mocking": "Synthetic session and logging configuration. Routed Web dispatch uses the actual profile ACL and Account ACL with MariaDB.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -120412,6 +120422,186 @@
       "case_titles": [
         "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
       ]
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 198
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-SUCCESS-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A GET selection with a repeated eligible ID returns HTTP 200, OK, Files deleted and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 198
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-SUCCESS-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-20261204",
+      "detail": "The exact routed GET case passed in the full account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-REJECTION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "GET selections with a repeated eligible ID and a missing or inaccessible ID return the same HTTP 200 error envelope and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-REJECTION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-20261204",
+      "detail": "The exact routed GET case passed in the full account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 198
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PERSISTENCE-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Independent SQL verifies removal of the distinct files and retention of the private and read-only files after a successful GET selection with duplicates.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 198
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PERSISTENCE-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-20261204",
+      "detail": "The exact routed GET case passed in the full account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PRESERVATION-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Each rejected GET selection containing duplicates preserves the full file digest and deletion audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 179
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-PRESERVATION-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-20261204",
+      "detail": "The exact routed GET case passed in the full account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 202
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-AUDIT-PHP-DB-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A successful GET selection containing duplicates adds one aggregate INFO event for the actor and preserves previous audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab",
+      "test_id": "TEST-ACT-GET-ACCOUNTFILE-DELETE-DELETE-SINGLE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 202
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-ATOMIC-GET-AUDIT-PHP-DB-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-20261204",
+      "detail": "The exact routed GET case passed in the full account-file batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
     }
   ],
   "gaps": [
@@ -131474,7 +131664,7 @@
         "UI-NEW-ADMIN-FILE-DELETE"
       ],
       "classification": "assertion_audit",
-      "detail": "The routed PHPUnit case independently verifies GET row and selection authorization, exact success responses, and indistinguishable rejection for missing and inaccessible files. It checks persisted deletion, aggregate selection audit and preservation after rejected requests. The existing POST duplicate-ID case still reports an error after removal and the deduplication target remains open.",
+      "detail": "The routed PHPUnit case independently verifies GET row and selection authorization, exact success responses, and indistinguishable rejection for missing and inaccessible files. It checks persisted deletion, aggregate selection audit and preservation after rejected requests. At that run, the separate POST duplicate-ID case reported an error after removal. The subsequent atomic deletion review records the fixed behavior.",
       "sources": [
         {
           "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
@@ -131487,6 +131677,28 @@
         {
           "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
           "line": 182
+        }
+      ]
+    },
+    {
+      "id": "REC-ACCOUNT-FILE-DELETE-ATOMIC-20261204",
+      "interaction_ids": [
+        "UI-NEW-ADMIN-FILE-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "GET and POST selections accept repeated IDs, remove each distinct file, and write one aggregate audit event. Both methods preserve state when a duplicated eligible ID is selected with a missing or inaccessible file. A separate service test against MariaDB verifies rollback after a short delete. The full account-file batch passed after the fix.",
+      "sources": [
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+          "line": 108
+        },
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+          "line": 70
+        },
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+          "line": 716
         }
       ]
     }
@@ -133617,6 +133829,38 @@
       "artifact": ".ai-cli/logs/20261204T150104Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "adc439f023d03a27847806bebbf36e0237498b965dc5e5fef330b61c38cefe33",
       "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-20261204-BEFORE",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles|batchFileDeletionEmitsAggregateAuditAndRejectsMixedAccess|batchDeleteIsAllOrNothing|batchFileDeletionRollsBackWhenTheRepositoryDeletesTooFewRows' tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 4,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree regression tests before the fix. Both HTTP methods returned an error for repeated IDs. The service test showed the existing row was removed when fewer rows matched. Four expected failures, 98 assertions. Private fixture cleanup verified.",
+      "artifact": ".ai-cli/logs/20261204T150948Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "311fc6bd872431dff5ba7b6715cbf42f97c67e2c051ff77446ac28b67233ba54",
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-DELETE-ATOMIC-20261204",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Domain/Account/Services/AccountFileTest.php tests/SP/Infrastructure/Account/Repositories/AccountFileTest.php tests/SP/Modules/Web/Controllers/AccountFile",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 79,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Working-tree implementation on the recorded base commit. Service, repository, and Web account-file suites passed with 595 assertions and 79 PHPUnit notices. The private MariaDB fixture, network, and volume were removed and verified absent.",
+      "artifact": ".ai-cli/logs/20261204T151048Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "c236b8b9bd90891f916698c3c6e1c0a494d267b7ab5e6a0c27ff44f2c74047d3",
+      "commit": "394ef214fa59f3a4628087b1dc97cd1084d501ab"
     }
   ],
   "unmapped_routes": [

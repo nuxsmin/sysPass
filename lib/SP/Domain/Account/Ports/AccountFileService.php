@@ -74,7 +74,7 @@ interface AccountFileService
     public function getAccountIdById(int $id): int;
 
     /**
-     * Deletes all the items for given ids
+     * Deletes each distinct file ID in one transaction and returns the number deleted.
      *
      * @param int[] $ids
      *

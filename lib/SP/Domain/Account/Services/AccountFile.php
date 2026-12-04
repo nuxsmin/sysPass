@@ -44,6 +44,7 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Image\Ports\ImageService;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Domain\File\Ports\FileSystemService;
 
 use function SP\__u;
@@ -120,7 +121,7 @@ final class AccountFile extends Service implements AccountFileService
     }
 
     /**
-     * Deletes all the items for given ids
+     * Deletes each distinct file ID in one transaction and returns the number deleted.
      *
      * @param int[] $ids
      *
@@ -131,16 +132,29 @@ final class AccountFile extends Service implements AccountFileService
      */
     public function deleteByIdBatch(array $ids): int
     {
-        $count = $this->accountFileRepository->deleteByIdBatch($ids);
+        $ids = array_values(array_unique($ids));
 
-        if ($count !== count($ids)) {
-            throw new ServiceException(
-                __u('Error while deleting the files'),
-                SPException::WARNING
-            );
+        if ($ids === []) {
+            return 0;
         }
 
-        return $count;
+        try {
+            return $this->accountFileRepository->transactionAware(function () use ($ids): int {
+                $count = $this->accountFileRepository->deleteByIdBatch($ids);
+
+                if ($count !== count($ids)) {
+                    throw new ServiceException(
+                        __u('Error while deleting the files'),
+                        SPException::WARNING
+                    );
+                }
+
+                return $count;
+            }, $this);
+        } catch (TransactionCommittedException) {
+            // The affected-row check passed and the deletion committed before the observer failed.
+            return count($ids);
+        }
     }
 
     /**

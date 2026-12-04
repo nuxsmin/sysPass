@@ -32,8 +32,10 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use SP\Core\Acl\Acl;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\Ports\AccountFileService;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Common\Adapters\Serde;
+use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclInterface;
@@ -84,11 +86,11 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         };
         $before = $audit();
         $stateBefore = $state();
-        $denied = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $foreign]], [], $config);
+        $denied = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $first, $foreign]], [], $config);
         $this->assertJsonDenied($denied, "You don't have permission to access this account");
         self::assertTrue(hash_equals($stateBefore, $state()), 'Denied batch must preserve file rows');
         self::assertTrue($before === $audit(), 'Denied batch must preserve audit rows');
-        $success = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $second]], [], $config);
+        $success = $this->dispatchAsUser('post', 'accountFile/delete', $owner, $profile, [], ['items' => [$first, $first, $second]], [], $config);
         $this->assertJsonOk($success, 'Files deleted');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id IN (' . $first . ',' . $second . ')')->fetchColumn());
         self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $foreign)->fetchColumn());
@@ -174,7 +176,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
             $denied = $this->dispatchAsUser('get', $selectionRoute . '/' . $unavailableId, $owner, $profile, [], [], [], $config);
             $this->assertGetFileDeletionResponse($denied, 'ERROR', $accountDenied);
             $assertPreserved();
-            $mixed = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$id, $unavailableId]], [], [], $config);
+            $mixed = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$id, $id, $unavailableId]], [], [], $config);
             $this->assertGetFileDeletionResponse($mixed, 'ERROR', $accountDenied);
             $assertPreserved();
         }
@@ -193,7 +195,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         self::assertSame('INFO', $event['level']);
         self::assertTrue($event['description'] === implode(PHP_EOL, ['File deleted', 'File: ' . $id]), 'Delete audit must identify the file');
 
-        $selection = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$otherId, $batchId]], [], [], $config);
+        $selection = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$otherId, $otherId, $batchId]], [], [], $config);
         $this->assertGetFileDeletionResponse($selection, 'OK', 'Files deleted');
         self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($otherId, $batchId)")->fetchColumn());
         self::assertSame(2, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($privateId, $readOnlyId)")->fetchColumn());
@@ -682,7 +684,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
 
         // 2. [valid, missing] deletes nothing
         $this->assertJsonDenied(
-            $this->dispatchAsUser('post', 'accountFile/delete', $user, $profile, [], ['items' => [$f1, 999999]]),
+            $this->dispatchAsUser('post', 'accountFile/delete', $user, $profile, [], ['items' => [$f1, $f1, 999999]]),
             $noAccount
         );
         self::assertSame(3, $count("$f1, $f2, $f3"));
@@ -694,12 +696,11 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         );
         self::assertSame(2, $count("$f1, $foreign"));
 
-        // 4. Duplicates are authorized, but the affected rows differ from the requested ones (unchanged behavior)
-        $dupJson = $this->decodeJson(
-            $this->dispatchAsUser('post', 'accountFile/delete', $user, $profile, [], ['items' => [$f2, $f2]])['body']
+        // 4. Repeating the same ID deletes one file and returns the normal success response.
+        $this->assertJsonOk(
+            $this->dispatchAsUser('post', 'accountFile/delete', $user, $profile, [], ['items' => [$f2, $f2]]),
+            'Files deleted'
         );
-        self::assertSame('ERROR', $dupJson['status'] ?? null);
-        self::assertSame('Error while deleting the files', $dupJson['description'] ?? null);
         self::assertSame(0, $count((string)$f2));
 
         // 5. Every file authorized: all of them are deleted
@@ -709,6 +710,30 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         );
         self::assertSame(0, $count("$f1, $f3"));
         self::assertSame(1, $count((string)$foreign));
+    }
+
+    #[Test]
+    public function batchFileDeletionRollsBackWhenTheRepositoryDeletesTooFewRows(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $owner = $this->getUserDataDto();
+        $accountId = $this->seedAccount($pdo, 'Synthetic File Rollback', $owner->id, $owner->userGroupId);
+        $present = $this->seedAccountFile($pdo, $accountId, 'rollback.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $missing = (int)$pdo->query('SELECT MAX(id) + 1 FROM AccountFile')->fetchColumn();
+        $read = static fn() => $pdo->query('SELECT * FROM AccountFile WHERE id = ' . $present)->fetch(PDO::FETCH_ASSOC);
+        $before = $read();
+        self::assertIsArray($before);
+
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'accountFile/delete']));
+        $service = $container->get(AccountFileService::class);
+        try {
+            $service->deleteByIdBatch([$present, $missing]);
+            self::fail('A short delete must fail');
+        } catch (ServiceException $e) {
+            self::assertSame('Error while deleting the files', $e->getMessage());
+        }
+
+        self::assertTrue($before === $read(), 'A short delete must roll back the file removal');
     }
 
     /**
