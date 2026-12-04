@@ -1374,19 +1374,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveEditRestore
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/requestAccess
 
 Resolve the exact missing evidence described for this scenario.
@@ -2900,19 +2887,6 @@ After the rendered binding writes, read back the resulting state through an inde
 - Sources — app/modules/web/Controllers/AccountFile/UploadController.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/ui/specs/accountEdit.write.spec.ts
 - Blockers — —
 - Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveEditRestore
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE
-- Traceability — REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveEditRestoreController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveRequest
 

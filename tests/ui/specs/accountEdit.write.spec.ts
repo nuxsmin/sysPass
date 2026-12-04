@@ -517,6 +517,121 @@ test('account copy displays a synthetic error without navigating or creating a c
   }
 });
 
+async function openSyntheticAccountHistory(
+  page: Page,
+  tracker: ActionTracker,
+  session: Parameters<typeof openSeededShell>[2],
+) {
+  const id = await test.step('create the disposable account', () => createAccount(page, tracker, session), { timeout: 20_000 });
+  await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
+  const historicalName = await page.locator('#name').inputValue();
+  const currentName = `Restorable fixture ${Date.now()}`;
+  await page.locator('#name').fill(currentName);
+  const sinceSave = Date.now();
+  const save = page.waitForResponse((response) => response.request().method() === 'POST' && matchesSave(response.url(), id));
+  await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
+  expect((await (await test.step('save the changed account', () => save, { timeout: 15_000 })).json()).status).toBe('OK');
+  await test.step('wait for save navigation', async () => {
+    await tracker.waitForActions(['account/view'], sinceSave, Date.now() + 15_000);
+    await tracker.waitForQuiet(sinceSave);
+  }, { timeout: 20_000 });
+  // Find the generated history row via the manager; this bypasses the account-view history selector.
+  await test.step('reopen the authenticated shell', () => openSeededShell(page, tracker, session), { timeout: 20_000 });
+  await test.step('open the account history manager', () => navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.itemManager), { timeout: 20_000 });
+  const grid = page.locator('#data-table-tblAccountsHistory');
+  const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+  const panelId = await panel.getAttribute('id');
+  await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+  const searchForm = page.locator('#frmSearchAccountHistory');
+  await searchForm.locator('label[for^="search-"]').first().click();
+  await searchForm.locator('input[name="search"]').fill(historicalName);
+  const searchResponse = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'accountHistoryManager/search');
+  await searchForm.locator('input[name="search"]').press('Enter');
+  expect((await test.step('search account history', () => searchResponse, { timeout: 15_000 })).status()).toBe(200);
+  const row = grid.locator('tr').filter({ hasText: historicalName });
+  await expect(row).toHaveCount(1);
+  const historyId = await row.getAttribute('data-item-id');
+  expect(historyId).toMatch(/^\d+$/);
+  const historyResponse = await page.goto(`/index.php?r=account/viewHistory/${historyId}`, { waitUntil: 'domcontentloaded' });
+  expect(historyResponse?.status()).toBe(200);
+  const control = page.locator('.item-actions [data-onclick="account/saveEditRestore"]');
+  await expect(control).toHaveAttribute('data-action-route', 'account/saveEditRestore');
+  await expect(control).toHaveAttribute('data-history-id', historyId!);
+  await expect(control).toHaveAttribute('data-item-id', String(id));
+  return { id, historicalName, currentName, control, restoreRoute: `account/saveEditRestore/${historyId}/${id}` };
+}
+
+function matchesRestore(request: PlaywrightRequest, restoreRoute: string): boolean {
+  return request.method() === 'POST'
+    && new URL(request.url()).pathname === '/index.php'
+    && new URLSearchParams(request.postData() ?? '').get('r') === restoreRoute;
+}
+
+test('account history restore dispatches and independently reads back the restored account', async ({
+  sessionPage: { page, context, session },
+}) => {
+  test.setTimeout(90_000);
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  try {
+    const { id, historicalName, currentName, control, restoreRoute } = await openSyntheticAccountHistory(page, tracker, session);
+    const viewRoute = `account/view/${id}`;
+    const readAccount = async () => {
+      const response = await page.request.get('/index.php', { params: { r: viewRoute } });
+      expect(response.status()).toBe(200);
+      return page.evaluate((markup) => {
+        const document = new DOMParser().parseFromString(markup, 'text/html');
+        const form = document.querySelector('#frmAccount');
+        return {
+          id: form?.getAttribute('data-item-id'),
+          name: form?.querySelector<HTMLInputElement>('#name')?.value,
+        };
+      }, await response.text());
+    };
+
+    expect(await readAccount()).toEqual({ id: String(id), name: currentName });
+    expect(currentName).not.toBe(historicalName);
+
+    const successToast = page.locator('#toast-container .toast-success .toast-message');
+    await expect(successToast).toHaveCount(0);
+
+    const restoreRequests: PlaywrightRequest[] = [];
+    page.on('request', (request) => {
+      if (matchesRestore(request, restoreRoute)) restoreRequests.push(request);
+    });
+    const restoreResponse = page.waitForResponse((response) => matchesRestore(response.request(), restoreRoute));
+    const followUpResponse = page.waitForResponse((response) =>
+      response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === viewRoute,
+    );
+    const since = Date.now();
+    await control.click();
+
+    const response = await restoreResponse;
+    expect(response.status()).toBe(200);
+    const envelope = await response.json();
+    expect(envelope).toMatchObject({
+      status: 'OK',
+      description: expect.any(String),
+      data: { itemId: id, nextAction: 'account/view' },
+    });
+    const headers = response.request().headers();
+    expect(headers['content-type']).toContain('application/x-www-form-urlencoded');
+    expect(Boolean(headers['x-csrf'])).toBe(true);
+    expect((await followUpResponse).status()).toBe(200);
+    await expect(successToast).toBeVisible();
+    await expect(successToast).toHaveText(envelope.description);
+    const account = page.locator('#content #frmAccount');
+    await expect(account).toHaveAttribute('data-item-id', String(id));
+    await expect(account.locator('#name')).toHaveValue(historicalName);
+    await tracker.waitForQuiet(since);
+    expect(restoreRequests).toHaveLength(1);
+
+    expect(await readAccount()).toEqual({ id: String(id), name: historicalName });
+  } finally {
+    tracker.dispose();
+  }
+});
+
 test('account history restore displays a synthetic error without navigating or changing the account', async ({ sessionPage: { page, context, session } }) => {
   test.setTimeout(90_000);
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
@@ -525,59 +640,21 @@ test('account history restore displays a synthetic error without navigating or c
   let navigations = 0;
   let failure: unknown;
   try {
-    const id = await test.step('create the disposable account', () => createAccount(page, tracker, session), { timeout: 20_000 });
-    await page.goto(`/index.php?r=account/edit/${id}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#frmAccount')).toHaveAttribute('data-item-id', String(id));
-    const historicalName = await page.locator('#name').inputValue();
-    const currentName = `Restorable fixture ${Date.now()}`;
-    await page.locator('#name').fill(currentName);
-    const sinceSave = Date.now();
-    const save = page.waitForResponse((response) => response.request().method() === 'POST' && matchesSave(response.url(), id));
-    await page.locator('.item-actions button[type="submit"][form="frmAccount"]').first().click();
-    expect((await (await test.step('save the changed account', () => save, { timeout: 15_000 })).json()).status).toBe('OK');
-    await test.step('wait for save navigation', async () => {
-      await tracker.waitForActions(['account/view'], sinceSave, Date.now() + 15_000);
-      await tracker.waitForQuiet(sinceSave);
-    }, { timeout: 20_000 });
-    // Find the generated history row via the manager; this bypasses the account-view history selector.
-    await test.step('reopen the authenticated shell', () => openSeededShell(page, tracker, session), { timeout: 20_000 });
-    await test.step('open the account history manager', () => navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.itemManager), { timeout: 20_000 });
-    const grid = page.locator('#data-table-tblAccountsHistory');
-    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
-    const panelId = await panel.getAttribute('id');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
-    const searchForm = page.locator('#frmSearchAccountHistory');
-    await searchForm.locator('label[for^="search-"]').first().click();
-    await searchForm.locator('input[name="search"]').fill(historicalName);
-    const searchResponse = page.waitForResponse((response) => response.request().method() === 'GET' && parseActionRoute(response.url()) === 'accountHistoryManager/search');
-    await searchForm.locator('input[name="search"]').press('Enter');
-    expect((await test.step('search account history', () => searchResponse, { timeout: 15_000 })).status()).toBe(200);
-    const row = grid.locator('tr').filter({ hasText: historicalName });
-    await expect(row).toHaveCount(1);
-    const historyId = await row.getAttribute('data-item-id');
-    expect(historyId).toMatch(/^\d+$/);
-    const historyResponse = await page.goto(`/index.php?r=account/viewHistory/${historyId}`, { waitUntil: 'domcontentloaded' });
-    expect(historyResponse?.status()).toBe(200);
-    const control = page.locator('.item-actions [data-onclick="account/saveEditRestore"]');
-    await expect(control).toHaveAttribute('data-action-route', 'account/saveEditRestore');
-    await expect(control).toHaveAttribute('data-history-id', historyId!);
-    await expect(control).toHaveAttribute('data-item-id', String(id));
-    const restoreRoute = `account/saveEditRestore/${historyId}/${id}`;
-    const matchesRestore = (method: string, body: string | null) => method === 'POST' && new URLSearchParams(body ?? '').get('r') === restoreRoute;
+    const { id, historicalName, currentName, control, restoreRoute } = await openSyntheticAccountHistory(page, tracker, session);
     const envelope = { status: 'ERROR', description: message, messages: [], data: { itemId: id, nextAction: 'account/view' } };
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
     page.on('request', (request) => {
-      if (matchesRestore(request.method(), request.postData())) saves++;
+      if (matchesRestore(request, restoreRoute)) saves++;
       if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === `account/view/${id}`) navigations++;
     });
     await page.route('**/index.php', async (route) => {
       const request = route.request();
-      if (matchesRestore(request.method(), request.postData())) {
+      if (matchesRestore(request, restoreRoute)) {
         await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(envelope) });
       } else await route.continue();
     });
     const since = Date.now();
-    const restoreResponse = page.waitForResponse((response) => matchesRestore(response.request().method(), response.request().postData()));
+    const restoreResponse = page.waitForResponse((response) => matchesRestore(response.request(), restoreRoute));
     await control.click();
     const response = await test.step('receive the intercepted restore response', () => restoreResponse, { timeout: 15_000 });
     expect(response.status()).toBe(200);

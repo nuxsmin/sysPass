@@ -43529,16 +43529,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING-2",
+        "EV-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING",
@@ -43565,16 +43568,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE-2",
+        "EV-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE-REVIEWED",
+        "EV-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW-SUCCESS-BROWSER-WIRING",
@@ -62590,6 +62596,24 @@
       "selection": "PHPUnit modules integration, AccountHistoryDbIntegrationTest",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVEEDITRESTORE-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 571
+      },
+      "case": "account history restore dispatches and independently reads back the restored account",
+      "layer": "browser_write",
+      "assertions": "Clicks the rendered history restore control carrying the synthetic history and Account IDs. Asserts exactly one form-encoded POST carrying both IDs in the route and a nonempty X-CSRF header, HTTP 200 OK with matching itemId and nextAction, the returned message in a success toast, and the GET and rendered Account view. Independent authorized Account GETs before and after the restore check the same Account ID and show the name changing from its current value back to the snapshot value. The read uses a separate request from the automatic follow-up GET.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE, explicit accountEdit.write.spec.ts in the verified run",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -123774,6 +123798,78 @@
       "case_titles": [
         "bulkEditAndHistoryRestoreRejectAnIneligibleClient"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING-REVIEWED",
+      "type": "source_inspection",
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 602
+      },
+      "detail": "Clicks the rendered history restore control carrying the synthetic history and Account IDs. Asserts exactly one form-encoded POST carrying both IDs in the route and a nonempty X-CSRF header, HTTP 200 OK with matching itemId and nextAction, the returned message in a success toast, and the GET and rendered Account view.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 571
+      },
+      "detail": "Retained sanitized JUnit records the exact restore case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account history restore dispatches and independently reads back the restored account"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 629
+      },
+      "detail": "Independent authorized Account GETs before and after the restore check the same Account ID and show the name changing from its current value back to the snapshot value. The read uses a separate request from the automatic follow-up GET.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-HISTORY-RESTORE-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 571
+      },
+      "detail": "Retained sanitized JUnit records the exact restore case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account history restore dispatches and independently reads back the restored account"
+      ]
     }
   ],
   "gaps": [
@@ -129588,32 +129684,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
       "blocking_ids": [],
       "security": false
     },
@@ -137189,6 +137265,74 @@
       "artifact": ".ai-cli/logs/20261204T173806Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "9b240b6712300956e7578e6340d736efa8604f9f6b7a218ef4c969d450b2d51d",
       "commit": "13e7f42b86fe9c15d5608b3e7e62874ca482ba84"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 11,
+        "failed": 8,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE spec on a disposable synthetic instance. All 357 harness tests passed. The new case received live success but failed on a test assertion requiring a nonempty legacy sk field. Seven unchanged Account File cases failed during cleanup. Verified removal of the run directory, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.DRADYT-20261204T174239Z/run-summary.json",
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c",
+      "external_run_id": "sp-ui-smoke.DRADYT-20261204T174239Z",
+      "artifact_sha256": "f04e0c5247c0468e751b04041bf12b0bc73436268fa03350dcd51ef4f4808892",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.DRADYT-20261204T174239Z/junit.xml",
+      "case_artifact_sha256": "40f7c84348150d604572748fe9c97529020ef03eb5c579e8615e86c449ca681d"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-SAVEEDITRESTORE-READBACK",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 12,
+        "failed": 7,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE spec on a disposable synthetic instance. All 357 harness tests passed. Both restore browser cases passed on their first attempt. The new assertion checks the active X-CSRF header. The aggregate failed because seven unchanged Account File cases encountered HTTP 403 in fixture cleanup. Verified removal of the run directory, containers, network and database volume.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Iz2gkn-20261204T174546Z/run-summary.json",
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c",
+      "external_run_id": "sp-ui-smoke.Iz2gkn-20261204T174546Z",
+      "artifact_sha256": "5301eb7a7e94519a1d9aa6e0dcfc47882f5c52143d546435c30f55b16c5a6950",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Iz2gkn-20261204T174546Z/junit.xml",
+      "case_artifact_sha256": "28f41f1e9de25df39649cb32f58ef559e7e29c7510e8a9e3f1bb4fa827429611"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-UI-TYPECHECK",
+      "command": "npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript compilation of the UI harness and modified spec completed with no errors.",
+      "artifact": null,
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c"
+    },
+    {
+      "id": "RUN-ACCOUNT-SAVEEDITRESTORE-JS-REGRESSION",
+      "command": "node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "54 JavaScript tests passed, including the restore Action success and error regressions.",
+      "artifact": null,
+      "commit": "5e07bffa8a11c9494d52282505bc530a8cb2791c"
     }
   ],
   "unmapped_routes": [
