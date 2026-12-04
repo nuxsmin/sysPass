@@ -748,6 +748,89 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue($before === $readState(), 'A storage failure must preserve links and accounts');
     }
 
+    #[Test]
+    public function managedViewRequiresAnAuthorizedSessionAndRendersTheStoredLink(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('TRUNCATE TABLE PublicLink');
+        [$linkId] = $this->seedRealPublicLinkRow(1, 3, self::ACCOUNT_SECRET);
+        [$otherLinkId] = $this->seedRealPublicLinkRow(2, 4, self::ACCOUNT_SECRET . '-2');
+
+        $reader = getDbHandler()->getConnection();
+        $readLinks = static fn() => $reader->query('SELECT * FROM PublicLink ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readAccounts = static fn() => $reader->query('SELECT * FROM Account ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $linksBefore = $readLinks();
+        $accountsBefore = $readAccounts();
+        $assertPreserved = static function () use ($readLinks, $readAccounts, $linksBefore, $accountsBefore): void {
+            self::assertTrue($linksBefore === $readLinks(), 'Management view must preserve links and visit counters');
+            self::assertTrue($accountsBefore === $readAccounts(), 'Management view must preserve accounts');
+        };
+
+        $profile = (new ProfileData())->setMgmPublicLinks(true);
+        $owner = $this->realActorOverrides(3, $profile);
+        $otherManager = $this->realActorOverrides(4, $profile);
+        $admin = $this->realActorOverrides(1, null);
+        $dispatch = fn(int $id, array $actor) => $this->dispatch(
+            'get',
+            'publicLink/view/' . $id,
+            [],
+            [],
+            $actor,
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        foreach ([
+            [Context::class => $this->getUnauthenticatedContext()],
+            $this->realActorOverrides(3, $profile, authCompleted: false),
+        ] as $actor) {
+            self::assertActionResponse($dispatch($linkId, $actor), 200, 'Session not started or timed out', 10);
+            $assertPreserved();
+        }
+        $creationOnly = $this->realActorOverrides(3, (new ProfileData())->setAccPublicLinks(true));
+        self::assertActionResponse($dispatch($linkId, $creationOnly), 200, self::DENIED_OP, 'ERROR');
+        $assertPreserved();
+
+        $crossOwner = $dispatch($linkId, $otherManager);
+        self::assertSame(403, $crossOwner['code']);
+        self::assertTrue(json_decode($crossOwner['body'], true) === [
+            'status' => 'ERROR',
+            'description' => self::DENIED_OP,
+            'data' => 'Please contact to the administrator',
+        ], 'A different owner must receive the permission envelope');
+        $assertPreserved();
+
+        self::assertActionResponse($dispatch($otherLinkId + 1, $owner), 500, 'Link not found', 'ERROR');
+        $assertPreserved();
+
+        $storedLink = $linksBefore[$linkId];
+        $expectedUrl = 'https://example.test/subpath/index.php?r=account/viewLink/' . $storedLink['hash'];
+        foreach ([$owner, $admin] as $actor) {
+            $response = $dispatch($linkId, $actor);
+            self::assertSame(200, $response['code']);
+            $json = json_decode($response['body'], true);
+            $html = $json['data']['html'] ?? null;
+            self::assertTrue(is_string($html) && trim($html) !== '', 'Expected a rendered management view');
+            self::assertTrue(
+                $json === ['status' => 'OK', 'description' => '', 'data' => ['html' => $html]],
+                'Unexpected management view success envelope'
+            );
+            $view = new Crawler($html);
+            $account = $view->filterXPath('//select[@id="accountId" and @disabled]/option[@selected]');
+            self::assertTrue(
+                $account->count() === 1 && (int) $account->attr('value') === (int) $storedLink['itemId'],
+                'Management view must select the linked account'
+            );
+            $link = $view->filterXPath('//a[@target="_blank"]');
+            self::assertTrue(
+                $link->count() === 1 && $link->attr('href') === $expectedUrl,
+                'Management view must render the URL for the requested link'
+            );
+            self::assertTrue(!str_contains($html, self::ACCOUNT_SECRET), 'Management view must omit the account password');
+            $assertPreserved();
+        }
+    }
+
     /**
      * @return array{0: int, 1: string, 2: int}
      */

@@ -7779,19 +7779,6 @@ GET request through the test route helper; its delegated body checker verifies e
 - Blockers — —
 - Acceptance — GET request through the test route helper; its delegated body checker verifies exact decoded array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-PUBLICLINK-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for publicLink/view
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. GET denied case asserts its rejection response and absence of the lookup. Other failure variants remain open. Extend the remaining requirement only where the cited assertions fall short. GET with action permission denied checks rejection and prevents managed link lookup. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NEW-PUBLICLINK-GRID-VIEW-B-PUBLICLINK-VIEW
-- Traceability — REQ-ACT-GET-PUBLICLINK-VIEW-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-VIEW-REJECTION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-VIEW-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-VIEW-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-VIEW-REJECTION-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-VIEW-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/PublicLink/ViewController.php, app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. GET denied case asserts its rejection response and absence of the lookup. Other failure variants remain open. Extend the remaining requirement only where the cited assertions fall short. GET with action permission denied checks rejection and prevents managed link lookup. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-USER-VIEW-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, rejection for user/view
 
 Resolve the exact missing evidence described for this scenario.

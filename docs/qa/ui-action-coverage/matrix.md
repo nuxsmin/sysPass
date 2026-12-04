@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 552 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 553 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 338 | 1194 | 28.3% | 338 | 355 | 2 | 379 | 120 | 0 | 79 | 84 | 0 |
-| Execution-verified requirements | 338 | 1194 | 28.3% | 338 | 355 | 2 | 379 | 120 | 0 | 79 | 84 | 0 |
+| All requirements | 341 | 1194 | 28.6% | 341 | 352 | 2 | 379 | 120 | 0 | 79 | 84 | 0 |
+| Execution-verified requirements | 341 | 1194 | 28.6% | 341 | 352 | 2 | 379 | 120 | 0 | 79 | 84 | 0 |
 | module / accounts | 111 | 229 | 48.5% | 111 | 61 | 0 | 36 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 186 | 685 | 27.2% | 186 | 176 | 0 | 281 | 42 | 0 | 37 | 57 | 0 |
@@ -43,9 +43,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
-| module / shared | 14 | 82 | 17.1% | 14 | 39 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
+| module / shared | 17 | 82 | 20.7% | 17 | 36 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
-| priority / unassigned | 8 | 141 | 5.7% | 8 | 73 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
+| priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 256 | 689 | 37.2% | 256 | 165 | 2 | 223 | 43 | 0 | 0 | 52 | 0 |
 | priority / P2 | 19 | 223 | 8.5% | 19 | 74 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
@@ -55,12 +55,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 91 | 218 | 41.7% | 91 | 40 | 0 | 83 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 65 | 464 | 14.0% | 65 | 269 | 0 | 75 | 55 | 0 | 0 | 21 | 0 |
+| testing_layer / php_http | 68 | 464 | 14.7% | 68 | 266 | 0 | 75 | 55 | 0 | 0 | 21 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 26 | 69 | 37.7% | 26 | 0 | 0 | 39 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 20 | 154 | 13.0% | 20 | 93 | 0 | 41 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 21 | 154 | 13.6% | 21 | 92 | 0 | 41 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 28 | 70 | 40.0% | 28 | 28 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 28 | 70 | 40.0% | 28 | 12 | 0 | 30 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 30 | 72 | 41.7% | 30 | 7 | 0 | 35 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 56 | 331 | 16.9% | 56 | 58 | 0 | 109 | 108 | 0 | 31 | 26 | 0 |
+| scenario_type / rejection | 57 | 331 | 17.2% | 57 | 57 | 0 | 109 | 108 | 0 | 31 | 26 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,13 +87,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 68 | 342 | 19.9% | 68 | 155 | 2 | 110 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 69 | 342 | 20.2% | 69 | 154 | 2 | 110 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 2 | 3 | 66.7% | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 24 | 154 | 15.6% | 24 | 126 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 21 | 154 | 13.6% | 21 | 50 | 0 | 29 | 54 | 0 | 0 | 7 | 0 |
+| php_http / success | 25 | 154 | 16.2% | 25 | 125 | 0 | 4 | 0 | 0 | 0 | 7 | 0 |
+| php_http / rejection | 22 | 154 | 14.3% | 22 | 49 | 0 | 29 | 54 | 0 | 0 | 7 | 0 |
 | browser_wiring / success | 43 | 178 | 24.2% | 43 | 23 | 2 | 103 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 35 | 177 | 19.8% | 35 | 8 | 0 | 80 | 54 | 0 | 31 | 9 | 0 |
 
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 227 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 223 | 223 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 38 | 233 | Catalogued bindings including excluded/background scope |
+| Full contract | 39 | 233 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -345,7 +345,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-GRID-VIEW-AUTHTOKEN | shared | UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW · [data-action-route="authToken/view"] | ACT-GET-AUTHTOKEN-VIEW | partial | partial | missing | undefined | partial | — | GAP-ACT-GET-AUTHTOKEN-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-AUTHTOKEN-B-AUTHTOKEN-VIEW-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-PLUGIN | shared | UI-NEW-GRID-VIEW-PLUGIN-B-PLUGIN-VIEW · [data-action-route="plugin/view"] | ACT-GET-PLUGIN-VIEW | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | — |  |
 | UI-NEW-PUBLICLINK-GRID-SEARCH | shared | UI-NEW-PUBLICLINK-GRID-SEARCH-B-PUBLICLINK-SEARCH · [data-action-route="publicLink/search"] | ACT-GET-PUBLICLINK-SEARCH | covered | covered | excluded | excluded | covered | — |  |
-| UI-NEW-PUBLICLINK-GRID-VIEW | shared | UI-NEW-PUBLICLINK-GRID-VIEW-B-PUBLICLINK-VIEW · [data-action-route="publicLink/view"] | ACT-GET-PUBLICLINK-VIEW | partial | partial | excluded | excluded | partial | — | GAP-ACT-GET-PUBLICLINK-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-PUBLICLINK-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-PUBLICLINK-VIEW-AUTHORIZATION-PHP-HTTP |
+| UI-NEW-PUBLICLINK-GRID-VIEW | shared | UI-NEW-PUBLICLINK-GRID-VIEW-B-PUBLICLINK-VIEW · [data-action-route="publicLink/view"] | ACT-GET-PUBLICLINK-VIEW | covered | covered | excluded | excluded | covered | — |  |
 | UI-NEW-PUBLICLINK-GRID-REFRESH | shared | UI-NEW-PUBLICLINK-GRID-REFRESH-B-PUBLICLINK-REFRESH · [data-action-route="publicLink/refresh"] | ACT-GET-PUBLICLINK-REFRESH | covered | covered | excluded | excluded | covered | — |  |
 | UI-NEW-PUBLICLINK-GRID-DELETE | shared | UI-NEW-PUBLICLINK-GRID-DELETE-B-PUBLICLINK-DELETE · [data-action-route="publicLink/delete"] | ACT-GET-PUBLICLINK-DELETE | covered | covered | excluded | excluded | covered | — |  |
 | UI-NEW-ADMIN-FILE-SEARCH | shared | UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH · [data-action-route="accountFile/search"] | ACT-GET-ACCOUNTFILE-SEARCH | partial | missing | undefined | undefined | partial | — | GAP-ACT-GET-ACCOUNTFILE-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTFILE-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ADMIN-FILE-SEARCH-B-ACCOUNTFILE-SEARCH-REJECTION-BROWSER-WIRING |
@@ -914,6 +914,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php:568](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php#L568) | PHPUnit integration filter | Routed AJAX GET checks session, creation and password-view permissions, Account visibility, missing and duplicate account requests, and the exact success envelope. Separate SQL verifies the scoped insertion, preserved rows after rejection, and one persisted account-link creation audit event. |
 | TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php:574](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php#L574) | PHPUnit integration filter | Routed form POST asserts session, CSRF, profile permission and Account constraints, form validation, duplicate rejection and the exact success envelope. Independent SQL reads verify the new link, preserved rows after rejection and one persisted creation audit event. |
 | TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php:684](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php#L684) | PHPUnit integration filter | Routed GET verifies the session and profile denials, exact success envelope, expected link row IDs for owner and admin filters, and a generic HTTP 500 error when search storage fails. Independent SQL reads confirm that every outcome preserves link and Account rows. |
+| TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-MANAGEDVIEWREQUIRESANAUTHORIZEDSESSIONANDRENDERSTHESTOREDLINK | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php:752](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php#L752) | PHPUnit integration filter | Routed GET verifies exact session, ACL, cross-owner and missing-link envelopes. Authorized owner and admin responses render the correct linked Account and URL without the Account password. Independent SQL reads verify unchanged links, visit counters and Account rows for every outcome. |
 
 ## Execution
 
@@ -1053,6 +1054,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-PUBLIC-LINK-CREATE-FROM-ACCOUNT-GET-20261204 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests&#124;creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement&#124;batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated' tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T165612Z-php-vendor-bin-phpunit-.log | The routed GET creation case and the refresh and deletion regressions passed on disposable synthetic MariaDB 10.3, with 209 assertions and three PHPUnit notices. Verified removal of the fixture container and anonymous volume and release of its loopback port. |
 | RUN-PUBLIC-LINK-SAVECREATE-POST-20261204 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'publicLinkPostCreationValidatesPersistsAndAudits&#124;accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests' tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T170043Z-php-vendor-bin-phpunit-.log | The routed POST creation case and GET regression passed against disposable synthetic MariaDB 10.3, with 128 assertions and two PHPUnit notices. Verified removal of the fixture container and anonymous volume and release of its loopback port. |
 | RUN-PUBLIC-LINK-SEARCH-GET-20261204 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter searchRequiresAnAuthorizedSessionAndReturnsOnlyExpectedRows tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T170605Z-php-vendor-bin-phpunit-.log | The routed GET case passed with 41 assertions and one PHPUnit notice on disposable synthetic MariaDB 10.3. Success and authorization use real repository data. The storage rejection injects a synthetic QueryException at the repository port. Verified fixture container and anonymous volume removal and loopback port release. |
+| RUN-PUBLIC-LINK-VIEW-GET-20261204 | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter managedViewRequiresAnAuthorizedSessionAndRendersTheStoredLink tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261204T171152Z-php-vendor-bin-phpunit-.log | The routed managed-view GET case passed with 41 assertions and one PHPUnit notice on disposable synthetic MariaDB 10.3. Verified fixture container and anonymous volume removal and loopback port release. |
 
 ## Blockers and limits
 

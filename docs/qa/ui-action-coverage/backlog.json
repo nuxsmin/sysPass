@@ -31598,67 +31598,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-PUBLICLINK-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for publicLink/view",
-    "description": "Assert the response contract and action-specific observable result. GET denied case asserts its rejection response and absence of the lookup. Other failure variants remain open. Extend the remaining requirement only where the cited assertions fall short. GET with action permission denied checks rejection and prevents managed link lookup. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": null,
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-NEW-PUBLICLINK-GRID-VIEW"
-    ],
-    "binding_ids": [
-      "UI-NEW-PUBLICLINK-GRID-VIEW-B-PUBLICLINK-VIEW"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-PUBLICLINK-VIEW"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-PUBLICLINK-VIEW-AUTHORIZATION",
-      "SCN-ACT-GET-PUBLICLINK-VIEW-REJECTION",
-      "SCN-ACT-GET-PUBLICLINK-VIEW-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-PUBLICLINK-VIEW-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-PUBLICLINK-VIEW-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-PUBLICLINK-VIEW-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-PUBLICLINK-VIEW-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-PUBLICLINK-VIEW-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-PUBLICLINK-VIEW-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-PUBLICLINKTEST-PHP-VIEWWITHOUTACTIONPERMISSIONDOESNOTLOOKUPLINK",
-      "EV-AUDITED-TEST-PUBLICLINKTEST-PHP-VIEWWITHOUTACTIONPERMISSIONDOESNOTLOOKUPLINK-RUN",
-      "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ENDTOENDGENERATEDPUBLICLINKURLVSACCOUNTVIEWLINK",
-      "EV-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ENDTOENDGENERATEDPUBLICLINKURLVSACCOUNTVIEWLINK-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. GET denied case asserts its rejection response and absence of the lookup. Other failure variants remain open. Extend the remaining requirement only where the cited assertions fall short. GET with action permission denied checks rejection and prevents managed link lookup. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shared",
-    "production_files": [
-      "app/modules/web/Controllers/PublicLink/ViewController.php",
-      "app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "GET denied case asserts its rejection response and absence of the lookup. Other failure variants remain open. Extend the remaining requirement only where the cited assertions fall short.",
-      "GET with action permission denied checks rejection and prevents managed link lookup. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-USER-VIEW-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
     "title": "Authorization, rejection for user/view",
