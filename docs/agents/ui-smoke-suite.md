@@ -850,8 +850,8 @@ the backend response; they are not part of this page-load suite and do not
 change its Tier A or Tier B contracts. Administrator navigation commands,
 coverage limits and results are documented in
 [tests/ui/README.md](../../tests/ui/README.md#administrator-navigation-wiring-reporting-only).
-The `SP_UI_TIER=WRITE` selection covers authorized Account creation and delete
-only, keeps its evidence under `tests/ui/summaries/tier-write/<run-id>/`, and is
+The `SP_UI_TIER=WRITE` selection covers Account and Item Manager write bindings,
+keeps its evidence under `tests/ui/summaries/tier-write/<run-id>/`, and is
 documented in
 [tests/ui/README.md](../../tests/ui/README.md#account-write-wiring-reporting-only).
 

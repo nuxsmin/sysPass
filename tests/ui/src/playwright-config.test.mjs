@@ -70,6 +70,7 @@ test('write wiring is its own reporting-only selection', () => {
     'accountEdit.write.spec.ts',
     'accountDelete.write.spec.ts',
     'accountListFiles.write.spec.ts',
+    'accountFileDelete.write.spec.ts',
     'accountManagerDelete.write.spec.ts',
     'authTokenDelete.write.spec.ts',
     'itemMetadataDelete.write.spec.ts',

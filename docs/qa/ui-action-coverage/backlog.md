@@ -7448,34 +7448,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-## Unassigned / security_review / browser_wiring / shared
-
-### TASK-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Cancel for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed confirmation and setup paths do not assert dismissal without a write request for this binding. Related handler tests, direct requests and other bindings do not establish it.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING, GAP-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php
-- Blockers — —
-- Acceptance — Reviewed confirmation and setup paths do not assert dismissal without a write request for this binding. Related handler tests, direct requests and other bindings do not establish it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection, success for accountFile/delete
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING, REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING, GAP-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING, GAP-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ## Unassigned / security_review / browser_write / authentication
 
 ### TASK-UI-NEW-RECOVER-REQUEST-B-USERPASSRESET-SAVEREQUEST-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userPassReset/saveRequest
@@ -7501,21 +7473,6 @@ The reviewed browser cases do not submit this exact binding and independently re
 - Scope — UI-NEW-RECOVER-RESET-B-USERPASSRESET-SAVERESET
 - Traceability — REQ-UI-NEW-RECOVER-RESET-B-USERPASSRESET-SAVERESET-READ-BACK-BROWSER-WRITE, GAP-UI-NEW-RECOVER-RESET-B-USERPASSRESET-SAVERESET-READ-BACK-BROWSER-WRITE
 - Sources — app/modules/web/Controllers/UserPassReset/SaveResetController.php, app/modules/web/themes/material-blue/views/userPassReset/reset.inc
-- Blockers — —
-- Acceptance — The reviewed browser cases do not submit this exact binding and independently read the resulting state. Related handler tests, direct requests and other bindings do not establish it. Record inspectable assertion evidence against each requirement ID.
-
-## Unassigned / security_review / browser_write / shared
-
-### TASK-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed browser cases do not submit this exact binding and independently read the resulting state. Related handler tests, direct requests and other bindings do not establish it.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE, GAP-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php
 - Blockers — —
 - Acceptance — The reviewed browser cases do not submit this exact binding and independently read the resulting state. Related handler tests, direct requests and other bindings do not establish it. Record inspectable assertion evidence against each requirement ID.
 

@@ -88,8 +88,8 @@ run was not executed: it requires an approved isolated provisioning run
 
 ## Account write wiring (reporting only)
 
-`SP_UI_TIER=WRITE` selects `specs/accountCreate.write.spec.ts` and
-`specs/accountDelete.write.spec.ts`. It is a separate reporting-only selection,
+`SP_UI_TIER=WRITE` selects the account and Item Manager write specs listed in
+[the WRITE manifest](src/tiers.mjs). It is a separate reporting-only selection,
 never part of Tier A or Tier B, and it sets no `completeTierA`, `completeTierB`
 or `completeTierInstall` flag.
 
@@ -177,6 +177,21 @@ evidence.
 
 Status: reporting-only, live browser run pending. The delete interaction is not
 marked Covered in the inventory until a live run has executed.
+
+### Item Manager file deletion
+
+`specs/accountFileDelete.write.spec.ts` uses the Files grid's rendered row and
+selection controls. Each case uploads disposable files through the authorized
+setup route. Cancel closes the dialog and sends no delete request. Confirm sends
+the current CSRF header and the row ID or selected IDs. Success refreshes the
+active Files tab and removes only the submitted attachments. The row rejection
+case supplies an error envelope. The selection rejection case forwards a stale
+ID alongside the real selection to exercise the server's rejection response.
+Independent account-file list requests check file IDs after every outcome.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFileDelete.write.spec.ts ./scripts/ui-smoke.sh
+```
 
 ## Inventory discovery (manual, working-tree only)
 
