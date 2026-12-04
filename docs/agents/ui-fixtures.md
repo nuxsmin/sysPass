@@ -24,20 +24,20 @@ Rules to preserve:
 `tests/ui/fixtures/seed.php` separates fixture declaration, query building, cleanup, reset and verification:
 
 1. **Specification (`loadFixtureRaw()`, `buildFixtureSpec()`):**
-   Reads `SP_UI_FIXTURE_FILE` (defaulting to `tests/ui/fixtures/e2e-fixture.json`) and produces a typed associative array covering `groups`, `profiles`, `users`, `clients`, `categories`, `tags`, `accounts`, `accountGroupLinks` and `files`. Optional secondary items (`DEFAULT_SECOND_CLIENT_*`, `DEFAULT_TAG_*`) fall back to constants when not declared in JSON.
+   Reads `SP_UI_FIXTURE_FILE` (defaulting to `tests/ui/fixtures/e2e-fixture.json`) and produces a typed associative array covering `groups`, `profiles`, `users`, `clients`, `categories`, `tags`, `accounts`, `accountGroupLinks`, `files` and the sticky broadcast notification. Optional secondary items (`DEFAULT_SECOND_CLIENT_*`, `DEFAULT_TAG_*`) fall back to constants when not declared in JSON.
 2. **Query helpers (`insertRow()`, `updateWhere()`, `deleteWhere()`, `bindStatementParams()`):**
    Uses `Aura\SqlQuery\QueryFactory` with explicit PDO parameter typing (`PARAM_NULL`, `PARAM_INT`, `PARAM_LOB`, `PARAM_STR`). Binary/JSON LOB columns (`UserProfile.profile`, `User.preferences`, `AccountFile.content`) must be listed in `$lobColumns`.
 3. **Cleanup (`cleanFixtureRows()`):**
    Deletes synthetic rows inside the database transaction in child-to-parent foreign-key order:
    `AccountFile` → `AccountHistory` → `Account` → `Client` → `Category` → `Tag` → `Notification` & `PublicLink` → `AccountToUserGroup` → `User` → `UserGroup` → `UserProfile`.
-   Cleanup matches unique keys (`id`, `login`, `name`, `itemHash($name)`) so `--reset` stays idempotent even after partial runs. Installed records (`admin`, `id = 1`) are updated in place rather than deleted.
+   Cleanup matches unique keys (`id`, `login`, `name`, `itemHash($name)`) so `--reset` stays idempotent even after partial runs. The sticky broadcast is matched by ID and synthetic description. The installed administrator (`id = 1`) is updated in place.
 4. **Reset (`resetFixture()`):**
    - Acquires `MasterPasswordRequestLock` in the CLI entrypoint.
    - Executes all DB deletes, inserts and updates inside `$pdo->beginTransaction()` / `commit()` (rolling back on any exception).
    - Computes password hashes, user vaults and encrypted account payloads through domain ports (`HashService`, `UserMasterPassService`, `AccountCryptService`) rather than hardcoded hashes or blobs.
    - Runs filesystem side effects (`configureApplication($configFileService)` and `$cryptPKIHandler->createKeys()`) **after** `$pdo->commit()`, preventing `config.xml` or PKI keys from drifting if the transaction rolls back.
 5. **Verification (`verifyFixture()`):**
-   Validates `ConfigFileService` flags and raw `config.xml` tags, `Config` master-password metadata, all user hashes/vaults/preferences/group/profile bindings, `admin` lookup via `UserService::getByLogin()`, account metadata and ciphertext decryption, `AccountFile` content, `CustomFieldType`, `Client` (including `isGlobal`), `Category`, `Tag`, `UserGroup`, `UserProfile` (comparing every permission flag on `restricted` against `restrictedProfileModel()`), and `AccountToUserGroup` links.
+   Validates `ConfigFileService` flags and raw `config.xml` tags, `Config` master-password metadata, all user hashes/vaults/preferences/group/profile bindings, `admin` lookup via `UserService::getByLogin()`, account metadata and ciphertext decryption, `AccountFile` content, `CustomFieldType`, `Client` (including `isGlobal`), `Category`, `Tag`, `UserGroup`, `UserProfile` (comparing every permission flag on `restricted` against `restrictedProfileModel()`), and `AccountToUserGroup` links. It also verifies the sticky notification has no recipient, is available to non-admins, and is already marked read.
 
 ## Updating existing fixture values
 

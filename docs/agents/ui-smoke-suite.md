@@ -317,13 +317,13 @@ After installation, `tests/ui/fixtures/seed.php`:
   encryption is deterministic;
 - writes user preferences needed by the session;
 - creates the demo and restricted users/groups/profiles plus synthetic clients,
-  category, tag, parent account, child account, group view links and child
-  account file;
+  category, tag, parent account, child account, group view links, child
+  account file and a sticky broadcast notification marked read;
 - derives the login hashes with `HashService`, the user vaults with
   `UserMasterPassService` and the account ciphertexts with
   `AccountCryptService`;
 - verifies the login hashes, Master Password metadata, user vaults and bindings,
-  account ciphertexts, user preferences, client/category/tag/file rows,
+  account ciphertexts, user preferences, client/category/tag/file rows, the sticky broadcast,
   restricted profile permissions and the application configuration before the
   server starts.
 

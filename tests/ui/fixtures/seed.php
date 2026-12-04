@@ -527,7 +527,13 @@ function cleanFixtureRows(PDO $pdo, QueryFactory $queryFactory, array $spec): vo
     $parentId = $spec['parentAccountId'];
     $childId = $spec['childAccountId'];
 
-    deleteWhere($pdo, $queryFactory, 'Notification', 'id = :id', ['id' => $spec['stickyNotification']['id']]);
+    deleteWhere(
+        $pdo,
+        $queryFactory,
+        'Notification',
+        'id = :id AND description = :description',
+        $spec['stickyNotification']
+    );
 
     deleteWhere(
         $pdo,
