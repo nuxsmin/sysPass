@@ -504,7 +504,7 @@ Assert the response contract and action-specific observable result. Assert the a
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE
 - Traceability — REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountHistoryManager/RestoreController.php, app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php
+- Sources — app/modules/web/Controllers/AccountHistoryManager/RestoreController.php, app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php, public/js/app-actions.js, public/js/app-requests.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
@@ -1635,19 +1635,6 @@ Reviewed WIRING/WRITE and other committed browser specs for userProfile/saveEdit
 - Sources — app/modules/web/Controllers/UserProfile/SaveEditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for userProfile/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountHistoryManager/restore
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE
-- Traceability — REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountHistoryManager/RestoreController.php, app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for eventlog/clear
 

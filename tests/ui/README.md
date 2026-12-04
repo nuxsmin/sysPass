@@ -113,7 +113,10 @@ above to run this spec by itself.
 The Account History Manager restore spec creates and deletes a synthetic
 account, restores it from the rendered history row, and checks the success
 toast and active-tab refresh. A separate account view request verifies the
-restored ID and metadata. Use
+restored ID and metadata. The stale-snapshot case deletes the snapshot after
+the history row renders. It checks the server message and unchanged tab,
+then verifies through separate searches that the account and snapshot remain
+absent. Use
 `SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts` to run it by itself.
 
 The create spec creates exactly one synthetic Account per run. It fills a unique

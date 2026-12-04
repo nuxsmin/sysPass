@@ -2317,7 +2317,8 @@
     "production_files": [
       "app/modules/web/Controllers/AccountHistoryManager/RestoreController.php",
       "app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php",
-      "public/js/app-actions.js"
+      "public/js/app-actions.js",
+      "public/js/app-requests.js"
     ],
     "existing_test_files": [
       "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
@@ -6925,54 +6926,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Reviewed WIRING/WRITE and other committed browser specs for userProfile/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
-    "category": "resolve_undefined_contract",
-    "title": "Rejection for accountHistoryManager/restore",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AccountHistoryManager/RestoreController.php",
-      "app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

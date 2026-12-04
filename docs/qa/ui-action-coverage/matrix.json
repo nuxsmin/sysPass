@@ -6832,7 +6832,11 @@
         },
         {
           "path": "public/js/app-actions.js",
-          "line": 2575
+          "line": 2577
+        },
+        {
+          "path": "public/js/app-requests.js",
+          "line": 256
         }
       ],
       "observed_at_runtime": null,
@@ -6842,7 +6846,7 @@
         "GET itemManager/index with the active tabIndex after OK"
       ],
       "success": "The history-row restore control sends GET accountHistoryManager/restore/{historyId}. HTTP 200 and an OK Action envelope display the returned success message and refresh the active Item Manager tab.",
-      "failure": null,
+      "failure": "A stale snapshot restore returns HTTP 500 with an ERROR envelope. The browser displays the server description as an error toast and leaves the history tab, search, and rendered rows unchanged. Separate authorized searches confirm the account and snapshot remain absent.",
       "cancellation": "The rendered restore control acts directly without a confirmation dialog."
     },
     {
@@ -24727,9 +24731,9 @@
       "binding_id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A stale snapshot restore returns HTTP 500 with an ERROR envelope. The browser displays the server description as an error toast and leaves the history tab, search, and rendered rows unchanged. Separate authorized searches confirm the account and snapshot remain absent.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "The maintainer defined the stale snapshot feedback and history-tab behavior."
     },
     {
       "id": "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK",
@@ -48421,13 +48425,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-STALE-SNAPSHOT-REJECTION"
+      ],
+      "evidence_ids": [
+        "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-INVENTORY",
+        "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-STALE-SNAPSHOT",
+        "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-VALIDATION",
+        "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-BINDING",
+        "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-ERROR-UI",
+        "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-OTHER-BINDING",
+        "EV-HISTORY-MANAGER-RESTORE-STALE-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-STALE-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE",
@@ -62965,7 +62979,7 @@
       "id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT",
       "locator": {
         "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
-        "line": 15
+        "line": 18
       },
       "case": "Account History Manager restores a deleted account and reads it back",
       "layer": "browser_write",
@@ -62977,6 +62991,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-STALE-SNAPSHOT-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 18
+      },
+      "case": "Account History Manager shows a stale snapshot rejection and preserves the history tab",
+      "layer": "browser_wiring",
+      "assertions": "The test removes a synthetic deleted-account snapshot through the authorized delete route after the History Manager grid renders. Clicking its stale row control sends the live restore GET with the snapshot ID and receives an HTTP 500 ERROR envelope. The toast text equals the server description, the original tab and search stay active, the same control remains rendered and no tab refresh is dispatched. Independent authorized searches confirm both the live account and snapshot are absent.",
+      "mocking": "Live disposable browser and server with synthetic fixtures. The stale row is created by a real snapshot deletion; restore and readback use real routes.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE (reporting-only)",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -125915,7 +125946,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
-        "line": 68
+        "line": 82
       },
       "detail": "The rendered restore control in the matching Account History Manager row dispatches a live GET with the row history ID and isAjax=1. The test checks HTTP 200 and the OK envelope with null data, the server description in the success toast, and an Item Manager refresh with the original tabIndex.",
       "assertion_status": "reviewed"
@@ -125931,7 +125962,7 @@
       "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-RESTORE",
       "locator": {
         "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
-        "line": 68
+        "line": 82
       },
       "detail": "The case passed on its first attempt in the retained browser run.",
       "assertion_status": null,
@@ -125951,7 +125982,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
-        "line": 95
+        "line": 134
       },
       "detail": "An independent authenticated Account Manager search verifies the deleted ID is absent before restoration. A fresh authorized account/view request after the rendered restore returns the original account ID, name, login and client from the restored account.",
       "assertion_status": "reviewed"
@@ -125967,13 +125998,145 @@
       "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-RESTORE",
       "locator": {
         "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
-        "line": 95
+        "line": 134
       },
       "detail": "The case passed on its first attempt in the retained browser run.",
       "assertion_status": null,
       "case_execution_status": "passed",
       "case_titles": [
         "Account History Manager restores a deleted account and reads it back"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-INVENTORY",
+      "type": "source_inspection",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "docs/agents/ui-interaction-inventory.md",
+        "line": 185
+      },
+      "detail": "The Account and history management row designates accountHistoryManager/restore rejection as undefined.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-STALE-SNAPSHOT",
+      "type": "source_inspection",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Domain/Account/Services/AccountHistory.php",
+        "line": 91
+      },
+      "detail": "Restore loads the history ID before calling either restore method. A deleted snapshot causes NoSuchItemException, which the Web bootstrap handles as an HTTP 500 ERROR envelope.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-VALIDATION",
+      "type": "source_inspection",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 902
+      },
+      "detail": "The DB case verifies ERROR and no recreated Account for a removed snapshot with a missing client. This backend check supplies no browser feedback or tab-state assertion.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-BINDING",
+      "type": "source_inspection",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2575
+      },
+      "detail": "The row dispatches the restore GET. The success callback displays the Action status and only refreshes on OK. There is no restore-specific error callback.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-ERROR-UI",
+      "type": "source_inspection",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-requests.js",
+        "line": 271
+      },
+      "detail": "The shared non-2xx callback includes the raw response in a generic error toast. There is no approved History Manager message or stale-row reconciliation contract.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-REJECTION-AUDIT-OTHER-BINDING",
+      "type": "source_inspection",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 711
+      },
+      "detail": "An existing browser stale snapshot test covers the account detail saveEditRestore POST. Its behavior and readback do not establish coverage for the Account History Manager row restore GET.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-STALE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-STALE-SNAPSHOT-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 113
+      },
+      "detail": "The test removes a synthetic deleted-account snapshot through the authorized delete route after the History Manager grid renders. Clicking its stale row control sends the live restore GET with the snapshot ID and receives an HTTP 500 ERROR envelope. The toast text equals the server description, the original tab and search stay active, the same control remains rendered and no tab refresh is dispatched. Independent authorized searches confirm both the live account and snapshot are absent.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-STALE-RUN",
+      "type": "local_test_execution",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-STALE-SNAPSHOT-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-HISTORY-MANAGER-RESTORE-STALE-GREEN",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 113
+      },
+      "detail": "The stale-snapshot case passed on its first attempt in the post-fix WRITE run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account History Manager shows a stale snapshot rejection and preserves the history tab"
       ]
     }
   ],
@@ -132825,16 +132988,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for notification/check in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
     },
@@ -139870,6 +140023,72 @@
       "notes": "TypeScript check passed for the UI test harness.",
       "artifact": null,
       "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d"
+    },
+    {
+      "id": "RUN-UI-WRITE-HISTORY-MANAGER-RESTORE-STALE-RED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The live stale-snapshot restore returned HTTP 500 and an ERROR envelope. The browser test failed because the shared toast included a generic heading and raw JSON instead of the server description alone. The restore success case passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.i6vlK0-20261204T204519Z/run-summary.json",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "external_run_id": "sp-ui-smoke.i6vlK0-20261204T204519Z",
+      "artifact_sha256": "54a4e1ac1f3d2da433ffcf0343e439fc4fa8a5e2842879105f2b7dd445c6496e"
+    },
+    {
+      "id": "RUN-UI-WRITE-HISTORY-MANAGER-RESTORE-STALE-GREEN",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts,accountManagerBulkEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only WRITE run on fresh synthetic fixtures. Restore success, stale restore rejection, bulk-edit success and bulk-edit validation rejection passed on their first attempts. All 357 harness tests passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EgX9KK-20261204T204728Z/run-summary.json",
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd",
+      "external_run_id": "sp-ui-smoke.EgX9KK-20261204T204728Z",
+      "artifact_sha256": "e72cb7e16ecafdaca2ec599a363829c9eb43bf897c7f0d71ee1253203d43c420",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EgX9KK-20261204T204728Z/junit.xml",
+      "case_artifact_sha256": "d3771f5c7912f7e8a1a92f41f3dda9ac16a6216f9d3fe14ab50e54ebe84aa66c"
+    },
+    {
+      "id": "RUN-HISTORY-MANAGER-RESTORE-STALE-JS",
+      "command": ".ai-cli/bin/ai-run -- npm run test:js",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "JavaScript regression suite passed, including Action and AJAX request handling.",
+      "artifact": null,
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd"
+    },
+    {
+      "id": "RUN-HISTORY-MANAGER-RESTORE-STALE-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "UI harness TypeScript check passed.",
+      "artifact": null,
+      "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd"
     }
   ],
   "unmapped_routes": [

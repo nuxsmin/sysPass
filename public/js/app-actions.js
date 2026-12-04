@@ -1953,7 +1953,9 @@ sysPass.Actions = function (log) {
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = ajaxUrl.entrypoint + "?r=" + $obj.data("action-route");
             opts.method = $obj.data("action-method") || "post";
-            opts.showValidationMessage = $obj.data("action-route") === "accountManager/saveBulkEdit";
+            if ($obj.data("action-route") === "accountManager/saveBulkEdit") {
+                opts.errorDescriptionStatus = 400;
+            }
             opts.data = $obj.serialize();
             opts.data += "&sk=" + sysPassApp.sk.get();
 
@@ -2581,6 +2583,7 @@ sysPass.Actions = function (log) {
 
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
+            opts.errorDescriptionStatus = 500;
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint,
                 {
                     r: [$obj.data("action-route"), $obj.data("item-id")],

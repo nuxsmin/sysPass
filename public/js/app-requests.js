@@ -52,7 +52,7 @@ sysPass.Requests = function (sysPassApp) {
         hash: "",
         useLoading: true,
         useFullLoading: false,
-        showValidationMessage: false
+        errorDescriptionStatus: null
     };
 
     Object.seal(requestOpts);
@@ -253,11 +253,11 @@ sysPass.Requests = function (sysPassApp) {
                     return;
                 }
 
-                const validation = jqXHR?.responseJSON;
-                if (opts.showValidationMessage && jqXHR?.status === 400 && validation?.status === "ERROR" &&
-                    typeof validation.description === "string" && validation.description !== "") {
+                const error = jqXHR?.responseJSON;
+                if (jqXHR?.status === opts.errorDescriptionStatus && error?.status === "ERROR" &&
+                    typeof error.description === "string" && error.description !== "") {
                     const message = document.createElement("span");
-                    message.textContent = validation.description;
+                    message.textContent = error.description;
                     sysPassApp.msg.error(message.innerHTML);
                     return;
                 }
