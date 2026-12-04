@@ -258,6 +258,13 @@ dialog.sp-confirmation {
   padding-block-end: var(--sp-space-2);
 }
 
+.sp-credential-fields + .mdl-button.sp-totp-form-action {
+  margin-inline-start: 0;
+}
+.sp-credential-fields + .mdl-button.sp-totp-form-action:focus-visible {
+  outline-offset: 2px;
+}
+
 .sp-confirmation .sp-credential-body {
   padding-inline: var(--sp-space-2);
   margin-inline: calc(-1 * var(--sp-space-2));

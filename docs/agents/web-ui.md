@@ -121,6 +121,10 @@ addressable view.
 Use [Testing](testing.md) for regression coverage and record the actual outcome
 of each applicable check in the handoff.
 
+The authenticated fixed-header shell gives the footer its own space below the scrolling
+content. When checking keyboard focus at narrow widths or browser zoom, confirm
+that the focused control and its outline stay clear of both the header and footer.
+
 - **Navigation and form updates.** Observe whether the action updates a region,
   replaces the main content or navigates to a complete Page. Exercise success
   and failure, pending and duplicate submission, and out-of-order reads where

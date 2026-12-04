@@ -32,7 +32,8 @@ echo $_getvar('lang'); ?>">
 </head>
 <body class="sp-app <?php
 echo $_getvar('page'); ?>" data-theme="light">
-<div id="wrap">
+<div id="wrap"<?= $_getvar('useFixedHeader') && $_getvar('useMenu') && $_getvar('loggedIn')
+    ? ' class="sp-fixed-header-shell"' : '' ?>>
     <noscript>
         <div id="nojs"><?php
             echo __('Javascript is needed in order to run correctly'); ?></div>

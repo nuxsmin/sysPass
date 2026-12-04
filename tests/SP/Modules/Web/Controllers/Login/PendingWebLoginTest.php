@@ -2386,7 +2386,17 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $discoverBody = (string)$discoverContainer->get(Response::class)->body();
         if ($browser) {
             self::assertStringContainsString('name="action" value="enroll-start"', $discoverBody);
-            self::assertStringContainsString('name="enrollPassword"', $discoverBody);
+            $security = new Crawler($discoverBody);
+            self::assertSame('Authenticator', $security->filterXPath('//h2[@data-totp-security-heading]')->innerText());
+            self::assertSame('Current password', $security->filterXPath('//label[@for="totp-enroll-password"]')->text());
+            self::assertCount(1, $security->filterXPath(
+                '//input[@id="totp-enroll-password" and @name="enrollPassword" and @type="password"'
+                . ' and @autocomplete="current-password" and @required]'
+            ));
+            self::assertCount(1, $security->filterXPath(
+                '//button[@value="enroll-start" and not(@disabled)'
+                . ' and contains(concat(" ", normalize-space(@class), " "), " sp-btn-primary ")]'
+            ));
             self::assertStringNotContainsString('name="action" value="disable"', $discoverBody);
             self::assertStringNotContainsString('name="action" value="regenerate"', $discoverBody);
             $csrfInput = (new Crawler($discoverBody))->filterXPath(

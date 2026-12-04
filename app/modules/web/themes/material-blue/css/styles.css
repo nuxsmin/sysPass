@@ -647,6 +647,27 @@ body.userpassreset footer a:visited {
   padding-bottom: 5em;
 }
 
+#wrap.sp-fixed-header-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh !important;
+  min-height: 0;
+  padding-bottom: 0;
+}
+#wrap.sp-fixed-header-shell > #container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+#wrap.sp-fixed-header-shell .mdl-layout__content {
+  scroll-padding-block: var(--sp-space-2);
+}
+#wrap.sp-fixed-header-shell > footer {
+  position: static;
+  flex: none;
+  box-sizing: border-box;
+}
+
 #wrap-loading {
   position: fixed;
   z-index: 9999;

@@ -8021,6 +8021,22 @@ msgid "Recovery code"
 msgstr "Código de recuperación"
 
 #: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Authenticator"
+msgstr "Autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Enable authenticator"
+msgstr "Activar el autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Protect your account with a time-based one-time password (TOTP) authenticator. Enter your current password to begin setup."
+msgstr "Protege tu cuenta con un autenticador de contraseñas de un solo uso basadas en el tiempo (TOTP). Introduce tu contraseña actual para iniciar la configuración."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Enabling authenticator…"
+msgstr "Activando el autenticador…"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
 msgid "Authenticator recovery"
 msgstr "Recuperación del autenticador"
 

@@ -112,7 +112,7 @@ async function openAuthenticatorRecovery(page: Page): Promise<void> {
 async function verifyRecoveryPreferences(page: Page): Promise<void> {
   await openAuthenticatorRecovery(page);
   const recoveryPanel = page.getByRole('tabpanel', { name: 'Security' });
-  await expect(recoveryPanel.getByRole('heading', { name: 'Authenticator recovery', level: 2 })).toBeVisible();
+  await expect(recoveryPanel.getByRole('heading', { name: 'Authenticator', level: 2, exact: true })).toBeVisible();
   const regenerate = recoveryPanel.getByRole('region', { name: 'Recovery codes', exact: true })
     .getByRole('button', { name: 'Regenerate recovery codes' });
   await expect(regenerate).toBeVisible();
@@ -586,11 +586,42 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await resultsPerPage.fill('17');
     await securityTab.click();
     const enable = security.getByRole('heading', { name: 'Enable authenticator' });
-    const passwordField = security.locator('input[name="enrollPassword"]');
+    const passwordField = security.getByLabel('Current password');
+    const enableButton = security.getByRole('button', { name: 'Enable authenticator' });
     const setup = security.getByRole('region', { name: 'Set up your new authenticator' });
     const code = setup.getByRole('textbox', { name: 'Authenticator code' });
     const qr = security.locator('img[alt="Authenticator setup QR code"]');
     await expect(enable).toBeVisible();
+    await expect(passwordField).toHaveAttribute('type', 'password');
+    await expect(passwordField).toHaveValue('');
+    const viewport = page.viewportSize()!;
+    await page.setViewportSize({ width: 320, height: 203 });
+    await securityTab.focus();
+    await page.keyboard.press('Tab');
+    await expect(security).toBeFocused();
+    for (const control of [passwordField, enableButton]) {
+      await page.keyboard.press('Tab');
+      await expect(control).toBeFocused();
+      const clearOfFooter = await control.evaluate(element => {
+        const footerTop = document.querySelector('footer')!.getBoundingClientRect().top;
+        const { outlineWidth, outlineOffset } = getComputedStyle(element);
+        const outlineBottom = element.getBoundingClientRect().bottom + parseFloat(outlineWidth) + parseFloat(outlineOffset);
+
+        return outlineBottom <= footerTop;
+      });
+      expect(clearOfFooter).toBe(true);
+    }
+    await page.setViewportSize(viewport);
+    await securityTab.press('Tab');
+    await expect(security).toBeFocused();
+    await security.press('Tab');
+    await expect(passwordField).toBeFocused();
+    await passwordField.press('Tab');
+    await expect(enableButton).toBeFocused();
+    await expect(enableButton).toBeEnabled();
+    await enableButton.press('Enter');
+    await expect(passwordField).toBeFocused();
+    expect(await passwordField.evaluate(input => (input as HTMLInputElement).validity.valueMissing)).toBe(true);
     await submitRecoveryForm(page, 'Enable authenticator', { enrollPassword: 'wrong-synthetic-password' });
     await expect(security.getByRole('alert')).toContainText('Check your password');
     await expect(security.getByRole('alert')).toBeFocused();
