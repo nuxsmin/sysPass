@@ -103,6 +103,9 @@ the seeded tiers and retains evidence under `summaries/tier-write/`.
 The Account Manager bulk-edit spec selects two synthetic accounts and submits
 the rendered bulk-edit form. It checks the success toast and active-tab
 refresh, then independently reads each account to verify the new client.
+The validation case submits a stale client selection, checks that the toast
+shows the server's message and the form stays open on the same tab, and reads
+both accounts again to confirm their clients are unchanged.
 Use `SP_UI_SPECS=accountManagerBulkEdit.write.spec.ts` with the WRITE command
 above to run this case by itself.
 

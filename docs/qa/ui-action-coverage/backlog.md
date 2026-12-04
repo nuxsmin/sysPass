@@ -1701,19 +1701,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountManager/saveBulkEdit
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT
-- Traceability — REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AccountManager/SaveBulkEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for eventlog/clear
 
 Resolve the exact missing evidence described for this scenario.

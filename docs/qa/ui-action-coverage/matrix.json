@@ -24747,9 +24747,9 @@
       "binding_id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT",
       "backend_action_id": "ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An HTTP 400 validation ERROR displays the server description in an error toast, keeps the bulk-edit form open, and leaves the active Item Manager tab unchanged. Independent authorized reads verify the selected accounts retain their client values.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "The maintainer defined the bulk-edit validation feedback, resulting form state and tab behavior."
     },
     {
       "id": "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-READ-BACK",
@@ -48439,13 +48439,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION"
+      ],
+      "evidence_ids": [
+        "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-INVENTORY",
+        "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-FORM",
+        "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-SAVE",
+        "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-HTTP-ERROR",
+        "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-DB-ASSERTIONS",
+        "EV-BULK-EDIT-VALIDATION-BROWSER-ASSERTIONS",
+        "EV-BULK-EDIT-VALIDATION-BROWSER-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-READ-BACK-BROWSER-WRITE",
@@ -62849,7 +62858,7 @@
       "id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-UPDATES-SELECTED-ACCOUNTS",
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 28
+        "line": 29
       },
       "case": "bulk Account Manager edit updates the selected accounts and refreshes the active tab",
       "layer": "browser_write",
@@ -62861,6 +62870,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
+        "line": 29
+      },
+      "case": "bulk Account Manager edit shows a validation rejection and preserves selected accounts",
+      "layer": "browser_wiring",
+      "assertions": "The rendered form submits both synthetic IDs and a nonexistent client option through the live POST. The resulting HTTP 400 ERROR envelope matches the validation contract. The error toast contains exactly its description, the form retains the selection, and the same tab and search remain active with no refresh request. Authorized account/view requests read the original client for both IDs after rejection.",
+      "mocking": "Live disposable browser/server fixture. A synthetic nonexistent option represents a stale selection; the POST and readback are unmodified.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE (reporting-only)",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -125313,7 +125339,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 73
+        "line": 80
       },
       "detail": "Two synthetic rows are selected through the Account Manager grid. The rendered bulk-edit menu opens #frmAccountBulkEdit, and its submit sends a form-urlencoded POST to accountManager/saveBulkEdit with both selected IDs, the new client and isAjax=1. The live HTTP 200 OK envelope has null data, its description appears in the success toast, the form closes and the GET refresh uses the original tabIndex.",
       "assertion_status": "reviewed"
@@ -125329,7 +125355,7 @@
       "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-BULK-EDIT",
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 73
+        "line": 80
       },
       "detail": "The exact browser case passed on the first attempt in the retained JUnit result.",
       "assertion_status": null,
@@ -125349,7 +125375,7 @@
       "run_id": null,
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 109
+        "line": 130
       },
       "detail": "Independent authenticated account/view reads parse the returned account form for each selected ID. Both accounts have the fixture primary client before the rendered submit and the secondary client after the live success response.",
       "assertion_status": "reviewed"
@@ -125365,13 +125391,129 @@
       "run_id": "RUN-UI-WRITE-ACCOUNTMANAGER-BULK-EDIT",
       "locator": {
         "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
-        "line": 109
+        "line": 130
       },
       "detail": "The exact browser case passed on the first attempt in the retained JUnit result.",
       "assertion_status": null,
       "case_execution_status": "passed",
       "case_titles": [
         "bulk Account Manager edit updates the selected accounts and refreshes the active tab"
+      ]
+    },
+    {
+      "id": "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-INVENTORY",
+      "type": "source_inspection",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "docs/agents/ui-interaction-inventory.md",
+        "line": 185
+      },
+      "detail": "The Account and history management row designates accountManager/saveBulkEdit rejection as UNDEFINED.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-FORM",
+      "type": "source_inspection",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/themes/material-blue/views/itemshow/account_bulkedit.inc",
+        "line": 64
+      },
+      "detail": "The bulk-edit form dispatches appMgmt/save using its rendered data-action-route.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-SAVE",
+      "type": "source_inspection",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 1948
+      },
+      "detail": "tabs.save renders an HTTP 200 Action envelope through msg.out. It calls the appMgmt.save close callback and refreshes the active tab only for OK.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-HTTP-ERROR",
+      "type": "source_inspection",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-requests.js",
+        "line": 245
+      },
+      "detail": "For a validation HTTP 400, the JSON request uses the shared error callback. With no custom callback it sends the generic error heading, HTTP error and raw response text to msg.error. The bulk-edit success callback does not run.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-BROWSER-REJECTION-AUDIT-DB-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 1091
+      },
+      "detail": "Existing DB assertions cover the invalid-client HTTP 400 ERROR envelope and compare the stored account state and bulk-edit audit rows before and after the rejection. These are backend assertions.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-VALIDATION-BROWSER-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "test_id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
+        "line": 115
+      },
+      "detail": "The rendered form submits both synthetic IDs and a nonexistent client option through the live POST. The resulting HTTP 400 ERROR envelope matches the validation contract. The error toast contains exactly its description, the form retains the selection, and the same tab and search remain active with no refresh request. Authorized account/view requests read the original client for both IDs after rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-BULK-EDIT-VALIDATION-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "test_id": "TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-BULK-EDIT-VALIDATION-GREEN",
+      "locator": {
+        "path": "tests/ui/specs/accountManagerBulkEdit.write.spec.ts",
+        "line": 115
+      },
+      "detail": "The rejection case passed on its first attempt in the post-fix WRITE run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "bulk Account Manager edit shows a validation rejection and preserves selected accounts"
       ]
     }
   ],
@@ -132307,16 +132449,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING"
@@ -139135,6 +139267,89 @@
       "notes": "The UI test TypeScript typecheck passed after the fixture cleanup change.",
       "artifact": null,
       "commit": "b8dfc73078bf3cc1f4c42a80c807401cdd4536a9"
+    },
+    {
+      "id": "RUN-UI-WRITE-BULK-EDIT-VALIDATION-FIXTURE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerBulkEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The success case passed. The rejection setup failed before submission because the synthetic Selectize option used the default field names. Corrected the option to use the form settings id and name.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.7om9CP-20261204T192907Z/run-summary.json",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "external_run_id": "sp-ui-smoke.7om9CP-20261204T192907Z",
+      "artifact_sha256": "23b07d17cc463828fa74b0b858864b50fb8c8b1dcb55d858f1330652bd97ddad"
+    },
+    {
+      "id": "RUN-UI-WRITE-BULK-EDIT-VALIDATION-RED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerBulkEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Pre-fix browser run: success passed. The rejection test received HTTP 400 and the exact ERROR envelope, then failed because the toast included the generic heading and raw envelope alongside the server description.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.fcBTKM-20261204T193051Z/run-summary.json",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "external_run_id": "sp-ui-smoke.fcBTKM-20261204T193051Z",
+      "artifact_sha256": "81842dabda1ecfaf00cd062ed8ef817ae5ac3cb6d62315b2730c8efb91b31946"
+    },
+    {
+      "id": "RUN-UI-WRITE-BULK-EDIT-VALIDATION-GREEN",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerBulkEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Post-fix browser run on a fresh synthetic instance: both success and live validation rejection passed on their first attempts. All 357 harness unit tests passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.jgDNSJ-20261204T193247Z/run-summary.json",
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb",
+      "external_run_id": "sp-ui-smoke.jgDNSJ-20261204T193247Z",
+      "artifact_sha256": "94805f1f6f0349068a2d0c84c7d6c72a38c571cead2e3e0840244d7f091e2394",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.jgDNSJ-20261204T193247Z/junit.xml",
+      "case_artifact_sha256": "3c4189e94fd6014a5aa20c40c7d0f3d27617c5f4781bbd3a2b04cd50c39b1c7b"
+    },
+    {
+      "id": "RUN-BULK-EDIT-VALIDATION-JS",
+      "command": ".ai-cli/bin/ai-run -- npm run test:js",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "JavaScript regression suite passed, including Action and AJAX request handling.",
+      "artifact": null,
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb"
+    },
+    {
+      "id": "RUN-BULK-EDIT-VALIDATION-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "UI harness TypeScript check passed.",
+      "artifact": null,
+      "commit": "dac61b1fa566ef8873c8654af76a3987e9ab87cb"
     }
   ],
   "unmapped_routes": [

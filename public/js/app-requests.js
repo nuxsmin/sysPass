@@ -51,7 +51,8 @@ sysPass.Requests = function (sysPassApp) {
         addHistory: false,
         hash: "",
         useLoading: true,
-        useFullLoading: false
+        useFullLoading: false,
+        showValidationMessage: false
     };
 
     Object.seal(requestOpts);
@@ -249,6 +250,15 @@ sysPass.Requests = function (sysPassApp) {
                 }
 
                 if (loggingOut || textStatus === "abort") {
+                    return;
+                }
+
+                const validation = jqXHR?.responseJSON;
+                if (opts.showValidationMessage && jqXHR?.status === 400 && validation?.status === "ERROR" &&
+                    typeof validation.description === "string" && validation.description !== "") {
+                    const message = document.createElement("span");
+                    message.textContent = validation.description;
+                    sysPassApp.msg.error(message.innerHTML);
                     return;
                 }
 

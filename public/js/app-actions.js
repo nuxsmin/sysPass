@@ -1953,6 +1953,7 @@ sysPass.Actions = function (log) {
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = ajaxUrl.entrypoint + "?r=" + $obj.data("action-route");
             opts.method = $obj.data("action-method") || "post";
+            opts.showValidationMessage = $obj.data("action-route") === "accountManager/saveBulkEdit";
             opts.data = $obj.serialize();
             opts.data += "&sk=" + sysPassApp.sk.get();
 
