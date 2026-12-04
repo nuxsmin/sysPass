@@ -10,6 +10,7 @@ import { navigateTierBIndex, openSeededShell, TIER_B_INDEX_CASES } from '../src/
 for (const mode of ['row', 'selection'] as const) {
   for (const outcome of ['cancel', 'rejection', 'success'] as const) {
     test(`Item Manager Files ${mode} delete verifies ${outcome}`, async ({ sessionPage: { page, context, session } }) => {
+      const staleRow = mode === 'row' && outcome === 'rejection';
       const tracker = new ActionTracker(page, context, { sessionEstablished: false });
       const accountId = FIXTURE.ids.accounts.parent;
       const suffix = randomUUID().slice(0, 8);
@@ -26,6 +27,7 @@ for (const mode of ['row', 'selection'] as const) {
         if (route === action || route === manager.route) requests.push(route);
       };
       let cleanup: (() => Promise<void>) | undefined;
+      let failed = false;
 
       try {
         await openSeededShell(page, tracker, session);
@@ -35,32 +37,41 @@ for (const mode of ['row', 'selection'] as const) {
         });
         expect(security.csrf.length > 0).toBe(true);
 
-        const readAttachments = async (id: number): Promise<Record<string, string>> => {
+        const readAttachments = async (id: number): Promise<{ name: string; id: string }[]> => {
           const query = new URLSearchParams({ r: `accountFile/list/${id}`, del: '1', isAjax: '1', sk: security.sk });
           const response = await page.request.get(`/index.php?${query}`);
           expect(response.status()).toBe(200);
           const html = await response.text();
-          return page.evaluate((markup) => {
+          const attachments = await page.evaluate((markup) => {
             const doc = new DOMParser().parseFromString(markup, 'text/html');
-            return Object.fromEntries(Array.from(doc.querySelectorAll('li.sp-file-row'), (row) => [
-              row.querySelector('.sp-file-row__name')?.textContent?.trim() ?? '',
-              row.querySelector('[data-onclick="file/delete"]')?.getAttribute('data-item-id') ?? '',
-            ]));
+            const list = doc.querySelector('#files-wrap #files-list');
+            if (!list) return null;
+            return Array.from(list.querySelectorAll('li.sp-file-row'), (row) => ({
+              name: row.querySelector('.sp-file-row__name')?.textContent?.trim() ?? '',
+              id: row.querySelector('[data-onclick="file/delete"]')?.getAttribute('data-item-id') ?? '',
+            }));
           }, html);
+          if (!attachments || attachments.some(({ name, id }) => !name || !/^\d+$/.test(id))) {
+            throw new Error('Expected the authorized attachment list with file names and IDs');
+          }
+          return attachments;
         };
         const childFiles = await readAttachments(FIXTURE.ids.accounts.child);
-        expect(childFiles[FIXTURE.names.childFile]).toBe(String(FIXTURE.ids.files.childDocument));
+        expect(childFiles).toContainEqual({ name: FIXTURE.names.childFile, id: String(FIXTURE.ids.files.childDocument) });
+        const baseline = await readAttachments(accountId);
+        expect(baseline.some(({ name }) => names.includes(name))).toBe(false);
+        const caseFiles = ({ name, id }: { name: string; id: string }): boolean =>
+          names.includes(name) && !baseline.some((file) => file.id === id);
+        const deleteAttachment = async (id: string): Promise<void> => {
+          const query = new URLSearchParams({ r: `${action}/${id}`, isAjax: '1', sk: security.sk });
+          const response = await page.request.get(`/index.php?${query}`, { headers: { 'X-CSRF': security.csrf } });
+          expect(response.status()).toBe(200);
+          expect((await response.json()).status === 'OK', 'The fixture attachment deletion must succeed').toBe(true);
+        };
         cleanup = async () => {
           const remaining = await readAttachments(accountId);
-          for (const name of names) {
-            const fileId = remaining[name];
-            if (fileId === undefined) continue;
-            expect(fileId).toMatch(/^\d+$/);
-            const query = new URLSearchParams({ r: `${action}/${fileId}`, isAjax: '1', sk: security.sk });
-            const response = await page.request.get(`/index.php?${query}`, { headers: { 'X-CSRF': security.csrf } });
-            expect(response.status()).toBe(200);
-            expect((await response.json()).status).toBe('OK');
-          }
+          for (const { id } of remaining.filter(caseFiles)) await deleteAttachment(id);
+          expect((await readAttachments(accountId)).some(caseFiles), 'No attempt-owned files may remain').toBe(false);
         };
 
         for (const name of names) {
@@ -73,12 +84,13 @@ for (const mode of ['row', 'selection'] as const) {
             },
           });
           expect(upload.status()).toBe(200);
-          expect((await upload.json()).status).toBe('OK');
+          expect((await upload.json()).status === 'OK', 'The synthetic attachment upload must succeed').toBe(true);
         }
         const before = await readAttachments(accountId);
         const ids = names.map((name) => {
-          expect(before[name]).toMatch(/^\d+$/);
-          return before[name]!;
+          const matches = before.filter((file) => file.name === name && caseFiles(file));
+          expect(matches).toHaveLength(1);
+          return matches[0]!.id;
         });
         expect(new Set(ids).size).toBe(names.length);
 
@@ -107,20 +119,22 @@ for (const mode of ['row', 'selection'] as const) {
         } else {
           await page.locator('#menu-tblFiles-menu-lower-right').click();
         }
+        const survivors = before.filter(({ id }) => !ids.includes(id));
+        if (staleRow) {
+          // Remove the disposable file after rendering so the original grid control submits a stale ID.
+          await deleteAttachment(ids[0]!);
+          expect(await readAttachments(accountId)).toEqual(survivors);
+          await expect(control).toBeVisible();
+        }
 
         const deleteRoute = mode === 'row' ? `${action}/${ids[0]}` : action;
         const matchesDelete = (url: URL): boolean => url.searchParams.get('r') === deleteRoute;
-        if (outcome === 'rejection') {
+        if (outcome === 'rejection' && mode === 'selection') {
           await page.route(matchesDelete, async (route) => {
-            if (mode === 'row') {
-              // Exercise the UI's error handling while retaining the real target for read-back.
-              await route.fulfill({ json: { status: 'ERROR', description: rejection, data: null } });
-            } else {
-              // A stale ID alongside the real selection must be rejected by the server.
-              const url = new URL(route.request().url());
-              url.searchParams.append('items[]', '2147483647');
-              await route.continue({ url: url.toString() });
-            }
+            // A stale ID alongside the real selection must be rejected by the server.
+            const url = new URL(route.request().url());
+            url.searchParams.append('items[]', '2147483647');
+            await route.continue({ url: url.toString() });
           }, { times: 1 });
         }
         await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
@@ -154,10 +168,12 @@ for (const mode of ['row', 'selection'] as const) {
           const response = await deleted;
           expect(response.status()).toBe(200);
           const result = await response.json();
-          expect(result.status).toBe(outcome === 'success' ? 'OK' : 'ERROR');
           const description = outcome === 'rejection' ? rejection : mode === 'row' ? 'File deleted' : 'Files deleted';
-          expect(result.description).toBe(description);
-          expect(result.data).toBeNull();
+          expect(
+            result?.status === (outcome === 'success' ? 'OK' : 'ERROR')
+            && result.description === description && result.data === null,
+            'The file deletion response must have the expected status, description, and empty data',
+          ).toBe(true);
           const refresh = await refreshed;
           expect(refresh.status()).toBe(200);
           expect(refresh.request().method()).toBe('GET');
@@ -169,16 +185,22 @@ for (const mode of ['row', 'selection'] as const) {
         }
 
         await expect(grid).toBeVisible();
-        for (const id of ids) await expect(fileRow(id)).toHaveCount(outcome === 'success' ? 0 : 1);
-        const expected = { ...before };
-        if (outcome === 'success') for (const name of names) delete expected[name];
+        const fileAbsent = staleRow || outcome === 'success';
+        for (const id of ids) await expect(fileRow(id)).toHaveCount(fileAbsent ? 0 : 1);
+        const expected = fileAbsent ? survivors : before;
         expect(await readAttachments(accountId)).toEqual(expected);
         expect(await readAttachments(FIXTURE.ids.accounts.child)).toEqual(childFiles);
+      } catch (error) {
+        failed = true;
+        throw error;
       } finally {
         page.off('request', recordRequest);
-        await page.unrouteAll({ behavior: 'wait' });
         try {
+          if (mode === 'selection' && outcome === 'rejection') await page.unrouteAll({ behavior: 'wait' });
           await cleanup?.();
+        } catch (error) {
+          if (!failed) throw error;
+          console.warn('Synthetic attachment cleanup also failed');
         } finally {
           tracker.dispose();
         }

@@ -2882,7 +2882,7 @@
       "handler": "appMgmt.delete",
       "acl": null,
       "success": "An accepted row or selection GET shows the deletion success toast and reloads the active Item Manager Files tab. The selected files disappear and an independent file-list read confirms removal.",
-      "failure": "An ERROR envelope shows an error toast and reloads the active Item Manager Files tab. The selected files remain in the grid and in the independent file list.",
+      "failure": "An ERROR envelope shows an error toast and reloads the active Item Manager Files tab. A stale row disappears when the refreshed grid reflects the server state. When a selection includes a missing file, its valid files remain in the grid and the independent file list.",
       "priority": null,
       "historical_status": null,
       "original": null,
@@ -9051,7 +9051,7 @@
         "On OK or ERROR, GET itemManager/index with the Files tab index"
       ],
       "success": "An accepted row or selection GET shows the deletion success toast and reloads the active Item Manager Files tab. The selected files disappear and an independent file-list read confirms removal.",
-      "failure": "An ERROR envelope shows an error toast and reloads the active Item Manager Files tab. The selected files remain in the grid and in the independent file list.",
+      "failure": "An ERROR envelope shows an error toast and reloads the active Item Manager Files tab. A stale row disappears when the refreshed grid reflects the server state. When a selection includes a missing file, its valid files remain in the grid and the independent file list.",
       "cancellation": "For confirmed deletes, dismissing the dialog should prevent mutation; UI feedback is assessed by the cancellation scenario.",
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -26545,7 +26545,7 @@
       "binding_id": "UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE",
       "backend_action_id": "ACT-GET-ACCOUNTFILE-DELETE",
       "category": "rejection",
-      "expected_outcome": "An ERROR envelope shows an error toast and reloads the active Item Manager Files tab. The selected files remain in the grid and in the independent file list.",
+      "expected_outcome": "An ERROR envelope shows an error toast and reloads the active Item Manager Files tab. A stale row disappears when the refreshed grid reflects the server state. When a selection includes a missing file, its valid files remain in the grid and the independent file list.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -51054,10 +51054,14 @@
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204",
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-RUN",
         "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204",
-        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-RUN"
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-REVIEW-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "d7219a36c217e9837ef9c720e90f410e53700833"
+      "assessment_commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf"
     },
     {
       "id": "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING",
@@ -51069,16 +51073,21 @@
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204",
-        "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204"
+        "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204",
+        "TEST-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE"
       ],
       "evidence_ids": [
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204",
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-RUN",
         "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204",
-        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204-RUN"
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE-REVIEW-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "d7219a36c217e9837ef9c720e90f410e53700833"
+      "assessment_commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf"
     },
     {
       "id": "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE",
@@ -51099,10 +51108,14 @@
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204",
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-RUN",
         "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204",
-        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-RUN"
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-REVIEW-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "d7219a36c217e9837ef9c720e90f410e53700833"
+      "assessment_commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf"
     },
     {
       "id": "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING",
@@ -51123,10 +51136,14 @@
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204",
         "EV-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204-RUN",
         "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204",
-        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204-RUN"
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204-REVIEW-RUN",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204-REVIEW",
+        "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204-REVIEW-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "d7219a36c217e9837ef9c720e90f410e53700833"
+      "assessment_commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf"
     },
     {
       "id": "REQ-UI-NEW-FILE-PICKER-KEYBOARD-B-CONTROL-SUCCESS-JAVASCRIPT",
@@ -61849,7 +61866,7 @@
       "layer": "browser_wiring",
       "assertions": "The row receives a simulated action ERROR. The rendered control dispatches GET with the current CSRF header and the original row ID or selection IDs. An error toast appears and the same Files tab refreshes. Independent account-file reads confirm that all files remain.",
       "mocking": "Live disposable web application and independent list. Simulated error envelope for the row request.",
-      "real_persistence": true,
+      "real_persistence": false,
       "independent_read_back": true,
       "selection": "WRITE",
       "requirement_ids": [
@@ -61924,6 +61941,23 @@
       "requirement_ids": [
         "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE",
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "case": "Item Manager Files row delete verifies rejection",
+      "layer": "browser_wiring",
+      "assertions": "After an authorized setup request removes the disposable attachment, the rendered stale row sends its original file ID in a live GET with the current CSRF header. The server returns HTTP 200 with ERROR and null data. The error toast appears and refreshing the active Files tab removes the stale row. Independent reads before and after the rejection agree on all remaining attachment IDs.",
+      "mocking": "Live disposable web application. An authorized setup deletion makes the rendered row stale. The UI rejection response and independent reads come from the server.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -121088,6 +121122,226 @@
       "case_titles": [
         "Item Manager Files selection delete verifies success"
       ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The rendered confirmation is dismissed. No delete or manager refresh is observed, cancellation feedback appears, and the same file IDs remain in independent account-file reads.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-ROW-CANCEL-20261204-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204",
+      "detail": "The exact Chromium case passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item Manager Files row delete verifies cancel"
+      ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "After an authorized setup request removes the disposable attachment, the rendered stale row sends its original file ID in a live GET with the current CSRF header. The server returns HTTP 200 with ERROR and null data. The error toast appears and refreshing the active Files tab removes the stale row. Independent reads before and after the rejection agree on all remaining attachment IDs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-ROW-REJECTION-20261204-LIVE-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204",
+      "detail": "The exact Chromium case passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item Manager Files row delete verifies rejection"
+      ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Confirming sends the exact row or selection GET with the current CSRF header. The live server returns OK. The success toast and Files tab refresh are observed, and independent account-file reads verify removal of exactly the targeted IDs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-ROW-SUCCESS-20261204-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204",
+      "detail": "The exact Chromium case passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item Manager Files row delete verifies success"
+      ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The rendered confirmation is dismissed. No delete or manager refresh is observed, cancellation feedback appears, and the same file IDs remain in independent account-file reads.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-CANCEL-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-CANCEL-20261204-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204",
+      "detail": "The exact Chromium case passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item Manager Files selection delete verifies cancel"
+      ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The server receives the actual selection plus an injected missing ID and returns a live ERROR. The rendered control dispatches GET with the current CSRF header and the original row ID or selection IDs. An error toast appears and the same Files tab refreshes. Independent account-file reads confirm that all files remain.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-REJECTION-BROWSER-WIRING"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-REJECTION-20261204-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204",
+      "detail": "The exact Chromium case passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item Manager Files selection delete verifies rejection"
+      ]
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-REVIEW",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Confirming sends the exact row or selection GET with the current CSRF header. The live server returns OK. The success toast and Files tab refresh are observed, and independent account-file reads verify removal of exactly the targeted IDs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "locator": {
+        "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+        "line": 12
+      },
+      "requirement_ids": [
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE-READ-BACK-BROWSER-WRITE"
+      ],
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "test_id": "TEST-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204",
+      "id": "EV-ITEM-MANAGER-FILE-DELETE-SELECTION-SUCCESS-20261204-REVIEW-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204",
+      "detail": "The exact Chromium case passed on the first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Item Manager Files selection delete verifies success"
+      ]
     }
   ],
   "gaps": [
@@ -132179,6 +132433,24 @@
           "line": 200
         }
       ]
+    },
+    {
+      "id": "REC-ITEM-MANAGER-FILE-DELETE-BROWSER-REVIEW-20261204",
+      "interaction_ids": [
+        "UI-NEW-ADMIN-FILE-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "The review Chromium run verifies live row rejection from a stale Files grid row and live selection rejection with a missing ID. The refreshed active tab reflects persisted file state in both cases. Read-back requires the rendered account file list and preserves distinct file IDs. Cleanup deletes only files created by the attempt and verifies absence. The original simulated row rejection establishes browser wiring with a real independent read-back and has no live persistence claim.",
+      "sources": [
+        {
+          "path": "tests/ui/specs/accountFileDelete.write.spec.ts",
+          "line": 12
+        },
+        {
+          "path": "app/modules/web/Presenters/Helpers/Grid/FileGrid.php",
+          "line": 203
+        }
+      ]
     }
   ],
   "runs": [
@@ -134390,6 +134662,42 @@
       "artifact_sha256": "bf492e231922c6c6747e678c3fece2dfadebf0ecc38ec272815e6ddf4b1bc3e4",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.qXe56j-20261204T160707Z/junit.xml",
       "case_artifact_sha256": "6d2f7a17610defea295149614d360c638051c86af0aaf5eb29498db54d10c613"
+    },
+    {
+      "id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204-READ-ONLY-SETUP",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFileDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 5,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Five cases passed. The attempted live row rejection stopped during setup because the read-only fixture user had no Item Manager navigation entry. Fixture teardown was verified. The failing setup supplies no row-rejection evidence.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.oF4rTO-20261204T163340Z/run-summary.json",
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "external_run_id": "sp-ui-smoke.oF4rTO-20261204T163340Z",
+      "artifact_sha256": "0f6e4437af27e2a5c52746cf411cc4bb5abb98a020e9d5be66ab6de82d7c5b8f"
+    },
+    {
+      "id": "RUN-UI-WRITE-ITEM-MANAGER-FILE-DELETE-REVIEW-20261204",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFileDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Six selected Chromium cases passed on the first attempt after 357 passing harness unit tests. Both rejection cases received live server ERROR responses. The selection is partial WRITE coverage. Ownership-scoped attachment cleanup passed and the run-owned containers, network, volume and temporary run root were removed and verified absent.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.dy9zlH-20261204T163601Z/run-summary.json",
+      "commit": "2aef34726bc65b2743e834b1067e5a9d2333acdf",
+      "external_run_id": "sp-ui-smoke.dy9zlH-20261204T163601Z",
+      "artifact_sha256": "173e60feb6b333a9febad6a0665a1a18d1300e10e79af7c2d272c36b0876a0cc",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.dy9zlH-20261204T163601Z/junit.xml",
+      "case_artifact_sha256": "49d73c5ee379f9c9b444cd26d9faa1baa0b45729fbd5b996ce8f101b450e7f1e"
     }
   ],
   "unmapped_routes": [

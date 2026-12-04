@@ -184,10 +184,12 @@ marked Covered in the inventory until a live run has executed.
 selection controls. Each case uploads disposable files through the authorized
 setup route. Cancel closes the dialog and sends no delete request. Confirm sends
 the current CSRF header and the row ID or selected IDs. Success refreshes the
-active Files tab and removes only the submitted attachments. The row rejection
-case supplies an error envelope. The selection rejection case forwards a stale
-ID alongside the real selection to exercise the server's rejection response.
-Independent account-file list requests check file IDs after every outcome.
+active Files tab and removes only the submitted attachments. For row rejection,
+the fixture removes the disposable file after rendering, and the original row
+submits its stale ID to the server. For selection rejection, the test forwards a
+stale ID alongside the real selection. Both cases verify the server's error
+response and the refreshed grid. Independent account-file list requests check
+file IDs after every outcome and verify cleanup of files created by the attempt.
 
 ```sh
 TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountFileDelete.write.spec.ts ./scripts/ui-smoke.sh
