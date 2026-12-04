@@ -33,7 +33,9 @@ use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\UseCase;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\CustomField\Models\CustomFieldData as CustomFieldDataModel;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\Ports\UserService;
@@ -47,6 +49,10 @@ use SP\Domain\User\UseCases\Dtos\UpdateUserResult;
  */
 final readonly class UpdateUserUseCase implements UseCase
 {
+    /**
+     * @param UserRepository<UserModel> $userRepository
+     * @param CustomFieldDataService<CustomFieldDataModel> $customFields
+     */
     public function __construct(
         private UserService $userService,
         private EventEmitter $eventEmitter,

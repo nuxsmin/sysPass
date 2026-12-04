@@ -826,6 +826,7 @@ async function submitInlineDisable(page: Page, prompt: Locator, origin?: Locator
 }
 
 async function verifySelfInlineDisableAfterProofLoss(page: Page, browser: Browser, baseURL: string | undefined, invalidateProof: boolean): Promise<void> {
+  if (!baseURL) throw new Error('Missing runner-owned origin');
   test.setTimeout(invalidateProof ? 120_000 : 420_000);
   const recoveryOptions = (sessionPage: Page) => sessionPage.evaluate(async () => {
     const response = await fetch('/index.php?r=login/recovery', { cache: 'no-store' });
@@ -907,6 +908,7 @@ test('invalidated actor proof opens inline reauthentication for the confirmed di
 });
 
 async function verifyAdministratorInlineDisable(page: Page, browser: Browser, baseURL: string | undefined, renameTarget: boolean): Promise<void> {
+  if (!baseURL) throw new Error('Missing runner-owned origin');
   test.setTimeout(100_000);
   const isLoggedIn = (sessionPage: Page) => sessionPage.evaluate(async () => {
     const response = await fetch('/index.php?r=bootstrap/getEnvironment', { cache: 'no-store' });
@@ -1020,6 +1022,7 @@ test('administrator inline disable rejects a target renamed after confirmation',
 });
 
 async function verifyLdapInlineDisable(page: Page, browser: Browser, baseURL: string | undefined): Promise<void> {
+  if (!baseURL) throw new Error('Missing runner-owned origin');
   test.setTimeout(100_000);
   const signInCode = authenticatorCode(FIXTURE.totpSeed);
   await primaryLogin(page);
@@ -1170,6 +1173,7 @@ test('demo mode rejects edits to the protected user and preserves the record', a
 
 test('delegated User Edit saves name and notes and rejects account permission changes', async ({ page, browser, baseURL }) => {
   test.skip(provider !== 'browser' || process.env.SP_UI_DELEGATED_USER_EDIT_CHECK !== '1', 'Uses the synthetic delegated user manager');
+  if (!baseURL) throw new Error('Missing runner-owned origin');
   test.setTimeout(75_000);
   const targetId = FIXTURE.ids.users.demo;
   const saveRoute = `user/saveEdit/${targetId}`;

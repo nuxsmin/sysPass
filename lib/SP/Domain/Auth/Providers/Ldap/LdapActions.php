@@ -206,7 +206,10 @@ final class LdapActions implements LdapActionsService
     {
         try {
             $result = $this->getResults(
-                '(objectClass=*)', ['entryUUID', 'objectGUID'], $dn, LaminasLdap::SEARCH_SCOPE_BASE,
+                '(objectClass=*)',
+                ['entryUUID', 'objectGUID'],
+                $dn,
+                LaminasLdap::SEARCH_SCOPE_BASE
             )->current();
         } catch (LdapException $e) {
             if ($e->getCode() !== LdapCodeEnum::NO_SUCH_OBJECT->value) {

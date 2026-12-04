@@ -83,6 +83,7 @@ final class User extends BaseRepository implements UserRepository
                 ->where('id IN (:actorId, :targetId)', ['actorId' => $actorId, 'targetId' => $user->getId()])
                 ->orderBy(['id'])
                 ->forUpdate();
+            /** @var UserModel[] $lockedUsers */
             $lockedUsers = $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class))
                 ->getDataAsArray(UserModel::class);
 
@@ -117,6 +118,7 @@ final class User extends BaseRepository implements UserRepository
             ->from(UserProfileModel::TABLE)
             ->where('id = :profileId', ['profileId' => $profileId])
             ->forUpdate();
+        /** @var UserProfileModel|null $profile */
         $profile = $this->db->runQuery(QueryData::buildWithMapper($query, UserProfileModel::class))
             ->getData(UserProfileModel::class);
 
