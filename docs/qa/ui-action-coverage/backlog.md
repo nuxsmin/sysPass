@@ -495,19 +495,6 @@ No adequate applicable authorization assertion was identified for the exact POST
 
 ## P1 / security_review / php_http / administration
 
-### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountHistoryManager/restore
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE
-- Traceability — REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountHistoryManager/RestoreController.php, app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php, public/js/app-actions.js, public/js/app-requests.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for authToken/create
 
 Resolve the exact missing evidence described for this scenario.

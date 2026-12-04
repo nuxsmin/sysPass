@@ -730,16 +730,16 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
 
         // A completed session still needs the history deletion action and edit access to each account.
         $unprivRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $ownLiveHist1, $noMgrUser, $noMgrProfile);
-        $this->assertHistoryDeletionResponse($unprivRes, 200, 'ERROR', self::DENIED_OP);
+        $this->assertHistoryActionResponse($unprivRes, 200, 'ERROR', self::DENIED_OP);
         $unprivSelection = $this->dispatchAsUser('get', $selectionRoute, $noMgrUser, $noMgrProfile, ['items' => [$ownLiveHist1]]);
-        $this->assertHistoryDeletionResponse($unprivSelection, 200, 'ERROR', self::DENIED_OP);
+        $this->assertHistoryActionResponse($unprivSelection, 200, 'ERROR', self::DENIED_OP);
 
         $hint = 'Please contact to the administrator';
         $crossPrivRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $otherPrivHist, $mgrUser, $mgrProfile);
-        $this->assertHistoryDeletionResponse($crossPrivRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
+        $this->assertHistoryActionResponse($crossPrivRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
 
         $roRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $roHist, $mgrUser, $mgrProfile);
-        $this->assertHistoryDeletionResponse($roRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
+        $this->assertHistoryActionResponse($roRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
         self::assertTrue(hash_equals($before, $this->accountStateDigest()), 'Denied row deletes must preserve account-related state');
 
         $mixedBatchRes = $this->dispatchAsUser(
@@ -749,12 +749,12 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             $mgrProfile,
             ['items' => [$ownLiveHist1, $ownLiveHist1, $otherPrivHist]]
         );
-        $this->assertHistoryDeletionResponse($mixedBatchRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
+        $this->assertHistoryActionResponse($mixedBatchRes, 403, 'ERROR', self::DENIED_ACCOUNT, $hint);
         self::assertTrue(hash_equals($before, $this->accountStateDigest()), 'A denied selection must preserve all account-related state');
 
         $missingId = (int)$this->fetchValue('SELECT MAX(id) + 1 FROM AccountHistory');
         $missing = $this->dispatchAsUser('get', $selectionRoute, $mgrUser, $mgrProfile, ['items' => [$ownLiveHist1, $missingId]]);
-        $this->assertHistoryDeletionResponse($missing, 500, 'ERROR', "Error while retrieving account's data");
+        $this->assertHistoryActionResponse($missing, 500, 'ERROR', "Error while retrieving account's data");
         self::assertTrue(hash_equals($before, $this->accountStateDigest()), 'A selection with a missing ID must preserve all account-related state');
 
         // Preserve the authorization snapshot until all remaining history is selected.
@@ -763,9 +763,9 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $beforeSnapshots = $this->accountStateDigest();
 
         $singleSnapRes = $this->dispatchAsUser('get', 'accountHistoryManager/delete/' . $delSnapHist, $mgrUser, $mgrProfile);
-        $this->assertHistoryDeletionResponse($singleSnapRes, 500, 'ERROR', 'Error while deleting the account');
+        $this->assertHistoryActionResponse($singleSnapRes, 500, 'ERROR', 'Error while deleting the account');
         $snapSelection = $this->dispatchAsUser('get', $selectionRoute, $mgrUser, $mgrProfile, ['items' => [$delSnapHist]]);
-        $this->assertHistoryDeletionResponse($snapSelection, 500, 'ERROR', 'Error while deleting the account');
+        $this->assertHistoryActionResponse($snapSelection, 500, 'ERROR', 'Error while deleting the account');
         self::assertTrue(hash_equals($beforeSnapshots, $this->accountStateDigest()), 'Snapshot rejection must preserve both history rows and their related state');
 
         $batchAllDeleted = $this->dispatchAsUser(
@@ -775,11 +775,11 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             $mgrProfile,
             ['items' => [$delModHist, $delSnapHist]]
         );
-        $this->assertHistoryDeletionResponse($batchAllDeleted, 200, 'OK', 'Accounts removed');
+        $this->assertHistoryActionResponse($batchAllDeleted, 200, 'OK', 'Accounts removed');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE accountId = 9301'));
 
         $okDel = $this->dispatchAsUser('get', $rowRoute, $mgrUser, $mgrProfile);
-        $this->assertHistoryDeletionResponse($okDel, 200, 'OK', 'Account removed');
+        $this->assertHistoryActionResponse($okDel, 200, 'OK', 'Account removed');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $ownLiveHist1));
         self::assertSame(
             0,
@@ -790,14 +790,14 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $ownLiveHist2));
     }
 
-    private function assertHistoryDeletionResponse(array $response, int $code, string $status, string $description, ?string $data = null): void
+    private function assertHistoryActionResponse(array $response, int $code, string $status, string $description, ?string $data = null): void
     {
         self::assertSame($code, $response['code'], $description);
         self::assertTrue(json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR) === [
             'status' => $status,
             'description' => $description,
             'data' => $data,
-        ], 'Unexpected history deletion response for: ' . $description);
+        ], 'Unexpected history response for: ' . $description);
     }
 
     #[Test]
@@ -813,11 +813,11 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $before = $audit();
         $stateBefore = $this->accountStateDigest();
         $denied = $this->dispatchAsUser('get', 'accountHistoryManager/restore/' . $historyId, $owner, new ProfileData(), [], [], null, $config);
-        $this->assertJsonDenied($denied, self::DENIED_OP);
+        $this->assertHistoryActionResponse($denied, 200, 'ERROR', self::DENIED_OP);
         self::assertTrue(hash_equals($stateBefore, $this->accountStateDigest()), 'Denied restore must preserve account-related state');
         self::assertTrue($before === $audit(), 'Denied restore must preserve audit rows');
         $success = $this->dispatchAsUser('get', 'accountHistoryManager/restore/' . $historyId, $owner, $profile, [], [], null, $config);
-        $this->assertJsonOk($success, 'Account restored');
+        $this->assertHistoryActionResponse($success, 200, 'OK', 'Account restored');
         self::assertSame('Synthetic Restored History Audit', $this->fetchValue('SELECT name FROM Account WHERE id = ' . $accountId));
         self::assertSame(1, (int)$this->fetchValue('SELECT COUNT(*) FROM AccountHistory WHERE id = ' . $historyId . ' AND accountId = ' . $accountId));
         $after = $audit();
@@ -895,8 +895,7 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $countBeforeAmbig = (int)$this->fetchValue('SELECT COUNT(*) FROM Account');
 
         $resAmbigOcc = $this->dispatchAsUser('get', 'accountHistoryManager/restore/' . $ambigSnap, $mgrUser, $mgrProfile);
-        $ambigOccJson = $this->decodeJson($resAmbigOcc['body']);
-        self::assertSame('ERROR', $ambigOccJson['status'] ?? null);
+        $this->assertHistoryActionResponse($resAmbigOcc, 500, 'ERROR', 'Error on restoring the account');
         self::assertSame($countBeforeAmbig, (int)$this->fetchValue('SELECT COUNT(*) FROM Account'));
         self::assertSame($ambigOccId, (int)$this->fetchValue('SELECT accountId FROM AccountHistory WHERE id = ' . $ambigSnap));
 
@@ -907,16 +906,19 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
 
         $resMissingRef = $this->dispatchAsUser('get', 'accountHistoryManager/restore/' . $missingClientDel, $mgrUser, $mgrProfile);
-        $missingRefJson = $this->decodeJson($resMissingRef['body']);
-        self::assertSame('ERROR', $missingRefJson['status'] ?? null);
+        $this->assertHistoryActionResponse($resMissingRef, 400, 'ERROR', 'A client is needed');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id = 9404'));
 
         // 5. Manager cannot restore another user's private deleted account
         $otherPrivDel = $this->seedAccountHistory($pdo, null, 9405, 'Other Priv Deleted', $otherUser->id, 6, 'p9405', 0, 1, null, 1, 0);
         $resOtherPrivDel = $this->dispatchAsUser('get', 'accountHistoryManager/restore/' . $otherPrivDel, $mgrUser, $mgrProfile);
-        $otherPrivDelJson = $this->decodeJson($resOtherPrivDel['body']);
-        self::assertSame('ERROR', $otherPrivDelJson['status'] ?? null);
+        $this->assertHistoryActionResponse($resOtherPrivDel, 403, 'ERROR', self::DENIED_ACCOUNT, 'Please contact to the administrator');
         self::assertSame(0, (int)$this->fetchValue('SELECT COUNT(*) FROM Account WHERE id = 9405'));
+
+        $beforeMissing = $this->accountStateDigest();
+        $missing = $this->dispatchAsUser('get', 'accountHistoryManager/restore/999999', $mgrUser, $mgrProfile);
+        $this->assertHistoryActionResponse($missing, 500, 'ERROR', "Error while retrieving account's data");
+        self::assertSame($beforeMissing, $this->accountStateDigest(), 'A missing snapshot must preserve account-related state');
     }
 
     #[Test]

@@ -12254,7 +12254,7 @@
       ],
       "request_fields": null,
       "response_type": "JSON",
-      "authorization": "`ACCOUNTMGR_BULK_EDIT`, `ACCOUNTMGR_DELETE`, `ACCOUNTMGR_HISTORY_DELETE`, `ACCOUNTMGR_HISTORY_RESTORE`; controllers `app/modules/web/Controllers/AccountManager/DeleteController.php:76-109` and `app/modules/web/Controllers/AccountHistoryManager/DeleteController.php:75-109`",
+      "authorization": "Requires a completed authenticated session and ACCOUNTMGR_HISTORY_RESTORE. Restoring a modified snapshot requires edit access to the live account. Restoring a deleted snapshot applies the deleted-account ownership, group and privacy checks.",
       "mutation": true,
       "service": null,
       "audit_effects": [
@@ -18481,7 +18481,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 returns the exact OK / Account restored / null-data envelope. A removed snapshot restores an account and retains its history.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18491,7 +18491,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A missing client yields HTTP 400. An ambiguous original account ID or missing snapshot yields HTTP 500. These responses carry ERROR and the action-specific description with null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18501,7 +18501,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Missing or incomplete AJAX sessions receive the session-timeout envelope. Denied action permission yields HTTP 200 ERROR. A private snapshot outside the manager scope yields HTTP 403 ERROR with the standard account denial and administrator hint.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -36839,12 +36839,13 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
         "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREMODIFIED",
-        "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED"
+        "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED",
+        "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
@@ -36852,11 +36853,18 @@
         "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED",
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT",
         "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREMODIFIED-CURRENT",
-        "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED-CURRENT",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-MODIFIED-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-MODIFIED-RUN",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-DELETED-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-DELETED-RUN",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-PERSISTED-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-PERSISTED-RUN",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-ID-SELECTION-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-ID-SELECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e061add6497e21b537b5b25e849f6500042fbb81"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP",
@@ -36864,18 +36872,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-BUSINESS-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-BUSINESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e061add6497e21b537b5b25e849f6500042fbb81"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP",
@@ -36883,18 +36892,25 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL"
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+        "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREREJECTSMISSINGORINCOMPLETESESSION",
+        "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
-        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT"
+        "EV-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL-CURRENT",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-SESSION-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-SESSION-RUN",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-ACL-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-ACL-RUN",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-RESOURCE-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-HTTP-RESOURCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e061add6497e21b537b5b25e849f6500042fbb81"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
@@ -54714,11 +54730,11 @@
       "id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 582
+        "line": 836
       },
       "case": "accountHistoryManagerRestoreHandlesRemovedIdPreservationCollisionDisambiguationAndLiveAcl",
       "layer": "php_http",
-      "assertions": "Checks restore of a deleted snapshot with free and occupied IDs, independently checks account and related data, and asserts denied or inconsistent snapshots do not write.",
+      "assertions": "Checks restore of a deleted snapshot with free and occupied IDs, independently checks account and related data, and asserts denied or inconsistent snapshots do not write. Existing DB assertions cover original-ID restoration and restoration under a new ID when the original is occupied. They independently verify the restored account, related data, and history association. The ambiguous ID collision and missing history ID return distinct HTTP 500 ERROR envelopes. A missing recorded client returns HTTP 400 ERROR. Database reads verify the existing collision state, absence of the invalid restoration, and preservation of account-related state after the missing-snapshot request. A manager permitted to restore history gets HTTP 403 with the exact account-denial envelope and administrator hint for another user’s private removed snapshot. No account is created.",
       "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -55499,11 +55515,11 @@
       "id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREMODIFIED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
-        "line": 178
+        "line": 183
       },
       "case": "restoreModified",
       "layer": "php_http",
-      "assertions": "Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence.",
+      "assertions": "Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. The modified snapshot GET returns HTTP 200 and the exact OK / Account restored / null-data envelope.",
       "mocking": "Stub-backed IntegrationTestCase with literal route dispatch.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -55516,11 +55532,11 @@
       "id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
-        "line": 242
+        "line": 248
       },
       "case": "restoreDeleted",
       "layer": "php_http",
-      "assertions": "Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence.",
+      "assertions": "Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. The deleted snapshot GET returns HTTP 200 and the exact OK / Account restored / null-data envelope.",
       "mocking": "Stub-backed IntegrationTestCase with literal route dispatch.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -61937,11 +61953,11 @@
       "id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 717
+        "line": 804
       },
       "case": "managerRestorePersistsAuditAndPreservesDeniedState",
       "layer": "php_db",
-      "assertions": "Denied GET restore preserves account-related tables and audit rows; successful GET independently reads the restored account and retained history. One persisted INFO event identifies actor, history ID, account ID and name.",
+      "assertions": "Denied GET restore preserves account-related tables and audit rows; successful GET independently reads the restored account and retained history. One persisted INFO event identifies actor, history ID, account ID and name. The authorized GET returns HTTP 200 and the exact OK envelope. Independent SQL reads the restored account name at its original ID, the retained snapshot, and the persisted audit event. A completed session lacking ACCOUNTMGR_HISTORY_RESTORE receives HTTP 200 with the exact operation-denied ERROR envelope. Independent account-state and event reads verify preservation.",
       "mocking": "Synthetic sessions and logging configuration; real repositories and event logger against a disposable synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -61949,7 +61965,9 @@
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PERSISTENCE-PHP-DB",
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PRESERVATION-PHP-DB",
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB"
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUDIT-PHP-DB",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -63008,6 +63026,23 @@
       "selection": "WRITE (reporting-only)",
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREREJECTSMISSINGORINCOMPLETESESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 317
+      },
+      "case": "restoreRejectsMissingOrIncompleteSession",
+      "layer": "php_http",
+      "assertions": "Anonymous and incomplete AJAX sessions return HTTP 200 with the exact session-timeout envelope. The history service is never called to load the snapshot.",
+      "mocking": "Stub session and history service through the Web integration test bootstrap.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -126138,6 +126173,295 @@
       "case_titles": [
         "Account History Manager shows a stale snapshot rejection and preserves the history tab"
       ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-MODIFIED-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREMODIFIED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 183
+      },
+      "detail": "The modified snapshot GET returns HTTP 200 and the exact OK / Account restored / null-data envelope.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-MODIFIED-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREMODIFIED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 183
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "restoreModified"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-DELETED-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 248
+      },
+      "detail": "The deleted snapshot GET returns HTTP 200 and the exact OK / Account restored / null-data envelope.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-DELETED-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREDELETED",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 248
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "restoreDeleted"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-PERSISTED-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 819
+      },
+      "detail": "The authorized GET returns HTTP 200 and the exact OK envelope. Independent SQL reads the restored account name at its original ID, the retained snapshot, and the persisted audit event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-PERSISTED-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 819
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "managerRestorePersistsAuditAndPreservesDeniedState"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-ID-SELECTION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 856
+      },
+      "detail": "Existing DB assertions cover original-ID restoration and restoration under a new ID when the original is occupied. They independently verify the restored account, related data, and history association.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-ID-SELECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 856
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerRestoreHandlesRemovedIdPreservationCollisionDisambiguationAndLiveAcl"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-BUSINESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 890
+      },
+      "detail": "The ambiguous ID collision and missing history ID return distinct HTTP 500 ERROR envelopes. A missing recorded client returns HTTP 400 ERROR. Database reads verify the existing collision state, absence of the invalid restoration, and preservation of account-related state after the missing-snapshot request.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-BUSINESS-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 890
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerRestoreHandlesRemovedIdPreservationCollisionDisambiguationAndLiveAcl"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-SESSION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREREJECTSMISSINGORINCOMPLETESESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 317
+      },
+      "detail": "Anonymous and incomplete AJAX sessions return HTTP 200 with the exact session-timeout envelope. The history service is never called to load the snapshot.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREREJECTSMISSINGORINCOMPLETESESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 317
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "restoreRejectsMissingOrIncompleteSession with data set \"anonymous\"",
+        "restoreRejectsMissingOrIncompleteSession with data set \"incomplete\""
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-ACL-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 815
+      },
+      "detail": "A completed session lacking ACCOUNTMGR_HISTORY_RESTORE receives HTTP 200 with the exact operation-denied ERROR envelope. Independent account-state and event reads verify preservation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-RESTORE-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 815
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "managerRestorePersistsAuditAndPreservesDeniedState"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-RESOURCE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 913
+      },
+      "detail": "A manager permitted to restore history gets HTTP 403 with the exact account-denial envelope and administrator hint for another user’s private removed snapshot. No account is created.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-HTTP-RESOURCE-RUN",
+      "type": "local_test_execution",
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERRESTOREHANDLESREMOVEDIDPRESERVATIONCOLLISIONDISAMBIGUATIONANDLIVEACL",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 913
+      },
+      "detail": "The asserted case passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerRestoreHandlesRemovedIdPreservationCollisionDisambiguationAndLiveAcl"
+      ]
     }
   ],
   "gaps": [
@@ -128888,36 +129212,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits check.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
       "blocking_ids": [],
       "security": true
     },
@@ -140089,6 +140383,51 @@
       "notes": "UI harness TypeScript check passed.",
       "artifact": null,
       "commit": "b6269cf8f6f53d54a946f65a62202aaa753f21dd"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP-SUITE",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Account History Manager module suite, 16 assertions, 3 warnings and 7 PHPUnit notices. The focused restore selection reports no warnings.",
+      "artifact": null,
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-warnings --filter 'restoreModified|restoreDeleted|restoreRejectsMissingOrIncompleteSession' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both exact success envelopes and the anonymous and incomplete session cases passed. 10 assertions and 4 PHPUnit notices.",
+      "artifact": null,
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-HTTP-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'managerRestorePersistsAuditAndPreservesDeniedState|accountHistoryManagerRestoreHandlesRemovedIdPreservationCollisionDisambiguationAndLiveAcl|accountHistoryManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Two restore cases and the history delete regression sharing the response assertion passed against disposable MariaDB 10.3. 94 assertions and 3 PHPUnit notices.",
+      "artifact": null,
+      "commit": "e061add6497e21b537b5b25e849f6500042fbb81"
     }
   ],
   "unmapped_routes": [

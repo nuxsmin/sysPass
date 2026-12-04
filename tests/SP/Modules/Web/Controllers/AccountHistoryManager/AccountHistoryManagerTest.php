@@ -26,17 +26,22 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\AccountHistoryManager;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Domain\Account\Models\Account;
 use SP\Domain\Account\Models\AccountHistory;
+use SP\Domain\Account\Ports\AccountHistoryService;
 use SP\Domain\Category\Models\Category;
 use SP\Domain\Client\Models\Client;
 use SP\Domain\Common\Models\Simple;
 use SP\Domain\Config\Models\Config;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserGroup;
@@ -230,6 +235,7 @@ class AccountHistoryManagerTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
+        self::assertSame(200, $container->get(Response::class)->code());
         $this->expectOutputString('{"status":"OK","description":"Account restored","data":null}');
     }
 
@@ -301,7 +307,41 @@ class AccountHistoryManagerTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
+        self::assertSame(200, $container->get(Response::class)->code());
         $this->expectOutputString('{"status":"OK","description":"Account restored","data":null}');
+    }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete')]
+    public function restoreRejectsMissingOrIncompleteSession(bool $loggedIn): void
+    {
+        $context = self::createStub(SessionContext::class);
+        $context->method('isLoggedIn')->willReturn($loggedIn);
+        $context->method('getAuthCompleted')->willReturn(false);
+        $context->method('getUserData')->willReturn($this->getUserDataDto());
+        $context->method('getUserProfile')->willReturn($this->getUserProfile());
+        $history = $this->createMock(AccountHistoryService::class);
+        $history->expects(self::never())->method('getById');
+
+        $request = self::buildRequest(
+            'get',
+            'index.php',
+            ['r' => 'accountHistoryManager/restore/100', 'isAjax' => '1'],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [
+            Context::class => $context,
+            AccountHistoryService::class => $history,
+        ]);
+        self::runApp($container);
+
+        self::assertSame(200, $container->get(Response::class)->code());
+        $this->expectOutputString(
+            '{"status":10,"description":"Session not started or timed out","data":[],"messages":[]}'
+        );
     }
 
     /**
