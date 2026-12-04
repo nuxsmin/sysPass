@@ -22377,9 +22377,9 @@
       "binding_id": "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD",
       "backend_action_id": "ACT-POST-ACCOUNTFILE-UPLOAD",
       "category": "rejection",
-      "expected_outcome": "Upload: HTTP 200 `ERROR` (permission checks) or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; `UploadController` throws `SPException` (HTTP 500 JSON `ERROR`) and does not emit `WARNING`; transport abort displays `.toast-error` via `getActionCall` without reload. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays returned status via `msg.out` without reloading `#list-account-files`; transport abort (or HTTP 500 `SPException`) displays `.toast-error` without reload.",
+      "expected_outcome": "Dropping a file with an unsupported content type on the rendered upload control dispatches a real multipart upload. The server returns HTTP 500 JSON ERROR with File type not allowed and null data. The UI shows the error, keeps the displayed file list without reloading it, and an independent file-list read confirms the rejected file is absent and the existing file is preserved.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The rendered client accepts an unknown MIME type and the server applies the fixture MIME allowlist to the uploaded binary content. Intercepted application-error and transport behavior have separate assertions."
     },
     {
       "id": "SCN-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK",
@@ -44051,18 +44051,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR",
+        "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-MIME-REJECTION"
       ],
       "evidence_ids": [
         "EV-P1-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR-CURRENT",
+        "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-REVIEWED",
+        "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-READ-BACK-BROWSER-WRITE",
@@ -62643,6 +62645,23 @@
       "selection": "WRITE, explicit accountEdit.write.spec.ts in the verified run",
       "requirement_ids": [
         "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-MIME-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 389
+      },
+      "case": "account file upload shows a live MIME rejection without reloading or persisting",
+      "layer": "browser_wiring",
+      "assertions": "Drops a small untyped synthetic binary file onto the rendered #drop-account-files binding. Asserts the actual multipart POST targets the exact accountFile/upload route with the fixture Account ID and includes the active CSRF header. The server returns the exact HTTP 500 MIME rejection envelope. The browser renders the returned message as an error toast with no success toast or list reload. Independent authorized before-and-after reads verify the existing file and ID are preserved and the rejected file is absent.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE, explicit accountEdit.write.spec.ts in the verified run",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -124183,6 +124202,42 @@
       "case_titles": [
         "account file delete handles a transport outcome without reloading or deleting"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-MIME-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 432
+      },
+      "detail": "Drops a small untyped synthetic binary file onto the rendered #drop-account-files binding. Asserts the actual multipart POST targets the exact accountFile/upload route with the fixture Account ID and includes the active CSRF header. The server returns the exact HTTP 500 MIME rejection envelope. The browser renders the returned message as an error toast with no success toast or list reload. Independent authorized before-and-after reads verify the existing file and ID are preserved and the rejected file is absent.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233",
+      "test_id": "TEST-ACCOUNTEDIT-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-MIME-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/accountEdit.write.spec.ts",
+        "line": 389
+      },
+      "detail": "Retained sanitized JUnit records the exact live MIME rejection case as passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account file upload shows a live MIME rejection without reloading or persisting"
+      ]
     }
   ],
   "gaps": [
@@ -130153,16 +130208,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountFavorite/unmark in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.",
       "blocking_ids": [],
       "security": false
     },
@@ -137704,6 +137749,70 @@
       "notes": "54 JavaScript tests passed.",
       "artifact": null,
       "commit": "ea190f1398c216fa5c00ad742969f4e6defe45a5"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountEdit.write.spec.ts SP_UI_CHROMIUM_EXECUTABLE=/usr/bin/chromium .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE spec on a disposable synthetic instance. All 21 browser cases passed on their first attempt, including the live MIME rejection, prior upload success and simulated outcomes, and authenticated fixture cleanup. All 357 harness tests passed. Verified removal of the run directory, containers, network and database volume.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.UzXPdK-20261204T180648Z/run-summary.json",
+      "commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233",
+      "external_run_id": "sp-ui-smoke.UzXPdK-20261204T180648Z",
+      "artifact_sha256": "3996fd607950c69b02fc2b6e96873d5b26b2fbf80103372b15a73e2c394f1129",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.UzXPdK-20261204T180648Z/junit.xml",
+      "case_artifact_sha256": "2907daa348b638a3bdf04a081fdf8fa453819e7f9ec0b53608d6800895cc8290"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-TYPECHECK",
+      "command": "npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "UI TypeScript check completed with no errors.",
+      "artifact": null,
+      "commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-ACTIONS-JS",
+      "command": "node tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "54 JavaScript action tests passed.",
+      "artifact": null,
+      "commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-UPLOAD-LIVE-REJECTION-UTIL-JS",
+      "command": "node tests/js/app-util.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "19 JavaScript utility tests passed.",
+      "artifact": null,
+      "commit": "675eba9b54aa9c8233e1773cf1fe6de5f9931233"
     }
   ],
   "unmapped_routes": [

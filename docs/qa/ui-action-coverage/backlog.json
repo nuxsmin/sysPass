@@ -5812,60 +5812,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for accountFile/upload",
-    "description": "The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNTFILE-UPLOAD"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-P1-REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-REJECTION-BROWSER-WIRING",
-      "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-FILE-UPLOAD-HANDLES-A-ERROR-CURRENT"
-    ],
-    "missing": "The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/AccountFile/UploadController.php",
-      "public/js/app-actions.js",
-      "public/js/app-triggers.js",
-      "public/js/app-util.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/accountEdit.write.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-BROWSER-WIRING-ADD-UI-WIRING-TEST",
     "category": "add_ui_wiring_test",
     "title": "Success for account/requestAccess",

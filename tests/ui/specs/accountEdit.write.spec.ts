@@ -386,6 +386,76 @@ for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
   });
 }
 
+test('account file upload shows a live MIME rejection without reloading or persisting', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const accountId = FIXTURE.ids.accounts.parent;
+  const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const existingName = `mime-existing-${suffix}.txt`;
+  const rejectedName = `mime-rejected-${suffix}.bin`;
+  const uploadRoute = `accountFile/upload/${accountId}`;
+  const listRoute = `accountFile/list/${accountId}`;
+  let uploaded: Awaited<ReturnType<typeof uploadSyntheticAccountFile>> | undefined;
+  let reloads = 0;
+  const countReloads = (request: PlaywrightRequest) => {
+    if (request.method() === 'GET' && new URL(request.url()).searchParams.get('r') === listRoute) reloads++;
+  };
+
+  try {
+    await openSeededShell(page, tracker, session);
+    uploaded = await uploadSyntheticAccountFile(page, accountId, existingName, 'Synthetic MIME baseline\n');
+    const { sk, fileId } = uploaded;
+    const readFiles = async () => {
+      const response = await page.request.get('/index.php', { params: { r: listRoute, sk, isAjax: '1' } });
+      expect(response.status()).toBe(200);
+      return response.text();
+    };
+    const before = await readFiles();
+    expect(before).toContain(existingName);
+    expect(before).not.toContain(rejectedName);
+
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    page.on('request', countReloads);
+    const drop = page.locator('#drop-account-files');
+    const upload = page.waitForResponse((response) =>
+      response.request().method() === 'POST' && new URL(response.url()).searchParams.get('r') === uploadRoute,
+    );
+    const since = Date.now();
+    await drop.evaluate((target, name) => {
+      const transfer = new DataTransfer();
+      // An unknown browser MIME type defers validation to the server's file-type check.
+      transfer.items.add(new File([new Uint8Array(64)], name));
+      target.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    }, rejectedName);
+
+    const response = await upload;
+    expect(response.status()).toBe(500);
+    expect(response.request().headers()['content-type']).toContain('multipart/form-data');
+    expect(Boolean(response.request().headers()['x-csrf'])).toBe(true);
+    const envelope = await response.json();
+    expect(envelope).toEqual({ status: 'ERROR', description: 'File type not allowed', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(envelope.description);
+    await tracker.waitForQuiet(since);
+    expect(reloads).toBe(0);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(page.locator('#list-account-files')).toContainText(existingName);
+    await expect(page.locator('#list-account-files')).not.toContainText(rejectedName);
+
+    const after = await readFiles();
+    expect(after).toContain(existingName);
+    expect(after).toContain(`data-item-id="${fileId}"`);
+    expect(after).not.toContain(rejectedName);
+  } finally {
+    page.off('request', countReloads);
+    try {
+      if (uploaded) await deleteSyntheticAccountFile(page, uploaded.fileId);
+    } finally {
+      tracker.dispose();
+    }
+  }
+});
+
 test('account modification request displays a synthetic error without navigation', async ({ sessionPage: admin, isolatedPage: restricted }) => {
   const tracker = new ActionTracker(restricted.page, restricted.context, { sessionEstablished: false });
   const adminTracker = new ActionTracker(admin.page, admin.context, { sessionEstablished: false });
