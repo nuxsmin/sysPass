@@ -9,6 +9,58 @@ const require = createRequire(import.meta.url);
 require("../../public/js/app-triggers.js");
 require("../../public/js/app-requests.js");
 
+test("copies the displayed recovery codes exactly and reports clipboard failure", async t => {
+    const savedWindow = globalThis.window;
+    const savedDollar = globalThis.$;
+    t.after(() => {
+        globalThis.window = savedWindow;
+        globalThis.$ = savedDollar;
+    });
+    const handlers = {};
+    globalThis.$ = () => ({
+        on(event, selector, handler) {
+            handlers[selector] = handler;
+            return this;
+        }
+    });
+    const codes = [{textContent: "RC-A1-b2"}, {textContent: "RC-C3-d4"}];
+    const list = {firstElementChild: {}, querySelectorAll: () => codes};
+    const status = {textContent: ""};
+    const reveal = {
+        hidden: false,
+        querySelector: selector => selector === "[data-totp-code-list]" ? list : status
+    };
+    const button = {
+        closest: () => reveal,
+        dataset: {copied: "Copied", copyFailed: "Select and copy the codes manually"}
+    };
+    const writes = [];
+    globalThis.window = {navigator: {clipboard: {async writeText(value) { writes.push(value); }}}};
+    globalThis.sysPass.Triggers({info() {}}).bodyHooks();
+    const copy = () => handlers["[data-totp-copy-codes]"].call(button);
+    await copy();
+    assert.deepEqual(writes, ["RC-A1-b2\nRC-C3-d4"]);
+    assert.equal(status.textContent, "Copied");
+
+    globalThis.window.navigator.clipboard = undefined;
+    await copy();
+    assert.equal(status.textContent, "Select and copy the codes manually");
+    assert.equal(codes.length, 2);
+
+    let finishCopy;
+    globalThis.window.navigator.clipboard = {
+        writeText: () => new Promise(resolve => { finishCopy = resolve; })
+    };
+    const pending = copy();
+    list.firstElementChild = null;
+    reveal.hidden = true;
+    finishCopy();
+    await pending;
+    assert.equal(status.textContent, "");
+    await copy();
+    assert.equal(status.textContent, "");
+});
+
 function makeNode(tag, attrs = {}) {
     return {
         tagName: tag.toLowerCase(),

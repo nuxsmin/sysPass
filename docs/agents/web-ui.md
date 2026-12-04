@@ -16,7 +16,10 @@ operation and consequences. Keep the invalidation confirmation before the
 verification prompt. Clear both credential fields on submission, allow another attempt
 after rejected verification, and return focus to **Regenerate recovery codes**
 on cancellation. Show newly issued codes once in the Security panel and
-remove them on dismissal or departure. If the result is unconfirmed, explain
+remove them on dismissal or departure. Use the same display for enrollment and
+regeneration. Explain secure storage and provide a user-initiated copy action.
+Keep the codes selectable and announce copy success or manual-copy instructions
+without announcing the codes themselves. If the result is unconfirmed, explain
 that the previous set may already be invalid and let the user retry from
 Security. Use the existing sign-in transition when the Web session expires.
 

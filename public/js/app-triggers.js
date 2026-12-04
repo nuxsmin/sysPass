@@ -544,6 +544,11 @@ sysPass.Triggers = function (log) {
             }
             const reveal = section.querySelector("[data-totp-issued-codes]");
             const list = reveal.querySelector("[data-totp-code-list]");
+            const disableAcknowledgement = panel?.querySelector("[data-totp-disable] [name='confirmDisable']");
+            if (disableAcknowledgement) {
+                disableAcknowledgement.checked = false;
+            }
+            reveal.querySelector("[data-totp-copy-status]").textContent = "";
             for (const code of codes) {
                 const item = document.createElement("li");
                 const value = document.createElement("code");
@@ -914,6 +919,26 @@ sysPass.Triggers = function (log) {
             e.preventDefault();
         }).on("click", "[data-totp-action]", function () {
             updateUserTotp(this);
+        }).on("click", "[data-totp-copy-codes]", async function () {
+            const reveal = this.closest("[data-totp-issued-codes]");
+            const list = reveal.querySelector("[data-totp-code-list]");
+            const firstItem = list.firstElementChild;
+            if (reveal.hidden || !firstItem) {
+                return;
+            }
+            const status = reveal.querySelector("[data-totp-copy-status]");
+            status.textContent = "";
+            let message;
+            try {
+                const codes = Array.from(list.querySelectorAll("code"), code => code.textContent);
+                await window.navigator.clipboard.writeText(codes.join("\n"));
+                message = this.dataset.copied;
+            } catch {
+                message = this.dataset.copyFailed;
+            }
+            if (list.firstElementChild === firstItem) {
+                status.textContent = message;
+            }
         }).on("click", "[data-totp-codes-done]", function () {
             const section = this.closest("[data-totp-recovery-codes]");
             const regenerated = section.hasAttribute("data-totp-regenerated");

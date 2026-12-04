@@ -18,10 +18,16 @@ if ($showActions): ?>
            default => __('Replacement could not be confirmed. Try signing in with the new authenticator.'),
        }) ?>"></p>
     <div data-totp-issued-codes data-sensitive hidden>
-        <h4 tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></h4>
-        <p><?= $escape(__('Save these recovery codes now. Each code can be used once.')) ?></p>
-        <ul data-totp-code-list></ul>
-        <button type="button" class="mdl-button sp-btn-secondary" data-totp-codes-done><?= $escape(__('Done')) ?></button>
+        <h4 class="sp-totp-issued-heading" tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></h4>
+        <p><?= $escape(__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')) ?></p>
+        <ul class="sp-totp-code-list" role="list" data-totp-code-list></ul>
+        <div class="sp-totp-code-actions">
+            <button type="button" class="mdl-button sp-btn-secondary" data-totp-copy-codes
+                    data-copied="<?= $escape(__('Recovery codes copied.')) ?>"
+                    data-copy-failed="<?= $escape(__('Could not copy recovery codes. Select and copy them manually.')) ?>"><?= $escape(__('Copy all codes')) ?></button>
+            <button type="button" class="mdl-button sp-btn-primary" data-totp-codes-done><?= $escape(__('Done')) ?></button>
+        </div>
+        <div role="status" data-totp-copy-status></div>
     </div>
 <?php endif; ?>
 <?php if ($enrollment || $activation): ?>

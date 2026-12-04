@@ -133,7 +133,8 @@
 }
 
 .sp-totp-recovery-title,
-.sp-totp-recovery-group h3 {
+.sp-totp-recovery-group h3,
+.sp-totp-issued-heading {
   margin: 0 0 var(--sp-space-2);
   font-weight: 600;
   line-height: 1.4;
@@ -173,6 +174,56 @@
 .sp-totp-recovery-group .sp-totp-form-action {
   max-width: 100%;
   margin-block-end: var(--sp-space-1);
+}
+
+.sp-totp-recovery-group .sp-totp-issued-heading {
+  font-size: 0.9375rem;
+}
+
+.sp-totp-code-list {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--sp-space-2) var(--sp-space-3);
+  overflow: auto;
+  list-style: none;
+  direction: ltr;
+  text-align: left;
+  white-space: nowrap;
+  line-height: 1.6;
+  background-color: var(--sp-surface);
+  color: var(--sp-text);
+  border-radius: var(--sp-radius-sm);
+  user-select: text;
+}
+.sp-totp-code-list code {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow-wrap: normal;
+}
+@media (max-width: 380px) {
+  .sp-totp-code-list {
+    padding-inline: var(--sp-space-1);
+    font-size: 0.75rem;
+  }
+}
+
+.sp-totp-code-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-space-2);
+  margin-block: var(--sp-space-3) var(--sp-space-2);
+}
+.sp-totp-code-actions .mdl-button {
+  height: auto;
+  min-height: 36px;
+  max-width: 100%;
+  line-height: 1.4;
+  padding-block: var(--sp-space-2);
+  white-space: normal;
+  text-transform: none;
 }
 
 #content .sp-totp-acknowledgement {

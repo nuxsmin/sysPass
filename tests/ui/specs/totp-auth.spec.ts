@@ -567,6 +567,61 @@ test('trusted HTTP full-session logout stays signed out without TOTP', async ({ 
   }
 });
 
+async function verifyIssuedRecoveryCodes(page: Page) {
+  const reveal = page.locator('[data-totp-issued-codes]:visible');
+  const heading = reveal.getByRole('heading', { name: 'New recovery codes', level: 4 });
+  const list = reveal.getByRole('list');
+  const codes = list.getByRole('listitem').locator('code');
+  const copy = reveal.getByRole('button', { name: 'Copy all codes' });
+  const done = reveal.getByRole('button', { name: 'Done' });
+  await expect(heading).toBeFocused();
+  await expect(codes).toHaveCount(10);
+  await expect(reveal.getByText('Save these recovery codes in a secure place.', { exact: false })).toBeVisible();
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  const expectedCodes = (await codes.allTextContents()).join('\n');
+  const originalViewport = page.viewportSize()!;
+  try {
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(list).toHaveCSS('list-style-type', 'none');
+      await expect(codes.first()).toHaveCSS('border-top-width', '0px');
+      await expect(done).toHaveCSS('text-transform', 'none');
+      const layout = await reveal.evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        const list = element.querySelector('ul')!;
+        const heading = element.querySelector('h4')!;
+        const parentHeading = element.closest('section')!.querySelector('h3')!;
+        const rows = [...list.querySelectorAll('code')].map(code => code.getBoundingClientRect());
+        const buttons = [...element.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+        return {
+          aligned: list.getBoundingClientRect().left === bounds.left,
+          smallerHeading: parseFloat(getComputedStyle(heading).fontSize) < parseFloat(getComputedStyle(parentHeading).fontSize),
+          separateRows: rows.every((row, i) => i === 0 || row.top >= rows[i - 1].bottom),
+          overflow: list.scrollWidth - list.clientWidth,
+          actionsFit: buttons.every(button => button.left >= bounds.left
+            && button.right <= Math.min(bounds.right, window.innerWidth)
+            && button.top > list.getBoundingClientRect().bottom),
+        };
+      });
+      expect(layout, `Recovery-code layout at ${width}px`).toEqual({
+        aligned: true, smallerHeading: true, separateRows: true, overflow: 0, actionsFit: true,
+      });
+      await heading.focus();
+      await page.keyboard.press('Tab');
+      await expect(copy).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(reveal.getByRole('status')).toHaveText('Recovery codes copied.');
+      const copiedExactly = await page.evaluate(async expected => (await navigator.clipboard.readText()) === expected, expectedCodes);
+      expect(copiedExactly, `Clipboard matches the displayed codes at ${width}px`).toBe(true);
+      await page.keyboard.press('Tab');
+      await expect(done).toBeFocused();
+    }
+  } finally {
+    await page.evaluate(() => navigator.clipboard.writeText(''));
+    await page.setViewportSize(originalViewport);
+  }
+}
+
 test('enables an authenticator inline and refreshes Security after the codes are dismissed', async ({ browser, baseURL }) => {
   test.skip(provider !== 'browser', 'Uses the unenrolled trusted HTTP fixture');
   if (!baseURL) throw new Error('Missing runner-owned origin');
@@ -651,15 +706,19 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await expect(code).toHaveValue('');
     await expect(qr).toBeVisible();
     await submitRecoveryForm(page, 'Confirm authenticator', { totpCode: authenticatorCode(seed) });
-    await expect(security.getByRole('heading', { name: 'New recovery codes' })).toBeFocused();
-    await expect(security.locator('li code')).toHaveCount(10);
+    await verifyIssuedRecoveryCodes(page);
     await expect(qr).not.toHaveAttribute('src', /.+/);
     await page.route(url => url.searchParams.get('r') === 'userSettingsManager/index'
       && url.searchParams.get('isAjax') === '1', route => route.abort('failed'), { times: 1 });
+    await page.setViewportSize({ width: 320, height: 900 });
+    await expect(security.getByRole('button', { name: 'Done' })).toBeFocused();
     await security.getByRole('button', { name: 'Done' }).press('Enter');
-    await expect(security.getByRole('status')).toContainText('Security could not be refreshed');
     await expect(security.locator('li code')).toHaveCount(0);
-    await security.getByRole('button', { name: 'Refresh Security' }).click();
+    await expect(security.getByRole('status')).toContainText('Security could not be refreshed');
+    const refresh = security.getByRole('button', { name: 'Refresh Security' });
+    await expect(refresh).toBeFocused();
+    await refresh.press('Enter');
+    await page.setViewportSize(viewport);
     await expect(security.getByRole('heading', { name: 'Recovery codes', exact: true })).toBeVisible();
     await expect(enable).toHaveCount(0);
     await expect(security.locator('li code')).toHaveCount(0);
@@ -1709,6 +1768,8 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   const resultsPerPage = page.locator('#resultsperpage');
   await resultsPerPage.fill('17');
   await page.getByRole('tab', { name: 'Security' }).click();
+  const disableAcknowledgement = securityPanel.locator('[name="confirmDisable"]');
+  await disableAcknowledgement.check();
   const codeHeaders = await submitRecoveryForm(page, 'Regenerate recovery codes');
   expect(codeHeaders['referrer-policy']).toBe('no-referrer');
   expect(page.url()).toBe(originalUrl);
@@ -1716,8 +1777,8 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await originalDocument.dispose();
   await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
   await expect(resultsPerPage).toHaveValue('17');
-  await expect(recoveryRegion.getByRole('heading', { name: 'New recovery codes' })).toBeFocused();
-  await expect(recoveryRegion.locator('li code')).toHaveCount(10);
+  await expect(disableAcknowledgement).not.toBeChecked();
+  await verifyIssuedRecoveryCodes(page);
   const [recoveryCode, unusedPreviousCode] = await recoveryRegion.locator('li code').allTextContents();
   if (!recoveryCode || !unusedPreviousCode) throw new Error('Missing synthetic recovery codes');
   await recoveryRegion.getByRole('button', { name: 'Done' }).press('Enter');
