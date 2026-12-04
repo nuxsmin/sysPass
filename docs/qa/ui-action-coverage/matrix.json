@@ -6818,25 +6818,32 @@
     {
       "id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE",
       "interaction_id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE",
-      "trigger": "`#data-table-tblAccounts [data-onclick=\"appMgmt/show\"][data-action-route=\"accountManager/bulkEdit\"]`, `[data-onclick=\"appMgmt/delete\"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick=\"accountManager/restore\"]`, `[data-onclick=\"appMgmt/delete\"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`)",
+      "trigger": "`#data-table-tblAccountsHistory` row control `[data-onclick=\"accountManager/restore\"][data-action-route=\"accountHistoryManager/restore\"]`.",
       "event": "click",
       "context": "Account and history management: bulk edit, delete, restore",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1222-1264`; `appMgmt.delete` `1265-1290`; `grid.delete` `1663-1693`; `accountManager.restore` `1773-1805`",
+      "handler": "`accountManager.restore` dispatches the selected history ID, displays the response and refreshes the active tab on OK.",
       "backend_action_ids": [
         "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php",
+          "line": 159
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1222
+          "line": 2575
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`ACCOUNTMGR_BULK_EDIT`, `ACCOUNTMGR_DELETE`, `ACCOUNTMGR_HISTORY_DELETE`, `ACCOUNTMGR_HISTORY_RESTORE`; controllers `app/modules/web/Controllers/AccountManager/DeleteController.php:76-109` and `app/modules/web/Controllers/AccountHistoryManager/DeleteController.php:75-109`",
-      "request_sequence": null,
-      "success": "Delete: confirm `#orrsDiag`, 200 + `OK` (`Account removed` / `Accounts removed`), display `.toast-success` via `msg.out`, refresh the active `itemManager/index` tab (`tabIndex`). Bulk edit / restore: JSON `OK`; refresh the active tab (untested).",
+      "preconditions": "Authenticated Account Manager with ACCOUNTMGR_HISTORY_RESTORE and a restorable history row.",
+      "request_sequence": [
+        "GET accountHistoryManager/restore/{historyId} with isAjax=1",
+        "GET itemManager/index with the active tabIndex after OK"
+      ],
+      "success": "The history-row restore control sends GET accountHistoryManager/restore/{historyId}. HTTP 200 and an OK Action envelope display the returned success message and refresh the active Item Manager tab.",
       "failure": null,
-      "cancellation": "For confirmed deletes, dismissing the dialog should prevent mutation; UI feedback is assessed by the cancellation scenario."
+      "cancellation": "The rendered restore control acts directly without a confirmation dialog."
     },
     {
       "id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT",
@@ -24710,7 +24717,7 @@
       "binding_id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE",
       "category": "success",
-      "expected_outcome": "Delete: confirm `#orrsDiag`, 200 + `OK` (`Account removed` / `Accounts removed`), display `.toast-success` via `msg.out`, refresh the active `itemManager/index` tab (`tabIndex`). Bulk edit / restore: JSON `OK`; refresh the active tab (untested).",
+      "expected_outcome": "The history-row restore control sends GET accountHistoryManager/restore/{historyId}. HTTP 200 and an OK Action envelope display the returned success message and refresh the active Item Manager tab.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24730,7 +24737,7 @@
       "binding_id": "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE",
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "A separate authorized account view reads the restored account under its original ID and confirms the snapshot metadata.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48394,16 +48401,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING-2",
+        "EV-HISTORY-MANAGER-RESTORE-SUCCESS-BROWSER-WIRING-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING",
@@ -48425,16 +48435,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE-2",
+        "EV-HISTORY-MANAGER-RESTORE-READ-BACK-BROWSER-WRITE-ASSERTIONS",
+        "EV-HISTORY-MANAGER-RESTORE-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-CANCEL-BROWSER-WIRING",
@@ -62946,6 +62959,24 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 15
+      },
+      "case": "Account History Manager restores a deleted account and reads it back",
+      "layer": "browser_write",
+      "assertions": "The rendered restore control in the matching Account History Manager row dispatches a live GET with the row history ID and isAjax=1. The test checks HTTP 200 and the OK envelope with null data, the server description in the success toast, and an Item Manager refresh with the original tabIndex. An independent authenticated Account Manager search verifies the deleted ID is absent before restoration. A fresh authorized account/view request after the rendered restore returns the original account ID, name, login and client from the restored account.",
+      "mocking": "Live disposable browser and server with synthetic fixtures. Restore and independent reads use real routes.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE (reporting-only)",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -125872,6 +125903,78 @@
       },
       "detail": "Bulk edit field validation and editable-account checks run at the separate save POST boundary.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-SUCCESS-BROWSER-WIRING-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 68
+      },
+      "detail": "The rendered restore control in the matching Account History Manager row dispatches a live GET with the row history ID and isAjax=1. The test checks HTTP 200 and the OK envelope with null data, the server description in the success toast, and an Item Manager refresh with the original tabIndex.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-RESTORE",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 68
+      },
+      "detail": "The case passed on its first attempt in the retained browser run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account History Manager restores a deleted account and reads it back"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-READ-BACK-BROWSER-WRITE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 95
+      },
+      "detail": "An independent authenticated Account Manager search verifies the deleted ID is absent before restoration. A fresh authorized account/view request after the rendered restore returns the original account ID, name, login and client from the restored account.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-RESTORE-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-RESTORE",
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerRestore.write.spec.ts",
+        "line": 95
+      },
+      "detail": "The case passed on its first attempt in the retained browser run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account History Manager restores a deleted account and reads it back"
+      ]
     }
   ],
   "gaps": [
@@ -132726,32 +132829,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for accountHistoryManager/restore in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountHistoryManager/restore in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -139736,6 +139819,57 @@
       "notes": "Disposable MariaDB 10.3 synthetic fixtures. The GET form and client-scope assertions and the related bulk-edit persistence case passed after using XPath. 74 assertions and 2 PHPUnit notices.",
       "artifact": null,
       "commit": "5543d783ee259226e40ad08274151963b8c9b2a4"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-RESTORE-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The initial browser case timed out in the response matcher because the generic route parser discards route parameters. The exact route query now includes the history ID.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ahjhGf-20261204T203901Z/run-summary.json",
+      "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d",
+      "external_run_id": "sp-ui-smoke.ahjhGf-20261204T203901Z",
+      "artifact_sha256": "7634c290fe802b9fa5be52cf7fba920a6e54aedf11da0d6a37f43d2c8c4d2a63"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-HISTORY-MANAGER-RESTORE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Explicit reporting-only WRITE selection on a fresh synthetic instance. The restore case passed on its first attempt. All 357 harness unit tests passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ob0ZFo-20261204T204046Z/run-summary.json",
+      "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d",
+      "external_run_id": "sp-ui-smoke.ob0ZFo-20261204T204046Z",
+      "artifact_sha256": "6e2318aa89cad1060f8db83032d5a237228dce4b3ddb21547f5331d61410adde",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ob0ZFo-20261204T204046Z/junit.xml",
+      "case_artifact_sha256": "0792ca29b1143ace013bdc4b1ffcd93c8cb6dc9995867b443d62ec402dcc6cff"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript check passed for the UI test harness.",
+      "artifact": null,
+      "commit": "b86b5c3ff2d7b8ea0176b4ed95bdd2e617a38a0d"
     }
   ],
   "unmapped_routes": [

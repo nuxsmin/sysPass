@@ -2316,6 +2316,7 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/AccountHistoryManager/RestoreController.php",
+      "app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
@@ -6930,56 +6931,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for accountHistoryManager/restore",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for accountHistoryManager/restore in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for accountHistoryManager/restore in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AccountHistoryManager/RestoreController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for accountHistoryManager/restore in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for accountHistoryManager/restore",
@@ -7011,6 +6962,7 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/AccountHistoryManager/RestoreController.php",
+      "app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -11459,56 +11411,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for userProfile/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for accountHistoryManager/restore",
-    "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountHistoryManager/restore in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE-1",
-      "EV-AUDIT-REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE-2"
-    ],
-    "missing": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountHistoryManager/restore in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/AccountHistoryManager/RestoreController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for accountHistoryManager/restore in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

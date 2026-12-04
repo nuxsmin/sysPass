@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 573 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 574 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 383 | 1192 | 32.1% | 383 | 322 | 2 | 368 | 117 | 0 | 79 | 86 | 0 |
-| Execution-verified requirements | 381 | 1192 | 32.0% | 383 | 322 | 2 | 368 | 117 | 0 | 79 | 86 | 0 |
+| All requirements | 385 | 1192 | 32.3% | 385 | 322 | 2 | 366 | 117 | 0 | 79 | 86 | 0 |
+| Execution-verified requirements | 383 | 1192 | 32.1% | 385 | 322 | 2 | 366 | 117 | 0 | 79 | 86 | 0 |
 | module / accounts | 134 | 229 | 58.5% | 134 | 40 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 205 | 683 | 30.0% | 205 | 167 | 0 | 272 | 39 | 0 | 37 | 59 | 0 |
+| module / administration | 207 | 683 | 30.3% | 207 | 167 | 0 | 270 | 39 | 0 | 37 | 59 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,11 +47,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 291 | 687 | 42.4% | 291 | 142 | 2 | 212 | 40 | 0 | 0 | 54 | 0 |
+| priority / P1 | 293 | 687 | 42.6% | 293 | 142 | 2 | 210 | 40 | 0 | 0 | 54 | 0 |
 | priority / P2 | 26 | 223 | 11.7% | 26 | 67 | 0 | 80 | 50 | 0 | 0 | 13 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 156 | 422 | 37.0% | 156 | 25 | 2 | 180 | 59 | 0 | 62 | 31 | 0 |
-| testing_layer / browser_write | 35 | 72 | 48.6% | 35 | 4 | 0 | 33 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 157 | 422 | 37.2% | 157 | 25 | 2 | 179 | 59 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_write | 36 | 72 | 50.0% | 36 | 4 | 0 | 32 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 97 | 218 | 44.5% | 97 | 37 | 0 | 80 | 4 | 0 | 0 | 19 | 0 |
@@ -74,7 +74,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 30 | 70 | 42.9% | 30 | 26 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 30 | 70 | 42.9% | 30 | 11 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 35 | 72 | 48.6% | 35 | 4 | 0 | 33 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / read_back | 36 | 72 | 50.0% | 36 | 4 | 0 | 32 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 68 | 329 | 20.7% | 68 | 48 | 0 | 108 | 105 | 0 | 31 | 28 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,14 +87,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 81 | 342 | 23.7% | 81 | 146 | 2 | 106 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 82 | 342 | 24.0% | 82 | 146 | 2 | 105 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 31 | 154 | 20.1% | 31 | 120 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 28 | 153 | 18.3% | 28 | 44 | 0 | 28 | 53 | 0 | 0 | 8 | 0 |
-| browser_wiring / success | 49 | 178 | 27.5% | 49 | 20 | 2 | 100 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 50 | 178 | 28.1% | 50 | 20 | 2 | 99 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 40 | 176 | 22.7% | 40 | 4 | 0 | 80 | 52 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -103,8 +103,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 180 | 0 | 0 | 0 | 335 | 0 |
-| browser_write | 35 | 0 | 0 | 0 | 58 | 0 |
+| browser_wiring | 181 | 0 | 0 | 0 | 334 | 0 |
+| browser_write | 36 | 0 | 0 | 0 | 57 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 139 | 0 | 0 | 0 | 98 | 0 |
@@ -262,7 +262,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT · Account Manager selection menu control `[data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]` scoped to `#data-table-tblAccounts` | ACT-GET-ACCOUNTMANAGER-BULKEDIT | covered | covered | covered | not_applicable | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) [row context] | ACT-GET-ACCOUNTMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) [selection context] | ACT-GET-ACCOUNTMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) | ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE | partial | partial | missing | undefined | partial | P1 | GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-READ-BACK-BROWSER-WRITE |
+| UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE · `#data-table-tblAccountsHistory` row control `[data-onclick="accountManager/restore"][data-action-route="accountHistoryManager/restore"]`. | ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE | partial | partial | covered | undefined | partial | P1 | GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTHISTORYMANAGER-RESTORE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-SAVEBULKEDIT · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) | ACT-POST-ACCOUNTMANAGER-SAVEBULKEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-EVENTLOG-CLEAR | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-EVENTLOG-CLEAR-PERSISTENCE-PHP-DB GAP-ACT-POST-EVENTLOG-CLEAR-PRESERVATION-PHP-DB GAP-ACT-POST-EVENTLOG-CLEAR-AUDIT-PHP-DB GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-EVENTLOG-CLEAR-READ-BACK-BROWSER-WRITE |
 | UI-ADM-AUDIT-STATE | administration | UI-ADM-AUDIT-STATE-B-TRACK-CLEAR · `#data-table-tblEventLog [data-onclick="eventlog/clear"]`; `#data-table-tblTracks [data-onclick="track/clear"]`, `track/unlock` | ACT-POST-TRACK-CLEAR | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-TRACK-CLEAR-SUCCESS-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-REJECTION-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-TRACK-CLEAR-PERSISTENCE-PHP-DB GAP-ACT-POST-TRACK-CLEAR-PRESERVATION-PHP-DB GAP-ACT-POST-TRACK-CLEAR-AUDIT-PHP-DB GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUDIT-STATE-B-TRACK-CLEAR-READ-BACK-BROWSER-WRITE |
@@ -935,6 +935,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-UPDATES-SELECTED-ACCOUNTS | [tests/ui/specs/accountManagerBulkEdit.write.spec.ts:29](../../../tests/ui/specs/accountManagerBulkEdit.write.spec.ts#L29) | WRITE (reporting-only) | Two synthetic rows are selected through the Account Manager grid. The rendered bulk-edit menu opens #frmAccountBulkEdit, and its submit sends a form-urlencoded POST to accountManager/saveBulkEdit with both selected IDs, the new client and isAjax=1. The live HTTP 200 OK envelope has null data, its description appears in the success toast, the form closes and the GET refresh uses the original tabIndex. Independent authenticated account/view reads parse the returned account form for each selected ID. Both accounts have the fixture primary client before the rendered submit and the secondary client after the live success response. The browser clicks the rendered selection menu control and asserts its grid binding. The live form-opening action uses GET with both selected IDs as items[] and isAjax=1. HTTP 200 returns an OK envelope containing the bulk-edit form. The visible popup form retains both IDs and renders the appMgmt/save submit hook for accountManager/saveBulkEdit. |
 | TEST-ACCOUNTMANAGERBULKEDIT-WRITE-SPEC-TS-PRESERVES-ACCOUNTS-ON-VALIDATION | [tests/ui/specs/accountManagerBulkEdit.write.spec.ts:29](../../../tests/ui/specs/accountManagerBulkEdit.write.spec.ts#L29) | WRITE (reporting-only) | The rendered form submits both synthetic IDs and a nonexistent client option through the live POST. The resulting HTTP 400 ERROR envelope matches the validation contract. The error toast contains exactly its description, the form retains the selection, and the same tab and search remain active with no refresh request. Authorized account/view requests read the original client for both IDs after rejection. The browser clicks the rendered selection menu control and asserts its grid binding. The live form-opening action uses GET with both selected IDs as items[] and isAjax=1. HTTP 200 returns an OK envelope containing the bulk-edit form. The visible popup form retains both IDs and renders the appMgmt/save submit hook for accountManager/saveBulkEdit. |
 | TEST-ACCOUNTMANAGERTEST-PHP-BULKEDITWITHOUTSESSIONISREJECTED | [tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php:176](../../../tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php#L176) | PHPUnit modules integration | An AJAX GET with a selection and no authenticated session returns HTTP 200 with the exact session-timeout envelope and status 10. |
+| TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-RESTORES-DELETED-ACCOUNT | [tests/ui/specs/accountHistoryManagerRestore.write.spec.ts:15](../../../tests/ui/specs/accountHistoryManagerRestore.write.spec.ts#L15) | WRITE (reporting-only) | The rendered restore control in the matching Account History Manager row dispatches a live GET with the row history ID and isAjax=1. The test checks HTTP 200 and the OK envelope with null data, the server description in the success toast, and an Item Manager refresh with the original tabIndex. An independent authenticated Account Manager search verifies the deleted ID is absent before restoration. A fresh authorized account/view request after the rendered restore returns the original account ID, name, login and client from the restored account. |
 
 ## Execution
 
@@ -1141,6 +1142,9 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php` | passed | 0 | {'passed': 14, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Account Manager HTTP suite passed on the working tree. 36 assertions and 14 PHPUnit notices. |
 | RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP-DB-PARSER | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'bulkEditAndHistoryRestoreRejectAnIneligibleClient&#124;bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php` | failed | 2 | {'passed': 1, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | — | The initial DB run reached the GET response, but the new DOM check used CSS selection without the optional CssSelector package. The other DB case passed. |
 | RUN-ACCOUNTMANAGER-BULK-EDIT-GET-HTTP-DB | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'bulkEditAndHistoryRestoreRejectAnIneligibleClient&#124;bulkEditAndBatchDeleteEnforceAtomicityPresetsChildLinksAndFullCleanup' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Disposable MariaDB 10.3 synthetic fixtures. The GET form and client-scope assertions and the related bulk-edit persistence case passed after using XPath. 74 assertions and 2 PHPUnit notices. |
+| sp-ui-smoke.ahjhGf-20261204T203901Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.ahjhGf-20261204T203901Z/run-summary.json | The initial browser case timed out in the response matcher because the generic route parser discards route parameters. The exact route query now includes the history ID. |
+| sp-ui-smoke.ob0ZFo-20261204T204046Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.ob0ZFo-20261204T204046Z/run-summary.json | Explicit reporting-only WRITE selection on a fresh synthetic instance. The restore case passed on its first attempt. All 357 harness unit tests passed. |
+| RUN-ACCOUNT-HISTORY-MANAGER-RESTORE-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript check passed for the UI test harness. |
 
 ## Blockers and limits
 

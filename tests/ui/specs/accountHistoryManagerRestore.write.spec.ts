@@ -1,0 +1,113 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+import {
+  cleanupSyntheticAccountsAndHistory,
+  createSyntheticAccount,
+  extractRowIds,
+  getSecurityContext,
+  type SecurityContext,
+  uniqueSuffix,
+} from '../src/account-manager-fixtures';
+import { FIXTURE } from '../src/fixture';
+import { ActionTracker, parseActionRoute } from '../src/readiness';
+import { expect, test } from '../src/session';
+import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
+
+test('Account History Manager restores a deleted account and reads it back', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = uniqueSuffix();
+  const name = `Restore-History-${suffix}`;
+  const login = `restore-history-${suffix}`;
+  let security: SecurityContext | undefined;
+  const createdIds: number[] = [];
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    security = await getSecurityContext(page);
+    const accountId = await createSyntheticAccount(page, security, {
+      name,
+      login,
+      password: `Synthetic-Restore-${suffix}-1!`,
+    });
+    createdIds.push(accountId);
+    const removed = await page.request.get('/index.php', {
+      params: { r: `accountManager/delete/${accountId}`, sk: security.sk, isAjax: '1' },
+      headers: { 'X-CSRF': security.csrf },
+    });
+    expect(removed.status()).toBe(200);
+    expect(await removed.json()).toMatchObject({ status: 'OK' });
+
+    const before = await page.request.get('/index.php', {
+      params: { r: 'accountManager/search', search: name, sk: security.sk, isAjax: '1' },
+    });
+    expect(before.status()).toBe(200);
+    const beforeBody = await before.json();
+    expect(beforeBody).toMatchObject({ status: 'OK', data: { html: expect.any(String) } });
+    expect(await extractRowIds(page, beforeBody.data.html)).not.toContain(String(accountId));
+
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const grid = page.locator('#data-table-tblAccountsHistory');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    expect(tabIndex).toBeTruthy();
+    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+
+    const searchForm = panel.locator('#frmSearchAccountHistory');
+    await searchForm.locator('label[for^="search-"]').first().click();
+    const search = searchForm.locator('input[name="search"]');
+    await search.fill(name);
+    const searchResponse = page.waitForResponse(
+      (response) => response.request().method() === 'GET'
+        && parseActionRoute(response.url()) === 'accountHistoryManager/search',
+    );
+    await search.press('Enter');
+    expect((await searchResponse).status()).toBe(200);
+
+    const row = grid.locator('tr[data-item-id]').filter({ hasText: name });
+    await expect(row).toHaveCount(1);
+    const historyId = await row.getAttribute('data-item-id');
+    expect(historyId).toMatch(/^\d+$/);
+    const restore = row.locator('[data-onclick="accountManager/restore"]');
+    await expect(restore).toHaveAttribute('data-action-route', 'accountHistoryManager/restore');
+    await expect(restore).toHaveAttribute('data-item-id', historyId!);
+
+    const restoreResponse = page.waitForResponse(
+      (response) => new URL(response.url()).searchParams.get('r') === `accountHistoryManager/restore/${historyId}`,
+    );
+    const refreshResponse = page.waitForResponse(
+      (response) => response.request().method() === 'GET'
+        && parseActionRoute(response.url()) === 'itemManager/index'
+        && new URL(response.url()).searchParams.get('tabIndex') === tabIndex,
+    );
+    await restore.click();
+    const restored = await restoreResponse;
+    expect(restored.request().method()).toBe('GET');
+    expect(new URL(restored.url()).searchParams.get('isAjax')).toBe('1');
+    expect(restored.status()).toBe(200);
+    const result = await restored.json();
+    expect(result).toEqual({ status: 'OK', description: expect.any(String), data: null });
+    await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+    expect((await refreshResponse).status()).toBe(200);
+    await expect(panel).toHaveClass(/is-active/);
+
+    const read = await page.request.get('/index.php', { params: { r: `account/view/${accountId}` } });
+    expect(read.status()).toBe(200);
+    const account = await page.evaluate((markup) => {
+      const form = new DOMParser().parseFromString(markup, 'text/html').querySelector('#frmAccount');
+      return {
+        id: form?.getAttribute('data-item-id'),
+        name: form?.querySelector<HTMLInputElement>('input[name="name"]')?.value,
+        login: form?.querySelector<HTMLInputElement>('input[name="login"]')?.value,
+        client: form?.querySelector<HTMLSelectElement>('select[name="client_id"]')?.value,
+      };
+    }, await read.text());
+    expect(account).toEqual({ id: String(accountId), name, login, client: String(FIXTURE.ids.clients.primary) });
+  } finally {
+    if (security) {
+      await cleanupSyntheticAccountsAndHistory(page, security, createdIds, name);
+    }
+    tracker.dispose();
+  }
+});

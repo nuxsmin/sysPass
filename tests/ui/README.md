@@ -110,6 +110,12 @@ both accounts again to confirm their clients are unchanged.
 Use `SP_UI_SPECS=accountManagerBulkEdit.write.spec.ts` with the WRITE command
 above to run this spec by itself.
 
+The Account History Manager restore spec creates and deletes a synthetic
+account, restores it from the rendered history row, and checks the success
+toast and active-tab refresh. A separate account view request verifies the
+restored ID and metadata. Use
+`SP_UI_SPECS=accountHistoryManagerRestore.write.spec.ts` to run it by itself.
+
 The create spec creates exactly one synthetic Account per run. It fills a unique
 name/login derived from the run timestamp, selects the fixture client and
 category, types a synthetic password and repeat, and submits through the real
