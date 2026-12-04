@@ -30,6 +30,7 @@ use SP\Domain\Totp\Dtos\TotpMutationPurpose;
 use SP\Domain\Totp\Exceptions\TotpDisableException;
 use SP\Domain\Totp\Exceptions\TotpEnrollException;
 use SP\Domain\Totp\Ports\TotpPendingEnrollmentResolver;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryEligibility;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\Totp\Ports\TotpRecoveryRepository;
@@ -78,6 +79,7 @@ final readonly class WebTotpRecovery
         private ActivateTotpUseCase $activateTotp,
         private ConfirmMandatoryTotpEnrollmentUseCase $confirmMandatoryEnrollment,
         private TotpPendingEnrollmentResolver $pendingEnrollment,
+        private TotpPolicyRepository $totpPolicy,
         private ?LocalTotpChallenge $localChallenge = null,
     ) {
     }
@@ -138,7 +140,6 @@ final readonly class WebTotpRecovery
         $action = $this->request->analyzeString('action');
         $inlineReplacement = in_array($action, ['start', 'confirm'], true)
             && $this->request->analyzeString('inlineReplacement') === '1';
-        $regenerationStarted = false;
         try {
             $enroll = in_array($action, ['enroll-start', 'enroll-confirm', 'activate'], true);
             if ($enroll) {
@@ -159,11 +160,15 @@ final readonly class WebTotpRecovery
                 $session->getTotpRecoveryCsrf(), $administratorAction || $disable || $action === 'regenerate' || $inlineReplacement
             )
                 && !($disable && $this->validPost($session->getTotpDisableCsrf(), true))
+                && !($action === 'regenerate' && $this->validPost($session->getTotpRegenerateCsrf(), true))
             ) {
                 return $action === 'disable' ? $this->disableError(false) : $this->denied();
             }
             if ($disable) {
                 return $this->disable($session, $userId, $binding, $action === 'disable-user');
+            }
+            if ($action === 'regenerate') {
+                return $this->regenerate($session, $userId, $binding);
             }
             if ($administratorAction) {
                 if ($user->isAdminApp !== true) {
@@ -176,9 +181,8 @@ final readonly class WebTotpRecovery
                 return $this->administratorRecovery($userId, $session->getTotpSessionGeneration(), $action === 'reset-user');
             }
             $proof = $session->getTotpRecoveryProof();
-            $purpose = $action === 'regenerate' ? TotpMutationPurpose::Regenerate : TotpMutationPurpose::Replace;
-            if ($proof === null || !$proof->permits($userId, $binding, $purpose, time())) {
-                if ($action === 'regenerate' || $inlineReplacement || (in_array($action, ['start', 'confirm'], true)
+            if ($proof === null || !$proof->permits($userId, $binding, TotpMutationPurpose::Replace, time())) {
+                if ($inlineReplacement || (in_array($action, ['start', 'confirm'], true)
                     && str_contains($this->request->getHeader('Accept'), 'text/html'))
                 ) {
                     return $this->restartManagement();
@@ -191,17 +195,12 @@ final readonly class WebTotpRecovery
                 );
             }
 
-            $regenerationStarted = $action === 'regenerate';
-            $codes = match ($action) {
-                'regenerate' => $this->recovery->regenerate($userId, $binding, $proof),
-                'confirm' => $this->confirmReplacement($session, $userId, $binding, $proof, $inlineReplacement),
-                default => null,
-            };
-            if ($codes === null) {
-                if ($action === 'regenerate' || $action === 'confirm') {
-                    return $this->retryManagement($session, $action, $proof, $inlineReplacement);
-                }
+            if ($action !== 'confirm') {
                 return $this->denied();
+            }
+            $codes = $this->confirmReplacement($session, $userId, $binding, $proof, $inlineReplacement);
+            if ($codes === null) {
+                return $this->retryReplacement($session, $proof, $inlineReplacement);
             }
 
             $session->setTotpRecoveryProof(null);
@@ -212,20 +211,75 @@ final readonly class WebTotpRecovery
         } catch (TotpDisableException) {
             return $this->disableError($action === 'disable-user');
         } catch (Throwable) {
-            if ($regenerationStarted) {
-                return ActionResponse::error(
-                    __u('Regeneration could not be confirmed. Existing codes may no longer work. Sign in again to generate a new set.'),
-                    ['regenerationUnconfirmed' => true],
-                );
-            }
             return $action === 'disable' ? $this->disableError(false) : $this->denied();
         }
     }
 
-    private function retryManagement(Session $session, string $action, TotpMutationProof $proof, bool $inlineReplacement): ActionResponse
+    private function regenerate(Session $session, int $userId, string $binding): ActionResponse
+    {
+        if ($this->recovery->resetMarker($userId) !== null || !$this->recovery->hasEnrollment($userId)) {
+            return $this->denied();
+        }
+
+        $activeEnrollment = $this->recovery->hasActiveEnrollment($userId);
+        $proof = $session->getTotpRecoveryProof();
+        $ticket = $this->request->analyzeUnsafeString('regenerateTicket');
+        $recentProof = $proof?->permits($userId, $binding, TotpMutationPurpose::Regenerate, time()) === true;
+        if (!$activeEnrollment && ($ticket !== null || !$recentProof || !$this->totpPolicy->isMandatory())) {
+            return $this->denied();
+        }
+        // The ticket stays with the authenticated session across routine session ID rotation.
+        $scope = hash('sha256', serialize(['regenerate', $userId]));
+        if ($ticket !== null) {
+            if (!$session->getTotpRegenerateConfirmation()?->matches($ticket, $scope, time())) {
+                return $this->requestRegenerationCredentials($session, $scope);
+            }
+            $proof = $this->verifyManagementCredentials($userId, $binding, 'regeneratePassword');
+            if ($proof === null) {
+                return $this->managementCredentialsError('regenerate', $ticket);
+            }
+        } elseif (!$recentProof) {
+            return $this->requestRegenerationCredentials($session, $scope);
+        }
+
+        $session->setTotpRegenerateConfirmation(null);
+        try {
+            $codes = $this->recovery->regenerate($userId, $binding, $proof);
+            $session->setTotpRecoveryProof(null);
+            if ($codes === null) {
+                return $activeEnrollment ? $this->requestRegenerationCredentials($session, $scope) : $this->denied();
+            }
+            $session->setTotpCandidate(null);
+            $this->persistSession($session);
+
+            return ActionResponse::ok('', ['codes' => $codes]);
+        } catch (Throwable) {
+            return ActionResponse::error(
+                __u('Regeneration could not be confirmed. Existing codes may no longer work. Select Regenerate recovery codes to try again.'),
+                ['regenerationUnconfirmed' => true],
+            );
+        }
+    }
+
+    private function requestRegenerationCredentials(Session $session, string $scope): ActionResponse
+    {
+        if (str_contains($this->request->getHeader('Accept'), 'text/html')) {
+            return $this->restartManagement();
+        }
+
+        $ticket = bin2hex(random_bytes(32));
+        $session->setTotpRegenerateConfirmation(new TotpDisableConfirmation($ticket, $scope, time() + 300));
+
+        return ActionResponse::error(
+            __u('Enter your sysPass or LDAP password and a current authenticator code.'),
+            ['regenerateCredentialsRequired' => true, 'regenerateTicket' => $ticket],
+        );
+    }
+
+    private function retryReplacement(Session $session, TotpMutationProof $proof, bool $inlineReplacement): ActionResponse
     {
         $html = str_contains($this->request->getHeader('Accept'), 'text/html');
-        if (!$html && !$inlineReplacement && $action !== 'regenerate') {
+        if (!$html && !$inlineReplacement) {
             return $this->denied();
         }
 
@@ -234,7 +288,7 @@ final readonly class WebTotpRecovery
             $session->setTotpRecoveryProof(null);
             $session->setTotpCandidate(null);
             return $this->restartManagement();
-        } elseif ($action === 'confirm' && ($candidate = $this->replacementCandidate($session, $inlineReplacement)) !== null
+        } elseif (($candidate = $this->replacementCandidate($session, $inlineReplacement)) !== null
             && $proof->permits($userId, $this->binding(), TotpMutationPurpose::Replace, time())
         ) {
             return ActionResponse::error(
@@ -244,14 +298,14 @@ final readonly class WebTotpRecovery
             );
         }
 
-        return match (true) {
-            $inlineReplacement => ActionResponse::error(
+        if ($inlineReplacement) {
+            return ActionResponse::error(
                 __u('This authenticator setup is no longer current. Select Replace authenticator and scan the new QR code.'),
                 ['restartReplacement' => true],
-            ),
-            $html => $this->restartManagement(),
-            default => $this->denied(),
-        };
+            );
+        }
+
+        return $this->restartManagement();
     }
 
     private function restartManagement(): ActionResponse
@@ -461,12 +515,9 @@ final readonly class WebTotpRecovery
                 return $this->disableError($administrator);
             }
 
-            $proof = $this->verifyDisableCredentials($actorId, $binding);
+            $proof = $this->verifyManagementCredentials($actorId, $binding, 'disablePassword');
             if ($proof === null) {
-                return ActionResponse::error(
-                    __u('Verification failed. Check your password and enter a new authenticator code. If attempts are limited, wait before retrying.'),
-                    ['disableCredentialsRequired' => true, 'disableTicket' => $ticket],
-                );
+                return $this->managementCredentialsError('disable', $ticket);
             }
         }
 
@@ -514,9 +565,17 @@ final readonly class WebTotpRecovery
         );
     }
 
-    private function verifyDisableCredentials(int $actorId, string $binding): ?TotpMutationProof
+    private function managementCredentialsError(string $action, #[\SensitiveParameter] string $ticket): ActionResponse
     {
-        $password = $this->router->request()->paramsPost()->get('disablePassword');
+        return ActionResponse::error(
+            __u('Verification failed. Check your password and enter a new authenticator code. If attempts are limited, wait before retrying.'),
+            [$action . 'CredentialsRequired' => true, $action . 'Ticket' => $ticket],
+        );
+    }
+
+    private function verifyManagementCredentials(int $actorId, string $binding, string $passwordField): ?TotpMutationProof
+    {
+        $password = $this->router->request()->paramsPost()->get($passwordField);
         $code = $this->request->analyzeUnsafeString('totpCode');
         if (!is_string($password) || $code === null) {
             return null;

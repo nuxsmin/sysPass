@@ -5,7 +5,7 @@ use function SP\__;
 
 $options = $_getvar('totpOptions');
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$canRegenerate = in_array('regenerate', $options['actions'], true);
+$canRegenerate = in_array('regenerate', $options['actions'], true) && !empty($options['regenerateCsrf']);
 $canReplace = in_array('start', $options['actions'], true);
 $canEnroll = !empty($options['canEnroll']) && !empty($options['enrollCsrf']);
 $canActivate = !empty($options['canActivate']) && !empty($options['enrollCsrf']);
@@ -126,6 +126,9 @@ $renderFeedback = static function (bool $showActions, bool $enrollment = false, 
             <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
                     name="action" value="regenerate"
                     aria-haspopup="dialog"
+                    data-regenerate-csrf="<?= $escape($options['regenerateCsrf']) ?>"
+                    data-verification-title="<?= $escape(__('Verify recovery-code regeneration')) ?>"
+                    data-verification-pending="<?= $escape(__('Regenerating recovery codes…')) ?>"
                     data-confirm-title="<?= $escape(__('Regenerate recovery codes?')) ?>"
                     data-confirm="<?= $escape(__('Your existing recovery codes will become invalid. Save the new codes securely after regeneration.')) ?>"
                     data-confirm-label="<?= $escape(__('Regenerate codes')) ?>"

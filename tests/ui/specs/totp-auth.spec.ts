@@ -282,6 +282,10 @@ async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   const regenerate = region.getByRole('button', { name: 'Regenerate recovery codes' });
   const confirm = page.getByRole('dialog', { name: 'Regenerate recovery codes?' })
     .getByRole('button', { name: 'Regenerate codes', exact: true });
+  const verification = page.getByRole('dialog', { name: 'Verify recovery-code regeneration' });
+  const password = verification.getByLabel('Your password');
+  const code = verification.getByLabel('Your authenticator code');
+  const verify = verification.getByRole('button', { name: 'Regenerate codes', exact: true });
   const routeUrl = (url: URL) => url.searchParams.get('r') === 'login/recovery';
   const restoreSecurity = async () => {
     await page.goto('/index.php?r=userSettingsManager/index&tab=security');
@@ -295,8 +299,8 @@ async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   await regenerate.press('Enter');
   await confirm.click();
   await expect(region.getByRole('alert')).toBeFocused();
-  await expect(region.getByRole('link', { name: 'Sign in again' })).toBeVisible();
-  await expect(regenerate).toHaveCount(0);
+  await expect(region.getByRole('link', { name: 'Sign in again' })).toBeHidden();
+  await expect(regenerate).toBeVisible();
   await expect(region.locator('li code')).toHaveCount(0);
   await restoreSecurity();
 
@@ -306,9 +310,72 @@ async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   await regenerate.press('Enter');
   await confirm.click();
   await expect(region.getByRole('alert')).toContainText('Existing codes may no longer work');
-  await expect(region.getByRole('link', { name: 'Sign in again' })).toBeVisible();
-  await expect(regenerate).toHaveCount(0);
-  await restoreSecurity();
+  await expect(region.getByRole('link', { name: 'Sign in again' })).toBeHidden();
+  await expect(regenerate).toBeVisible();
+
+  const prompt = {
+    status: 'ERROR', description: 'Enter your sysPass or LDAP password and a current authenticator code.',
+    data: { regenerateCredentialsRequired: true, regenerateTicket: 'synthetic-ticket' },
+  };
+  await page.route(routeUrl, route => route.fulfill({ json: prompt }), { times: 1 });
+  await regenerate.press('Enter');
+  await confirm.click();
+  await expect(password).toBeFocused();
+  await password.fill('discarded synthetic password');
+  await code.fill('123456');
+  await page.keyboard.press('Escape');
+  await expect(verification).toHaveCount(0);
+  await expect(regenerate).toBeFocused();
+
+  await page.route(routeUrl, route => route.fulfill({ json: prompt }), { times: 1 });
+  await regenerate.press('Enter');
+  await confirm.click();
+  await expect(password).toHaveValue('');
+  await expect(code).toHaveValue('');
+  await page.route(routeUrl, route => route.fulfill({
+    json: { ...prompt, description: 'Verification failed. Try again.' },
+  }), { times: 1 });
+  await password.fill('incorrect synthetic password');
+  await code.fill('123456');
+  await verify.click();
+  await expect(verification.getByRole('status')).toContainText('Verification failed');
+  await expect(password).toBeFocused();
+  await expect(password).toHaveValue('');
+  await expect(code).toHaveValue('');
+
+  let releaseVerification!: () => void;
+  const verificationGate = new Promise<void>(resolve => { releaseVerification = resolve; });
+  let verificationPosts = 0;
+  await page.route(routeUrl, async route => {
+    verificationPosts++;
+    const fields = new URLSearchParams(route.request().postData() ?? '');
+    expect(fields.get('regenerateTicket')).toBe('synthetic-ticket');
+    await verificationGate;
+    await route.fulfill({ json: { status: 'OK', data: { codes: ['synthetic-inline-code'] } } });
+  });
+  try {
+    await password.fill('correct synthetic password');
+    await code.fill('654321');
+    await verify.click();
+    await expect(verify).toBeDisabled();
+    await expect(password).toHaveValue('');
+    await expect(code).toHaveValue('');
+    await verification.locator('form').evaluate(form => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+  } finally {
+    releaseVerification();
+  }
+  try {
+    await expect(verification).toHaveCount(0);
+    await expect(region.getByRole('heading', { name: 'New recovery codes' })).toBeFocused();
+    expect(verificationPosts).toBe(1);
+    await region.getByRole('button', { name: 'Done' }).click();
+    await expect(region.locator('li code')).toHaveCount(0);
+    await expect(regenerate).toBeFocused();
+  } finally {
+    await page.unroute(routeUrl);
+  }
 
   let releaseResponse!: () => void;
   const responseGate = new Promise<void>(resolve => { releaseResponse = resolve; });
@@ -333,7 +400,8 @@ async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   try {
     await expect(region.getByRole('alert')).toContainText('Existing codes may no longer work');
     await expect(region.getByRole('alert')).toBeFocused();
-    await expect(region.getByRole('link', { name: 'Sign in again' })).toBeVisible();
+    await expect(region.getByRole('link', { name: 'Sign in again' })).toBeHidden();
+    await expect(regenerate).toBeVisible();
     await expect(region.locator('li code')).toHaveCount(0);
     expect(posts).toBe(1);
   } finally {
@@ -371,28 +439,40 @@ async function verifyInlineRegenerationFailures(page: Page): Promise<void> {
   await expect(page.getByRole('tab', { name: 'Preferences' })).toHaveAttribute('aria-selected', 'true');
   expect(await page.evaluate(() => window.dispatchEvent(new Event('beforeunload', { cancelable: true })))).toBe(true);
   await page.getByRole('tab', { name: 'Security' }).click();
-  await expect(region.getByRole('link', { name: 'Sign in again' })).toBeVisible();
+  await expect(regenerate).toBeVisible();
   await expect(region.locator('li code')).toHaveCount(0);
   await restoreSecurity();
 
-  let releaseAfterPageHide!: () => void;
-  const afterPageHide = new Promise<void>(resolve => { releaseAfterPageHide = resolve; });
-  await page.route(routeUrl, async route => {
-    await afterPageHide;
-    await route.fulfill({ json: { status: 'OK', data: { codes: ['synthetic-discarded-code'] } } });
-  }, { times: 1 });
-  try {
+  for (const committed of [true, false]) {
+    await page.route(routeUrl, route => route.fulfill({ json: prompt }), { times: 1 });
     await regenerate.press('Enter');
     await confirm.click();
-    await expect(region.getByRole('status')).toContainText('Updating authenticator recovery');
-    await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
-  } finally {
-    releaseAfterPageHide();
+    await password.fill('correct synthetic password');
+    await code.fill('654321');
+    let releaseAfterPageHide!: () => void;
+    const afterPageHide = new Promise<void>(resolve => { releaseAfterPageHide = resolve; });
+    await page.route(routeUrl, async route => {
+      await afterPageHide;
+      if (committed) {
+        await route.fulfill({ json: { status: 'OK', data: { codes: ['synthetic-discarded-code'] } } });
+      } else {
+        await route.abort('failed');
+      }
+    }, { times: 1 });
+    try {
+      await verify.click();
+      await expect(verify).toBeDisabled();
+      await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+    } finally {
+      releaseAfterPageHide();
+    }
+    await expect(verification).toHaveCount(0);
+    await expect(region.getByRole('alert')).toContainText(
+      committed ? 'new recovery codes were discarded' : 'Existing codes may no longer work',
+    );
+    await expect(regenerate).toBeVisible();
+    await expect(region.locator('li code')).toHaveCount(0);
   }
-  await expect(region.getByRole('alert')).toContainText('new recovery codes were discarded');
-  await expect(region.getByRole('link', { name: 'Sign in again' })).toBeVisible();
-  await expect(region.locator('li code')).toHaveCount(0);
-  await restoreSecurity();
 }
 
 test('rejects an incorrect primary password', async ({ page }) => {
@@ -1264,12 +1344,65 @@ test('delegated User Edit saves name and notes and rejects account permission ch
   }
 });
 
+test('regeneration verifies a fresh authenticator code in the active Security tab', async ({ page }) => {
+  test.skip(provider !== 'local' || process.env.SP_UI_INLINE_REGENERATION_CHECK !== '1', 'Uses a fresh synthetic local enrollment');
+  test.setTimeout(100_000);
+  await primaryLogin(page);
+  const codeGeneratedAt = Date.now();
+  const usedCode = authenticatorCode(FIXTURE.totpSeed);
+  await page.locator('input[name="verificationCode"]').fill(usedCode);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL(/r=index$/);
+  await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+  await openAuthenticatorRecovery(page);
+  const region = page.getByRole('region', { name: 'Recovery codes', exact: true });
+  const regenerate = region.getByRole('button', { name: 'Regenerate recovery codes' });
+  await submitRecoveryForm(page, 'Regenerate recovery codes');
+  await expect(region.locator('li code')).toHaveCount(10);
+  await region.getByRole('button', { name: 'Done' }).click();
+  await expect(regenerate).toBeFocused();
+  await expect(region.locator('li code')).toHaveCount(0);
+
+  await submitRecoveryForm(page, 'Regenerate recovery codes');
+  const dialog = page.getByRole('dialog', { name: 'Verify recovery-code regeneration' });
+  const password = dialog.getByLabel('Your password');
+  const code = dialog.getByLabel('Your authenticator code');
+  const verify = dialog.getByRole('button', { name: 'Regenerate codes', exact: true });
+  await expect(password).toBeFocused();
+  await password.fill(ADMIN_CREDENTIALS.password);
+  await code.fill(usedCode);
+  await verify.click();
+  await expect(dialog.getByRole('status')).toContainText('Verification failed');
+  expect(Date.now() - codeGeneratedAt).toBeLessThan(30_000);
+  await expect(password).toHaveValue('');
+  await expect(code).toHaveValue('');
+  await expect.poll(() => authenticatorCode(FIXTURE.totpSeed) !== usedCode, { timeout: 35_000 }).toBe(true);
+  await password.fill(ADMIN_CREDENTIALS.password);
+  await code.fill(authenticatorCode(FIXTURE.totpSeed));
+  await verify.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(region.locator('li code')).toHaveCount(10);
+  await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+  await region.getByRole('button', { name: 'Done' }).click();
+  await expect(regenerate).toBeFocused();
+  await expect(region.locator('li code')).toHaveCount(0);
+  expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin))
+    .toBe(true);
+
+  await page.context().clearCookies({ name: 'PHPSESSID' });
+  await regenerate.press('Enter');
+  await page.getByRole('dialog', { name: 'Regenerate recovery codes?' })
+    .getByRole('button', { name: 'Regenerate codes', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+});
+
 test('challenge, recovery-code sign-in, and reset re-enrollment protect Web access', async ({ page, browser, baseURL }) => {
   test.skip(process.env.SP_UI_DISABLE_CHECK === '1' || process.env.SP_UI_SELF_INLINE_DISABLE_CHECK === '1'
     || process.env.SP_UI_ADMIN_DISABLE_CHECK === '1' || process.env.SP_UI_LDAP_INLINE_DISABLE_CHECK === '1'
     || process.env.SP_UI_REPLAY_DISABLE_CHECK === '1' || process.env.SP_UI_STALE_DISABLE_CHECK === '1'
     || process.env.SP_UI_DEMO_EDIT_CHECK === '1' || process.env.SP_UI_INVALIDATED_PROOF_CHECK === '1'
-    || process.env.SP_UI_LDAP_FALLBACK_DISABLE_CHECK === '1' || process.env.SP_UI_DELEGATED_USER_EDIT_CHECK === '1',
+    || process.env.SP_UI_LDAP_FALLBACK_DISABLE_CHECK === '1' || process.env.SP_UI_DELEGATED_USER_EDIT_CHECK === '1'
+    || process.env.SP_UI_INLINE_REGENERATION_CHECK === '1',
   'Runs separately from focused fixture scenarios');
   test.setTimeout(150_000);
   if (!baseURL) throw new Error('Missing runner-owned origin');
@@ -1552,9 +1685,8 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   const [recoveryCode, unusedPreviousCode] = await recoveryRegion.locator('li code').allTextContents();
   if (!recoveryCode || !unusedPreviousCode) throw new Error('Missing synthetic recovery codes');
   await recoveryRegion.getByRole('button', { name: 'Done' }).press('Enter');
-  await expect(recoveryRegion.getByRole('link', { name: 'Sign in again' })).toBeFocused();
+  await expect(recoveryRegion.getByRole('button', { name: 'Regenerate recovery codes' })).toBeFocused();
   await expect(page.locator('li code')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Regenerate recovery codes' })).toHaveCount(0);
   await page.goto('/index.php?r=index');
   await expect(page.locator('li code')).toHaveCount(0);
   await page.goBack();

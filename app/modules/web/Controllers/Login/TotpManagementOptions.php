@@ -44,9 +44,6 @@ final readonly class TotpManagementOptions
             $proof = $session->getTotpRecoveryProof();
             $binding = hash('sha256', session_id());
             $now = time();
-            if ($proof?->permits($userId, $binding, TotpMutationPurpose::Regenerate, $now)) {
-                $actions[] = 'regenerate';
-            }
             if ($proof?->permits($userId, $binding, TotpMutationPurpose::Replace, $now)) {
                 array_push($actions, 'start', 'confirm');
             }
@@ -54,7 +51,12 @@ final readonly class TotpManagementOptions
             $mandatory = $this->totpPolicy->isMandatory();
             $hasEnrollment = $this->recovery->hasEnrollment($userId);
             $resetPending = $this->recovery->resetMarker($userId) !== null;
-            $activeEnrollment = $hasEnrollment && !$resetPending && $this->activeForDisable($userId);
+            $activeEnrollment = $hasEnrollment && !$resetPending && $this->hasActiveEnrollment($userId);
+            $canRegenerate = $activeEnrollment || ($hasEnrollment && !$resetPending && $mandatory
+                && $proof?->permits($userId, $binding, TotpMutationPurpose::Regenerate, $now));
+            if ($canRegenerate) {
+                $actions[] = 'regenerate';
+            }
             $canEnroll = !$hasEnrollment && !$resetPending;
             $canActivate = $hasEnrollment && !$activeEnrollment && !$resetPending;
             $canDisable = $activeEnrollment && !$mandatory;
@@ -71,6 +73,7 @@ final readonly class TotpManagementOptions
             return ActionResponse::ok('', [
                 'actions' => $actions,
                 'csrf' => $this->csrf($session),
+                'regenerateCsrf' => $canRegenerate ? $session->initializeTotpRegenerateCsrf() : null,
                 'disableCsrf' => $canDisable ? $session->initializeTotpDisableCsrf() : null,
                 'enrollCsrf' => ($canEnroll || $canActivate) ? $session->initializeTotpEnrollCsrf() : null,
                 'hasEnrollment' => $hasEnrollment,
@@ -93,7 +96,7 @@ final readonly class TotpManagementOptions
             : null;
     }
 
-    private function activeForDisable(int $userId): bool
+    private function hasActiveEnrollment(int $userId): bool
     {
         try {
             return $this->recovery->resetMarker($userId) === null && $this->recovery->hasActiveEnrollment($userId);

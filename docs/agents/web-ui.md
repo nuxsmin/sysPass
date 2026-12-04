@@ -9,6 +9,16 @@ for visual design and [ADR-0011](../adr/0011-keep-server-side-rendering-with-an-
 for rendering architecture. Verify the affected route and binder in source
 before applying accepted routing or rendering migration targets.
 
+In **Preferences → Security**, recovery-code regeneration uses the
+**Disable authenticator** verification dialog when the current Web session
+needs fresh proof. Keep the invalidation confirmation before the verification
+prompt. Clear both credential fields on submission, allow another attempt
+after rejected verification, and return focus to **Regenerate recovery codes**
+on cancellation. Show newly issued codes once in the Security panel and
+remove them on dismissal or departure. If the result is unconfirmed, explain
+that the previous set may already be invalid and let the user retry from
+Security. Use the existing sign-in transition when the Web session expires.
+
 ## Reuse existing theme components
 
 1. **Find a shipped reference.** Prefer a shared component for the same

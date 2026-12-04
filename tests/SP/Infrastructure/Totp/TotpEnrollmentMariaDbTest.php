@@ -718,6 +718,43 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function regenerationRejectsProofAfterPasswordChange(): void
+    {
+        [$pdo, $lock, $keys, $enrollments] = $this->fixture();
+        $pdo->exec('ALTER TABLE `User` ADD pass VARCHAR(255), ADD isChangePass TINYINT DEFAULT 0');
+        $recovery = $this->recovery($pdo, $lock, $enrollments);
+        $lock->acquire();
+        try {
+            $keys->set(self::OLD);
+            $enrollments->create(new TotpEnrollment(1, true, 'synthetic seed bytes'));
+            $version = $recovery->currentVersion(1);
+            self::assertNotNull($version);
+            $pdo->exec("UPDATE `User` SET pass = 'synthetic former verifier', isChangePass = 0 WHERE id = 1");
+            $now = time();
+            $proof = new TotpMutationProof(
+                $version, 'session-a', TotpMutationPurpose::PasswordAndAuthenticator, $now, $now,
+                TotpMutationProof::credentialRevision('synthetic former verifier'),
+            );
+            $pdo->exec("UPDATE `User` SET pass = 'synthetic current verifier' WHERE id = 1");
+            self::assertTrue($recovery->regenerate(1, 'session-a', $proof) === null);
+            self::assertEquals($version, $recovery->currentVersion(1));
+
+            $current = new TotpMutationProof(
+                $version, 'session-a', TotpMutationPurpose::PasswordAndAuthenticator, $now, $now,
+                TotpMutationProof::credentialRevision('synthetic current verifier'),
+            );
+            $pdo->exec('UPDATE `User` SET isChangePass = 1 WHERE id = 1');
+            self::assertTrue($recovery->regenerate(1, 'session-a', $current) === null);
+            self::assertEquals($version, $recovery->currentVersion(1));
+            $pdo->exec('UPDATE `User` SET isChangePass = 0 WHERE id = 1');
+            self::assertCount(10, $recovery->regenerate(1, 'session-a', $current) ?? []);
+        } finally {
+            $keys->clear();
+            $lock->release();
+        }
+    }
+
+    #[Test]
     #[TestWith([300, 0])]
     #[TestWith([0, 300])]
     public function testBothMutationsDenyExpiredProof(int $primaryAge, int $factorAge): void

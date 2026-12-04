@@ -247,6 +247,27 @@ notice and the one-time code page's **Back to Security** link.
 The local selection regenerates recovery codes and verifies that a fresh
 challenge rejects an unused code from the previous set and accepts a code
 from the new set. The assertions report only authentication outcomes.
+The regeneration checks also exercise the inline verification dialog after
+the invalidation confirmation. They check focus restoration on cancel,
+cleared credentials after a failed attempt, duplicate-submit blocking during
+verification, and an in-place retry after an unconfirmed response. Issued
+codes disappear when the user selects **Done** or leaves Security. If the
+credential POST completes after the page is hidden, the restored view reports
+discarded codes or an unconfirmed outcome. The HTTP suite covers expired proof,
+stale enrollment and recovery-set versions, session expiry, and both optional
+and mandatory TOTP policies, including valid proof for a preserved inactive
+enrollment under mandatory TOTP.
+
+Run the focused local scenario to consume recent proof, reject the code
+already used at sign-in, and regenerate with a fresh authenticator code
+while the Web session stays signed in. Clearing the session cookie then
+verifies that regeneration returns the browser to sign-in.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_INLINE_REGENERATION_CHECK=1 ./scripts/ui-smoke.sh
+```
+
 In **Access Management → Users**, they check the **2FA** column, including
 **Enabled** after codes-only revocation and **Setup pending** after full reset.
 They also check CSRF before visiting Security and stale login rejection.

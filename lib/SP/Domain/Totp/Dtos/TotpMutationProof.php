@@ -51,6 +51,11 @@ final readonly class TotpMutationProof
         return $this->purpose === TotpMutationPurpose::Recovery;
     }
 
+    public function isPasswordBacked(): bool
+    {
+        return $this->purpose === TotpMutationPurpose::PasswordAndAuthenticator;
+    }
+
     public function afterSessionRotation(string $oldBinding, string $newBinding, int $now): ?self
     {
         if ($newBinding === '' || !$this->isBoundAndFresh($oldBinding, $now)) {

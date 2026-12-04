@@ -449,13 +449,8 @@ final readonly class TotpRecoveryStorage implements
                 return false;
             }
 
-            $credential = $this->execute(
-                $connection,
-                'read_disable_actor_credential',
-                'SELECT pass FROM User WHERE id = ? AND COALESCE(isChangePass, 0) = 0 FOR UPDATE',
-                [$actorId],
-            )->fetchColumn();
-            if (!is_string($credential) || $credential === '') {
+            $credential = $this->lockActorCredential($connection, $actorId);
+            if ($credential === null) {
                 return false;
             }
             $this->lockAndReadVersion($connection, $targetId);
@@ -1191,6 +1186,9 @@ final readonly class TotpRecoveryStorage implements
             if (!$this->allowsMutation($connection, $userId, $sessionBinding, $proof, TotpMutationPurpose::Regenerate)) {
                 return null;
             }
+            if ($proof->isPasswordBacked() && !$proof->matchesCredential($this->lockActorCredential($connection, $userId))) {
+                return null;
+            }
             $this->execute($connection, 'delete_user_verifiers', 'DELETE FROM TotpRecoveryVerifier WHERE userId = ?', [$userId]);
             $this->insertVerifiers($connection, $userId, $verifiers);
             if ($this->execute(
@@ -1497,6 +1495,18 @@ final readonly class TotpRecoveryStorage implements
         }
 
         return new TotpPolicyState($mandatory, $generation === '' ? null : $generation);
+    }
+
+    private function lockActorCredential(PDO $connection, int $actorId): ?string
+    {
+        $credential = $this->execute(
+            $connection,
+            'read_actor_credential',
+            'SELECT pass FROM User WHERE id = ? AND COALESCE(isChangePass, 0) = 0 FOR UPDATE',
+            [$actorId],
+        )->fetchColumn();
+
+        return is_string($credential) && $credential !== '' ? $credential : null;
     }
 
     private function lockActorSessionGeneration(PDO $connection, int $actorId): ?string

@@ -939,7 +939,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 } else {
                     $body = json_decode((string)$response->body(), true, flags: JSON_THROW_ON_ERROR);
                     self::assertSame('OK', $body['status']);
-                    self::assertSame($firstRequest === 'options', in_array('regenerate', $body['data']['actions'], true));
+                    self::assertContains('regenerate', $body['data']['actions']);
                     self::assertSame($firstRequest === 'options', $body['data']['usedRecoveryCode']);
                     self::assertArrayNotHasKey('codes', $body['data']);
                 }
@@ -973,7 +973,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::assertSame($firstRequest ? 'OK' : 'ERROR', $body['status']);
             self::assertSame($firstRequest ? $issued : null, $body['data']['codes'] ?? null);
             if ($firstRequest === false) {
-                self::assertTrue($body['data']['retrySecurity']);
+                self::assertTrue($body['data']['regenerateCredentialsRequired']);
             }
         }
     }
@@ -1029,6 +1029,157 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame('OK', $this->requestRecovery('post', $resetForm + ['csrf' => $after['data']['csrf']], $reset)['status']);
     }
 
+    #[TestWith([false])]
+    #[TestWith([true])]
+    #[TestWith([false, 'set'])]
+    #[TestWith([true, 'enrollment'])]
+    public function testExpiredRegenerationProofRequiresInlineVerification(bool $mandatory, string $stale = ''): void
+    {
+        $this->startRecoveryAdministratorSession();
+        $session = new Session();
+        $session->initialize();
+        $binding = hash('sha256', session_id());
+        $previousVersion = TotpRecoveryVersion::initial(7);
+        $version = match ($stale) {
+            'set' => $previousVersion->nextSet(),
+            'enrollment' => TotpRecoveryVersion::initial(7),
+            default => $previousVersion,
+        };
+        $verifiedAt = $stale === '' ? time() - 301 : time();
+        $session->setTotpRecoveryProof(new TotpMutationProof(
+            $previousVersion, $binding, TotpMutationPurpose::Recovery, $verifiedAt, $verifiedAt,
+        ));
+        Session::close();
+
+        $policy = self::createStub(TotpPolicyRepository::class);
+        $policy->method('isMandatory')->willReturn($mandatory);
+        $password = $this->createMock(CurrentPasswordVerification::class);
+        $password->expects(self::exactly(3))->method('verify')->with(7)->willReturnCallback(
+            static fn(int $id, string $value): ?string => $value === 'synthetic password' ? 'verifier' : null,
+        );
+        $recovery = $this->createMock(TotpRecoveryService::class);
+        $recovery->method('hasEnrollment')->willReturn(true);
+        $recovery->method('hasActiveEnrollment')->willReturn(true);
+        $recovery->expects(self::exactly(2))->method('verifyAuthenticator')->with(7)->willReturnCallback(
+            static fn(int $id, string $code): ?TotpRecoveryVersion => $code === '123456' ? $version : null,
+        );
+        $commits = 0;
+        $recovery->expects(self::exactly($stale === '' ? 1 : 2))->method('regenerate')->willReturnCallback(
+            static function (int $id, string $binding, TotpMutationProof $proof) use (&$commits, $version): ?array {
+                self::assertTrue($proof->permits($id, $binding, TotpMutationPurpose::Regenerate, time()));
+                if ($proof->version != $version) {
+                    return null;
+                }
+                ++$commits;
+
+                return ['synthetic-new-code'];
+            },
+        );
+        $dependencies = [
+            TotpPolicyRepository::class => $policy,
+            TotpRecoveryService::class => $recovery,
+            CurrentPasswordVerification::class => $password,
+        ];
+        $reset = self::createStub(TotpAdministratorReset::class);
+        $options = $this->requestRecovery('get', [], $reset, $dependencies);
+        if ($stale === '') {
+            $session = new Session();
+            $session->initialize();
+            $session->setSidStartTime(time() - 180);
+            CryptSession::saveSessionKey('synthetic master key', $session);
+            Session::close();
+        }
+        $post = ['action' => 'regenerate', 'csrf' => $options['data']['regenerateCsrf']];
+        self::assertSame('ERROR', $this->requestRecovery('post', ['action' => 'regenerate'], $reset, $dependencies)['status']);
+        $prompt = $this->requestRecovery('post', $post, $reset, $dependencies);
+        self::assertTrue($prompt['data']['regenerateCredentialsRequired'] ?? false, $prompt['description'] ?? '');
+        self::assertSame(0, $commits);
+        self::assertContains('regenerate', $options['data']['actions']);
+
+        $credentials = [
+            'regeneratePassword' => 'synthetic password',
+            'totpCode' => '123456',
+        ];
+        $session = new Session();
+        $session->initialize();
+        $confirmation = $session->getTotpRegenerateConfirmation();
+        self::assertNotNull($confirmation);
+        $session->setTotpRegenerateConfirmation(new TotpDisableConfirmation(
+            $confirmation->ticket, $confirmation->scope, time() - 1,
+        ));
+        Session::close();
+        $expired = $this->requestRecovery('post', $post + $credentials + [
+            'regenerateTicket' => $prompt['data']['regenerateTicket'],
+        ], $reset, $dependencies);
+        self::assertNotSame($prompt['data']['regenerateTicket'], $expired['data']['regenerateTicket']);
+        $session = new Session();
+        $session->initialize();
+        $wrongAction = bin2hex(random_bytes(32));
+        $session->setTotpDisableConfirmation(new TotpDisableConfirmation(
+            $wrongAction, hash('sha256', serialize([7, 7, null])), time() + 300,
+        ));
+        Session::close();
+        $wrong = $this->requestRecovery('post', $post + $credentials + [
+            'regenerateTicket' => $wrongAction,
+        ], $reset, $dependencies);
+        self::assertNotSame($wrongAction, $wrong['data']['regenerateTicket']);
+        $post['regenerateTicket'] = $wrong['data']['regenerateTicket'];
+        foreach (['regeneratePassword' => 'wrong password', 'totpCode' => '654321'] as $field => $rejected) {
+            $retry = $this->requestRecovery('post', $post + [$field => $rejected] + $credentials, $reset, $dependencies);
+            self::assertSame($post['regenerateTicket'], $retry['data']['regenerateTicket']);
+            self::assertSame(0, $commits);
+        }
+        $issued = $this->requestRecovery('post', $post + $credentials, $reset, $dependencies);
+        self::assertSame(['synthetic-new-code'], $issued['data']['codes']);
+        self::assertSame(1, $commits);
+        $session = new Session();
+        $session->initialize();
+        self::assertTrue($session->isLoggedIn());
+        self::assertTrue($session->getAuthCompleted());
+        Session::close();
+        $replay = $this->requestRecovery('post', $post + $credentials, $reset, $dependencies);
+        self::assertArrayNotHasKey('codes', $replay['data']);
+        $session = new Session();
+        $session->initialize();
+        $session->setLastActivity(time() - 601);
+        Session::close();
+        $expiredSession = $this->recoveryResponse('post', $post + $credentials, $reset, $dependencies, ajax: true);
+        $expiredBody = json_decode((string)$expiredSession->body(), true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame(10, $expiredBody['status']);
+        self::assertStringNotContainsString('regenerateTicket', (string)$expiredSession->body());
+    }
+
+    public function testMandatoryInactiveEnrollmentCanRegenerateWithValidProof(): void
+    {
+        $this->startRecoveryAdministratorSession();
+        $session = new Session();
+        $session->initialize();
+        $now = time();
+        $proof = new TotpMutationProof(
+            TotpRecoveryVersion::initial(7), hash('sha256', session_id()), TotpMutationPurpose::Recovery, $now, $now,
+        );
+        $session->setTotpRecoveryProof($proof);
+        Session::close();
+
+        $policy = self::createConfiguredStub(TotpPolicyRepository::class, ['isMandatory' => true]);
+        $recovery = $this->createMock(TotpRecoveryService::class);
+        $recovery->method('hasEnrollment')->willReturn(true);
+        $recovery->method('hasActiveEnrollment')->willReturn(false);
+        $recovery->expects(self::once())->method('regenerate')->with(7, hash('sha256', session_id()), $proof)
+            ->willReturn(['synthetic-new-code']);
+        $recovery->expects(self::never())->method('verifyAuthenticator');
+        $dependencies = [TotpPolicyRepository::class => $policy, TotpRecoveryService::class => $recovery];
+        $reset = self::createStub(TotpAdministratorReset::class);
+        $options = $this->requestRecovery('get', [], $reset, $dependencies);
+        self::assertContains('regenerate', $options['data']['actions']);
+        $post = ['action' => 'regenerate', 'csrf' => $options['data']['regenerateCsrf']];
+        $issued = $this->requestRecovery('post', $post, $reset, $dependencies);
+        self::assertSame(['synthetic-new-code'], $issued['data']['codes']);
+        $retry = $this->requestRecovery('post', $post, $reset, $dependencies);
+        self::assertSame('ERROR', $retry['status']);
+        self::assertArrayNotHasKey('regenerateTicket', $retry['data'] ?? []);
+    }
+
     public function testRecoveryProofSurvivesHttpRotationOnlyUntilItsOriginalExpiry(): void
     {
         $this->startRecoveryAdministratorSession();
@@ -1041,6 +1192,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $sets = self::createStub(TotpRecoveryRepository::class);
         $sets->method('currentVersion')->willReturn($version);
         $state = $this->createMock(WebTotpRecoveryRepository::class);
+        $state->method('hasEnrollment')->willReturn(true);
         $state->method('reserveAttempt')->willReturn(true);
         $seed = null;
         $state->expects(self::once())->method('replaceAndIssue')->willReturnCallback(
@@ -1055,6 +1207,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
             WebTotpRecoveryRepository::class => $state,
             TotpSeedConfirmation::class => $confirmation,
             TotpRecoveryRepository::class => $sets,
+            TotpEnrollmentRepository::class => self::createConfiguredStub(TotpEnrollmentRepository::class, [
+                'find' => new TotpEnrollment(7, true, 'synthetic enrolled seed'),
+            ]),
         ];
 
         foreach ([180, 301] as $age) {
@@ -1078,7 +1233,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             CryptSession::saveSessionKey('synthetic master key', $session);
             Session::close();
 
-            $result = $this->requestRecovery('get', [], $reset);
+            $result = $this->requestRecovery('get', [], $reset, $dependencies);
             self::assertNotSame($oldId, session_id());
             self::assertSame('OK', $result['status']);
             if ($age === 180) {
@@ -1127,14 +1282,14 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 self::assertSame('OK', $confirmed['status']);
                 self::assertSame(['synthetic-replacement-code'], $confirmed['data']['codes']);
             } else {
-                self::assertNotContains('regenerate', $result['data']['actions']);
+                self::assertContains('regenerate', $result['data']['actions']);
                 self::assertNotContains('confirm', $result['data']['actions']);
                 self::assertNotSame($token, $result['data']['csrf']);
                 $expired = $this->requestRecovery('post', [
                     'action' => 'regenerate', 'csrf' => $result['data']['csrf'],
                 ], $reset, $dependencies);
                 self::assertSame('ERROR', $expired['status']);
-                self::assertTrue($expired['data']['retrySecurity']);
+                self::assertTrue($expired['data']['regenerateCredentialsRequired']);
                 $expiredReplacement = $this->requestRecovery('post', [
                     'action' => 'confirm', 'csrf' => $result['data']['csrf'], 'totpCode' => '123456',
                     'inlineReplacement' => '1', 'replacementCandidate' => str_repeat('0', 64),
@@ -1559,6 +1714,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         TotpAdministratorReset $reset,
         array $dependencies,
         bool $html = false,
+        bool $ajax = false,
     ): Response
     {
         $container = $this->buildContainer(
@@ -1567,6 +1723,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'REMOTE_ADDR' => '127.0.0.1',
                 'HTTPS' => 'on',
                 'HTTP_ACCEPT' => $html ? 'text/html' : 'application/json',
+                'HTTP_X_REQUESTED_WITH' => $ajax ? 'XMLHttpRequest' : '',
             ]),
             $dependencies + [
                 Context::class => new Session(),
@@ -2729,11 +2886,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             $csrfInput = $crawler->filterXPath($section . '//form//input[@name="csrf"]');
             self::assertCount(1, $csrfInput);
             $enrollCsrf = $csrfInput->attr('value');
-            $recoveryCsrf = $crawler->filterXPath(
-                '//form[.//button[@name="action" and @value="regenerate"]]//input[@name="csrf"]',
-            );
-            self::assertCount(1, $recoveryCsrf);
-            self::assertNotSame($enrollCsrf, $recoveryCsrf->attr('value'));
+            self::assertStringNotContainsString('name="action" value="regenerate"', $discoverBody);
         } else {
             $discoverJson = json_decode($discoverBody, true, flags: JSON_THROW_ON_ERROR);
             self::assertSame('OK', $discoverJson['status']);
@@ -2741,6 +2894,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::assertTrue($discoverJson['data']['canActivate']);
             self::assertContains('activate', $discoverJson['data']['actions']);
             self::assertNotContains('enroll-start', $discoverJson['data']['actions']);
+            self::assertNotContains('regenerate', $discoverJson['data']['actions']);
             $enrollCsrf = $discoverJson['data']['enrollCsrf'];
         }
 

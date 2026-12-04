@@ -95,6 +95,8 @@ class Session extends ContextBase implements SessionContext
             $this->setContextKey('totpDisableCsrf', null);
             $this->setContextKey('totpEnrollCsrf', null);
             $this->setContextKey('totpDisableConfirmation', null);
+            $this->setContextKey('totpRegenerateConfirmation', null);
+            $this->setContextKey('totpRegenerateCsrf', null);
             $this->setContextKey('totpSessionGeneration', null);
             $this->setContextKey('totpPolicySessionGeneration', null);
             $this->setContextKey('totpRecoveryEnabledAtLogin', null);
@@ -211,7 +213,17 @@ class Session extends ContextBase implements SessionContext
 
     public function getTotpDisableConfirmation(): ?TotpDisableConfirmation
     {
-        $confirmation = $this->getContextKey('totpDisableConfirmation');
+        return $this->readTotpConfirmation('totpDisableConfirmation');
+    }
+
+    public function getTotpRegenerateConfirmation(): ?TotpDisableConfirmation
+    {
+        return $this->readTotpConfirmation('totpRegenerateConfirmation');
+    }
+
+    private function readTotpConfirmation(string $key): ?TotpDisableConfirmation
+    {
+        $confirmation = $this->getContextKey($key);
 
         return $confirmation === null ? null : new TotpDisableConfirmation(
             $confirmation['ticket'],
@@ -222,11 +234,37 @@ class Session extends ContextBase implements SessionContext
 
     public function setTotpDisableConfirmation(#[\SensitiveParameter] ?TotpDisableConfirmation $confirmation): void
     {
-        $this->setContextKey('totpDisableConfirmation', $confirmation === null ? null : [
+        $this->writeTotpConfirmation('totpDisableConfirmation', $confirmation);
+    }
+
+    public function setTotpRegenerateConfirmation(#[\SensitiveParameter] ?TotpDisableConfirmation $confirmation): void
+    {
+        $this->writeTotpConfirmation('totpRegenerateConfirmation', $confirmation);
+    }
+
+    private function writeTotpConfirmation(string $key, #[\SensitiveParameter] ?TotpDisableConfirmation $confirmation): void
+    {
+        $this->setContextKey($key, $confirmation === null ? null : [
             'ticket' => $confirmation->ticket,
             'scope' => $confirmation->scope,
             'expires' => $confirmation->expires,
         ]);
+    }
+
+    public function getTotpRegenerateCsrf(): ?string
+    {
+        return $this->getContextKey('totpRegenerateCsrf');
+    }
+
+    public function initializeTotpRegenerateCsrf(): string
+    {
+        $token = $this->getTotpRegenerateCsrf();
+        if ($token === null) {
+            $token = bin2hex(random_bytes(32));
+            $this->setContextKey('totpRegenerateCsrf', $token);
+        }
+
+        return $token;
     }
 
     public function getTotpDisableCsrf(): ?string

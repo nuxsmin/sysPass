@@ -28,6 +28,9 @@ final class RecoveryController extends ControllerBase
     #[Action(ResponseType::JSON)]
     public function recoveryAction(): ActionResponse
     {
+        if ($this->isAjax && !$this->session->isLoggedIn()) {
+            $this->checkLoggedIn();
+        }
         if (!$this->session instanceof Session || !$this->session->getAuthCompleted()) {
             throw new UnauthorizedPageException(SPException::INFO);
         }

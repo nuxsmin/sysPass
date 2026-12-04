@@ -325,7 +325,12 @@ sysPass.Triggers = function (log) {
             reveal.querySelector("[data-totp-code-list]").replaceChildren();
             reveal.hidden = true;
             section.removeAttribute("data-totp-unsaved-codes");
-            section.querySelector("[data-totp-sign-in]").hidden = section.hasAttribute("data-totp-enrolled");
+            const regenerated = section.hasAttribute("data-totp-regenerated");
+            if (regenerated) {
+                form.hidden = false;
+                section.removeAttribute("data-totp-regenerated");
+            }
+            section.querySelector("[data-totp-sign-in]").hidden = regenerated || section.hasAttribute("data-totp-enrolled");
         }
         syncTotpWriteControls(section.closest("[role='tabpanel']"));
         syncTotpUnloadGuard();
@@ -405,7 +410,9 @@ sysPass.Triggers = function (log) {
         form.querySelector("[data-totp-progress]").textContent = "";
     };
 
-    const submitTotpRecovery = function (form, action) {
+    const submitTotpRecovery = function (form, origin) {
+        const action = origin.value;
+        const regenerating = action === "regenerate";
         const section = form.closest("[data-totp-recovery-codes]");
         const panel = section.closest("[role='tabpanel']");
         const error = section.querySelector("[data-totp-recovery-error]");
@@ -423,7 +430,9 @@ sysPass.Triggers = function (log) {
         opts.useLoading = false;
         opts.timeout = 15000;
         opts.data = {...Object.fromEntries(new FormData(form)), action};
-        if (enrolling) {
+        if (regenerating) {
+            opts.data.csrf = origin.dataset.regenerateCsrf;
+        } else if (enrolling) {
             opts.data.inlineEnrollment = "1";
         } else if (starting || confirming) {
             opts.data.inlineReplacement = "1";
@@ -483,17 +492,17 @@ sysPass.Triggers = function (log) {
             const restartSetup = data?.restartReplacement === true || data?.restartSetup === true;
             const unconfirmed = !starting && (transportFailure || !Number.isInteger(result?.status)
                 || (result.status === 0 && !issued)
-                || (action === "regenerate" && data?.regenerationUnconfirmed === true)
+                || (regenerating && data?.regenerationUnconfirmed === true)
                 || (confirming && !issued && !retrySecurity && !restartSetup && data?.retryConfirmation !== true)
                 || (activating && !issued && data?.enrollFlow !== true));
             if (confirming && (issued || unconfirmed || retrySecurity || restartSetup)) {
                 clearTotpSetup(form);
             }
-            if (issued || unconfirmed || retrySecurity) {
+            if (issued || (!regenerating && (unconfirmed || retrySecurity))) {
                 form.hidden = true;
-                signIn.hidden = false;
+                signIn.hidden = regenerating;
             }
-            if (unconfirmed) {
+            if (unconfirmed && !regenerating) {
                 section.setAttribute("data-totp-outcome-uncertain", "");
             }
             if (!issued) {
@@ -516,13 +525,22 @@ sysPass.Triggers = function (log) {
                 }
             }
             document.querySelectorAll("[data-totp-recovery-notice]").forEach(notice => { notice.hidden = true; });
+            if (regenerating) {
+                form.querySelector("button[value='start']")?.remove();
+            }
             if (discarded) {
-                error.textContent = error.dataset.discarded;
+                if (regenerating) {
+                    form.hidden = false;
+                }
+                error.textContent = regenerating ? error.dataset.regenerationDiscarded : error.dataset.discarded;
                 error.hidden = false;
                 return;
             }
             if (enrolling || activating) {
                 section.setAttribute("data-totp-enrolled", "");
+            }
+            if (regenerating) {
+                section.setAttribute("data-totp-regenerated", "");
             }
             const reveal = section.querySelector("[data-totp-issued-codes]");
             const list = reveal.querySelector("[data-totp-code-list]");
@@ -546,10 +564,24 @@ sysPass.Triggers = function (log) {
                 syncTotpUnloadGuard();
             }
         };
-        sysPassApp.requests.getActionCall(opts, complete, () => complete(null, true));
+        if (regenerating) {
+            requestTotpVerification(opts, origin, origin.dataset.confirm, (result, cancelled) => {
+                if (cancelled) {
+                    resetTotpManagement(form);
+                    syncTotpWriteControls(panel);
+                    syncTotpUnloadGuard();
+                    return;
+                }
+                complete(result);
+            });
+        } else {
+            sysPassApp.requests.getActionCall(opts, complete, () => complete(null, true));
+        }
     };
 
-    const requestTotpDisable = function (opts, origin, confirmationText, finish) {
+    const requestTotpVerification = function (opts, origin, confirmationText, finish) {
+        const regenerating = opts.data.action === "regenerate";
+        const action = regenerating ? "regenerate" : "disable";
         let dialog;
         let viewObserver;
         let pending = false;
@@ -558,6 +590,9 @@ sysPass.Triggers = function (log) {
         let ticket;
         const closeDialog = function () {
             viewObserver?.disconnect();
+            if (regenerating) {
+                window.removeEventListener("pagehide", dismissForPageHide);
+            }
             if (dialog) {
                 dialog.querySelector("form").reset();
                 dialog.remove();
@@ -572,20 +607,36 @@ sysPass.Triggers = function (log) {
             closeDialog();
             finish(result, cancelled);
         };
+        const dismissForPageHide = function () {
+            detached = true;
+            if (pending) {
+                closeDialog();
+            } else {
+                complete(null, true);
+            }
+        };
         const receive = function (result) {
             if (completed) {
                 return;
             }
             if (detached) {
+                if (regenerating && origin.isConnected) {
+                    complete(result);
+                    return;
+                }
                 const disabled = result?.status === 0 && result.data?.authenticatorDisabled;
                 complete(result, !disabled);
                 return;
             }
-            if (!origin.isConnected || !result?.data?.disableCredentialsRequired) {
+            if (!origin.isConnected || !result?.data?.[action + "CredentialsRequired"]) {
                 complete(result);
                 return;
             }
-            ticket = result.data.disableTicket;
+            if (regenerating && discardedTotpReveals.has(origin.form)) {
+                complete(null, true);
+                return;
+            }
+            ticket = result.data[action + "Ticket"];
             if (!dialog) {
                 const template = document.querySelector("#totp-disable-dialog");
                 if (!template || document.querySelector("[data-totp-disable-dialog]")) {
@@ -599,6 +650,11 @@ sysPass.Triggers = function (log) {
                 const code = form.querySelector("[data-totp-code]");
                 const cancel = form.querySelector("[data-totp-cancel]");
                 const submit = form.querySelector("button[type='submit']");
+                if (regenerating) {
+                    dialog.querySelector("header").textContent = origin.dataset.verificationTitle;
+                    submit.textContent = origin.dataset.confirmLabel;
+                    form.dataset.pending = origin.dataset.verificationPending;
+                }
                 dialog.querySelector("[data-totp-target]").textContent = confirmationText;
                 dialog.querySelector("[data-totp-target]").hidden = !confirmationText;
                 const dismiss = function (event) {
@@ -621,12 +677,12 @@ sysPass.Triggers = function (log) {
                     pending = submit.disabled = cancel.disabled = true;
                     dialog.querySelector("[data-totp-instructions]").textContent = form.dataset.pending;
                     const request = Object.create(opts);
-                    request.data = {...opts.data, disableTicket: ticket, disablePassword: password.value, totpCode: code.value};
+                    request.data = {...opts.data, [action + "Ticket"]: ticket, [action + "Password"]: password.value, totpCode: code.value};
                     form.reset();
                     try {
                         sysPassApp.requests.getActionCall(request, receive, receive);
                     } finally {
-                        delete request.data.disablePassword;
+                        delete request.data[action + "Password"];
                         delete request.data.totpCode;
                     }
                 });
@@ -642,6 +698,9 @@ sysPass.Triggers = function (log) {
                     }
                 });
                 viewObserver.observe(document.body, {childList: true, subtree: true});
+                if (regenerating) {
+                    window.addEventListener("pagehide", dismissForPageHide);
+                }
                 if (typeof dialog.showModal === "function") {
                     dialog.showModal();
                 } else {
@@ -683,7 +742,7 @@ sysPass.Triggers = function (log) {
                 error.focus();
             }
         };
-        requestTotpDisable(opts, trigger, "", finish);
+        requestTotpVerification(opts, trigger, "", finish);
     };
 
     const updateUserTotp = function (button) {
@@ -788,7 +847,7 @@ sysPass.Triggers = function (log) {
                 [actionMeta.confirmField]: "yes"
             };
             if (action === "disable-user") {
-                requestTotpDisable(opts, trigger, button.dataset.confirm, finish);
+                requestTotpVerification(opts, trigger, button.dataset.confirm, finish);
             } else {
                 sysPassApp.requests.getActionCall(opts, finish, finish);
             }
@@ -855,9 +914,12 @@ sysPass.Triggers = function (log) {
             updateUserTotp(this);
         }).on("click", "[data-totp-codes-done]", function () {
             const section = this.closest("[data-totp-recovery-codes]");
+            const regenerated = section.hasAttribute("data-totp-regenerated");
             clearTotpRecovery(section);
             if (section.hasAttribute("data-totp-enrolled")) {
                 refreshTotpSecurity(section, true);
+            } else if (regenerated) {
+                section.querySelector("button[value='regenerate']").focus();
             } else {
                 section.querySelector("[data-totp-sign-in] a").focus();
             }
@@ -931,7 +993,7 @@ sysPass.Triggers = function (log) {
                 && recovery
             ) {
                 e.preventDefault();
-                submitTotpRecovery(this, submitter.value);
+                submitTotpRecovery(this, submitter);
                 return;
             }
             $(window).one("pageshow", () => resetTotpManagement(this));

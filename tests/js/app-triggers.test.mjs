@@ -224,7 +224,10 @@ test("recovery code regeneration waits for confirmation and posts asynchronously
     };
     const submitter = {
         value: "regenerate",
-        dataset: {confirm: "Existing codes become invalid", confirmTitle: "Regenerate?", confirmLabel: "Regenerate", cancel: "Cancel"},
+        dataset: {
+            confirm: "Existing codes become invalid", confirmTitle: "Regenerate?", confirmLabel: "Regenerate",
+            cancel: "Cancel", regenerateCsrf: "synthetic-regenerate-token"
+        },
         focus() {},
         setAttribute() {}
     };
@@ -296,7 +299,7 @@ test("recovery code regeneration waits for confirmation and posts asynchronously
     assert.equal(documentPosts, 0);
     assert.equal(requests.length, 1);
     assert.equal(requests[0].method, "post");
-    assert.deepEqual(requests[0].data, {csrf: "synthetic-token", action: "regenerate"});
+    assert.deepEqual(requests[0].data, {csrf: "synthetic-regenerate-token", action: "regenerate"});
 });
 
 test("activation and regeneration cannot submit concurrently from the same Security panel", function (t) {
