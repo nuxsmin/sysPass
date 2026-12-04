@@ -7779,19 +7779,6 @@ GET request through the test route helper; its delegated body checker verifies e
 - Blockers — —
 - Acceptance — GET request through the test route helper; its delegated body checker verifies exact decoded array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-PUBLICLINK-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for publicLink/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches publicLink/search through the Web bootstrap. checkSearch (line 187) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Routed GET asserts denial without action permission and role-scoped OK search responses with row visibility assertions. This does not establish every non-authorization failure. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NEW-PUBLICLINK-GRID-SEARCH-B-PUBLICLINK-SEARCH
-- Traceability — REQ-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP, REQ-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/PublicLink/SearchController.php, app/modules/web/Presenters/Helpers/Grid/PublicLinkGrid.php, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches publicLink/search through the Web bootstrap. checkSearch (line 187) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Routed GET asserts denial without action permission and role-scoped OK search responses with row visibility assertions. This does not establish every non-authorization failure. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-PUBLICLINK-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for publicLink/view
 
 Resolve the exact missing evidence described for this scenario.

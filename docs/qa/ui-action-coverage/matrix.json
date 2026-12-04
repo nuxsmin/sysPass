@@ -41307,18 +41307,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-PUBLICLINKTEST-PHP-SEARCH"
+        "TEST-PUBLICLINKTEST-PHP-SEARCH",
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-PUBLICLINKTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKTEST-PHP-SEARCH-RUN",
+        "EV-PUBLIC-LINK-SEARCH-GET-SUCCESS-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-SEARCH-GET-SUCCESS-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP",
@@ -41326,18 +41328,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE"
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE",
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE-RUN",
+        "EV-PUBLIC-LINK-SEARCH-GET-REJECTION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-SEARCH-GET-REJECTION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -41345,18 +41349,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE"
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE",
+        "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE",
-        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE-RUN"
+        "EV-AUDITED-TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE-RUN",
+        "EV-PUBLIC-LINK-SEARCH-GET-AUTHORIZATION-PHP-HTTP-20261204",
+        "EV-PUBLIC-LINK-SEARCH-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677"
     },
     {
       "id": "REQ-ACT-GET-PUBLICLINK-VIEW-SUCCESS-PHP-HTTP",
@@ -54536,7 +54542,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-BATCHDELETEISTRANSACTIONALOWNERSHIPCHECKEDANDDEDUPLICATED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 403
+        "line": 406
       },
       "case": "batchDeleteIsTransactionalOwnershipCheckedAndDeduplicated",
       "layer": "php_http",
@@ -56963,7 +56969,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ENDTOENDGENERATEDPUBLICLINKURLVSACCOUNTVIEWLINK",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 400
+        "line": 531
       },
       "case": "endToEndGeneratedPublicLinkUrlVsAccountViewLink",
       "layer": "php_http",
@@ -58944,7 +58950,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SAVECREATEANDSAVECREATEFROMACCOUNTPERSISTWITHCREATORUSERID",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 93
+        "line": 96
       },
       "case": "saveCreateAndSaveCreateFromAccountPersistWithCreatorUserId",
       "layer": "php_http",
@@ -58964,7 +58970,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATORLOSINGACCOUNTACCESSCANNOTREFRESHBUTRETAINSPROFILEBASEDMANAGEMENT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 291
+        "line": 294
       },
       "case": "creatorLosingAccountAccessCannotRefreshButRetainsProfileBasedManagement",
       "layer": "php_http",
@@ -59848,7 +59854,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-CREATOROTHERUSERANDADMINMANAGEMENTACCESSWITHREALPERSISTENCE",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 153
+        "line": 161
       },
       "case": "creatorOtherUserAndAdminManagementAccessWithRealPersistence",
       "layer": "php_http",
@@ -62342,7 +62348,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-ACCOUNTPUBLICLINKGETCREATIONPERSISTSANDAUDITSONLYAUTHORIZEDREQUESTS",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 565
+        "line": 568
       },
       "case": "accountPublicLinkGetCreationPersistsAndAuditsOnlyAuthorizedRequests",
       "layer": "php_http",
@@ -62364,7 +62370,7 @@
       "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-PUBLICLINKPOSTCREATIONVALIDATESPERSISTSANDAUDITS",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
-        "line": 571
+        "line": 574
       },
       "case": "publicLinkPostCreationValidatesPersistsAndAudits",
       "layer": "php_http",
@@ -62380,6 +62386,25 @@
         "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-PUBLICLINK-SAVECREATE-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-PUBLICLINK-SAVECREATE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 684
+      },
+      "case": "searchRequiresAnAuthorizedSessionAndReturnsOnlyExpectedRows",
+      "layer": "php_http",
+      "assertions": "Routed GET verifies the session and profile denials, exact success envelope, expected link row IDs for owner and admin filters, and a generic HTTP 500 error when search storage fails. Independent SQL reads confirm that every outcome preserves link and Account rows.",
+      "mocking": "Synthetic session. A repository port stub injects the storage failure only. Other cases dispatch through real ACL and MariaDB-backed search.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -122700,6 +122725,114 @@
       "case_titles": [
         "publicLinkPostCreationValidatesPersistsAndAudits"
       ]
+    },
+    {
+      "commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 708
+      },
+      "id": "EV-PUBLIC-LINK-SEARCH-GET-AUTHORIZATION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Routed GET returns the exact session envelope for anonymous and incomplete sessions. A profile with the account Public Link permission alone receives the operation denial. With management permission a non-admin sees only their own link, even when a query matches another owner's link. An application administrator can see both owners' links.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 708
+      },
+      "id": "EV-PUBLIC-LINK-SEARCH-GET-AUTHORIZATION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SEARCH-GET-20261204",
+      "detail": "The routed GET search case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "searchRequiresAnAuthorizedSessionAndReturnsOnlyExpectedRows"
+      ]
+    },
+    {
+      "commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 744
+      },
+      "id": "EV-PUBLIC-LINK-SEARCH-GET-REJECTION-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "The search action has no form validation branch. When the repository port raises a synthetic QueryException, the routed GET returns HTTP 500 with ERROR, Internal error and null data. The exception detail stays out of the envelope. A separate connection confirms unchanged link and Account rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 744
+      },
+      "id": "EV-PUBLIC-LINK-SEARCH-GET-REJECTION-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SEARCH-GET-20261204",
+      "detail": "The routed GET search case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "searchRequiresAnAuthorizedSessionAndReturnsOnlyExpectedRows"
+      ]
+    },
+    {
+      "commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 719
+      },
+      "id": "EV-PUBLIC-LINK-SEARCH-GET-SUCCESS-PHP-HTTP-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Routed GET returns HTTP 200, OK, an empty description and data.html. The rendered grid contains exactly the expected link IDs for unfiltered and filtered manager and administrator searches. Matching a link outside the manager scope produces an empty successful result. Separate SQL confirms all link and Account rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677",
+      "test_id": "TEST-PUBLICLINKDBINTEGRATIONTEST-PHP-SEARCHREQUIRESANAUTHORIZEDSESSIONANDRETURNSONLYEXPECTEDROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+        "line": 719
+      },
+      "id": "EV-PUBLIC-LINK-SEARCH-GET-SUCCESS-PHP-HTTP-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-PUBLIC-LINK-SEARCH-GET-20261204",
+      "detail": "The routed GET search case passed in the focused PHP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "searchRequiresAnAuthorizedSessionAndReturnsOnlyExpectedRows"
+      ]
     }
   ],
   "gaps": [
@@ -127880,36 +128013,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches publicLink/search through the Web bootstrap. checkSearch (line 187) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SEARCH-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Routed GET asserts denial without action permission and role-scoped OK search responses with row visibility assertions. This does not establish every non-authorization failure. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-PUBLICLINK-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Routed GET asserts denial without action permission and role-scoped OK search responses with row visibility assertions. This does not establish every non-authorization failure. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -135976,6 +136079,22 @@
       "artifact": ".ai-cli/logs/20261204T170043Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "1d2375ca734f225a94ea07311f50a7ce887d4f11e86c4446e557bddf2f0c66e6",
       "commit": "4af0bef67837a84a97834773d669fc127b98c3e1"
+    },
+    {
+      "id": "RUN-PUBLIC-LINK-SEARCH-GET-20261204",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter searchRequiresAnAuthorizedSessionAndReturnsOnlyExpectedRows tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The routed GET case passed with 41 assertions and one PHPUnit notice on disposable synthetic MariaDB 10.3. Success and authorization use real repository data. The storage rejection injects a synthetic QueryException at the repository port. Verified fixture container and anonymous volume removal and loopback port release.",
+      "artifact": ".ai-cli/logs/20261204T170605Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "95bf7989618a8912885b54a1f52109a89aa063f30b140ecb63f7a865c3e14b79",
+      "commit": "bbe7e2ef1608f5a08a67939e881b81c94187b677"
     }
   ],
   "unmapped_routes": [

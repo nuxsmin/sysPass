@@ -34,6 +34,7 @@ use SP\Core\Acl\Acl;
 use SP\Core\Crypt\Csrf;
 use SP\Domain\Account\Dtos\PublicLinkKey;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Account\Ports\PublicLinkRepository;
 use SP\Domain\Account\PublickLinkType;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Account\Services\PublicLink as PublicLinkServiceImpl;
@@ -48,12 +49,14 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Crypt\Vault;
+use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\AccountDataGenerator;
 use SP\Tests\Generators\UserDataGenerator;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\autowire;
 use function DI\get;
@@ -200,7 +203,7 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
 
         // Even a search matching user_a's login or Account 1 name must not bypass userId filter via OR
         $orBypassSearchJson = $this->assertJsonOk(
-            $this->dispatch('get', 'publicLink/search', [], ['search' => 'Google'], $otherManagerOverrides)
+            $this->dispatch('get', 'publicLink/search', ['search' => 'Google'], [], $otherManagerOverrides)
         );
         self::assertStringNotContainsString('data-item-id="' . $linkId . '"', (string) ($orBypassSearchJson['data']['html'] ?? ''));
 
@@ -675,6 +678,74 @@ final class PublicLinkDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue($linksAfter === $readLinks(), 'Duplicate creation must preserve all links');
         self::assertTrue($accountsBefore === $readAccounts(), 'Duplicate creation must preserve accounts');
         self::assertTrue($auditAfter === $readAudit(), 'Duplicate creation must preserve audit rows');
+    }
+
+    #[Test]
+    public function searchRequiresAnAuthorizedSessionAndReturnsOnlyExpectedRows(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec('TRUNCATE TABLE PublicLink');
+        [$firstLinkId] = $this->seedRealPublicLinkRow(1, 3, self::ACCOUNT_SECRET);
+        [$secondLinkId] = $this->seedRealPublicLinkRow(2, 4, self::ACCOUNT_SECRET);
+
+        $reader = getDbHandler()->getConnection();
+        $readState = static fn() => [
+            $reader->query('SELECT * FROM PublicLink ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+            $reader->query('SELECT * FROM Account ORDER BY id')->fetchAll(PDO::FETCH_ASSOC),
+        ];
+        $before = $readState();
+        $profile = (new ProfileData())->setMgmPublicLinks(true);
+        $manager = $this->realActorOverrides(4, $profile);
+        $dispatch = fn(array $actor, array $query = []) => $this->dispatch(
+            'get',
+            'publicLink/search',
+            $query,
+            [],
+            $actor,
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        foreach ([
+            [Context::class => $this->getUnauthenticatedContext()],
+            $this->realActorOverrides(4, $profile, authCompleted: false),
+        ] as $actor) {
+            self::assertActionResponse($dispatch($actor), 200, 'Session not started or timed out', 10);
+            self::assertTrue($before === $readState(), 'Session rejection must preserve links and accounts');
+        }
+        $noManagement = $this->realActorOverrides(4, (new ProfileData())->setAccPublicLinks(true));
+        self::assertActionResponse($dispatch($noManagement), 200, self::DENIED_OP, 'ERROR');
+        self::assertTrue($before === $readState(), 'ACL rejection must preserve links and accounts');
+
+        $admin = $this->realActorOverrides(1, null);
+        foreach ([
+            [$manager, [], [$secondLinkId]],
+            [$manager, ['search' => 'Apple'], [$secondLinkId]],
+            [$manager, ['search' => 'Google'], []],
+            [$admin, [], [$firstLinkId, $secondLinkId]],
+            [$admin, ['search' => 'Google'], [$firstLinkId]],
+        ] as [$actor, $query, $expectedIds]) {
+            $response = $dispatch($actor, $query);
+            self::assertSame(200, $response['code']);
+            $json = json_decode($response['body'], true);
+            $html = $json['data']['html'] ?? null;
+            self::assertTrue(is_string($html) && trim($html) !== '', 'Expected a rendered search result');
+            self::assertTrue(
+                $json === ['status' => 'OK', 'description' => '', 'data' => ['html' => $html]],
+                'Unexpected search success envelope'
+            );
+            $ids = (new Crawler($html))
+                ->filterXPath('//tr[@data-item-id]')
+                ->each(static fn(Crawler $row): int => (int) $row->attr('data-item-id'));
+            sort($ids);
+            self::assertSame($expectedIds, $ids);
+            self::assertTrue($before === $readState(), 'Search results must preserve links and accounts');
+        }
+
+        $repository = self::createStub(PublicLinkRepository::class);
+        $repository->method('search')->willThrowException(QueryException::error('Synthetic search storage failure'));
+        $failedSearch = $dispatch($manager + [PublicLinkRepository::class => $repository], ['search' => 'Apple']);
+        self::assertActionResponse($failedSearch, 500, 'Internal error', 'ERROR');
+        self::assertTrue($before === $readState(), 'A storage failure must preserve links and accounts');
     }
 
     /**
