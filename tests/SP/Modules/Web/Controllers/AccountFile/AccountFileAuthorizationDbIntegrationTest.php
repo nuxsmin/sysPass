@@ -111,8 +111,19 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         $accountId = $this->seedAccount($pdo, 'Synthetic File Delete Audit', $owner->id, 5);
         $id = $this->seedAccountFile($pdo, $accountId, 'audit-delete.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
         $otherId = $this->seedAccountFile($pdo, $accountId, 'audit-keep.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
-        $config = ['isLogEnabled' => true, 'getLogEvents' => ['delete.accountFile']];
-        $audit = static fn() => $pdo->query("SELECT id, userId, login, level, description FROM EventLog WHERE action = 'delete.accountFile' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+        $batchId = $this->seedAccountFile($pdo, $accountId, 'audit-selection.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $privateAccount = $this->seedAccount($pdo, 'Synthetic Private File', 1, 1, 1);
+        $privateId = $this->seedAccountFile($pdo, $privateAccount, 'audit-private.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $readOnlyAccount = $this->seedAccount($pdo, 'Synthetic Read Only File', 1, 1);
+        $readOnlyId = $this->seedAccountFile($pdo, $readOnlyAccount, 'audit-read-only.txt', 'text/plain', 'TXT', 'synthetic', 'no_thumb');
+        $pdo->prepare('INSERT INTO AccountToUser (accountId, userId, isEdit) VALUES (?, ?, 0)')
+            ->execute([$readOnlyAccount, $owner->id]);
+        $missingId = (int)$pdo->query('SELECT MAX(id) + 1 FROM AccountFile')->fetchColumn();
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['delete.accountFile', 'delete.accountFile.selection']];
+        $audit = static fn() => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog
+             WHERE action IN ('delete.accountFile', 'delete.accountFile.selection') ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
         $state = static function () use ($pdo): string {
             $rows = array_map('serialize', $pdo->query('SELECT * FROM AccountFile')->fetchAll(PDO::FETCH_ASSOC));
             sort($rows);
@@ -120,22 +131,91 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         };
         $before = $audit();
         $stateBefore = $state();
-        $denied = $this->dispatchAsUser('get', 'accountFile/delete/' . $id, $owner, new ProfileData(), [], [], [], $config);
-        $this->assertJsonDenied($denied, "You don't have permission to do this operation");
-        self::assertTrue(hash_equals($stateBefore, $state()), 'Denied delete must preserve file rows');
-        self::assertTrue($before === $audit(), 'Denied delete must preserve audit rows');
-        $success = $this->dispatchAsUser('get', 'accountFile/delete/' . $id, $owner, $profile, [], [], [], $config);
-        $this->assertJsonOk($success, 'File deleted');
+        $assertPreserved = static function () use ($stateBefore, $state, $before, $audit): void {
+            self::assertTrue(hash_equals($stateBefore, $state()), 'Rejected deletion must preserve file rows');
+            self::assertTrue($before === $audit(), 'Rejected deletion must preserve audit rows');
+        };
+        $selectionRoute = 'accountFile/delete';
+        $rowRoute = $selectionRoute . '/' . $id;
+        $viewOnlyProfile = (new ProfileData())->setAccView(true)->setAccFiles(true);
+        $editOnlyProfile = (new ProfileData())->setAccView(true)->setAccEdit(true);
+        foreach ([$rowRoute => [], $selectionRoute => ['items' => [$id]]] as $route => $query) {
+            foreach ([false, true] as $loggedIn) {
+                $response = $this->dispatchSessionState(
+                    'get',
+                    $route,
+                    $loggedIn,
+                    false,
+                    $loggedIn ? $owner : null,
+                    $loggedIn ? $profile : null,
+                    $query,
+                    configOverrides: $config,
+                    server: ['HTTP_ACCEPT' => 'application/json']
+                );
+                self::assertSame(200, $response['code']);
+                self::assertTrue(json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR) === [
+                    'status' => 10,
+                    'description' => 'Session not started or timed out',
+                    'data' => [],
+                    'messages' => [],
+                ], 'File deletion must require a completed session');
+                $assertPreserved();
+            }
+
+            foreach ([$viewOnlyProfile, $editOnlyProfile] as $deniedProfile) {
+                $denied = $this->dispatchAsUser('get', $route, $owner, $deniedProfile, $query, [], [], $config);
+                $this->assertGetFileDeletionResponse($denied, 'ERROR', "You don't have permission to do this operation");
+                $assertPreserved();
+            }
+        }
+
+        $accountDenied = "You don't have permission to access this account";
+        foreach ([$privateId, $readOnlyId, $missingId] as $unavailableId) {
+            $denied = $this->dispatchAsUser('get', $selectionRoute . '/' . $unavailableId, $owner, $profile, [], [], [], $config);
+            $this->assertGetFileDeletionResponse($denied, 'ERROR', $accountDenied);
+            $assertPreserved();
+            $mixed = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$id, $unavailableId]], [], [], $config);
+            $this->assertGetFileDeletionResponse($mixed, 'ERROR', $accountDenied);
+            $assertPreserved();
+        }
+
+        $success = $this->dispatchAsUser('get', $rowRoute, $owner, $profile, [], [], [], $config);
+        $this->assertGetFileDeletionResponse($success, 'OK', 'File deleted');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $id)->fetchColumn());
         self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AccountFile WHERE id = ' . $otherId)->fetchColumn());
         $after = $audit();
         self::assertCount(count($before) + 1, $after);
         self::assertTrue($before === array_slice($after, 0, count($before)), 'Existing audit rows must be unchanged');
         $event = $after[count($before)];
+        self::assertSame('delete.accountFile', $event['action']);
         self::assertSame($owner->id, (int)$event['userId']);
         self::assertSame($owner->login, $event['login']);
         self::assertSame('INFO', $event['level']);
         self::assertTrue($event['description'] === implode(PHP_EOL, ['File deleted', 'File: ' . $id]), 'Delete audit must identify the file');
+
+        $selection = $this->dispatchAsUser('get', $selectionRoute, $owner, $profile, ['items' => [$otherId, $batchId]], [], [], $config);
+        $this->assertGetFileDeletionResponse($selection, 'OK', 'Files deleted');
+        self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($otherId, $batchId)")->fetchColumn());
+        self::assertSame(2, (int)$pdo->query("SELECT COUNT(*) FROM AccountFile WHERE id IN ($privateId, $readOnlyId)")->fetchColumn());
+        $afterSelection = $audit();
+        self::assertCount(count($after) + 1, $afterSelection);
+        self::assertTrue($after === array_slice($afterSelection, 0, count($after)), 'Existing audit rows must be unchanged');
+        $event = $afterSelection[count($after)];
+        self::assertSame('delete.accountFile.selection', $event['action']);
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue($event['description'] === 'Files deleted', 'Selection audit records aggregate deletion only');
+    }
+
+    private function assertGetFileDeletionResponse(array $response, string $status, string $description): void
+    {
+        self::assertSame(200, $response['code'], $description);
+        self::assertTrue(json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR) === [
+            'status' => $status,
+            'description' => $description,
+            'data' => null,
+        ], 'Unexpected file deletion response for: ' . $description);
     }
 
     #[Test]
@@ -667,6 +747,7 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
      * @param array<string, mixed> $paramsPost
      * @param array<string, mixed> $files
      * @param array<string, mixed> $configOverrides
+     * @param array<string, mixed> $server
      * @return array{body: string, code: int}
      */
     private function dispatchSessionState(
@@ -679,7 +760,8 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
         array        $paramsGet = [],
         array        $paramsPost = [],
         array        $files = [],
-        array        $configOverrides = []
+        array        $configOverrides = [],
+        array        $server = []
     ): array {
         $context = $this->buildSessionContext($loggedIn, $authCompleted, $user, $profile);
         $configData = self::createConfiguredStub(
@@ -694,7 +776,8 @@ final class AccountFileAuthorizationDbIntegrationTest extends DatabaseIntegratio
             'index.php',
             array_merge(['r' => $route], $paramsGet),
             $paramsPost,
-            $files
+            $files,
+            $server
         );
 
         $container = $this->buildContainer(

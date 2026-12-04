@@ -30670,19 +30670,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP-5",
+        "EV-ACCOUNT-FILE-DELETE-GET-SUCCESS-20261204",
+        "EV-ACCOUNT-FILE-DELETE-GET-SUCCESS-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP",
@@ -30690,18 +30693,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
+        "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING",
-        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING-CURRENT"
+        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-BATCHDELETEISALLORNOTHING-CURRENT",
+        "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204",
+        "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP",
@@ -30709,18 +30714,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION"
+        "TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
+        "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION",
-        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT"
+        "EV-TEST-ACCOUNTFILEAUTHORIZATIONDBINTEGRATIONTEST-PHP-FILEREADANDDELETEBOUNDARIESANDUPLOADAUTHORIZATION-CURRENT",
+        "EV-ACCOUNT-FILE-DELETE-GET-AUTHORIZATION-20261204",
+        "EV-ACCOUNT-FILE-DELETE-GET-AUTHORIZATION-20261204-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTFILE-DELETE-PERSISTENCE-PHP-DB",
@@ -61730,6 +61737,25 @@
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 106
+      },
+      "case": "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles",
+      "layer": "php_http",
+      "assertions": "Both GET forms return the session-timeout envelope for anonymous and incomplete sessions. A completed session must have the file-delete and Account-edit actions. A private or read-only Account results in the Account-denied envelope for both row deletion and a mixed selection. Independent digests and audit reads verify preservation after each denial. A missing file ID yields HTTP 200 with ERROR, the same Account-denial description as private and read-only file cases, and null data. The row route and the selection containing an eligible and a missing file both preserve all file rows and audit events. A permitted row or selection GET yields HTTP 200 with OK and null data. The exact descriptions are File deleted and Files deleted respectively. SQL confirms removal of the targeted files, preservation of unrelated files, and persisted row and aggregate selection audit events.",
+      "mocking": "Synthetic session and logging configuration. Routed Web dispatch uses the actual profile ACL and Account ACL with MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit integration filter",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -120278,6 +120304,114 @@
       "case_titles": [
         "accountHistoryManagerDeleteEnforcesAclSnapshotRetentionAndBatchAtomicity"
       ]
+    },
+    {
+      "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 142
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-GET-AUTHORIZATION-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Both GET forms return the session-timeout envelope for anonymous and incomplete sessions. A completed session must have the file-delete and Account-edit actions. A private or read-only Account results in the Account-denied envelope for both row deletion and a mixed selection. Independent digests and audit reads verify preservation after each denial.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 142
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-GET-AUTHORIZATION-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-GET-20261204",
+      "detail": "The exact routed case passed in the focused PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
+    },
+    {
+      "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 172
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A missing file ID yields HTTP 200 with ERROR, the same Account-denial description as private and read-only file cases, and null data. The row route and the selection containing an eligible and a missing file both preserve all file rows and audit events.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 172
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-GET-REJECTION-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-GET-20261204",
+      "detail": "The exact routed case passed in the focused PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
+    },
+    {
+      "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 182
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-GET-SUCCESS-20261204",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "A permitted row or selection GET yields HTTP 200 with OK and null data. The exact descriptions are File deleted and Files deleted respectively. SQL confirms removal of the targeted files, preservation of unrelated files, and persisted row and aggregate selection audit events.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c",
+      "test_id": "TEST-ACCOUNT-FILE-DELETE-GET-HTTP-20261204",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+        "line": 182
+      },
+      "id": "EV-ACCOUNT-FILE-DELETE-GET-SUCCESS-20261204-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-ACCOUNT-FILE-DELETE-GET-20261204",
+      "detail": "The exact routed case passed in the focused PHPUnit batch.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles"
+      ]
     }
   ],
   "gaps": [
@@ -121455,36 +121589,6 @@
       "id": "GAP-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNTFILE-UPLOAD-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate successful response assertion was found for the exact GET route accountFile/delete. Repository and other-method evidence is separate.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
@@ -131363,6 +131467,28 @@
           "line": 715
         }
       ]
+    },
+    {
+      "id": "REC-ACCOUNT-FILE-DELETE-GET-20261204",
+      "interaction_ids": [
+        "UI-NEW-ADMIN-FILE-DELETE"
+      ],
+      "classification": "assertion_audit",
+      "detail": "The routed PHPUnit case independently verifies GET row and selection authorization, exact success responses, and indistinguishable rejection for missing and inaccessible files. It checks persisted deletion, aggregate selection audit and preservation after rejected requests. The existing POST duplicate-ID case still reports an error after removal and the deduplication target remains open.",
+      "sources": [
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+          "line": 142
+        },
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+          "line": 172
+        },
+        {
+          "path": "tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+          "line": 182
+        }
+      ]
     }
   ],
   "runs": [
@@ -133475,6 +133601,22 @@
       "artifact": ".ai-cli/logs/20261204T145342Z-php-vendor-bin-phpunit-.log",
       "artifact_sha256": "0dce5d783eb2419a9c3d0a1be0ee6a39c682a7162cd50cfd2cc3dca63899614d",
       "commit": "9f028112a6fa93eebecffbb433b9aba648c735c9"
+    },
+    {
+      "id": "RUN-ACCOUNT-FILE-DELETE-GET-20261204",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'singleGetFileDeletionPersistsAndAuditsWhileDenialPreservesFiles|batchFileDeletionEmitsAggregateAuditAndRejectsMixedAccess|batchDeleteIsAllOrNothing' tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Synthetic MariaDB on a private Docker network with no published port. On the working tree at the recorded base commit, three focused cases passed with 127 assertions and 3 PHPUnit notices. The expanded case dispatches GET for both row and selection deletion. The other cases retain POST audit, rejection and duplicate-ID evidence. Verified fixture container, network and volume removal.",
+      "artifact": ".ai-cli/logs/20261204T150104Z-php-vendor-bin-phpunit-.log",
+      "artifact_sha256": "adc439f023d03a27847806bebbf36e0237498b965dc5e5fef330b61c38cefe33",
+      "commit": "cd2e6af1b616b20878a96994c6ec70b25b1f330c"
     }
   ],
   "unmapped_routes": [

@@ -614,34 +614,6 @@ Assert the response contract and action-specific observable result. Assert the a
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_http / accounts/shared
-
-### TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Success for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate successful response assertion was found for the exact GET route accountFile/delete. Repository and other-method evidence is separate.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE, UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-DELETE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js
-- Blockers — —
-- Acceptance — No adequate successful response assertion was found for the exact GET route accountFile/delete. Repository and other-method evidence is separate. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-ACCOUNTFILE-DELETE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection for accountFile/delete
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE, UI-NEW-ADMIN-FILE-DELETE-B-ACCOUNTFILE-DELETE
-- Traceability — REQ-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-DELETE-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTFILE-DELETE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AccountFile/DeleteController.php, app/modules/web/Presenters/Helpers/Grid/FileGrid.php, public/js/app-actions.js, public/js/app-triggers.js, public/js/app-util.js, tests/SP/Modules/Web/Controllers/AccountFile/AccountFileAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration
 
 ### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-RESTORE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for accountHistoryManager/restore
