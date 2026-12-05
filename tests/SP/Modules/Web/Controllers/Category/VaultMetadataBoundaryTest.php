@@ -288,6 +288,50 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertSame($category->getDescription(), $description->attr('value'));
     }
 
+    #[Test]
+    #[DataProvider('categoryFormAuthorizationCases')]
+    public function categoryViewRequiresCompleteSessionAndCategoryPermissionBeforeLookup(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCategories,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCategories($manageCategories);
+
+        $id = 1;
+        $name = 'Synthetic Category';
+        $categoryService = $this->createMock(CategoryService::class);
+        if ($expectedError === null) {
+            $categoryService->expects(self::once())->method('getById')->with($id)->willReturn(
+                new Category(['id' => $id, 'name' => $name])
+            );
+        } else {
+            $categoryService->expects(self::never())->method('getById');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'category/view/' . $id,
+            overrides: [CategoryService::class => $categoryService],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        self::assertSame('OK', $json['status']);
+        $nameField = (new Crawler($json['data']['html']))->filterXPath(
+            '//div[@id="box-popup"]//form[@id="frmCategories"]//input[@name="name"]'
+        );
+        self::assertSame($name, $nameField->attr('value'));
+    }
+
     private function assertCategoryFormResponse(?string $contentType, array $json, string $saveRoute): Crawler
     {
         self::assertSame('application/json; charset=utf-8', $contentType);

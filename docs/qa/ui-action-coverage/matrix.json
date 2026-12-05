@@ -14017,6 +14017,37 @@
         "createPublicLinkUseCase"
       ],
       "parameter_observation_scope": "Controller and PublicLinkForm source. The form reads accountId and an optional notify flag."
+    },
+    {
+      "id": "ACT-GET-CATEGORY-VIEW",
+      "route": "category/view",
+      "http_method": "GET",
+      "controller": "SP\\Modules\\Web\\Controllers\\Category\\ViewController::viewAction",
+      "source": {
+        "path": "app/modules/web/Controllers/Category/ViewController.php",
+        "line": 57
+      },
+      "route_parameters": [
+        "id"
+      ],
+      "request_fields": null,
+      "response_type": "JSON",
+      "authorization": "Complete Web session and CATEGORY_VIEW permission.",
+      "mutation": false,
+      "service": null,
+      "audit_effects": [
+        "show.category"
+      ],
+      "persistence_effect": null,
+      "observed_acl_checks": [
+        "CATEGORY_VIEW"
+      ],
+      "observed_envelope_factories": [
+        "error",
+        "ok"
+      ],
+      "observed_use_case_receivers": [],
+      "parameter_observation_scope": "Literal controller source. Inherited code, DTO helpers and middleware may add requirements."
     }
   ],
   "scenarios": [
@@ -27599,6 +27630,16 @@
       "expected_outcome": "Saving an existing category name in the inline dialog returns HTTP 400 and a Duplicated category JSON error. The UI shows the error toast, retains the dialog values and usable Save control, and preserves the account draft and selected category without refreshing items/categories.",
       "applicability": "applicable",
       "rationale": "The category repository rejects an exact duplicate name. Web Bootstrap returns HTTP 400, and the shared request error callback displays its response without running the success callback that closes the inline dialog."
+    },
+    {
+      "id": "SCN-ACT-GET-CATEGORY-VIEW-AUTHORIZATION",
+      "interaction_id": null,
+      "binding_id": null,
+      "backend_action_id": "ACT-GET-CATEGORY-VIEW",
+      "category": "authorization",
+      "applicability": "applicable",
+      "expected_outcome": "A complete session and CATEGORY_VIEW permission are required before looking up the requested category. Anonymous and incomplete JSON requests receive the session-timeout envelope. A complete unprivileged session receives the permission error.",
+      "rationale": "The route checks category-management permission at the action level, uses the route ID for lookup, and has no separate protected-GET token requirement."
     }
   ],
   "verification_requirements": [
@@ -53445,6 +53486,24 @@
       ],
       "gap_ids": [],
       "assessment_commit": "8269f845263b73378e9a7bfb6b1f9cb96d25b869"
+    },
+    {
+      "id": "REQ-ACT-GET-CATEGORY-VIEW-AUTHORIZATION-PHP-HTTP",
+      "scenario_id": "SCN-ACT-GET-CATEGORY-VIEW-AUTHORIZATION",
+      "layer": "php_http",
+      "assertion": "Assert required session, category-view permission, and requested ID at the HTTP boundary.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-VIEW-AUTHORIZATION-HTTP"
+      ],
+      "evidence_ids": [
+        "EV-CATEGORY-VIEW-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-CATEGORY-VIEW-AUTHORIZATION-HTTP-REVIEWED-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "64444744a335f838077442864a44e243693b7b50"
     }
   ],
   "tests": [
@@ -64713,6 +64772,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-VIEW-AUTHORIZATION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 293
+      },
+      "case": "categoryViewRequiresCompleteSessionAndCategoryPermissionBeforeLookup",
+      "layer": "php_http",
+      "assertions": "Dispatches the exact GET category/view/1 through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the exact JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the exact permission-denied JSON envelope. None of the three denials reaches the category lookup. The authenticated category manager looks up ID 1 once and receives OK with the requested category name in the form.",
+      "mocking": "Synthetic session and profile, mocked category service, and fixture view dependencies. The Web bootstrap and ACL are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-VIEW-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -133811,6 +133887,38 @@
       "run_id": "RUN-CATEGORY-SAVEEDIT-AUTHORIZATION-HTTP",
       "detail": "The exact six authorization provider cases passed with 19 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-VIEW-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "64444744a335f838077442864a44e243693b7b50",
+      "test_id": "TEST-CATEGORY-VIEW-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 293
+      },
+      "run_id": null,
+      "detail": "Dispatches the exact GET category/view/1 through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the exact JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the exact permission-denied JSON envelope. None of the three denials reaches the category lookup. The authenticated category manager looks up ID 1 once and receives OK with the requested category name in the form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-VIEW-AUTHORIZATION-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "64444744a335f838077442864a44e243693b7b50",
+      "test_id": "TEST-CATEGORY-VIEW-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-VIEW-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 293
+      },
+      "run_id": "RUN-CATEGORY-VIEW-AUTHORIZATION-HTTP",
+      "detail": "The exact four profile and session provider cases passed with 14 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -148324,6 +148432,36 @@
       "artifact": null,
       "commit": "41fc48c097c61825fe1541d93cc3a28840c23d30",
       "notes": "81 tests and 536 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. No MariaDB-backed cases ran in this batch."
+    },
+    {
+      "id": "RUN-CATEGORY-VIEW-AUTHORIZATION-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categoryViewRequiresCompleteSessionAndCategoryPermissionBeforeLookup tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "64444744a335f838077442864a44e243693b7b50",
+      "notes": "4 tests and 14 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. No MariaDB-backed cases ran in this batch."
+    },
+    {
+      "id": "RUN-CATEGORY-VIEW-AUTHORIZATION-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 85,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "64444744a335f838077442864a44e243693b7b50",
+      "notes": "85 tests and 550 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. No MariaDB-backed cases ran in this batch."
     }
   ],
   "unmapped_routes": [
@@ -148345,7 +148483,7 @@
         "line": 57
       },
       "classification": "unclassified",
-      "reason": "No mapped direct user binding. Review direct entry, follow-up or internal calling context."
+      "reason": "No rendered browser binding identified. The direct HTTP authorization assessment is recorded under ACT-GET-CATEGORY-VIEW."
     },
     {
       "id": "ROUTE-CLIENT-VIEW",
