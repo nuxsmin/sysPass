@@ -1,6 +1,7 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
+import type { Request } from '@playwright/test';
 import { validateCreateEnvelope } from '../src/account-create-contract';
 import { accountCreateContract } from '../src/contracts';
 import { FIXTURE } from '../src/fixture';
@@ -18,6 +19,71 @@ test('Back leaves a directly loaded new account page', async ({ sessionPage: { p
     await expect(page).toHaveURL(/\/index\.php$/);
     await expect(page.locator('#frmAccount')).toHaveCount(0);
   } finally {
+    tracker.dispose();
+  }
+});
+
+test('inline Category Save keeps the dialog and account draft after a duplicate-name rejection', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const duplicateName = FIXTURE.names.category;
+  const description = 'Synthetic rejected category description';
+  const draftName = 'Synthetic account draft';
+  const isSave = (request: Request) =>
+    request.method() === 'POST' && new URL(request.url()).searchParams.get('r') === 'category/saveCreate';
+  let saves = 0;
+  let categoryRefreshes = 0;
+  const recordRequest = (request: Request) => {
+    if (isSave(request)) saves++;
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'items/categories') categoryRefreshes++;
+  };
+
+  try {
+    await openSeededShell(page, tracker, session);
+    await page.goto('/index.php?r=account/create', { waitUntil: 'domcontentloaded' });
+    const account = page.locator('#frmAccount');
+    await account.locator('[name="name"]').fill(draftName);
+    const category = account.locator('#category_id');
+    const categoryInput = account.locator('#category_id + .selectize-control input');
+    await categoryInput.fill(duplicateName);
+    await page.locator('.selectize-dropdown:visible').getByText(duplicateName, { exact: true }).click();
+    await expect(category).toHaveValue(String(FIXTURE.ids.categories.primary));
+
+    await account.locator('[data-onclick="appMgmt/show"][data-item-route="items/categories"]').click();
+    const dialog = page.locator('#box-popup #frmCategories');
+    await expect(dialog).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+    await expect(dialog).toHaveAttribute('data-action-route', 'category/saveCreate');
+    await dialog.locator('[name="name"]').fill(duplicateName);
+    await dialog.locator('[name="description"]').fill(description);
+    await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+
+    page.on('request', recordRequest);
+    const submittedAt = Date.now();
+    const save = page.locator('#box-popup button[form="frmCategories"]');
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response => isSave(response.request())),
+      save.click(),
+    ]);
+    const payload = new URLSearchParams(rejected.request().postData() ?? '');
+    expect(payload.getAll('name')).toEqual([duplicateName]);
+    expect(payload.getAll('description')).toEqual([description]);
+    expect(rejected.status()).toBe(400);
+    const error = await rejected.json();
+    expect(error).toEqual({ status: 'ERROR', description: 'Duplicated category', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(error.description);
+    await tracker.waitForQuiet(submittedAt);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('[name="name"]')).toHaveValue(duplicateName);
+    await expect(dialog.locator('[name="description"]')).toHaveValue(description);
+    await expect(save).toBeEnabled();
+    await expect(account.locator('[name="name"]')).toHaveValue(draftName);
+    await expect(category).toHaveValue(String(FIXTURE.ids.categories.primary));
+    expect(saves).toBe(1);
+    expect(categoryRefreshes).toBe(0);
+  } finally {
+    page.off('request', recordRequest);
     tracker.dispose();
   }
 });

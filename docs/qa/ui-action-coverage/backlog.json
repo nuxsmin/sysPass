@@ -26172,7 +26172,7 @@
     "id": "TASK-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for category/create",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "description": "The expected feedback and account form state for a rejected initial GET category/create still require clarification.",
     "priority": null,
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -26194,7 +26194,7 @@
       "GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
     ],
     "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "missing": "The expected feedback and account form state for a rejected initial GET category/create still require clarification.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "browser_wiring",
     "module": "shared",
@@ -26209,7 +26209,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "The expected feedback and account form state for a rejected initial GET category/create still require clarification.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

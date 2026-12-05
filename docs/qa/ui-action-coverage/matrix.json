@@ -8846,7 +8846,7 @@
         "After OK, GET items/categories to refresh the select"
       ],
       "success": "Open item dialog from the account form.",
-      "failure": null,
+      "failure": "Saving an existing category name in the inline dialog returns HTTP 400 and a Duplicated category JSON error. The UI shows the error toast, retains the dialog values and usable Save control, and preserves the account draft and selected category without refreshing items/categories.",
       "cancellation": null
     },
     {
@@ -26496,7 +26496,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "The expected feedback and account form state for a rejected initial GET category/create still require clarification."
     },
     {
       "id": "SCN-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-SUCCESS",
@@ -27577,6 +27577,16 @@
       "expected_outcome": null,
       "applicability": "excluded",
       "rationale": "ADR-0012 excludes public links from browser workflow verification pending a separate maintainer decision and security review."
+    },
+    {
+      "id": "SCN-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-DUPLICATE-NAME",
+      "interaction_id": "UI-NEW-ACCOUNT-INLINE-CATEGORY",
+      "binding_id": "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE",
+      "backend_action_id": "ACT-POST-CATEGORY-SAVECREATE",
+      "category": "rejection",
+      "expected_outcome": "Saving an existing category name in the inline dialog returns HTTP 400 and a Duplicated category JSON error. The UI shows the error toast, retains the dialog values and usable Save control, and preserves the account draft and selected category without refreshing items/categories.",
+      "applicability": "applicable",
+      "rationale": "The category repository rejects an exact duplicate name. Web Bootstrap returns HTTP 400, and the shared request error callback displays its response without running the success callback that closes the inline dialog."
     }
   ],
   "verification_requirements": [
@@ -53372,6 +53382,24 @@
       "test_ids": [],
       "evidence_ids": [],
       "gap_ids": []
+    },
+    {
+      "id": "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-DUPLICATE-NAME-BROWSER-WIRING",
+      "scenario_id": "SCN-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-DUPLICATE-NAME",
+      "layer": "browser_wiring",
+      "assertion": "Use the rendered inline Category dialog and assert duplicate-name POST dispatch, feedback, and retained account form state.",
+      "applicability": "applicable",
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-INLINE-CATEGORY-DUPLICATE-NAME-BROWSER"
+      ],
+      "evidence_ids": [
+        "EV-INLINE-CATEGORY-DUPLICATE-NAME-REVIEWED",
+        "EV-INLINE-CATEGORY-DUPLICATE-NAME-REVIEWED-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "8269f845263b73378e9a7bfb6b1f9cb96d25b869"
     }
   ],
   "tests": [
@@ -60443,7 +60471,7 @@
       "id": "TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS",
       "locator": {
         "path": "tests/ui/specs/accountVisual.write.spec.ts",
-        "line": 25
+        "line": 91
       },
       "case": "new account layout and controls",
       "layer": "browser_wiring",
@@ -64500,6 +64528,23 @@
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-INLINE-CATEGORY-DUPLICATE-NAME-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 26
+      },
+      "case": "inline Category Save keeps the dialog and account draft after a duplicate-name rejection",
+      "layer": "browser_wiring",
+      "assertions": "Saving an existing category name in the inline dialog returns HTTP 400 and a Duplicated category JSON error. The UI shows the error toast, retains the dialog values and usable Save control, and preserves the account draft and selected category without refreshing items/categories.",
+      "mocking": "Seeded administrator and existing synthetic category. The rendered submit uses the live Web server.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, accountVisual.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-DUPLICATE-NAME-BROWSER-WIRING"
       ]
     }
   ],
@@ -133142,6 +133187,42 @@
       "case_titles": [
         "new account layout and controls"
       ]
+    },
+    {
+      "id": "EV-INLINE-CATEGORY-DUPLICATE-NAME-REVIEWED",
+      "type": "source_inspection",
+      "commit": "8269f845263b73378e9a7bfb6b1f9cb96d25b869",
+      "test_id": "TEST-INLINE-CATEGORY-DUPLICATE-NAME-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-DUPLICATE-NAME-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 64
+      },
+      "run_id": null,
+      "detail": "The test opens the rendered inline dialog from the New Account form, then observes one POST with the seeded category name and a synthetic description. It verifies the complete HTTP 400 error envelope, the error toast with no success toast, the open editable dialog, the account name and category selection, and zero category refreshes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-INLINE-CATEGORY-DUPLICATE-NAME-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "8269f845263b73378e9a7bfb6b1f9cb96d25b869",
+      "test_id": "TEST-INLINE-CATEGORY-DUPLICATE-NAME-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-DUPLICATE-NAME-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 64
+      },
+      "run_id": "RUN-UI-WRITE-INLINE-CATEGORY-DUPLICATE",
+      "detail": "The exact inline duplicate-name test passed on its first attempt in retained JUnit.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "inline Category Save keeps the dialog and account draft after a duplicate-name rejection"
+      ]
     }
   ],
   "gaps": [
@@ -139941,7 +140022,7 @@
         "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "description": "The expected feedback and account form state for a rejected initial GET category/create still require clarification.",
       "blocking_ids": [],
       "security": false
     },
@@ -147509,6 +147590,25 @@
       "artifact_sha256": "e9c94a3e268d47cb20c36668586463321c050e74da1c9f5d6121cae519fbe8cd",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8sf6VK-20261205T211009Z/junit.xml",
       "case_artifact_sha256": "5636a1c2f5c222d9e84db52a93a53f093f04371cb47b3a44b24933e3d32f0d45"
+    },
+    {
+      "id": "RUN-UI-WRITE-INLINE-CATEGORY-DUPLICATE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All three browser cases and 356 harness tests passed against disposable synthetic fixtures with no Playwright retries. The runner summary classifies this reporting-only WRITE subset as partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.c5Iqlp-20261205T211417Z/run-summary.json",
+      "commit": "8269f845263b73378e9a7bfb6b1f9cb96d25b869",
+      "external_run_id": "sp-ui-smoke.c5Iqlp-20261205T211417Z",
+      "artifact_sha256": "1bf6ed5ebe2a0411997872412fd2961f26eff506a866016ab19e734a2a829a0c",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.c5Iqlp-20261205T211417Z/junit.xml",
+      "case_artifact_sha256": "8bddc83ae48296d66450488eed826f854a949cd2147e30a7a3162fc02749894b"
     }
   ],
   "unmapped_routes": [
