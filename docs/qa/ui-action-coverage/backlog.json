@@ -26169,58 +26169,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for category/create",
-    "description": "The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": null,
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY"
-    ],
-    "binding_ids": [
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CATEGORY-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS",
-      "EV-UNASSIGNED-RUN-TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS"
-    ],
-    "missing": "The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "shared",
-    "production_files": [
-      "app/modules/web/Controllers/Category/CreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/accountVisual.write.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for category/create",

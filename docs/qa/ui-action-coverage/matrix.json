@@ -51546,18 +51546,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS",
-        "EV-UNASSIGNED-RUN-TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS"
+        "EV-UNASSIGNED-RUN-TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS",
+        "EV-INLINE-CATEGORY-CREATE-GET-REVIEWED",
+        "EV-INLINE-CATEGORY-CREATE-GET-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c0c7716a00c712a0490a69808dd318f10ea0f034"
     },
     {
       "id": "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING",
@@ -60446,7 +60447,7 @@
       },
       "case": "new account layout and controls",
       "layer": "browser_wiring",
-      "assertions": "Selects the rendered parent account option and asserts the actual underlying form value. The password field effects require separate assertions. The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET.",
+      "assertions": "Selects the rendered parent account option and checks the underlying form value. Activates the inline Add controls with Enter, checks their Save responses and selects the new options. For Category the case also asserts the initial GET category/create, HTTP 200 OK, and the rendered category/saveCreate form.",
       "mocking": "Substituted dependencies or fixture setup as described.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -133105,6 +133106,42 @@
       "case_titles": [
         "New Category Save creates a category and rejects a duplicate without changing it"
       ]
+    },
+    {
+      "id": "EV-INLINE-CATEGORY-CREATE-GET-REVIEWED",
+      "type": "source_inspection",
+      "commit": "c0c7716a00c712a0490a69808dd318f10ea0f034",
+      "test_id": "TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 62
+      },
+      "run_id": null,
+      "detail": "Activating the rendered inline Category control with Enter dispatches GET category/create. HTTP 200 and JSON OK accompany the rendered category/saveCreate form. Its actual Save submits POST category/saveCreate and returns OK, closes the dialog, and makes the created option available and selectable on the account form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-INLINE-CATEGORY-CREATE-GET-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "c0c7716a00c712a0490a69808dd318f10ea0f034",
+      "test_id": "TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 62
+      },
+      "run_id": "RUN-UI-WRITE-INLINE-CATEGORY-CREATE",
+      "detail": "The exact case passed on its first attempt in retained JUnit for the reporting-only accountVisual WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "new account layout and controls"
+      ]
     }
   ],
   "gaps": [
@@ -139895,16 +139932,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -147463,6 +147490,25 @@
       "artifact_sha256": "24193008b0689753f784123898de84bbeb8b22edb0c51538377e0a6a211f0120",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Z2Yagu-20261205T210508Z/junit.xml",
       "case_artifact_sha256": "d34de67496b9d242ce88e78e5fb84958adc1480c71a445c9333cfca1988e94e2"
+    },
+    {
+      "id": "RUN-UI-WRITE-INLINE-CATEGORY-CREATE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both browser cases and 356 harness tests passed on a disposable instance with synthetic fixtures and no Playwright retries. The runner summary classifies the reporting-only WRITE subset as partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8sf6VK-20261205T211009Z/run-summary.json",
+      "commit": "c0c7716a00c712a0490a69808dd318f10ea0f034",
+      "external_run_id": "sp-ui-smoke.8sf6VK-20261205T211009Z",
+      "artifact_sha256": "e9c94a3e268d47cb20c36668586463321c050e74da1c9f5d6121cae519fbe8cd",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.8sf6VK-20261205T211009Z/junit.xml",
+      "case_artifact_sha256": "5636a1c2f5c222d9e84db52a93a53f093f04371cb47b3a44b24933e3d32f0d45"
     }
   ],
   "unmapped_routes": [

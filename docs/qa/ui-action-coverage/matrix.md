@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 489 | 1190 | 41.1% | 489 | 276 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 487 | 1190 | 40.9% | 489 | 276 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
+| All requirements | 490 | 1190 | 41.2% | 490 | 275 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 488 | 1190 | 41.0% | 490 | 275 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 279 | 681 | 41.0% | 279 | 141 | 0 | 226 | 35 | 0 | 37 | 61 | 0 |
@@ -43,14 +43,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
-| module / shared | 17 | 82 | 20.7% | 17 | 36 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
+| module / shared | 18 | 82 | 22.0% | 18 | 35 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
-| priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
+| priority / unassigned | 12 | 141 | 8.5% | 12 | 69 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 385 | 687 | 56.0% | 385 | 101 | 2 | 161 | 38 | 0 | 0 | 54 | 0 |
 | priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 185 | 422 | 43.8% | 185 | 21 | 2 | 156 | 58 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 186 | 422 | 44.1% | 186 | 20 | 2 | 156 | 58 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 44 | 72 | 61.1% | 44 | 4 | 0 | 24 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,14 +87,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 109 | 342 | 31.9% | 109 | 129 | 2 | 95 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 110 | 342 | 32.2% | 110 | 128 | 2 | 95 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 46 | 154 | 29.9% | 46 | 105 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 40 | 151 | 26.5% | 40 | 37 | 0 | 24 | 50 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 62 | 178 | 34.8% | 62 | 18 | 2 | 89 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 63 | 178 | 35.4% | 63 | 17 | 2 | 89 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 55 | 176 | 31.2% | 55 | 3 | 0 | 67 | 51 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -337,7 +337,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-BOOT-ENVIRONMENT | shared | UI-NEW-BOOT-ENVIRONMENT-B-BOOTSTRAP-GETENVIRONMENT · Application initialization | ACT-GET-BOOTSTRAP-GETENVIRONMENT | partial | partial | not_applicable | not_applicable | partial | — | GAP-ACT-GET-BOOTSTRAP-GETENVIRONMENT-SUCCESS-PHP-HTTP GAP-ACT-GET-BOOTSTRAP-GETENVIRONMENT-REJECTION-PHP-HTTP GAP-ACT-GET-BOOTSTRAP-GETENVIRONMENT-AUTHORIZATION-PHP-HTTP |
 | UI-NEW-RELEASE-LINK | shared | UI-NEW-RELEASE-LINK-B-CONTROL · #link-updates |  | not_applicable | not_applicable | missing | not_applicable | missing | — | GAP-UI-NEW-RELEASE-LINK-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-ACCOUNT-INLINE-CLIENT | shared | UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE · [data-item-route="items/clients"] | ACT-GET-CLIENT-CREATE, ACT-POST-CLIENT-SAVECREATE, ACT-GET-ITEMS-CLIENTS | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING |
-| UI-NEW-ACCOUNT-INLINE-CATEGORY | shared | UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE · [data-item-route="items/categories"] | ACT-GET-CATEGORY-CREATE, ACT-POST-CATEGORY-SAVECREATE, ACT-GET-ITEMS-CATEGORIES | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING |
+| UI-NEW-ACCOUNT-INLINE-CATEGORY | shared | UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE · [data-item-route="items/categories"] | ACT-GET-CATEGORY-CREATE, ACT-POST-CATEGORY-SAVECREATE, ACT-GET-ITEMS-CATEGORIES | partial | partial | covered | undefined | partial | — | GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING |
 | UI-NEW-ACCOUNT-INLINE-TAG | shared | UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE · [data-item-route="items/tags"] | ACT-GET-TAG-CREATE, ACT-POST-TAG-SAVECREATE, ACT-GET-ITEMS-TAGS | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-USER | shared | UI-NEW-GRID-VIEW-USER-B-USER-VIEW · [data-action-route="user/view"] | ACT-GET-USER-VIEW | partial | missing | partial | undefined | partial | — | GAP-ACT-GET-USER-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-USER-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-USER-B-USER-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-USER-B-USER-VIEW-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-USERGROUP | shared | UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW · [data-action-route="userGroup/view"] | ACT-GET-USERGROUP-VIEW | partial | partial | missing | undefined | partial | — | GAP-ACT-GET-USERGROUP-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW-REJECTION-BROWSER-WIRING |
@@ -765,7 +765,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-CONFIGGENERALTEST-PHP-DOWNLOADLOG | [tests/SP/Modules/Web/Controllers/ConfigGeneral/ConfigGeneralTest.php:69](../../../tests/SP/Modules/Web/Controllers/ConfigGeneral/ConfigGeneralTest.php#L69) | PHPUnit modules integration | Checks the synthetic log response from the routed download action. |
 | TEST-PUBLICLINKTEST-PHP-VIEWWITHOUTACTIONPERMISSIONDOESNOTLOOKUPLINK | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkTest.php:126](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkTest.php#L126) | PHPUnit modules integration | GET with action permission denied checks rejection and prevents managed link lookup. GET denied case asserts its rejection response and absence of the lookup. Other failure variants remain open. |
 | TEST-UPGRADETEST-PHP-UPGRADELOCKCONTENTIONRETURNSERRORWITHOUTCLEARINGUPGRADEKEY | [tests/SP/Modules/Web/Controllers/Upgrade/UpgradeTest.php:314](../../../tests/SP/Modules/Web/Controllers/Upgrade/UpgradeTest.php#L314) | PHPUnit modules integration | POST while the update lock is held asserts the error response and unchanged key in the supplied configuration object. Independent persisted state is outside this test. |
-| TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS | [tests/ui/specs/accountVisual.write.spec.ts:25](../../../tests/ui/specs/accountVisual.write.spec.ts#L25) | WRITE | Selects the rendered parent account option and asserts the actual underlying form value. The password field effects require separate assertions. The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET. |
+| TEST-ACCOUNTVISUAL-WRITE-SPEC-TS-NEW-ACCOUNT-LAYOUT-AND-CONTROLS | [tests/ui/specs/accountVisual.write.spec.ts:25](../../../tests/ui/specs/accountVisual.write.spec.ts#L25) | WRITE | Selects the rendered parent account option and checks the underlying form value. Activates the inline Add controls with Enter, checks their Save responses and selects the new options. For Category the case also asserts the initial GET category/create, HTTP 200 OK, and the rendered category/saveCreate form. |
 | TEST-INSTALL-SPEC-TS-THE-WIZARD-CREATES-ITS-OWN-DATABASE-LOGS-IN-AS-THE-NEW-ADMIN-AND-LOADS-THE-FRESH-SHELL | [tests/ui/specs/install.spec.ts:371](../../../tests/ui/specs/install.spec.ts#L371) | INSTALL; absent from retained runs | Submits the installer and checks OK. A subsequent UI login and fresh shell readiness verify the installation is usable. This is functional read-back, with no independent SQL assertion. |
 | TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS | [tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php:398](../../../tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php#L398) | PHPUnit modules integration | Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. |
 | TEST-PUBLICLINKCONCURRENCYDBTEST-PHP-VIEWLINKWITHMISSINGHASHRETURNS500AGAINSTREALDB | [tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkConcurrencyDbTest.php:305](../../../tests/SP/Modules/Web/Controllers/PublicLink/PublicLinkConcurrencyDbTest.php#L305) | PHPUnit modules integration | Routed missing-reference case asserts the characterized HTTP 500 response with a disposable database. This does not establish the preferred error contract. |
@@ -1294,6 +1294,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.nfkiPL-20261205T210157Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 2, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.nfkiPL-20261205T210157Z/run-summary.json | The create case timed out because the Save locator required an explicit type attribute that the rendered button omits. Both edit cases passed. |
 | sp-ui-smoke.cnjtxm-20261205T210341Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 2, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.cnjtxm-20261205T210341Z/run-summary.json | The Save locator dispatched the request, but the form truncated the synthetic description at its 50-character limit. Both edit cases passed. The retained failure JUnit is malformed, so this run uses the summary as its artifact. |
 | sp-ui-smoke.Z2Yagu-20261205T210508Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Z2Yagu-20261205T210508Z/run-summary.json | All three browser cases and 356 harness tests passed after correcting the locator and fixture text. The summary classifies this as a partial reporting-only WRITE selection. No Playwright retries ran. |
+| sp-ui-smoke.8sf6VK-20261205T211009Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.8sf6VK-20261205T211009Z/run-summary.json | Both browser cases and 356 harness tests passed on a disposable instance with synthetic fixtures and no Playwright retries. The runner summary classifies the reporting-only WRITE subset as partial. |
 
 ## Blockers and limits
 

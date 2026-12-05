@@ -6492,19 +6492,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 
 ## Unassigned / functional / browser_wiring / shared
 
-### TASK-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for category/create
-
-Resolve the exact missing evidence described for this scenario.
-
-The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
-- Traceability — REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING, GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, tests/ui/specs/accountVisual.write.spec.ts
-- Blockers — —
-- Acceptance — The inline Add control is focused and activated with Enter, opening its dialog. The test asserts save and refreshed select options, and does not assert the initial GET. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for category/create
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

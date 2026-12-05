@@ -171,6 +171,10 @@ live search form and pager requests and the exact row rendered on each page.
 It also verifies the grid feedback for a synthetic JSON error from each
 control. Use `SP_UI_SPECS=accountManagerSearch.write.spec.ts` to run it by itself.
 
+The New Account controls case in `accountVisual.write.spec.ts` checks that the
+inline Category button dispatches `GET category/create`, opens the returned
+form, and makes the saved category available in the account form's select.
+
 The create spec also checks that submitting without a name shows field
 validation before any save request, and that a whitespace-only name produces a
 server validation error while leaving the create form open. After each attempt,

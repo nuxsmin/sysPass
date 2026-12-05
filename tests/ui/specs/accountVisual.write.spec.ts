@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { validateCreateEnvelope } from '../src/account-create-contract';
 import { accountCreateContract } from '../src/contracts';
 import { FIXTURE } from '../src/fixture';
-import { ActionTracker } from '../src/readiness';
+import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { expect, test } from '../src/session';
 import { openSeededShell } from '../src/tier-b';
 
@@ -62,8 +62,16 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
     for (const [dest, kind] of [['client_id', 'client'], ['category_id', 'category'], ['tags', 'tag']] as const) {
       const add = page.locator(`button.btn-add-select[data-item-dst="${dest}"]`);
       await add.focus();
+      const openedCategory = kind === 'category' ? page.waitForResponse(response =>
+        response.request().method() === 'GET' && parseActionRoute(response.url()) === 'category/create') : null;
       await page.keyboard.press('Enter');
       await expect(page.locator('#box-popup')).toBeVisible();
+      if (openedCategory) {
+        const response = await openedCategory;
+        expect(response.status()).toBe(200);
+        expect((await response.json()).status).toBe('OK');
+        await expect(page.locator('#box-popup #frmCategories')).toHaveAttribute('data-action-route', 'category/saveCreate');
+      }
       const itemName = `Synthetic ${kind} ${Date.now()}`;
       await page.locator('#box-popup input[name="name"]').fill(itemName);
       const saved = page.waitForResponse(response => response.request().method() === 'POST'
