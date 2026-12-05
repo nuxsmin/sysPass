@@ -198,7 +198,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         return $cases;
     }
 
-    public static function categoryFormAuthorizationCases(): array
+    public static function categoryAuthorizationCases(): array
     {
         $sessionError = [
             'status' => 10,
@@ -220,7 +220,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('categoryFormAuthorizationCases')]
+    #[DataProvider('categoryAuthorizationCases')]
     public function categoryCreateRequiresCompleteSessionAndCategoryPermission(
         bool $loggedIn,
         bool $authCompleted,
@@ -246,7 +246,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('categoryFormAuthorizationCases')]
+    #[DataProvider('categoryAuthorizationCases')]
     public function categoryEditRequiresCompleteSessionAndCategoryPermissionBeforeLookup(
         bool $loggedIn,
         bool $authCompleted,
@@ -290,7 +290,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('categoryFormAuthorizationCases')]
+    #[DataProvider('categoryAuthorizationCases')]
     public function categoryViewRequiresCompleteSessionAndCategoryPermissionBeforeLookup(
         bool $loggedIn,
         bool $authCompleted,
@@ -332,6 +332,50 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertCount(1, $form);
         self::assertSame($name, $form->filterXPath('.//input[@name="name"]')->attr('value'));
         self::assertSame($description, $form->filterXPath('.//input[@name="description"]')->attr('value'));
+    }
+
+    #[Test]
+    #[DataProvider('categoryAuthorizationCases')]
+    public function categorySearchRequiresCompleteSessionAndCategoryPermissionBeforeSearch(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCategories,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCategories($manageCategories);
+
+        $categoryService = $this->createMock(CategoryService::class);
+        if ($expectedError === null) {
+            $category = new Category(['id' => 1, 'name' => 'Synthetic Category']);
+            $categoryService->expects(self::once())->method('search')->willReturn(
+                QueryResult::withTotalNumRows([$category], 1)
+            );
+        } else {
+            $categoryService->expects(self::never())->method('search');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'category/search',
+            overrides: [CategoryService::class => $categoryService],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        self::assertSame('OK', $json['status']);
+        $row = (new Crawler($json['data']['html']))->filterXPath(
+            '//tbody[@id="data-rows-tblCategories"]//tr[@data-item-id="1"]'
+        );
+        self::assertCount(1, $row);
+        self::assertStringContainsString('Synthetic Category', $row->text());
     }
 
     private function assertCategoryDialogResponse(?string $contentType, array $json): Crawler
@@ -430,7 +474,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         $tokenError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
 
         return [
-            ...self::categoryFormAuthorizationCases(),
+            ...self::categoryAuthorizationCases(),
             'missing token' => [true, true, true, $tokenError, null, 500],
             'invalid token' => [true, true, true, $tokenError, 'v2.synthetic-invalid-token', 500],
         ];

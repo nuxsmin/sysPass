@@ -19147,7 +19147,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CATEGORY-SEARCH",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A complete session and CATEGORY_SEARCH permission are required before querying categories. Anonymous and incomplete JSON requests receive the session-timeout envelope. A complete unprivileged session receives the permission error. The category-management profile grants search access at the action level. There is no target category resource or protected-GET token requirement on this route.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -38302,18 +38302,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+        "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
+        "EV-CATEGORY-SEARCH-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-CATEGORY-SEARCH-AUTHORIZATION-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0dee32fb181e7b5492a4f5c6e8cf1ed05a53779e"
     },
     {
       "id": "REQ-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP",
@@ -64863,6 +64865,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-CATEGORY-VIEW-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 339
+      },
+      "case": "categorySearchRequiresCompleteSessionAndCategoryPermissionBeforeSearch",
+      "layer": "php_http",
+      "assertions": "Dispatches the exact GET category/search through the Web bootstrap and the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the complete JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the complete permission-denied JSON envelope. The search service is never encountered in the three denied cases. The category-manager request calls search once and receives OK with the fixture row in the Categories grid.",
+      "mocking": "Synthetic session and profile, mocked category search service, and fixture view dependencies. The Web bootstrap and ACL are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -134057,6 +134076,38 @@
       "run_id": "RUN-CATEGORY-VIEW-MISSING-CATEGORY-HTTP",
       "detail": "The routed View case passed alongside the Edit regression case, with 10 assertions across the two named cases.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "0dee32fb181e7b5492a4f5c6e8cf1ed05a53779e",
+      "test_id": "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 339
+      },
+      "run_id": null,
+      "detail": "Dispatches the exact GET category/search through the Web bootstrap and the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the complete JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the complete permission-denied JSON envelope. The search service is never encountered in the three denied cases. The category-manager request calls search once and receives OK with the fixture row in the Categories grid.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-AUTHORIZATION-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "0dee32fb181e7b5492a4f5c6e8cf1ed05a53779e",
+      "test_id": "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 339
+      },
+      "run_id": "RUN-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
+      "detail": "The exact four profile and session provider cases passed with 14 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -136529,16 +136580,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP",
@@ -148660,6 +148701,36 @@
       "artifact": null,
       "commit": "3ac5ccda355a4315e0c891bb0d69c15fc433649b",
       "notes": "98 tests and 595 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. PHPUnit reported 12 notices."
+    },
+    {
+      "id": "RUN-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categorySearchRequiresCompleteSessionAndCategoryPermissionBeforeSearch tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "0dee32fb181e7b5492a4f5c6e8cf1ed05a53779e",
+      "notes": "4 tests and 14 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-SEARCH-AUTHORIZATION-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 90,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "0dee32fb181e7b5492a4f5c6e8cf1ed05a53779e",
+      "notes": "90 tests and 574 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
     }
   ],
   "unmapped_routes": [

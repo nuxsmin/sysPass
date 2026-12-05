@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 639 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 640 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 505 | 1194 | 42.3% | 505 | 271 | 2 | 305 | 111 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 503 | 1194 | 42.1% | 505 | 271 | 2 | 305 | 111 | 0 | 79 | 88 | 0 |
+| All requirements | 506 | 1194 | 42.4% | 506 | 270 | 2 | 305 | 111 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 504 | 1194 | 42.2% | 506 | 270 | 2 | 305 | 111 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 287 | 681 | 42.1% | 287 | 138 | 0 | 222 | 34 | 0 | 37 | 61 | 0 |
+| module / administration | 288 | 681 | 42.3% | 288 | 137 | 0 | 222 | 34 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,19 +49,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 395 | 687 | 57.5% | 395 | 97 | 2 | 156 | 37 | 0 | 0 | 54 | 0 |
-| priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 39 | 221 | 17.6% | 39 | 61 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 192 | 423 | 45.4% | 192 | 20 | 2 | 152 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 44 | 72 | 61.1% | 44 | 4 | 0 | 24 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 124 | 218 | 56.9% | 124 | 28 | 0 | 62 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 137 | 464 | 29.5% | 137 | 213 | 0 | 64 | 50 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 138 | 464 | 29.7% | 138 | 212 | 0 | 64 | 50 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 37 | 69 | 53.6% | 37 | 0 | 0 | 28 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 45 | 155 | 29.0% | 45 | 73 | 0 | 37 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 46 | 155 | 29.7% | 46 | 72 | 0 | 37 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -277,8 +277,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-USERPROFILE-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-USERPROFILE-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-USERPROFILE-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-USERPROFILE-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-USERPROFILE-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-SEARCH · #frmSearchClient | ACT-GET-CLIENT-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-CLIENT-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-CLIENT-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-CLIENT-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-CLIENT-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH · #frmSearchCategory | ACT-GET-CATEGORY-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-CATEGORY-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH · #frmSearchCategory | ACT-GET-CATEGORY-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-CATEGORY-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH · #frmSearchTag | ACT-GET-TAG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-TAG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH · #frmSearchCustomField | ACT-GET-CUSTOMFIELD-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-CUSTOMFIELD-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-CUSTOMFIELD-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
@@ -1002,6 +1002,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-CATEGORY-SAVEEDIT-AUTHORIZATION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:386](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L386) | PHPUnit modules integration | Dispatches six cases to the exact POST category/saveEdit/1 through Web bootstrap with the real ACL and CSRF check. Anonymous and incomplete sessions with a valid token receive HTTP 200 and the complete session-timeout JSON envelope. An authenticated non-manager with a valid token receives HTTP 200 and the complete permission error. A category manager with a missing or mismatched token receives HTTP 500 and the complete invalid-token envelope. All five denials skip update. A category manager with a valid token passes ID 1, the name, and the description to update exactly once and receives HTTP 200 and the Category updated OK envelope. |
 | TEST-CATEGORY-VIEW-AUTHORIZATION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:293](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L293) | PHPUnit modules integration | Dispatches the exact GET category/view/1 through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the exact JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the exact permission-denied JSON envelope. None of the three denials reaches the category lookup. The authenticated category manager looks up ID 1 once and receives OK with the requested category name in the form. The routed category-manager GET looks up ID 1 exactly once and returns HTTP 200, application/json with UTF-8, and exactly the OK envelope with an empty description and string data.html. The HTML has one category popup with the fixture name and description in the form and an empty action route. |
 | TEST-CATEGORY-VIEW-MISSING-CATEGORY-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:367](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L367) | PHPUnit modules integration | An authorized GET category/view/900001 performs one category lookup for ID 900001. An empty repository result flows through the actual category service and Web exception handler. The routed response is HTTP 500, application/json with UTF-8, and exactly the Category not found ERROR envelope with null data. |
+| TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:339](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L339) | PHPUnit modules integration | Dispatches the exact GET category/search through the Web bootstrap and the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the complete JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the complete permission-denied JSON envelope. The search service is never encountered in the three denied cases. The category-manager request calls search once and receives OK with the fixture row in the Categories grid. |
 
 ## Execution
 
@@ -1328,6 +1329,8 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-CATEGORY-VIEW-SUCCESS-HTTP-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php` | passed | 0 | {'passed': 85, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 85 tests and 555 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. |
 | RUN-CATEGORY-VIEW-MISSING-CATEGORY-HTTP | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categoryDialogReturnsCategoryNotFoundForMissingCategory tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 2 tests and 10 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. |
 | RUN-CATEGORY-VIEW-MISSING-CATEGORY-HTTP-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php tests/SP/Domain/Category/Services/CategoryTest.php` | passed | 0 | {'passed': 98, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 98 tests and 595 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. PHPUnit reported 12 notices. |
+| RUN-CATEGORY-SEARCH-AUTHORIZATION-HTTP | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categorySearchRequiresCompleteSessionAndCategoryPermissionBeforeSearch tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 4 tests and 14 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. |
+| RUN-CATEGORY-SEARCH-AUTHORIZATION-HTTP-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php` | passed | 0 | {'passed': 90, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 90 tests and 574 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. |
 
 ## Blockers and limits
 
