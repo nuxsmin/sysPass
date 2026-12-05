@@ -19132,8 +19132,8 @@
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-SEARCH",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "This read-only GET has no action-specific validation or business rejection. Empty results return OK with grid HTML, and missing user or group filter lookups are logged while the search continues. Session and ACL denials belong to HTTP authorization. Query failures such as a database-rejected regex use the shared technical error response. The form and pager have separate browser feedback requirements."
     },
     {
       "id": "SCN-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION",
@@ -38107,17 +38107,21 @@
       "scenario_id": "SCN-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP-2",
+        "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-CONTROLLER",
+        "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-FILTER-LOOKUPS",
+        "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-QUERY-ERROR",
+        "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-EMPTY-PAGE",
+        "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-BINDING"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "684f24a6f716c0e7202fdcad3889ec24fcb1ddd2"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -126944,6 +126948,86 @@
       "case_titles": [
         "accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "684f24a6f716c0e7202fdcad3889ec24fcb1ddd2",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/SearchGridControllerBase.php",
+        "line": 45
+      },
+      "detail": "Account Manager SearchController checks the session and supplies ACCOUNTMGR_SEARCH to the shared action. The action returns ERROR for denied access and otherwise returns OK with grid HTML. The Account Manager controller parses search and page fields and forwards them without a business validation branch.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-FILTER-LOOKUPS",
+      "type": "source_inspection",
+      "commit": "684f24a6f716c0e7202fdcad3889ec24fcb1ddd2",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Domain/Account/Services/AccountSearch.php",
+        "line": 71
+      },
+      "detail": "The service tokenizes and applies search filters before querying. Its item-filter loop catches and logs exceptions from user and group lookups, including missing items, and continues the search.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-QUERY-ERROR",
+      "type": "source_inspection",
+      "commit": "684f24a6f716c0e7202fdcad3889ec24fcb1ddd2",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 206
+      },
+      "detail": "The repository binds the account name regex in a database predicate. Query exceptions use the shared HTTP 500 Internal error response. The route defines no validation response for query failures.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-EMPTY-PAGE",
+      "type": "source_inspection",
+      "commit": "684f24a6f716c0e7202fdcad3889ec24fcb1ddd2",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 538
+      },
+      "detail": "The committed Account Manager search test asserts HTTP 200 OK, grid HTML and zero rows past the last page. Execution evidence is already linked to the success requirement.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-BINDING",
+      "type": "source_inspection",
+      "commit": "684f24a6f716c0e7202fdcad3889ec24fcb1ddd2",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2432
+      },
+      "detail": "The shared grid search handler sends GET and displays error descriptions in the target grid. The pager delegates to the same search handler with updated paging fields. Each rendered binding has a separate browser feedback requirement.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -130206,16 +130290,6 @@
       "description": "The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP",

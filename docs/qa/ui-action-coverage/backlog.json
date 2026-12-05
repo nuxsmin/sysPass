@@ -23568,55 +23568,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNTMANAGER-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
-    "category": "resolve_undefined_contract",
-    "title": "Rejection for accountManager/search",
-    "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-GRID-SEARCH-NAV"
-    ],
-    "binding_ids": [
-      "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER",
-      "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTMANAGER-SEARCH"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP-2"
-    ],
-    "missing": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/SearchGridControllerBase.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-AUTHTOKEN-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for authToken/search",

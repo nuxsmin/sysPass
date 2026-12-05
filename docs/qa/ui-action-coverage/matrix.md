@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 397 | 1191 | 33.3% | 397 | 315 | 2 | 362 | 115 | 0 | 79 | 87 | 0 |
-| Execution-verified requirements | 395 | 1191 | 33.2% | 397 | 315 | 2 | 362 | 115 | 0 | 79 | 87 | 0 |
+| All requirements | 397 | 1190 | 33.4% | 397 | 315 | 2 | 362 | 114 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 395 | 1190 | 33.2% | 397 | 315 | 2 | 362 | 114 | 0 | 79 | 88 | 0 |
 | module / accounts | 134 | 229 | 58.5% | 134 | 40 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 219 | 682 | 32.1% | 219 | 160 | 0 | 266 | 37 | 0 | 37 | 60 | 0 |
+| module / administration | 219 | 681 | 32.2% | 219 | 160 | 0 | 266 | 36 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,14 +48,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 297 | 687 | 43.2% | 297 | 139 | 2 | 210 | 39 | 0 | 0 | 54 | 0 |
-| priority / P2 | 34 | 222 | 15.3% | 34 | 63 | 0 | 76 | 49 | 0 | 0 | 14 | 0 |
+| priority / P2 | 34 | 221 | 15.4% | 34 | 63 | 0 | 76 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 162 | 422 | 38.4% | 162 | 24 | 2 | 176 | 58 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 36 | 72 | 50.0% | 36 | 4 | 0 | 32 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 97 | 218 | 44.5% | 97 | 37 | 0 | 80 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 94 | 462 | 20.3% | 94 | 244 | 0 | 71 | 53 | 0 | 0 | 23 | 0 |
+| testing_layer / php_http | 94 | 461 | 20.4% | 94 | 244 | 0 | 71 | 52 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 30 | 70 | 42.9% | 30 | 26 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 30 | 70 | 42.9% | 30 | 11 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 36 | 72 | 50.0% | 36 | 4 | 0 | 32 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 72 | 328 | 22.0% | 72 | 47 | 0 | 106 | 103 | 0 | 31 | 29 | 0 |
+| scenario_type / rejection | 72 | 327 | 22.0% | 72 | 47 | 0 | 106 | 102 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -93,7 +93,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 34 | 154 | 22.1% | 34 | 117 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 29 | 152 | 19.1% | 29 | 43 | 0 | 28 | 52 | 0 | 0 | 9 | 0 |
+| php_http / rejection | 29 | 151 | 19.2% | 29 | 43 | 0 | 28 | 51 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 52 | 178 | 29.2% | 52 | 19 | 2 | 98 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 43 | 176 | 24.4% | 43 | 4 | 0 | 78 | 51 | 0 | 31 | 10 | 0 |
 
@@ -286,8 +286,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-AUTHTOKEN-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH · #frmSearchItemPreset | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH · #frmSearchAccount | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | partial | partial | missing | partial | P2 | GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH · #frmSearchAccount | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | partial | missing | partial | P2 | GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | missing | missing | partial | P2 | GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH · #frmSearchAccountHistory[data-onsubmit="appMgmt/search"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER · #data-table-tblAccountsHistory .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH · #frmSearchNotification | ACT-GET-NOTIFICATION-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |

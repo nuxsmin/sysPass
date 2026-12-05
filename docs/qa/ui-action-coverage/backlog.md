@@ -5873,19 +5873,6 @@ The broad rejection scenario does not specify a non-authorization trigger or exp
 
 ## P2 / functional / php_http / administration
 
-### TASK-ACT-GET-ACCOUNTMANAGER-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountManager/search
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-AUTHTOKEN-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for authToken/search
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
