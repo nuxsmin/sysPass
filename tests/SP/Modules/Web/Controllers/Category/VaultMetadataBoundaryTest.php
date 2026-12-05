@@ -238,22 +238,9 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('application/json; charset=utf-8', $response['contentType']);
-        $html = $json['data']['html'] ?? null;
-        self::assertIsString($html);
-        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
-
-        $popup = (new Crawler($html))->filterXPath('//div[@id="box-popup"]');
-        self::assertCount(1, $popup);
-        $form = $popup->filterXPath(
-            './/form[@id="frmCategories" and @method="post"'
-            . ' and @data-onsubmit="appMgmt/save" and @data-action-route="category/saveCreate"]'
-        );
-        self::assertCount(1, $form);
+        $form = $this->assertCategoryFormResponse($response['contentType'], $json, 'category/saveCreate');
         self::assertCount(1, $form->filterXPath('.//input[@name="name" and @type="text" and @required and @value=""]'));
         self::assertCount(1, $form->filterXPath('.//input[@name="description" and @type="text" and @value=""]'));
-        self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
-        self::assertCount(1, $popup->filterXPath('.//button[@form="frmCategories" and (not(@type) or @type="submit")]'));
     }
 
     #[Test]
@@ -269,11 +256,10 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         $this->sessionProfile = (new ProfileData())->setMgmCategories($manageCategories);
 
         $id = 100;
+        $category = new Category(['id' => $id, 'name' => 'Synthetic Category', 'description' => 'Synthetic description']);
         $categoryService = $this->createMock(CategoryService::class);
         if ($expectedError === null) {
-            $categoryService->expects(self::once())->method('getById')->with($id)->willReturn(
-                new Category(['id' => $id, 'name' => 'Synthetic Category', 'description' => 'Synthetic description'])
-            );
+            $categoryService->expects(self::once())->method('getById')->with($id)->willReturn($category);
         } else {
             $categoryService->expects(self::never())->method('getById');
         }
@@ -292,11 +278,33 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $json['status']);
-        $form = (new Crawler($json['data']['html']))->filterXPath(
-            '//form[@id="frmCategories" and @data-action-route="category/saveEdit/' . $id . '"]'
+        $form = $this->assertCategoryFormResponse($response['contentType'], $json, 'category/saveEdit/' . $id);
+        $name = $form->filterXPath('.//input[@name="name" and @type="text" and @required and not(@disabled or @readonly)]');
+        $description = $form->filterXPath('.//input[@name="description" and @type="text" and not(@disabled or @readonly)]');
+        self::assertCount(1, $name);
+        self::assertCount(1, $description);
+        self::assertSame($category->getName(), $name->attr('value'));
+        self::assertSame($category->getDescription(), $description->attr('value'));
+    }
+
+    private function assertCategoryFormResponse(?string $contentType, array $json, string $saveRoute): Crawler
+    {
+        self::assertSame('application/json; charset=utf-8', $contentType);
+        $html = $json['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
+
+        $popup = (new Crawler($html))->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $popup);
+        $form = $popup->filterXPath(
+            './/form[@id="frmCategories" and @method="post"'
+            . ' and @data-onsubmit="appMgmt/save" and @data-action-route="' . $saveRoute . '"]'
         );
         self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
+        self::assertCount(1, $popup->filterXPath('.//button[@form="frmCategories" and (not(@type) or @type="submit")]'));
+
+        return $form;
     }
 
     public static function categoryCreateRejectionCases(): array

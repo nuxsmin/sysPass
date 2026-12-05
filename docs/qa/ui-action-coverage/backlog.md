@@ -2571,19 +2571,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CATEGORY-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for category/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT
-- Traceability — REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/EditController.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CATEGORY-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for category/edit
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

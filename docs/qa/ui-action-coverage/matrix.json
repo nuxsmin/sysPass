@@ -16756,7 +16756,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CATEGORY-EDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authenticated category manager requesting an existing category receives HTTP 200 with a JSON OK envelope, an empty description, and data.html containing the populated edit form bound to POST category/saveEdit/{id}.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -33360,18 +33360,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CATEGORYDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTURECATEGORYFORM"
+        "TEST-CATEGORYDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTURECATEGORYFORM",
+        "TEST-CATEGORY-EDIT-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-TEST-CATEGORYDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTURECATEGORYFORM",
-        "EV-TEST-CATEGORYDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTURECATEGORYFORM-CURRENT"
+        "EV-TEST-CATEGORYDBINTEGRATIONTEST-PHP-EDITRENDERSFIXTURECATEGORYFORM-CURRENT",
+        "EV-CATEGORY-EDIT-SUCCESS-HTTP-REVIEWED",
+        "EV-CATEGORY-EDIT-SUCCESS-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c3df01e270a9f798ff93de6738ed6a0dff1bf86d"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP",
@@ -64661,17 +64663,18 @@
       "id": "TEST-CATEGORY-EDIT-AUTHORIZATION-HTTP",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-        "line": 261
+        "line": 248
       },
       "case": "categoryEditRequiresCompleteSessionAndCategoryPermissionBeforeLookup",
       "layer": "php_http",
-      "assertions": "Dispatches the exact GET category/edit/100 through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the complete JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the complete permission-denied JSON envelope. None of the three denials reaches the category lookup. An authenticated category manager looks up ID 100 once and receives OK and the form bound to category/saveEdit/100.",
+      "assertions": "Dispatches the exact GET category/edit/100 through Web bootstrap with the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the complete JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the complete permission-denied JSON envelope. None of the three denials reaches the category lookup. An authenticated category manager looks up ID 100 once and receives OK and the form bound to category/saveEdit/100. The routed category-manager GET looks up the requested ID and returns HTTP 200, application/json with UTF-8, and exactly the OK envelope with an empty description and string data.html. The HTML contains one popup and POST form bound to appMgmt/save and category/saveEdit/100, the requested category name and description in editable fields, a required name, the Ajax marker, and an associated submit button.",
       "mocking": "Synthetic session and profile, mocked category service, and fixture view dependencies. The Web bootstrap and ACL are real.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -133674,6 +133677,38 @@
       "run_id": "RUN-CATEGORY-EDIT-AUTHORIZATION-HTTP",
       "detail": "The exact four profile and session provider cases passed with 14 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-EDIT-SUCCESS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "c3df01e270a9f798ff93de6738ed6a0dff1bf86d",
+      "test_id": "TEST-CATEGORY-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 281
+      },
+      "run_id": null,
+      "detail": "The routed category-manager GET looks up the requested ID and returns HTTP 200, application/json with UTF-8, and exactly the OK envelope with an empty description and string data.html. The HTML contains one popup and POST form bound to appMgmt/save and category/saveEdit/100, the requested category name and description in editable fields, a required name, the Ajax marker, and an associated submit button.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-EDIT-SUCCESS-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "c3df01e270a9f798ff93de6738ed6a0dff1bf86d",
+      "test_id": "TEST-CATEGORY-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 281
+      },
+      "run_id": "RUN-CATEGORY-EDIT-SUCCESS-HTTP",
+      "detail": "The authorized Edit Category case passed in the eight-case Create and Edit GET selection, with 39 assertions across the selection.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -134924,16 +134959,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
       "blocking_ids": [],
       "security": false
     },
@@ -148127,6 +148152,36 @@
       "artifact": null,
       "commit": "b03d507d9a0cb381a7f3f5685b48bc0533b92cd0",
       "notes": "74 tests and 503 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. No MariaDB-backed cases ran in this batch."
+    },
+    {
+      "id": "RUN-CATEGORY-EDIT-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'category(Create|Edit)RequiresCompleteSessionAndCategoryPermission' tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "c3df01e270a9f798ff93de6738ed6a0dff1bf86d",
+      "notes": "8 tests and 39 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-EDIT-SUCCESS-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "c3df01e270a9f798ff93de6738ed6a0dff1bf86d",
+      "notes": "74 tests and 512 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
     }
   ],
   "unmapped_routes": [
