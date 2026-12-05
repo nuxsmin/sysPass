@@ -543,20 +543,21 @@ echo "Re-applying the synthetic E2E fixture to prove reset is stable..."
 "$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/seed.php --reset
 "$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/seed.php --verify
 
-TOTP_MODULE_MOUNT=()
+TOTP_WEB_ARGS=()
 if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
   "$DOCKER_BIN" run --env "SP_UI_TOTP_ORIGIN=$ORIGIN" --env "SP_UI_DEMO_EDIT_CHECK=${SP_UI_DEMO_EDIT_CHECK:-0}" \
     --env "SP_UI_LDAP_FALLBACK_DISABLE_CHECK=${SP_UI_LDAP_FALLBACK_DISABLE_CHECK:-0}" \
     --env "SP_UI_DELEGATED_USER_EDIT_CHECK=${SP_UI_DELEGATED_USER_EDIT_CHECK:-0}" \
     "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
-  totp_test_write_overlay "$REPO_ROOT/app/modules/web/module.php" "$RUN_ROOT/totp-module.php" \
-    "${SP_UI_TOTP_PROVIDER:-browser}"
-  TOTP_MODULE_MOUNT=(-v "$RUN_ROOT/totp-module.php:$REPO_ROOT/app/modules/web/module.php:ro")
+  TOTP_WEB_ARGS=(-e SYSPASS_TOTP_ENABLED=1)
   if [ "${SP_UI_TOTP_PROVIDER:-browser}" != browser ]; then
+    totp_test_write_overlay "$REPO_ROOT/app/modules/web/module.php" "$RUN_ROOT/totp-module.php" \
+      "${SP_UI_TOTP_PROVIDER:-browser}"
+    TOTP_WEB_ARGS+=(-v "$RUN_ROOT/totp-module.php:$REPO_ROOT/app/modules/web/module.php:ro")
     TOTP_PENDING_VOLUME="sp-ui-totp-${RUN_HEX}"
     totp_test_create_pending_volume "$DOCKER_BIN" "$TOTP_PENDING_VOLUME" --label "org.syspass.ui-smoke=$RUN_HEX"
-    TOTP_MODULE_MOUNT+=(--mount "$(totp_test_pending_mount "$TOTP_PENDING_VOLUME")")
-    TOTP_MODULE_MOUNT+=("${TOTP_TEST_PENDING_LIMITS[@]}")
+    TOTP_WEB_ARGS+=(--mount "$(totp_test_pending_mount "$TOTP_PENDING_VOLUME")")
+    TOTP_WEB_ARGS+=("${TOTP_TEST_PENDING_LIMITS[@]}")
   fi
 fi
 
@@ -589,7 +590,7 @@ set +e
   -v "$RUN_ROOT/config:$REPO_ROOT/app/config" \
   -v "$RUN_ROOT/app-cache:$REPO_ROOT/app/cache" \
   -v "$RUN_ROOT/app-temp:$REPO_ROOT/app/temp" \
-  "${TOTP_MODULE_MOUNT[@]}" \
+  "${TOTP_WEB_ARGS[@]}" \
   "$PHP_IMAGE" \
   php \
   -d "session.save_path=$RUN_ROOT/sessions" \

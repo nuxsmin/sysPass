@@ -54,7 +54,7 @@ for this instance.
 
 Refresh and start recreate the Web backend and HTTPS proxy from the working
 tree. They check Docker ownership and mounts, regenerate the Web module
-overlay, reapply local authentication and the HTTPS origin, and clear the
+overlay, set `SYSPASS_TOTP_ENABLED=1`, reapply local authentication and the HTTPS origin, and clear the
 compiled DI cache before opening the HTTPS port. The database, existing users,
 enrollments and recovery codes persist. Finish any pending challenge before a
 restart because the pending-key tmpfs is discarded when the Web backend stops.

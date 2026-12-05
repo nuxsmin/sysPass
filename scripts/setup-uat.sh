@@ -331,7 +331,7 @@ start_frontend() {
       -addext 'subjectAltName=IP:127.0.0.1' -keyout "$RUN/tls/key.pem" \
       -out "$RUN/tls/cert.pem" >/dev/null 2>&1 || fail "TLS certificate generation failed"
   fi
-  php_args -d --name "$web" --label "$label" --network-alias web \
+  php_args -d --name "$web" --label "$label" --network-alias web -e SYSPASS_TOTP_ENABLED=1 \
     -v "${web_binds[-1]}" --mount "$(totp_test_pending_mount "$pending")" \
     "${TOTP_TEST_PENDING_LIMITS[@]}"
   php_run "${php_ini[@]}" -S 0.0.0.0:8080 -t "$REPO" "$UI/server/router.php" >/dev/null 2>&1 \

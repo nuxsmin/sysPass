@@ -289,11 +289,14 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame(403, $this->dispatch('login/index', method: 'post'));
     }
 
-    #[TestWith([false, 'bootstrap/getEnvironment', 200])]
-    #[TestWith([true, 'bootstrap/getEnvironment', 403])]
-    #[TestWith([false, 'login/challenge', 200])]
-    #[TestWith([true, 'login/challenge', 403])]
-    public function testPreEnablementSessionsRespectNodePolicy(bool $enabled, string $route, int $status): void
+    #[TestWith(['false', 'bootstrap/getEnvironment', 200])]
+    #[TestWith(['true', 'bootstrap/getEnvironment', 403])]
+    #[TestWith(['0', 'login/challenge', 200])]
+    #[TestWith(['1', 'login/challenge', 403])]
+    #[TestWith([null, 'bootstrap/getEnvironment', 403])]
+    #[TestWith(['', 'bootstrap/getEnvironment', 403])]
+    #[TestWith(['invalid', 'bootstrap/getEnvironment', 403])]
+    public function testPreEnablementSessionsRespectNodePolicy(?string $setting, string $route, int $status): void
     {
         if ($route === 'login/challenge') {
             $session = $this->beginPending(PendingLoginStep::Challenge, recoveryEnabled: false);
@@ -316,11 +319,14 @@ final class PendingWebLoginTest extends IntegrationTestCase
         Session::close();
 
         $reopened = new Session();
-        self::assertSame($status, $this->dispatch($route, [
-            Context::class => $reopened,
-            'webTotpRecoveryEnabled' => $enabled,
-        ]));
-        if ($enabled) {
+        $previous = getenv('SYSPASS_TOTP_ENABLED');
+        putenv($setting === null ? 'SYSPASS_TOTP_ENABLED' : 'SYSPASS_TOTP_ENABLED=' . $setting);
+        try {
+            self::assertSame($status, $this->dispatch($route, [Context::class => $reopened]));
+        } finally {
+            putenv($previous === false ? 'SYSPASS_TOTP_ENABLED' : 'SYSPASS_TOTP_ENABLED=' . $previous);
+        }
+        if ($status === 403) {
             self::assertFalse($reopened->getAuthCompleted());
             self::assertNull($reopened->getPendingLogin());
             self::assertNull($reopened->getVault());

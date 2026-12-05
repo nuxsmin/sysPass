@@ -82,8 +82,12 @@ return [
         }
     ),
     SessionContext::class => get(Context::class),
-    // Security-sensitive feature gate (ADR-0013 / #2167): enabled on this branch; requires maintainer security review before merge.
-    'webTotpRecoveryEnabled' => true,
+    // Resolve at runtime so a compiled container does not retain the environment of its first build.
+    'webTotpRecoveryEnabled' => factory(static fn(): bool => !in_array(
+        strtolower(trim((string)getenv('SYSPASS_TOTP_ENABLED'))),
+        ['0', 'false', 'off', 'no'],
+        true
+    )),
     'totpLdapEligibility' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
         $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
     LocalTotpChallenge::class => autowire()->constructorParameter('ldap', get('totpLdapEligibility')),
