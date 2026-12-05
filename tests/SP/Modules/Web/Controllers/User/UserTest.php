@@ -39,6 +39,7 @@ use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\User;
+use SP\Infrastructure\Database\QueryData;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\IntegrationTestCase;
@@ -77,9 +78,7 @@ final class UserTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerForm')]
     public function edit(): void
     {
-        $this->addUserResolver();
-
-        $this->runRoute('get', 'user/edit/100');
+        $this->runUserEditRoute('get', 'user/edit/100');
     }
 
     #[Test]
@@ -102,18 +101,7 @@ final class UserTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerSaveEdit')]
     public function saveEdit(): void
     {
-        $administrator = $this->buildUser()->mutate(['id' => 7, 'isAdminApp' => true]);
-        $this->addDatabaseMapperResolver(User::class, new QueryResult([$administrator]));
-
-        $session = self::createStub(Session::class);
-        $session->method('isLoggedIn')->willReturn(true);
-        $session->method('getAuthCompleted')->willReturn(true);
-        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
-        $session->method('getUserData')->willReturn(UserDto::fromModel($administrator));
-        $session->method('getUserProfile')->willReturn($this->getUserProfile());
-
-        $request = self::buildRequest('post', 'index.php', ['r' => 'user/saveEdit/100'], $this->buildUserPayload());
-        self::runApp($this->buildContainer($request, [Context::class => $session]));
+        $this->runUserEditRoute('post', 'user/saveEdit/100', $this->buildUserPayload());
     }
 
     #[Test]
@@ -228,6 +216,34 @@ final class UserTest extends IntegrationTestCase
         $this->addUserResolver();
 
         $this->runRoute('get', 'user/view/100');
+    }
+
+    private function runUserEditRoute(string $method, string $route, array $params = []): void
+    {
+        $administrator = $this->buildUser()->mutate(['id' => 7, 'isAdminApp' => true]);
+        $target = $this->buildUser()->mutate(['id' => 100, 'isAdminApp' => false]);
+        $this->databaseQueryResolver = function (QueryData $query) use ($administrator, $target): QueryResult {
+            if ($query->getMapClassName() !== User::class) {
+                return $this->resolveDatabaseQuery($query);
+            }
+
+            return new QueryResult(match ($query->getQuery()->getBindValues()) {
+                ['id' => 7] => [$administrator],
+                ['id' => 100] => [$target],
+                ['actorId' => 7, 'targetId' => 100] => [$administrator, $target],
+                default => [],
+            });
+        };
+
+        $session = self::createStub(Session::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
+        $session->method('getUserData')->willReturn(UserDto::fromModel($administrator));
+        $session->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $request = self::buildRequest($method, 'index.php', ['r' => $route], $params);
+        self::runApp($this->buildContainer($request, [Context::class => $session]));
     }
 
     private function addUserResolver(): void
