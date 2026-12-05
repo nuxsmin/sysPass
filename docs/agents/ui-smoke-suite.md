@@ -5,7 +5,8 @@
 ## HTTPS demo for manual TOTP testing
 
 Run `./scripts/setup-demo.sh` from the checkout to provision the standard
-demo. It requires Docker Compose, the local PHP image, and OpenSSL. The demo
+demo. It requires Docker Compose, the local PHP image, OpenSSL, and an
+existing `.env` file, which may be empty. The demo
 listens on `https://localhost:8080` by default. Set `APP_PORT` to change the
 published port. The generated certificate covers `localhost` and
 `127.0.0.1`; use one of those names in any `APP_URL` override.
@@ -31,6 +32,26 @@ Sign in to the demo and use **Preferences → Security** to enroll a
 dedicated test authenticator. Save the displayed recovery codes, sign out,
 then sign in again to test the second-factor challenge. Use only synthetic
 data and a separate authenticator entry for the demo.
+
+### LDAP demo identities
+
+Standard setup starts OpenLDAP and loads a synthetic directory on a private
+Compose network. The directory uses `dc=demo,dc=example,dc=test` and only
+members of `cn=syspass-demo,dc=demo,dc=example,dc=test` can sign in through
+LDAP. The demo administrator still signs in using the local credentials
+printed by setup.
+
+| Login | Synthetic password | Expected LDAP sign-in |
+|---|---|---|
+| `ldap-demo` | `synthetic-ldap-demo` | Allowed |
+| `ldap-guest` | `synthetic-ldap-guest` | Allowed |
+| `ldap-excluded` | `synthetic-ldap-excluded` | Denied by group membership |
+
+Use the printed demo master password if sysPass prompts for it on the first
+LDAP sign-in. LDAP-created sysPass users get a dedicated group and
+non-administrator profile. Directory data persists across stop and start.
+Use `--no-fixtures` to skip LDAP provisioning and SQL fixtures. On an
+existing demo this option leaves the saved LDAP settings intact.
 
 Standalone UAT provisioning has been retired. Existing retained UAT resources
 can still be found with `scripts/cleanup-docker.sh --dry-run`. The cleanup

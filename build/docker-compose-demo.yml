@@ -14,6 +14,25 @@ services:
     volumes:
       - db-data:/var/lib/mysql
 
+  ldap:
+    image: osixia/openldap:1.5.0
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: sysPass Demo
+      LDAP_DOMAIN: demo.example.test
+      LDAP_TLS: "false"
+      LDAP_ADMIN_PASSWORD: synthetic-demo-directory-admin
+      LDAP_CONFIG_PASSWORD: synthetic-demo-directory-config
+      LDAP_READONLY_USER: "true"
+      LDAP_READONLY_USER_USERNAME: demo-reader
+      LDAP_READONLY_USER_PASSWORD: synthetic-demo-directory-reader
+    networks:
+      - directory
+    volumes:
+      - ldap-data:/var/lib/ldap
+      - ldap-config:/etc/ldap/slapd.d
+      - ./demo/ldap:/container/service/slapd/assets/config/bootstrap/ldif/custom:ro
+
   app:
     image: ${PHP_IMAGE:-php-testing-composer:latest}
     container_name: ${APP_CONTAINER_NAME:-syspass-uw-app}
@@ -27,6 +46,9 @@ services:
       XDEBUG_CONFIG: ${XDEBUG_CONFIG:-}
     volumes:
       - ${REPO_ROOT:?REPO_ROOT is required}:${REPO_ROOT:?REPO_ROOT is required}
+    networks:
+      - default
+      - directory
     extra_hosts:
       - "host.docker.internal:host-gateway"
     command:
@@ -89,3 +111,9 @@ services:
 
 volumes:
   db-data:
+  ldap-data:
+  ldap-config:
+
+networks:
+  directory:
+    internal: true

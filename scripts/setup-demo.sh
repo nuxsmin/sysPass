@@ -5,8 +5,8 @@
 #
 # The stack is defined in build/docker-compose-demo.yml and uses a dedicated
 # MariaDB container and volume. A fresh database is installed with the sysPass
-# CLI (sp:install), optionally followed by the demo fixtures; application
-# settings and admin/master credentials are then applied.
+# CLI (sp:install). Setup also provisions SQL and LDAP demo fixtures unless
+# --no-fixtures is selected.
 # Nginx serves HTTPS with a locally generated certificate.
 #
 # Usage:
@@ -18,7 +18,7 @@
 #   --down          Stop and remove Compose containers and networks.
 #   --build-image   Rebuild the PHP image with make -C scripts/docker build.
 #   --reset         Drop and recreate the application database (destructive).
-#   --no-fixtures   Do not load demo fixture data after a fresh install.
+#   --no-fixtures   Skip demo fixture loading and LDAP provisioning.
 #
 # Environment overrides:
 #   COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, APP_CONTAINER_NAME,
@@ -64,8 +64,8 @@ Build and provision the Docker-based sysPass demo from this checkout.
 
 The stack is defined in build/docker-compose-demo.yml and uses a dedicated
 MariaDB container and volume. A fresh database is installed with the sysPass
-CLI (sp:install), optionally followed by the demo fixtures; application
-settings and admin/master credentials are then applied.
+CLI (sp:install). Setup also provisions SQL and LDAP demo fixtures unless
+--no-fixtures is selected.
 
 The demo serves HTTPS with a locally generated certificate for localhost and
 127.0.0.1. OpenSSL is required for setup. Use the printed certificate to trust
@@ -80,7 +80,7 @@ Usage:
   --down          Stop and remove Compose containers and networks.
   --build-image   Rebuild the PHP image with make -C scripts/docker build.
   --reset         Drop and recreate the application database (destructive).
-  --no-fixtures   Do not load demo fixture data after a fresh install.
+  --no-fixtures   Skip demo fixture loading and LDAP provisioning.
 
 Environment overrides:
   COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, APP_CONTAINER_NAME,
@@ -371,6 +371,30 @@ else
   echo "Database already provisioned; keeping existing data (use --reset to recreate)"
 fi
 
+if [ "$LOAD_FIXTURES" -eq 1 ]; then
+  compose up -d ldap
+  printf 'Waiting for LDAP fixtures'
+  LDAP_READY=0
+  for _ in $(seq 1 60); do
+    if compose exec -T ldap ldapsearch -x -LLL -l 2 -o nettimeout=2 \
+      -H ldap://127.0.0.1 -D 'cn=demo-reader,dc=demo,dc=example,dc=test' \
+      -w synthetic-demo-directory-reader -b 'cn=syspass-demo,dc=demo,dc=example,dc=test' \
+      -s base '(objectClass=groupOfNames)' member 2>/dev/null \
+      | grep -Fx 'member: uid=ldap-demo,ou=people,dc=demo,dc=example,dc=test' >/dev/null; then
+      LDAP_READY=1
+      break
+    fi
+    printf '.'
+    sleep 1
+  done
+  if [ "$LDAP_READY" -ne 1 ]; then
+    printf '\nLDAP fixtures did not become ready\n' >&2
+    compose logs --tail=30 ldap
+    exit 1
+  fi
+  echo " ready"
+fi
+
 echo "Writing application config and credentials"
 rm -f "$ROOT/app/cache/colors.cache"
 compose run --rm -T --no-deps \
@@ -385,6 +409,7 @@ compose run --rm -T --no-deps \
   -e MASTER_PASSWORD="$MASTER_PASSWORD" \
   -e APP_DEBUG="$APP_DEBUG" \
   -e APP_SESSION_TIMEOUT="$APP_SESSION_TIMEOUT" \
+  -e APP_DEMO_LDAP="$LOAD_FIXTURES" \
   --entrypoint php \
   app scripts/configure-demo.php < /dev/null
 
@@ -410,6 +435,10 @@ if [ "$APP_READY" -ne 1 ]; then
   exit 1
 fi
 echo " ready"
+
+if [ "$LOAD_FIXTURES" -eq 1 ]; then
+  printf '\nLDAP sign-in: ldap-demo / synthetic-ldap-demo\n'
+fi
 
 cat <<EOF
 
