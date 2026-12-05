@@ -7292,23 +7292,37 @@
     {
       "id": "UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH",
       "interaction_id": "UI-ADM-GRID-SEARCH-NAV",
-      "trigger": "#frmSearchCategory",
+      "trigger": "#frmSearchCategory[data-onsubmit=\"appMgmt/search\"][data-action-route=\"category/search\"]",
       "event": "submit",
       "context": "Search and page any admin grid",
-      "handler": "`grid.search` `public/js/app-actions.js:1604-1620`; `grid.nav` `1621-1635`",
+      "handler": "appMgmt.search delegates to grid.search",
       "backend_action_ids": [
         "ACT-GET-CATEGORY-SEARCH"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php",
+          "line": 125
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc",
+          "line": 83
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1604
+          "line": 2163
+        },
+        {
+          "path": "public/js/app-actions.js",
+          "line": 2457
         }
       ],
       "observed_at_runtime": true,
       "preconditions": "Corresponding `*_SEARCH` ACL action",
-      "request_sequence": null,
-      "success": "200 + JSON `data.html` into the grid target",
+      "request_sequence": [
+        "GET category/search"
+      ],
+      "success": "In the admin Categories tab, the initial grid contains the uniquely named synthetic category and the seeded nonmatch. Pressing Enter in #frmSearchCategory dispatches GET category/search with search, activetab, start=0, count and isAjax=1. HTTP 200 JSON OK carries HTML with just the matching category ID, name and description. The Categories grid renders that same single row and the form retains the submitted query.",
       "failure": "JSON `ERROR`: render `msg.html.error` in the target",
       "cancellation": null,
       "runtime_observation": {
@@ -25247,7 +25261,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-CATEGORY-SEARCH",
       "category": "success",
-      "expected_outcome": "200 + JSON `data.html` into the grid target",
+      "expected_outcome": "In the admin Categories tab, the initial grid contains the uniquely named synthetic category and the seeded nonmatch. Pressing Enter in #frmSearchCategory dispatches GET category/search with search, activetab, start=0, count and isAjax=1. HTTP 200 JSON OK carries HTML with just the matching category ID, name and description. The Categories grid renders that same single row and the form retains the submitted query.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -49673,17 +49687,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-3",
+        "EV-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS",
+        "EV-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d3f0b0dafa81f5f3829b61c948afbf872eb1c67e"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
@@ -64042,7 +64059,7 @@
       "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 189
+        "line": 263
       },
       "case": "Category Save refreshes the active tab and persists the edited fields",
       "layer": "browser_write",
@@ -64061,7 +64078,7 @@
       "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 228
+        "line": 302
       },
       "case": "Category Save shows a duplicate-name rejection and preserves the category",
       "layer": "browser_wiring",
@@ -64688,7 +64705,7 @@
       "id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 85
+        "line": 159
       },
       "case": "New Category Save creates a category and rejects a duplicate without changing it",
       "layer": "browser_write",
@@ -64760,7 +64777,7 @@
       "id": "TEST-ADMIN-CATEGORY-OPEN-REJECTION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 277
+        "line": 351
       },
       "case": "New Category open shows the rejection and keeps the Categories grid",
       "layer": "browser_wiring",
@@ -64777,7 +64794,7 @@
       "id": "TEST-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 277
+        "line": 351
       },
       "case": "Edit Category open shows the rejection and keeps the Categories grid",
       "layer": "browser_wiring",
@@ -64893,6 +64910,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 89
+      },
+      "case": "Categories search submits the rendered form and replaces the grid with matching rows",
+      "layer": "browser_wiring",
+      "assertions": "In the admin Categories tab, the initial grid contains the uniquely named synthetic category and the seeded nonmatch. Pressing Enter in #frmSearchCategory dispatches GET category/search with search, activetab, start=0, count and isAjax=1. HTTP 200 JSON OK carries HTML with just the matching category ID, name and description. The Categories grid renders that same single row and the form retains the submitted query.",
+      "mocking": "Seeded administrator and uniquely named synthetic category created during setup. The search uses the live disposable server.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, categoryEdit.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -134263,6 +134297,42 @@
       },
       "detail": "The boundary test verifies the authorized success envelope and rows, and denies unauthorized sessions before search. CategoryTest::search exercises a populated query result. Neither test defines a validation or business rejection.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS",
+      "type": "source_inspection",
+      "commit": "d3f0b0dafa81f5f3829b61c948afbf872eb1c67e",
+      "test_id": "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 89
+      },
+      "run_id": null,
+      "detail": "In the admin Categories tab, the initial grid contains the uniquely named synthetic category and the seeded nonmatch. Pressing Enter in #frmSearchCategory dispatches GET category/search with search, activetab, start=0, count and isAjax=1. HTTP 200 JSON OK carries HTML with just the matching category ID, name and description. The Categories grid renders that same single row and the form retains the submitted query.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "d3f0b0dafa81f5f3829b61c948afbf872eb1c67e",
+      "test_id": "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 89
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-SEARCH-FORM",
+      "detail": "Retained JUnit reports the exact Categories search form case passed on its first attempt in the reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Categories search submits the rendered form and replaces the grid with matching rows"
+      ]
     }
   ],
   "gaps": [
@@ -140323,16 +140393,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -148906,6 +148966,25 @@
       "artifact": null,
       "commit": "bbbfeb16d2a3421f89a1b774a30be2a2e599a561",
       "notes": "90 tests and 578 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CATEGORY-SEARCH-FORM",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed six browser cases on their first attempt and 356 harness tests. The search form used the live disposable instance. Verified cleanup of its run root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.vKub6I-20261205T223343Z/run-summary.json",
+      "commit": "d3f0b0dafa81f5f3829b61c948afbf872eb1c67e",
+      "external_run_id": "sp-ui-smoke.vKub6I-20261205T223343Z",
+      "artifact_sha256": "17da2d4ca6c177eb971e712a0417a966d3930604e59e8f57042a745c28ab6c93",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.vKub6I-20261205T223343Z/junit.xml",
+      "case_artifact_sha256": "70d6544c699602e5b8f29a76e06fffe702641453f5492260891cab10861d385b"
     }
   ],
   "unmapped_routes": [
