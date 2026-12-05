@@ -5758,24 +5758,30 @@
     {
       "id": "UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT",
       "interaction_id": "UI-ADM-ITEMS-SAVE",
-      "trigger": "`#data-table-tblClients [data-onclick=\"appMgmt/show\"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields`",
+      "trigger": "Categories grid row Edit Category control [data-onclick=\"appMgmt/show\"][data-action-route=\"category/edit\"]",
       "event": "click",
-      "context": "Create or edit a client, category, tag or custom field",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Open the Edit Category dialog for a row in the admin Categories tab",
+      "handler": "appMgmt.show",
       "backend_action_ids": [
         "ACT-GET-CATEGORY-EDIT"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php",
+          "line": 160
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2031
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "preconditions": "CATEGORY_EDIT",
+      "request_sequence": [
+        "GET category/edit/{id}"
+      ],
+      "success": "Clicking Edit Category on an admin Categories row sends GET category/edit/{id} for that row. HTTP 200 with JSON OK opens the matching category form with its current name and description and a Save action bound to category/saveEdit/{id}.",
+      "failure": "Clicking the row edit control and receiving HTTP 200 with JSON ERROR shows the returned error toast. The same row remains visible and no popup, success toast, category save, or manager refresh follows.",
       "cancellation": null
     },
     {
@@ -23310,7 +23316,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT",
       "backend_action_id": "ACT-GET-CATEGORY-EDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Clicking Edit Category on an admin Categories row sends GET category/edit/{id} for that row. HTTP 200 with JSON OK opens the matching category form with its current name and description and a Save action bound to category/saveEdit/{id}.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23320,7 +23326,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT",
       "backend_action_id": "ACT-GET-CATEGORY-EDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Clicking the row edit control and receiving HTTP 200 with JSON ERROR shows the returned error toast. The same row remains visible and no popup, success toast, category save, or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -46082,16 +46088,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-CATEGORY-EDIT-OPEN-SUCCESS-REVIEWED",
+        "EV-ADMIN-CATEGORY-EDIT-OPEN-SUCCESS-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f79fc9cfd888a7a22356a281239d52b267e1887f"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING",
@@ -46099,16 +46108,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-REVIEWED",
+        "EV-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f79fc9cfd888a7a22356a281239d52b267e1887f"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING",
@@ -63895,25 +63907,26 @@
       "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 78
+        "line": 189
       },
       "case": "Category Save refreshes the active tab and persists the edited fields",
       "layer": "browser_write",
-      "assertions": "Click the rendered Save and verify the exact POST, HTTP 200 OK, success toast, form dismissal and active-tab refresh. Independently search for the edited category and check the exact name and description cells for the matching ID.",
+      "assertions": "Click the rendered Save and verify the exact POST, HTTP 200 OK, success toast, form dismissal and active-tab refresh. Independently search for the edited category and check the exact name and description cells for the matching ID. Clicking Edit Category on an admin Categories row sends GET category/edit/{id} for that row. HTTP 200 with JSON OK opens the matching category form with its current name and description and a Save action bound to category/saveEdit/{id}.",
       "mocking": "No request interception. Live Web actions against disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE reporting-only categoryEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
       "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 117
+        "line": 228
       },
       "case": "Category Save shows a duplicate-name rejection and preserves the category",
       "layer": "browser_wiring",
@@ -64540,7 +64553,7 @@
       "id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 84
+        "line": 85
       },
       "case": "New Category Save creates a category and rejects a duplicate without changing it",
       "layer": "browser_write",
@@ -64612,7 +64625,7 @@
       "id": "TEST-ADMIN-CATEGORY-OPEN-REJECTION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 274
+        "line": 277
       },
       "case": "New Category open shows the rejection and keeps the Categories grid",
       "layer": "browser_wiring",
@@ -64623,6 +64636,23 @@
       "selection": "Reporting-only WRITE, categoryEdit.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 277
+      },
+      "case": "Edit Category open shows the rejection and keeps the Categories grid",
+      "layer": "browser_wiring",
+      "assertions": "Clicking the row edit control and receiving HTTP 200 with JSON ERROR shows the returned error toast. The same row remains visible and no popup, success toast, category save, or manager refresh follows.",
+      "mocking": "Seeded administrator. Playwright supplies the defined JSON ERROR envelope only for the selected category form-opening GET.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, categoryEdit.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -133521,6 +133551,78 @@
       "case_titles": [
         "New Category open shows the rejection and keeps the Categories grid"
       ]
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-EDIT-OPEN-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "f79fc9cfd888a7a22356a281239d52b267e1887f",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 43
+      },
+      "run_id": null,
+      "detail": "Clicking Edit Category on an admin Categories row sends GET category/edit/{id} for that row. HTTP 200 with JSON OK opens the matching category form with its current name and description and a Save action bound to category/saveEdit/{id}.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-EDIT-OPEN-SUCCESS-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "f79fc9cfd888a7a22356a281239d52b267e1887f",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 43
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-EDIT-OPEN",
+      "detail": "Retained JUnit reports the exact case passed on its first attempt in the reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Category Save refreshes the active tab and persists the edited fields"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "f79fc9cfd888a7a22356a281239d52b267e1887f",
+      "test_id": "TEST-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 318
+      },
+      "run_id": null,
+      "detail": "Clicking the row edit control and receiving HTTP 200 with JSON ERROR shows the returned error toast. The same row remains visible and no popup, success toast, category save, or manager refresh follows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "f79fc9cfd888a7a22356a281239d52b267e1887f",
+      "test_id": "TEST-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 318
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-EDIT-OPEN",
+      "detail": "Retained JUnit reports the exact case passed on its first attempt in the reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Edit Category open shows the rejection and keeps the Categories grid"
+      ]
     }
   ],
   "gaps": [
@@ -138821,26 +138923,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for client/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -147955,6 +148037,25 @@
       "artifact_sha256": "e0aa0abaa4626694374c1f41eeeb081aa08b2a1fb17b75460fa88d08d2c144c5",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.QQtLIj-20261205T214538Z/junit.xml",
       "case_artifact_sha256": "353df4779b770682f1c4da0a0656436ef0922026a504b636109bc07aa125d16e"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CATEGORY-EDIT-OPEN",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Five browser cases and 356 harness tests passed with no Playwright retries on a disposable instance. Edit success contacted the live server and the rejection was supplied by request interception. The reporting-only WRITE subset is partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.myREIH-20261205T215048Z/run-summary.json",
+      "commit": "f79fc9cfd888a7a22356a281239d52b267e1887f",
+      "external_run_id": "sp-ui-smoke.myREIH-20261205T215048Z",
+      "artifact_sha256": "de7227a23b623cc253da498b55ef6f2e37e2e08f96e24555c5317013735b66b2",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.myREIH-20261205T215048Z/junit.xml",
+      "case_artifact_sha256": "fc68039bf29fa0297ebce8024d6f2dc2fbf63ec9fab74bf754eef24556fae1b9"
     }
   ],
   "unmapped_routes": [

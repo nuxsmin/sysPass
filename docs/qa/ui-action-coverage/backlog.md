@@ -346,7 +346,7 @@ Assert the response contract and action-specific observable result. Assert requi
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT
 - Traceability — REQ-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php
+- Sources — app/modules/web/Controllers/Category/EditController.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
@@ -1595,32 +1595,6 @@ Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveEdit 
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for category/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for category/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for client/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -2619,7 +2593,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT
 - Traceability — REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/EditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/Category/EditController.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
