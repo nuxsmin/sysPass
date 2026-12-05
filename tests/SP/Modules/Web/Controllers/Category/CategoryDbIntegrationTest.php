@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\Category;
 
+use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -35,6 +36,8 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Tests\DatabaseIntegrationTestCase;
 
+use function SP\Tests\getDbHandler;
+
 /**
  * DB-backed HTTP integration tests for the category area.
  */
@@ -42,6 +45,13 @@ use SP\Tests\DatabaseIntegrationTestCase;
 final class CategoryDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private const DENIED_MESSAGE = 'You don\'t have permission to do this operation';
+
+    private bool $logEdits = false;
+
+    protected function getConfigData(): array
+    {
+        return array_replace(parent::getConfigData(), ['isLogEnabled' => $this->logEdits]);
+    }
 
     /**
      * @throws ContainerExceptionInterface
@@ -89,6 +99,9 @@ final class CategoryDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function saveEditPersistsCategoryAndCustomFieldChanges(): void
     {
+        $this->logEdits = true;
+        $eventsBefore = $this->readCategoryEditEvents();
+
         $result = $this->dispatch(
             'post',
             'category/saveEdit/1',
@@ -100,7 +113,11 @@ final class CategoryDbIntegrationTest extends DatabaseIntegrationTestCase
             ]
         );
 
-        $this->assertJsonOk($result, 'Category updated');
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Category updated', 'data' => null],
+            $this->decodeJson($result['body'])
+        );
 
         self::assertSame('DB Category', $this->fetchValue('SELECT name FROM Category WHERE id = 1'));
         self::assertSame(
@@ -113,6 +130,55 @@ final class CategoryDbIntegrationTest extends DatabaseIntegrationTestCase
                 'SELECT data FROM CustomFieldData WHERE moduleId = 101 AND itemId = 1 AND definitionId = 2'
             )
         );
+
+        $eventsAfter = $this->readCategoryEditEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Category updated' . PHP_EOL . 'Category: DB Category', $event['description']);
+    }
+
+    #[Test]
+    public function saveEditRejectsMissingNameAndPreservesCategoryAndCustomFields(): void
+    {
+        $this->logEdits = true;
+        $pdo = getDbHandler()->getConnection();
+        $readCategories = static fn(): array => $pdo->query('SELECT * FROM Category ORDER BY id')
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $readCustomFields = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $categoriesBefore = $readCategories();
+        $customFieldsBefore = $readCustomFields();
+        $eventsBefore = $this->readCategoryEditEvents();
+
+        $result = $this->dispatch(
+            'post',
+            'category/saveEdit/1',
+            [],
+            ['name' => '', 'description' => 'Rejected edit', 'customfield' => ['2' => 'Rejected RSA value']],
+            [],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(400, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'A category name needed', 'data' => null],
+            $this->decodeJson($result['body'])
+        );
+        self::assertSame($categoriesBefore, $readCategories());
+        self::assertSame($customFieldsBefore, $readCustomFields());
+        self::assertSame($eventsBefore, $this->readCategoryEditEvents());
+    }
+
+    private function readCategoryEditEvents(): array
+    {
+        return getDbHandler()->getConnection()->query(
+            "SELECT id, userId, login, level, description FROM EventLog WHERE action = 'edit.category' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /**

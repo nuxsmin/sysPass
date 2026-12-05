@@ -58,19 +58,6 @@ Compare independent state before and after server rejection, including unintende
 - Blockers — —
 - Acceptance — Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.authToken, refresh.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CATEGORY-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for category/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT
-- Traceability — REQ-ACT-POST-CATEGORY-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-CATEGORY-SAVEEDIT-PERSISTENCE-PHP-DB, REQ-ACT-POST-CATEGORY-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-CATEGORY-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-CATEGORY-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-CATEGORY-SAVEEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Category/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for client/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
@@ -729,18 +716,18 @@ Assert the response contract and action-specific observable result. Verifies an 
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Verifies an application error when a required credential is missing during scope change. Extend the remaining requirement only where the cited assertions fall short. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CATEGORY-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for category/saveEdit
+### TASK-ACT-POST-CATEGORY-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for category/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
 
-Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.
+The selected HTTP provider case covers anonymous and incomplete sessions. The existing database case substitutes the action ACL result. Verify real-profile denial and request token enforcement for this route.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT
-- Traceability — REQ-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-CATEGORY-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-CATEGORY-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Category/CategoryTest.php, tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php
+- Traceability — REQ-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Category/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php
 - Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The selected HTTP provider case covers anonymous and incomplete sessions. The existing database case substitutes the action ACL result. Verify real-profile denial and request token enforcement for this route. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for client/saveEdit
 
@@ -3601,19 +3588,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Sources — app/modules/web/Controllers/UserProfile/EditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-CATEGORY-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for category/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for category/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT
-- Traceability — REQ-ACT-POST-CATEGORY-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-CATEGORY-SAVEEDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for category/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for client/saveEdit
 

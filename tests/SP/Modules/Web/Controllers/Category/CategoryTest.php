@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Controllers\Category;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -155,9 +156,28 @@ class CategoryTest extends IntegrationTestCase
             IntegrationTestCase::buildRequest('post', 'index.php', ['r' => 'category/saveEdit/100'], $data)
         );
 
-        IntegrationTestCase::runApp($container);
-
         $this->expectOutputString('{"status":"OK","description":"Category updated","data":null}');
+        self::runApp($container);
+        self::assertSame(200, $container->get(Response::class)->code());
+    }
+
+    #[Test]
+    public function saveEditRejectsMissingCategoryName(): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'category/saveEdit/100'],
+                ['name' => '', 'description' => 'Rejected edit'],
+                [],
+                ['HTTP_ACCEPT' => 'application/json']
+            )
+        );
+
+        $this->expectOutputString('{"status":"ERROR","description":"A category name needed","data":null}');
+        self::runApp($container);
+        self::assertSame(400, $container->get(Response::class)->code());
     }
 
     /**
