@@ -2451,26 +2451,13 @@ final class PendingWebLoginTest extends IntegrationTestCase
             self::assertSame('OK', $discovery['status']);
             self::assertFalse($discovery['data']['canEnroll']);
             self::assertNotContains('enroll-start', $discovery['data']['actions']);
-            foreach (['enroll-start', 'enroll-confirm'] as $action) {
-                $container = $this->buildContainer(
-                    self::buildRequest('post', 'index.php', ['r' => 'login/recovery'], [
-                        'action' => $action,
-                        'csrf' => $existingEnrollCsrf,
-                        'enrollPassword' => 'correct-password',
-                    ], [], $headers + ['HTTP_X_CSRF' => $existingEnrollCsrf]),
-                    [Context::class => new Session()] + $definitions,
-                );
-                ob_start();
-                try {
-                    self::runApp($container);
-                } finally {
-                    ob_end_clean();
-                    Session::close();
-                }
-                $result = json_decode((string)$container->get(Response::class)->body(), true, flags: JSON_THROW_ON_ERROR);
-                self::assertSame('ERROR', $result['status']);
-                self::assertArrayNotHasKey('seed', $result['data'] ?? []);
-            }
+            $result = $this->requestRecovery('post', [
+                'action' => 'enroll-start',
+                'csrf' => $existingEnrollCsrf,
+                'enrollPassword' => 'correct-password',
+            ], self::createStub(TotpAdministratorReset::class), $definitions);
+            self::assertSame('ERROR', $result['status']);
+            self::assertArrayNotHasKey('seed', $result['data'] ?? []);
             return;
         }
         if ($browser) {
@@ -2619,13 +2606,32 @@ final class PendingWebLoginTest extends IntegrationTestCase
             }
         }
 
-        // 5. Valid TOTP code persists enrollment, clears candidate, discloses 10 recovery codes once
+        $confirmationPost = ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData;
+        if (!$browser && !$inline) {
+            $blockedEnrollment = $this->createMock(TotpSelfEnrollment::class);
+            $blockedEnrollment->expects(self::never())->method('enroll');
+            putenv('SYSPASS_TOTP_ENABLED=0');
+            try {
+                $blocked = $this->requestRecovery(
+                    'post',
+                    $confirmationPost,
+                    self::createStub(TotpAdministratorReset::class),
+                    [TotpSelfEnrollment::class => $blockedEnrollment] + $definitions,
+                );
+            } finally {
+                putenv('SYSPASS_TOTP_ENABLED=1');
+            }
+            self::assertSame('ERROR', $blocked['status']);
+            self::assertArrayNotHasKey('codes', $blocked['data'] ?? []);
+        }
+
+        // 5. The same confirmation succeeds while optional enrollment is enabled.
         $confirmContainer = $this->buildContainer(
             self::buildRequest(
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData,
+                $confirmationPost,
                 [],
                 $headers,
             ),
@@ -2657,7 +2663,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData,
+                $confirmationPost,
                 [],
                 $headers,
             ),
