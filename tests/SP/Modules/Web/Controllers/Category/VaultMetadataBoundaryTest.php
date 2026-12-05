@@ -84,6 +84,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     private const CLIENT_WRITE_CSRF = 'v2.synthetic-client-write-token';
     private const CATEGORY_WRITE_CSRF = 'v2.synthetic-category-write-token';
     private const TAG_WRITE_CSRF = 'v2.synthetic-tag-write-token';
+    private const CUSTOM_FIELD_WRITE_CSRF = 'v2.synthetic-custom-field-write-token';
 
     private bool $sessionLoggedIn = true;
     private bool $sessionAuthCompleted = true;
@@ -199,7 +200,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         return $cases;
     }
 
-    public static function categoryAuthorizationCases(): array
+    public static function metadataAuthorizationCases(): array
     {
         $sessionError = [
             'status' => 10,
@@ -216,12 +217,12 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
                 'description' => "You don't have permission to do this operation",
                 'data' => null,
             ]],
-            'category manager' => [true, true, true, null],
+            'authorized manager' => [true, true, true, null],
         ];
     }
 
     #[Test]
-    #[DataProvider('categoryAuthorizationCases')]
+    #[DataProvider('metadataAuthorizationCases')]
     public function categoryCreateRequiresCompleteSessionAndCategoryPermission(
         bool $loggedIn,
         bool $authCompleted,
@@ -247,7 +248,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('categoryAuthorizationCases')]
+    #[DataProvider('metadataAuthorizationCases')]
     public function categoryEditRequiresCompleteSessionAndCategoryPermissionBeforeLookup(
         bool $loggedIn,
         bool $authCompleted,
@@ -291,7 +292,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('categoryAuthorizationCases')]
+    #[DataProvider('metadataAuthorizationCases')]
     public function categoryViewRequiresCompleteSessionAndCategoryPermissionBeforeLookup(
         bool $loggedIn,
         bool $authCompleted,
@@ -336,7 +337,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('categoryAuthorizationCases')]
+    #[DataProvider('metadataAuthorizationCases')]
     public function categorySearchRequiresCompleteSessionAndCategoryPermissionBeforeSearch(
         bool $loggedIn,
         bool $authCompleted,
@@ -482,19 +483,19 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         );
     }
 
-    public static function categorySaveEditAuthorizationCases(): array
+    public static function metadataWriteAuthorizationCases(): array
     {
         $tokenError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
 
         return [
-            ...self::categoryAuthorizationCases(),
+            ...self::metadataAuthorizationCases(),
             'missing token' => [true, true, true, $tokenError, null, 500],
             'invalid token' => [true, true, true, $tokenError, 'v2.synthetic-invalid-token', 500],
         ];
     }
 
     #[Test]
-    #[DataProvider('categorySaveEditAuthorizationCases')]
+    #[DataProvider('metadataWriteAuthorizationCases')]
     public function categorySaveEditRequiresCompleteSessionPermissionAndToken(
         bool $loggedIn,
         bool $authCompleted,
@@ -898,6 +899,61 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertStringNotContainsString('tblTags', $res['body']);
         self::assertStringNotContainsString('tblCustomFields', $res['body']);
         self::assertStringNotContainsString('tblItemPresets', $res['body']);
+    }
+
+    #[Test]
+    #[DataProvider('metadataWriteAuthorizationCases')]
+    public function customFieldSaveCreateRequiresCompleteSessionPermissionAndToken(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCustomFields,
+        ?array $expectedError,
+        ?string $token = self::CUSTOM_FIELD_WRITE_CSRF,
+        int $expectedCode = 200
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCustomFields($manageCustomFields);
+
+        $name = 'Synthetic custom field';
+        $help = 'Synthetic field instructions';
+        $module = AclActionsInterface::CATEGORY;
+        $definitionService = $this->createMock(CustomFieldDefinitionService::class);
+        if ($expectedError === null) {
+            $definitionService->expects(self::once())->method('create')->with(self::callback(
+                static fn(CustomFieldDefinition $definition): bool => $definition->getId() === null
+                    && $definition->getName() === $name
+                    && $definition->getHelp() === $help
+                    && $definition->getModuleId() === $module
+                    && $definition->getTypeId() === 1
+                    && $definition->getRequired() === 1
+                    && $definition->getIsEncrypted() === 1
+            ))->willReturn(42);
+        } else {
+            $definitionService->expects(self::never())->method('create');
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $response = $this->dispatchWeb(
+            'post',
+            'customField/saveCreate',
+            ['name' => $name, 'help' => $help, 'module' => $module, 'type' => 1, 'required' => '1', 'encrypted' => '1'],
+            [CustomFieldDefinitionService::class => $definitionService],
+            $server,
+            self::CUSTOM_FIELD_WRITE_CSRF
+        );
+
+        self::assertSame($expectedCode, $response['code']);
+        self::assertSame(
+            $expectedError ?? ['status' => 'OK', 'description' => 'Field added', 'data' => null],
+            json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        if ($expectedError === null) {
+            self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        }
     }
 
     protected function getConfigData(): array

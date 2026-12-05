@@ -558,19 +558,6 @@ Assert the response contract and action-specific observable result. Verifies an 
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Verifies an application error when a required credential is missing during scope change. Extend the remaining requirement only where the cited assertions fall short. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for customField/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal POST request reaches customField/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 255) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE
-- Traceability — REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php
-- Blockers — —
-- Acceptance — Literal POST request reaches customField/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 255) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-CUSTOMFIELD-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for customField/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
