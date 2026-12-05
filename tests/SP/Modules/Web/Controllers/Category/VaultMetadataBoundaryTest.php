@@ -44,6 +44,7 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
@@ -348,10 +349,14 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
         $categoryService = $this->createMock(CategoryService::class);
         if ($expectedError === null) {
-            $category = new Category(['id' => 1, 'name' => 'Synthetic Category']);
-            $categoryService->expects(self::once())->method('search')->willReturn(
-                QueryResult::withTotalNumRows([$category], 1)
-            );
+            $category = new Category(['id' => 1, 'name' => 'Synthetic Category', 'description' => 'Synthetic description']);
+            $categoryService->expects(self::once())->method('search')
+                ->with(self::callback(static fn(ItemSearchDto $search): bool =>
+                    $search->getSeachString() === 'Synthetic'
+                    && $search->getLimitStart() === 2
+                    && $search->getLimitCount() === 2
+                ))
+                ->willReturn(QueryResult::withTotalNumRows([$category], 3));
         } else {
             $categoryService->expects(self::never())->method('search');
         }
@@ -360,7 +365,8 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             'get',
             'category/search',
             overrides: [CategoryService::class => $categoryService],
-            server: ['HTTP_ACCEPT' => 'application/json']
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'Synthetic', 'start' => '2', 'count' => '2']
         );
         self::assertSame(200, $response['code']);
         $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
@@ -370,22 +376,29 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $json['status']);
-        $row = (new Crawler($json['data']['html']))->filterXPath(
-            '//tbody[@id="data-rows-tblCategories"]//tr[@data-item-id="1"]'
+        $grid = $this->assertHtmlSuccessResponse($response['contentType'], $json);
+        $rows = $grid->filterXPath('//tbody[@id="data-rows-tblCategories"]//tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('1', $rows->attr('data-item-id'));
+        self::assertSame(
+            ['Synthetic Category', 'Synthetic description'],
+            $rows->filterXPath('.//td[@class="cell-data"]')->each(static fn(Crawler $cell): string => $cell->text())
         );
-        self::assertCount(1, $row);
-        self::assertStringContainsString('Synthetic Category', $row->text());
     }
 
-    private function assertCategoryDialogResponse(?string $contentType, array $json): Crawler
+    private function assertHtmlSuccessResponse(?string $contentType, array $json): Crawler
     {
         self::assertSame('application/json; charset=utf-8', $contentType);
         $html = $json['data']['html'] ?? null;
         self::assertIsString($html);
         self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
 
-        $popup = (new Crawler($html))->filterXPath('//div[@id="box-popup"]');
+        return new Crawler($html);
+    }
+
+    private function assertCategoryDialogResponse(?string $contentType, array $json): Crawler
+    {
+        $popup = $this->assertHtmlSuccessResponse($contentType, $json)->filterXPath('//div[@id="box-popup"]');
         self::assertCount(1, $popup);
 
         return $popup;
@@ -908,6 +921,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     /**
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides
+     * @param array<string, mixed> $query
      * @return array{body: string, code: int, contentType: ?string}
      */
     private function dispatchWeb(
@@ -916,9 +930,10 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         array $post = [],
         array $overrides = [],
         array $server = [],
-        ?string $sessionCsrf = null
+        ?string $sessionCsrf = null,
+        array $query = []
     ): array {
-        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $post, [], $server);
+        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route] + $query, $post, [], $server);
 
         $user = $this->sessionUser ?? $this->makeUserDto(1, false);
         $profile = $this->sessionProfile ?? new ProfileData();

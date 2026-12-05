@@ -19127,7 +19127,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CATEGORY-SEARCH",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authenticated category manager sends a search term and paging values to GET category/search. The action forwards those values to the search service and returns HTTP 200 with a JSON OK envelope, an empty description, and data.html containing the returned category rows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -38266,18 +38266,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CATEGORYTEST-PHP-SEARCH"
+        "TEST-CATEGORYTEST-PHP-SEARCH",
+        "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CATEGORYTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-CATEGORYTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-CATEGORYTEST-PHP-SEARCH-RUN",
+        "EV-CATEGORY-SEARCH-SUCCESS-HTTP-REVIEWED",
+        "EV-CATEGORY-SEARCH-SUCCESS-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "bbbfeb16d2a3421f89a1b774a30be2a2e599a561"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP",
@@ -64871,17 +64873,18 @@
       "id": "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-        "line": 339
+        "line": 340
       },
       "case": "categorySearchRequiresCompleteSessionAndCategoryPermissionBeforeSearch",
       "layer": "php_http",
-      "assertions": "Dispatches the exact GET category/search through the Web bootstrap and the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the complete JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the complete permission-denied JSON envelope. The search service is never encountered in the three denied cases. The category-manager request calls search once and receives OK with the fixture row in the Categories grid.",
+      "assertions": "Dispatches the exact GET category/search through the Web bootstrap and the real ACL. All four cases return HTTP 200. Anonymous and incomplete sessions return the complete JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the complete permission-denied JSON envelope. The search service is never encountered in the three denied cases. The category-manager request calls search once and receives OK with the fixture row in the Categories grid. The routed category-manager GET sends search=Synthetic, start=2, and count=2. The search service receives those exact values in ItemSearchDto. HTTP 200 returns application/json with UTF-8 and exactly the OK envelope with an empty description and string data.html. The Categories grid contains exactly one row with the fixture ID, name, and description.",
       "mocking": "Synthetic session and profile, mocked category search service, and fixture view dependencies. The Web bootstrap and ACL are real.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -134108,6 +134111,38 @@
       "run_id": "RUN-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
       "detail": "The exact four profile and session provider cases passed with 14 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-SUCCESS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "bbbfeb16d2a3421f89a1b774a30be2a2e599a561",
+      "test_id": "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 379
+      },
+      "run_id": null,
+      "detail": "The routed category-manager GET sends search=Synthetic, start=2, and count=2. The search service receives those exact values in ItemSearchDto. HTTP 200 returns application/json with UTF-8 and exactly the OK envelope with an empty description and string data.html. The Categories grid contains exactly one row with the fixture ID, name, and description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-SUCCESS-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "bbbfeb16d2a3421f89a1b774a30be2a2e599a561",
+      "test_id": "TEST-CATEGORY-SEARCH-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 379
+      },
+      "run_id": "RUN-CATEGORY-SEARCH-SUCCESS-HTTP",
+      "detail": "The category-manager Search case passed in the 16-case Category GET selection with 76 assertions across the selection.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -136560,16 +136595,6 @@
       "description": "The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches category/search through the Web bootstrap. outputCheckerSearch (line 250) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP",
@@ -148731,6 +148756,36 @@
       "artifact": null,
       "commit": "0dee32fb181e7b5492a4f5c6e8cf1ed05a53779e",
       "notes": "90 tests and 574 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-SEARCH-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'category(Create|Edit|View|Search)RequiresCompleteSessionAndCategoryPermission' tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "bbbfeb16d2a3421f89a1b774a30be2a2e599a561",
+      "notes": "16 tests and 76 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-SEARCH-SUCCESS-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 90,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "bbbfeb16d2a3421f89a1b774a30be2a2e599a561",
+      "notes": "90 tests and 578 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
     }
   ],
   "unmapped_routes": [
