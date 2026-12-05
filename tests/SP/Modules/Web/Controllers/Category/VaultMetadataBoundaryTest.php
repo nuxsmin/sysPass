@@ -30,6 +30,7 @@ use Klein\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\Bootstrap\Path;
@@ -361,7 +362,9 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function categoryEditReturnsCategoryNotFoundForMissingCategory(): void
+    #[TestWith(['category/edit'], 'edit')]
+    #[TestWith(['category/view'], 'view')]
+    public function categoryDialogReturnsCategoryNotFoundForMissingCategory(string $route): void
     {
         $id = 900001;
         $repository = $this->createMock(CategoryRepository::class);
@@ -369,7 +372,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
         $response = $this->dispatchWeb(
             'get',
-            'category/edit/' . $id,
+            $route . '/' . $id,
             overrides: [CategoryRepository::class => $repository],
             server: ['HTTP_ACCEPT' => 'application/json']
         );
