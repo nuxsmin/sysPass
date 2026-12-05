@@ -144,6 +144,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
             $clientService = $this->createMock(ClientService::class);
             $clientService->expects(self::never())->method('delete');
+            $clientService->expects(self::never())->method('create');
 
             $tagService = $this->createMock(TagService::class);
             $tagService->expects(self::never())->method('delete');
@@ -162,33 +163,52 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         }
     }
 
-    public static function clientEditAuthorizationCases(): array
+    public static function clientWriteResponseCases(): array
     {
-        return [
-            'missing token' => [true, null, 500, 'ERROR', 'Invalid request token'],
-            'invalid token' => [true, 'v2.synthetic-invalid-token', 500, 'ERROR', 'Invalid request token'],
-            'unprivileged user' => [false, self::CLIENT_WRITE_CSRF, 200, 'ERROR', "You don't have permission to do this operation"],
-            'client manager' => [true, self::CLIENT_WRITE_CSRF, 200, 'OK', 'Client updated'],
+        $cases = [];
+        foreach ([
+            'client/saveEdit/1' => ['update', 'Client updated'],
+            'client/saveCreate' => ['create', 'Client added'],
+        ] as $route => [$operation, $success]) {
+            $cases[$route . ' missing token'] = [$route, $operation, true, null, 500, 'ERROR', 'Invalid request token'];
+            $cases[$route . ' invalid token'] = [$route, $operation, true, 'v2.synthetic-invalid-token', 500, 'ERROR', 'Invalid request token'];
+            $cases[$route . ' unprivileged user'] = [
+                $route, $operation, false, self::CLIENT_WRITE_CSRF, 200, 'ERROR', "You don't have permission to do this operation",
+            ];
+            $cases[$route . ' client manager'] = [$route, $operation, true, self::CLIENT_WRITE_CSRF, 200, 'OK', $success];
+        }
+        $cases['client/saveCreate missing name'] = [
+            'client/saveCreate', 'create', true, self::CLIENT_WRITE_CSRF, 400, 'ERROR', 'A client name needed', '',
         ];
+        return $cases;
     }
 
     #[Test]
-    #[DataProvider('clientEditAuthorizationCases')]
-    public function clientEditEnforcesTokenAndPermission(
+    #[DataProvider('clientWriteResponseCases')]
+    public function clientWriteEnforcesTokenPermissionAndValidation(
+        string $route,
+        string $operation,
         bool $manageClients,
         ?string $token,
         int $code,
         string $status,
-        string $description
+        string $description,
+        string $name = 'Synthetic Client'
     ): void {
         $this->sessionProfile = (new ProfileData())->setMgmCustomers($manageClients);
         $clientService = $this->createMock(ClientService::class);
         if ($status === 'OK') {
-            $clientService->expects(self::once())->method('update')->with(self::callback(
-                static fn(Client $client): bool => $client->getId() === 1 && $client->getIsGlobal() === 1
+            $clientId = $operation === 'update' ? 1 : null;
+            $write = $clientService->expects(self::once())->method($operation)->with(self::callback(
+                static fn(Client $client): bool => $client->getId() === $clientId
+                    && $client->getName() === $name
+                    && $client->getIsGlobal() === 1
             ));
+            if ($operation === 'create') {
+                $write->willReturn(100);
+            }
         } else {
-            $clientService->expects(self::never())->method('update');
+            $clientService->expects(self::never())->method($operation);
         }
 
         $server = ['HTTP_ACCEPT' => 'application/json'];
@@ -197,8 +217,8 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         }
         $result = $this->dispatchWeb(
             'post',
-            'client/saveEdit/1',
-            ['name' => 'Synthetic Client', 'isglobal' => 'on'],
+            $route,
+            ['name' => $name, 'isglobal' => 'on'],
             [ClientService::class => $clientService],
             $server,
             self::CLIENT_WRITE_CSRF

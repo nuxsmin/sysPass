@@ -874,19 +874,6 @@ Assert the response contract and action-specific observable result. A real Maria
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CLIENT-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for client/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE, UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE
-- Traceability — REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/Client/ClientTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-TAG-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for tag/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -3486,19 +3473,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Sources — app/modules/web/Controllers/Tag/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-CLIENT-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for client/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for client/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE, UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE
-- Traceability — REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for client/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / php_http / shell
 

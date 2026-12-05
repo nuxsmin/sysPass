@@ -32970,18 +32970,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CLIENTTEST-PHP-SAVECREATE"
+        "TEST-CLIENTTEST-PHP-SAVECREATE",
+        "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE"
       ],
       "evidence_ids": [
         "EV-TEST-CLIENTTEST-PHP-SAVECREATE",
-        "EV-TEST-CLIENTTEST-PHP-SAVECREATE-CURRENT"
+        "EV-TEST-CLIENTTEST-PHP-SAVECREATE-CURRENT",
+        "EV-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP-SOURCE",
+        "EV-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ab9d8a56c175023346a4efcceee9993039008932"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP",
@@ -32989,19 +32991,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-5",
+        "EV-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-SOURCE",
+        "EV-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ab9d8a56c175023346a4efcceee9993039008932"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -33009,18 +33014,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
+        "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC-RUN",
+        "EV-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP-SOURCE",
+        "EV-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP-RUN",
+        "EV-CLIENT-SAVECREATE-SESSION-SOURCE",
+        "EV-CLIENT-SAVECREATE-SESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ab9d8a56c175023346a4efcceee9993039008932"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB",
@@ -33158,10 +33168,14 @@
         "EV-CLIENT-SAVEEDIT-AUTHORIZATION-SESSION-SOURCE",
         "EV-CLIENT-SAVEEDIT-AUTHORIZATION-SESSION-RUN",
         "EV-CLIENT-SAVEEDIT-AUTHORIZATION-TOKEN-ACL-SOURCE",
-        "EV-CLIENT-SAVEEDIT-AUTHORIZATION-TOKEN-ACL-RUN"
+        "EV-CLIENT-SAVEEDIT-AUTHORIZATION-TOKEN-ACL-RUN",
+        "EV-CLIENT-SAVEEDIT-SHARED-HTTP-SOURCE",
+        "EV-CLIENT-SAVEEDIT-SHARED-HTTP-RUN",
+        "EV-CLIENT-SAVEEDIT-SESSION-SHARED-HTTP-SOURCE",
+        "EV-CLIENT-SAVEEDIT-SESSION-SHARED-HTTP-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "2da0a8caa7cea591eaeb6566647148d22754755f"
+      "assessment_commit": "ab9d8a56c175023346a4efcceee9993039008932"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -58918,7 +58932,8 @@
         "REQ-ACT-GET-ITEMMANAGER-INDEX-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -64068,15 +64083,15 @@
       "id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENTEDITENFORCESTOKENANDPERMISSION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-        "line": 177
+        "line": 188
       },
-      "case": "clientEditEnforcesTokenAndPermission",
+      "case": "clientWriteEnforcesTokenPermissionAndValidation",
       "layer": "php_http",
       "assertions": "POST client/saveEdit/1 uses production Web dispatch, CSRF verification and ACL. Missing or invalid tokens receive HTTP 500 Invalid request token. A valid token with a blank profile receives HTTP 200 ERROR permission denied. All denied cases expect zero client updates. A client manager with a valid token receives HTTP 200 OK and submits one update scoped to client 1 with the Global flag set.",
       "mocking": "Synthetic session context and monitored ClientService. The request uses production token and ACL checks.",
       "real_persistence": false,
       "independent_read_back": false,
-      "selection": "PHPUnit modules integration",
+      "selection": "PHPUnit modules integration, client/saveEdit/1 cases",
       "requirement_ids": [
         "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
       ]
@@ -64133,6 +64148,25 @@
         "REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "case": "clientWriteEnforcesTokenPermissionAndValidation",
+      "layer": "php_http",
+      "assertions": "An authorized Client manager needs a matching CSRF token. Missing and invalid tokens return HTTP 500 Invalid request token. A blank profile with a valid token returns HTTP 200 ERROR permission denied. None of the denied cases calls create. The Client manager with a valid token submits a named Client with the Global checkbox on. Exactly one create receives a new Client with the submitted name and Global flag 1. The route returns HTTP 200 and the exact Client added OK envelope. An authorized Client manager submits a blank name with a valid token. Production form validation returns HTTP 400 and the exact A client name needed ERROR envelope. The Client service receives no create call.",
+      "mocking": "Synthetic sessions and monitored ClientService through production Web routing, ACL, CSRF and ClientForm.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -131311,6 +131345,198 @@
       "run_id": "RUN-CLIENT-SAVECREATE-REGRESSION",
       "detail": "The focused case passed. Independent EventLog reads with logging enabled verify one new create.client INFO event with administrator ID 1, login admin and the new client name, preserving earlier matching events.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": null,
+      "detail": "An authorized Client manager needs a matching CSRF token. Missing and invalid tokens return HTTP 500 Invalid request token. A blank profile with a valid token returns HTTP 200 ERROR permission denied. None of the denied cases calls create.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-HTTP",
+      "detail": "The mapped provider case or cases passed. An authorized Client manager needs a matching CSRF token. Missing and invalid tokens return HTTP 500 Invalid request token. A blank profile with a valid token returns HTTP 200 ERROR permission denied. None of the denied cases calls create.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": null,
+      "detail": "The Client manager with a valid token submits a named Client with the Global checkbox on. Exactly one create receives a new Client with the submitted name and Global flag 1. The route returns HTTP 200 and the exact Client added OK envelope.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-HTTP",
+      "detail": "The mapped provider case or cases passed. The Client manager with a valid token submits a named Client with the Global checkbox on. Exactly one create receives a new Client with the submitted name and Global flag 1. The route returns HTTP 200 and the exact Client added OK envelope.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": null,
+      "detail": "An authorized Client manager submits a blank name with a valid token. Production form validation returns HTTP 400 and the exact A client name needed ERROR envelope. The Client service receives no create call.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-REJECTION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENT-WRITE-CREATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-HTTP",
+      "detail": "The mapped provider case or cases passed. An authorized Client manager submits a blank name with a valid token. Production form validation returns HTTP 400 and the exact A client name needed ERROR envelope. The Client service receives no create call.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 136
+      },
+      "run_id": null,
+      "detail": "The literal client/saveCreate session provider case checks the empty response and zero create calls in anonymous and incomplete sessions.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 136
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-HTTP",
+      "detail": "The mapped provider case or cases passed. The literal client/saveCreate session provider case checks the empty response and zero create calls in anonymous and incomplete sessions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SHARED-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENTEDITENFORCESTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": null,
+      "detail": "The shared provider retains the four edit cases for missing and invalid tokens, denied permission and scoped authorized update.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SHARED-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENTEDITENFORCESTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 188
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-HTTP",
+      "detail": "The mapped provider case or cases passed. The shared provider retains the four edit cases for missing and invalid tokens, denied permission and scoped authorized update.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SESSION-SHARED-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 136
+      },
+      "run_id": null,
+      "detail": "The literal client/saveEdit/1 case still exercises anonymous and incomplete sessions through the production Web bootstrap.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SESSION-SHARED-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 136
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-HTTP",
+      "detail": "The mapped provider case or cases passed. The literal client/saveEdit/1 case still exercises anonymous and incomplete sessions through the production Web bootstrap.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -132551,36 +132777,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "Reviewed literal route calls, provider cases and asserted response helpers for client/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -145728,6 +145924,21 @@
       "artifact": null,
       "commit": "519e62c08887d9292159fd260ed2111f732dca46",
       "notes": "70 tests and 639 assertions passed at the recorded HEAD with the working-tree test change. The run used disposable MariaDB 10.3, the checkout schema and synthetic fixtures. The container was removed afterward."
+    },
+    {
+      "id": "RUN-CLIENT-SAVECREATE-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "50 tests and 365 assertions passed at the recorded HEAD with the working-tree boundary test change. This includes the existing Client edit HTTP coverage.",
+      "artifact": null,
+      "commit": "ab9d8a56c175023346a4efcceee9993039008932"
     }
   ],
   "unmapped_routes": [
