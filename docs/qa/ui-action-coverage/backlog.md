@@ -201,32 +201,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USER-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence for user/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveEdit. No independent database read verifies the required persistence for this action in the identified cases. The action or invoked use case emits edit.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT
-- Traceability — REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/User/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveEdit. No independent database read verifies the required persistence for this action in the identified cases. The action or invoked use case emits edit.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USER-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Preservation for user/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT
-- Traceability — REQ-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/User/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence for userGroup/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -872,19 +846,6 @@ Literal POST request reaches user/saveCreate through the Web bootstrap. outputCh
 - Blockers — —
 - Acceptance — Literal POST request reaches user/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 224) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USER-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for user/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal POST request reaches user/saveEdit through the Web bootstrap. outputCheckerSaveEdit (line 229) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT
-- Traceability — REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP, REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/User/UserTest.php
-- Blockers — —
-- Acceptance — Literal POST request reaches user/saveEdit through the Web bootstrap. outputCheckerSaveEdit (line 229) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -1297,32 +1258,6 @@ Browser calls to this create route are fixture setup via page.request.post. The 
 - Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for user/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for user/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for user/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userGroup/create
 
@@ -2577,19 +2512,6 @@ Browser calls to this create route are fixture setup via page.request.post. The 
 - Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for user/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for user/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/User/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for user/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userGroup/saveCreate
 

@@ -53,7 +53,7 @@ interface UserRepository extends Repository
      * @throws QueryException
      * @throws DuplicatedItemException
      */
-    public function update(UserModel $user): int;
+    public function update(UserModel $user, bool $metadataOnly = false): int;
 
     /**
      * Updates a user's pass

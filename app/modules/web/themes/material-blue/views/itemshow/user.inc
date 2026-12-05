@@ -278,7 +278,7 @@ $isView = (bool)$_getvar('isView');
                     </tr>
 
                     <?php
-                    if ($_getvar('customFields')): ?>
+                    if ($_getvar('customFields') && ($isView || $_getvar('createAction') || $_getvar('ctx_userIsAdminApp'))): ?>
                         <?php
                         include $this->includeTemplate('aux-customfields', 'common'); ?>
                     <?php

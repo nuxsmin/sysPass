@@ -64,18 +64,54 @@ final class User extends BaseRepository implements UserRepository
      * @throws QueryException
      * @throws DuplicatedItemException
      */
-    public function update(UserModel $user): int
+    public function update(UserModel $user, bool $metadataOnly = false): int
     {
-        if ($this->checkDuplicatedOnUpdate($user)) {
+        if (!$metadataOnly && $this->checkDuplicatedOnUpdate($user)) {
             throw DuplicatedItemException::error(__u('Duplicated user login/email'));
+        }
+
+        $columns = ['name', 'notes'];
+        if (!$metadataOnly) {
+            $columns = array_merge($columns, ['email', 'userGroupId', 'userProfileId', 'isAdminApp', 'isAdminAcc', 'isDisabled']);
+            if (!$user->isLdap()) {
+                $columns[] = 'login';
+            }
+            if ($user->getSsoLogin() !== null) {
+                $columns[] = 'ssoLogin';
+            }
+            if ($user->isChangePass() !== null) {
+                $columns[] = 'isChangePass';
+            }
         }
 
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols($user->toArray(null, ['id', 'hashSalt', 'userGroupName', 'userProfileName']))
+            ->cols($user->toArray($columns))
             ->set('lastUpdate', 'NOW()')
-            ->where('id = :id', ['id' => $user->getId()]);
+            ->where('id = :id', ['id' => $user->getId()])
+            ->where('COALESCE(isLdap, 0) = :ldap', ['ldap' => (int)$user->isLdap()]);
+
+        if ($metadataOnly) {
+            // Check the target's privileges and access settings in the same statement as the write.
+            $query->where('COALESCE(isAdminApp, 0) = 0 AND COALESCE(isAdminAcc, 0) = 0')
+                  ->where('login <=> :currentLogin AND email <=> :currentEmail', [
+                      'currentLogin' => $user->getLogin(),
+                      'currentEmail' => $user->getEmail(),
+                  ])
+                  ->where('userGroupId = :currentGroup AND userProfileId = :currentProfile', [
+                      'currentGroup' => $user->getUserGroupId(),
+                      'currentProfile' => $user->getUserProfileId(),
+                  ])
+                  ->where('COALESCE(isDisabled, 0) = :currentDisabled', ['currentDisabled' => (int)$user->isDisabled()]);
+
+            if ($user->getSsoLogin() !== null) {
+                $query->where("COALESCE(ssoLogin, '') = :currentSso", ['currentSso' => $user->getSsoLogin()]);
+            }
+            if ($user->isChangePass() !== null) {
+                $query->where('COALESCE(isChangePass, 0) = :currentRecovery', ['currentRecovery' => (int)$user->isChangePass()]);
+            }
+        }
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while updating the user'));
 
@@ -99,14 +135,14 @@ final class User extends BaseRepository implements UserRepository
             ->from(UserModel::TABLE)
             ->where('id <> :id')
             ->where(
-                'UPPER(:login) = UPPER(login) 
+                '(UPPER(:login) = UPPER(login)
                 OR (UPPER(:ssoLogin) = UPPER(ssoLogin) AND ssoLogin IS NOT NULL AND ssoLogin <> \'\')
-                OR (UPPER(:email) = UPPER(email) AND email IS NOT NULL AND email <> \'\')'
+                OR (UPPER(:email) = UPPER(email) AND email IS NOT NULL AND email <> \'\'))'
             )
             ->bindValues(
                 [
                     'id' => $user->getId(),
-                    'login' => $user->getLogin(),
+                    'login' => $user->isLdap() ? null : $user->getLogin(),
                     'ssoLogin' => $user->getSsoLogin(),
                     'email' => $user->getEmail(),
                 ]

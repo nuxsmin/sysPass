@@ -108,6 +108,14 @@ HTTP 400, checks the error toast and open form, and compares independent
 category reads before and after the rejection.
 Set `SP_UI_SPECS=categoryEdit.write.spec.ts` to run this spec alone.
 
+The User edit spec exercises the rendered Save button as the fixture
+administrator. The success case creates a disposable synthetic user, then
+checks the success toast, editor closing, active-tab refresh, and saved name
+and notes in an independent user view. The rejection case submits a
+whitespace-only name, checks the error toast and retained form values, and
+compares independent user views before and after the rejection.
+Set `SP_UI_SPECS=userEdit.write.spec.ts` to run this spec alone.
+
 The Account Manager bulk-edit spec selects two synthetic accounts and checks
 that opening the form sends both IDs and renders the returned form. On submit,
 it checks the success toast and active-tab refresh, then independently reads

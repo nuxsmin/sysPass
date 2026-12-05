@@ -50,7 +50,6 @@ use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed HTTP characterization tests for User, UserGroup, UserProfile, and UserSettingsGeneral:
- * - User\SaveEditController failing on real DB NOT NULL `pass` column (`UserRepository::update()` sets pass = NULL)
  * - UserForm::isDemo() calling undefined UserDto::getIsAdminApp() in demo mode on user id=2
  * - User\DeleteController and UserProfile\DeleteController cascades on UserToUserGroup & ItemPreset
  * - UserGroupViewBase / UserProfileViewBase `$this->view->isView === true` omitting disabled/readonly/usedBy
@@ -147,44 +146,30 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('Password updated' . PHP_EOL . 'User: 3', $event['description']);
     }
 
-    /**
-     * Characterization:
-     * 1) UserRepository::checkDuplicatedOnUpdate() omits outer parentheses around its OR clauses after `WHERE id <> :id`,
-     *    so any non-LDAP edit preserving the user's own email matches row 3 itself -> `'Duplicated user login/email'`.
-     * 2) Even with a fresh unused email, UserForm omits `pass` during USER_EDIT, so UserRepository::update() binds NULL
-     *    to NOT NULL `User.pass` -> QueryException (`'Error while updating the user'`).
-     * 3) When `isDemoEnabled = true` and `$id = 2`, UserForm::isDemo() calls undefined `$userData->getIsAdminApp()`
-     *    before reaching DB persistence, producing HTTP 500 Internal error.
-     */
     #[Test]
-    public function userSaveEditFailsOnNotNullPassConstraintAndCrashesOnDemoUserTwo(): void
+    public function userSaveEditRejectsAnotherUsersLogin(): void
     {
-        $selfDupEdit = $this->dispatch('post', 'user/saveEdit/3', [], [
+        $duplicateLogin = $this->fetchValue('SELECT login FROM User WHERE id = 4');
+        self::assertIsString($duplicateLogin);
+        $result = $this->dispatch('post', 'user/saveEdit/3', [], [
             'name' => 'Updated User A',
-            'login' => 'user_a',
+            'login' => $duplicateLogin,
             'email' => 'user_a@syspass.org',
             'userprofile_id' => 1,
             'usergroup_id' => 2,
         ]);
 
-        $selfDupJson = json_decode($selfDupEdit['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('ERROR', $selfDupJson['status']);
-        self::assertSame('Duplicated user login/email', $selfDupJson['description']);
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Duplicated user login/email', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
         self::assertSame('User A', $this->fetchValue('SELECT name FROM User WHERE id = 3'));
+    }
 
-        $editResult = $this->dispatch('post', 'user/saveEdit/3', [], [
-            'name' => 'Updated User A',
-            'login' => 'user_a',
-            'email' => 'unique_user_a@syspass.org',
-            'userprofile_id' => 1,
-            'usergroup_id' => 2,
-        ]);
-
-        $editJson = json_decode($editResult['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('ERROR', $editJson['status']);
-        self::assertStringContainsString('SQLSTATE[HY093]', $editJson['description']);
-        self::assertSame('User A', $this->fetchValue('SELECT name FROM User WHERE id = 3'));
-
+    #[Test]
+    public function userSaveEditCrashesOnDemoUserTwo(): void
+    {
         $this->configOverrides = ['isDemoEnabled' => true];
 
         $demoResult = $this->dispatch('post', 'user/saveEdit/2', [], [
@@ -200,6 +185,152 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('ERROR', $demoJson['status']);
         self::assertSame('Internal error', $demoJson['description']);
         self::assertSame('sysPass demo', $this->fetchValue('SELECT name FROM User WHERE id = 2'));
+    }
+
+    #[Test]
+    public function userSaveEditRejectsMissingNameAndPreservesUserAndCustomFields(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic edit field', ?, 1, 0)"
+        );
+        $definition->execute([AclActionsInterface::USER]);
+        $definitionId = (int)$pdo->lastInsertId();
+        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)');
+        $field->execute([AclActionsInterface::USER, 3, $definitionId, 'Before rejected edit']);
+
+        $readUser = static fn() => $pdo->query('SELECT * FROM User WHERE id = 3')->fetch(PDO::FETCH_ASSOC);
+        $readCustomFields = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $userBefore = $readUser();
+        $customFieldsBefore = $readCustomFields();
+        self::assertIsArray($userBefore, 'The fixture user must exist');
+
+        $result = $this->dispatch(
+            'post',
+            'user/saveEdit/3',
+            [],
+            [
+                'login' => 'rejected_edit',
+                'email' => 'rejected-edit@example.test',
+                'usergroup_id' => '2',
+                'userprofile_id' => '2',
+                'notes' => 'Rejected user notes',
+                'customfield' => [$definitionId => 'Rejected custom field value'],
+            ],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'An username is needed', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        self::assertTrue($userBefore === $readUser(), 'The rejected edit must preserve the complete user row');
+        self::assertTrue($customFieldsBefore === $readCustomFields(), 'The rejected edit must preserve all custom-field rows');
+    }
+
+    #[Test]
+    public function userSaveEditPersistsUserAndAuditEvent(): void
+    {
+        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => ['edit.']];
+        $pdo = getDbHandler()->getConnection();
+        $readUser = static fn() => $pdo->query('SELECT * FROM User WHERE id = 3')->fetch(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.user' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $userBefore = $readUser();
+        $eventsBefore = $readEvents();
+        self::assertIsArray($userBefore);
+
+        $updated = ['name' => 'Updated User A', 'notes' => 'Updated synthetic notes'];
+        $result = $this->dispatch(
+            'post',
+            'user/saveEdit/3',
+            [],
+            $updated + ['login' => 'user_a', 'email' => $userBefore['email'], 'userprofile_id' => '1', 'usergroup_id' => '2'],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'User updated', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        $userAfter = $readUser();
+        self::assertSame($updated, array_intersect_key($userAfter, $updated));
+        $otherFields = array_diff_key($userBefore, $updated, ['lastUpdate' => null]);
+        self::assertTrue($otherFields === array_intersect_key($userAfter, $otherFields), 'Unedited fields must remain unchanged');
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('edit.user', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('User updated' . PHP_EOL . 'User: Updated User A', $event['description']);
+    }
+
+    #[Test]
+    public function userSaveEditLimitsDelegatedManagersToOrdinaryMetadata(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $readUser = static fn(int $id) => $pdo->query('SELECT * FROM User WHERE id = ' . $id)->fetch(PDO::FETCH_ASSOC);
+        $pdo->exec("UPDATE User SET email = 'fixture-admin@example.test' WHERE id = 1");
+        $userBefore = $readUser(3);
+        $adminBefore = $readUser(1);
+        $csrf = 'v2.synthetic-delegated-edit-token';
+        $headers = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $csrf];
+        $session = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getCSRF' => $csrf,
+            'getUserData' => $this->getUserDataDto()->mutate(['id' => 4, 'isAdminApp' => false, 'isAdminAcc' => false]),
+            'getUserProfile' => (new ProfileData())->setMgmUsers(true),
+        ]);
+        $overrides = [
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            Context::class => $session,
+            SessionContext::class => $session,
+        ];
+        $fields = [
+            'name' => 'Delegated display name',
+            'login' => $userBefore['login'],
+            'email' => $userBefore['email'],
+            'usergroup_id' => $userBefore['userGroupId'],
+            'userprofile_id' => $userBefore['userProfileId'],
+            'notes' => 'Delegated notes',
+        ];
+        foreach ([
+            [3, ['userprofile_id' => $userBefore['userProfileId'] === 2 ? 3 : 2] + $fields],
+            [3, ['email' => 'different@example.test'] + $fields],
+            [1, [
+                'login' => $adminBefore['login'],
+                'email' => $adminBefore['email'],
+                'usergroup_id' => $adminBefore['userGroupId'],
+                'userprofile_id' => $adminBefore['userProfileId'],
+            ] + $fields],
+        ] as [$id, $rejectedFields]) {
+            $rejected = $this->dispatch('post', 'user/saveEdit/' . $id, [], $rejectedFields, $overrides, $headers);
+            self::assertSame(200, $rejected['code'], $rejected['body']);
+            self::assertSame('ERROR', json_decode($rejected['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+        }
+        self::assertTrue($userBefore === $readUser(3), 'Denied edits must preserve the ordinary user');
+        self::assertTrue($adminBefore === $readUser(1), 'Denied edits must preserve the administrator');
+
+        $saved = $this->dispatch('post', 'user/saveEdit/3', [], $fields, $overrides, $headers);
+        self::assertSame(200, $saved['code'], $saved['body']);
+        $this->assertJsonOk($saved, 'User updated');
+        $userAfter = $readUser(3);
+        self::assertSame($fields['name'], $userAfter['name']);
+        self::assertSame($fields['notes'], $userAfter['notes']);
+        $otherFields = array_diff_key($userBefore, ['name' => null, 'notes' => null, 'lastUpdate' => null]);
+        self::assertTrue($otherFields === array_intersect_key($userAfter, $otherFields), 'Delegated edits must preserve all other fields');
     }
 
     #[Test]

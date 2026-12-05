@@ -56,7 +56,7 @@ final readonly class UpdateUserUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateUserCommand::class));
         }
 
-        $this->userService->update($command->model);
+        $this->userService->update($command->model, $command->metadataOnly);
 
         $id = (int)$command->model->getId();
 

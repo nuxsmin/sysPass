@@ -250,9 +250,9 @@ final class User extends Service implements UserService
      * @throws DuplicatedItemException
      * @throws ServiceException
      */
-    public function update(UserModel $user): void
+    public function update(UserModel $user, bool $metadataOnly = false): void
     {
-        if ($this->userRepository->update($user) === 0) {
+        if ($this->userRepository->update($user, $metadataOnly) === 0) {
             throw ServiceException::error(__u('Error while updating the user'));
         }
     }

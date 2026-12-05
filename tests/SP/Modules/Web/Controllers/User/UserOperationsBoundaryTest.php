@@ -62,7 +62,7 @@ use function DI\factory;
  * - Anonymous & incomplete-session rejection across User, UserGroup, UserProfile, UserSettings, AccessManager, Items/*
  * - Real Acl gating on User/UserGroup/UserProfile vs self USER_EDIT_PASS exception in Acl::checkUserAccess
  * - User\DeleteController bypassing UserForm::checkDelete() (allows self-deletion and empty batch [])
- * - Privilege escalation: non-isAdminApp manager with isMgmUsers can submit adminapp_enabled=1 & adminacc_enabled=1
+ * - Delegated user edits reject administrator flags before calling the update service
  * - UserForm::checkCommon() skipping name/login/email checks when isLdap=1
  * - Fatal PHP Errors in UserForm::isDemo() (getIsAdminApp()), UserSaveBase (unimported __()), and SaveEdit (processException())
  * - UserSettingsGeneral/SaveController accepting invalid theme/locale & non-positive resultsPerPage
@@ -72,7 +72,7 @@ use function DI\factory;
 #[Group('integration')]
 final class UserOperationsBoundaryTest extends IntegrationTestCase
 {
-    private const PASSWORD_CHANGE_CSRF = 'v2.synthetic-password-change-token';
+    private const USER_WRITE_CSRF = 'v2.synthetic-user-write-token';
 
     private bool $sessionLoggedIn = true;
     private bool $sessionAuthCompleted = true;
@@ -104,7 +104,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
     public static function passwordChangeAuthorizationCases(): array
     {
-        $token = self::PASSWORD_CHANGE_CSRF;
+        $token = self::USER_WRITE_CSRF;
         $sessionError = 'Session not started or timed out';
         $tokenError = 'Invalid request token';
 
@@ -157,7 +157,76 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             ['password' => $candidate, 'password_repeat' => $candidate],
             [UserService::class => $userService],
             $server,
-            self::PASSWORD_CHANGE_CSRF
+            self::USER_WRITE_CSRF
+        );
+
+        $expected = ['status' => $status, 'description' => $description, 'data' => null];
+        if ($status === 10) {
+            $expected['data'] = [];
+            $expected['messages'] = [];
+        }
+        self::assertSame($code, $result['code']);
+        self::assertSame($expected, json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
+    }
+
+    public static function userEditRejectionCases(): array
+    {
+        $token = self::USER_WRITE_CSRF;
+        $sessionError = 'Session not started or timed out';
+        $tokenError = 'Invalid request token';
+
+        return [
+            'anonymous' => ['anonymous', true, $token, 200, 10, $sessionError],
+            'incomplete authentication' => ['incomplete', true, $token, 200, 10, $sessionError],
+            'expired' => ['expired', true, $token, 200, 10, $sessionError],
+            'missing request token' => ['active', true, null, 500, 'ERROR', $tokenError],
+            'invalid request token' => ['active', true, 'v2.synthetic-invalid-token', 500, 'ERROR', $tokenError],
+            'unprivileged user' => ['active', false, $token, 200, 'ERROR', "You don't have permission to do this operation"],
+            'manager submits without a name' => ['active', true, $token, 200, 'ERROR', 'An username is needed', false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('userEditRejectionCases')]
+    public function userEditRejectsInvalidSessionTokenPermissionOrInput(
+        string $session,
+        bool $manageUsers,
+        ?string $requestToken,
+        int $code,
+        int|string $status,
+        string $description,
+        bool $includeName = true
+    ): void {
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers);
+        $this->sessionLoggedIn = $session !== 'anonymous';
+        $this->sessionAuthCompleted = $session !== 'anonymous' && $session !== 'incomplete';
+        if ($session === 'expired') {
+            $this->sessionLastActivity = 1;
+        }
+
+        $userService = $this->createMock(UserService::class);
+        $userService->expects(self::never())->method('update');
+
+        $post = [
+            'login' => 'synthetic_user',
+            'email' => 'synthetic@example.test',
+            'usergroup_id' => '2',
+            'userprofile_id' => '2',
+        ];
+        if ($includeName) {
+            $post['name'] = 'Synthetic User';
+        }
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($requestToken !== null) {
+            $server['HTTP_X_CSRF'] = $requestToken;
+        }
+        $result = $this->dispatchWeb(
+            'post',
+            'user/saveEdit/3',
+            $post,
+            [UserService::class => $userService],
+            $server,
+            self::USER_WRITE_CSRF
         );
 
         $expected = ['status' => $status, 'description' => $description, 'data' => null];
@@ -298,15 +367,13 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function nonAdminUserManagerCanEscalateAdminFlagsAndBypassFieldsWithIsLdap(): void
+    public function nonAdminUserManagerCannotSetAdminFlagsOnEdit(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false); // isAdminApp=false
         $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
 
         /** @var User|null $createdModel */
         $createdModel = null;
-        /** @var User|null $updatedModel */
-        $updatedModel = null;
 
         $userService = $this->createMock(UserService::class);
         $userService->expects(self::once())
@@ -316,13 +383,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
                 return 101;
             });
-        $userService->expects(self::once())
-            ->method('update')
-            ->willReturnCallback(static function (User $user) use (&$updatedModel): int {
-                $updatedModel = $user;
-
-                return 1;
-            });
+        $userService->expects(self::never())->method('update');
 
         $createRes = $this->dispatchWeb('post', 'user/saveCreate', [
             'isLdap' => '1',
@@ -358,11 +419,11 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             UserService::class => $userService,
             CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
         ]);
-        $editJson = json_decode($editRes['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $editJson['status'] ?? null);
-        self::assertNotNull($updatedModel);
-        self::assertTrue($updatedModel->isAdminApp());
-        self::assertTrue($updatedModel->isAdminAcc());
+        self::assertSame(200, $editRes['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => "You don't have permission to do this operation", 'data' => null],
+            json_decode($editRes['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
     }
 
     #[Test]
@@ -389,6 +450,8 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
         // 2. UserSaveBase::checkChangeUserPass() calls unimported __() when changepass_enabled=1 -> HTTP 500
         $this->configOverrides['isDemoEnabled'] = false;
+        $this->configOverrides['isMailEnabled'] = true;
+        $this->sessionUser = $this->makeUserDto(1, true);
         $changePassRes = $this->dispatchWeb('post', 'user/saveEdit/30', [
             'name' => 'Normal User',
             'login' => 'normal',

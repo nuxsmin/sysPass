@@ -141,7 +141,7 @@ interface UserService
      * @throws DuplicatedItemException
      * @throws ServiceException
      */
-    public function update(UserModel $user): void;
+    public function update(UserModel $user, bool $metadataOnly = false): void;
 
     /**
      * Updates a user's pass

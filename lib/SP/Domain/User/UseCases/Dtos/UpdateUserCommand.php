@@ -35,7 +35,7 @@ use SP\Domain\User\Models\User;
  */
 final readonly class UpdateUserCommand implements Command
 {
-    public function __construct(public User $model)
+    public function __construct(public User $model, public bool $metadataOnly = false)
     {
     }
 }

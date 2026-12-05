@@ -5163,24 +5163,43 @@
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
       "interaction_id": "UI-ADM-ACCESS-SAVE",
-      "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile`",
+      "trigger": "User row Edit control in `#data-table-tblUsers`, then the Save button for `#frmUsers`",
       "event": "submit",
-      "context": "Create or edit a user, group or profile",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Edit an existing user through Users and Accesses",
+      "handler": "`appMgmt.show`, then `appMgmt.save` delegates to `tabs.save`",
       "backend_action_ids": [
         "ACT-POST-USER-SAVEEDIT"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/UserGrid.php",
+          "line": 216
+        },
+        {
+          "path": "app/modules/web/Controllers/User/EditController.php",
+          "line": 53
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/user.inc",
+          "line": 71
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2125
+        },
+        {
+          "path": "public/js/app-actions.js",
+          "line": 1948
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`USER_*` 701-707, `USERGROUP_*`, `USERPROFILE_*`; admin app",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "preconditions": "Active session with `USER_EDIT` (705)",
+      "request_sequence": [
+        "GET user/edit/{id}",
+        "POST user/saveEdit/{id}"
+      ],
+      "success": "Rendered Save submits one item-specific POST, receives HTTP 200 OK, shows User updated, closes the editor and refreshes the active tab.",
+      "failure": "Submitting a whitespace-only name through the rendered Save returns HTTP 200 with a missing-name JSON ERROR. The error toast appears and the same form retains its values without a success toast or manager refresh. Independent authorized user view requests confirm the original stored fields.",
       "cancellation": null
     },
     {
@@ -15788,7 +15807,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 and an exact JSON envelope with status OK, description User updated and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15798,7 +15817,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized local user edit with the name omitted returns HTTP 200 and the JSON ERROR envelope with description An username is needed and data null.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15808,7 +15827,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "POST user/saveEdit/{id} rejects anonymous, incomplete and expired sessions with HTTP 200 and application status 10. Missing and invalid request tokens return HTTP 500 and JSON ERROR. A session without USER_EDIT receives HTTP 200 and JSON ERROR. Each path stops before updating the user.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15818,7 +15837,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "The requested user fields and update timestamp are the only user row values eligible to change.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15840,7 +15859,7 @@
       "category": "audit",
       "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for edit.user.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "The UpdateUserUseCase emits edit.user after updating the user."
     },
     {
       "id": "SCN-ACT-GET-USERGROUP-CREATE-SUCCESS",
@@ -22578,7 +22597,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Rendered Save submits one item-specific POST, receives HTTP 200 OK, shows User updated, closes the editor and refreshes the active tab.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -22588,7 +22607,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Submitting a whitespace-only name through the rendered Save returns HTTP 200 with a missing-name JSON ERROR. The error toast appears and the same form retains its values without a success toast or manager refresh. Independent authorized user view requests confirm the original stored fields.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -22598,7 +22617,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "An independent authorized user view returns the changed name and notes and the original login and email.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -31430,18 +31449,25 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERTEST-PHP-SAVEEDIT"
+        "TEST-USERTEST-PHP-SAVEEDIT",
+        "TEST-USER-SAVEEDIT-WRITE-FAILURE-PRESERVATION-AND-NO-AUDIT",
+        "TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERTEST-PHP-SAVEEDIT",
-        "EV-AUDITED-TEST-USERTEST-PHP-SAVEEDIT-RUN"
+        "EV-AUDITED-TEST-USERTEST-PHP-SAVEEDIT-RUN",
+        "EV-USER-SAVEEDIT-WRITE-FAILURE-REVIEWED",
+        "EV-USER-SAVEEDIT-WRITE-FAILURE-DB-RUN",
+        "EV-USER-SAVEEDIT-SUCCESS-CONTRACT-RED",
+        "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-REVIEWED",
+        "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-RUN",
+        "EV-USER-SAVEEDIT-OWN-EMAIL-RED"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -31449,18 +31475,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO"
+        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO",
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USEREDITREJECTSINVALIDSESSIONTOKENPERMISSIONORINPUT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO",
-        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO-RUN"
+        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO-RUN",
+        "EV-USER-SAVEEDIT-REJECTION-HTTP-REVIEWED",
+        "EV-USER-SAVEEDIT-REJECTION-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -31468,18 +31496,26 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE",
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USEREDITREJECTSINVALIDSESSIONTOKENPERMISSIONORINPUT",
+        "TEST-USER-SAVEEDIT-DELEGATED-METADATA-DB",
+        "TEST-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE-RUN",
+        "EV-USER-SAVEEDIT-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-USER-SAVEEDIT-AUTHORIZATION-HTTP-RUN",
+        "EV-USER-SAVEEDIT-DELEGATED-METADATA-DB-REVIEWED",
+        "EV-USER-SAVEEDIT-DELEGATED-METADATA-DB-RUN",
+        "EV-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP-REVIEWED",
+        "EV-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -31487,19 +31523,25 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-SAVEEDIT-WRITE-FAILURE-PRESERVATION-AND-NO-AUDIT",
+        "TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB-5",
+        "EV-USER-SAVEEDIT-WRITE-FAILURE-REVIEWED",
+        "EV-USER-SAVEEDIT-WRITE-FAILURE-DB-RUN",
+        "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-REVIEWED",
+        "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -31507,18 +31549,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO"
+        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO",
+        "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITREJECTSMISSINGNAMEANDPRESERVESUSERANDCUSTOMFIELDS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO",
-        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO-RUN"
+        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITFAILSONNOTNULLPASSCONSTRAINTANDCRASHESONDEMOUSERTWO-RUN",
+        "EV-USER-SAVEEDIT-PRESERVATION-DB-REVIEWED",
+        "EV-USER-SAVEEDIT-PRESERVATION-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB",
@@ -31526,9 +31570,12 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-SAVEEDIT-WRITE-FAILURE-PRESERVATION-AND-NO-AUDIT",
+        "TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB-2",
@@ -31536,11 +31583,14 @@
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB-7",
+        "EV-USER-SAVEEDIT-WRITE-FAILURE-REVIEWED",
+        "EV-USER-SAVEEDIT-WRITE-FAILURE-DB-RUN",
+        "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-REVIEWED",
+        "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP",
@@ -44546,18 +44596,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING-4",
+        "EV-USER-SAVEEDIT-BROWSER-SUCCESS-REVIEWED",
+        "EV-USER-SAVEEDIT-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING",
@@ -44565,18 +44618,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USEREDIT-WRITE-SPEC-TS-MISSING-NAME-REJECTION-AND-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING-4",
+        "EV-USER-SAVEEDIT-BROWSER-REJECTION-REVIEWED",
+        "EV-USER-SAVEEDIT-BROWSER-REJECTION-RUN",
+        "EV-USER-SAVEEDIT-BROWSER-REJECTION-REGRESSION-REVIEWED",
+        "EV-USER-SAVEEDIT-BROWSER-REJECTION-REGRESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE",
@@ -44584,18 +44642,21 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE-2",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE-3",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE-4"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE-4",
+        "EV-USER-SAVEEDIT-BROWSER-READBACK-REVIEWED",
+        "EV-USER-SAVEEDIT-BROWSER-READBACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING",
@@ -63535,6 +63596,148 @@
       "selection": "WRITE reporting-only categoryEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USEREDITREJECTSINVALIDSESSIONTOKENPERMISSIONORINPUT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 191
+      },
+      "case": "userEditRejectsInvalidSessionTokenPermissionOrInput",
+      "layer": "php_http",
+      "assertions": "Production routing, session guards, CSRF verification and the real USER_EDIT ACL reject anonymous, incomplete and expired sessions, missing and invalid request tokens, and an active user with no manage-users permission. The six cases assert exact HTTP statuses and JSON envelopes and require that UserService::update is never called. An authorized manager sends POST user/saveEdit/3 with a valid request token and no name. Production UserForm validation returns HTTP 200 and the exact JSON envelope with status ERROR, description An username is needed, and data null. The case requires that UserService::update is never called.",
+      "mocking": "Synthetic session and user-service mock; production Web bootstrap, request checks, ACL, controller and form.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITREJECTSMISSINGNAMEANDPRESERVESUSERANDCUSTOMFIELDS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 206
+      },
+      "case": "userSaveEditRejectsMissingNameAndPreservesUserAndCustomFields",
+      "layer": "php_db",
+      "assertions": "Seed an unencrypted synthetic custom field for fixture user 3. Snapshot the complete User row and all CustomFieldData rows through independent SQL queries. POST user/saveEdit/3 as the fixture administrator through production routing, ACL, form validation and DB wiring. Send a changed login, email, profile, group, notes and custom-field value with name omitted. Assert HTTP 200 and the exact missing-name ERROR envelope, then independently requery and compare the complete User row and all custom-field rows.",
+      "mocking": "Synthetic administrator session. Production ACL, user form and MariaDB persistence adapter.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration with disposable MariaDB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-USEREDIT-WRITE-SPEC-TS-MISSING-NAME-REJECTION-AND-PRESERVATION",
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 47
+      },
+      "case": "User Save shows a missing-name rejection and preserves the user fields",
+      "layer": "browser_wiring",
+      "assertions": "Open the seeded restricted user through its rendered grid Edit control while signed in as the fixture administrator. Click the rendered Save button for #frmUsers with a whitespace-only name and changed email and notes. Assert one item-specific POST with the submitted fields and the exact HTTP 200 missing-name ERROR envelope. The error toast displays the returned message, the form retains the submitted values, and no success toast or Access Manager refresh occurs. Separate authorized user/view/{id} requests before and after the rejected POST return identical name, login, email and notes.",
+      "mocking": "No request interception. Live Web actions against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only userEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-USER-SAVEEDIT-WRITE-FAILURE-PRESERVATION-AND-NO-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 251
+      },
+      "case": "userSaveEditWriteFailurePreservesUserAndDoesNotAuditSuccess",
+      "layer": "php_db",
+      "assertions": "Historical characterization of the write failure before the repair. POST valid changed user metadata as the synthetic administrator via real Web routing, ACL, user form and MariaDB. Assert HTTP 200 with application ERROR and error code HY093. Compare the entire user row and ordered edit.user event rows through SQL before and after the failed request. The row is unchanged and no successful edit event is persisted.",
+      "mocking": "Synthetic administrator session. Production ACL, user form, persistence and event log.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration with disposable MariaDB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 236
+      },
+      "case": "userSaveEditPersistsUserAndAuditEvent",
+      "layer": "php_db",
+      "assertions": "An application administrator posts valid changed name and notes with the same login and email. Assert HTTP 200 and the exact OK envelope with User updated and null data. Independent SQL reads confirm the updated fields and compare all other user fields except the update timestamp. With edit logging enabled, one new edit.user event is persisted with the actor ID and login, INFO level, and the edited user name, while earlier event rows are unchanged.",
+      "mocking": "Synthetic session with production Web routing and ACL. Real MariaDB storage.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-USER-SAVEEDIT-DELEGATED-METADATA-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 280
+      },
+      "case": "userSaveEditLimitsDelegatedManagersToOrdinaryMetadata",
+      "layer": "php_db",
+      "assertions": "With a valid delegated session and CSRF token, real MariaDB confirms that edits to protected access fields and administrator targets are rejected and preserve the rows. A permitted edit updates the ordinary target name and notes while all other fields except the update timestamp are preserved.",
+      "mocking": "Synthetic session with production Web routing and ACL. Real MariaDB storage.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 370
+      },
+      "case": "nonAdminUserManagerCannotSetAdminFlagsOnEdit",
+      "layer": "php_http",
+      "assertions": "Real ACL and the controller reject a delegated request to set administrator flags with the exact HTTP 200 permission error and no update-service call.",
+      "mocking": "Synthetic session with production Web routing and ACL. Mocked user service.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 117
+      },
+      "case": "User Save closes the editor, refreshes the tab, and persists the edited fields",
+      "layer": "browser_wiring",
+      "assertions": "The fixture administrator opens the disposable synthetic user through the rendered grid Edit control. Clicking the rendered Save button for #frmUsers sends exactly one item-specific POST with the edited name and notes and unchanged login and email. Assert HTTP 200 with the exact OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the updated name. Separate authorized GET user/view/{id} requests before and after the Save verify the original fixture values, then the updated name and notes with the original login and email.",
+      "mocking": "No request interception. Live Web actions against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only userEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -128873,6 +129076,455 @@
       "case_titles": [
         "Category Save refreshes the active tab and persists the edited fields"
       ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USEREDITREJECTSINVALIDSESSIONTOKENPERMISSIONORINPUT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 191
+      },
+      "run_id": null,
+      "detail": "Production routing, session guards, CSRF verification and the real USER_EDIT ACL reject anonymous, incomplete and expired sessions, missing and invalid request tokens, and an active user with no manage-users permission. The six cases assert exact HTTP statuses and JSON envelopes and require that UserService::update is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-AUTHORIZATION-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USEREDITREJECTSINVALIDSESSIONTOKENPERMISSIONORINPUT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 191
+      },
+      "run_id": "RUN-PHP-USER-SAVEEDIT-HTTP-FOCUSED",
+      "detail": "All 6 applicable provider cases passed in the focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userEditRejectsInvalidSessionTokenPermissionOrInput with data set \"anonymous\"",
+        "userEditRejectsInvalidSessionTokenPermissionOrInput with data set \"incomplete authentication\"",
+        "userEditRejectsInvalidSessionTokenPermissionOrInput with data set \"expired\"",
+        "userEditRejectsInvalidSessionTokenPermissionOrInput with data set \"missing request token\"",
+        "userEditRejectsInvalidSessionTokenPermissionOrInput with data set \"invalid request token\"",
+        "userEditRejectsInvalidSessionTokenPermissionOrInput with data set \"unprivileged user\""
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-REJECTION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USEREDITREJECTSINVALIDSESSIONTOKENPERMISSIONORINPUT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 191
+      },
+      "run_id": null,
+      "detail": "An authorized manager sends POST user/saveEdit/3 with a valid request token and no name. Production UserForm validation returns HTTP 200 and the exact JSON envelope with status ERROR, description An username is needed, and data null. The case requires that UserService::update is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-REJECTION-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USEREDITREJECTSINVALIDSESSIONTOKENPERMISSIONORINPUT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 191
+      },
+      "run_id": "RUN-PHP-USER-SAVEEDIT-HTTP-FOCUSED",
+      "detail": "All 1 applicable provider cases passed in the focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userEditRejectsInvalidSessionTokenPermissionOrInput with data set \"manager submits without a name\""
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-PRESERVATION-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITREJECTSMISSINGNAMEANDPRESERVESUSERANDCUSTOMFIELDS",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 206
+      },
+      "run_id": null,
+      "detail": "Seed an unencrypted synthetic custom field for fixture user 3. Snapshot the complete User row and all CustomFieldData rows through independent SQL queries. POST user/saveEdit/3 as the fixture administrator through production routing, ACL, form validation and DB wiring. Send a changed login, email, profile, group, notes and custom-field value with name omitted. Assert HTTP 200 and the exact missing-name ERROR envelope, then independently requery and compare the complete User row and all custom-field rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-PRESERVATION-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERSAVEEDITREJECTSMISSINGNAMEANDPRESERVESUSERANDCUSTOMFIELDS",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 206
+      },
+      "run_id": "RUN-PHP-USER-SAVEEDIT-PRESERVATION-DB",
+      "detail": "The exact missing-name preservation case passed in the four-case User edit DB run on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveEditRejectsMissingNameAndPreservesUserAndCustomFields"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-MISSING-NAME-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 33
+      },
+      "run_id": null,
+      "detail": "Open the seeded restricted user through its rendered grid Edit control while signed in as the fixture administrator. Click the rendered Save button for #frmUsers with a whitespace-only name and changed email and notes. Assert one item-specific POST with the submitted fields and the exact HTTP 200 missing-name ERROR envelope. The error toast displays the returned message, the form retains the submitted values, and no success toast or Access Manager refresh occurs. Separate authorized user/view/{id} requests before and after the rejected POST return identical name, login, email and notes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-MISSING-NAME-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 33
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVEEDIT-REJECTION",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt in the reporting-only run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User Save shows a missing-name rejection and preserves the user fields"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-WRITE-FAILURE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-WRITE-FAILURE-PRESERVATION-AND-NO-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 251
+      },
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "detail": "POST valid changed user metadata as the synthetic administrator via real Web routing, ACL, user form and MariaDB. Assert HTTP 200 with application ERROR and error code HY093. Compare the entire user row and ordered edit.user event rows through SQL before and after the failed request. The row is unchanged and no successful edit event is persisted. These assertions document the blocker on the success scenarios.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-WRITE-FAILURE-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-WRITE-FAILURE-PRESERVATION-AND-NO-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 251
+      },
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-USER-SAVEEDIT-WRITE-FAILURE-DB",
+      "detail": "The write-failure characterization passed. The valid edit is rejected without a change or an edit.user event.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveEditWriteFailurePreservesUserAndDoesNotAuditSuccess"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-SUCCESS-CONTRACT-RED",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-WRITE-FAILURE-PRESERVATION-AND-NO-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 251
+      },
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-USER-SAVEEDIT-SUCCESS-CONTRACT-RED",
+      "detail": "The temporary success probe at this test location failed on the exact response assertion. The retained test characterizes the observed failure.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "userSaveEditPersistsUserAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 236
+      },
+      "run_id": null,
+      "detail": "An application administrator posts valid changed name and notes with the same login and email. Assert HTTP 200 and the exact OK envelope with User updated and null data. Independent SQL reads confirm the updated fields and compare all other user fields except the update timestamp. With edit logging enabled, one new edit.user event is persisted with the actor ID and login, INFO level, and the edited user name, while earlier event rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 236
+      },
+      "run_id": "RUN-PHP-USER-SAVEEDIT-FIX-REGRESSION",
+      "detail": "The exact case passed in the final 113-case regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveEditPersistsUserAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-DELEGATED-METADATA-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-DELEGATED-METADATA-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 280
+      },
+      "run_id": null,
+      "detail": "With a valid delegated session and CSRF token, real MariaDB confirms that edits to protected access fields and administrator targets are rejected and preserve the rows. A permitted edit updates the ordinary target name and notes while all other fields except the update timestamp are preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-DELEGATED-METADATA-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-DELEGATED-METADATA-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 280
+      },
+      "run_id": "RUN-PHP-USER-SAVEEDIT-FIX-REGRESSION",
+      "detail": "The exact case passed in the final 113-case regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveEditLimitsDelegatedManagersToOrdinaryMetadata"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 370
+      },
+      "run_id": null,
+      "detail": "Real ACL and the controller reject a delegated request to set administrator flags with the exact HTTP 200 permission error and no update-service call.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-DELEGATED-ADMIN-FLAGS-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 370
+      },
+      "run_id": "RUN-PHP-USER-SAVEEDIT-FIX-REGRESSION",
+      "detail": "The exact case passed in the final 113-case regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "nonAdminUserManagerCannotSetAdminFlagsOnEdit"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-OWN-EMAIL-RED",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USER-SAVEEDIT-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-USER-SAVEEDIT-OWN-EMAIL-RED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 236
+      },
+      "detail": "The same success case failed at the response assertion before the repository repair because it matched the user’s existing email.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "userSaveEditPersistsUserAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 117
+      },
+      "run_id": null,
+      "detail": "The fixture administrator opens the disposable synthetic user through the rendered grid Edit control. Clicking the rendered Save button for #frmUsers sends exactly one item-specific POST with the edited name and notes and unchanged login and email. Assert HTTP 200 with the exact OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the updated name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 117
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVEEDIT-SUCCESS",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User Save closes the editor, refreshes the tab, and persists the edited fields"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-READBACK-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 117
+      },
+      "run_id": null,
+      "detail": "Separate authorized GET user/view/{id} requests before and after the Save verify the original fixture values, then the updated name and notes with the original login and email.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-READBACK-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 117
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVEEDIT-SUCCESS",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User Save closes the editor, refreshes the tab, and persists the edited fields"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-REJECTION-REGRESSION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-MISSING-NAME-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 47
+      },
+      "run_id": null,
+      "detail": "Open the seeded restricted user through its rendered grid Edit control while signed in as the fixture administrator. Click the rendered Save button for #frmUsers with a whitespace-only name and changed email and notes. Assert one item-specific POST with the submitted fields and the exact HTTP 200 missing-name ERROR envelope. The error toast displays the returned message, the form retains the submitted values, and no success toast or Access Manager refresh occurs. Separate authorized user/view/{id} requests before and after the rejected POST return identical name, login, email and notes.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVEEDIT-BROWSER-REJECTION-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "test_id": "TEST-USEREDIT-WRITE-SPEC-TS-MISSING-NAME-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userEdit.write.spec.ts",
+        "line": 47
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVEEDIT-SUCCESS",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "User Save shows a missing-name rejection and preserves the user fields"
+      ]
     }
   ],
   "gaps": [
@@ -129803,66 +130455,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits create.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal POST request reaches user/saveEdit through the Web bootstrap. outputCheckerSaveEdit (line 229) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveEdit. No independent database read verifies the required persistence for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVEEDIT-PRESERVATION-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Exercises real write errors and independently verifies untouched user fields. The characterization is narrower than the general rejection contract. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits edit.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -134463,36 +135055,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for user/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -143061,6 +143623,168 @@
       "artifact_sha256": "bbf429e0f8354f8c85229adf2a4fcedb64e21bbbb869f502d8c3bb0e61d8d554",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.71SD2g-20261205T082511Z/junit.xml",
       "case_artifact_sha256": "b2b3c93a2c8e50d9f2c4a3815880a992dfe88cc90ee597c59e474b2e3309e387"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVEEDIT-HTTP-FOCUSED",
+      "command": "source .ai-cli/env.sh\n.ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --colors=never --filter userEditRejectsInvalidSessionTokenPermissionOrInput tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43: 7 tests, 21 assertions and 7 PHPUnit notices for an ACL mock without expectations in the shared integration setup. The request container uses the real ACL. The run exercised the base commit plus the uncommitted test changes.",
+      "artifact": null,
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVEEDIT-HTTP-REGRESSION",
+      "command": "source .ai-cli/env.sh\n.ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both HTTP test classes passed with 326 assertions and 55 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the existing user edit response, password change authorization and related User boundaries. The run exercised the base commit plus the uncommitted test changes.",
+      "artifact": null,
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVEEDIT-PRESERVATION-DB",
+      "command": "source .ai-cli/env.sh\n.ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --display-phpunit-notices --filter userSaveEdit tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43: 4 tests and 34 assertions. PHPUnit reported notices about the shared ACL mock without expectations. The focused run included the existing edit error characterization and both password-edit DB regressions. A run-owned MariaDB 10.3 container loaded schemas/dbstructure.sql and each case loaded synthetic fixtures. The ephemeral PHP wrapper joined only that container network namespace, with DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass. The fixture had no host port mapping and was stopped and automatically removed. The run exercised the base commit plus the uncommitted tests.",
+      "artifact": null,
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-SAVEEDIT-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The one selected Chromium test passed on its first attempt, and all 357 harness checks passed. The isolated WRITE subset was reporting-only and used fresh synthetic fixtures and the base commit plus uncommitted changes. TypeScript passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.M5HbRW-20261205T123655Z/run-summary.json",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "external_run_id": "sp-ui-smoke.M5HbRW-20261205T123655Z",
+      "artifact_sha256": "06ee15461609329f3e9f5881ff6ca1697bd1819bec2717f7a6f0dce690601039",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.M5HbRW-20261205T123655Z/junit.xml",
+      "case_artifact_sha256": "8ef8d7d9327dde64b4515d81361d6865fcb6c74432e10c6439ba8f0df49f8df6"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVEEDIT-SUCCESS-CONTRACT-RED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter userSaveEditPersistsUserAndAuditEvent tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "1 test, 3 assertions, 1 failure. The temporary success probe expected HTTP 200 OK with User updated. The actual HTTP 200 JSON carried ERROR with SQLSTATE HY093. Success-path persistence and audit assertions were not reached. Ran against the base commit plus the uncommitted success probe before it was adapted to characterize the failure. Each run used a fresh synthetic MariaDB 10.3 fixture initialized from schemas/dbstructure.sql. The PHP wrapper joined the fixture container network namespace without a host port mapping. The run-owned fixture was removed.",
+      "artifact": null,
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVEEDIT-WRITE-FAILURE-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter userSaveEdit tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "5 tests and 40 assertions, with 5 PHPUnit notices. The write-failure test and related DB regressions passed. Each run used a fresh synthetic MariaDB 10.3 fixture initialized from schemas/dbstructure.sql. The PHP wrapper joined the fixture container network namespace without a host port mapping. The run-owned fixture was removed.",
+      "artifact": null,
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVEEDIT-OWN-EMAIL-RED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter userSaveEditPersistsUserAndAuditEvent tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Before the repair, the MariaDB success test failed with HTTP 200 ERROR Duplicated user login/email when the submitted user kept their own email. 1 test, 3 assertions. The earlier fresh-email probe independently reproduced HY093.",
+      "artifact": null,
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVEEDIT-FIX-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php tests/SP/Domain/User/UseCases/UserUseCasesTest.php tests/SP/Infrastructure/User/Repositories/UserDbTest.php tests/SP/Architecture/",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 113,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "113 tests, 669 assertions, 75 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Disposable MariaDB 10.3 loaded schemas/dbstructure.sql and fresh synthetic fixtures. The PHP wrapper shared only the DB container network namespace. The approved fixture was removed. Includes HTTP and DB User regressions, use cases, repository and architecture checks. Two preliminary regression runs failed only in the delegated fixture case, first before explicitly configuring the CSRF token and then on a fixture administrator with a null email. The final run used a valid fixture administrator email and verified both allowed and denied writes.",
+      "artifact": null,
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-SAVEEDIT-SUCCESS-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The rejection regression passed. The success case reported a cleanup failure because the protected GET user/delete returned HTTP 403 without the session CSRF header. The runner removed the disposable environment. The test added the header before the final run.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.40h43n-20261205T140618Z/run-summary.json",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "external_run_id": "sp-ui-smoke.40h43n-20261205T140618Z",
+      "artifact_sha256": "960cab424ef5b350e9fa5fc590023320c3ad9e980282f149825a1235ef48f6d5",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.40h43n-20261205T140618Z/junit.xml",
+      "case_artifact_sha256": "b571e362b101ab991c857be8c73b75697e3b6faa7d883477c1e64218c1470b15"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-SAVEEDIT-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both Chromium cases passed on their first attempts, and all 357 harness checks passed. The reporting-only subset used fresh disposable synthetic fixtures and the base commit plus working-tree changes. TypeScript also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lXtCGi-20261205T140830Z/run-summary.json",
+      "commit": "a5b833ec1da7a03ab0e4ac7cc289c1ac5982c2ab",
+      "external_run_id": "sp-ui-smoke.lXtCGi-20261205T140830Z",
+      "artifact_sha256": "b72183fc682260fa8ab64f29f2420fedfe6bd49d1660cc5a5ca86ecb3a7fdccb",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lXtCGi-20261205T140830Z/junit.xml",
+      "case_artifact_sha256": "c5a5e4ec0648f067115253548d076284a2b451160d4806e64b2892a9ae7a8ab7"
     }
   ],
   "unmapped_routes": [

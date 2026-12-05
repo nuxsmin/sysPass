@@ -70,19 +70,32 @@ final class SaveEditController extends UserSaveBase
 
         try {
             $this->form->validateFor(AclActionsInterface::USER_EDIT, $id);
-
+            $user = $this->form->getItemData();
+            $metadataOnly = !$this->session->getUserData()->isAdminApp;
+            if ($metadataOnly && ($user->isAdminApp() || $user->isAdminAcc())) {
+                return ActionResponse::error(__u('You don\'t have permission to do this operation'));
+            }
+            $user = $user->mutate([
+                'ssoLogin' => $this->configData->isAuthBasicAutoLoginEnabled() ? $user->getSsoLogin() : null,
+                'isChangePass' => $this->configData->isMailEnabled() ? $user->isChangePass() : null,
+            ]);
+            if ($metadataOnly && !empty($this->request->analyzeArray('customfield'))) {
+                return ActionResponse::error(__u('You don\'t have permission to do this operation'));
+            }
             $this->updateUserUseCase->execute(
-                new UpdateUserCommand($this->form->getItemData())
+                new UpdateUserCommand($user, $metadataOnly)
             );
 
-            $this->updateCustomFieldsForItem(
-                AclActionsInterface::USER,
-                $id,
-                $this->request,
-                $this->customFieldService
-            );
+            if (!$metadataOnly) {
+                $this->updateCustomFieldsForItem(
+                    AclActionsInterface::USER,
+                    $id,
+                    $this->request,
+                    $this->customFieldService
+                );
 
-            $this->checkChangeUserPass($id, $this->form->getItemData());
+                $this->checkChangeUserPass($id, $user);
+            }
         } catch (SPException $e) {
             return ActionResponse::error($e->getMessage(), $e->getHint());
         } catch (Exception $e) {
