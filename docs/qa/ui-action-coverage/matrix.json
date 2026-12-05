@@ -13,7 +13,7 @@
     "local_changes": "Untracked skills/system/run-workflow/SKILL.md lies outside assessed production/test paths.",
     "baseline_inventory": {
       "path": "docs/agents/ui-interaction-inventory.md",
-      "sha256": "8a9bec0e8c21bb4f1b2719521279ae0bad70f41417eb05ef137173ae163efeeb"
+      "sha256": "6f0988dc3f2b3e5a4dec62f1e30c98f14205f9f2d895ab28786e49f91d424e12"
     },
     "scope": "Current checkout web interaction inventory, additional static candidates, and an assertion-level sample. Coverage outside the reviewed cases is unknown.",
     "execution_environment": "Local PHP 8.3.12 wrapper, synthetic MariaDB 10.3 with disposable Docker resources, and system Chromium via the isolated browser runner.",
@@ -1200,9 +1200,7 @@
       ],
       "binding_ids": [
         "UI-ADM-ACCESS-SAVE-B-USER-CREATE",
-        "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
         "UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE",
-        "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
         "UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE",
         "UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT",
         "UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE",
@@ -1211,6 +1209,40 @@
         "UI-ADM-ACCESS-SAVE-B-USERPROFILE-EDIT",
         "UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVECREATE",
         "UI-ADM-ACCESS-SAVE-B-USERPROFILE-SAVEEDIT"
+      ],
+      "kind": "user"
+    },
+    {
+      "id": "UI-ADM-USER-EDIT",
+      "parent_inventory_id": "UI-ADM-USER-EDIT",
+      "module": "administration",
+      "context": "Edit a user",
+      "handler": "`appMgmt.show` and `appMgmt.save`",
+      "acl": "`USER_EDIT` and server-side field authorization",
+      "success": "Delegated managers can edit name and notes. Account security fields are available to application administrators. A committed mail warning displays the warning, closes the form, and refreshes the active tab.",
+      "failure": "A delegated request containing other account fields returns a validation error and leaves the user unchanged.",
+      "priority": "P1",
+      "historical_status": "Covered",
+      "original": {
+        "source": {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 187
+        },
+        "trigger": "Users row **Edit User** opens `#frmUsers`",
+        "dispatch": "GET `user/edit/{id}`; POST `user/saveEdit/{id}`",
+        "expected_failure": "A delegated request containing other account fields returns a validation error and leaves the user unchanged.",
+        "test_references": "[UserLifecycleDbIntegrationTest.php](../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php) and [app-actions.test.mjs](../../tests/js/app-actions.test.mjs)",
+        "note": "Maintainer security review required before merge."
+      },
+      "sources": [
+        {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 187
+        }
+      ],
+      "binding_ids": [
+        "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
+        "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT"
       ],
       "kind": "user"
     },
@@ -5112,10 +5144,10 @@
     },
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
-      "interaction_id": "UI-ADM-ACCESS-SAVE",
+      "interaction_id": "UI-ADM-USER-EDIT",
       "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile`",
       "event": "click",
-      "context": "Create or edit a user, group or profile",
+      "context": "Edit a user",
       "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
       "backend_action_ids": [
         "ACT-GET-USER-EDIT"
@@ -5165,10 +5197,10 @@
     },
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
-      "interaction_id": "UI-ADM-ACCESS-SAVE",
+      "interaction_id": "UI-ADM-USER-EDIT",
       "trigger": "User row Edit control in `#data-table-tblUsers`, then the Save button for `#frmUsers`",
       "event": "submit",
-      "context": "Edit an existing user through Users and Accesses",
+      "context": "Edit a user",
       "handler": "`appMgmt.show`, then `appMgmt.save` delegates to `tabs.save`",
       "backend_action_ids": [
         "ACT-POST-USER-SAVEEDIT"
@@ -5652,22 +5684,33 @@
     {
       "id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT",
       "interaction_id": "UI-ADM-ITEMS-SAVE",
-      "trigger": "`#data-table-tblClients [data-onclick=\"appMgmt/show\"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields`",
+      "trigger": "The Client edit row action opens #frmClients. The rendered Save button submits #frmClients.",
       "event": "submit",
       "context": "Create or edit a client, category, tag or custom field",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "handler": "appMgmt.show opens the edit form. appMgmt.save calls tabs.save, which serializes the form and posts to its data-action-route.",
       "backend_action_ids": [
         "ACT-POST-CLIENT-SAVEEDIT"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Controllers/Client/EditController.php",
+          "line": 67
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/client.inc",
+          "line": 48
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 1962
         }
       ],
       "observed_at_runtime": null,
       "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
-      "request_sequence": null,
+      "request_sequence": [
+        "GET client/edit/{id}",
+        "POST client/saveEdit/{id} from #frmClients"
+      ],
       "success": "200 + form; then `OK` + refresh the active tab",
       "failure": "JSON `ERROR` via `msg.out`; form stays open",
       "cancellation": null
@@ -16603,7 +16646,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CLIENT-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A blank name returns HTTP 400 and the JSON ERROR envelope with description A client name needed and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -22549,7 +22592,7 @@
     },
     {
       "id": "SCN-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS",
-      "interaction_id": "UI-ADM-ACCESS-SAVE",
+      "interaction_id": "UI-ADM-USER-EDIT",
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
       "backend_action_id": "ACT-GET-USER-EDIT",
       "category": "success",
@@ -22559,7 +22602,7 @@
     },
     {
       "id": "SCN-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION",
-      "interaction_id": "UI-ADM-ACCESS-SAVE",
+      "interaction_id": "UI-ADM-USER-EDIT",
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-EDIT",
       "backend_action_id": "ACT-GET-USER-EDIT",
       "category": "rejection",
@@ -22599,7 +22642,7 @@
     },
     {
       "id": "SCN-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS",
-      "interaction_id": "UI-ADM-ACCESS-SAVE",
+      "interaction_id": "UI-ADM-USER-EDIT",
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "success",
@@ -22609,7 +22652,7 @@
     },
     {
       "id": "SCN-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-REJECTION",
-      "interaction_id": "UI-ADM-ACCESS-SAVE",
+      "interaction_id": "UI-ADM-USER-EDIT",
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "rejection",
@@ -22619,7 +22662,7 @@
     },
     {
       "id": "SCN-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK",
-      "interaction_id": "UI-ADM-ACCESS-SAVE",
+      "interaction_id": "UI-ADM-USER-EDIT",
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT",
       "backend_action_id": "ACT-POST-USER-SAVEEDIT",
       "category": "read_back",
@@ -33046,18 +33089,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-CLIENTTEST-PHP-SAVEEDIT"
       ],
       "evidence_ids": [
         "EV-TEST-CLIENTTEST-PHP-SAVEEDIT",
-        "EV-TEST-CLIENTTEST-PHP-SAVEEDIT-CURRENT"
+        "EV-TEST-CLIENTTEST-PHP-SAVEEDIT-CURRENT",
+        "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-SOURCE",
+        "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-RUN",
+        "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-MERGE-BLOCKED",
+        "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-SOURCE-POST-MERGE",
+        "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-SUCCESS-PHP-HTTP"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -33065,16 +33112,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-2",
+        "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-SOURCE",
+        "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-RUN",
+        "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-MERGE-BLOCKED",
+        "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-SOURCE-POST-MERGE",
+        "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-REJECTION-PHP-HTTP"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -33101,18 +33154,28 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CLIENTDBTEST-PHP-UPDATECHANGESTHECLIENTANDRECOMPUTESTHEHASH"
+        "TEST-CLIENTDBTEST-PHP-UPDATECHANGESTHECLIENTANDRECOMPUTESTHEHASH",
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CLIENTDBTEST-PHP-UPDATECHANGESTHECLIENTANDRECOMPUTESTHEHASH",
-        "EV-AUDITED-TEST-CLIENTDBTEST-PHP-UPDATECHANGESTHECLIENTANDRECOMPUTESTHEHASH-RUN"
+        "EV-AUDITED-TEST-CLIENTDBTEST-PHP-UPDATECHANGESTHECLIENTANDRECOMPUTESTHEHASH-RUN",
+        "EV-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB-SOURCE",
+        "EV-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB-SOURCE-POST-MERGE",
+        "EV-CLIENT-SAVEEDIT-DB-POST-MERGE-PERSISTENCE-PHP-DB",
+        "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-PERSISTENCE-PHP-DB",
+        "EV-CLIENT-SAVEEDIT-GLOBAL-SOURCE",
+        "EV-CLIENT-SAVEEDIT-GLOBAL-RED",
+        "EV-CLIENT-SAVEEDIT-GLOBAL-BOOLEAN",
+        "EV-CLIENT-SAVEEDIT-GLOBAL-GREEN",
+        "EV-CLIENT-SAVEEDIT-GLOBAL-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -33120,16 +33183,21 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-1",
-        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-2"
+        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-2",
+        "EV-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-SOURCE",
+        "EV-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-SOURCE-POST-MERGE",
+        "EV-CLIENT-SAVEEDIT-DB-POST-MERGE-PRESERVATION-PHP-DB",
+        "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-PRESERVATION-PHP-DB"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB",
@@ -33137,18 +33205,23 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-4",
+        "EV-CLIENT-SAVEEDIT-AUDIT-PHP-DB-SOURCE",
+        "EV-CLIENT-SAVEEDIT-AUDIT-PHP-DB-SOURCE-POST-MERGE",
+        "EV-CLIENT-SAVEEDIT-DB-POST-MERGE-AUDIT-PHP-DB",
+        "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-AUDIT-PHP-DB"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP",
@@ -56082,12 +56155,12 @@
       "id": "TEST-CLIENTTEST-PHP-SAVEEDIT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
-        "line": 147
+        "line": 148
       },
       "case": "saveEdit",
       "layer": "php_http",
-      "assertions": "Literal POST route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence.",
-      "mocking": "Stub-backed IntegrationTestCase with literal route dispatch.",
+      "assertions": "The POST through the Web bootstrap asserts HTTP 200 and the exact OK envelope with description Client updated and null data.",
+      "mocking": "The request uses the IntegrationTestCase query stubs. Persistence is assessed separately.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
@@ -63909,6 +63982,59 @@
       "selection": "WRITE reporting-only userGroupCreate.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 167
+      },
+      "case": "saveEditRejectsMissingClientName",
+      "layer": "php_http",
+      "assertions": "The POST sends a blank name through the production ClientForm and asserts HTTP 400 and the exact ERROR envelope with description A client name needed and null data.",
+      "mocking": "IntegrationTestCase uses query stubs. Validation runs through the production form.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "case": "clientSaveEditPreservesRejectedStateAndPersistsAcceptedChangesAndAudit",
+      "layer": "php_db",
+      "assertions": "With real ACL, the fixture administrator posts a blank name and then a valid edit. Independent SQL reads compare client rows, custom-field rows and edit.client events before and after the rejection. After success, reads check the scoped metadata and custom-field update and one new audit event.",
+      "mocking": "Synthetic fixture rows, real Web dispatch, repositories and MariaDB. Logging is enabled through test configuration.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 136
+      },
+      "case": "clientSaveEditPersistsCheckedAndUncheckedGlobalCheckbox",
+      "layer": "php_db",
+      "assertions": "POST client/saveEdit/1 starts from the synthetic client with isGlobal=0. The request sends the rendered checkbox value isglobal=on. The route returns OK and independent SQL sees 1. A second successful POST omits isglobal and independent SQL sees 0. The separate post-merge DB case verifies the other edited fields and preservation of unrelated rows.",
+      "mocking": "Synthetic fixture and real Web dispatch, repositories and MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
       ]
     }
   ],
@@ -126798,7 +126924,7 @@
       "run_id": null,
       "locator": {
         "path": "app/modules/web/Mvc/Controller/ItemTrait.php",
-        "line": 179
+        "line": 162
       },
       "detail": "The GET delegates selection parsing to analyzeArray and passes its result to the form. It has no account-selection validation branch or business error envelope.",
       "assertion_status": "scope_reviewed"
@@ -130279,6 +130405,438 @@
       "case_titles": [
         "New Group Save rejects duplicate member IDs and preserves groups and memberships"
       ]
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 148
+      },
+      "detail": "The POST through the Web bootstrap asserts HTTP 200 and the exact OK envelope with description Client updated and null data.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 148
+      },
+      "detail": "The case passed in the combined ClientTest and VaultMetadataBoundaryTest run before the concurrent merge.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-MERGE-BLOCKED",
+      "type": "local_test_execution",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-HTTP-MERGE-BLOCKED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 148
+      },
+      "detail": "The later filtered rerun aborted before test discovery because the shared fixture contained merge conflict markers.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 167
+      },
+      "detail": "The POST sends a blank name through the production ClientForm and asserts HTTP 400 and the exact ERROR envelope with description A client name needed and null data.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 167
+      },
+      "detail": "The case passed in the combined ClientTest and VaultMetadataBoundaryTest run before the concurrent merge.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-MERGE-BLOCKED",
+      "type": "local_test_execution",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-HTTP-MERGE-BLOCKED",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 167
+      },
+      "detail": "The later filtered rerun aborted before test discovery because the shared fixture contained merge conflict markers.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "After HTTP 200 OK, SQL verifies the fixture client name, description and normalized hash, the submitted custom field, and preservation of other clients and custom-field rows. Successful Web changes to the global flag are outside this case.",
+      "assertion_status": "partial"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "After the real HTTP 400 missing-name rejection, independent SQL snapshots compare all Client and CustomFieldData rows and matching edit.client events for strict equality.",
+      "assertion_status": "partial"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-AUDIT-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "With edit.client logging enabled, SQL checks that one row was appended, earlier matches are unchanged, and the new INFO event identifies administrator 1, login admin and target client 1.",
+      "assertion_status": "partial"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP-SOURCE-POST-MERGE",
+      "type": "source_inspection",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 148
+      },
+      "detail": "The POST through the Web bootstrap asserts HTTP 200 and the exact OK envelope with description Client updated and null data.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-SUCCESS-PHP-HTTP",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 148
+      },
+      "detail": "The mapped case passed on the merged checkout. The POST through the Web bootstrap asserts HTTP 200 and the exact OK envelope with description Client updated and null data.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-SOURCE-POST-MERGE",
+      "type": "source_inspection",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 167
+      },
+      "detail": "The POST sends a blank name through the production ClientForm and asserts HTTP 400 and the exact ERROR envelope with description A client name needed and null data.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-REJECTION-PHP-HTTP",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-CLIENTTEST-PHP-SAVEEDITREJECTSMISSINGCLIENTNAME",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+        "line": 167
+      },
+      "detail": "The mapped case passed on the merged checkout. The POST sends a blank name through the production ClientForm and asserts HTTP 400 and the exact ERROR envelope with description A client name needed and null data.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-SOURCE-POST-MERGE",
+      "type": "source_inspection",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "After the real HTTP 400 missing-name rejection, independent SQL snapshots compare all Client and CustomFieldData rows and matching edit.client events for strict equality.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-DB-POST-MERGE-PRESERVATION-PHP-DB",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-DB-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "The mapped case passed on the merged checkout. After the real HTTP 400 missing-name rejection, independent SQL snapshots compare all Client and CustomFieldData rows and matching edit.client events for strict equality.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-PRESERVATION-PHP-DB",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "The mapped case passed on the merged checkout. After the real HTTP 400 missing-name rejection, independent SQL snapshots compare all Client and CustomFieldData rows and matching edit.client events for strict equality.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-AUDIT-PHP-DB-SOURCE-POST-MERGE",
+      "type": "source_inspection",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "With edit.client logging enabled, SQL checks that one row was appended, earlier matches are unchanged, and the new INFO event identifies administrator 1, login admin and target client 1.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-DB-POST-MERGE-AUDIT-PHP-DB",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-DB-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "The mapped case passed on the merged checkout. With edit.client logging enabled, SQL checks that one row was appended, earlier matches are unchanged, and the new INFO event identifies administrator 1, login admin and target client 1.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-AUDIT-PHP-DB",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "The mapped case passed on the merged checkout. With edit.client logging enabled, SQL checks that one row was appended, earlier matches are unchanged, and the new INFO event identifies administrator 1, login admin and target client 1.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB-SOURCE-POST-MERGE",
+      "type": "source_inspection",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "After HTTP 200 OK, SQL verifies the fixture client name, description and normalized hash, the submitted custom field, and preservation of other clients and custom-field rows. Successful Web changes to the global flag are outside this case.",
+      "assertion_status": "partial"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-DB-POST-MERGE-PERSISTENCE-PHP-DB",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-DB-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "The mapped case passed on the merged checkout. After HTTP 200 OK, SQL verifies the fixture client name, description and normalized hash, the submitted custom field, and preservation of other clients and custom-field rows. Successful Web changes to the global flag are outside this case.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE-PERSISTENCE-PHP-DB",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 62
+      },
+      "detail": "The mapped case passed on the merged checkout. After HTTP 200 OK, SQL verifies the fixture client name, description and normalized hash, the submitted custom field, and preservation of other clients and custom-field rows. Successful Web changes to the global flag are outside this case.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-GLOBAL-SOURCE",
+      "type": "source_inspection",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 136
+      },
+      "run_id": null,
+      "detail": "POST client/saveEdit/1 starts from the synthetic client with isGlobal=0. The request sends the rendered checkbox value isglobal=on. The route returns OK and independent SQL sees 1. A second successful POST omits isglobal and independent SQL sees 0. The separate post-merge DB case verifies the other edited fields and preservation of unrelated rows.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-GLOBAL-RED",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 136
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-GLOBAL-RED",
+      "detail": "Before the mapping change, the checked submission returned OK and the SQL readback produced an empty string after casting the unset flag. The expected value was 1. PHPUnit reported 1 test, 7 assertions and 1 failure.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-GLOBAL-BOOLEAN",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 136
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-GLOBAL-BOOLEAN",
+      "detail": "The intermediate mapping passed a boolean to the integer model field. The checked submission returned HTTP 500. PHPUnit reported 1 test, 2 assertions and 1 failure.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-GLOBAL-GREEN",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 136
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-GLOBAL-GREEN",
+      "detail": "The integer mapping passed the checked and unchecked SQL readbacks. PHPUnit reported 1 test and 13 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-GLOBAL-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVEEDIT-GLOBAL",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 136
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-GLOBAL-REGRESSION",
+      "detail": "The complete selected DB, repository and HTTP suites passed, including the shared Client create form. PHPUnit reported 65 tests and 599 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -131583,62 +132141,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "Reviewed literal route calls, provider cases and asserted response helpers for client/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
       "description": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent lookup checks name, description, global flag and recomputed normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveEdit. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits edit.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -140084,6 +140592,20 @@
           "line": 1953
         }
       ]
+    },
+    {
+      "id": "REC-UI-ADM-USER-EDIT",
+      "interaction_ids": [
+        "UI-ADM-USER-EDIT"
+      ],
+      "classification": "normalized",
+      "detail": "The merged inventory gives User Edit its own row. The existing user/edit and user/saveEdit bindings are assigned to it with their existing requirement IDs and execution evidence.",
+      "sources": [
+        {
+          "path": "docs/agents/ui-interaction-inventory.md",
+          "line": 187
+        }
+      ]
     }
   ],
   "runs": [
@@ -144589,6 +145111,136 @@
       "artifact_sha256": "ea36a764ab39e6a77839c8f004f38a565e0fc23e21c6f59cbf8a0b89ae468219",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Fw1Wcy-20261205T154325Z/junit.xml",
       "case_artifact_sha256": "6ce8e52398ef187b6575262d1e11f18684d336b4e928ff5b758905a6877b1d05"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Client/ClientTest.php tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "41 tests, 336 assertions and 41 PHPUnit notices. Executed against the uncommitted ClientTest changes at the recorded HEAD before a concurrent merge changed the checkout.",
+      "artifact": null,
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-HTTP-MERGE-BLOCKED",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices --filter 'saveEdit' tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+      "status": "blocked",
+      "exit_code": 255,
+      "counts": null,
+      "notes": "The later attempt ran during an unrelated merge. PHPUnit aborted at tests/SP/IntegrationTestCase.php:233 on a conflict marker before executing any case.",
+      "artifact": null,
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-DB-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "No syntax errors detected. No MariaDB-backed case executed.",
+      "artifact": null,
+      "commit": "e28560cf495749fa9239c750a6fd407b95078e40"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-DB-POST-MERGE",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter clientSaveEditPreservesRejectedStateAndPersistsAcceptedChangesAndAudit tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "1 test, 21 assertions. Ran against the post-merge working tree using a disposable MariaDB 10.3 fixture seeded with the checkout schema and synthetic PHPUnit data. The fixture was removed afterward.",
+      "artifact": null,
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-REGRESSION-POST-MERGE",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Infrastructure/Client/Repositories/ClientDbTest.php tests/SP/Modules/Web/Controllers/Client/ClientTest.php tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "64 tests, 586 assertions. Ran against the post-merge working tree using a disposable MariaDB 10.3 fixture seeded with the checkout schema and synthetic PHPUnit data. The fixture was removed afterward.",
+      "artifact": null,
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-GLOBAL-RED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter clientSaveEditPersistsCheckedAndUncheckedGlobalCheckbox tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Before the mapping change, the checked submission returned OK and the SQL readback produced an empty string after casting the unset flag. The expected value was 1. PHPUnit reported 1 test, 7 assertions and 1 failure. Executed on the working tree at the recorded HEAD with an isolated synthetic MariaDB 10.3 fixture, removed after verification.",
+      "artifact": null,
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-GLOBAL-BOOLEAN",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter clientSaveEditPersistsCheckedAndUncheckedGlobalCheckbox tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The intermediate mapping passed a boolean to the integer model field. The checked submission returned HTTP 500. PHPUnit reported 1 test, 2 assertions and 1 failure. Executed on the working tree at the recorded HEAD with an isolated synthetic MariaDB 10.3 fixture, removed after verification.",
+      "artifact": null,
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-GLOBAL-GREEN",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter clientSaveEditPersistsCheckedAndUncheckedGlobalCheckbox tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The integer mapping passed the checked and unchecked SQL readbacks. PHPUnit reported 1 test and 13 assertions. Executed on the working tree at the recorded HEAD with an isolated synthetic MariaDB 10.3 fixture, removed after verification.",
+      "artifact": null,
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-GLOBAL-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Infrastructure/Client/Repositories/ClientDbTest.php tests/SP/Modules/Web/Controllers/Client/ClientTest.php tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 65,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The complete selected DB, repository and HTTP suites passed, including the shared Client create form. PHPUnit reported 65 tests and 599 assertions. Executed on the working tree at the recorded HEAD with an isolated synthetic MariaDB 10.3 fixture, removed after verification.",
+      "artifact": null,
+      "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
     }
   ],
   "unmapped_routes": [

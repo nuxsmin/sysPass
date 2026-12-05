@@ -77,7 +77,7 @@ final class ClientForm extends FormBase implements FormInterface
                 'id' => $this->itemId,
                 'name' => $this->request->analyzeString('name'),
                 'description' => $this->request->analyzeString('description'),
-                'isglobal' => $this->request->analyzeBool('isglobal', false)
+                'isGlobal' => (int)$this->request->analyzeBool('isglobal', false)
 
             ]
         );

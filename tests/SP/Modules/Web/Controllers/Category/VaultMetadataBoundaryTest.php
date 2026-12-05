@@ -65,7 +65,7 @@ use function DI\factory;
  * - Anonymous & incomplete-session rejection across all routes
  * - Real Acl gating (including CUSTOMFIELD_VIEW_PASS checking isAccViewPass without isAdminApp)
  * - Category\DeleteController & Client\DeleteController lacking try/catch -> SPException returns HTTP 500
- * - ClientForm dropping 'isglobal' because Client model keys on 'isGlobal'
+ * - ClientForm maps the submitted Global checkbox to the Client model
  * - UpdateCustomFieldUseCase calling changeModule() (delete + create) on moduleId change
  * - Notification\DeleteController missing NOTIFICATION_DELETE ACL check (blank ProfileData succeeds)
  */
@@ -256,7 +256,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function clientFormDropsIsglobalBecauseModelKeysOnIsGlobalAndAllMetadataIgnoreDemoMode(): void
+    public function clientFormMapsGlobalCheckboxAndMetadataCreateIgnoresDemoMode(): void
     {
         /** @var Client|null $createdClient */
         $createdClient = null;
@@ -283,8 +283,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertSame('OK', $clientJson['status'] ?? null);
         self::assertSame('Client added', $clientJson['description'] ?? null);
         self::assertNotNull($createdClient);
-        // 'isglobal' goes into outer Model::$properties, leaving Client::$isGlobal null
-        self::assertNull($createdClient->getIsGlobal());
+        self::assertSame(1, $createdClient->getIsGlobal());
 
         /** @var Category|null $createdCategory */
         $createdCategory = null;

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace SP\Modules\Web\Controllers\Client;
 
+use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
@@ -159,6 +160,26 @@ class ClientTest extends IntegrationTestCase
         IntegrationTestCase::runApp($container);
 
         $this->expectOutputString('{"status":"OK","description":"Client updated","data":null}');
+        self::assertSame(200, $container->get(Response::class)->code());
+    }
+
+    #[Test]
+    public function saveEditRejectsMissingClientName(): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest(
+                'post',
+                'index.php',
+                ['r' => 'client/saveEdit/100'],
+                ['name' => '', 'description' => 'Rejected edit'],
+                [],
+                ['HTTP_ACCEPT' => 'application/json']
+            )
+        );
+
+        $this->expectOutputString('{"status":"ERROR","description":"A client name needed","data":null}');
+        self::runApp($container);
+        self::assertSame(400, $container->get(Response::class)->code());
     }
 
     /**

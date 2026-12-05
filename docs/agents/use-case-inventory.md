@@ -432,6 +432,8 @@ Both contexts provide CRUD/search through Web and API. Current implementation is
 | APP-CLIENT-DELETE | Delete a Client | Admin; W + API (`client/delete`) | Apply the Client deletion target; cover references, denied access, missing Client and atomic custom-field cleanup. |
 | APP-CLIENT-DELETE-BATCH | Delete selected Clients | Admin; W | Apply the Client deletion target; cover empty and duplicate selections, missing, unauthorized and referenced Clients, and atomic cleanup; `Client/DeleteController.php` |
 
+On Web Client create and edit, the shared form maps the submitted `isglobal` checkbox to the Client model's integer `isGlobal` field. A checked box saves `1`. Omitting the checkbox saves `0`, including when clearing a previously checked box. The earlier metadata audit records the behavior before this fix. The edit test verifies both transitions with independent SQL reads. [VaultMetadataDbIntegrationTest.php](../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php)
+
 ### User preferences
 
 User, User Group, and User Profile CRUD/password reset are listed in section A; the composite access-management page is a supporting render operation, not a separate business intent.

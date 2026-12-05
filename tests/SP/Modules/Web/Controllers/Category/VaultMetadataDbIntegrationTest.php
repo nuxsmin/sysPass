@@ -48,7 +48,6 @@ use function SP\Tests\getDbHandler;
 /**
  * DB-backed HTTP characterization tests for Category, Client, Tag, CustomField, and ItemTrait:
  * - Hash=null duplicate-check bypass (`Client` persists normalized duplicate; `Category`/`Tag` hit DB `uk_*_01` -> HTTP 500 JSON; legacy fixture `Category` id=1 has MD5 hash so `'W.e.b'` persists before `'W_e_b'` collides)
- * - `ClientForm` reading `isglobal` instead of `isGlobal` (failing to persist `Client.isGlobal`)
  * - Missing try/catch on `Category\DeleteController` & `Client\DeleteController` returning HTTP 500 JSON on FK/not-found
  * - `Category\DeleteController` / `Client\DeleteController` batch delete with missing ID succeeds (`affectedNumRows > 0`)
  * - `Tag\DeleteController` succeeding on in-use tag via `AccountToTag` `ON DELETE CASCADE`
@@ -58,6 +57,97 @@ use function SP\Tests\getDbHandler;
 #[Group('integration')]
 final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
 {
+    #[Test]
+    public function clientSaveEditPreservesRejectedStateAndPersistsAcceptedChangesAndAudit(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic client field', ?, 1, 0)"
+        );
+        $definition->execute([AclActionsInterface::CLIENT]);
+        $definitionId = (int)$pdo->lastInsertId();
+        $field = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, 1, ?, ?)');
+        $field->execute([AclActionsInterface::CLIENT, $definitionId, 'Original client field']);
+
+        [$overrides] = $this->metadataWriteContext('edit.client');
+        $readClients = static fn(): array => $pdo->query('SELECT * FROM Client ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readFields = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.client' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $clientsBefore = $readClients();
+        $fieldsBefore = $readFields();
+        $eventsBefore = $readEvents();
+        $fields = ['description' => 'Updated client description', 'customfield' => [$definitionId => 'Updated client field']];
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+
+        $rejected = $this->dispatch('post', 'client/saveEdit/1', [], ['name' => ''] + $fields, $overrides, $server);
+        self::assertSame(400, $rejected['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'A client name needed', 'data' => null],
+            $this->decodeJson($rejected['body'])
+        );
+        self::assertSame($clientsBefore, $readClients());
+        self::assertSame($fieldsBefore, $readFields());
+        self::assertSame($eventsBefore, $readEvents());
+
+        $accepted = $this->dispatch(
+            'post',
+            'client/saveEdit/1',
+            [],
+            ['name' => 'Synthetic Client Edit'] + $fields,
+            $overrides,
+            $server
+        );
+        self::assertSame(200, $accepted['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Client updated', 'data' => null],
+            $this->decodeJson($accepted['body'])
+        );
+        $clientsAfter = $readClients();
+        self::assertSame('Synthetic Client Edit', $clientsAfter[1]['name']);
+        self::assertSame('Updated client description', $clientsAfter[1]['description']);
+        self::assertSame(sha1('syntheticclientedit'), $clientsAfter[1]['hash']);
+        unset($clientsBefore[1], $clientsAfter[1]);
+        self::assertSame($clientsBefore, $clientsAfter);
+        foreach ($fieldsBefore as &$storedField) {
+            if ((int)$storedField['definitionId'] === $definitionId) {
+                $storedField['data'] = 'Updated client field';
+            }
+        }
+        unset($storedField);
+        self::assertSame($fieldsBefore, $readFields());
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('edit.client', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Client updated' . PHP_EOL . 'Client: 1', $event['description']);
+    }
+
+    #[Test]
+    public function clientSaveEditPersistsCheckedAndUncheckedGlobalCheckbox(): void
+    {
+        $readGlobal = fn(): string => (string)$this->fetchValue('SELECT isGlobal FROM Client WHERE id = 1');
+        self::assertSame('0', $readGlobal());
+        $fields = ['name' => 'Google', 'description' => 'Synthetic client description'];
+
+        $checked = $this->dispatch('post', 'client/saveEdit/1', [], $fields + ['isglobal' => 'on']);
+        $this->assertJsonOk($checked, 'Client updated');
+        self::assertSame('1', $readGlobal(), 'A checked Global checkbox must be persisted');
+
+        $unchecked = $this->dispatch('post', 'client/saveEdit/1', [], $fields);
+        $this->assertJsonOk($unchecked, 'Client updated');
+        self::assertSame('0', $readGlobal(), 'An omitted Global checkbox must clear the stored flag');
+    }
+
     #[Test]
     public function categoryDeletePersistsScopedAuditAndPreservesRejectedRows(): void
     {
@@ -93,7 +183,7 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
             $field->execute([$moduleId, $id, $definitionId, 'synthetic-field']);
         }
 
-        [$overrides, $unprivileged] = $this->metadataDeletionContext($rowAction, $bulkAction);
+        [$overrides, $unprivileged] = $this->metadataWriteContext($rowAction, $bulkAction);
 
         $auditQuery = $pdo->prepare('SELECT id, action, userId, login, level, description FROM EventLog WHERE action IN (?, ?) ORDER BY id');
         $audit = static function () use ($auditQuery, $rowAction, $bulkAction): array {
@@ -255,7 +345,7 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
     ): void {
         $rowAction = 'delete.' . $route;
         $selectionAction = $rowAction . '.selection';
-        [$overrides, $unprivileged] = $this->metadataDeletionContext($rowAction, $selectionAction);
+        [$overrides, $unprivileged] = $this->metadataWriteContext($rowAction, $selectionAction);
         $anonymous = self::createConfiguredStub(SessionContext::class, ['getUserData' => new UserDto()]);
         $incomplete = self::createConfiguredStub(SessionContext::class, [
             'isLoggedIn' => true,
@@ -338,11 +428,11 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
         }
     }
 
-    private function metadataDeletionContext(string $rowAction, string $bulkAction): array
+    private function metadataWriteContext(string ...$actions): array
     {
         $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
             'isLogEnabled' => true,
-            'getLogEvents' => array_values(array_unique([$rowAction, $bulkAction])),
+            'getLogEvents' => array_values(array_unique($actions)),
         ]));
         $configFile = $this->createStub(ConfigFileService::class);
         $configFile->method('getConfigData')->willReturn($config);
@@ -375,11 +465,10 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
     {
         $pdo = getDbHandler()->getConnection();
 
-        // 1. Client has non-unique KEY uk_Client_01 (hash) and ClientForm reads 'isglobal' instead of 'isGlobal'
+        // 1. Client has non-unique KEY uk_Client_01 (hash).
         $dupClient = $this->dispatch('post', 'client/saveCreate', [], [
             'name' => 'G.o.o.g.l.e',
             'description' => 'Normalized collision with Google (id=1)',
-            'isGlobal' => 1,
         ]);
 
         $this->assertJsonOk($dupClient, 'Client added');
@@ -388,8 +477,8 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
             (int)$pdo->query("SELECT COUNT(*) FROM Client WHERE name IN ('Google', 'G.o.o.g.l.e')")->fetchColumn()
         );
         self::assertSame(
-            0,
-            (int)$this->fetchValue("SELECT isGlobal FROM Client WHERE name = 'G.o.o.g.l.e'")
+            '0',
+            (string)$this->fetchValue("SELECT isGlobal FROM Client WHERE name = 'G.o.o.g.l.e'")
         );
 
         // 2. Fixture Category id=1 ('Web') stores a legacy 32-char MD5 hash, whereas makeItemHash() computes 40-char SHA-1.

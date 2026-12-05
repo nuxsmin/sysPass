@@ -58,19 +58,6 @@ Compare independent state before and after server rejection, including unintende
 - Blockers — —
 - Acceptance — Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.authToken, refresh.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for client/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
-- Traceability — REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Client/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for customField/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -664,18 +651,18 @@ The selected HTTP provider case covers anonymous and incomplete sessions. The ex
 - Blockers — —
 - Acceptance — The selected HTTP provider case covers anonymous and incomplete sessions. The existing database case substitutes the action ACL result. Verify real-profile denial and request token enforcement for this route. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for client/saveEdit
+### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for client/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
 
-Assert the response contract and action-specific observable result. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.
+Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
-- Traceability — REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/Client/ClientTest.php
+- Traceability — REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Client/EditController.php, app/modules/web/Controllers/Client/SaveEditController.php, app/modules/web/themes/material-blue/views/itemshow/client.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php
 - Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for customField/saveCreate
 
@@ -1905,7 +1892,7 @@ Reviewed WIRING/WRITE and other committed browser specs for client/saveEdit in t
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
 - Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Client/SaveEditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/Client/EditController.php, app/modules/web/Controllers/Client/SaveEditController.php, app/modules/web/themes/material-blue/views/itemshow/client.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for client/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
@@ -1918,7 +1905,7 @@ Reviewed WIRING/WRITE and other committed browser specs for client/saveEdit in t
 - Category and status — `add_ui_wiring_test`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
 - Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Client/SaveEditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/Client/EditController.php, app/modules/web/Controllers/Client/SaveEditController.php, app/modules/web/themes/material-blue/views/itemshow/client.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for client/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
@@ -2587,7 +2574,7 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Category and status — `add_ui_write_test`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
 - Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Client/SaveEditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/Client/EditController.php, app/modules/web/Controllers/Client/SaveEditController.php, app/modules/web/themes/material-blue/views/itemshow/client.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for client/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
@@ -2763,19 +2750,6 @@ Metadata-only edit preserves key material. Scope change and explicit refresh ver
 - Sources — app/modules/web/Controllers/AuthToken/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
 - Blockers — —
 - Acceptance — Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for client/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent lookup checks name, description, global flag and recomputed normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
-- Traceability — REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Client/SaveEditController.php, public/js/app-actions.js, tests/SP/Infrastructure/Client/Repositories/ClientDbTest.php
-- Blockers — —
-- Acceptance — Independent lookup checks name, description, global flag and recomputed normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-CUSTOMFIELD-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for customField/saveEdit
 
@@ -3367,19 +3341,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Sources — app/modules/web/Controllers/UserProfile/EditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for client/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for client/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
-- Traceability — REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for client/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for customField/saveCreate
 

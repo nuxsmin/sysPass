@@ -253,64 +253,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit, preservation for client/saveEdit",
-    "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CLIENT-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CLIENT-SAVEEDIT-AUDIT",
-      "SCN-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB",
-      "REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB",
-      "GAP-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-PRESERVATION-PHP-DB-2"
-    ],
-    "missing": "Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Client/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveEdit. No independent database read verifies the required preservation for this action in the identified cases.",
-      "The action or invoked use case emits edit.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
     "title": "Audit, persistence, preservation for customField/saveCreate",
@@ -2457,7 +2399,7 @@
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
+      "UI-ADM-USER-EDIT"
     ],
     "binding_ids": [
       "UI-ADM-ACCESS-SAVE-B-USER-EDIT"
@@ -2889,8 +2831,8 @@
   {
     "id": "TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for client/saveEdit",
-    "description": "Assert the response contract and action-specific observable result. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
+    "title": "Authorization for client/saveEdit",
+    "description": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -2903,40 +2845,35 @@
       "ACT-POST-CLIENT-SAVEEDIT"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION",
-      "SCN-ACT-POST-CLIENT-SAVEEDIT-SUCCESS"
+      "SCN-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP"
+      "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP",
       "GAP-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
     ],
     "existing_evidence": [
       "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
-      "EV-TEST-CLIENTTEST-PHP-SAVEEDIT",
-      "EV-TEST-CLIENTTEST-PHP-SAVEEDIT-CURRENT"
+      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
     ],
-    "missing": "Assert the response contract and action-specific observable result. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
+    "missing": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
     "module": "administration",
     "production_files": [
+      "app/modules/web/Controllers/Client/EditController.php",
       "app/modules/web/Controllers/Client/SaveEditController.php",
+      "app/modules/web/themes/material-blue/views/itemshow/client.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/Client/ClientTest.php"
+      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php"
     ],
     "fixtures": [],
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
       "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
@@ -4918,7 +4855,7 @@
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
+      "UI-ADM-USER-EDIT"
     ],
     "binding_ids": [
       "UI-ADM-ACCESS-SAVE-B-USER-EDIT"
@@ -4972,7 +4909,7 @@
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
+      "UI-ADM-USER-EDIT"
     ],
     "binding_ids": [
       "UI-ADM-ACCESS-SAVE-B-USER-EDIT"
@@ -7806,7 +7743,9 @@
     "testing_layer": "browser_wiring",
     "module": "administration",
     "production_files": [
+      "app/modules/web/Controllers/Client/EditController.php",
       "app/modules/web/Controllers/Client/SaveEditController.php",
+      "app/modules/web/themes/material-blue/views/itemshow/client.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -7856,7 +7795,9 @@
     "testing_layer": "browser_wiring",
     "module": "administration",
     "production_files": [
+      "app/modules/web/Controllers/Client/EditController.php",
       "app/modules/web/Controllers/Client/SaveEditController.php",
+      "app/modules/web/themes/material-blue/views/itemshow/client.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -10438,7 +10379,9 @@
     "testing_layer": "browser_write",
     "module": "administration",
     "production_files": [
+      "app/modules/web/Controllers/Client/EditController.php",
       "app/modules/web/Controllers/Client/SaveEditController.php",
+      "app/modules/web/themes/material-blue/views/itemshow/client.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -11116,58 +11059,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence for client/saveEdit",
-    "description": "Independent lookup checks name, description, global flag and recomputed normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CLIENT-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-CLIENTDBTEST-PHP-UPDATECHANGESTHECLIENTANDRECOMPUTESTHEHASH",
-      "EV-AUDITED-TEST-CLIENTDBTEST-PHP-UPDATECHANGESTHECLIENTANDRECOMPUTESTHEHASH-RUN"
-    ],
-    "missing": "Independent lookup checks name, description, global flag and recomputed normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Client/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Infrastructure/Client/Repositories/ClientDbTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Independent lookup checks name, description, global flag and recomputed normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -13052,7 +12943,7 @@
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
+      "UI-ADM-USER-EDIT"
     ],
     "binding_ids": [
       "UI-ADM-ACCESS-SAVE-B-USER-EDIT"
@@ -13432,54 +13323,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Rejection for client/saveEdit",
-    "description": "Reviewed literal route calls, provider cases and asserted response helpers for client/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CLIENT-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CLIENT-SAVEEDIT-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVEEDIT-REJECTION-PHP-HTTP-2"
-    ],
-    "missing": "Reviewed literal route calls, provider cases and asserted response helpers for client/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Client/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed literal route calls, provider cases and asserted response helpers for client/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
