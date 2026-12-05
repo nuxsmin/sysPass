@@ -61,19 +61,129 @@ async function openCategoryEdit({ page, session }: SessionPage, tracker: ActionT
   return { initialName, suffix, grid, tabIndex, id, form, saveRoute, security };
 }
 
-async function readCategoryFields(page: SessionPage['page'], sk: string, id: string, name: string) {
+async function readCategoryRows(page: SessionPage['page'], sk: string, name: string) {
   const read = await page.request.get('/index.php', {
     params: { r: 'category/search', sk, isAjax: '1', search: name },
   });
   expect(read.status()).toBe(200);
   const readback = await read.json();
   expect(readback.status).toBe('OK');
-  return page.evaluate(({ html, itemId }) => {
+  return page.evaluate((html: string) => {
     const parsed = new DOMParser().parseFromString(html, 'text/html');
-    const fields = parsed.querySelectorAll(`tr[data-item-id="${itemId}"] td.cell-data`);
-    return Array.from(fields, (cell) => cell.textContent?.trim());
-  }, { html: readback.data.html as string, itemId: id });
+    return Array.from(parsed.querySelectorAll('tr[data-item-id]'), (row) => ({
+      id: row.getAttribute('data-item-id'),
+      fields: Array.from(row.querySelectorAll('td.cell-data'), (cell) => cell.textContent?.trim()),
+    }));
+  }, readback.data.html);
 }
+
+async function readCategoryFields(page: SessionPage['page'], sk: string, id: string, name: string) {
+  return (await readCategoryRows(page, sk, name)).find((row) => row.id === id)?.fields;
+}
+
+test('New Category Save creates a category and rejects a duplicate without changing it', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const name = `Synthetic Category ${randomUUID().slice(0, 8)}`;
+  const description = 'Synthetic admin category description';
+  const rejectedDescription = 'Rejected duplicate category description';
+  const saveRoute = 'category/saveCreate';
+  const isSave = (request: Request) =>
+    request.method() === 'POST' && parseActionRoute(request.url()) === saveRoute;
+  const isRefresh = (request: Request) =>
+    request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index';
+  let saves = 0;
+  let refreshes = 0;
+  const recordRequest = (request: Request) => {
+    if (isSave(request)) saves++;
+    if (isRefresh(request)) refreshes++;
+  };
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const sk = await page.evaluate(() => String((0, eval)('sysPassApp').sk.get()));
+    const grid = page.locator('#data-table-tblCategories');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const panelId = await panel.getAttribute('id');
+    const tabIndex = await panel.getAttribute('data-tab-index');
+    expect(tabIndex).toBeTruthy();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
+    expect(await readCategoryRows(page, sk, name)).toEqual([]);
+
+    const form = page.locator('#frmCategories');
+    const save = page.locator('button[form="frmCategories"]');
+    const openCreate = async (value: string) => {
+      const [opened] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET' && parseActionRoute(response.url()) === 'category/create'),
+        panel.locator('[data-onclick="appMgmt/show"][data-action-route="category/create"]').click(),
+      ]);
+      expect(opened.status()).toBe(200);
+      expect((await opened.json()).status).toBe('OK');
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', saveRoute);
+      await expect(save).toBeEnabled();
+      await form.locator('[name="name"]').fill(name);
+      await form.locator('[name="description"]').fill(value);
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+    };
+
+    await openCreate(description);
+    page.on('request', recordRequest);
+    const [saved, refreshed] = await Promise.all([
+      page.waitForResponse((response) => isSave(response.request())),
+      page.waitForResponse((response) => isRefresh(response.request())),
+      save.click(),
+    ]);
+    const payload = new URLSearchParams(saved.request().postData() ?? '');
+    expect(payload.getAll('name')).toEqual([name]);
+    expect(payload.getAll('description')).toEqual([description]);
+    expect(payload.getAll('isAjax')).toEqual(['1']);
+    expect(Boolean(saved.request().headers()['x-csrf'])).toBe(true);
+    expect(saved.status()).toBe(200);
+    const result = await saved.json();
+    expect(result).toEqual({ status: 'OK', description: 'Category added', data: null });
+    await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+    await expect(form).toBeHidden();
+    expect(refreshed.status()).toBe(200);
+    expect(new URL(refreshed.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+    const row = grid.locator('tr[data-item-id]').filter({ hasText: name });
+    await expect(row.locator('td.cell-data')).toHaveText([name, description]);
+    const id = await row.getAttribute('data-item-id');
+    expect(id).toMatch(/^\d+$/);
+    const persisted = await readCategoryRows(page, sk, name);
+    expect(persisted).toEqual([{ id, fields: [name, description] }]);
+    expect(saves).toBe(1);
+    expect(refreshes).toBe(1);
+
+    await openCreate(rejectedDescription);
+    const submittedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse((response) => isSave(response.request())),
+      save.click(),
+    ]);
+    const rejectedPayload = new URLSearchParams(rejected.request().postData() ?? '');
+    expect(rejectedPayload.getAll('name')).toEqual([name]);
+    expect(rejectedPayload.getAll('description')).toEqual([rejectedDescription]);
+    expect(rejected.status()).toBe(400);
+    const error = await rejected.json();
+    expect(error).toEqual({ status: 'ERROR', description: 'Duplicated category', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(error.description);
+    await tracker.waitForQuiet(submittedAt);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(form.locator('[name="name"]')).toHaveValue(name);
+    await expect(form.locator('[name="description"]')).toHaveValue(rejectedDescription);
+    await expect(save).toBeEnabled();
+    expect(saves).toBe(2);
+    expect(refreshes).toBe(1);
+    expect(await readCategoryRows(page, sk, name)).toEqual(persisted);
+  } finally {
+    page.off('request', recordRequest);
+    tracker.dispose();
+  }
+});
 
 test('Category Save refreshes the active tab and persists the edited fields', async ({ sessionPage }) => {
   const { page, context } = sessionPage;

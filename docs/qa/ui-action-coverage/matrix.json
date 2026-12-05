@@ -46085,16 +46085,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "EV-ADMIN-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -46102,16 +46105,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "EV-ADMIN-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -46119,16 +46125,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-ADMIN-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "EV-ADMIN-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -64471,6 +64480,25 @@
         "REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 84
+      },
+      "case": "New Category Save creates a category and rejects a duplicate without changing it",
+      "layer": "browser_write",
+      "assertions": "The rendered admin New Category control opens the form with GET category/create. Save sends a single POST category/saveCreate with the submitted name and description, Ajax marker, and CSRF header. HTTP 200 OK produces the success toast, closes the form, and refreshes the Categories tab with the new row. Submitting the same category name again through the rendered Save sends a single POST with a different description. The real HTTP 400 duplicate response produces an error toast, preserves the open form and its values, enables Save, and produces no success toast or additional tab refresh. Separate authorized category/search requests find no matching row before creation, exactly one row with the saved ID, name and description afterward, and the same row after the server rejects the duplicate.",
+      "mocking": "Seeded administrator session and disposable synthetic category. Both submits and the independent reads use the live Web server.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Reporting-only WRITE, categoryEdit.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -132969,6 +132997,114 @@
       "run_id": "RUN-CATEGORY-SAVECREATE-DB",
       "detail": "The exact routed collision case passed with 43 assertions against disposable MariaDB 10.3.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 134
+      },
+      "run_id": null,
+      "detail": "The rendered admin New Category control opens the form with GET category/create. Save sends a single POST category/saveCreate with the submitted name and description, Ajax marker, and CSRF header. HTTP 200 OK produces the success toast, closes the form, and refreshes the Categories tab with the new row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 134
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-SAVECREATE",
+      "detail": "Retained JUnit reports the exact case passed in the successful reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Category Save creates a category and rejects a duplicate without changing it"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 162
+      },
+      "run_id": null,
+      "detail": "Submitting the same category name again through the rendered Save sends a single POST with a different description. The real HTTP 400 duplicate response produces an error toast, preserves the open form and its values, enables Save, and produces no success toast or additional tab refresh.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 162
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-SAVECREATE",
+      "detail": "Retained JUnit reports the exact case passed in the successful reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Category Save creates a category and rejects a duplicate without changing it"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE",
+      "type": "source_inspection",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 155
+      },
+      "run_id": null,
+      "detail": "Separate authorized category/search requests find no matching row before creation, exactly one row with the saved ID, name and description afterward, and the same row after the server rejects the duplicate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 155
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-SAVECREATE",
+      "detail": "Retained JUnit reports the exact case passed in the successful reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Category Save creates a category and rejects a duplicate without changing it"
+      ]
     }
   ],
   "gaps": [
@@ -138329,36 +138465,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/saveCreate in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for category/saveCreate in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -147304,6 +147410,59 @@
       "artifact": null,
       "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
       "notes": "25 test(s) and 360 assertions passed at the recorded HEAD with the working-tree test change. The checkout schema and synthetic fixtures ran on disposable MariaDB 10.3. The session stopped the auto-remove container after testing."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CATEGORY-SAVECREATE-LOCATOR-FAILURE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The create case timed out because the Save locator required an explicit type attribute that the rendered button omits. Both edit cases passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.nfkiPL-20261205T210157Z/run-summary.json",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "external_run_id": "sp-ui-smoke.nfkiPL-20261205T210157Z",
+      "artifact_sha256": "c43d05e8d37e0ad65aa98b7398b3a49b0206f50f9cf619fb874f99339e3798e5"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CATEGORY-SAVECREATE-FIXTURE-FAILURE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The Save locator dispatched the request, but the form truncated the synthetic description at its 50-character limit. Both edit cases passed. The retained failure JUnit is malformed, so this run uses the summary as its artifact.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.cnjtxm-20261205T210341Z/run-summary.json",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "external_run_id": "sp-ui-smoke.cnjtxm-20261205T210341Z",
+      "artifact_sha256": "5695afc9b5f0d96ff75d37a8756a12ac6214f670e9ced7f9735657f4ce533260"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CATEGORY-SAVECREATE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All three browser cases and 356 harness tests passed after correcting the locator and fixture text. The summary classifies this as a partial reporting-only WRITE selection. No Playwright retries ran.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Z2Yagu-20261205T210508Z/run-summary.json",
+      "commit": "b9cd73ea488e7210e5a21553df93b8480da0e75b",
+      "external_run_id": "sp-ui-smoke.Z2Yagu-20261205T210508Z",
+      "artifact_sha256": "24193008b0689753f784123898de84bbeb8b22edb0c51538377e0a6a211f0120",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Z2Yagu-20261205T210508Z/junit.xml",
+      "case_artifact_sha256": "d34de67496b9d242ce88e78e5fb84958adc1480c71a445c9333cfca1988e94e2"
     }
   ],
   "unmapped_routes": [

@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 628 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 629 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 486 | 1190 | 40.8% | 486 | 276 | 2 | 313 | 113 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 484 | 1190 | 40.7% | 486 | 276 | 2 | 313 | 113 | 0 | 79 | 88 | 0 |
+| All requirements | 489 | 1190 | 41.1% | 489 | 276 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 487 | 1190 | 40.9% | 489 | 276 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 276 | 681 | 40.5% | 276 | 141 | 0 | 229 | 35 | 0 | 37 | 61 | 0 |
+| module / administration | 279 | 681 | 41.0% | 279 | 141 | 0 | 226 | 35 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 18 | 27 | 66.7% | 18 | 3 | 0 | 3 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,11 +47,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 382 | 687 | 55.6% | 382 | 101 | 2 | 164 | 38 | 0 | 0 | 54 | 0 |
+| priority / P1 | 385 | 687 | 56.0% | 385 | 101 | 2 | 161 | 38 | 0 | 0 | 54 | 0 |
 | priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 183 | 422 | 43.4% | 183 | 21 | 2 | 158 | 58 | 0 | 62 | 31 | 0 |
-| testing_layer / browser_write | 43 | 72 | 59.7% | 43 | 4 | 0 | 25 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 185 | 422 | 43.8% | 185 | 21 | 2 | 156 | 58 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_write | 44 | 72 | 61.1% | 44 | 4 | 0 | 24 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 124 | 218 | 56.9% | 124 | 28 | 0 | 62 | 4 | 0 | 0 | 19 | 0 |
@@ -74,8 +74,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 39 | 70 | 55.7% | 39 | 20 | 0 | 11 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 39 | 70 | 55.7% | 39 | 8 | 0 | 23 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 43 | 72 | 59.7% | 43 | 4 | 0 | 25 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 94 | 327 | 28.7% | 94 | 40 | 0 | 92 | 101 | 0 | 31 | 30 | 0 |
+| scenario_type / read_back | 44 | 72 | 61.1% | 44 | 4 | 0 | 24 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / rejection | 95 | 327 | 29.1% | 95 | 40 | 0 | 91 | 101 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,15 +87,15 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 108 | 342 | 31.6% | 108 | 129 | 2 | 96 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 109 | 342 | 31.9% | 109 | 129 | 2 | 95 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 46 | 154 | 29.9% | 46 | 105 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 40 | 151 | 26.5% | 40 | 37 | 0 | 24 | 50 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 61 | 178 | 34.3% | 61 | 18 | 2 | 90 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 54 | 176 | 30.7% | 54 | 3 | 0 | 68 | 51 | 0 | 31 | 10 | 0 |
+| browser_wiring / success | 62 | 178 | 34.8% | 62 | 18 | 2 | 89 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / rejection | 55 | 176 | 31.2% | 55 | 3 | 0 | 67 | 51 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,8 +103,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 203 | 0 | 0 | 0 | 312 | 0 |
-| browser_write | 43 | 0 | 0 | 0 | 50 | 0 |
+| browser_wiring | 205 | 0 | 0 | 0 | 310 | 0 |
+| browser_write | 44 | 0 | 0 | 0 | 49 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 157 | 0 | 0 | 0 | 80 | 0 |
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 54 | 227 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 223 | 223 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 59 | 233 | Catalogued bindings including excluded/background scope |
+| Full contract | 60 | 233 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -215,7 +215,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT · The Client edit row action opens #frmClients. The rendered Save button submits #frmClients. | ACT-POST-CLIENT-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CATEGORY-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CATEGORY-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING |
-| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVECREATE | covered | covered | missing | missing | partial | P1 | GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE |
+| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVEEDIT | covered | partial | covered | covered | partial | P1 | GAP-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-CREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-TAG-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-TAG-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING |
@@ -990,6 +990,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:209](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L209) | PHPUnit modules integration | Missing and mismatched CSRF tokens on authenticated category manager POSTs receive HTTP 500 and the complete invalid-token JSON envelope. The category write port is never called. A category manager POST with a valid token and an empty category name receives HTTP 400 and the complete category-name-required JSON envelope. The category write port is never called. |
 | TEST-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:464](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L464) | PHPUnit modules integration | A category manager POST with a valid token returns HTTP 200 and the complete Category added OK envelope. The create port is called once with the submitted name and description. |
 | TEST-CATEGORY-SAVECREATE-DB | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:668](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L668) | PHPUnit DB-backed Web integration | Independent SQL finds exactly one new category with the submitted name and description and normalized SHA-1 hash. Exactly one custom field is stored for that category and definition. Existing category and custom-field rows are unchanged. An actual POST with a colliding normalized name and a different description and field value receives HTTP 500 and the integrity error. Independent snapshots of Category, CustomFieldData, and the scoped EventLog rows are identical before and after the rejection. With the event log enabled, independent SQL finds exactly one additional create.category INFO event for fixture actor admin (user 1), with the Category added message and W.e.b as its target. Existing scoped events are unchanged. |
+| TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER | [tests/ui/specs/categoryEdit.write.spec.ts:84](../../../tests/ui/specs/categoryEdit.write.spec.ts#L84) | Reporting-only WRITE, categoryEdit.write.spec.ts subset | The rendered admin New Category control opens the form with GET category/create. Save sends a single POST category/saveCreate with the submitted name and description, Ajax marker, and CSRF header. HTTP 200 OK produces the success toast, closes the form, and refreshes the Categories tab with the new row. Submitting the same category name again through the rendered Save sends a single POST with a different description. The real HTTP 400 duplicate response produces an error toast, preserves the open form and its values, enables Save, and produces no success toast or additional tab refresh. Separate authorized category/search requests find no matching row before creation, exactly one row with the saved ID, name and description afterward, and the same row after the server rejects the duplicate. |
 
 ## Execution
 
@@ -1290,6 +1291,9 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-CATEGORY-SAVECREATE-HTTP | `source .ai-cli/env.sh .ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php` | passed | 0 | {'passed': 66, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 66 tests and 473 assertions passed using the Docker PHP wrapper at the recorded HEAD with the working-tree test changes. No DB-backed or browser tests ran. |
 | RUN-CATEGORY-SAVECREATE-DB | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter normalizedDuplicatesBypassFormHashCheckWithClientPersistingAndCategoryTagThrowing500 tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 1 test(s) and 43 assertions passed at the recorded HEAD with the working-tree test change. The checkout schema and synthetic fixtures ran on disposable MariaDB 10.3. The session stopped the auto-remove container after testing. |
 | RUN-CATEGORY-SAVECREATE-DB-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Infrastructure/Category/Repositories/CategoryDbTest.php` | passed | 0 | {'passed': 25, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 25 test(s) and 360 assertions passed at the recorded HEAD with the working-tree test change. The checkout schema and synthetic fixtures ran on disposable MariaDB 10.3. The session stopped the auto-remove container after testing. |
+| sp-ui-smoke.nfkiPL-20261205T210157Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 2, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.nfkiPL-20261205T210157Z/run-summary.json | The create case timed out because the Save locator required an explicit type attribute that the rendered button omits. Both edit cases passed. |
+| sp-ui-smoke.cnjtxm-20261205T210341Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 2, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.cnjtxm-20261205T210341Z/run-summary.json | The Save locator dispatched the request, but the form truncated the synthetic description at its 50-character limit. Both edit cases passed. The retained failure JUnit is malformed, so this run uses the summary as its artifact. |
+| sp-ui-smoke.Z2Yagu-20261205T210508Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Z2Yagu-20261205T210508Z/run-summary.json | All three browser cases and 356 harness tests passed after correcting the locator and fixture text. The summary classifies this as a partial reporting-only WRITE selection. No Playwright retries ran. |
 
 ## Blockers and limits
 

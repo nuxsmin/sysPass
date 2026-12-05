@@ -1660,32 +1660,6 @@ Reviewed WIRING/WRITE and other committed browser specs for category/edit in thi
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for category/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for category/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for category/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for category/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for category/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for category/saveCreate in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for category/saveCreate in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for client/create
 
 Resolve the exact missing evidence described for this scenario.
@@ -2341,19 +2315,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Sources — app/modules/web/Controllers/ItemPreset/SaveEditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for itemPreset/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for category/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for category/saveCreate in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Category/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for category/saveCreate in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for customField/saveCreate
 

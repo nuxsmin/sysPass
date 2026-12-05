@@ -99,12 +99,11 @@ TESTS_UI_ENABLED=true SP_UI_TIER=WRITE ./scripts/ui-smoke.sh
 The runner provisions the same isolated, runner-owned seeded instance used by
 the seeded tiers and retains evidence under `summaries/tier-write/`.
 
-The Category edit spec creates a synthetic category, opens its rendered edit
-form, and checks the Save request, success toast, and active-tab refresh.
-A separate authorized category search checks the updated name and description
-for the same row. The duplicate-name case submits a real edit that returns
-HTTP 400, checks the error toast and open form, and compares independent
-category reads before and after the rejection.
+The Category spec checks the rendered New Category and Edit Category Save
+actions, their success toasts, and the active-tab refresh. Separate authorized
+category searches verify the stored name and description. Both forms exercise
+a real duplicate-name rejection with HTTP 400, an error toast, and an open
+dialog. Independent searches verify the stored rows after rejection.
 Set `SP_UI_SPECS=categoryEdit.write.spec.ts` to run this spec alone.
 
 The Client spec covers the rendered New Client and Edit Client Save actions
