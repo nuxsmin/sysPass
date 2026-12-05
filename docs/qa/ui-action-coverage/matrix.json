@@ -5729,24 +5729,30 @@
     {
       "id": "UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE",
       "interaction_id": "UI-ADM-ITEMS-SAVE",
-      "trigger": "`#data-table-tblClients [data-onclick=\"appMgmt/show\"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields`",
+      "trigger": "Categories tab menubar New Category control [data-onclick=\"appMgmt/show\"][data-action-route=\"category/create\"]",
       "event": "click",
-      "context": "Create or edit a client, category, tag or custom field",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Open the New Category dialog from the admin Categories tab",
+      "handler": "appMgmt.show",
       "backend_action_ids": [
         "ACT-GET-CATEGORY-CREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php",
+          "line": 142
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2031
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "preconditions": "CATEGORY_CREATE",
+      "request_sequence": [
+        "GET category/create"
+      ],
+      "success": "Selecting New Category in the admin Categories tab sends GET category/create. HTTP 200 with JSON OK opens the category creation form bound to appMgmt/save and category/saveCreate.",
+      "failure": "Selecting New Category and receiving HTTP 200 with JSON ERROR shows the returned error toast. The Categories grid stays open and no popup, success toast, category save, or manager refresh follows.",
       "cancellation": null
     },
     {
@@ -23284,7 +23290,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE",
       "backend_action_id": "ACT-GET-CATEGORY-CREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Selecting New Category in the admin Categories tab sends GET category/create. HTTP 200 with JSON OK opens the category creation form bound to appMgmt/save and category/saveCreate.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23294,7 +23300,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE",
       "backend_action_id": "ACT-GET-CATEGORY-CREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Selecting New Category and receiving HTTP 200 with JSON ERROR shows the returned error toast. The Categories grid stays open and no popup, success toast, category save, or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -46036,16 +46042,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-CATEGORY-OPEN-SUCCESS-REVIEWED",
+        "EV-ADMIN-CATEGORY-OPEN-SUCCESS-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "62a1d4566a1bb575d7bfc37596febc595d885453"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING",
@@ -46053,16 +46062,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-OPEN-REJECTION-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-CATEGORY-OPEN-REJECTION-REVIEWED",
+        "EV-ADMIN-CATEGORY-OPEN-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "62a1d4566a1bb575d7bfc37596febc595d885453"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING",
@@ -64540,7 +64552,8 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING",
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
       ]
     },
     {
@@ -64593,6 +64606,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-CATEGORY-OPEN-REJECTION-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 274
+      },
+      "case": "New Category open shows the rejection and keeps the Categories grid",
+      "layer": "browser_wiring",
+      "assertions": "Selecting New Category and receiving HTTP 200 with JSON ERROR shows the returned error toast. The Categories grid stays open and no popup, success toast, category save, or manager refresh follows.",
+      "mocking": "Seeded administrator. Playwright supplies the defined JSON ERROR envelope only for the form-opening GET.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, categoryEdit.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -133419,6 +133449,78 @@
       },
       "detail": "Exceptions while loading data or rendering flow through shared HTTP 500 handling. The route defines no validation or business-rejection response for a request with an authorized session.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-OPEN-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "62a1d4566a1bb575d7bfc37596febc595d885453",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 116
+      },
+      "run_id": null,
+      "detail": "Selecting New Category in the admin Categories tab sends GET category/create. HTTP 200 with JSON OK opens the category creation form bound to appMgmt/save and category/saveCreate.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-OPEN-SUCCESS-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "62a1d4566a1bb575d7bfc37596febc595d885453",
+      "test_id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 116
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-OPEN",
+      "detail": "Retained JUnit reports the exact case passed on its first attempt in the reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Category Save creates a category and rejects a duplicate without changing it"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-OPEN-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "62a1d4566a1bb575d7bfc37596febc595d885453",
+      "test_id": "TEST-ADMIN-CATEGORY-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 310
+      },
+      "run_id": null,
+      "detail": "Selecting New Category and receiving HTTP 200 with JSON ERROR shows the returned error toast. The Categories grid stays open and no popup, success toast, category save, or manager refresh follows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-OPEN-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "62a1d4566a1bb575d7bfc37596febc595d885453",
+      "test_id": "TEST-ADMIN-CATEGORY-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 310
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-OPEN",
+      "detail": "Retained JUnit reports the exact case passed on its first attempt in the reporting-only Category WRITE subset.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Category open shows the rejection and keeps the Categories grid"
+      ]
     }
   ],
   "gaps": [
@@ -138719,26 +138821,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for client/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -147854,6 +147936,25 @@
       "artifact": null,
       "commit": "c95a78e22850c933ab07a60e421a5be808a21bb4",
       "notes": "70 tests and 489 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CATEGORY-OPEN",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Four browser cases and 356 harness tests passed with no Playwright retries on a disposable instance. The successful open contacted the live server and the rejection was supplied by request interception. The reporting-only WRITE subset is partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.QQtLIj-20261205T214538Z/run-summary.json",
+      "commit": "62a1d4566a1bb575d7bfc37596febc595d885453",
+      "external_run_id": "sp-ui-smoke.QQtLIj-20261205T214538Z",
+      "artifact_sha256": "e0aa0abaa4626694374c1f41eeeb081aa08b2a1fb17b75460fa88d08d2c144c5",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.QQtLIj-20261205T214538Z/junit.xml",
+      "case_artifact_sha256": "353df4779b770682f1c4da0a0656436ef0922026a504b636109bc07aa125d16e"
     }
   ],
   "unmapped_routes": [

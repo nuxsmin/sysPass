@@ -104,6 +104,9 @@ actions, their success toasts, and the active-tab refresh. Separate authorized
 category searches verify the stored name and description. Both forms exercise
 a real duplicate-name rejection with HTTP 400, an error toast, and an open
 dialog. Independent searches verify the stored rows after rejection.
+The New Category control also verifies the dialog-opening GET. A synthetic
+error response leaves the Categories grid visible and shows the error toast
+without opening the dialog.
 Set `SP_UI_SPECS=categoryEdit.write.spec.ts` to run this spec alone.
 
 The Client spec covers the rendered New Client and Edit Client Save actions

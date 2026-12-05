@@ -270,3 +270,62 @@ test('Category Save shows a duplicate-name rejection and preserves the category'
     tracker.dispose();
   }
 });
+
+test('New Category open shows the rejection and keeps the Categories grid', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const matchesCreate = (url: URL) => parseActionRoute(url.href) === 'category/create';
+  const message = 'Synthetic admin Category open error';
+  const error = { status: 'ERROR', description: message, data: null };
+  let opens = 0;
+  let followUps = 0;
+  const recordRequest = (request: Request) => {
+    const action = parseActionRoute(request.url());
+    if ((request.method() === 'GET' && action === 'itemManager/index')
+      || (request.method() === 'POST' && action === 'category/saveCreate')) {
+      followUps++;
+    }
+  };
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const grid = page.locator('#data-table-tblCategories');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    await page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`).click();
+    const row = grid.locator(`tr[data-item-id="${FIXTURE.ids.categories.primary}"]`);
+    await expect(row).toContainText(FIXTURE.names.category);
+    const managerUrl = page.url();
+
+    await page.route(matchesCreate, async route => {
+      if (route.request().method() === 'GET') {
+        opens++;
+        await route.fulfill({ status: 200, json: error });
+      } else {
+        await route.continue();
+      }
+    });
+    page.on('request', recordRequest);
+    const openedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' && matchesCreate(new URL(response.url()))),
+      panel.locator('[data-onclick="appMgmt/show"][data-action-route="category/create"]').click(),
+    ]);
+    expect(rejected.status()).toBe(200);
+    expect(await rejected.json()).toEqual(error);
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(message);
+    await tracker.waitForQuiet(openedAt);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(page.locator('#box-popup')).toHaveCount(0);
+    await expect(page).toHaveURL(managerUrl);
+    await expect(row).toBeVisible();
+    await expect(row).toContainText(FIXTURE.names.category);
+    expect(opens).toBe(1);
+    expect(followUps).toBe(0);
+  } finally {
+    page.off('request', recordRequest);
+    tracker.dispose();
+    await page.unroute(matchesCreate);
+  }
+});

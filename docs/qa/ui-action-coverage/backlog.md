@@ -1595,32 +1595,6 @@ Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveEdit 
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for category/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for category/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for category/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for category/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for category/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for category/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for category/edit
 
 Resolve the exact missing evidence described for this scenario.
@@ -3141,7 +3115,7 @@ No non-authorization validation or business rejection is defined for this form-o
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE, UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
 - Traceability — REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement. Record inspectable assertion evidence against each requirement ID.
 
