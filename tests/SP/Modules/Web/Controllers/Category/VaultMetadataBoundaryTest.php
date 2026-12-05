@@ -72,6 +72,8 @@ use function DI\factory;
 #[Group('integration')]
 final class VaultMetadataBoundaryTest extends IntegrationTestCase
 {
+    private const CLIENT_WRITE_CSRF = 'v2.synthetic-client-write-token';
+
     private bool $sessionLoggedIn = true;
     private bool $sessionAuthCompleted = true;
     private ?UserDto $sessionUser = null;
@@ -158,6 +160,54 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
             self::assertSame('', $result['body']);
         }
+    }
+
+    public static function clientEditAuthorizationCases(): array
+    {
+        return [
+            'missing token' => [true, null, 500, 'ERROR', 'Invalid request token'],
+            'invalid token' => [true, 'v2.synthetic-invalid-token', 500, 'ERROR', 'Invalid request token'],
+            'unprivileged user' => [false, self::CLIENT_WRITE_CSRF, 200, 'ERROR', "You don't have permission to do this operation"],
+            'client manager' => [true, self::CLIENT_WRITE_CSRF, 200, 'OK', 'Client updated'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('clientEditAuthorizationCases')]
+    public function clientEditEnforcesTokenAndPermission(
+        bool $manageClients,
+        ?string $token,
+        int $code,
+        string $status,
+        string $description
+    ): void {
+        $this->sessionProfile = (new ProfileData())->setMgmCustomers($manageClients);
+        $clientService = $this->createMock(ClientService::class);
+        if ($status === 'OK') {
+            $clientService->expects(self::once())->method('update')->with(self::callback(
+                static fn(Client $client): bool => $client->getId() === 1 && $client->getIsGlobal() === 1
+            ));
+        } else {
+            $clientService->expects(self::never())->method('update');
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $result = $this->dispatchWeb(
+            'post',
+            'client/saveEdit/1',
+            ['name' => 'Synthetic Client', 'isglobal' => 'on'],
+            [ClientService::class => $clientService],
+            $server,
+            self::CLIENT_WRITE_CSRF
+        );
+        self::assertSame($code, $result['code']);
+        self::assertSame(
+            ['status' => $status, 'description' => $description, 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
     }
 
     #[Test]
@@ -406,9 +456,15 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
      * @param array<class-string, mixed> $overrides
      * @return array{body: string, code: int}
      */
-    private function dispatchWeb(string $method, string $route, array $post = [], array $overrides = []): array
-    {
-        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $post);
+    private function dispatchWeb(
+        string $method,
+        string $route,
+        array $post = [],
+        array $overrides = [],
+        array $server = [],
+        ?string $sessionCsrf = null
+    ): array {
+        $request = IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route], $post, [], $server);
 
         $user = $this->sessionUser ?? $this->makeUserDto(1, false);
         $profile = $this->sessionProfile ?? new ProfileData();
@@ -421,7 +477,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         $sessionStub->method('getUserData')->willReturn($user);
         $sessionStub->method('getUserProfile')->willReturn($profile);
         $sessionStub->method('getLocale')->willReturn('en_US');
-        $sessionStub->method('getCSRF')->willReturn(null);
+        $sessionStub->method('getCSRF')->willReturn($sessionCsrf);
 
         $baseOverrides = [
             Context::class => $sessionStub,

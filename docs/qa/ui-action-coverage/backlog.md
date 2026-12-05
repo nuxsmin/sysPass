@@ -651,19 +651,6 @@ The selected HTTP provider case covers anonymous and incomplete sessions. The ex
 - Blockers — —
 - Acceptance — The selected HTTP provider case covers anonymous and incomplete sessions. The existing database case substitutes the action ACL result. Verify real-profile denial and request token enforcement for this route. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CLIENT-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for client/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT
-- Traceability — REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Client/EditController.php, app/modules/web/Controllers/Client/SaveEditController.php, app/modules/web/themes/material-blue/views/itemshow/client.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php
-- Blockers — —
-- Acceptance — Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for customField/saveCreate
 
 Resolve the exact missing evidence described for this scenario.

@@ -33135,18 +33135,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+        "TEST-VAULTMETADATABOUNDARYTEST-CLIENTEDITENFORCESTOKENANDPERMISSION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
+        "EV-CLIENT-SAVEEDIT-AUTHORIZATION-SESSION-SOURCE",
+        "EV-CLIENT-SAVEEDIT-AUTHORIZATION-SESSION-RUN",
+        "EV-CLIENT-SAVEEDIT-AUTHORIZATION-TOKEN-ACL-SOURCE",
+        "EV-CLIENT-SAVEEDIT-AUTHORIZATION-TOKEN-ACL-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2da0a8caa7cea591eaeb6566647148d22754755f"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -64035,6 +64039,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-CLIENT-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENTEDITENFORCESTOKENANDPERMISSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 177
+      },
+      "case": "clientEditEnforcesTokenAndPermission",
+      "layer": "php_http",
+      "assertions": "POST client/saveEdit/1 uses production Web dispatch, CSRF verification and ACL. Missing or invalid tokens receive HTTP 500 Invalid request token. A valid token with a blank profile receives HTTP 200 ERROR permission denied. All denied cases expect zero client updates. A client manager with a valid token receives HTTP 200 OK and submits one update scoped to client 1 with the Global flag set.",
+      "mocking": "Synthetic session context and monitored ClientService. The request uses production token and ACL checks.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -130837,6 +130858,70 @@
       "run_id": "RUN-CLIENT-SAVEEDIT-GLOBAL-REGRESSION",
       "detail": "The complete selected DB, repository and HTTP suites passed, including the shared Client create form. PHPUnit reported 65 tests and 599 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-AUTHORIZATION-SESSION-SOURCE",
+      "type": "source_inspection",
+      "commit": "2da0a8caa7cea591eaeb6566647148d22754755f",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 136
+      },
+      "run_id": null,
+      "detail": "The existing literal POST provider case exercises client/saveEdit/1 in anonymous and incomplete sessions. Both return the expected empty response.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-AUTHORIZATION-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "2da0a8caa7cea591eaeb6566647148d22754755f",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 136
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-AUTHORIZATION",
+      "detail": "The existing literal POST provider case exercises client/saveEdit/1 in anonymous and incomplete sessions. Both return the expected empty response.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-AUTHORIZATION-TOKEN-ACL-SOURCE",
+      "type": "source_inspection",
+      "commit": "2da0a8caa7cea591eaeb6566647148d22754755f",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENTEDITENFORCESTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 177
+      },
+      "run_id": null,
+      "detail": "POST client/saveEdit/1 uses production Web dispatch, CSRF verification and ACL. Missing or invalid tokens receive HTTP 500 Invalid request token. A valid token with a blank profile receives HTTP 200 ERROR permission denied. All denied cases expect zero client updates. A client manager with a valid token receives HTTP 200 OK and submits one update scoped to client 1 with the Global flag set.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-AUTHORIZATION-TOKEN-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "2da0a8caa7cea591eaeb6566647148d22754755f",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-CLIENTEDITENFORCESTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 177
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-AUTHORIZATION",
+      "detail": "POST client/saveEdit/1 uses production Web dispatch, CSRF verification and ACL. Missing or invalid tokens receive HTTP 500 Invalid request token. A valid token with a blank profile receives HTTP 200 ERROR permission denied. All denied cases expect zero client updates. A client manager with a valid token receives HTTP 200 OK and submits one update scoped to client 1 with the Global flag set.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -132137,16 +132222,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits create.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -145241,6 +145316,21 @@
       "notes": "The complete selected DB, repository and HTTP suites passed, including the shared Client create form. PHPUnit reported 65 tests and 599 assertions. Executed on the working tree at the recorded HEAD with an isolated synthetic MariaDB 10.3 fixture, removed after verification.",
       "artifact": null,
       "commit": "355941b5696c90c6a9fbc3d262fa427a712a20cc"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-AUTHORIZATION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Client/ClientTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "45 tests and 349 assertions passed with the uncommitted boundary-test change at the recorded HEAD.",
+      "artifact": null,
+      "commit": "2da0a8caa7cea591eaeb6566647148d22754755f"
     }
   ],
   "unmapped_routes": [
