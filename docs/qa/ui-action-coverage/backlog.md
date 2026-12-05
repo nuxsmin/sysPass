@@ -3987,22 +3987,9 @@ The reviewed browser cases supply direct reads, setup traffic or successful rend
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER
 - Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, app/modules/web/Presenters/Helpers/Grid/GridBase.php, app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for category/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER
-- Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for category/search
 
@@ -4916,7 +4903,7 @@ No non-authorization validation or business rejection is defined for GET categor
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH
 - Traceability — REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php, app/modules/web/Presenters/Helpers/Grid/GridBase.php, app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc, app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
 

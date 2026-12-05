@@ -92,7 +92,8 @@ test('Categories search submits the rendered form and replaces the grid with mat
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const searchRoute = 'category/search';
   const search = `Category Filter ${randomUUID().slice(0, 8)}`;
-  const name = `Synthetic ${search}`;
+  const firstName = `Synthetic ${search} A`;
+  const nextName = `Synthetic ${search} B`;
   const description = 'Synthetic category search result';
 
   try {
@@ -101,12 +102,14 @@ test('Categories search submits the rendered form and replaces the grid with mat
       const app = (0, eval)('sysPassApp');
       return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
     });
-    const created = await page.request.post('/index.php?r=category/saveCreate', {
-      headers: { 'X-CSRF': security.csrf },
-      form: { name, description, sk: security.sk, isAjax: '1' },
-    });
-    expect(created.status()).toBe(200);
-    expect((await created.json()).status).toBe('OK');
+    for (const name of [firstName, nextName]) {
+      const created = await page.request.post('/index.php?r=category/saveCreate', {
+        headers: { 'X-CSRF': security.csrf },
+        form: { name, description, sk: security.sk, isAjax: '1' },
+      });
+      expect(created.status()).toBe(200);
+      expect((await created.json()).status).toBe('OK');
+    }
 
     await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
     const gridSelector = '#data-table-tblCategories';
@@ -117,40 +120,56 @@ test('Categories search submits the rendered form and replaces the grid with mat
 
     const rows = grid.locator('tr[data-item-id]');
     await expect(grid.locator(`tr[data-item-id="${FIXTURE.ids.categories.primary}"]`)).toBeVisible();
-    const matchingRow = rows.filter({ hasText: name });
-    await expect(matchingRow.locator('td.cell-data')).toHaveText([name, description]);
-    const id = await matchingRow.getAttribute('data-item-id') ?? '';
-    expect(id).toMatch(/^\d+$/);
+    const categoryId = async (name: string) => {
+      const row = rows.filter({ hasText: name });
+      await expect(row.locator('td.cell-data')).toHaveText([name, description]);
+      const id = await row.getAttribute('data-item-id') ?? '';
+      expect(id).toMatch(/^\d+$/);
+      return id;
+    };
+    const firstId = await categoryId(firstName);
+    const nextId = await categoryId(nextName);
 
     const form = panel.locator('#frmSearchCategory');
     await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/search');
     await expect(form).toHaveAttribute('data-action-route', searchRoute);
     await expect(form).toHaveAttribute('data-target', gridSelector);
     const activeTab = await form.locator('input[name="activetab"]').inputValue();
-    const count = await form.locator('input[name="count"]').inputValue();
+    // Two matching categories exercise the real pager with one result per page.
+    await form.locator('input[name="count"]').evaluate((element: HTMLInputElement) => { element.value = '1'; });
     const input = form.locator('input[name="search"]');
     await form.locator('label[for^="search-"]').first().click();
     await input.fill(search);
 
-    const [response] = await Promise.all([
-      page.waitForResponse((response) => parseActionRoute(response.url()) === searchRoute),
-      input.press('Enter'),
-    ]);
-    expect(response.request().method()).toBe('GET');
-    const params = new URL(response.url()).searchParams;
-    expect(params.getAll('search')).toEqual([search]);
-    expect(params.getAll('activetab')).toEqual([activeTab]);
-    expect(params.getAll('start')).toEqual(['0']);
-    expect(params.getAll('count')).toEqual([count]);
-    expect(params.getAll('isAjax')).toEqual(['1']);
-    expect(response.status()).toBe(200);
-    const result = await response.json();
-    expect(result).toMatchObject({ status: 'OK', data: { html: expect.any(String) } });
-    expect(await parseCategoryRows(page, result.data.html)).toEqual([{ id, fields: [name, description] }]);
-    await expect(rows).toHaveCount(1);
-    await expect(rows).toHaveAttribute('data-item-id', id);
-    await expect(rows.locator('td.cell-data')).toHaveText([name, description]);
-    await expect(input).toHaveValue(search);
+    const verifyPage = async (activate: () => Promise<void>, start: string, id: string, name: string) => {
+      const [response] = await Promise.all([
+        page.waitForResponse((response) => parseActionRoute(response.url()) === searchRoute),
+        activate(),
+      ]);
+      expect(response.request().method()).toBe('GET');
+      const params = new URL(response.url()).searchParams;
+      expect(params.getAll('search')).toEqual([search]);
+      expect(params.getAll('activetab')).toEqual([activeTab]);
+      expect(params.getAll('start')).toEqual([start]);
+      expect(params.getAll('count')).toEqual(['1']);
+      expect(params.getAll('isAjax')).toEqual(['1']);
+      expect(response.status()).toBe(200);
+      const result = await response.json();
+      expect(result).toMatchObject({ status: 'OK', data: { html: expect.any(String) } });
+      expect(await parseCategoryRows(page, result.data.html)).toEqual([{ id, fields: [name, description] }]);
+      await expect(rows).toHaveCount(1);
+      await expect(rows).toHaveAttribute('data-item-id', id);
+      await expect(rows.locator('td.cell-data')).toHaveText([name, description]);
+      await expect(input).toHaveValue(search);
+    };
+
+    await verifyPage(() => input.press('Enter'), '0', firstId, firstName);
+
+    const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
+    await expect(next).toHaveAttribute('data-action-form', 'frmSearchCategory');
+    await expect(next).toHaveAttribute('data-start', '1');
+    await expect(next).toHaveAttribute('data-count', '1');
+    await verifyPage(() => next.click(), '1', nextId, nextName);
   } finally {
     tracker.dispose();
   }

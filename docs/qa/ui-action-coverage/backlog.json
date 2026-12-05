@@ -15935,6 +15935,9 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/SearchGridControllerBase.php",
+      "app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php",
+      "app/modules/web/Presenters/Helpers/Grid/GridBase.php",
+      "app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -15945,57 +15948,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for category/search",
-    "description": "Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-GRID-SEARCH-NAV"
-    ],
-    "binding_ids": [
-      "UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CATEGORY-SEARCH"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-3"
-    ],
-    "missing": "Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/SearchGridControllerBase.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -19587,7 +19539,9 @@
     "production_files": [
       "app/modules/web/Controllers/SearchGridControllerBase.php",
       "app/modules/web/Presenters/Helpers/Grid/CategoryGrid.php",
+      "app/modules/web/Presenters/Helpers/Grid/GridBase.php",
       "app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc",
+      "app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
