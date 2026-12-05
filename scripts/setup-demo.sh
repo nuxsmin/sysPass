@@ -7,9 +7,9 @@
 # MariaDB container and volume. A fresh database is installed with the sysPass
 # CLI (sp:install), optionally followed by the demo fixtures; application
 # settings and admin/master credentials are then applied.
+# Nginx serves HTTPS with a locally generated certificate.
 #
 # Usage:
-#   scripts/setup-demo.sh --uat --help
 #   scripts/setup-demo.sh [--start|--stop|--down]
 #   scripts/setup-demo.sh [--build-image] [--reset] [--no-fixtures]
 #
@@ -29,16 +29,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [ "${1:-}" = --uat ]; then
-  shift
-  exec bash "$ROOT/scripts/setup-uat.sh" "$@"
-fi
 COMPOSE_FILE="${COMPOSE_FILE:-$ROOT/build/docker-compose-demo.yml}"
 PHP_IMAGE="${PHP_IMAGE:-php-testing-composer:latest}"
 APP_CONTAINER_NAME="${APP_CONTAINER_NAME:-syspass-uw-app}"
 DB_CONTAINER_NAME="${DB_CONTAINER_NAME:-syspass-uw-db}"
 APP_PORT="${APP_PORT:-8080}"
-APP_URL="${APP_URL:-http://localhost:$APP_PORT}"
+APP_URL="${APP_URL:-https://localhost:$APP_PORT}"
+APP_URL="${APP_URL%/}"
 DB_NAME="${DB_NAME:-syspass}"
 DB_USER="${DB_USER:-root}"
 DB_PASS="${DB_PASS:-syspass}"
@@ -50,6 +47,7 @@ APP_SESSION_TIMEOUT="${APP_SESSION_TIMEOUT:-300}"
 APP_UID="${APP_UID:-$(id -u)}"
 APP_GID="${APP_GID:-$(id -g)}"
 REPO_ROOT="${REPO_ROOT:-$ROOT}"
+TLS_DIR="$REPO_ROOT/app/config/demo-tls"
 DOCKER="${DOCKER_BIN:-docker}"
 
 export COMPOSE_FILE PHP_IMAGE APP_CONTAINER_NAME DB_CONTAINER_NAME
@@ -69,8 +67,11 @@ MariaDB container and volume. A fresh database is installed with the sysPass
 CLI (sp:install), optionally followed by the demo fixtures; application
 settings and admin/master credentials are then applied.
 
+The demo serves HTTPS with a locally generated certificate for localhost and
+127.0.0.1. OpenSSL is required for setup. Use the printed certificate to trust
+the instance in local clients.
+
 Usage:
-  scripts/setup-demo.sh --uat --help
   scripts/setup-demo.sh [--start|--stop|--down]
   scripts/setup-demo.sh [--build-image] [--reset] [--no-fixtures]
 
@@ -187,6 +188,16 @@ if [[ ! "$APP_PORT" =~ ^[0-9]+$ ]]; then
   exit 1
 fi
 
+if [[ "$APP_URL" != https://* ]]; then
+  echo "APP_URL must use https:// for the demo" >&2
+  exit 1
+fi
+
+if ! command -v openssl >/dev/null 2>&1; then
+  echo "OpenSSL is required to provision the demo TLS certificate" >&2
+  exit 1
+fi
+
 for file in \
   "$COMPOSE_FILE" \
   "$ROOT/tests/res/config/config.xml" \
@@ -245,6 +256,27 @@ for owned in "$ROOT/app/config/key.pem" "$ROOT/app/config/pubkey.pem" "$ROOT/app
     exit 1
   fi
 done
+
+prepare_tls() (
+  umask 077
+  mkdir -p "$TLS_DIR"
+  local staging
+  staging="$(mktemp -d "$TLS_DIR/.new.XXXXXX")"
+  trap 'rm -f -- "$staging/cert.pem" "$staging/key.pem" "$staging/server.pem"; rmdir -- "$staging"' EXIT
+
+  if ! openssl x509 -in "$TLS_DIR/server.pem" -noout -checkend 86400 >/dev/null 2>&1; then
+    openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj '/CN=localhost' \
+      -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' \
+      -keyout "$staging/key.pem" -out "$staging/cert.pem"
+    cat "$staging/cert.pem" "$staging/key.pem" > "$staging/server.pem"
+    mv -f -- "$staging/server.pem" "$TLS_DIR/server.pem"
+  fi
+
+  openssl x509 -in "$TLS_DIR/server.pem" -out "$staging/cert.pem"
+  mv -f -- "$staging/cert.pem" "$TLS_DIR/cert.pem"
+)
+
+prepare_tls
 
 if [ "$RESET_DB" -eq 1 ]; then
   echo "WARNING: dropping database '$DB_NAME' (--reset)"
@@ -361,7 +393,8 @@ compose up -d --force-recreate app api web
 printf 'Waiting for sysPass'
 APP_READY=0
 for _ in $(seq 1 30); do
-  HTTP_CODE="$(curl -sS -o /dev/null -w '%{http_code}' "$APP_URL/index.php?r=login" 2>/dev/null || true)"
+  HTTP_CODE="$(curl --cacert "$TLS_DIR/cert.pem" --max-time 5 \
+    -sS -o /dev/null -w '%{http_code}' "$APP_URL/index.php?r=login" 2>/dev/null || true)"
   if [ "$HTTP_CODE" = "200" ]; then
     APP_READY=1
     break
@@ -382,6 +415,7 @@ cat <<EOF
 
 sysPass is ready.
   URL:             $APP_URL
+  TLS certificate: $TLS_DIR/cert.pem
   Admin:           $ADMIN_LOGIN / $ADMIN_PASSWORD
   Master password: $MASTER_PASSWORD
   Database:        $DB_NAME on $DB_CONTAINER_NAME

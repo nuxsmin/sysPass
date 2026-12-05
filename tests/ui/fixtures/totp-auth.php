@@ -55,24 +55,6 @@ $applySettings = static function () use ($configFiles, $config, $origin, $provid
     }
     $configFiles->save($config);
 };
-if (getenv('SP_UI_UAT_HTTPS') === '1') {
-    if ($provider !== 'local' || !str_starts_with($origin, 'https://')
-        || $config->getDbHost() !== 'db' || $config->getDbName() !== $database
-        || $config->getDbPort() !== 3306 || $config->getDbSocket()) {
-        throw new RuntimeException('UAT settings require the run-owned database and HTTPS origin');
-    }
-    $config->setDebug(false)->setLogEnabled(false)->setSyslogEnabled(false)
-        ->setSyslogRemoteEnabled(false)->setMailEnabled(false)
-        ->setCheckUpdates(false)->setCheckNotices(false);
-}
-if (($argv[1] ?? null) === '--settings-only') {
-    if (getenv('SP_UI_UAT_HTTPS') !== '1') {
-        throw new RuntimeException('Settings-only mode requires an HTTPS UAT instance');
-    }
-    $applySettings();
-    echo "HTTPS UAT settings ready\n";
-    exit;
-}
 if ($provider === 'ldap') {
     $directory = ldap_connect('ldap://ldap:389');
     ldap_set_option($directory, LDAP_OPT_PROTOCOL_VERSION, 3);

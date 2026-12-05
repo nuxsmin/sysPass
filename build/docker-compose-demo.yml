@@ -1,3 +1,5 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 name: syspass-demo
 
 services:
@@ -20,6 +22,7 @@ services:
     environment:
       HOME: /tmp
       PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-4}
+      SYSPASS_DEMO_ENTRYPOINT: index.php
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       XDEBUG_CONFIG: ${XDEBUG_CONFIG:-}
     volumes:
@@ -38,7 +41,7 @@ services:
       - 0.0.0.0:8080
       - -t
       - ${REPO_ROOT:?REPO_ROOT is required}
-      - index.php
+      - build/demo/router.php
 
   api:
     image: ${PHP_IMAGE:-php-testing-composer:latest}
@@ -48,6 +51,7 @@ services:
     environment:
       HOME: /tmp
       PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-4}
+      SYSPASS_DEMO_ENTRYPOINT: api.php
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       XDEBUG_CONFIG: ${XDEBUG_CONFIG:-}
     volumes:
@@ -66,7 +70,7 @@ services:
       - 0.0.0.0:8080
       - -t
       - ${REPO_ROOT:?REPO_ROOT is required}
-      - api.php
+      - build/demo/router.php
 
   web:
     image: nginx:1.27-alpine
@@ -78,9 +82,10 @@ services:
       REPO_ROOT: ${REPO_ROOT:?REPO_ROOT is required}
     volumes:
       - ./demo/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${REPO_ROOT:?REPO_ROOT is required}/app/config/demo-tls:/etc/nginx/demo-tls:ro
       - ${REPO_ROOT:?REPO_ROOT is required}:${REPO_ROOT:?REPO_ROOT is required}:ro
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:80"
+      - "127.0.0.1:${APP_PORT:-8080}:443"
 
 volumes:
   db-data:

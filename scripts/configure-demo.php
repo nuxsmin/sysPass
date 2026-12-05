@@ -1,4 +1,5 @@
 <?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 
 declare(strict_types=1);
 
@@ -43,7 +44,7 @@ try {
         throw new RuntimeException(sprintf('Config template not found: %s', $template));
     }
 
-    $appUrl = rtrim(envValue('APP_URL', 'http://localhost:8080'), '/');
+    $appUrl = rtrim(envValue('APP_URL', 'https://localhost:8080'), '/');
     $dbHost = envValue('APP_DB_HOST', 'db');
     $dbPort = envValue('APP_DB_PORT', '3306');
     $dbName = envValue('APP_DB_NAME', 'syspass');
