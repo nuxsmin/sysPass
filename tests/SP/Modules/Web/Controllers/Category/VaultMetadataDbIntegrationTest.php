@@ -149,6 +149,92 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function clientSaveCreatePersistsClientAndAuditAndPreservesStateOnDuplicate(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic client field', ?, 1, 0)"
+        );
+        $definition->execute([AclActionsInterface::CLIENT]);
+        $definitionId = (int)$pdo->lastInsertId();
+
+        [$overrides] = $this->metadataWriteContext('create.client');
+        $readClients = static fn(): array => $pdo->query('SELECT * FROM Client ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readFields = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.client' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $clientsBefore = $readClients();
+        $fieldsBefore = $readFields();
+        $eventsBefore = $readEvents();
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        $created = $this->dispatch('post', 'client/saveCreate', [], [
+            'name' => 'Synthetic Client Create',
+            'description' => 'Synthetic client description',
+            'isglobal' => 'on',
+            'customfield' => [$definitionId => 'Synthetic client field value'],
+        ], $overrides, $server);
+
+        self::assertSame(200, $created['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Client added', 'data' => null],
+            $this->decodeJson($created['body'])
+        );
+        $clientsAfter = $readClients();
+        $newClients = array_diff_key($clientsAfter, $clientsBefore);
+        self::assertCount(1, $newClients);
+        self::assertSame($clientsBefore, array_intersect_key($clientsAfter, $clientsBefore));
+        $clientId = array_key_first($newClients);
+        $client = $newClients[$clientId];
+        self::assertSame('Synthetic Client Create', $client['name']);
+        self::assertSame('Synthetic client description', $client['description']);
+        self::assertSame(sha1('syntheticclientcreate'), $client['hash']);
+        self::assertSame('1', (string)$client['isGlobal']);
+
+        $fieldsAfter = $readFields();
+        $newFields = array_values(array_filter(
+            $fieldsAfter,
+            static fn(array $field): bool => (int)$field['definitionId'] === $definitionId
+        ));
+        self::assertCount(1, $newFields);
+        self::assertSame(AclActionsInterface::CLIENT, (int)$newFields[0]['moduleId']);
+        self::assertSame((int)$clientId, (int)$newFields[0]['itemId']);
+        self::assertSame('Synthetic client field value', $newFields[0]['data']);
+        self::assertSame($fieldsBefore, array_values(array_filter(
+            $fieldsAfter,
+            static fn(array $field): bool => (int)$field['definitionId'] !== $definitionId
+        )));
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('create.client', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Client added' . PHP_EOL . 'Client: Synthetic Client Create', $event['description']);
+
+        $rejected = $this->dispatch('post', 'client/saveCreate', [], [
+            'name' => 'Synthetic Client Create',
+            'description' => 'Rejected duplicate description',
+            'customfield' => [$definitionId => 'Rejected duplicate field value'],
+        ], $overrides, $server);
+
+        self::assertSame(400, $rejected['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Duplicated client', 'data' => null],
+            $this->decodeJson($rejected['body'])
+        );
+        self::assertSame($clientsAfter, $readClients());
+        self::assertSame($fieldsAfter, $readFields());
+        self::assertSame($eventsAfter, $readEvents());
+    }
+
+    #[Test]
     public function categoryDeletePersistsScopedAuditAndPreservesRejectedRows(): void
     {
         $this->assertMetadataDeleteContract('category', AclActionsInterface::CATEGORY, 'Categories deleted', 'delete.category');

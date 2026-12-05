@@ -255,19 +255,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for category/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CLIENT-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for client/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE, UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE
-- Traceability — REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Client/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-TAG-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for tag/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -2817,19 +2804,6 @@ Independent lookup checks category name, description and normalized hash. This v
 - Sources — app/modules/web/Controllers/Category/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Infrastructure/Category/Repositories/CategoryDbTest.php
 - Blockers — —
 - Acceptance — Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-CLIENT-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for client/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent repository lookup checks name, description, normalized hash, and global flag. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE, UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE
-- Traceability — REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Client/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Infrastructure/Client/Repositories/ClientDbTest.php
-- Blockers — —
-- Acceptance — Independent repository lookup checks name, description, normalized hash, and global flag. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-TAG-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for tag/saveCreate
 

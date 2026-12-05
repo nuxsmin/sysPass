@@ -33028,18 +33028,21 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CLIENTDBTEST-PHP-CREATEPERSISTSTHECLIENTANDITSNORMALISEDHASH"
+        "TEST-CLIENTDBTEST-PHP-CREATEPERSISTSTHECLIENTANDITSNORMALISEDHASH",
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CLIENTDBTEST-PHP-CREATEPERSISTSTHECLIENTANDITSNORMALISEDHASH",
-        "EV-AUDITED-TEST-CLIENTDBTEST-PHP-CREATEPERSISTSTHECLIENTANDITSNORMALISEDHASH-RUN"
+        "EV-AUDITED-TEST-CLIENTDBTEST-PHP-CREATEPERSISTSTHECLIENTANDITSNORMALISEDHASH-RUN",
+        "EV-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB-SOURCE",
+        "EV-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB-FOCUSED",
+        "EV-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "519e62c08887d9292159fd260ed2111f732dca46"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB",
@@ -33047,19 +33050,23 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-5",
+        "EV-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-SOURCE",
+        "EV-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-FOCUSED",
+        "EV-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "519e62c08887d9292159fd260ed2111f732dca46"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB",
@@ -33067,9 +33074,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB-2",
@@ -33077,11 +33086,13 @@
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB-7",
+        "EV-CLIENT-SAVECREATE-AUDIT-PHP-DB-SOURCE",
+        "EV-CLIENT-SAVECREATE-AUDIT-PHP-DB-FOCUSED",
+        "EV-CLIENT-SAVECREATE-AUDIT-PHP-DB-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "519e62c08887d9292159fd260ed2111f732dca46"
     },
     {
       "id": "REQ-ACT-POST-CLIENT-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -64103,6 +64114,25 @@
       "selection": "WRITE reporting-only clientEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "case": "clientSaveCreatePersistsClientAndAuditAndPreservesStateOnDuplicate",
+      "layer": "php_db",
+      "assertions": "POST client/saveCreate returns HTTP 200 OK. Independent SQL finds exactly one new Client and verifies its name, description, normalized hash, Global flag and associated custom-field value. Earlier client and custom-field rows are unchanged. A duplicate-name POST with different field values returns HTTP 400 and the exact Duplicated client ERROR envelope. Before-and-after SQL snapshots show that the rejected submission preserved all Client and CustomFieldData rows and matching create.client audit events. Independent EventLog reads with logging enabled verify one new create.client INFO event with administrator ID 1, login admin and the new client name, preserving earlier matching events.",
+      "mocking": "Synthetic fixture and configuration with real Web dispatch, ACL, repositories and MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -131137,6 +131167,150 @@
       "case_titles": [
         "Client Save shows a duplicate-name rejection and preserves the client"
       ]
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": null,
+      "detail": "POST client/saveCreate returns HTTP 200 OK. Independent SQL finds exactly one new Client and verifies its name, description, normalized hash, Global flag and associated custom-field value. Earlier client and custom-field rows are unchanged.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-DB",
+      "detail": "The focused case passed. POST client/saveCreate returns HTTP 200 OK. Independent SQL finds exactly one new Client and verifies its name, description, normalized hash, Global flag and associated custom-field value. Earlier client and custom-field rows are unchanged.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-REGRESSION",
+      "detail": "The focused case passed. POST client/saveCreate returns HTTP 200 OK. Independent SQL finds exactly one new Client and verifies its name, description, normalized hash, Global flag and associated custom-field value. Earlier client and custom-field rows are unchanged.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": null,
+      "detail": "A duplicate-name POST with different field values returns HTTP 400 and the exact Duplicated client ERROR envelope. Before-and-after SQL snapshots show that the rejected submission preserved all Client and CustomFieldData rows and matching create.client audit events.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-DB",
+      "detail": "The focused case passed. A duplicate-name POST with different field values returns HTTP 400 and the exact Duplicated client ERROR envelope. Before-and-after SQL snapshots show that the rejected submission preserved all Client and CustomFieldData rows and matching create.client audit events.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-PRESERVATION-PHP-DB-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-REGRESSION",
+      "detail": "The focused case passed. A duplicate-name POST with different field values returns HTTP 400 and the exact Duplicated client ERROR envelope. Before-and-after SQL snapshots show that the rejected submission preserved all Client and CustomFieldData rows and matching create.client audit events.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-AUDIT-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": null,
+      "detail": "Independent EventLog reads with logging enabled verify one new create.client INFO event with administrator ID 1, login admin and the new client name, preserving earlier matching events.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-AUDIT-PHP-DB-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-DB",
+      "detail": "The focused case passed. Independent EventLog reads with logging enabled verify one new create.client INFO event with administrator ID 1, login admin and the new client name, preserving earlier matching events.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-AUDIT-PHP-DB-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-CLIENT-SAVECREATE-STATE-AND-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 152
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-REGRESSION",
+      "detail": "The focused case passed. Independent EventLog reads with logging enabled verify one new create.client INFO event with administrator ID 1, login admin and the new client name, preserving earlier matching events.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -132407,36 +132581,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent repository lookup checks name, description, normalized hash, and global flag. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for client/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CLIENT-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.client. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -145554,6 +145698,36 @@
       "case_artifact_sha256": "ed2f251db0db7bdb1e2f1d1b9f9aa2f66908b424df1ff4e33c2afbb7361977e1",
       "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
       "external_run_id": "sp-ui-smoke.jQBG5R-20261205T170902Z"
+    },
+    {
+      "id": "RUN-CLIENT-SAVECREATE-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter clientSaveCreatePersistsClientAndAuditAndPreservesStateOnDuplicate tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "notes": "1 tests and 27 assertions passed at the recorded HEAD with the working-tree test change. The run used disposable MariaDB 10.3, the checkout schema and synthetic fixtures. The container was removed afterward."
+    },
+    {
+      "id": "RUN-CLIENT-SAVECREATE-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Infrastructure/Client/Repositories/ClientDbTest.php tests/SP/Modules/Web/Controllers/Client/ClientTest.php tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "519e62c08887d9292159fd260ed2111f732dca46",
+      "notes": "70 tests and 639 assertions passed at the recorded HEAD with the working-tree test change. The run used disposable MariaDB 10.3, the checkout schema and synthetic fixtures. The container was removed afterward."
     }
   ],
   "unmapped_routes": [
