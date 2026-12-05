@@ -5736,7 +5736,7 @@
       "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
       "request_sequence": null,
       "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "failure": "A duplicate category name returns HTTP 400 with JSON ERROR. The error toast includes the server message, the form stays open with the submitted values, and the active tab does not refresh. Separate before and after reads verify the original category name and description.",
       "cancellation": null
     },
     {
@@ -23278,9 +23278,9 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT",
       "backend_action_id": "ACT-POST-CATEGORY-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "A duplicate category name returns HTTP 400 with JSON ERROR. The error toast includes the server message, the form stays open with the submitted values, and the active tab does not refresh. Separate before and after reads verify the original category name and description.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The category repository rejects a duplicate name before writing. Web bootstrap maps the exception to HTTP 400, which the shared AJAX error handler renders as an error toast."
     },
     {
       "id": "SCN-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK",
@@ -45831,10 +45831,12 @@
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING-2",
         "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-REVIEWED",
-        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-RUN"
+        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-RUN",
+        "EV-CATEGORY-SAVEEDIT-SUCCESS-REGRESSION-REVIEWED",
+        "EV-CATEGORY-SAVEEDIT-SUCCESS-REGRESSION-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91"
+      "assessment_commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING",
@@ -45842,16 +45844,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-CATEGORY-SAVEEDIT-BROWSER-REJECTION-REVIEWED",
+        "EV-CATEGORY-SAVEEDIT-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE",
@@ -45868,10 +45873,12 @@
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE-1",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE-2",
         "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-REVIEWED",
-        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-RUN"
+        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-RUN",
+        "EV-CATEGORY-SAVEEDIT-SUCCESS-REGRESSION-REVIEWED",
+        "EV-CATEGORY-SAVEEDIT-SUCCESS-REGRESSION-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91"
+      "assessment_commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING",
@@ -63499,11 +63506,11 @@
       "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 14
+        "line": 78
       },
       "case": "Category Save refreshes the active tab and persists the edited fields",
       "layer": "browser_write",
-      "assertions": "Open the category row’s rendered edit control, click the Save button bound to #frmCategories, assert the exact POST route and fields, HTTP 200 OK, success toast, form dismissal and a refresh for the active tab. Read the updated name and description for the same ID in a separate authorized category/search response.",
+      "assertions": "Click the rendered Save and verify the exact POST, HTTP 200 OK, success toast, form dismissal and active-tab refresh. Independently search for the edited category and check the exact name and description cells for the matching ID.",
       "mocking": "No request interception. Live Web actions against disposable synthetic data.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -63511,6 +63518,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 117
+      },
+      "case": "Category Save shows a duplicate-name rejection and preserves the category",
+      "layer": "browser_wiring",
+      "assertions": "Click Save in the rendered #frmCategories form with the seeded category name and a changed description. Verify the exact category-specific POST and HTTP 400 ERROR envelope. The error toast contains the server duplicate-name message, the same form retains both submitted fields, and no success toast or manager refresh occurs. Separate authorized category/search requests verify identical original name and description for the same category ID before and after the rejection.",
+      "mocking": "No request interception. Live Web actions against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only categoryEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -128775,6 +128799,80 @@
       "case_titles": [
         "Category Save refreshes the active tab and persists the edited fields"
       ]
+    },
+    {
+      "commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 117
+      },
+      "id": "EV-CATEGORY-SAVEEDIT-BROWSER-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Click Save in the rendered #frmCategories form with the seeded category name and a changed description. Verify the exact category-specific POST and HTTP 400 ERROR envelope. The error toast contains the server duplicate-name message, the same form retains both submitted fields, and no success toast or manager refresh occurs. Separate authorized category/search requests verify identical original name and description for the same category ID before and after the rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 117
+      },
+      "id": "EV-CATEGORY-SAVEEDIT-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-CATEGORY-SAVEEDIT-REJECTION",
+      "detail": "The exact Chromium case passed on its first attempt in the reporting-only run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Category Save shows a duplicate-name rejection and preserves the category"
+      ]
+    },
+    {
+      "commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 78
+      },
+      "id": "EV-CATEGORY-SAVEEDIT-SUCCESS-REGRESSION-REVIEWED",
+      "type": "source_inspection",
+      "run_id": null,
+      "detail": "Click the rendered Save and verify the exact POST, HTTP 200 OK, success toast, form dismissal and active-tab refresh. Independently search for the edited category and check the exact name and description cells for the matching ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 78
+      },
+      "id": "EV-CATEGORY-SAVEEDIT-SUCCESS-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "run_id": "RUN-UI-WRITE-CATEGORY-SAVEEDIT-REJECTION",
+      "detail": "The exact Chromium case passed on its first attempt in the reporting-only run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Category Save refreshes the active tab and persists the edited fields"
+      ]
     }
   ],
   "gaps": [
@@ -134765,16 +134863,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for category/saveCreate in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -142954,6 +143042,25 @@
       "artifact_sha256": "a8d870886b52d7ba7e5084e3b75af07fbfcb8371252c1220a759f1285610dded",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.AXMaOV-20261205T081941Z/junit.xml",
       "case_artifact_sha256": "40fbc707a4284070a6e3a5418528f27c6b149653b0cecb3212154439366cd3db"
+    },
+    {
+      "id": "RUN-UI-WRITE-CATEGORY-SAVEEDIT-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The real duplicate-name rejection and the successful Save regression passed on their first attempts in Chromium. All 357 harness checks passed. The reporting-only subset is marked partial. The run used fresh synthetic fixtures and the base commit plus the uncommitted browser test changes. TypeScript passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.71SD2g-20261205T082511Z/run-summary.json",
+      "commit": "71c1bf1c78d01c38725554be6993ed5ca8aafd8c",
+      "external_run_id": "sp-ui-smoke.71SD2g-20261205T082511Z",
+      "artifact_sha256": "bbf429e0f8354f8c85229adf2a4fcedb64e21bbbb869f502d8c3bb0e61d8d554",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.71SD2g-20261205T082511Z/junit.xml",
+      "case_artifact_sha256": "b2b3c93a2c8e50d9f2c4a3815880a992dfe88cc90ee597c59e474b2e3309e387"
     }
   ],
   "unmapped_routes": [

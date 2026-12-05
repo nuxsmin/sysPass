@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 593 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 594 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 422 | 1190 | 35.5% | 422 | 302 | 2 | 350 | 114 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 420 | 1190 | 35.3% | 422 | 302 | 2 | 350 | 114 | 0 | 79 | 88 | 0 |
+| All requirements | 423 | 1190 | 35.5% | 423 | 302 | 2 | 349 | 114 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 421 | 1190 | 35.4% | 423 | 302 | 2 | 349 | 114 | 0 | 79 | 88 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 230 | 681 | 33.8% | 230 | 156 | 0 | 259 | 36 | 0 | 37 | 61 | 0 |
+| module / administration | 231 | 681 | 33.9% | 231 | 156 | 0 | 258 | 36 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,10 +47,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 318 | 687 | 46.3% | 318 | 127 | 2 | 201 | 39 | 0 | 0 | 54 | 0 |
+| priority / P1 | 319 | 687 | 46.4% | 319 | 127 | 2 | 200 | 39 | 0 | 0 | 54 | 0 |
 | priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 171 | 422 | 40.5% | 171 | 21 | 2 | 170 | 58 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 172 | 422 | 40.8% | 172 | 21 | 2 | 169 | 58 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 38 | 72 | 52.8% | 38 | 4 | 0 | 30 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 31 | 70 | 44.3% | 31 | 25 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 31 | 70 | 44.3% | 31 | 10 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 38 | 72 | 52.8% | 38 | 4 | 0 | 30 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 79 | 327 | 24.2% | 79 | 44 | 0 | 102 | 102 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 80 | 327 | 24.5% | 80 | 44 | 0 | 101 | 102 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | php_http / success | 38 | 154 | 24.7% | 38 | 113 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 32 | 151 | 21.2% | 32 | 41 | 0 | 27 | 51 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 56 | 178 | 31.5% | 56 | 18 | 2 | 95 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 47 | 176 | 26.7% | 47 | 3 | 0 | 75 | 51 | 0 | 31 | 10 | 0 |
+| browser_wiring / rejection | 48 | 176 | 27.3% | 48 | 3 | 0 | 74 | 51 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,7 +103,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 191 | 0 | 0 | 0 | 324 | 0 |
+| browser_wiring | 192 | 0 | 0 | 0 | 323 | 0 |
 | browser_write | 38 | 0 | 0 | 0 | 55 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -216,7 +216,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CATEGORY-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CATEGORY-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVECREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE-READ-BACK-BROWSER-WRITE |
-| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVEEDIT | covered | partial | covered | missing | partial | P1 | GAP-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING |
+| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CATEGORY-SAVEEDIT | covered | partial | covered | covered | partial | P1 | GAP-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-CREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-TAG-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-TAG-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-TAG-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-TAG-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-TAG-SAVECREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-TAG-SAVECREATE-SUCCESS-PHP-HTTP GAP-ACT-POST-TAG-SAVECREATE-REJECTION-PHP-HTTP GAP-ACT-POST-TAG-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-TAG-SAVECREATE-PERSISTENCE-PHP-DB GAP-ACT-POST-TAG-SAVECREATE-PRESERVATION-PHP-DB GAP-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE-READ-BACK-BROWSER-WRITE |
@@ -954,7 +954,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNT-COPY-GET-ACCESS | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:802](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L802) | PHPUnit focused web integration | A non-admin owner with View and Create permissions receives HTTP 200 and the form with source metadata. The same owner with either permission missing and a peer with both permissions but without private-source access each receive HTTP 403 with the denied-page message. All denial responses omit the copy form and source name and login. |
 | TEST-CATEGORYTEST-PHP-SAVEEDITREJECTSMISSINGCATEGORYNAME | [tests/SP/Modules/Web/Controllers/Category/CategoryTest.php:165](../../../tests/SP/Modules/Web/Controllers/Category/CategoryTest.php#L165) | PHPUnit modules integration | An empty name submitted through the real CategoryForm returns HTTP 400 and the exact ERROR envelope with A category name needed and null data. |
 | TEST-CATEGORYDBINTEGRATIONTEST-PHP-SAVEEDITREJECTSMISSINGNAMEANDPRESERVESCATEGORYANDCUSTOMFIELDS | [tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php:145](../../../tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php#L145) | PHPUnit modules integration | A real missing-name validation rejection returns HTTP 400 ERROR. Independent before/after SQL snapshots assert unchanged category rows, custom-field rows, and edit.category events. |
-| TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK | [tests/ui/specs/categoryEdit.write.spec.ts:14](../../../tests/ui/specs/categoryEdit.write.spec.ts#L14) | WRITE reporting-only categoryEdit.write.spec.ts | Open the category row’s rendered edit control, click the Save button bound to #frmCategories, assert the exact POST route and fields, HTTP 200 OK, success toast, form dismissal and a refresh for the active tab. Read the updated name and description for the same ID in a separate authorized category/search response. |
+| TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK | [tests/ui/specs/categoryEdit.write.spec.ts:78](../../../tests/ui/specs/categoryEdit.write.spec.ts#L78) | WRITE reporting-only categoryEdit.write.spec.ts | Click the rendered Save and verify the exact POST, HTTP 200 OK, success toast, form dismissal and active-tab refresh. Independently search for the edited category and check the exact name and description cells for the matching ID. |
+| TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION | [tests/ui/specs/categoryEdit.write.spec.ts:117](../../../tests/ui/specs/categoryEdit.write.spec.ts#L117) | WRITE reporting-only categoryEdit.write.spec.ts | Click Save in the rendered #frmCategories form with the seeded category name and a changed description. Verify the exact category-specific POST and HTTP 400 ERROR envelope. The error toast contains the server duplicate-name message, the same form retains both submitted fields, and no success toast or manager refresh occurs. Separate authorized category/search requests verify identical original name and description for the same category ID before and after the rejection. |
 
 ## Execution
 
@@ -1206,6 +1207,7 @@ A case result establishes execution of the mapped test. Structural status record
 | ui-smoke.setup-20261205T081632Z-1497388 | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/ui-smoke.setup-20261205T081632Z-1497388/run-summary.json | The explicit WRITE manifest expectation in playwright-config.test.mjs needed the new spec. 356 harness checks passed, one failed, and no browser cases ran. |
 | sp-ui-smoke.Rb8IqE-20261205T081747Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Rb8IqE-20261205T081747Z/run-summary.json | All 357 harness checks passed. The browser opened the edit form, but its wait compared the diagnostic parser output, which omits item IDs, against the full edit route. The test switched to matching the r query parameter directly for the edit and save requests. |
 | sp-ui-smoke.AXMaOV-20261205T081941Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.AXMaOV-20261205T081941Z/run-summary.json | One Chromium case passed on its first attempt of the final run and all 357 harness checks passed. The reporting-only subset is marked partial. The run used fresh synthetic fixtures and the base commit plus the uncommitted browser test changes. TypeScript also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
+| sp-ui-smoke.71SD2g-20261205T082511Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.71SD2g-20261205T082511Z/run-summary.json | The real duplicate-name rejection and the successful Save regression passed on their first attempts in Chromium. All 357 harness checks passed. The reporting-only subset is marked partial. The run used fresh synthetic fixtures and the base commit plus the uncommitted browser test changes. TypeScript passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
 
 ## Blockers and limits
 

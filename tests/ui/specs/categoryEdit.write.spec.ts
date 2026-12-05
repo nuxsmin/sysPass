@@ -6,58 +6,82 @@
  * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  */
 import { randomUUID } from 'node:crypto';
+import type { Request } from '@playwright/test';
 
+import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
-import { expect, test } from '../src/session';
+import { expect, test, type SessionPage } from '../src/session';
 import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
-test('Category Save refreshes the active tab and persists the edited fields', async ({
-  sessionPage: { page, context, session },
-}) => {
-  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+const initialDescription = 'Original synthetic description';
+
+async function openCategoryEdit({ page, session }: SessionPage, tracker: ActionTracker) {
   const suffix = randomUUID().slice(0, 8);
   const initialName = `E2E Category ${suffix}`;
-  const updatedName = `E2E Updated Category ${suffix}`;
-  const updatedDescription = 'Updated synthetic category description';
 
+  await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+  const security = await page.evaluate(() => {
+    const app = (0, eval)('sysPassApp');
+    return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
+  });
+  const created = await page.request.post('/index.php?r=category/saveCreate', {
+    headers: { 'X-CSRF': security.csrf },
+    form: { name: initialName, description: initialDescription, sk: security.sk, isAjax: '1' },
+  });
+  expect(created.status()).toBe(200);
+  expect((await created.json()).status).toBe('OK');
+
+  await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+  const grid = page.locator('#data-table-tblCategories');
+  const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+  const panelId = await panel.getAttribute('id');
+  const tabIndex = await panel.getAttribute('data-tab-index');
+  expect(tabIndex).toBeTruthy();
+  await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+
+  const row = grid.locator('tr[data-item-id]').filter({ hasText: initialName });
+  await expect(row).toHaveCount(1);
+  const id = await row.getAttribute('data-item-id') ?? '';
+  expect(id).toMatch(/^\d+$/);
+  const [opened] = await Promise.all([
+    page.waitForResponse((response) =>
+      response.request().method() === 'GET'
+      && new URL(response.url()).searchParams.get('r') === `category/edit/${id}`),
+    row.locator('[data-onclick="appMgmt/show"][data-action-route="category/edit"]').click(),
+  ]);
+  expect(opened.status()).toBe(200);
+
+  const form = page.locator('#frmCategories');
+  const saveRoute = `category/saveEdit/${id}`;
+  await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+  await expect(form).toHaveAttribute('data-action-route', saveRoute);
+  await expect(form.locator('[name="name"]')).toHaveValue(initialName);
+  await expect(form.locator('[name="description"]')).toHaveValue(initialDescription);
+
+  return { initialName, suffix, grid, tabIndex, id, form, saveRoute, security };
+}
+
+async function readCategoryFields(page: SessionPage['page'], sk: string, id: string, name: string) {
+  const read = await page.request.get('/index.php', {
+    params: { r: 'category/search', sk, isAjax: '1', search: name },
+  });
+  expect(read.status()).toBe(200);
+  const readback = await read.json();
+  expect(readback.status).toBe('OK');
+  return page.evaluate(({ html, itemId }) => {
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    const fields = parsed.querySelectorAll(`tr[data-item-id="${itemId}"] td.cell-data`);
+    return Array.from(fields, (cell) => cell.textContent?.trim());
+  }, { html: readback.data.html as string, itemId: id });
+}
+
+test('Category Save refreshes the active tab and persists the edited fields', async ({ sessionPage }) => {
+  const { page, context } = sessionPage;
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   try {
-    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
-    const security = await page.evaluate(() => {
-      const app = (0, eval)('sysPassApp');
-      return { sk: String(app.sk.get()), csrf: String(app.config.CSRF) };
-    });
-    const created = await page.request.post('/index.php?r=category/saveCreate', {
-      headers: { 'X-CSRF': security.csrf },
-      form: { name: initialName, description: 'Original synthetic description', sk: security.sk, isAjax: '1' },
-    });
-    expect(created.status()).toBe(200);
-    expect((await created.json()).status).toBe('OK');
-
-    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
-    const grid = page.locator('#data-table-tblCategories');
-    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
-    const panelId = await panel.getAttribute('id');
-    const tabIndex = await panel.getAttribute('data-tab-index');
-    expect(tabIndex).toBeTruthy();
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
-
-    const row = grid.locator('tr[data-item-id]').filter({ hasText: initialName });
-    await expect(row).toHaveCount(1);
-    const id = await row.getAttribute('data-item-id');
-    expect(id).toMatch(/^\d+$/);
-    const [opened] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.request().method() === 'GET'
-        && new URL(response.url()).searchParams.get('r') === `category/edit/${id}`),
-      row.locator('[data-onclick="appMgmt/show"][data-action-route="category/edit"]').click(),
-    ]);
-    expect(opened.status()).toBe(200);
-
-    const form = page.locator('#frmCategories');
-    const saveRoute = `category/saveEdit/${id}`;
-    await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
-    await expect(form).toHaveAttribute('data-action-route', saveRoute);
-    await expect(form.locator('[name="name"]')).toHaveValue(initialName);
+    const { suffix, grid, tabIndex, id, form, saveRoute, security } = await openCategoryEdit(sessionPage, tracker);
+    const updatedName = `E2E Updated Category ${suffix}`;
+    const updatedDescription = 'Updated synthetic category description';
     await form.locator('[name="name"]').fill(updatedName);
     await form.locator('[name="description"]').fill(updatedDescription);
     await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
@@ -84,20 +108,55 @@ test('Category Save refreshes the active tab and persists the edited fields', as
     await expect(updatedRow).toContainText(updatedName);
     await expect(updatedRow).toContainText(updatedDescription);
 
-    const read = await page.request.get('/index.php', {
-      params: { r: 'category/search', sk: security.sk, isAjax: '1', search: updatedName },
-    });
-    expect(read.status()).toBe(200);
-    const readback = await read.json();
-    expect(readback.status).toBe('OK');
-    const persistedFields = await page.evaluate(({ html, itemId }) => {
-      const parsed = new DOMParser().parseFromString(html, 'text/html');
-      const persistedRow = parsed.querySelector<HTMLTableRowElement>(`tr[data-item-id="${itemId}"]`);
-      return Array.from(persistedRow?.cells ?? [], (cell) => cell.textContent?.trim());
-    }, { html: readback.data.html as string, itemId: id });
-    expect(persistedFields).toContain(updatedName);
-    expect(persistedFields).toContain(updatedDescription);
+    expect(await readCategoryFields(page, security.sk, id, updatedName)).toEqual([updatedName, updatedDescription]);
   } finally {
+    tracker.dispose();
+  }
+});
+
+test('Category Save shows a duplicate-name rejection and preserves the category', async ({ sessionPage }) => {
+  const { page, context } = sessionPage;
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const duplicateName = FIXTURE.names.category;
+  const rejectedDescription = 'Description from rejected category edit';
+  let refreshes = 0;
+  const recordRefresh = (request: Request) => {
+    if (request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index') {
+      refreshes++;
+    }
+  };
+  try {
+    const { initialName, id, form, saveRoute, security } = await openCategoryEdit(sessionPage, tracker);
+    const before = await readCategoryFields(page, security.sk, id, initialName);
+    expect(before).toEqual([initialName, initialDescription]);
+    await form.locator('[name="name"]').fill(duplicateName);
+    await form.locator('[name="description"]').fill(rejectedDescription);
+    await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+
+    page.on('request', recordRefresh);
+    const submittedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse((response) =>
+        response.request().method() === 'POST' && new URL(response.url()).searchParams.get('r') === saveRoute),
+      page.locator('button[form="frmCategories"]').click(),
+    ]);
+    const payload = new URLSearchParams(rejected.request().postData() ?? '');
+    expect(payload.getAll('name')).toEqual([duplicateName]);
+    expect(payload.getAll('description')).toEqual([rejectedDescription]);
+    expect(rejected.status()).toBe(400);
+    const result = await rejected.json();
+    expect(result).toEqual({ status: 'ERROR', description: 'Duplicated category name', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(result.description);
+    await tracker.waitForQuiet(submittedAt);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(form).toHaveAttribute('data-action-route', saveRoute);
+    await expect(form.locator('[name="name"]')).toHaveValue(duplicateName);
+    await expect(form.locator('[name="description"]')).toHaveValue(rejectedDescription);
+    expect(refreshes).toBe(0);
+    expect(await readCategoryFields(page, security.sk, id, initialName)).toEqual(before);
+  } finally {
+    page.off('request', recordRefresh);
     tracker.dispose();
   }
 });
