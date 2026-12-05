@@ -24,6 +24,7 @@
 
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
+use SP\Core\Bootstrap\ProcessEnvironment;
 use SP\Core\Context\Session;
 use SP\Core\Crypt\Csrf;
 use SP\Domain\Account\Ports\AccountHistoryRepository;
@@ -84,11 +85,9 @@ return [
     SessionContext::class => get(Context::class),
     'webTotpRecoveryEnabled' => true,
     // Keep existing sign-in requirements independent of optional self-enrollment.
-    'webTotpSelfEnrollmentEnabled' => factory(static fn(): bool => !in_array(
-        strtolower(trim((string)getenv('SYSPASS_TOTP_ENABLED', true))),
-        ['0', 'false', 'off', 'no'],
-        true
-    )),
+    'webTotpSelfEnrollmentEnabled' => factory([ProcessEnvironment::class, 'boolean'])
+        ->parameter('name', 'SYSPASS_TOTP_ENABLED')
+        ->parameter('default', true),
     'totpLdapEligibility' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
         $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
     LocalTotpChallenge::class => autowire()->constructorParameter('ldap', get('totpLdapEligibility')),
