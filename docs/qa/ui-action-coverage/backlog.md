@@ -58,19 +58,6 @@ Compare independent state before and after server rejection, including unintende
 - Blockers — —
 - Acceptance — Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.authToken, refresh.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for customField/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.customField. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE
-- Traceability — REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB, REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/CustomField/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.customField. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-CUSTOMFIELD-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for customField/saveEdit
 
 Resolve the exact missing evidence described for this scenario.

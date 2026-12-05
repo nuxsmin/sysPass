@@ -17239,7 +17239,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVECREATE",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "After a valid POST, independent SQL finds exactly one new definition with the submitted name, module, type, help and flags, and a null showInList. Existing definitions and values are unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17249,7 +17249,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVECREATE",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "A real POST with a blank name is rejected with HTTP 200 and JSON ERROR Field name not set. Independent snapshots of CustomFieldDefinition, CustomFieldData and the scoped EventLog rows are identical before and after the rejection.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17259,9 +17259,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVECREATE",
       "category": "audit",
-      "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for create.customField.",
+      "expected_outcome": "With the event log enabled, the accepted POST appends exactly one create.customField INFO event for the fixture admin, user 1, containing Field added and the submitted field name. The prior scoped events are unchanged.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "CreateCustomFieldUseCase emits create.customField after the repository creates the definition."
     },
     {
       "id": "SCN-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS",
@@ -34334,17 +34334,21 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-SAVECREATE-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB-3",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-FIXTURE-AUDIT",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-PERSISTENCE",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-PERSISTENCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "73087473ba1a137a071dd556e7278a43e87fde34"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB",
@@ -34352,17 +34356,21 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-SAVECREATE-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB-3",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-FIXTURE-AUDIT",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-PRESERVATION",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "73087473ba1a137a071dd556e7278a43e87fde34"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB",
@@ -34370,19 +34378,23 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-SAVECREATE-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB-5",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-FIXTURE-AUDIT",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-AUDIT",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-AUDIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "73087473ba1a137a071dd556e7278a43e87fde34"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -64959,6 +64971,25 @@
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 895
+      },
+      "case": "customFieldSaveCreatePreservesRejectedStateAndPersistsDefinitionAndAudit",
+      "layer": "php_db",
+      "assertions": "After a valid POST, independent SQL finds exactly one new definition with the submitted name, module, type, help and flags, and a null showInList. Existing definitions and values are unchanged. A real POST with a blank name is rejected with HTTP 200 and JSON ERROR Field name not set. Independent snapshots of CustomFieldDefinition, CustomFieldData and the scoped EventLog rows are identical before and after the rejection. With the event log enabled, the accepted POST appends exactly one create.customField INFO event for the fixture admin, user 1, containing Field added and the submitted field name. The prior scoped events are unchanged.",
+      "mocking": "Synthetic administrator session and logging configuration. The request uses the Web bootstrap, real ACL, repository and persisted event log on disposable MariaDB. State is read with independent SQL.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit DB-backed Web integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -134490,6 +134521,120 @@
       "case_titles": [
         "Categories search submits the rendered form and replaces the grid with matching rows"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-DB-FIXTURE-AUDIT",
+      "type": "source_inspection",
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php",
+        "line": 129
+      },
+      "run_id": null,
+      "detail": "The existing controller integration checks the accepted response over a substituted database. The related VaultMetadata DB case covers saveEdit only, and the Eventlog integration does not dispatch customField/saveCreate. The create-specific definition, rejection snapshots and persisted audit row require DB-backed evidence.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-DB-PERSISTENCE",
+      "type": "source_inspection",
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 937
+      },
+      "run_id": null,
+      "detail": "After a valid POST, independent SQL finds exactly one new definition with the submitted name, module, type, help and flags, and a null showInList. Existing definitions and values are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-DB-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 937
+      },
+      "run_id": "RUN-CUSTOMFIELD-SAVECREATE-DB",
+      "detail": "The focused routed case passed with 22 assertions on disposable MariaDB 10.3.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-DB-PRESERVATION",
+      "type": "source_inspection",
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 924
+      },
+      "run_id": null,
+      "detail": "A real POST with a blank name is rejected with HTTP 200 and JSON ERROR Field name not set. Independent snapshots of CustomFieldDefinition, CustomFieldData and the scoped EventLog rows are identical before and after the rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-DB-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 924
+      },
+      "run_id": "RUN-CUSTOMFIELD-SAVECREATE-DB",
+      "detail": "The focused routed case passed with 22 assertions on disposable MariaDB 10.3.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-DB-AUDIT",
+      "type": "source_inspection",
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 955
+      },
+      "run_id": null,
+      "detail": "With the event log enabled, the accepted POST appends exactly one create.customField INFO event for the fixture admin, user 1, containing Field added and the submitted field name. The prior scoped events are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-DB-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 955
+      },
+      "run_id": "RUN-CUSTOMFIELD-SAVECREATE-DB",
+      "detail": "The focused routed case passed with 22 assertions on disposable MariaDB 10.3.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -135890,36 +136035,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveCreate. No independent database read verifies the required persistence for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.customField. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -149150,6 +149265,36 @@
       "artifact_sha256": "1c590ffcb83f4522f1e4dbfeb0b235edd7a62ec9039d684be5e7508feb71ac9c",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.VXgMoQ-20261205T224214Z/junit.xml",
       "case_artifact_sha256": "3c0e196cc9c21b7784e450593a1629530c63244256b9c2c8d589c58966fee9c3"
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVECREATE-DB",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter customFieldSaveCreatePreservesRejectedStateAndPersistsDefinitionAndAudit tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "notes": "1 test(s) and 22 assertions passed on PHP 8.3.12 with the uncommitted test addition. The disposable MariaDB 10.3 container used schemas/dbstructure.sql and the synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed removal of the container after both commands."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVECREATE-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDefinitionDbTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDataDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
+      "notes": "34 test(s) and 429 assertions passed on PHP 8.3.12 with the uncommitted test addition. The disposable MariaDB 10.3 container used schemas/dbstructure.sql and the synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed removal of the container after both commands."
     }
   ],
   "unmapped_routes": [

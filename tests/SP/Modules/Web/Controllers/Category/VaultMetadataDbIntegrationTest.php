@@ -890,4 +890,76 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
             $this->fetchValue('SELECT data FROM CustomFieldData WHERE moduleId = 101 AND itemId = 1 AND definitionId = 2')
         );
     }
+
+    #[Test]
+    public function customFieldSaveCreatePreservesRejectedStateAndPersistsDefinitionAndAudit(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        [$overrides] = $this->metadataWriteContext('create.customField');
+        $readDefinitions = static fn(): array => $pdo->query(
+            'SELECT id, name, moduleId, required, help, showInList, typeId, isEncrypted FROM CustomFieldDefinition ORDER BY id'
+        )->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readValues = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.customField' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $definitionsBefore = $readDefinitions();
+        $valuesBefore = $readValues();
+        $auditBefore = $readAudit();
+
+        $name = 'Synthetic custom field';
+        $help = 'Synthetic field instructions';
+        $fields = [
+            'module' => AclActionsInterface::CATEGORY,
+            'type' => 1,
+            'help' => $help,
+            'required' => '1',
+            'encrypted' => '1',
+        ];
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        $route = 'customField/saveCreate';
+
+        $rejected = $this->dispatch('post', $route, [], ['name' => ''] + $fields, $overrides, $server);
+        self::assertSame(200, $rejected['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Field name not set', 'data' => null],
+            $this->decodeJson($rejected['body'])
+        );
+        self::assertSame($definitionsBefore, $readDefinitions());
+        self::assertSame($valuesBefore, $readValues());
+        self::assertSame($auditBefore, $readAudit());
+
+        $accepted = $this->dispatch('post', $route, [], ['name' => $name] + $fields, $overrides, $server);
+        $this->assertJsonOk($accepted, 'Field added');
+
+        $definitionsAfter = $readDefinitions();
+        $newDefinitions = array_diff_key($definitionsAfter, $definitionsBefore);
+        self::assertCount(1, $newDefinitions);
+        self::assertSame($definitionsBefore, array_intersect_key($definitionsAfter, $definitionsBefore));
+        self::assertSame(
+            [
+                'name' => $name,
+                'moduleId' => AclActionsInterface::CATEGORY,
+                'required' => 1,
+                'help' => $help,
+                'showInList' => null,
+                'typeId' => 1,
+                'isEncrypted' => 1,
+            ],
+            reset($newDefinitions)
+        );
+        self::assertSame($valuesBefore, $readValues());
+
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame('create.customField', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Field added' . PHP_EOL . 'Field: ' . $name, $event['description']);
+    }
 }
