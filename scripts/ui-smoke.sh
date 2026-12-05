@@ -451,7 +451,7 @@ if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ] && [ "${SP_UI_TOTP_PROVIDER:-browser}" = ldap
     printf 'LDAP_ORGANISATION=Example Test\nLDAP_DOMAIN=example.test\n'
     printf 'LDAP_ADMIN_PASSWORD=synthetic-only\nLDAP_TLS=false\n'
   } > "$RUN_ROOT/env/ldap.env"
-  "$DOCKER_BIN" run -d --name "sp-ui-ldap-${RUN_HEX}" --network "$NETWORK_NAME" \
+  "$DOCKER_BIN" run -d --label "org.syspass.ui-smoke=$RUN_HEX" --name "sp-ui-ldap-${RUN_HEX}" --network "$NETWORK_NAME" \
     --network-alias ldap --env-file "$RUN_ROOT/env/ldap.env" osixia/openldap:1.5.0 >/dev/null
   LDAP_CONTAINER="sp-ui-ldap-${RUN_HEX}"
 fi
@@ -554,7 +554,7 @@ if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
   TOTP_MODULE_MOUNT=(-v "$RUN_ROOT/totp-module.php:$REPO_ROOT/app/modules/web/module.php:ro")
   if [ "${SP_UI_TOTP_PROVIDER:-browser}" != browser ]; then
     TOTP_PENDING_VOLUME="sp-ui-totp-${RUN_HEX}"
-    totp_test_create_pending_volume "$DOCKER_BIN" "$TOTP_PENDING_VOLUME"
+    totp_test_create_pending_volume "$DOCKER_BIN" "$TOTP_PENDING_VOLUME" --label "org.syspass.ui-smoke=$RUN_HEX"
     TOTP_MODULE_MOUNT+=(--mount "$(totp_test_pending_mount "$TOTP_PENDING_VOLUME")")
     TOTP_MODULE_MOUNT+=("${TOTP_TEST_PENDING_LIMITS[@]}")
   fi
