@@ -23,6 +23,11 @@ without announcing the codes themselves. If the result is unconfirmed, explain
 that the previous set may already be invalid and let the user retry from
 Security. Use the existing sign-in transition when the Web session expires.
 
+The mandatory enrollment completion page shares the Security recovery-code
+list. The native response containing codes is script-free and offers manual
+selection. Continue to sysPass navigates to the application after the server
+has activated the authenticator and completed pending sign-in.
+
 Use the shared Security subsection heading, credential field and wrapping action
 row for QR setup. Keep the PNG's built-in quiet zone and use native required and
 pattern validation for the six-digit text field. Inline setup currently requires

@@ -45,6 +45,8 @@ The identity combines a geometric outline padlock, a custom radial six-arm aster
 - The stacked primary asset centers the original v1.0.1 wordmark beneath its symbol without changing the paths; the unmodified reference is retained in Git at `452717e01:public/images/brand/syspass-stacked-primary.svg`.
 - **Alternative text:** If the logo links to the application home, give the interactive control an accessible name such as `sysPass home`; hide duplicate decorative icons from assistive technology (`aria-hidden="true"`).
 - **Subpath & caching:** Resolve all asset, favicon, `apple-touch-icon`, and `manifest.webmanifest` URLs through sysPass's base URL / `UriContextInterface` so reverse-proxy and subpath deployments work cleanly, and update cache-busting parameters when assets change.
+  Bump the Material Blue theme version in [its manifest](../../app/modules/web/themes/material-blue/index.php)
+  when changing its stylesheet bundle. The signed bundle URL includes the application and theme versions.
 
 ## Color Tokens
 

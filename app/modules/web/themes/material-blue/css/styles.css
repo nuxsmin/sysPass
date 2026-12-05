@@ -253,6 +253,7 @@ label.mdl-switch {
   --sp-muted: #526977;
   --sp-border: #D7DEEC;
   --sp-accent: #3949AB;
+  --sp-accent-hover: #2E3B94;
   --sp-on-accent: #FFFFFF;
   --sp-focus: #3949AB;
   --sp-success: #2E7D32;
@@ -459,6 +460,10 @@ label.mdl-switch {
   border-radius: var(--sp-radius-lg) !important;
 }
 
+.sp-app[data-theme=dark] {
+  --sp-accent-hover: var(--sp-focus);
+}
+
 .sp-btn-primary,
 .mdl-button--colored.sp-btn-primary,
 .mdl-button--fab.sp-btn-primary,
@@ -475,7 +480,7 @@ label.mdl-switch {
 .mdl-button--fab.sp-btn-primary:focus-visible,
 .mdl-button--raised.sp-btn-primary:hover,
 .mdl-button--raised.sp-btn-primary:focus-visible {
-  background-color: #2E3B94 !important;
+  background-color: var(--sp-accent-hover) !important;
 }
 
 .mdl-button--fab.sp-btn-primary {
@@ -3777,9 +3782,6 @@ body.login #box-pub-noheader .sp-auth-logo {
   margin-bottom: var(--sp-space-4);
   overflow-wrap: anywhere;
 }
-#box-pub-noheader #box-login #btnLogin {
-  text-transform: none;
-}
 #box-pub-noheader #box-login form fieldset#box-data {
   min-height: 0;
   height: auto;
@@ -3824,10 +3826,14 @@ body.login #box-pub-noheader .sp-auth-logo {
   outline: 3px solid var(--sp-focus);
   outline-offset: 2px;
 }
-#box-pub-noheader #box-login #box-buttons {
+#box-pub-noheader #box-login .sp-auth-actions {
   margin-top: var(--sp-space-6);
 }
-#box-pub-noheader #box-login #btnLogin {
+#box-pub-noheader #box-login .mdl-button.sp-auth-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   width: 100%;
   min-height: 44px;
   height: auto;
@@ -3841,8 +3847,13 @@ body.login #box-pub-noheader .sp-auth-logo {
   font-weight: 600;
   text-transform: none;
   letter-spacing: normal;
+  text-decoration: none;
 }
-#box-pub-noheader #box-login #btnLogin:disabled {
+#box-pub-noheader #box-login .mdl-button.sp-auth-primary:focus-visible {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 3px;
+}
+#box-pub-noheader #box-login .mdl-button.sp-auth-primary:disabled {
   background-color: var(--sp-muted) !important;
   color: var(--sp-on-accent) !important;
   cursor: not-allowed;

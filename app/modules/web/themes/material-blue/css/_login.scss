@@ -146,10 +146,6 @@ body.login #box-pub-noheader {
       overflow-wrap: anywhere;
     }
 
-    #btnLogin {
-      text-transform: none;
-    }
-
     form fieldset#box-data {
       min-height: 0;
       height: auto;
@@ -201,11 +197,15 @@ body.login #box-pub-noheader {
       }
     }
 
-    #box-buttons {
+    .sp-auth-actions {
       margin-top: var(--sp-space-6);
     }
 
-    #btnLogin {
+    .mdl-button.sp-auth-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
       width: 100%;
       min-height: 44px;
       height: auto;
@@ -219,6 +219,12 @@ body.login #box-pub-noheader {
       font-weight: 600;
       text-transform: none;
       letter-spacing: normal;
+      text-decoration: none;
+
+      &:focus-visible {
+        outline: 3px solid var(--sp-focus);
+        outline-offset: 3px;
+      }
 
       &:disabled {
         background-color: var(--sp-muted) !important;

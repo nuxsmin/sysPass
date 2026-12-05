@@ -1150,7 +1150,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertStringNotContainsString('regenerateTicket', (string)$expiredSession->body());
     }
 
-    public function testMandatoryInactiveEnrollmentCanRegenerateWithValidProof(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testMandatoryInactiveEnrollmentCanRegenerateWithValidProof(bool $html): void
     {
         $this->startRecoveryAdministratorSession();
         $session = new Session();
@@ -1174,8 +1176,19 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $options = $this->requestRecovery('get', [], $reset, $dependencies);
         self::assertContains('regenerate', $options['data']['actions']);
         $post = ['action' => 'regenerate', 'csrf' => $options['data']['regenerateCsrf']];
-        $issued = $this->requestRecovery('post', $post, $reset, $dependencies);
-        self::assertSame(['synthetic-new-code'], $issued['data']['codes']);
+        $response = $this->recoveryResponse('post', $post, $reset, $dependencies, html: $html);
+        $body = (string)$response->body();
+        if ($html) {
+            $page = new Crawler($body);
+            self::assertSame('synthetic-new-code', $page->filterXPath('//main//ul/li/code')->text());
+            self::assertStringNotContainsString('Your authenticator is now enabled.', $page->filterXPath('//main')->text());
+            self::assertCount(0, $page->filterXPath('//script | //*[@data-totp-copy-codes]'));
+            self::assertSame("script-src 'none'", $response->headers()->get('Content-Security-Policy'));
+            self::assertSame('no-store', $response->headers()->get('Cache-Control'));
+        } else {
+            $issued = json_decode($body, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame(['synthetic-new-code'], $issued['data']['codes']);
+        }
         $retry = $this->requestRecovery('post', $post, $reset, $dependencies);
         self::assertSame('ERROR', $retry['status']);
         self::assertArrayNotHasKey('regenerateTicket', $retry['data'] ?? []);
@@ -2145,7 +2158,9 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertNull($reopened->getPendingLogin());
     }
 
-    public function testMandatoryPolicyEnrollmentCompletesWithoutResetMarker(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testMandatoryPolicyEnrollmentCompletesWithoutResetMarker(bool $browser): void
     {
         $policy = self::createStub(TotpPolicyRepository::class);
         $policy->method('isMandatory')->willReturn(true);
@@ -2180,6 +2195,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $csrf = $session->getCSRF();
         Session::close();
 
+        $issuedCodes = array_map(static fn(int $index): string => sprintf('AAAA-BBBB-%04d', $index), range(1, 10));
         $state->expects(self::once())->method('reserveAttempt')->with(7)->willReturn(true);
         $state->expects(self::once())
             ->method('confirmMandatoryEnrollment')
@@ -2193,7 +2209,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'policy-gen-1',
                 self::isInstanceOf(\Closure::class),
             )
-            ->willReturn(array_fill(0, 10, 'AAAA-BBBB-CCCC'));
+            ->willReturn($issuedCodes);
         $confirmation = self::createStub(TotpSeedConfirmation::class);
         $confirmation->method('matchingStep')->willReturn(54321);
 
@@ -2254,7 +2270,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 ['r' => 'login/enrollment'],
                 ['action' => 'confirm', 'csrf' => $csrf, 'sk' => $csrf, 'totpCode' => '123456'],
                 [],
-                ['HTTPS' => 'on', 'REMOTE_ADDR' => '127.0.0.1'],
+                ['HTTPS' => 'on', 'REMOTE_ADDR' => '127.0.0.1'] + ($browser ? ['HTTP_ACCEPT' => 'text/html'] : []),
             ),
             [
                 Context::class => $activeSession,
@@ -2274,9 +2290,25 @@ final class PendingWebLoginTest extends IntegrationTestCase
             ob_end_clean();
             Session::close();
         }
-        $confirmPayload = json_decode((string)$confirmContainer->get(Response::class)->body(), true);
+        $confirmResponse = $confirmContainer->get(Response::class);
+        if ($browser) {
+            $page = new Crawler((string)$confirmResponse->body());
+            self::assertSame('Save your recovery codes', $page->filterXPath('//main/h1')->text());
+            self::assertStringContainsString('Your authenticator is now enabled.', $page->filterXPath('//main')->text());
+            self::assertSame($issuedCodes, $page->filterXPath('//main//ul/li/code')->each(
+                static fn(Crawler $code): string => $code->text(),
+            ));
+            self::assertSame('index.php', $page->selectLink('Continue to sysPass')->attr('href'));
+            self::assertCount(0, $page->filterXPath('//script | //*[@data-totp-copy-codes]'));
+            self::assertSame("script-src 'none'", $confirmResponse->headers()->get('Content-Security-Policy'));
+            self::assertSame('no-store', $confirmResponse->headers()->get('Cache-Control'));
+
+            return;
+        }
+
+        $confirmPayload = json_decode((string)$confirmResponse->body(), true);
         self::assertSame('OK', $confirmPayload['status'] ?? null, json_encode($confirmPayload));
-        self::assertCount(10, $confirmPayload['data']['codes'] ?? []);
+        self::assertSame($issuedCodes, $confirmPayload['data']['codes'] ?? []);
     }
 
     #[TestWith([true])]

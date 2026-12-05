@@ -12,7 +12,9 @@ $error = $_getvar('totpError');
 $qr = $_getvar('totpQr');
 $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $isEnroll = is_array($data) && !empty($data['enrollFlow']);
+$showCodes = $error === null && isset($data['codes']);
 $heading = match (true) {
+    $showCodes => __('Save your recovery codes'),
     $route === 'login/challenge' => __('Two-factor verification'),
     $route === 'login/enrollment' || $isEnroll => __('Set up your authenticator'),
     default => __('Authenticator recovery'),
@@ -28,13 +30,19 @@ $heading = match (true) {
         <?php if ($error !== null): ?>
             <p role="alert"><?= $escape(__($error)) ?></p>
         <?php endif; ?>
-        <?php if ($error === null && isset($data['codes'])): ?>
-            <p><?= $escape(__('Save these recovery codes now. Each code can be used once.')) ?></p>
-            <ul>
-                <?php foreach ($data['codes'] as $code): ?>
-                    <li><code><?= $escape($code) ?></code></li>
-                <?php endforeach; ?>
-            </ul>
+        <?php if ($showCodes): ?>
+            <?php if ($route === 'login/enrollment' || $isEnroll): ?>
+                <p><?= $escape(__('Your authenticator is now enabled.')) ?></p>
+                <p><?= $escape(__('Save these recovery codes securely. Each code can be used once to sign in if your authenticator is unavailable.')) ?>
+                    <?= $escape(__('These codes will not be shown again.')) ?></p>
+            <?php else: ?>
+                <p><?= $escape(__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')) ?></p>
+            <?php endif; ?>
+            <?php
+            $issuedRecoveryCodes = $data['codes'];
+            $showRecoveryCodeCopy = false;
+            include __DIR__ . '/../_partials/recovery-codes.inc';
+            ?>
         <?php elseif ($qr !== null): ?>
             <p><?= $escape(__('Scan this QR code with your authenticator, then enter the six-digit code.')) ?></p>
             <p data-sensitive><img width="216" height="216" alt="<?= $escape(__('Authenticator setup QR code')) ?>"
@@ -76,7 +84,9 @@ $heading = match (true) {
                 <?php endif; ?>
             </form>
         <?php elseif (isset($data['codes']) && $route !== 'login/recovery'): ?>
-            <p><a href="index.php"><?= $escape(__('Continue to sysPass')) ?></a></p>
+            <div class="sp-auth-actions">
+                <a class="mdl-button sp-btn-primary sp-auth-primary" href="index.php"><?= $escape(__('Continue to sysPass')) ?></a>
+            </div>
         <?php elseif ($route !== 'login/recovery' && ($error !== null || !isset($data['actions']))): ?>
             <p><a href="index.php?r=login/logout&amp;forced=1"><?= $escape(__('Return to sign-in')) ?></a></p>
         <?php endif; ?>

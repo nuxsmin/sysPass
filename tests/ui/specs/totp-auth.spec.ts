@@ -8,6 +8,7 @@ import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, t
 
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
 const recoveryNoticeScreenshots = process.env.SP_UI_RECOVERY_NOTICE_SCREENSHOTS;
+const recoveryCodesScreenshots = process.env.SP_UI_RECOVERY_CODES_SCREENSHOTS;
 const checkRecoveryNoticeZoom = process.env.SP_UI_RECOVERY_NOTICE_ZOOM === '1';
 const shellRecoveryNotice = (page: Page) => page.locator('main > [data-totp-recovery-notice]');
 
@@ -18,6 +19,18 @@ async function captureRecoveryNotice(page: Page, name: string): Promise<void> {
     path: join(recoveryNoticeScreenshots, name + '.png'),
     animations: 'disabled',
     mask: [page.locator('[data-sensitive], [data-totp-code-list]')],
+  });
+}
+
+async function captureRecoveryCodes(page: Page, name: string): Promise<void> {
+  if (!recoveryCodesScreenshots) return;
+  await mkdir(recoveryCodesScreenshots, { recursive: true });
+  await page.screenshot({
+    path: join(recoveryCodesScreenshots, name + '.png'),
+    animations: 'disabled',
+    fullPage: true,
+    mask: [page.locator('[data-sensitive]:not([data-totp-code-list], [data-totp-issued-codes]), [data-totp-code-list] code')],
+    maskColor: '#526977',
   });
 }
 
@@ -220,13 +233,14 @@ async function expectRecoveryStylesheets(page: Page): Promise<void> {
       const request = performance.getEntriesByName(link.href, 'resource').at(-1) as PerformanceResourceTiming | undefined;
       return {
         signed: url.searchParams.get('r') === 'resource/css' && url.searchParams.has('h'),
+        versioned: Boolean(url.searchParams.get('v')),
         status: request?.responseStatus ?? 0,
         totp: url.searchParams.get('f')?.split(',').includes('totp.min.css') ?? false,
       };
     })
   )), { message: 'Chromium should fetch both signed CSS bundles' }).toEqual([
-    { signed: true, status: 200, totp: false },
-    { signed: true, status: 200, totp: true },
+    { signed: true, versioned: true, status: 200, totp: false },
+    { signed: true, versioned: true, status: 200, totp: true },
   ]);
   const recoveryButton = page.locator('.sp-recovery button').first();
   await expect(recoveryButton).toHaveCSS('min-height', '44px');
@@ -820,7 +834,7 @@ async function verifyIssuedRecoveryCodes(page: Page) {
   const heading = reveal.getByRole('heading', { name: 'New recovery codes', level: 4 });
   const list = reveal.getByRole('list');
   const codes = list.getByRole('listitem').locator('code');
-  const copy = reveal.getByRole('button', { name: 'Copy all codes' });
+  const copy = reveal.getByRole('button', { name: 'Copy codes', exact: true });
   const done = reveal.getByRole('button', { name: 'Done' });
   await expect(heading).toBeFocused();
   await expect(codes).toHaveCount(10);
@@ -854,6 +868,10 @@ async function verifyIssuedRecoveryCodes(page: Page) {
       expect(layout, `Recovery-code layout at ${width}px`).toEqual({
         aligned: true, smallerHeading: true, separateRows: true, overflow: 0, actionsFit: true,
       });
+      if (width === 1440) {
+        expect((await copy.boundingBox())!.y).toBeCloseTo((await done.boundingBox())!.y);
+        await captureRecoveryCodes(page, '06-security-preferences');
+      }
       await heading.focus();
       await page.keyboard.press('Tab');
       await expect(copy).toBeFocused();
@@ -861,6 +879,7 @@ async function verifyIssuedRecoveryCodes(page: Page) {
       await expect(reveal.getByRole('status')).toHaveText('Recovery codes copied.');
       const copiedExactly = await page.evaluate(async expected => (await navigator.clipboard.readText()) === expected, expectedCodes);
       expect(copiedExactly, `Clipboard matches the displayed codes at ${width}px`).toBe(true);
+      if (width === 1440) await captureRecoveryCodes(page, '04-copy-feedback');
       await page.keyboard.press('Tab');
       await expect(done).toBeFocused();
     }
@@ -2421,6 +2440,26 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     }
     await submitRecoveryForm(enrollmentPage, 'Confirm authenticator', { totpCode: confirmationCode }, DEMO_CREDENTIALS);
     await expect(enrollmentPage.locator('li code')).toHaveCount(10);
+    await expect(enrollmentPage.getByRole('heading', { name: 'Save your recovery codes', level: 1 })).toBeVisible();
+    await expect(enrollmentPage.getByText('Your authenticator is now enabled.')).toBeVisible();
+    await expect(enrollmentPage.getByText('These codes will not be shown again.', { exact: false })).toBeVisible();
+    await expect(enrollmentPage.locator('script')).toHaveCount(0);
+    const recoveryList = enrollmentPage.getByRole('list').filter({ has: enrollmentPage.locator('li code') });
+    const continueLink = enrollmentPage.getByRole('link', { name: 'Continue to sysPass' });
+    const originalViewport = enrollmentPage.viewportSize()!;
+    for (const width of [1440, 1024, 768, 375, 320]) {
+      await enrollmentPage.setViewportSize({ width, height: width <= 375 ? 360 : 900 });
+      await expect(recoveryList).toHaveCSS('list-style-type', 'none');
+      await expect(recoveryList).toHaveCSS('user-select', 'text');
+      await expect(continueLink).toHaveCSS('text-transform', 'none');
+      expect(await enrollmentPage.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const { width: linkWidth, height: linkHeight } = (await continueLink.boundingBox())!;
+      expect(linkWidth).toBeCloseTo((await recoveryList.boundingBox())!.width, 0);
+      expect(linkHeight).toBeGreaterThanOrEqual(44);
+      if (width === 1440) await captureRecoveryCodes(enrollmentPage, '01-enrollment-desktop');
+      if (width === 320) await captureRecoveryCodes(enrollmentPage, '03-enrollment-narrow-mobile');
+    }
+    await enrollmentPage.setViewportSize(originalViewport);
     expect(await postEnrollment(enrollmentPage, confirmationCsrf, 'confirm', confirmationCode)).toBe('DENIED');
     {
       const replay = await newContext(DEMO_CREDENTIALS);
@@ -2459,6 +2498,44 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
         }
       }
     }
+    await enrollmentPage.keyboard.press('Tab');
+    await expect(continueLink).toBeFocused();
+    await expect(continueLink).toHaveCSS('outline-width', '3px');
+    await captureRecoveryCodes(enrollmentPage, '05-keyboard-focus');
+
+    const tokensPath = join(import.meta.dirname, '../../../app/modules/web/themes/material-blue/tokens/tokens.json');
+    const { themes: { dark } } = JSON.parse(await readFile(tokensPath, 'utf8'));
+    const preview = await enrollmentPage.addStyleTag({ content: `
+      body.login.sp-app[data-theme="dark"] {
+        ${Object.entries(dark).map(([name, value]) => `--sp-${name.replaceAll('_', '-')}: ${value};`).join('\n')}
+        background-color: var(--sp-background);
+      }
+      body.login[data-theme="dark"] #box-pub-noheader .box-form {
+        background-color: var(--sp-background);
+        border-color: var(--sp-border);
+      }
+    ` });
+    const logo = enrollmentPage.locator('.sp-auth-logo');
+    const lightLogo = (await logo.getAttribute('src'))!;
+    await enrollmentPage.locator('body').evaluate(body => { body.dataset.theme = 'dark'; });
+    await logo.evaluate((image: HTMLImageElement) => {
+      image.src = image.src.replace('stacked-primary.svg', 'stacked-reversed.svg');
+      return image.decode();
+    });
+    await enrollmentPage.setViewportSize({ width: 1440, height: 900 });
+    await expect(recoveryList).toHaveCSS('background-color', 'rgb(28, 41, 64)');
+    await expect(continueLink).toBeFocused();
+    await expect(continueLink).toHaveCSS('background-color', 'rgb(184, 195, 255)');
+    await expect(continueLink).toHaveCSS('color', 'rgb(19, 27, 43)');
+    await captureRecoveryCodes(enrollmentPage, '02-enrollment-dark-token-preview');
+    await logo.evaluate((image: HTMLImageElement, src) => { image.src = src; }, lightLogo);
+    await enrollmentPage.locator('body').evaluate(body => { body.dataset.theme = 'light'; });
+    await preview.evaluate(style => style.parentNode?.removeChild(style));
+    await enrollmentPage.setViewportSize(originalViewport);
+
+    await enrollmentPage.keyboard.press('Enter');
+    await expect(enrollmentPage.locator('#content')).toBeVisible();
+    await captureRecoveryCodes(enrollmentPage, '07-authenticated-application');
     await enrollmentPage.goto('/index.php?r=login/enrollment');
     await expect(enrollmentPage.locator('li code')).toHaveCount(0);
   } finally {

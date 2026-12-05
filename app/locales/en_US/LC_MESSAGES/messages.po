@@ -7298,3 +7298,35 @@ msgstr "Authenticator code"
 #: app/modules/web/Presenters/TotpRecoveryPage.php
 msgid "Recovery code"
 msgstr "Recovery code"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Save your recovery codes"
+msgstr "Save your recovery codes"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Your authenticator is now enabled."
+msgstr "Your authenticator is now enabled."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Save these recovery codes securely. Each code can be used once to sign in if your authenticator is unavailable."
+msgstr "Save these recovery codes securely. Each code can be used once to sign in if your authenticator is unavailable."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "These codes will not be shown again."
+msgstr "These codes will not be shown again."
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Copy codes"
+msgstr "Copy codes"
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Recovery codes copied."
+msgstr "Recovery codes copied."
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Could not copy recovery codes. Select and copy them manually."
+msgstr "Could not copy recovery codes. Select and copy them manually."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Continue to sysPass"
+msgstr "Continue to sysPass"

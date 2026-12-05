@@ -8112,3 +8112,35 @@ msgstr "Sustituye tu autenticador o genera nuevos códigos de recuperación en S
 #: app/modules/web/themes/material-blue/views/usersettings/recovery-notice.inc
 msgid "Open Security"
 msgstr "Abrir Seguridad"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Save your recovery codes"
+msgstr "Guarda tus códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Your authenticator is now enabled."
+msgstr "Tu autenticador ya está habilitado."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Save these recovery codes securely. Each code can be used once to sign in if your authenticator is unavailable."
+msgstr "Guarda estos códigos de recuperación en un lugar seguro. Cada código puede usarse una sola vez para iniciar sesión si no tienes acceso a tu autenticador."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "These codes will not be shown again."
+msgstr "Estos códigos no se volverán a mostrar."
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Copy codes"
+msgstr "Copiar códigos"
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Recovery codes copied."
+msgstr "Se han copiado los códigos de recuperación."
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Could not copy recovery codes. Select and copy them manually."
+msgstr "No se pudieron copiar los códigos de recuperación. Selecciónalos y cópialos manualmente."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Continue to sysPass"
+msgstr "Continuar a sysPass"

@@ -199,15 +199,11 @@
 
 .sp-totp-code-list {
   box-sizing: border-box;
-  width: fit-content;
-  max-width: 100%;
   margin: 0;
   padding: var(--sp-space-2) var(--sp-space-3);
-  overflow: auto;
   list-style: none;
   direction: ltr;
   text-align: left;
-  white-space: nowrap;
   line-height: 1.6;
   background-color: var(--sp-surface);
   color: var(--sp-text);
@@ -218,12 +214,11 @@
     padding: 0;
     background: transparent;
     border: 0;
-    overflow-wrap: normal;
-  }
-
-  @media (max-width: 380px) {
-    padding-inline: var(--sp-space-1);
-    font-size: .75rem;
+    color: inherit;
+    font: inherit;
+    font-family: var(--sp-font-mono);
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -241,6 +236,11 @@
     padding-block: var(--sp-space-2);
     white-space: normal;
     text-transform: none;
+  }
+
+  [data-totp-copy-codes] {
+    margin-inline: 0;
+    border-color: var(--sp-muted);
   }
 }
 
@@ -423,9 +423,8 @@ dialog.sp-confirmation {
   cursor: pointer;
 }
 
-.sp-recovery p, .sp-recovery details, .sp-recovery ul {
+.sp-recovery p, .sp-recovery details {
   margin: var(--sp-space-4) 0;
 }
 
 .sp-recovery summary { cursor: pointer; }
-.sp-recovery code { overflow-wrap: anywhere; }

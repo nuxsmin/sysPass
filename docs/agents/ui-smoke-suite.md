@@ -104,6 +104,12 @@ tokens in the browser test. The shipped application shell uses the light theme.
 Set `SP_UI_RECOVERY_NOTICE_ZOOM=1` to check reflow at 200% and 400% browser zoom
 with longer sample translations.
 
+Set `SP_UI_RECOVERY_CODES_SCREENSHOTS` to an absolute output directory outside
+the checkout to capture the enrollment completion view, Security preferences
+copy feedback, and the authenticated destination. The captures mask issued
+codes. The dark preview applies reference brand tokens and the reversed logo
+in the browser test.
+
 AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
 

@@ -121,9 +121,9 @@ use function SP\__;
                 <input type="hidden" name="login" value="1"/>
                 <input type="hidden" name="isAjax" value="1"/>
             </fieldset>
-            <div id="box-buttons">
+            <div id="box-buttons" class="sp-auth-actions">
                 <button id="btnLogin" type="submit" form="frmLogin"
-                        class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--colored sp-btn-primary"
+                        class="mdl-button mdl-js-button mdl-js-ripple-effect mdl-button--colored sp-btn-primary sp-auth-primary"
                         title="<?php
                         echo __('Sign in'); ?>">
                     <?php echo __('Sign in'); ?>

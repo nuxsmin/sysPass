@@ -17,6 +17,7 @@
   --sp-muted: #526977;
   --sp-border: #D7DEEC;
   --sp-accent: #3949AB;
+  --sp-accent-hover: #2E3B94;
   --sp-on-accent: #FFFFFF;
   --sp-focus: #3949AB;
 
@@ -246,6 +247,10 @@
   border-radius: var(--sp-radius-lg) !important;
 }
 
+.sp-app[data-theme="dark"] {
+  --sp-accent-hover: var(--sp-focus);
+}
+
 .sp-btn-primary,
 .mdl-button--colored.sp-btn-primary,
 .mdl-button--fab.sp-btn-primary,
@@ -257,7 +262,7 @@
 
   &:hover,
   &:focus-visible {
-    background-color: #2E3B94 !important;
+    background-color: var(--sp-accent-hover) !important;
   }
 }
 

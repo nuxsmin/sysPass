@@ -20,14 +20,14 @@ if ($showActions): ?>
     <div data-totp-issued-codes data-sensitive hidden>
         <h4 class="sp-totp-subheading" tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></h4>
         <p><?= $escape(__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')) ?></p>
-        <ul class="sp-totp-code-list" role="list" data-totp-code-list></ul>
-        <div class="sp-totp-code-actions">
-            <button type="button" class="mdl-button sp-btn-secondary" data-totp-copy-codes
-                    data-copied="<?= $escape(__('Recovery codes copied.')) ?>"
-                    data-copy-failed="<?= $escape(__('Could not copy recovery codes. Select and copy them manually.')) ?>"><?= $escape(__('Copy all codes')) ?></button>
+        <?php
+        $issuedRecoveryCodes = [];
+        $showRecoveryCodeCopy = true;
+        $renderRecoveryCodeActions = static function () use ($escape): void { ?>
             <button type="button" class="mdl-button sp-btn-primary" data-totp-codes-done><?= $escape(__('Done')) ?></button>
-        </div>
-        <div role="status" data-totp-copy-status></div>
+        <?php };
+        include __DIR__ . '/../_partials/recovery-codes.inc';
+        ?>
     </div>
 <?php endif; ?>
 <?php if ($enrollment || $activation): ?>

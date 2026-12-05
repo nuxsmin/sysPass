@@ -224,6 +224,7 @@ final class LayoutHelper extends HelperBase
             $cssUriTheme->addParams(
                 [
                     '_r' => 'resource/css',
+                    '_v' => sha1($version . ':' . ($themeInfo['version'] ?? '')),
                     'b' => implode(DIRECTORY_SEPARATOR, [$this->theme->getPath(), 'css']),
                     'f' => implode(',', $themeInfo['css'])
                 ]
