@@ -196,7 +196,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         return $cases;
     }
 
-    public static function categoryCreateAuthorizationCases(): array
+    public static function categoryFormAuthorizationCases(): array
     {
         $sessionError = [
             'status' => 10,
@@ -218,7 +218,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('categoryCreateAuthorizationCases')]
+    #[DataProvider('categoryFormAuthorizationCases')]
     public function categoryCreateRequiresCompleteSessionAndCategoryPermission(
         bool $loggedIn,
         bool $authCompleted,
@@ -254,6 +254,49 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertCount(1, $form->filterXPath('.//input[@name="description" and @type="text" and @value=""]'));
         self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
         self::assertCount(1, $popup->filterXPath('.//button[@form="frmCategories" and (not(@type) or @type="submit")]'));
+    }
+
+    #[Test]
+    #[DataProvider('categoryFormAuthorizationCases')]
+    public function categoryEditRequiresCompleteSessionAndCategoryPermissionBeforeLookup(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCategories,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCategories($manageCategories);
+
+        $id = 100;
+        $categoryService = $this->createMock(CategoryService::class);
+        if ($expectedError === null) {
+            $categoryService->expects(self::once())->method('getById')->with($id)->willReturn(
+                new Category(['id' => $id, 'name' => 'Synthetic Category', 'description' => 'Synthetic description'])
+            );
+        } else {
+            $categoryService->expects(self::never())->method('getById');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'category/edit/' . $id,
+            overrides: [CategoryService::class => $categoryService],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        self::assertSame('OK', $json['status']);
+        $form = (new Crawler($json['data']['html']))->filterXPath(
+            '//form[@id="frmCategories" and @data-action-route="category/saveEdit/' . $id . '"]'
+        );
+        self::assertCount(1, $form);
     }
 
     public static function categoryCreateRejectionCases(): array
