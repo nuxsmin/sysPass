@@ -45,6 +45,13 @@ administrator and master passwords in the browser. Leave **Hosting Mode**
 unchecked so the installer can create its database and application database
 user.
 
+To reinstall in the same checkout after `--down` deletes the demo volumes,
+run `./scripts/setup-demo.sh --installer --backup-config`. Once setup
+confirms the selected database is absent, it saves the old configuration
+as a private `app/config/config.xml.backup.*` file and prints the path.
+The Web Installer then creates a fresh configuration. The backup contains
+only the old configuration file and does not restore deleted database data.
+
 The Web Installer creates the application schema without the SQL demo
 fixtures. Unless `--no-fixtures` is set, the LDAP directory and its
 fixtures are available and the script prints the LDAP bind settings.

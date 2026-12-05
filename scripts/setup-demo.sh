@@ -11,7 +11,7 @@
 #
 # Usage:
 #   scripts/setup-demo.sh [--start|--stop|--down]
-#   scripts/setup-demo.sh [--build-image] [--reset|--installer] [--no-fixtures]
+#   scripts/setup-demo.sh [--build-image] [--reset|--installer [--backup-config]] [--no-fixtures]
 #
 #   --start         Start the existing Compose stack.
 #   --stop          Stop the Compose stack without removing its containers.
@@ -19,6 +19,7 @@
 #   --build-image   Rebuild the PHP image with make -C scripts/docker build.
 #   --reset         Drop and recreate the application database (destructive).
 #   --installer     Start the Web Installer with a fresh database name.
+#   --backup-config Back up config.xml before starting the Web Installer.
 #   --no-fixtures   Skip demo fixture loading and LDAP provisioning.
 #
 # Environment overrides:
@@ -57,6 +58,7 @@ export APP_PORT APP_URL DB_NAME DB_PASS APP_UID APP_GID REPO_ROOT
 BUILD_IMAGE=0
 RESET_DB=0
 WEB_INSTALLER=0
+BACKUP_CONFIG=0
 LOAD_FIXTURES=1
 ACTION=setup
 
@@ -75,7 +77,7 @@ the instance in local clients.
 
 Usage:
   scripts/setup-demo.sh [--start|--stop|--down]
-  scripts/setup-demo.sh [--build-image] [--reset|--installer] [--no-fixtures]
+  scripts/setup-demo.sh [--build-image] [--reset|--installer [--backup-config]] [--no-fixtures]
 
   --start         Start the existing Compose stack.
   --stop          Stop the Compose stack without removing its containers.
@@ -83,6 +85,7 @@ Usage:
   --build-image   Rebuild the PHP image with make -C scripts/docker build.
   --reset         Drop and recreate the application database (destructive).
   --installer     Start the Web Installer with a fresh database name.
+  --backup-config Back up config.xml before starting the Web Installer.
   --no-fixtures   Skip demo fixture loading and LDAP provisioning.
 
 Environment overrides:
@@ -125,6 +128,9 @@ while [ "$#" -gt 0 ]; do
     --installer)
       WEB_INSTALLER=1
       ;;
+    --backup-config)
+      BACKUP_CONFIG=1
+      ;;
     --no-fixtures)
       LOAD_FIXTURES=0
       ;;
@@ -140,6 +146,11 @@ while [ "$#" -gt 0 ]; do
   esac
   shift
 done
+
+if [ "$BACKUP_CONFIG" -eq 1 ] && [ "$WEB_INSTALLER" -eq 0 ]; then
+  echo "--backup-config requires --installer" >&2
+  exit 2
+fi
 
 if [ "$ACTION" != setup ] && { [ "$BUILD_IMAGE" -eq 1 ] || [ "$RESET_DB" -eq 1 ] || [ "$WEB_INSTALLER" -eq 1 ] || [ "$LOAD_FIXTURES" -eq 0 ]; }; then
   echo "Lifecycle actions cannot be combined with setup options" >&2
@@ -335,14 +346,31 @@ if [ "$WEB_INSTALLER" -eq 1 ]; then
     exit 1
   fi
 
-  if [ -e "$REPO_ROOT/app/config/config.xml" ] && ! compose run --rm -T --no-deps --entrypoint php app -r '
-    $config = simplexml_load_file("app/config/config.xml");
-    exit($config !== false && $config->getName() === "config"
-        && filter_var((string)$config->installed, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === false
-        ? 0 : 1);
-  ' < /dev/null; then
-    echo "The Web Installer requires an uninstalled checkout. Existing configuration was kept." >&2
-    exit 1
+  CONFIG_FILE="$REPO_ROOT/app/config/config.xml"
+  if [ -e "$CONFIG_FILE" ] || [ -L "$CONFIG_FILE" ]; then
+    if [ "$BACKUP_CONFIG" -eq 1 ]; then
+      if [ ! -f "$CONFIG_FILE" ]; then
+        echo "Cannot back up a config.xml that does not resolve to a regular file." >&2
+        exit 1
+      fi
+      CONFIG_BACKUP="$(mktemp "$CONFIG_FILE.backup.XXXXXXXX")"
+      if ! cp -- "$CONFIG_FILE" "$CONFIG_BACKUP" || ! cmp -s -- "$CONFIG_FILE" "$CONFIG_BACKUP"; then
+        rm -f -- "$CONFIG_BACKUP"
+        echo "Could not back up config.xml. Existing configuration was kept." >&2
+        exit 1
+      fi
+      printf 'Backed up config.xml to %s\n' "$CONFIG_BACKUP"
+      rm -- "$CONFIG_FILE"
+    elif ! compose run --rm -T --no-deps --entrypoint php app -r '
+      $config = simplexml_load_file("app/config/config.xml");
+      exit($config !== false && $config->getName() === "config"
+          && filter_var((string)$config->installed, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) === false
+          ? 0 : 1);
+    ' < /dev/null; then
+      echo "The Web Installer requires an uninstalled checkout. Existing configuration was kept." >&2
+      echo "After removing the demo volumes, use --installer --backup-config to start fresh here." >&2
+      exit 1
+    fi
   fi
 fi
 
