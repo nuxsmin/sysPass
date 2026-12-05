@@ -83,6 +83,14 @@ TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_SPECS=totp-auth.spec.ts \
   ./scripts/ui-smoke.sh
 ```
 
+For visual verification of inline enrollment, set
+`SP_UI_ENROLLMENT_SCREENSHOTS` to an absolute output directory outside the
+checkout. The trusted HTTP scenario captures the Security subsection and masks
+the enrollment QR and issued recovery codes before saving images.
+Set `SP_UI_ENROLLMENT_ZOOM=1` for the optional 200% and 400% browser zoom
+checks. They use the full pinned Chromium in a temporary profile and inject
+longer French sample copy to exercise wrapping and keyboard focus.
+
 Set `SP_UI_TOTP_PROVIDER=local` or `SP_UI_TOTP_PROVIDER=ldap` to exercise
 those primary providers; the default is `browser` (trusted HTTP). Run each
 selection separately. The LDAP selection also needs the pinned

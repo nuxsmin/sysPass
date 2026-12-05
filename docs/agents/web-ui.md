@@ -23,6 +23,12 @@ without announcing the codes themselves. If the result is unconfirmed, explain
 that the previous set may already be invalid and let the user retry from
 Security. Use the existing sign-in transition when the Web session expires.
 
+Use the shared Security subsection heading, credential field and wrapping action
+row for QR setup. Keep the PNG's built-in quiet zone and use native required and
+pattern validation for the six-digit text field. Inline setup currently requires
+scanning the QR code. A manual setup option would address that accessibility
+limitation and needs its own review of secret handling.
+
 ## Reuse existing theme components
 
 1. **Find a shipped reference.** Prefer a shared component for the same

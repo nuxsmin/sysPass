@@ -88,24 +88,26 @@ $renderFeedback = static function (bool $showActions, bool $enrollment = false, 
         <?php if ($canEnroll || $canReplace): ?>
         <!-- Keep confirmation as the default submit action when the authenticator code field is enabled. -->
         <section aria-labelledby="totp-setup-heading" data-totp-setup hidden>
-            <h4 id="totp-setup-heading" tabindex="-1"><?= $escape(__('Set up your new authenticator')) ?></h4>
+            <h4 id="totp-setup-heading" class="sp-totp-subheading" tabindex="-1"><?= $escape(__('Set up your new authenticator')) ?></h4>
             <p><?= $escape(__('Scan this QR code with your authenticator, then enter the six-digit code.')) ?></p>
             <?php if (!$canEnroll): ?>
             <p><?= $escape(__('Confirming the new authenticator replaces your current authenticator and invalidates your existing recovery codes.')) ?></p>
             <?php endif; ?>
-            <p data-sensitive><img width="216" height="216" alt="<?= $escape(__('Authenticator setup QR code')) ?>"></p>
+            <p class="sp-totp-setup-qr" data-sensitive><img width="216" height="216" alt="<?= $escape(__('Authenticator setup QR code')) ?>"></p>
             <input type="hidden" name="<?= $canEnroll ? 'enrollmentCandidate' : 'replacementCandidate' ?>" data-totp-setup-candidate disabled>
-            <div class="form-control">
-                <div class="mdl-textfield mdl-js-textfield">
-                    <label class="mdl-textfield__label" for="totp-setup-code"><?= $escape(__('Authenticator code')) ?></label>
+            <div class="sp-credential-fields">
+                <div>
+                    <label for="totp-setup-code"><?= $escape(__('Authenticator code')) ?></label>
                     <input id="totp-setup-code" name="totpCode" type="text"
-                           class="mdl-textfield__input mdl-color-text--indigo-400"
-                           inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required disabled>
+                           inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}"
+                           placeholder=" " required disabled>
                 </div>
             </div>
-            <button type="submit" class="mdl-button sp-btn-secondary sp-totp-form-action"
-                    name="action" value="<?= $canEnroll ? 'enroll-confirm' : 'confirm' ?>"><?= $escape(__('Confirm authenticator')) ?></button>
-            <button type="button" class="mdl-button sp-btn-secondary" data-totp-setup-cancel><?= $escape(__('Cancel')) ?></button>
+            <div class="sp-totp-code-actions">
+                <button type="submit" class="mdl-button sp-btn-primary"
+                        name="action" value="<?= $canEnroll ? 'enroll-confirm' : 'confirm' ?>"><?= $escape(__('Confirm authenticator')) ?></button>
+                <button type="button" class="mdl-button sp-btn-secondary" data-totp-setup-cancel><?= $escape(__('Cancel')) ?></button>
+            </div>
         </section>
         <?php endif; ?>
         <div data-totp-recovery-actions>

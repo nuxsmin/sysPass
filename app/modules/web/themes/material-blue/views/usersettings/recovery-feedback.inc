@@ -18,7 +18,7 @@ if ($showActions): ?>
            default => __('Replacement could not be confirmed. Try signing in with the new authenticator.'),
        }) ?>"></p>
     <div data-totp-issued-codes data-sensitive hidden>
-        <h4 class="sp-totp-issued-heading" tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></h4>
+        <h4 class="sp-totp-subheading" tabindex="-1" data-totp-issued-heading><?= $escape(__('New recovery codes')) ?></h4>
         <p><?= $escape(__('Save these recovery codes in a secure place. They are shown only once, and each code can be used once.')) ?></p>
         <ul class="sp-totp-code-list" role="list" data-totp-code-list></ul>
         <div class="sp-totp-code-actions">

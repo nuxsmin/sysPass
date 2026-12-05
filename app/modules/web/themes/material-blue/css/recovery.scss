@@ -129,7 +129,8 @@
 }
 
 [data-totp-trigger][aria-disabled="true"],
-.sp-totp-form-action[aria-disabled="true"] {
+.sp-totp-form-action[aria-disabled="true"],
+[data-totp-setup] .mdl-button[aria-disabled="true"] {
   opacity: .65;
   cursor: wait !important;
 }
@@ -144,7 +145,7 @@
 
 .sp-totp-recovery-title,
 .sp-totp-recovery-group h3,
-.sp-totp-issued-heading {
+.sp-totp-subheading {
   margin: 0 0 var(--sp-space-2);
   font-weight: 600;
   line-height: 1.4;
@@ -191,8 +192,27 @@
   }
 }
 
-.sp-totp-recovery-group .sp-totp-issued-heading {
+.sp-totp-recovery-group .sp-totp-subheading {
   font-size: .9375rem;
+}
+
+.sp-totp-setup-qr img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+[data-totp-setup] .sp-totp-code-actions {
+  margin-block-start: var(--sp-space-1);
+
+  .mdl-button {
+    margin-inline: 0;
+  }
+
+  .sp-btn-secondary {
+    border-color: var(--sp-muted);
+  }
 }
 
 .sp-totp-code-list {
@@ -394,6 +414,12 @@ dialog.sp-confirmation {
 
 .sp-credential-fields input:user-invalid {
   border-color: var(--sp-error);
+}
+
+// Chromium retains the form's submitted state from the password step.
+// An empty setup field still gets native required feedback on submission.
+[data-totp-setup] .sp-credential-fields input:placeholder-shown {
+  border-color: var(--sp-muted);
 }
 
 .sp-recovery input:focus, .sp-recovery select:focus, .sp-recovery button:focus,

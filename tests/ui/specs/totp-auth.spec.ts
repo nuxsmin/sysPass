@@ -591,12 +591,12 @@ async function verifyIssuedRecoveryCodes(page: Page) {
         const list = element.querySelector('ul')!;
         const heading = element.querySelector('h4')!;
         const parentHeading = element.closest('section')!.querySelector('h3')!;
-        const rows = [...list.querySelectorAll('code')].map(code => code.getBoundingClientRect());
-        const buttons = [...element.querySelectorAll('button')].map(button => button.getBoundingClientRect());
+        const rows = Array.from(list.querySelectorAll('code'), code => code.getBoundingClientRect());
+        const buttons = Array.from(element.querySelectorAll('button'), button => button.getBoundingClientRect());
         return {
           aligned: list.getBoundingClientRect().left === bounds.left,
           smallerHeading: parseFloat(getComputedStyle(heading).fontSize) < parseFloat(getComputedStyle(parentHeading).fontSize),
-          separateRows: rows.every((row, i) => i === 0 || row.top >= rows[i - 1].bottom),
+          separateRows: rows.slice(1).every((row, i) => row.top >= rows[i]!.bottom),
           overflow: list.scrollWidth - list.clientWidth,
           actionsFit: buttons.every(button => button.left >= bounds.left
             && button.right <= Math.min(bounds.right, window.innerWidth)
@@ -622,11 +622,15 @@ async function verifyIssuedRecoveryCodes(page: Page) {
   }
 }
 
-test('enables an authenticator inline and refreshes Security after the codes are dismissed', async ({ browser, baseURL }) => {
+test('enables an authenticator inline and refreshes Security after the codes are dismissed', async ({ browser, playwright, baseURL }) => {
   test.skip(provider !== 'browser', 'Uses the unenrolled trusted HTTP fixture');
   if (!baseURL) throw new Error('Missing runner-owned origin');
   const { login, password } = FIXTURE.trustedHttpLogout;
-  const context = await browser.newContext({ baseURL, httpCredentials: { username: login, password } });
+  const contextOptions = { baseURL, httpCredentials: { username: login, password } };
+  const checkZoom = process.env.SP_UI_ENROLLMENT_ZOOM === '1';
+  const context = checkZoom
+    ? await playwright.chromium.launchPersistentContext('', { ...contextOptions, channel: 'chromium' })
+    : await browser.newContext(contextOptions);
   try {
     const page = await context.newPage();
     await page.goto('/index.php?r=login/index');
@@ -645,7 +649,19 @@ test('enables an authenticator inline and refreshes Security after the codes are
     const enableButton = security.getByRole('button', { name: 'Enable authenticator' });
     const setup = security.getByRole('region', { name: 'Set up your new authenticator' });
     const code = setup.getByRole('textbox', { name: 'Authenticator code' });
+    const confirm = setup.getByRole('button', { name: 'Confirm authenticator' });
+    const cancel = setup.getByRole('button', { name: 'Cancel' });
     const qr = security.locator('img[alt="Authenticator setup QR code"]');
+    const screenshotDir = process.env.SP_UI_ENROLLMENT_SCREENSHOTS;
+    const capture = async (name: string) => {
+      if (screenshotDir) {
+        await security.screenshot({
+          path: join(screenshotDir, name + '.png'),
+          mask: [qr, security.locator('[data-totp-code-list] code')],
+          maskColor: '#D7DEEC',
+        });
+      }
+    };
     await expect(enable).toBeVisible();
     await expect(passwordField).toHaveAttribute('type', 'password');
     await expect(passwordField).toHaveValue('');
@@ -691,9 +707,130 @@ test('enables an authenticator inline and refreshes Security after the codes are
     const headers = (await qrResponse).headers();
     expect(headers['cache-control']).toContain('no-store');
     expect(headers['referrer-policy']).toBe('no-referrer');
-    await expect(setup.getByRole('heading')).toBeFocused();
+    const setupHeading = setup.getByRole('heading', { level: 4 });
+    await expect(setupHeading).toBeFocused();
+    await expect(setup.locator('label[for="totp-setup-code"]')).toBeVisible();
+    await expect(code).toHaveValue('');
+    await expect(code).toHaveCSS('border-top-color', 'rgb(82, 105, 119)');
+    await expect(code).toHaveAttribute('inputmode', 'numeric');
+    await expect(code).toHaveAttribute('autocomplete', 'one-time-code');
+    await expect(confirm).toBeEnabled();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await capture('01-empty');
+    for (const width of [1440, 1024, 768, 375, 320]) {
+      await page.setViewportSize({ width, height: 680 });
+      const bounds = await setup.boundingBox();
+      const image = await qr.boundingBox();
+      if (!bounds || !image) throw new Error('Enrollment setup or QR is missing');
+      expect(image.width).toBe(image.height);
+      expect(image.width).toBeLessThanOrEqual(216);
+      expect(image.x).toBeCloseTo(bounds.x);
+      for (const control of [code, confirm, cancel]) {
+        const box = await control.boundingBox();
+        if (!box) throw new Error('Enrollment control is missing');
+        expect(box.x + box.width).toBeLessThanOrEqual(Math.min(width, bounds.x + bounds.width) + 1);
+        expect(box.height).toBeGreaterThanOrEqual(24);
+      }
+    }
+    await capture('06-narrow');
+    if (checkZoom) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const settings = await context.newPage();
+      await settings.goto('chrome://settings/appearance');
+      const setZoom = (factor: number) => settings.evaluate(zoom => {
+        const api = (globalThis as unknown as {
+          chrome: { settingsPrivate: { setDefaultZoom(zoom: number): void } };
+        }).chrome.settingsPrivate;
+        api.setDefaultZoom(zoom);
+      }, factor);
+      const basePixelRatio = await page.evaluate(() => devicePixelRatio);
+      const copy = page.locator('[data-totp-setup]').locator('h4, p:not([data-sensitive]), label, button');
+      const originalCopy = await copy.allTextContents();
+      const translated = [
+        'Configurez votre nouvelle application d’authentification',
+        'Scannez ce code QR avec votre application d’authentification, puis saisissez le code de vérification à six chiffres affiché dans cette application.',
+        'Code de l’authentificateur',
+        'Confirmer l’application d’authentification',
+        'Annuler la configuration de l’authentificateur',
+      ];
+      try {
+        await copy.evaluateAll((elements, strings) => {
+          elements.forEach((element, index) => { element.textContent = strings[index]!; });
+        }, translated);
+        for (const factor of [2, 4]) {
+          await setZoom(factor);
+          await page.bringToFront();
+          await expect.poll(() => page.evaluate(() => devicePixelRatio)).toBeCloseTo(basePixelRatio * factor);
+          expect(await page.evaluate(() => innerWidth)).toBe(1280 / factor);
+          const heading = page.locator('#totp-setup-heading');
+          await heading.focus();
+          for (const selector of ['#totp-setup-code', '[data-totp-setup] button[type="submit"]', '[data-totp-setup-cancel]']) {
+            const control = page.locator(selector);
+            await page.keyboard.press('Tab');
+            await expect(control).toBeFocused();
+            const layout = await control.evaluate(element => {
+              const rect = element.getBoundingClientRect();
+              const header = document.querySelector('.mdl-layout__header')!.getBoundingClientRect();
+              const footer = document.querySelector('footer')!.getBoundingClientRect();
+              const style = getComputedStyle(element);
+              const outline = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+              return {
+                horizontal: rect.left >= 0 && rect.right <= innerWidth && element.scrollWidth <= element.clientWidth,
+                vertical: rect.top - outline >= header.bottom && rect.bottom + outline <= Math.min(innerHeight, footer.top),
+                focus: style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0,
+              };
+            });
+            expect(layout, `Control layout at ${factor * 100}% zoom`).toEqual({ horizontal: true, vertical: true, focus: true });
+          }
+          const image = await page.locator('[data-totp-setup] img').boundingBox();
+          expect(image?.width).toBe(216);
+          expect(image?.height).toBe(216);
+          expect(image!.x + image!.width).toBeLessThanOrEqual(1280 / factor);
+          if (screenshotDir) {
+            await page.screenshot({
+              path: join(screenshotDir, `zoom-${factor * 100}-fr.png`),
+              mask: [qr],
+              maskColor: '#D7DEEC',
+            });
+          }
+        }
+      } finally {
+        await setZoom(1);
+        await settings.close();
+        await copy.evaluateAll((elements, strings) => {
+          elements.forEach((element, index) => { element.textContent = strings[index]!; });
+        }, originalCopy);
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await setupHeading.press('Tab');
+    await expect(code).toBeFocused();
+    await capture('02-focused');
+    await code.press('Tab');
+    await expect(confirm).toBeFocused();
+    await confirm.press('Enter');
+    await expect(code).toBeFocused();
+    expect(await code.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(true);
+    await code.pressSequentially('012');
+    await code.press('Enter');
+    expect(await code.evaluate((input: HTMLInputElement) => input.validity.patternMismatch)).toBe(true);
+    await code.fill('');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    try {
+      await page.evaluate(() => navigator.clipboard.writeText('012345'));
+      await code.press('Control+v');
+      await expect(code).toHaveValue('012345');
+    } finally {
+      await page.evaluate(() => navigator.clipboard.writeText(''));
+    }
+    expect(await code.evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(true);
+    await capture('03-populated');
     await expect(passwordField).toHaveValue('');
-    await setup.getByRole('button', { name: 'Cancel' }).click();
+    await code.press('Tab');
+    await confirm.press('Tab');
+    await expect(cancel).toBeFocused();
+    await expect(cancel).toHaveCSS('text-transform', 'none');
+    await cancel.press('Enter');
     await expect(passwordField).toBeFocused();
     await expect(qr).not.toHaveAttribute('src', /.+/);
 
@@ -705,7 +842,14 @@ test('enables an authenticator inline and refreshes Security after the codes are
     await expect(security.getByRole('alert')).toBeFocused();
     await expect(code).toHaveValue('');
     await expect(qr).toBeVisible();
-    await submitRecoveryForm(page, 'Confirm authenticator', { totpCode: authenticatorCode(seed) });
+    await capture('04-rejected-code');
+    const confirmed = page.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).searchParams.get('r') === 'login/recovery');
+    await code.fill(authenticatorCode(seed));
+    await code.press('Enter');
+    expect((await confirmed).headers()['cache-control']).toContain('no-store');
+    await expect(security.getByRole('heading', { name: 'New recovery codes' })).toBeVisible();
+    await capture('07-recovery-codes');
     await verifyIssuedRecoveryCodes(page);
     await expect(qr).not.toHaveAttribute('src', /.+/);
     await page.route(url => url.searchParams.get('r') === 'userSettingsManager/index'
