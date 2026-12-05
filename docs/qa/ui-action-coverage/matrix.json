@@ -15770,7 +15770,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous, incomplete or expired sessions receive HTTP 200 with application status 10. Missing and invalid CSRF tokens receive HTTP 500 with JSON ERROR. An active user without create permission receives HTTP 200 with JSON ERROR. These denials never call the create service. An authorized user manager or application administrator with a valid token receives HTTP 200 OK for a valid ordinary-user payload.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -31382,18 +31382,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE",
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERCREATEENFORCESSESSIONTOKENANDPERMISSION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDIDENTITYMUTATIONSANDPERMITTEDONLYSELFPASSWORDCHANGE-RUN",
+        "EV-USER-SAVECREATE-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-USER-SAVECREATE-AUTHORIZATION-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ec8ccf82686d8eaa9498d79680f1f839148d6c39"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB",
@@ -63838,6 +63840,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERCREATEENFORCESSESSIONTOKENANDPERMISSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 662
+      },
+      "case": "userCreateEnforcesSessionTokenAndPermission",
+      "layer": "php_http",
+      "assertions": "POST valid ordinary new-user fields through the production Web routing, session guards, CSRF check, ACL, controller and form. Assert exact HTTP statuses and JSON envelopes for anonymous, incomplete and expired sessions, missing and invalid request tokens, and an active user without create permission. Every denial requires zero UserService::create calls. An active user manager and an application administrator with matching tokens each call create exactly once with the expected login and receive the exact success envelope.",
+      "mocking": "Synthetic session and user-service mock; production Web bootstrap, request checks, ACL, controller and form.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -129949,6 +129968,49 @@
       "case_titles": [
         "New User Save rejects a duplicate login and preserves the existing user"
       ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "ec8ccf82686d8eaa9498d79680f1f839148d6c39",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERCREATEENFORCESSESSIONTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 662
+      },
+      "run_id": null,
+      "detail": "POST valid ordinary new-user fields through the production Web routing, session guards, CSRF check, ACL, controller and form. Assert exact HTTP statuses and JSON envelopes for anonymous, incomplete and expired sessions, missing and invalid request tokens, and an active user without create permission. Every denial requires zero UserService::create calls. An active user manager and an application administrator with matching tokens each call create exactly once with the expected login and receive the exact success envelope.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-AUTHORIZATION-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "ec8ccf82686d8eaa9498d79680f1f839148d6c39",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-USERCREATEENFORCESSESSIONTOKENANDPERMISSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 662
+      },
+      "run_id": "RUN-PHP-USER-SAVECREATE-AUTHORIZATION-HTTP",
+      "detail": "All six denied cases and both permitted cases passed in the focused HTTP run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userCreateEnforcesSessionTokenAndPermission with data set \"anonymous\"",
+        "userCreateEnforcesSessionTokenAndPermission with data set \"incomplete authentication\"",
+        "userCreateEnforcesSessionTokenAndPermission with data set \"expired\"",
+        "userCreateEnforcesSessionTokenAndPermission with data set \"missing request token\"",
+        "userCreateEnforcesSessionTokenAndPermission with data set \"invalid request token\"",
+        "userCreateEnforcesSessionTokenAndPermission with data set \"unprivileged user\"",
+        "userCreateEnforcesSessionTokenAndPermission with data set \"active user manager\"",
+        "userCreateEnforcesSessionTokenAndPermission with data set \"application administrator\""
+      ]
     }
   ],
   "gaps": [
@@ -130819,16 +130881,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Explicit identityAndItemsRoutesProvider cases at line 103 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -144216,6 +144268,36 @@
       "artifact_sha256": "a62e9f819c4cff441f7be56dae7a7b8389567f9065fa30f6a708dd486eb47cd3",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.IjsESN-20261205T142504Z/junit.xml",
       "case_artifact_sha256": "91110eb0c5d36b4e144422cf8cf16134a9afa1ef7b0b5721abc9bd4c717441c2"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVECREATE-AUTHORIZATION-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --display-phpunit-notices --filter userCreateEnforcesSessionTokenAndPermission tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "PHP 8.3.12 and PHPUnit 12.5.43: 8 tests, 26 assertions and 8 PHPUnit notices about the shared ACL mock without expectations. The request container uses the real ACL. The run exercised the base commit plus the uncommitted tests.",
+      "artifact": null,
+      "commit": "ec8ccf82686d8eaa9498d79680f1f839148d6c39"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVECREATE-AUTHORIZATION-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 63,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both HTTP test classes passed with 350 assertions and 63 PHPUnit notices. The run covers the existing Create, Edit, and password-change HTTP contracts on the base commit plus the uncommitted tests.",
+      "artifact": null,
+      "commit": "ec8ccf82686d8eaa9498d79680f1f839148d6c39"
     }
   ],
   "unmapped_routes": [

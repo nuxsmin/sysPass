@@ -820,19 +820,6 @@ Assert the response contract and action-specific observable result. A real ACL d
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. A real ACL denies the tracked POST for the blank profile. The track spy requires clear not to be called. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USER-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for user/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE
-- Traceability — REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php
-- Blockers — —
-- Acceptance — Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/saveCreate
 
 Resolve the exact missing evidence described for this scenario.

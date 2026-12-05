@@ -171,6 +171,13 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
     public static function userEditRejectionCases(): array
     {
+        return self::deniedUserWriteCases() + [
+            'manager submits without a name' => ['active', true, self::USER_WRITE_CSRF, 200, 'ERROR', 'An username is needed', false],
+        ];
+    }
+
+    private static function deniedUserWriteCases(): array
+    {
         $token = self::USER_WRITE_CSRF;
         $sessionError = 'Session not started or timed out';
         $tokenError = 'Invalid request token';
@@ -182,7 +189,6 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             'missing request token' => ['active', true, null, 500, 'ERROR', $tokenError],
             'invalid request token' => ['active', true, 'v2.synthetic-invalid-token', 500, 'ERROR', $tokenError],
             'unprivileged user' => ['active', false, $token, 200, 'ERROR', "You don't have permission to do this operation"],
-            'manager submits without a name' => ['active', true, $token, 200, 'ERROR', 'An username is needed', false],
         ];
     }
 
@@ -641,6 +647,72 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
             isAdminApp: $isAdminApp,
             lastUpdateMPass: 1000
         );
+    }
+
+    public static function userCreateAuthorizationCases(): array
+    {
+        return self::deniedUserWriteCases() + [
+            'active user manager' => ['active', true, self::USER_WRITE_CSRF, 200, 'OK', 'User added'],
+            'application administrator' => ['active', false, self::USER_WRITE_CSRF, 200, 'OK', 'User added', true],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('userCreateAuthorizationCases')]
+    public function userCreateEnforcesSessionTokenAndPermission(
+        string $session,
+        bool $manageUsers,
+        ?string $requestToken,
+        int $code,
+        int|string $status,
+        string $description,
+        bool $appAdmin = false
+    ): void {
+        $this->sessionUser = $this->makeUserDto(25, $appAdmin);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers($manageUsers);
+        $this->sessionLoggedIn = $session !== 'anonymous';
+        $this->sessionAuthCompleted = $session !== 'anonymous' && $session !== 'incomplete';
+        if ($session === 'expired') {
+            $this->sessionLastActivity = 1;
+        }
+
+        $userService = $this->createMock(UserService::class);
+        if ($status === 'OK') {
+            $userService->expects(self::once())->method('create')
+                ->with(self::callback(static fn(User $user): bool => $user->getLogin() === 'synthetic_create'))
+                ->willReturn(101);
+        } else {
+            $userService->expects(self::never())->method('create');
+        }
+        $password = 'SyntheticCreatePass1!';
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($requestToken !== null) {
+            $server['HTTP_X_CSRF'] = $requestToken;
+        }
+        $result = $this->dispatchWeb(
+            'post',
+            'user/saveCreate',
+            [
+                'name' => 'Synthetic User',
+                'login' => 'synthetic_create',
+                'email' => 'synthetic-create@example.test',
+                'usergroup_id' => '2',
+                'userprofile_id' => '2',
+                'password' => $password,
+                'password_repeat' => $password,
+            ],
+            [UserService::class => $userService],
+            $server,
+            self::USER_WRITE_CSRF
+        );
+
+        $expected = ['status' => $status, 'description' => $description, 'data' => null];
+        if ($status === 10) {
+            $expected['data'] = [];
+            $expected['messages'] = [];
+        }
+        self::assertSame($code, $result['code']);
+        self::assertSame($expected, json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR));
     }
 
     /**
