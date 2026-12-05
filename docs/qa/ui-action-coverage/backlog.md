@@ -201,19 +201,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. The action or invoked use case emits create.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Preservation for userGroup/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE
-- Traceability — REQ-ACT-POST-USERGROUP-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-USERGROUP-SAVECREATE-PRESERVATION-PHP-DB
-- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for userGroup/saveEdit
 
 Resolve the exact missing evidence described for this scenario.

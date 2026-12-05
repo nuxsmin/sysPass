@@ -653,29 +653,41 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
     public function userGroupSaveCreateFailsOnDuplicateUserIdsAndNonNumericUserIds(): void
     {
         $pdo = getDbHandler()->getConnection();
+        $readGroups = static fn(): array => $pdo->query('SELECT * FROM UserGroup ORDER BY id')
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $readMemberships = static fn(): array => $pdo->query(
+            'SELECT * FROM UserToUserGroup ORDER BY userId, userGroupId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $groupsBefore = $readGroups();
+        $membershipsBefore = $readMemberships();
+        $acl = [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))];
+        $headers = ['HTTP_ACCEPT' => 'application/json'];
 
         $dupResult = $this->dispatch('post', 'userGroup/saveCreate', [], [
             'name' => 'Dup Members Group',
-            'description' => 'Should hit uk_UserToUserGroup_01',
+            'description' => 'Synthetic group with duplicate members',
             'users' => ['1', '1'],
-        ]);
+        ], $acl, $headers);
 
+        self::assertSame(200, $dupResult['code']);
         $dupJson = json_decode($dupResult['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $dupJson['status']);
         self::assertSame('Integrity constraint', $dupJson['description']);
-        self::assertFalse($pdo->query("SELECT id FROM UserGroup WHERE name = 'Dup Members Group'")->fetchColumn());
+        self::assertSame($groupsBefore, $readGroups());
+        self::assertSame($membershipsBefore, $readMemberships());
 
         $typeErrResult = $this->dispatch('post', 'userGroup/saveCreate', [], [
             'name' => 'String User Group',
             'description' => 'Non-numeric user id triggers TypeError in strict UserToUserGroup::add, wrapped in Rollback',
             'users' => ['abc'],
-        ]);
+        ], $acl, $headers);
 
         self::assertSame(200, $typeErrResult['code']);
         $typeErrJson = json_decode($typeErrResult['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $typeErrJson['status']);
         self::assertSame('Rollback', $typeErrJson['description']);
-        self::assertFalse($pdo->query("SELECT id FROM UserGroup WHERE name = 'String User Group'")->fetchColumn());
+        self::assertSame($groupsBefore, $readGroups());
+        self::assertSame($membershipsBefore, $readMemberships());
     }
 
     #[Test]
