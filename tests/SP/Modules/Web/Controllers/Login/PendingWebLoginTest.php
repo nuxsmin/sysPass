@@ -276,7 +276,8 @@ final class PendingWebLoginTest extends IntegrationTestCase
     #[TestWith([PendingLoginStep::Enrollment, 'login/enrollment'])]
     public function testLoginIndexRedirectsToThePendingStep(PendingLoginStep $step, string $route): void
     {
-        $this->beginPending($step);
+        // The configuration stub defaults to zero, so a clock tick would expire the session.
+        $this->beginPending($step)->setSessionTimeout(300);
         Session::close();
 
         $response = $this->dispatchResponse('login/index');

@@ -37,6 +37,7 @@ use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Totp\Dtos\TotpPolicyState;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\User;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
@@ -101,7 +102,18 @@ final class UserTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerSaveEdit')]
     public function saveEdit(): void
     {
-        $this->runRoute('post', 'user/saveEdit/100', [], $this->buildUserPayload());
+        $administrator = $this->buildUser()->mutate(['id' => 7, 'isAdminApp' => true]);
+        $this->addDatabaseMapperResolver(User::class, new QueryResult([$administrator]));
+
+        $session = self::createStub(Session::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
+        $session->method('getUserData')->willReturn(UserDto::fromModel($administrator));
+        $session->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $request = self::buildRequest('post', 'index.php', ['r' => 'user/saveEdit/100'], $this->buildUserPayload());
+        self::runApp($this->buildContainer($request, [Context::class => $session]));
     }
 
     #[Test]
