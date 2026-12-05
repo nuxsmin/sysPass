@@ -82,6 +82,7 @@ test('write wiring is its own reporting-only selection', () => {
     'itemMetadataDelete.write.spec.ts',
     'notificationDelete.write.spec.ts',
     'notificationSave.write.spec.ts',
+    'tagEdit.write.spec.ts',
     'userGroupCreate.write.spec.ts',
     'userGroupDelete.write.spec.ts',
     'userCreate.write.spec.ts',

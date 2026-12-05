@@ -5890,24 +5890,31 @@
     {
       "id": "UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT",
       "interaction_id": "UI-ADM-ITEMS-SAVE",
-      "trigger": "`#data-table-tblClients [data-onclick=\"appMgmt/show\"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields`",
+      "trigger": "The rendered Tag Edit row action opens #frmTags. The rendered Save button submits that form.",
       "event": "submit",
       "context": "Create or edit a client, category, tag or custom field",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "handler": "appMgmt.show opens the edit form. appMgmt.save calls tabs.save to post the serialized form.",
       "backend_action_ids": [
         "ACT-POST-TAG-SAVEEDIT"
       ],
       "sources": [
         {
-          "path": "public/js/app-actions.js",
-          "line": 1221
+          "path": "app/modules/web/Controllers/Tag/EditController.php",
+          "line": 53
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/tag.inc",
+          "line": 47
         }
       ],
       "observed_at_runtime": null,
       "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "request_sequence": [
+        "GET tag/edit/{id}",
+        "POST tag/saveEdit/{id} from #frmTags"
+      ],
+      "success": "HTTP 200 OK, success toast, form closes and the active tab refreshes.",
+      "failure": "A duplicate name returns HTTP 200 ERROR. The returned description appears in the error toast and the form stays open.",
       "cancellation": null
     },
     {
@@ -23447,7 +23454,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT",
       "backend_action_id": "ACT-POST-TAG-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Open the synthetic tag with its rendered Edit row action and click Save in #frmTags. POST tag/saveEdit/{id} carries the renamed tag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the renamed row.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23457,7 +23464,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT",
       "backend_action_id": "ACT-POST-TAG-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Submit the exact name of the seeded tag through the rendered #frmTags Save. POST tag/saveEdit/{id} returns HTTP 200 with the exact Duplicated tag ERROR envelope. The error toast contains the response description, the original editor retains the submitted name, and no success toast or manager refresh occurs. Separate authorized edit reads verify both tag names before and after the rejection.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23467,7 +23474,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT",
       "backend_action_id": "ACT-POST-TAG-SAVEEDIT",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "After the rendered Save, a separate authorized GET tag/edit/{id} returns the renamed tag in #frmTags for the same ID.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -46266,52 +46273,61 @@
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Open the synthetic tag with its rendered Edit row action and click Save in #frmTags. POST tag/saveEdit/{id} carries the renamed tag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the renamed row.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "650a095a323bf38d927233e7441a46da9bd745e8"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Submit the exact name of the seeded tag through the rendered #frmTags Save. POST tag/saveEdit/{id} returns HTTP 200 with the exact Duplicated tag ERROR envelope. The error toast contains the response description, the original editor retains the submitted name, and no success toast or manager refresh occurs. Separate authorized edit reads verify both tag names before and after the rejection.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAGEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING-SOURCE",
+        "EV-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "650a095a323bf38d927233e7441a46da9bd745e8"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK",
       "layer": "browser_write",
-      "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
+      "assertion": "After the rendered Save, a separate authorized GET tag/edit/{id} returns the renamed tag in #frmTags for the same ID.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE-2",
+        "EV-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "650a095a323bf38d927233e7441a46da9bd745e8"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING",
@@ -64281,6 +64297,41 @@
         "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 74
+      },
+      "case": "Tag Save refreshes the active tab and persists the renamed tag",
+      "layer": "browser_write",
+      "assertions": "Open the synthetic tag with its rendered Edit row action and click Save in #frmTags. POST tag/saveEdit/{id} carries the renamed tag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the renamed row. After the rendered Save, a separate authorized GET tag/edit/{id} returns the renamed tag in #frmTags for the same ID.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only tagEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-TAGEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 109
+      },
+      "case": "Tag Save shows a duplicate-name rejection and preserves the tag",
+      "layer": "browser_wiring",
+      "assertions": "Submit the exact name of the seeded tag through the rendered #frmTags Save. POST tag/saveEdit/{id} returns HTTP 200 with the exact Duplicated tag ERROR envelope. The error toast contains the response description, the original editor retains the submitted name, and no success toast or manager refresh occurs. Separate authorized edit reads verify both tag names before and after the rejection.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only tagEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -132047,6 +132098,114 @@
       "run_id": "RUN-TAG-SAVEEDIT-HTTP",
       "detail": "The mapped provider case or cases passed. The literal tag/saveEdit/1 case verifies empty responses and zero Tag repository updates for anonymous and incomplete sessions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "650a095a323bf38d927233e7441a46da9bd745e8",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 74
+      },
+      "run_id": null,
+      "detail": "Open the synthetic tag with its rendered Edit row action and click Save in #frmTags. POST tag/saveEdit/{id} carries the renamed tag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the renamed row.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "650a095a323bf38d927233e7441a46da9bd745e8",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 74
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag Save refreshes the active tab and persists the renamed tag"
+      ]
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "650a095a323bf38d927233e7441a46da9bd745e8",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 74
+      },
+      "run_id": null,
+      "detail": "After the rendered Save, a separate authorized GET tag/edit/{id} returns the renamed tag in #frmTags for the same ID.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "650a095a323bf38d927233e7441a46da9bd745e8",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 74
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag Save refreshes the active tab and persists the renamed tag"
+      ]
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "650a095a323bf38d927233e7441a46da9bd745e8",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 109
+      },
+      "run_id": null,
+      "detail": "Submit the exact name of the seeded tag through the rendered #frmTags Save. POST tag/saveEdit/{id} returns HTTP 200 with the exact Duplicated tag ERROR envelope. The error toast contains the response description, the original editor retains the submitted name, and no success toast or manager refresh occurs. Separate authorized edit reads verify both tag names before and after the rejection.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "650a095a323bf38d927233e7441a46da9bd745e8",
+      "test_id": "TEST-TAGEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/tagEdit.write.spec.ts",
+        "line": 109
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Tag Save shows a duplicate-name rejection and preserves the tag"
+      ]
     }
   ],
   "gaps": [
@@ -137627,36 +137786,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for tag/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for tag/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -146423,6 +146552,25 @@
       "notes": "67 tests and 531 assertions passed with 8 PHPUnit notices at the recorded HEAD with the working-tree boundary test change.",
       "artifact": null,
       "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4"
+    },
+    {
+      "id": "RUN-TAG-SAVEEDIT-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=tagEdit.write.spec.ts,categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Two Tag and two Category edit cases passed on their first attempt in Chromium against the disposable synthetic instance. All 356 harness checks and the separate UI TypeScript check passed. The retained JUnit marks the overall tier partial because this was an explicit subset.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.88JuHl-20261205T182812Z/run-summary.json",
+      "artifact_sha256": "c64f848d24f7d04e3f4571adaca3761e5589da362893a86556befb29670b0d03",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.88JuHl-20261205T182812Z/junit.xml",
+      "case_artifact_sha256": "61729238ff07c54a21c7edbe84737ffe15ba8c3eb3f35754329250b950429c4a",
+      "commit": "650a095a323bf38d927233e7441a46da9bd745e8",
+      "external_run_id": "sp-ui-smoke.88JuHl-20261205T182812Z"
     }
   ],
   "unmapped_routes": [
