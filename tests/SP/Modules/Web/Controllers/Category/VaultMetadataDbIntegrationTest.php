@@ -351,6 +351,65 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function tagSaveEditPersistsRenameAndAuditAndPreservesRejectedState(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        [$overrides] = $this->metadataWriteContext('edit.tag');
+        $readTags = static fn(): array => $pdo->query('SELECT * FROM Tag ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readLinks = static fn(): array => $pdo->query('SELECT * FROM AccountToTag ORDER BY accountId, tagId')
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.tag' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $tagsBefore = $readTags();
+        $linksBefore = $readLinks();
+        $eventsBefore = $readEvents();
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+
+        foreach ([
+            ['', 'A tag name is needed'],
+            [$tagsBefore[2]['name'], 'Duplicated tag'],
+        ] as [$name, $description]) {
+            $rejected = $this->dispatch('post', 'tag/saveEdit/1', [], ['name' => $name], $overrides, $server);
+            self::assertSame(200, $rejected['code']);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($rejected['body'])
+            );
+            self::assertSame($tagsBefore, $readTags());
+            self::assertSame($linksBefore, $readLinks());
+            self::assertSame($eventsBefore, $readEvents());
+        }
+
+        $name = 'Synthetic Tag Edit';
+        $accepted = $this->dispatch('post', 'tag/saveEdit/1', [], ['name' => $name], $overrides, $server);
+        self::assertSame(200, $accepted['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Tag updated', 'data' => null],
+            $this->decodeJson($accepted['body'])
+        );
+        $expectedTags = $tagsBefore;
+        $expectedTags[1]['name'] = $name;
+        $expectedTags[1]['hash'] = sha1('synthetictagedit');
+        self::assertSame($expectedTags, $readTags());
+        self::assertSame($linksBefore, $readLinks());
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('edit.tag', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame(
+            implode(PHP_EOL, ['Tag updated', 'Name: Synthetic Tag Edit', 'ID: 1']),
+            $event['description']
+        );
+    }
+
+    #[Test]
     public function tagDeleteGetPreservesRejectedRowsAndAuditsSuccess(): void
     {
         $pdo = getDbHandler()->getConnection();

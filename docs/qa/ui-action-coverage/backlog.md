@@ -149,19 +149,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-TAG-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for tag/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.tag. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT
-- Traceability — REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Tag/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.tag. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-TRACK-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for track/clear
 
 Resolve the exact missing evidence described for this scenario.
@@ -2686,19 +2673,6 @@ Asserts denial for non-admin and invalid targets, followed by authorized OK and 
 - Blockers — —
 - Acceptance — Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-TAG-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for tag/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Asserts one affected row and fetches the target by ID to verify its new name. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT
-- Traceability — REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Tag/SaveEditController.php, public/js/app-actions.js, tests/SP/Infrastructure/Tag/Repositories/TagDbTest.php
-- Blockers — —
-- Acceptance — Asserts one affected row and fetches the target by ID to verify its new name. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for userProfile/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -3277,18 +3251,18 @@ Reviewed literal route calls, provider cases and asserted response helpers for i
 - Blockers — —
 - Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for itemPreset/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-TAG-SAVEEDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for tag/saveEdit
+### TASK-ACT-POST-TAG-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for tag/saveEdit
 
-Confirm intended feedback and resulting state with a maintainer before writing a test.
+Resolve the exact missing evidence described for this scenario.
 
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
+The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open. A blank name returns HTTP 200 with ERROR, description A tag name is needed and null data. An exact name collision with another tag returns HTTP 200 with ERROR, description Duplicated tag and null data.
 
-- Category and status — `resolve_undefined_contract`, `open`
+- Category and status — `add_php_integration_test`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT
 - Traceability — REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Tag/SaveEditController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open. A blank name returns HTTP 200 with ERROR, description A tag name is needed and null data. An exact name collision with another tag returns HTTP 200 with ERROR, description Duplicated tag and null data. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for track/clear
 

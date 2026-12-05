@@ -17017,7 +17017,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-TAG-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A blank name returns HTTP 200 with ERROR, description A tag name is needed and null data. An exact name collision with another tag returns HTTP 200 with ERROR, description Duplicated tag and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -33876,16 +33876,18 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
+      "assessment_status": "missing",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP-2",
+        "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-DB-CONTRACT-AUDIT"
       ],
       "gap_ids": [
         "GAP-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "c68be1b4c960a50b2e44a3ce225564117504964d"
     },
     {
       "id": "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -33912,18 +33914,21 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-TAGDBTEST-PHP-UPDATERENAMESTHETAG"
+        "TEST-TAGDBTEST-PHP-UPDATERENAMESTHETAG",
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-TAGDBTEST-PHP-UPDATERENAMESTHETAG",
-        "EV-AUDITED-TEST-TAGDBTEST-PHP-UPDATERENAMESTHETAG-RUN"
+        "EV-AUDITED-TEST-TAGDBTEST-PHP-UPDATERENAMESTHETAG-RUN",
+        "EV-TAG-SAVEEDIT-PERSISTENCE-PHP-DB-SOURCE",
+        "EV-TAG-SAVEEDIT-PERSISTENCE-PHP-DB-FOCUSED",
+        "EV-TAG-SAVEEDIT-PERSISTENCE-PHP-DB-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c68be1b4c960a50b2e44a3ce225564117504964d"
     },
     {
       "id": "REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -33931,16 +33936,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB-1",
-        "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB-2"
+        "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB-2",
+        "EV-TAG-SAVEEDIT-PRESERVATION-PHP-DB-SOURCE",
+        "EV-TAG-SAVEEDIT-PRESERVATION-PHP-DB-FOCUSED",
+        "EV-TAG-SAVEEDIT-PRESERVATION-PHP-DB-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c68be1b4c960a50b2e44a3ce225564117504964d"
     },
     {
       "id": "REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB",
@@ -33948,18 +33957,22 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB-4",
+        "EV-TAG-SAVEEDIT-AUDIT-PHP-DB-SOURCE",
+        "EV-TAG-SAVEEDIT-AUDIT-PHP-DB-FOCUSED",
+        "EV-TAG-SAVEEDIT-AUDIT-PHP-DB-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c68be1b4c960a50b2e44a3ce225564117504964d"
     },
     {
       "id": "REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP",
@@ -64222,6 +64235,25 @@
       "selection": "WRITE reporting-only clientEdit.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "case": "tagSaveEditPersistsRenameAndAuditAndPreservesRejectedState",
+      "layer": "php_db",
+      "assertions": "The authorized POST tag/saveEdit/1 returns HTTP 200 and the exact Tag updated OK envelope. Independent SQL checks that only the target tag name and normalized hash change, with all account-tag associations preserved. Authorized POSTs with a blank name and the exact name of another tag return HTTP 200 and the respective A tag name is needed and Duplicated tag ERROR envelopes. Independent SQL snapshots confirm unchanged tag rows, account-tag associations, and edit.tag audit events after each rejected write. Independent EventLog reads with logging enabled show exactly one new edit.tag INFO event after success, with actor ID 1, login admin, target ID 1 and the new tag name. Existing matching events are preserved.",
+      "mocking": "Synthetic fixture and logging configuration. Real Web dispatch, ACL, use case, repositories and MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -131700,6 +131732,166 @@
       "case_titles": [
         "New Client Save rejects a duplicate name and preserves the existing client"
       ]
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-PERSISTENCE-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": null,
+      "detail": "The authorized POST tag/saveEdit/1 returns HTTP 200 and the exact Tag updated OK envelope. Independent SQL checks that only the target tag name and normalized hash change, with all account-tag associations preserved.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-PERSISTENCE-PHP-DB-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-DB",
+      "detail": "The mapped case passed. The authorized POST tag/saveEdit/1 returns HTTP 200 and the exact Tag updated OK envelope. Independent SQL checks that only the target tag name and normalized hash change, with all account-tag associations preserved.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-PERSISTENCE-PHP-DB-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-REGRESSION",
+      "detail": "The mapped case passed. The authorized POST tag/saveEdit/1 returns HTTP 200 and the exact Tag updated OK envelope. Independent SQL checks that only the target tag name and normalized hash change, with all account-tag associations preserved.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-PRESERVATION-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": null,
+      "detail": "Authorized POSTs with a blank name and the exact name of another tag return HTTP 200 and the respective A tag name is needed and Duplicated tag ERROR envelopes. Independent SQL snapshots confirm unchanged tag rows, account-tag associations, and edit.tag audit events after each rejected write.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-PRESERVATION-PHP-DB-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-DB",
+      "detail": "The mapped case passed. Authorized POSTs with a blank name and the exact name of another tag return HTTP 200 and the respective A tag name is needed and Duplicated tag ERROR envelopes. Independent SQL snapshots confirm unchanged tag rows, account-tag associations, and edit.tag audit events after each rejected write.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-PRESERVATION-PHP-DB-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-REGRESSION",
+      "detail": "The mapped case passed. Authorized POSTs with a blank name and the exact name of another tag return HTTP 200 and the respective A tag name is needed and Duplicated tag ERROR envelopes. Independent SQL snapshots confirm unchanged tag rows, account-tag associations, and edit.tag audit events after each rejected write.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-AUDIT-PHP-DB-SOURCE",
+      "type": "source_inspection",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": null,
+      "detail": "Independent EventLog reads with logging enabled show exactly one new edit.tag INFO event after success, with actor ID 1, login admin, target ID 1 and the new tag name. Existing matching events are preserved.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-AUDIT-PHP-DB-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-DB",
+      "detail": "The mapped case passed. Independent EventLog reads with logging enabled show exactly one new edit.tag INFO event after success, with actor ID 1, login admin, target ID 1 and the new tag name. Existing matching events are preserved.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-AUDIT-PHP-DB-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-TAG-SAVEEDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-REGRESSION",
+      "detail": "The mapped case passed. Independent EventLog reads with logging enabled show exactly one new edit.tag INFO event after success, with actor ID 1, login admin, target ID 1 and the new tag name. Existing matching events are preserved.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-DB-CONTRACT-AUDIT",
+      "type": "source_inspection",
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 354
+      },
+      "run_id": null,
+      "detail": "The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -133208,8 +133400,8 @@
       "requirement_ids": [
         "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
       ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "category": "add_php_integration_test",
+      "description": "The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open. A blank name returns HTTP 200 with ERROR, description A tag name is needed and null data. An exact name collision with another tag returns HTTP 200 with ERROR, description Duplicated tag and null data.",
       "blocking_ids": [],
       "security": false
     },
@@ -133220,36 +133412,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts one affected row and fetches the target by ID to verify its new name. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/saveEdit. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits edit.tag. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -146091,6 +146253,36 @@
       "case_artifact_sha256": "a3d8d5ed289ea01152a34d6df54d187ba200c2fa6049647ed3e0ea108692a4bb",
       "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
       "external_run_id": "sp-ui-smoke.ztzlE1-20261205T174856Z"
+    },
+    {
+      "id": "RUN-TAG-SAVEEDIT-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter tagSaveEditPersistsRenameAndAuditAndPreservesRejectedState tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "notes": "1 test and 24 assertions passed. Executed at the recorded HEAD with the working-tree test change against the checkout schema and synthetic fixtures on disposable MariaDB 10.3. The container was removed afterward."
+    },
+    {
+      "id": "RUN-TAG-SAVEEDIT-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Infrastructure/Tag/Repositories/TagDbTest.php tests/SP/Domain/Tag/UseCases/TagUseCasesTest.php tests/SP/Modules/Web/Controllers/Tag/TagTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
+      "notes": "40 tests and 408 assertions passed, with 8 PHPUnit notices. Executed at the recorded HEAD with the working-tree test change against the checkout schema and synthetic fixtures on disposable MariaDB 10.3. The container was removed afterward."
     }
   ],
   "unmapped_routes": [
