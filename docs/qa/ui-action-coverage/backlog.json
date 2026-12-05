@@ -1136,71 +1136,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-TAG-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit, preservation for tag/saveCreate",
-    "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.tag. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-TAG"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE",
-      "UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-TAG-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-TAG-SAVECREATE-AUDIT",
-      "SCN-ACT-POST-TAG-SAVECREATE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB",
-      "REQ-ACT-POST-TAG-SAVECREATE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-TAG-SAVECREATE-PRESERVATION-PHP-DB",
-      "GAP-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-AUDIT-PHP-DB-6",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-PRESERVATION-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-PRESERVATION-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-PRESERVATION-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-TAG-SAVECREATE-PRESERVATION-PHP-DB-4"
-    ],
-    "missing": "Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.tag. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Tag/SaveCreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed Web fixture integrations and the corresponding repository and event assertions for tag/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "The action or invoked use case emits create.tag. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-LOGIN-LOGOUT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
     "title": "Audit for login/logout",
@@ -10728,61 +10663,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-TAG-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence for tag/saveCreate",
-    "description": "After create, repository retrieval checks one row, name and nonempty hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-TAG"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE",
-      "UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-TAG-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-TAG-SAVECREATE-PERSISTENCE"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-TAG-SAVECREATE-PERSISTENCE-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-TAG-SAVECREATE-PERSISTENCE-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-TAGDBTEST-PHP-CREATEPERSISTSTHETAGWITHITSHASH",
-      "EV-AUDITED-TEST-TAGDBTEST-PHP-CREATEPERSISTSTHETAGWITHITSHASH-RUN"
-    ],
-    "missing": "After create, repository retrieval checks one row, name and nonempty hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Tag/SaveCreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Infrastructure/Tag/Repositories/TagDbTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "After create, repository retrieval checks one row, name and nonempty hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

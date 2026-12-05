@@ -351,6 +351,65 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function tagSaveCreatePersistsTagAndAuditAndPreservesRejectedState(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        [$overrides] = $this->metadataWriteContext('create.tag');
+        $readTags = static fn(): array => $pdo->query('SELECT * FROM Tag ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readLinks = static fn(): array => $pdo->query('SELECT * FROM AccountToTag ORDER BY accountId, tagId')
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.tag' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $tagsBefore = $readTags();
+        $linksBefore = $readLinks();
+        $eventsBefore = $readEvents();
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+
+        $name = 'Synthetic Tag Create';
+        $created = $this->dispatch('post', 'tag/saveCreate', [], ['name' => $name], $overrides, $server);
+        self::assertSame(200, $created['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Tag added', 'data' => null],
+            $this->decodeJson($created['body'])
+        );
+        $tagsAfter = $readTags();
+        $newTags = array_diff_key($tagsAfter, $tagsBefore);
+        self::assertCount(1, $newTags);
+        self::assertSame($tagsBefore, array_intersect_key($tagsAfter, $tagsBefore));
+        $newId = array_key_first($newTags);
+        self::assertSame($name, $newTags[$newId]['name']);
+        self::assertSame(sha1('synthetictagcreate'), $newTags[$newId]['hash']);
+        self::assertSame($linksBefore, $readLinks());
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('create.tag', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame(implode(PHP_EOL, ['Tag added', 'Name: ' . $name, 'ID: ' . $newId]), $event['description']);
+
+        foreach ([
+            ['', 'A tag name is needed'],
+            [$name, 'Duplicated tag'],
+            ['Synthetic.Tag.Create', 'Integrity constraint'],
+        ] as [$rejectedName, $description]) {
+            $rejected = $this->dispatch('post', 'tag/saveCreate', [], ['name' => $rejectedName], $overrides, $server);
+            self::assertSame(200, $rejected['code']);
+            $response = $this->decodeJson($rejected['body']);
+            self::assertSame('ERROR', $response['status']);
+            self::assertSame($description, $response['description']);
+            self::assertSame($tagsAfter, $readTags());
+            self::assertSame($linksBefore, $readLinks());
+            self::assertSame($eventsAfter, $readEvents());
+        }
+    }
+
+    #[Test]
     public function tagSaveEditPersistsRenameAndAuditAndPreservesRejectedState(): void
     {
         $pdo = getDbHandler()->getConnection();
