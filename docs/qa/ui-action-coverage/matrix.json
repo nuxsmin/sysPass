@@ -15248,7 +15248,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNT-COPY",
       "category": "success",
-      "expected_outcome": "PLAIN_TEXT",
+      "expected_outcome": "An authorized GET returns HTTP 200 and a copy form bound to account/saveCopy with source metadata and an empty new-account ID. Account state is preserved.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15268,7 +15268,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNT-COPY",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete AJAX sessions receive the session-timeout envelope. For a non-admin, missing View or Create permission or access to the source returns HTTP 403 with no source details or copy form.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -30290,18 +30290,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTEST-PHP-COPY"
+        "TEST-ACCOUNTTEST-PHP-COPY",
+        "TEST-ACCOUNT-COPY-GET-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-COPY",
-        "EV-TEST-ACCOUNTTEST-PHP-COPY-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-COPY-CURRENT",
+        "EV-ACCOUNT-COPY-GET-LEGACY-ASSERTIONS",
+        "EV-ACCOUNT-COPY-GET-LEGACY-RUN",
+        "EV-ACCOUNT-COPY-GET-SUCCESS-ASSERTIONS",
+        "EV-ACCOUNT-COPY-GET-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP",
@@ -30329,19 +30333,25 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNT-COPY-GET-SESSION",
+        "TEST-ACCOUNT-COPY-GET-ACCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP-5",
+        "EV-ACCOUNT-COPY-GET-SESSION-ASSERTIONS",
+        "EV-ACCOUNT-COPY-GET-SESSION-RUN",
+        "EV-ACCOUNT-COPY-GET-ACCESS-ASSERTIONS",
+        "EV-ACCOUNT-COPY-GET-ACCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP",
@@ -55443,7 +55453,7 @@
       "id": "TEST-ACCOUNTTEST-PHP-COPY",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 1423
+        "line": 1537
       },
       "case": "copy",
       "layer": "php_http",
@@ -63376,6 +63386,57 @@
       "selection": "WRITE (reporting-only)",
       "requirement_ids": [
         "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-COPY-GET-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 1242
+      },
+      "case": "copyFormRendersCreatorDefaultsWithoutSourceHistoryLinksOrPublicLink",
+      "layer": "php_http",
+      "assertions": "An authorized GET account/copy/1 returns HTTP 200 and one HTML account form with source name and login, an empty item ID, the account/save submit binding, account/saveCopy route and a matching submit button. The form uses creator privacy defaults and omits the linked child, source history actions and public-link marker. An independent database digest confirms that account-related rows are preserved.",
+      "mocking": "Database-backed request dispatch with the production action and resource ACLs.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit focused web integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-COPY-GET-SESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 556
+      },
+      "case": "copyFormRequiresCompletedSession",
+      "layer": "php_http",
+      "assertions": "Authenticated-session enforcement is tested at GET account/copy/1. Anonymous and incomplete sessions yield HTTP 200 and the exact AJAX session-timeout envelope with status 10. Both requests leave the account lookup uncalled.",
+      "mocking": "Stub-backed web dispatch with anonymous or incomplete session context.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit focused web integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNT-COPY-GET-ACCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 802
+      },
+      "case": "copyFormRequiresProfilePermissionsAndSourceAccess",
+      "layer": "php_http",
+      "assertions": "A non-admin owner with View and Create permissions receives HTTP 200 and the form with source metadata. The same owner with either permission missing and a peer with both permissions but without private-source access each receive HTTP 403 with the denied-page message. All denial responses omit the copy form and source name and login.",
+      "mocking": "Database-backed request dispatch with the production action and resource ACLs.",
+      "real_persistence": true,
+      "independent_read_back": false,
+      "selection": "PHPUnit focused web integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -128275,6 +128336,151 @@
       "case_titles": [
         "account copy validation keeps the form open without creating an account"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-LEGACY-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNTTEST-PHP-COPY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1537
+      },
+      "run_id": null,
+      "detail": "The legacy GET account/copy/id/{id} case asserts that rendering produces three matching form or action nodes. The DB-backed test supplies the exact HTTP and form contract.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-LEGACY-RUN",
+      "type": "local_test_execution",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNTTEST-PHP-COPY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1537
+      },
+      "run_id": "RUN-PHP-GET-ACCOUNT-COPY-STUB",
+      "detail": "The cited case passed in the focused PHP wrapper invocation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "copy"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNT-COPY-GET-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 1242
+      },
+      "run_id": null,
+      "detail": "An authorized GET account/copy/1 returns HTTP 200 and one HTML account form with source name and login, an empty item ID, the account/save submit binding, account/saveCopy route and a matching submit button. The form uses creator privacy defaults and omits the linked child, source history actions and public-link marker. An independent database digest confirms that account-related rows are preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNT-COPY-GET-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 1242
+      },
+      "run_id": "RUN-PHP-GET-ACCOUNT-COPY-DB",
+      "detail": "The cited case passed in the focused PHP wrapper invocation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "copyFormRendersCreatorDefaultsWithoutSourceHistoryLinksOrPublicLink"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-SESSION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNT-COPY-GET-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 556
+      },
+      "run_id": null,
+      "detail": "Authenticated-session enforcement is tested at GET account/copy/1. Anonymous and incomplete sessions yield HTTP 200 and the exact AJAX session-timeout envelope with status 10. Both requests leave the account lookup uncalled.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNT-COPY-GET-SESSION",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 556
+      },
+      "run_id": "RUN-PHP-GET-ACCOUNT-COPY-STUB",
+      "detail": "The cited case passed in the focused PHP wrapper invocation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "copyFormRequiresCompletedSession with data set \"anonymous\"",
+        "copyFormRequiresCompletedSession with data set \"incomplete authentication\""
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-ACCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNT-COPY-GET-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 802
+      },
+      "run_id": null,
+      "detail": "A non-admin owner with View and Create permissions receives HTTP 200 and the form with source metadata. The same owner with either permission missing and a peer with both permissions but without private-source access each receive HTTP 403 with the denied-page message. All denial responses omit the copy form and source name and login.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-GET-ACCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99",
+      "test_id": "TEST-ACCOUNT-COPY-GET-ACCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 802
+      },
+      "run_id": "RUN-PHP-GET-ACCOUNT-COPY-DB",
+      "detail": "The cited case passed in the focused PHP wrapper invocation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "copyFormRequiresProfilePermissionsAndSourceAccess"
+      ]
     }
   ],
   "gaps": [
@@ -128979,16 +129185,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP"
@@ -128997,16 +129193,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route account/copy. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP",
@@ -142427,6 +142613,36 @@
       "artifact_sha256": "c82fdb2f69e088a5bf8e977a8435ad1d9953a546ddcdb861550aef43e0a07100",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ofDVU8-20261205T073440Z/junit.xml",
       "case_artifact_sha256": "f8a1c78d12079784964ec9a4732bfc6d3a0453ff963c69e8b45b645400a4e83f"
+    },
+    {
+      "id": "RUN-PHP-GET-ACCOUNT-COPY-STUB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'copyFormRequiresCompletedSession|::copy$' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The two incomplete-session cases and the legacy copy render case passed with 11 assertions and 3 PHPUnit notices. The full AccountTest.php regression command (.ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Account/AccountTest.php) also exited 0 with 77 tests, 317 assertions and 77 PHPUnit notices earlier in the batch.",
+      "artifact": null,
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99"
+    },
+    {
+      "id": "RUN-PHP-GET-ACCOUNT-COPY-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'copyFormRendersCreatorDefaultsWithoutSourceHistoryLinksOrPublicLink|copyFormRequiresProfilePermissionsAndSourceAccess|privateAndPrivateGroupEnforceOwnerAndPrimaryGroupAcrossAllWebEndpoints|saveCopy' tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both GET copy tests, the private-account regression and three saveCopy regressions passed on disposable MariaDB 10.3 with 201 assertions and 6 PHPUnit notices. The initial invocation of the same command exited 2 with 6 tests, 188 assertions, 1 test error and 5 notices because the test used a selector method that requires an unavailable CssSelector dependency. The rerun used the existing XPath API. Each run-owned container was removed. PHP_DOCKER_NETWORK=host and the DB connection environment pointed to the run-owned schema on 127.0.0.1:3306.",
+      "artifact": null,
+      "commit": "1c95d0c5224788ccfaf4d61c2575e18f2cdc1e99"
     }
   ],
   "unmapped_routes": [

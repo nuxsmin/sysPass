@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 587 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 590 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,9 +34,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 413 | 1190 | 34.7% | 413 | 306 | 2 | 355 | 114 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 411 | 1190 | 34.5% | 413 | 306 | 2 | 355 | 114 | 0 | 79 | 88 | 0 |
-| module / accounts | 146 | 229 | 63.8% | 146 | 32 | 0 | 30 | 21 | 0 | 17 | 4 | 0 |
+| All requirements | 415 | 1190 | 34.9% | 415 | 305 | 2 | 354 | 114 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 413 | 1190 | 34.7% | 415 | 305 | 2 | 354 | 114 | 0 | 79 | 88 | 0 |
+| module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 223 | 681 | 32.7% | 223 | 159 | 0 | 263 | 36 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
@@ -47,7 +47,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 309 | 687 | 45.0% | 309 | 131 | 2 | 206 | 39 | 0 | 0 | 54 | 0 |
+| priority / P1 | 311 | 687 | 45.3% | 311 | 130 | 2 | 205 | 39 | 0 | 0 | 54 | 0 |
 | priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 170 | 422 | 40.3% | 170 | 21 | 2 | 171 | 58 | 0 | 62 | 31 | 0 |
@@ -55,12 +55,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 97 | 218 | 44.5% | 97 | 37 | 0 | 80 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 101 | 461 | 21.9% | 101 | 238 | 0 | 70 | 52 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 103 | 461 | 22.3% | 103 | 237 | 0 | 69 | 52 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 28 | 69 | 40.6% | 28 | 0 | 0 | 37 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 33 | 154 | 21.4% | 33 | 82 | 0 | 39 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 34 | 154 | 22.1% | 34 | 82 | 0 | 38 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,12 +87,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 92 | 342 | 26.9% | 92 | 139 | 2 | 102 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 93 | 342 | 27.2% | 93 | 138 | 2 | 102 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 36 | 154 | 23.4% | 36 | 115 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 37 | 154 | 24.0% | 37 | 114 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 31 | 151 | 20.5% | 31 | 41 | 0 | 28 | 51 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 55 | 178 | 30.9% | 55 | 18 | 2 | 96 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 47 | 176 | 26.7% | 47 | 3 | 0 | 75 | 51 | 0 | 31 | 10 | 0 |
@@ -108,7 +108,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 139 | 0 | 0 | 0 | 98 | 0 |
-| php_http | 346 | 0 | 0 | 0 | 139 | 0 |
+| php_http | 347 | 0 | 0 | 0 | 138 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -181,7 +181,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-HISTORY-RESTORE | accounts | UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE · `.item-actions [data-onclick="account/saveEditRestore"]` | ACT-POST-ACCOUNT-SAVEEDITRESTORE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-ROW · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [row context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-HISTORY-DELETE | accounts | UI-ACC-HISTORY-DELETE-B-ACCOUNTHISTORYMANAGER-DELETE-SELECTION · `#data-table-tblAccountsHistory [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AccountHistoryGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AccountHistoryGrid.php)) [selection context] | ACT-GET-ACCOUNTHISTORYMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-COPY · `.item-actions [data-onclick="account/copy"]`; `#frmAccount` submit | ACT-GET-ACCOUNT-COPY | partial | missing / undefined | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING |
+| UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-COPY · `.item-actions [data-onclick="account/copy"]`; `#frmAccount` submit | ACT-GET-ACCOUNT-COPY | covered | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-COPY-REJECTION-PHP-HTTP GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING GAP-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING |
 | UI-ACC-COPY | accounts | UI-ACC-COPY-B-ACCOUNT-SAVECOPY · `.item-actions button[type="submit"][form="frmAccount"]` on the form opened by the Copy control | ACT-POST-ACCOUNT-SAVECOPY | covered | covered | covered | covered | covered | P1 |  |
 | UI-ACC-REQUEST | accounts | UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS · request action `data-action-route="account/requestAccess"`; `#frmRequestModify` submit | ACT-GET-ACCOUNT-REQUESTACCESS | partial | partial | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-REQUESTACCESS-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-REQUESTACCESS-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-REQUESTACCESS-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING GAP-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-REJECTION-BROWSER-WIRING |
 | UI-ACC-REQUEST | accounts | UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST · request action `data-action-route="account/requestAccess"`; `#frmRequestModify` submit | ACT-POST-ACCOUNT-SAVEREQUEST | partial | partial | missing | partial | partial | P1 | GAP-ACT-POST-ACCOUNT-SAVEREQUEST-SUCCESS-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEREQUEST-REJECTION-PHP-HTTP GAP-ACT-POST-ACCOUNT-SAVEREQUEST-AUTHORIZATION-PHP-HTTP GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-SUCCESS-BROWSER-WIRING GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-REJECTION-BROWSER-WIRING GAP-UI-ACC-REQUEST-B-ACCOUNT-SAVEREQUEST-READ-BACK-BROWSER-WRITE |
@@ -499,7 +499,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTTEST-PHP-SAVEREQUEST | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1147](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1147) | PHPUnit modules integration | Literal POST route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. |
 | TEST-ACCOUNTTEST-PHP-SAVEEDITPASS | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1249](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1249) | PHPUnit modules integration | Literal POST route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. |
 | TEST-ACCOUNTTEST-PHP-SAVEEDIT | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1296](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1296) | PHPUnit modules integration | Literal POST route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. |
-| TEST-ACCOUNTTEST-PHP-COPY | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1423](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1423) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerCopy checks the output with assertCount. Case covers only asserted response content. |
+| TEST-ACCOUNTTEST-PHP-COPY | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1537](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1537) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerCopy checks the output with assertCount. Case covers only asserted response content. |
 | TEST-ACCOUNTTEST-PHP-COPYPASS | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1459](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1459) | PHPUnit modules integration | Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. |
 | TEST-ACCOUNTTEST-PHP-COPYPASSHISTORY | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1490](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1490) | PHPUnit modules integration | Literal GET route through the in-process bootstrap; exact output expectation starts with OK. The stub-backed check does not exercise persistence. |
 | TEST-ACCOUNTTEST-PHP-CREATE | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:1526](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L1526) | PHPUnit modules integration | Literal GET route through the in-process bootstrap. Delegated outputCheckerCreate checks the output with assertCount. Case covers only asserted response content. |
@@ -949,6 +949,9 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYREJECTSINVALIDFIELDSWITHOUTCREATINGACCOUNT | [tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php:808](../../../tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php#L808) | Focused PHPUnit modules integration | A whitespace-only name and mismatched passwords yield HTTP 400 and the exact corresponding ERROR envelopes with null data. Independent database digests match before and after each request. |
 | TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS | [tests/ui/specs/accountCreate.write.spec.ts:359](../../../tests/ui/specs/accountCreate.write.spec.ts#L359) | WRITE (reporting-only) | Clicking the rendered Copy control sends GET account/copy/{sourceId} and receives HTTP 200. The rendered account/save submit has the account/saveCopy route and an empty item ID. Clicking Save sends exactly one form-urlencoded account/saveCopy POST with isAjax, name, login, client and category, and both password fields present and different from the typed synthetic plaintext. HTTP 200 returns OK, a positive new itemId and nextAction account/edit. The success toast displays the response description, GET account/edit/{itemId} returns HTTP 200, and the edit form binds the new ID. The returned positive account ID differs from the seeded source ID. A separate authenticated GET account/view/{itemId} returns HTTP 200 and renders the new account ID, submitted name and login, and the copied fixture client and category. |
 | TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-VALIDATION | [tests/ui/specs/accountCreate.write.spec.ts:462](../../../tests/ui/specs/accountCreate.write.spec.ts#L462) | WRITE (reporting-only) | The rendered Copy control opens the seeded account copy form. Clicking its Save button sends a single live form-urlencoded POST to account/saveCopy with a whitespace-only name, unique login, fixture client and category, and both password fields present and different from typed synthetic plaintext. The server returns HTTP 400 and the exact ERROR envelope with An account name needed and null data. The error toast contains the description, the original copy form and entered values remain, and Save is enabled again. No success toast or account follow-up request is observed. Separate authenticated Account Manager searches before and after submission return HTTP 200 OK with no rows for the unique login. |
+| TEST-ACCOUNT-COPY-GET-SUCCESS | [tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php:1242](../../../tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php#L1242) | PHPUnit focused web integration | An authorized GET account/copy/1 returns HTTP 200 and one HTML account form with source name and login, an empty item ID, the account/save submit binding, account/saveCopy route and a matching submit button. The form uses creator privacy defaults and omits the linked child, source history actions and public-link marker. An independent database digest confirms that account-related rows are preserved. |
+| TEST-ACCOUNT-COPY-GET-SESSION | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:556](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L556) | PHPUnit focused web integration | Authenticated-session enforcement is tested at GET account/copy/1. Anonymous and incomplete sessions yield HTTP 200 and the exact AJAX session-timeout envelope with status 10. Both requests leave the account lookup uncalled. |
+| TEST-ACCOUNT-COPY-GET-ACCESS | [tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php:802](../../../tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php#L802) | PHPUnit focused web integration | A non-admin owner with View and Create permissions receives HTTP 200 and the form with source metadata. The same owner with either permission missing and a peer with both permissions but without private-source access each receive HTTP 403 with the denied-page message. All denial responses omit the copy form and source name and login. |
 
 ## Execution
 
@@ -1193,6 +1196,8 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.3NgUb0-20261205T072722Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.3NgUb0-20261205T072722Z/run-summary.json | The live copy success case and both account-create regressions passed on the first attempt. All 357 harness unit tests passed. The retained summary marks the reporting-only selection as partial because it ran one WRITE spec. TypeScript verification also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
 | sp-ui-smoke.3r3tSf-20261205T073231Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 3, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.3r3tSf-20261205T073231Z/run-summary.json | The server returned the expected HTTP 400 envelope. The exact-text toast assertion failed because the rendered toast included the server description within generic Bad Request text and its JSON response. The assertion was adjusted to require that the toast contain the server description. All three regressions and 357 harness tests passed. |
 | sp-ui-smoke.ofDVU8-20261205T073440Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.ofDVU8-20261205T073440Z/run-summary.json | The live rejection case, copy success and both create regressions passed on the first attempt of the fresh rerun. All 357 harness unit tests passed. The retained summary marks the reporting-only selection as partial because it ran one WRITE spec. TypeScript verification passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
+| RUN-PHP-GET-ACCOUNT-COPY-STUB | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'copyFormRequiresCompletedSession&#124;::copy$' tests/SP/Modules/Web/Controllers/Account/AccountTest.php` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The two incomplete-session cases and the legacy copy render case passed with 11 assertions and 3 PHPUnit notices. The full AccountTest.php regression command (.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Account/AccountTest.php) also exited 0 with 77 tests, 317 assertions and 77 PHPUnit notices earlier in the batch. |
+| RUN-PHP-GET-ACCOUNT-COPY-DB | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'copyFormRendersCreatorDefaultsWithoutSourceHistoryLinksOrPublicLink&#124;copyFormRequiresProfilePermissionsAndSourceAccess&#124;privateAndPrivateGroupEnforceOwnerAndPrimaryGroupAcrossAllWebEndpoints&#124;saveCopy' tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Both GET copy tests, the private-account regression and three saveCopy regressions passed on disposable MariaDB 10.3 with 201 assertions and 6 PHPUnit notices. The initial invocation of the same command exited 2 with 6 tests, 188 assertions, 1 test error and 5 notices because the test used a selector method that requires an unavailable CssSelector dependency. The rerun used the existing XPath API. Each run-owned container was removed. PHP_DOCKER_NETWORK=host and the DB connection environment pointed to the run-owned schema on 127.0.0.1:3306. |
 
 ## Blockers and limits
 

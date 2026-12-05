@@ -799,6 +799,39 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
     }
 
     #[Test]
+    public function copyFormRequiresProfilePermissionsAndSourceAccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $copyProfile = (new ProfileData())->setAccView(true)->setAccAdd(true);
+        $owner = $this->seedUser($pdo, 'web_copy_owner', 5, $copyProfile);
+        $peer = $this->seedUser($pdo, 'web_copy_peer', 5, $copyProfile);
+        $name = 'Synthetic Private Copy Source';
+        $login = 'synthetic-private-copy-login';
+        $sourceId = $this->seedAccount($pdo, $name, $owner->id, 5, $login, 1);
+        $route = 'account/copy/' . $sourceId;
+        $ajax = ['isAjax' => '1'];
+
+        $allowed = $this->dispatchAsUser('get', $route, $owner, $copyProfile, $ajax);
+        self::assertSame(200, $allowed['code']);
+        self::assertStringContainsString('data-action-route="account/saveCopy"', $allowed['body']);
+        self::assertStringContainsString($name, $allowed['body']);
+        self::assertStringContainsString($login, $allowed['body']);
+
+        foreach ([
+            'missing create permission' => [$owner, (new ProfileData())->setAccView(true)],
+            'missing view permission' => [$owner, (new ProfileData())->setAccAdd(true)],
+            'private source owned by another user' => [$peer, $copyProfile],
+        ] as $case => [$actor, $profile]) {
+            $denied = $this->dispatchAsUser('get', $route, $actor, $profile, $ajax);
+            self::assertSame(403, $denied['code'], $case);
+            self::assertStringContainsString(self::DENIED_PAGE, $denied['body'], $case);
+            self::assertStringNotContainsString('id="frmAccount"', $denied['body'], $case);
+            self::assertStringNotContainsString($name, $denied['body'], $case);
+            self::assertStringNotContainsString($login, $denied['body'], $case);
+        }
+    }
+
+    #[Test]
     public function multiSecondaryGroupGrantAllowsEditWhenSecondGrantHasEditFlag(): void
     {
         $pdo = getDbHandler()->getConnection();

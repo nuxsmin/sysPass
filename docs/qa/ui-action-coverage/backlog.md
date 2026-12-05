@@ -389,19 +389,6 @@ The action or invoked use case emits logout. Reviewed route cases and the Eventl
 
 ## P1 / security_review / php_http / accounts
 
-### TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for account/copy
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route account/copy. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-ACCOUNT-COPY-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route account/copy. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNT-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/editPass
 
 Resolve the exact missing evidence described for this scenario.
@@ -3170,19 +3157,6 @@ After create, repository retrieval checks one row, name and nonempty hash. This 
 - Acceptance — After create, repository retrieval checks one row, name and nonempty hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / php_http / accounts
-
-### TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for account/copy
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-COPY
-- Traceability — REQ-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNT-COPY-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/CopyController.php, app/modules/web/themes/material-blue/views/account/account-link.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-ACCOUNT-COPY-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for account/copy
 

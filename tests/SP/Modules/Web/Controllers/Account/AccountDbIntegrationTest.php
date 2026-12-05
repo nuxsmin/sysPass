@@ -1242,7 +1242,10 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     public function copyFormRendersCreatorDefaultsWithoutSourceHistoryLinksOrPublicLink(): void
     {
         $pdo = getDbHandler()->getConnection();
-        $pdo->exec('UPDATE Account SET isPrivate = 1, isPrivateGroup = 0 WHERE id = 1');
+        $name = 'Synthetic Copy Source';
+        $login = 'synthetic-copy-source-login';
+        $pdo->prepare('UPDATE Account SET name = ?, login = ?, isPrivate = 1, isPrivateGroup = 0 WHERE id = 1')
+            ->execute([$name, $login]);
         $pdo->exec(
             "INSERT INTO Account (userGroupId, userId, userEditId, clientId, name, categoryId, login, url, pass, `key`, notes, dateAdd, parentId)
              VALUES (1, 1, 1, 1, 'Linked Child', 1, 'child', 'https://child.test', 'p', 'k', 'n', NOW(), 1)"
@@ -1259,24 +1262,35 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         );
         $configFileService = self::createStub(ConfigFileService::class);
         $configFileService->method('getConfigData')->willReturn($configData);
+        $before = $this->accountStateDigest();
 
         $result = $this->dispatch(
             'get',
             'account/copy/1',
-            [],
+            ['isAjax' => '1'],
             [],
             [
                 ConfigDataInterface::class => $configData,
                 ConfigFileService::class => $configFileService,
+                AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
             ]
         );
 
-        $this->assertResponseWasDispatched($result);
-        self::assertStringContainsString('data-action-route="account/saveCopy"', $result['body']);
-        self::assertStringContainsString('data-item-id=""', $result['body']);
+        self::assertSame(200, $result['code']);
+        $crawler = new \Symfony\Component\DomCrawler\Crawler($result['body']);
+        $form = $crawler->filterXPath('//form[@id="frmAccount"]');
+        self::assertCount(1, $form);
+        self::assertSame('post', $form->attr('method'));
+        self::assertSame('account/save', $form->attr('data-onsubmit'));
+        self::assertSame('account/saveCopy', $form->attr('data-action-route'));
+        self::assertSame('', $form->attr('data-item-id'));
+        self::assertSame($name, $form->filterXPath('//input[@name="name"]')->attr('value'));
+        self::assertSame($login, $form->filterXPath('//input[@name="login"]')->attr('value'));
+        self::assertCount(1, $crawler->filterXPath('//button[@type="submit" and @form="frmAccount"]'));
         self::assertStringNotContainsString('copy-source-publink-hash', $result['body']);
         self::assertStringNotContainsString('account/viewHistory', $result['body']);
         self::assertStringNotContainsString('Linked Child', $result['body']);
         self::assertStringContainsString('<input type="hidden" name="private_enabled" value="0">', $result['body']);
+        self::assertSame($before, $this->accountStateDigest());
     }
 }

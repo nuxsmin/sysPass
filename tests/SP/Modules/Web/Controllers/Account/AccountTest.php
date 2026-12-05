@@ -550,6 +550,39 @@ class AccountTest extends IntegrationTestCase
         $this->expectOutputString($response->body());
     }
 
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function copyFormRequiresCompletedSession(bool $loggedIn): void
+    {
+        $accountService = $this->createMock(AccountService::class);
+        $accountService->expects(self::never())->method('getByIdEnriched');
+
+        $request = self::buildRequest(
+            'get',
+            'index.php',
+            ['r' => 'account/copy/1', 'isAjax' => '1'],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [
+            Context::class => $this->getUnauthenticatedContext($loggedIn),
+            AccountService::class => $accountService,
+        ]);
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response->body(), true, 512, JSON_THROW_ON_ERROR));
+        $this->expectOutputString($response->body());
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
