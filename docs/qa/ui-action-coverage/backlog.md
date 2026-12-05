@@ -188,19 +188,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USER-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for user/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE
-- Traceability — REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB, REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence for userGroup/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -833,18 +820,18 @@ Assert the response contract and action-specific observable result. A real ACL d
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. A real ACL denies the tracked POST for the blank profile. The track spy requires clear not to be called. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USER-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/saveCreate
+### TASK-ACT-POST-USER-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for user/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
 
-Literal POST request reaches user/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 224) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.
+Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE
-- Traceability — REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php, tests/SP/Modules/Web/Controllers/User/UserTest.php
+- Traceability — REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php
 - Blockers — —
-- Acceptance — Literal POST request reaches user/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 224) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for userGroup/saveCreate
 
@@ -1232,19 +1219,6 @@ Reviewed WIRING/WRITE and other committed browser specs for user/edit in this bi
 - Sources — app/modules/web/Controllers/User/EditController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for user/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for user/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE
-- Traceability — REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for user/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for user/saveCreate
 
@@ -3575,19 +3549,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Sources — app/modules/web/Controllers/Track/ClearController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USER-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for user/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for user/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE
-- Traceability — REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/User/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for user/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection, success for userGroup/saveCreate
 

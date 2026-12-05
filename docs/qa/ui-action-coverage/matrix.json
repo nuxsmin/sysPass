@@ -5140,10 +5140,10 @@
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE",
       "interaction_id": "UI-ADM-ACCESS-SAVE",
-      "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile`",
+      "trigger": "New User control in the Users tab, then the Save button for `#frmUsers`",
       "event": "submit",
-      "context": "Create or edit a user, group or profile",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Create a user through Users and Accesses",
+      "handler": "`appMgmt.show`, then `appMgmt.save` delegates to `tabs.save`",
       "backend_action_ids": [
         "ACT-POST-USER-SAVECREATE"
       ],
@@ -5154,10 +5154,13 @@
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`USER_*` 701-707, `USERGROUP_*`, `USERPROFILE_*`; admin app",
-      "request_sequence": null,
+      "preconditions": "Active session with `USER_CREATE`",
+      "request_sequence": [
+        "GET user/create",
+        "POST user/saveCreate"
+      ],
       "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "failure": "Rendered New User Save submits the duplicate login and receives HTTP 200 with a JSON ERROR. The error toast appears and the same form retains its values without a success toast or manager refresh. Independent authorized searches confirm the original user row and absence of the attempted new user.",
       "cancellation": null
     },
     {
@@ -15747,7 +15750,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 and an exact JSON envelope with status OK, description User added and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15757,7 +15760,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A duplicate login, including a case variant, returns HTTP 200 with JSON status ERROR, description Duplicated user login/email, and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15777,7 +15780,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "One new user row matches the submitted fields and access assignments; the stored hash verifies the submitted password.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15787,7 +15790,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "The duplicate-login rejection preserves all user and event log rows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15799,7 +15802,7 @@
       "category": "audit",
       "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for create.user.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "The CreateUserUseCase emits create.user after creating the user."
     },
     {
       "id": "SCN-ACT-POST-USER-SAVEEDIT-SUCCESS",
@@ -22577,7 +22580,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE",
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Rendered New User Save submits the duplicate login and receives HTTP 200 with a JSON ERROR. The error toast appears and the same form retains its values without a success toast or manager refresh. Independent authorized searches confirm the original user row and absence of the attempted new user.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -31337,18 +31340,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERTEST-PHP-SAVECREATE"
+        "TEST-USERTEST-PHP-SAVECREATE",
+        "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERTEST-PHP-SAVECREATE",
-        "EV-AUDITED-TEST-USERTEST-PHP-SAVECREATE-RUN"
+        "EV-AUDITED-TEST-USERTEST-PHP-SAVECREATE-RUN",
+        "EV-USER-SAVECREATE-SUCCESS-PHP-HTTP-REVIEWED",
+        "EV-USER-SAVECREATE-SUCCESS-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP",
@@ -31356,17 +31361,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP-3",
+        "EV-USER-SAVECREATE-REJECTION-PHP-HTTP-REVIEWED",
+        "EV-USER-SAVECREATE-REJECTION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -31393,17 +31401,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB-3",
+        "EV-USER-SAVECREATE-PERSISTENCE-PHP-DB-REVIEWED",
+        "EV-USER-SAVECREATE-PERSISTENCE-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB",
@@ -31411,17 +31422,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB-3",
+        "EV-USER-SAVECREATE-PRESERVATION-PHP-DB-REVIEWED",
+        "EV-USER-SAVECREATE-PRESERVATION-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB",
@@ -31429,19 +31443,22 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB-5",
+        "EV-USER-SAVECREATE-AUDIT-PHP-DB-REVIEWED",
+        "EV-USER-SAVECREATE-AUDIT-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
     },
     {
       "id": "REQ-ACT-POST-USER-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -44561,17 +44578,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING-3",
+        "EV-USER-SAVECREATE-BROWSER-REJECTION-REVIEWED",
+        "EV-USER-SAVECREATE-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -63738,6 +63758,60 @@
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 712
+      },
+      "case": "userSaveCreatePersistsUserAndAuditEvent",
+      "layer": "php_db",
+      "assertions": "The fixture administrator posts valid fields to user/saveCreate through production Web routing, ACL and form validation. Assert HTTP 200 and the exact OK envelope with description User added and null data. Independent SQL reads confirm the synthetic login is absent before the POST and identifies one new user afterwards. Verify the generated ID, name, login, email, notes, group and profile, both administrator flags disabled, and a stored hash that verifies the synthetic password. With create logging enabled, independent SQL reads confirm exactly one new create.user event, unchanged earlier events, the actor ID and login, INFO level, and the created user name in the event description.",
+      "mocking": "Synthetic administrator session. Production ACL, user form, service, MariaDB persistence and event log.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration with disposable MariaDB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 786
+      },
+      "case": "userSaveCreateRejectsDuplicateLoginAndPreservesUsersAndAuditLog",
+      "layer": "php_db",
+      "assertions": "The synthetic administrator posts a case variant of an existing login with an unused email and matching passwords. The production Web route and repository return HTTP 200 with the exact JSON ERROR envelope, description Duplicated user login/email, and null data. With create logging enabled, independent ordered SQL reads compare every row in User and EventLog before and after the real duplicate-login rejection. All rows are unchanged.",
+      "mocking": "Synthetic administrator session. Production ACL, user form, service, MariaDB persistence and event log.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration with disposable MariaDB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 32
+      },
+      "case": "New User Save rejects a duplicate login and preserves the existing user",
+      "layer": "browser_wiring",
+      "assertions": "The fixture administrator opens the rendered New User control and clicks Save in #frmUsers. Assert one POST to user/saveCreate with the case-variant duplicate login, synthetic name and email, selected group and profile, and one encrypted RSA block for each password field. The real backend returns HTTP 200 and the exact duplicate-login ERROR envelope. Assert the returned error toast, retained form and values, and no success toast or Access Manager refresh. Independent authorized user/search reads show the same single original row and displayed fields before and after the rejection and no row under the attempted name.",
+      "mocking": "No request interception. Live Web actions against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only userCreate.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -129525,6 +129599,222 @@
       "case_titles": [
         "User Save shows a missing-name rejection and preserves the user fields"
       ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-SUCCESS-PHP-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 712
+      },
+      "run_id": null,
+      "detail": "The fixture administrator posts valid fields to user/saveCreate through production Web routing, ACL and form validation. Assert HTTP 200 and the exact OK envelope with description User added and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 712
+      },
+      "run_id": "RUN-PHP-USER-SAVECREATE-SUCCESS-DB",
+      "detail": "The exact user creation case passed in the four-case run on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveCreatePersistsUserAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-PERSISTENCE-PHP-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 712
+      },
+      "run_id": null,
+      "detail": "Independent SQL reads confirm the synthetic login is absent before the POST and identifies one new user afterwards. Verify the generated ID, name, login, email, notes, group and profile, both administrator flags disabled, and a stored hash that verifies the synthetic password.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-PERSISTENCE-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 712
+      },
+      "run_id": "RUN-PHP-USER-SAVECREATE-SUCCESS-DB",
+      "detail": "The exact user creation case passed in the four-case run on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveCreatePersistsUserAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-AUDIT-PHP-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 712
+      },
+      "run_id": null,
+      "detail": "With create logging enabled, independent SQL reads confirm exactly one new create.user event, unchanged earlier events, the actor ID and login, INFO level, and the created user name in the event description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-AUDIT-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 712
+      },
+      "run_id": "RUN-PHP-USER-SAVECREATE-SUCCESS-DB",
+      "detail": "The exact user creation case passed in the four-case run on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveCreatePersistsUserAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-REJECTION-PHP-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 786
+      },
+      "run_id": null,
+      "detail": "The synthetic administrator posts a case variant of an existing login with an unused email and matching passwords. The production Web route and repository return HTTP 200 with the exact JSON ERROR envelope, description Duplicated user login/email, and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-REJECTION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 786
+      },
+      "run_id": "RUN-PHP-USER-SAVECREATE-DUPLICATE-LOGIN-DB",
+      "detail": "The exact duplicate-login case passed against disposable MariaDB in the four-case run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveCreateRejectsDuplicateLoginAndPreservesUsersAndAuditLog"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-PRESERVATION-PHP-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 786
+      },
+      "run_id": null,
+      "detail": "With create logging enabled, independent ordered SQL reads compare every row in User and EventLog before and after the real duplicate-login rejection. All rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-PRESERVATION-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 786
+      },
+      "run_id": "RUN-PHP-USER-SAVECREATE-DUPLICATE-LOGIN-DB",
+      "detail": "The exact duplicate-login case passed against disposable MariaDB in the four-case run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userSaveCreateRejectsDuplicateLoginAndPreservesUsersAndAuditLog"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 32
+      },
+      "run_id": null,
+      "detail": "The fixture administrator opens the rendered New User control and clicks Save in #frmUsers. Assert one POST to user/saveCreate with the case-variant duplicate login, synthetic name and email, selected group and profile, and one encrypted RSA block for each password field. The real backend returns HTTP 200 and the exact duplicate-login ERROR envelope. Assert the returned error toast, retained form and values, and no success toast or Access Manager refresh. Independent authorized user/search reads show the same single original row and displayed fields before and after the rejection and no row under the attempted name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 32
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVECREATE-REJECTION",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New User Save rejects a duplicate login and preserves the existing user"
+      ]
     }
   ],
   "gaps": [
@@ -130399,62 +130689,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVECREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal POST request reaches user/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 224) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "Reviewed literal route calls, provider cases and asserted response helpers for user/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
       "description": "Real ACL with a substituted active session rejects the listed POST mutations for a blank profile. The case also distinguishes the self-password exception through a mocked service. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required persistence for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for user/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USER-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.user. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -135035,16 +135275,6 @@
       ],
       "category": "add_ui_wiring_test",
       "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for user/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -143785,6 +144015,74 @@
       "artifact_sha256": "b72183fc682260fa8ab64f29f2420fedfe6bd49d1660cc5a5ca86ecb3a7fdccb",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lXtCGi-20261205T140830Z/junit.xml",
       "case_artifact_sha256": "c5a5e4ec0648f067115253548d076284a2b451160d4806e64b2892a9ae7a8ab7"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVECREATE-SUCCESS-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter 'userSaveCreatePersistsUserAndAuditEvent|UserTest::saveCreate|UserUseCasesTest::create|userSaveEditPersistsUserAndAuditEvent' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php tests/SP/Domain/User/UseCases/UserUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "4 tests, 42 assertions, and 4 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the existing stub-backed Create HTTP response, Create use case, and adjacent Edit DB regression. The run used fresh synthetic fixtures on disposable MariaDB 10.3, the base commit plus the uncommitted test, and no host port mapping. The run-owned database container was removed.",
+      "artifact": null,
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
+    },
+    {
+      "id": "RUN-PHP-USER-SAVECREATE-DUPLICATE-LOGIN-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter 'userSaveCreate|UserTest::saveCreate|UserUseCasesTest::create' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php tests/SP/Domain/User/UseCases/UserUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "4 tests, 36 assertions, and 4 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the successful creation DB regression, stub-backed Create HTTP response, and Create use case. Fresh synthetic fixtures ran on disposable MariaDB 10.3 without a host port mapping. The run-owned database container was removed. The run exercised the base commit plus the uncommitted Create tests.",
+      "artifact": null,
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-SAVECREATE-REJECTION-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The case stopped before submission because the native group select was hidden by Selectize. The test switched to clicking the visible group and profile dropdown options.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.CYqj0L-20261205T141828Z/run-summary.json",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "external_run_id": "sp-ui-smoke.CYqj0L-20261205T141828Z",
+      "artifact_sha256": "ef46f8f0b09d47e1ade15a3491108cc912de2ebc78e488ced9c2d3808a4f2b8d",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.CYqj0L-20261205T141828Z/junit.xml",
+      "case_artifact_sha256": "abeaf9dc54221904213127aeebc6958127e9ae13b08f597cf3b492216d4ac7cf"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-SAVECREATE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The single Chromium case passed on its first attempt and all 357 harness checks passed. The reporting-only subset used disposable synthetic fixtures and the base commit plus working-tree changes. TypeScript passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.njeywa-20261205T142022Z/run-summary.json",
+      "commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e",
+      "external_run_id": "sp-ui-smoke.njeywa-20261205T142022Z",
+      "artifact_sha256": "4ea00079fd63011f0ac2968aa425cdd0a2bffce52d5d433b25a4767e1bbbebff",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.njeywa-20261205T142022Z/junit.xml",
+      "case_artifact_sha256": "44290f4342dd5688a720fa87194626e4e146abab0acad742d48015986e44574a"
     }
   ],
   "unmapped_routes": [

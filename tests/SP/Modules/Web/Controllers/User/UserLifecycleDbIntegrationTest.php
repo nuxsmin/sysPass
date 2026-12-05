@@ -708,6 +708,120 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame(-5, $prefs['resultsPerPage']);
     }
 
+    #[Test]
+    public function userSaveCreatePersistsUserAndAuditEvent(): void
+    {
+        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => ['create.']];
+        $pdo = getDbHandler()->getConnection();
+        $userQuery = $pdo->prepare(
+            'SELECT id, name, login, email, notes, userGroupId, userProfileId, pass, isAdminApp, isAdminAcc FROM User WHERE login = ?'
+        );
+        $login = 'synthetic_create_user';
+        $readUser = static function () use ($userQuery, $login): array {
+            $userQuery->execute([$login]);
+            return $userQuery->fetchAll(PDO::FETCH_ASSOC);
+        };
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.user' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        self::assertSame([], $readUser());
+        $eventsBefore = $readEvents();
+
+        $name = 'Synthetic Created User';
+        $email = 'synthetic-create@example.test';
+        $notes = 'Notes for the synthetic user';
+        $password = 'SyntheticCreatedPass1!';
+        $result = $this->dispatch(
+            'post',
+            'user/saveCreate',
+            [],
+            [
+                'name' => $name,
+                'login' => $login,
+                'email' => $email,
+                'notes' => $notes,
+                'usergroup_id' => '2',
+                'userprofile_id' => '2',
+                'password' => $password,
+                'password_repeat' => $password,
+            ],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'User added', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        $users = $readUser();
+        self::assertCount(1, $users);
+        $user = $users[0];
+        self::assertGreaterThan(0, (int)$user['id']);
+        self::assertSame($name, $user['name']);
+        self::assertSame($login, $user['login']);
+        self::assertSame($email, $user['email']);
+        self::assertSame($notes, $user['notes']);
+        self::assertSame(2, (int)$user['userGroupId']);
+        self::assertSame(2, (int)$user['userProfileId']);
+        self::assertSame(0, (int)$user['isAdminApp']);
+        self::assertSame(0, (int)$user['isAdminAcc']);
+        self::assertTrue(
+            is_string($user['pass']) && (new HashServiceAdapter())->checkHashKey($password, $user['pass']),
+            'The stored credential hash must verify the submitted synthetic password'
+        );
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('create.user', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('User added' . PHP_EOL . 'User: ' . $name, $event['description']);
+    }
+
+    #[Test]
+    public function userSaveCreateRejectsDuplicateLoginAndPreservesUsersAndAuditLog(): void
+    {
+        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => ['create.']];
+        $pdo = getDbHandler()->getConnection();
+        $readUsers = static fn(): array => $pdo->query('SELECT * FROM User ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query('SELECT * FROM EventLog ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $usersBefore = $readUsers();
+        $eventsBefore = $readEvents();
+        $email = 'duplicate-login-attempt@example.test';
+        self::assertContains('user_a', array_column($usersBefore, 'login'));
+        self::assertNotContains($email, array_column($usersBefore, 'email'));
+
+        $password = 'SyntheticDuplicatePass1!';
+        $result = $this->dispatch(
+            'post',
+            'user/saveCreate',
+            [],
+            [
+                'name' => 'Synthetic Duplicate User',
+                'login' => 'USER_A',
+                'email' => $email,
+                'usergroup_id' => '2',
+                'userprofile_id' => '2',
+                'password' => $password,
+                'password_repeat' => $password,
+            ],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Duplicated user login/email', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        self::assertTrue($usersBefore === $readUsers(), 'Duplicate login rejection must preserve all user rows');
+        self::assertTrue($eventsBefore === $readEvents(), 'Duplicate login rejection must preserve the audit log');
+    }
+
     protected function getConfigData(): array
     {
         return array_merge(parent::getConfigData(), $this->configOverrides);
