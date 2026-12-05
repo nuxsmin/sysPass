@@ -6,6 +6,7 @@ import {
   validateCreateEnvelope,
   validateCreatePersistence,
 } from '../src/account-create-contract';
+import { extractRowIds, getSecurityContext } from '../src/account-manager-fixtures';
 import { accountCreateContract } from '../src/contracts';
 import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
@@ -259,6 +260,97 @@ test('account create submits through the JS form and persists the account', asyn
     expect(renderedRoute === nextRoute && renderedItemId === String(accountId)).toBe(true);
   } finally {
     page.off('request', onRequest);
+    tracker.dispose();
+  }
+});
+
+test('account create validation keeps the form open without creating an account', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const login = `E2E Create Rejected ${uniqueSuffix()}`;
+  const writes: string[] = [];
+  const followUps: string[] = [];
+  const recordRequest = (request: PlaywrightRequest) => {
+    const route = parseActionRoute(request.url());
+    if (route && request.method() === 'POST' && route.startsWith('account/')) {
+      writes.push(route);
+    }
+    if (route && /^account\/(create|edit|view)(\/|$)/.test(route)) {
+      followUps.push(route);
+    }
+  };
+
+  try {
+    await openSeededShell(page, tracker, session);
+    const contract = accountCreateContract({ mode: 'in-shell', parentAccount: FIXTURE.names.parentAccount });
+    tracker.setContract(contract);
+    const createSince = Date.now();
+    await page.locator('.btn-menu[data-route="account/create"]').first().click();
+    await tracker.waitForReady(contract, createSince);
+    const { sk } = await getSecurityContext(page);
+    const assertAbsent = async () => {
+      const read = await page.request.get('/index.php', {
+        params: { r: 'accountManager/search', search: login, sk, isAjax: '1' },
+      });
+      expect(read.status()).toBe(200);
+      const result = await read.json();
+      expect(result).toMatchObject({
+        status: 'OK',
+        data: { html: expect.stringContaining('id="data-rows-tblAccounts"') },
+      });
+      expect(await extractRowIds(page, result.data.html)).toEqual([]);
+    };
+
+    const form = page.locator('#frmAccount');
+    await expect(form).toHaveAttribute('data-onsubmit', 'account/save');
+    await expect(form).toHaveAttribute('data-action-route', SAVE_CREATE_ROUTE);
+    const input = form.locator('#name');
+    const save = page.locator('.item-actions button[type="submit"][form="frmAccount"]');
+    await form.locator('#login').fill(login);
+    await selectFixtureValue(page, '#client_id', FIXTURE.ids.clients.primary);
+    await selectFixtureValue(page, '#category_id', FIXTURE.ids.categories.primary);
+    await form.locator('input[name="password"]').fill('Synthetic-Create-Password-A1!');
+    await form.locator('input[name="password_repeat"]').fill('Synthetic-Create-Password-A1!');
+    page.on('request', recordRequest);
+
+    const blankSince = Date.now();
+    await save.click();
+    await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute('aria-describedby', 'account-name-error');
+    await expect(form.locator('#account-name-error')).toBeVisible();
+    await tracker.waitForQuiet(blankSince);
+    expect(writes).toEqual([]);
+    expect(followUps).toEqual([]);
+    await assertAbsent();
+
+    // The browser's required check accepts whitespace, which the server trims.
+    const whitespaceName = '   ';
+    await input.fill(whitespaceName);
+    const submitSince = Date.now();
+    const pending = page.waitForResponse((response) =>
+      response.request().method() === 'POST' && parseActionRoute(response.url()) === SAVE_CREATE_ROUTE,
+    );
+    await save.click();
+    const response = await pending;
+    const submitted = new URLSearchParams(response.request().postData() ?? '');
+    expect(submitted.get('name')).toBe(whitespaceName);
+    expect(submitted.get('login')).toBe(login);
+    expect(response.status()).toBe(400);
+    const result = await response.json();
+    expect(result).toEqual({ status: 'ERROR', description: 'An account name needed', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(result.description);
+    await expect(form).toBeVisible();
+    await expect(form).toHaveAttribute('data-action-route', SAVE_CREATE_ROUTE);
+    await expect(input).toHaveValue(whitespaceName);
+    await expect(form.locator('#login')).toHaveValue(login);
+    await expect(save).toBeEnabled();
+    await tracker.waitForQuiet(submitSince);
+    expect(writes).toEqual([SAVE_CREATE_ROUTE]);
+    expect(followUps).toEqual([]);
+    await assertAbsent();
+  } finally {
+    page.off('request', recordRequest);
     tracker.dispose();
   }
 });

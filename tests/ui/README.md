@@ -129,7 +129,13 @@ live search form and pager requests and the exact row rendered on each page.
 It also verifies the grid feedback for a synthetic JSON error from each
 control. Use `SP_UI_SPECS=accountManagerSearch.write.spec.ts` to run it by itself.
 
-The create spec creates exactly one synthetic Account per run. It fills a unique
+The create spec also checks that submitting without a name shows field
+validation before any save request, and that a whitespace-only name produces a
+server validation error while leaving the create form open. After each attempt,
+an independent Account Manager search verifies that the unique account is
+absent. Use `SP_UI_SPECS=accountCreate.write.spec.ts` to run this spec by itself.
+
+The success case creates exactly one synthetic Account per run. It fills a unique
 name/login derived from the run timestamp, selects the fixture client and
 category, types a synthetic password and repeat, and submits through the real
 `.form-action` pipeline rather than calling the Action URL directly. It

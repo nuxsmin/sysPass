@@ -4615,14 +4615,18 @@
       "trigger": "`.item-actions button[type=\"submit\"][form=\"frmAccount\"]` on the create form",
       "event": "submit",
       "context": "Save a new account",
-      "handler": "`account.save` `public/js/app-actions.js:423-446`",
+      "handler": "account.save from the rendered create form.",
       "backend_action_ids": [
         "ACT-POST-ACCOUNT-SAVECREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/themes/material-blue/views/account/account.inc",
+          "line": 109
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 423
+          "line": 839
         }
       ],
       "observed_at_runtime": true,
@@ -4632,7 +4636,7 @@
         "On OK, GET returned nextAction/itemId"
       ],
       "success": "200 + `OK` + `data.itemId` + `data.nextAction`; GET `nextAction/itemId`",
-      "failure": "JSON `ERROR` via `msg.out`; no navigation",
+      "failure": "A submitted whitespace-only name returns HTTP 400 with a JSON ERROR and null data. The error toast displays the returned description. The create form stays open with its values and becomes ready for another submission. No follow-up account Action runs, and an independent search finds no account.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -21963,7 +21967,7 @@
       "binding_id": "UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; no navigation",
+      "expected_outcome": "A submitted whitespace-only name returns HTTP 400 with a JSON ERROR and null data. The error toast displays the returned description. The create form stays open with its values and becomes ready for another submission. No follow-up account Action runs, and an independent search finds no account.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -26883,7 +26887,7 @@
       "binding_id": "UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECREATE",
       "category": "validation",
-      "expected_outcome": "Clicking submit with the required name blank shows the validation error before the successful write.",
+      "expected_outcome": "Clicking submit with the required name blank shows field validation and leaves the create form open without sending a POST. An independent authorized search finds no account by the unique login.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -43303,20 +43307,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-VALIDATION-PREVENTS-CREATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-4",
         "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-5",
-        "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-6"
+        "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-6",
+        "EV-ACCOUNT-CREATE-REJECTION-ASSERTIONS",
+        "EV-ACCOUNT-CREATE-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "50b94d25edb249082d8b718371660e22b4f4b677"
     },
     {
       "id": "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -51908,18 +51915,20 @@
       "layer": "browser_wiring",
       "assertion": "Assert user feedback, form state and whether any mutation request follows.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH"
+        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH",
+        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-VALIDATION-PREVENTS-CREATION"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH",
-        "EV-TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH-CURRENT"
+        "EV-TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH-CURRENT",
+        "EV-ACCOUNT-CREATE-VALIDATION-ASSERTIONS",
+        "EV-ACCOUNT-CREATE-VALIDATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "50b94d25edb249082d8b718371660e22b4f4b677"
     },
     {
       "id": "REQ-UI-ACC-EDIT-SAVE-B-ACCOUNT-SAVEEDIT-TRANSPORT-BROWSER-WIRING",
@@ -63164,6 +63173,24 @@
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-VALIDATION-PREVENTS-CREATION",
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 267
+      },
+      "case": "account create validation keeps the form open without creating an account",
+      "layer": "browser_wiring",
+      "assertions": "With the other required inputs filled, clicking the rendered submit with a blank name focuses the name input and shows its associated required-field feedback. No account POST or follow-up Action is observed. A separate authenticated Account Manager search for the unique login returns HTTP 200 OK with no account rows. The rendered create form submits the whitespace-only name and unique login in one live POST to account/saveCreate. The server returns HTTP 400 and the exact ERROR envelope with An account name needed and null data. The toast contains the description, the original create form and entered values remain, and the submit control is enabled again. No follow-up account Action is observed. A fresh authenticated Account Manager search for the unique login returns HTTP 200 OK with no account rows.",
+      "mocking": "Live disposable browser and server with synthetic fixtures. Validation and independent reads use the normal routes without interception.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE (reporting-only)",
+      "requirement_ids": [
+        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
       ]
     }
   ],
@@ -127215,6 +127242,78 @@
       "case_titles": [
         "Account Manager search and pager render results and error feedback"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-REJECTION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "50b94d25edb249082d8b718371660e22b4f4b677",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-VALIDATION-PREVENTS-CREATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 327
+      },
+      "detail": "The rendered create form submits the whitespace-only name and unique login in one live POST to account/saveCreate. The server returns HTTP 400 and the exact ERROR envelope with An account name needed and null data. The toast contains the description, the original create form and entered values remain, and the submit control is enabled again. No follow-up account Action is observed. A fresh authenticated Account Manager search for the unique login returns HTTP 200 OK with no account rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "50b94d25edb249082d8b718371660e22b4f4b677",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-VALIDATION-PREVENTS-CREATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-CREATE-VALIDATION",
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 327
+      },
+      "detail": "The selected validation case passed on its first attempt in Chromium on the fresh reporting-only rerun.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account create validation keeps the form open without creating an account"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-VALIDATION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "50b94d25edb249082d8b718371660e22b4f4b677",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-VALIDATION-PREVENTS-CREATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 317
+      },
+      "detail": "With the other required inputs filled, clicking the rendered submit with a blank name focuses the name input and shows its associated required-field feedback. No account POST or follow-up Action is observed. A separate authenticated Account Manager search for the unique login returns HTTP 200 OK with no account rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-VALIDATION-RUN",
+      "type": "local_test_execution",
+      "commit": "50b94d25edb249082d8b718371660e22b4f4b677",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-VALIDATION-PREVENTS-CREATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
+      ],
+      "run_id": "RUN-UI-WRITE-ACCOUNT-CREATE-VALIDATION",
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 317
+      },
+      "detail": "The selected validation case passed on its first attempt in Chromium on the fresh reporting-only rerun.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account create validation keeps the form open without creating an account"
+      ]
     }
   ],
   "gaps": [
@@ -132739,16 +132838,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-SUCCESS-BROWSER-WIRING"
@@ -135075,16 +135164,6 @@
       ],
       "category": "add_js_test",
       "description": "The reviewed handler and browser cases do not assert this exact user action and resulting UI state. Related handler tests, direct requests and other bindings do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Assert user feedback, form state and whether any mutation request follows.",
       "blocking_ids": [],
       "security": false
     },
@@ -141231,6 +141310,57 @@
       "notes": "TypeScript check passed before and after the assertion correction.",
       "artifact": null,
       "commit": "30758e2de94d188fb70d1687f910375cfba91bf5"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-CREATE-VALIDATION-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 357 harness unit tests and the existing success case passed. The new case verified the blank-name check, then timed out waiting for a POST because the browser also blocks mismatched passwords. A whitespace-only required name was used for the real server validation case.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.kUyXso-20261205T065011Z/run-summary.json",
+      "commit": "50b94d25edb249082d8b718371660e22b4f4b677",
+      "external_run_id": "sp-ui-smoke.kUyXso-20261205T065011Z",
+      "artifact_sha256": "c0f03e58c93edf99199709fd756980dfbe501ec78ebd768d8d9d89b7bcf0c8bc"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-CREATE-VALIDATION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The validation case and the existing success regression passed on their first attempts in a fresh disposable instance. All 357 harness unit tests passed. The summary records partial selection because only the account-create spec was selected.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.1taOij-20261205T065240Z/run-summary.json",
+      "commit": "50b94d25edb249082d8b718371660e22b4f4b677",
+      "external_run_id": "sp-ui-smoke.1taOij-20261205T065240Z",
+      "artifact_sha256": "b6b14fe53ac25a59b4a04b5c1a343bb11fe7893c1691c4d510bd27c660ee040e",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.1taOij-20261205T065240Z/junit.xml",
+      "case_artifact_sha256": "e3d639e262896088344536d60976141a70effc05a49cb600e4aaa3573d8a7388"
+    },
+    {
+      "id": "RUN-ACCOUNT-CREATE-VALIDATION-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript check passed with the final account-create validation case.",
+      "artifact": null,
+      "commit": "50b94d25edb249082d8b718371660e22b4f4b677"
     }
   ],
   "unmapped_routes": [

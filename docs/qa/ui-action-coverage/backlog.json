@@ -2092,6 +2092,7 @@
     "module": "accounts",
     "production_files": [
       "app/modules/web/Controllers/Account/SaveCreateController.php",
+      "app/modules/web/themes/material-blue/views/account/account.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
@@ -5180,68 +5181,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection, validation for account/saveCreate",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-CREATE-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNT-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION",
-      "SCN-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-3",
-      "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-4",
-      "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-5",
-      "EV-AUDIT-REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING-6",
-      "EV-TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH",
-      "EV-TEST-ACCOUNTCREATE-WRITE-SPEC-TS-ACCOUNT-CREATE-SUBMITS-THROUGH-CURRENT"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/SaveCreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/accountCreate.write.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Assert user feedback, form state and whether any mutation request follows.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -13297,6 +13236,7 @@
     "module": "accounts",
     "production_files": [
       "app/modules/web/Controllers/Account/SaveCreateController.php",
+      "app/modules/web/themes/material-blue/views/account/account.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],

@@ -450,7 +450,7 @@ Assert the response contract and action-specific observable result. Assert the a
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
 - Traceability — REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVECREATE-REJECTION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
+- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
@@ -1191,19 +1191,6 @@ The matching browser case intercepts only the write rejection and verifies prese
 - Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection, validation for account/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
-- Traceability — REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING, REQ-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING, GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE-VALIDATION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js, tests/ui/specs/accountCreate.write.spec.ts
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for account/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Assert user feedback, form state and whether any mutation request follows. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/mark
 
@@ -3284,7 +3271,7 @@ A unit test checks the token policy. No reviewed Web test sets up the active CSR
 - Category and status — `add_php_integration_test`, `open`
 - Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
 - Traceability — REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation. Record inspectable assertion evidence against each requirement ID.
 
