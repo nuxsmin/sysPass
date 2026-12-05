@@ -236,10 +236,16 @@ final class LoginTest extends IntegrationTestCase
 
     #[Test]
     #[RunInSeparateProcess]
-    #[BodyChecker('outputCheckerLogout')]
     public function logout(): void
     {
-        $this->runRoute('get', 'login/logout');
+        $result = $this->dispatchRoute('get', 'login/logout');
+
+        self::assertSame(302, $result['code']);
+        self::assertSame(
+            'index.php?r=login&loggedOut=1',
+            $result['headers']['Location'] ?? $result['headers']['location'] ?? null
+        );
+        self::assertSame('', $result['body']);
     }
 
     #[Test]
@@ -721,14 +727,6 @@ final class LoginTest extends IntegrationTestCase
         self::assertIsArray($json, $output);
         self::assertSame('ERROR', $json['status']);
         self::assertSame('Wrong login', $json['description']);
-    }
-
-    private function outputCheckerLogout(string $output): void
-    {
-        $crawler = new Crawler($output);
-
-        self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]'), $output);
-        self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]//div[contains(@class, "sp-auth-brand")]//img[contains(@src, "syspass-stacked-primary.svg")]'));
     }
 
     /**

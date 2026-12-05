@@ -88,6 +88,7 @@ use SP\Modules\Web\Controllers\Login\IndexController as LoginIndexController;
 use SP\Modules\Web\Controllers\Login\LoginController;
 use SP\Modules\Web\Controllers\Login\LogoutController;
 use SP\Modules\Web\Controllers\Login\RecoveryController;
+use SP\Modules\Web\Controllers\Login\SessionEndNotice;
 use SP\Modules\Web\Controllers\AccessManager\IndexController as AccessManagerIndexController;
 use SP\Modules\Web\Controllers\Resource\CssController;
 use SP\Modules\Web\Controllers\Resource\JsController;
@@ -334,8 +335,7 @@ final class Init extends HttpModuleBase
             && !$this->context->wasEstablishedWithTotpRecovery()
             && ($this->context->getPendingLogin() !== null || $this->context->getAuthCompleted() || $this->context->isLoggedIn())
         ) {
-            $this->context->invalidate();
-            throw new UnauthorizedPageException(SPException::INFO);
+            $this->invalidateOutdatedSession($this->context);
         }
     }
 
@@ -370,9 +370,19 @@ final class Init extends HttpModuleBase
             $this->context->getTotpSessionGeneration() !== $this->totpState->sessionGeneration($userId)
             || $this->context->getTotpPolicySessionGeneration() !== $this->totpPolicy->policySessionGeneration()
         )) {
-            $this->context->invalidate();
-            throw new UnauthorizedPageException(SPException::INFO);
+            $this->invalidateOutdatedSession($this->context);
         }
+    }
+
+    private function invalidateOutdatedSession(Session $session): never
+    {
+        $wasLoggedIn = $session->isLoggedIn();
+        $session->invalidate();
+        if ($wasLoggedIn) {
+            SessionEndNotice::Ended->storeAfterInvalidation();
+        }
+
+        throw new UnauthorizedPageException(SPException::INFO);
     }
 
     /**
@@ -405,7 +415,11 @@ final class Init extends HttpModuleBase
             && !$inMaintenance
             && time() > $lastActivity + $this->getSessionLifeTime()
         ) {
+            $wasLoggedIn = $this->context->isLoggedIn();
             $this->restartSessionContext();
+            if ($wasLoggedIn) {
+                SessionEndNotice::Inactive->store();
+            }
 
             return;
         }
@@ -431,6 +445,7 @@ final class Init extends HttpModuleBase
                 logger($e->getMessage());
 
                 $this->restartSessionContext();
+                SessionEndNotice::Ended->store();
 
                 return;
             } catch (SPException $e) {

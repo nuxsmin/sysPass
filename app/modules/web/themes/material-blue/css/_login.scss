@@ -1,5 +1,6 @@
-body.login,
-body.logout {
+// @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
+body.login {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -34,8 +35,7 @@ body.logout {
       width: 112px;
     }
 
-    .box-form,
-    .sp-auth-signin {
+    .box-form {
       padding: var(--sp-space-6);
       border-color: #DDE3EF;
       border-radius: var(--sp-radius-md) !important;
@@ -132,23 +132,6 @@ body.login #box-pub-noheader {
   }
 }
 
-body.logout {
-  .sp-auth-brand {
-    gap: var(--sp-space-3);
-  }
-
-  .sp-auth-signin a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 44px;
-    height: auto;
-    margin: 0;
-    white-space: normal;
-  }
-}
-
 #box-pub-noheader {
   #box-login {
     .sp-auth-title {
@@ -156,6 +139,15 @@ body.logout {
       font-family: var(--sp-font-sans);
       font-size: 20px;
       line-height: 1.3;
+    }
+
+    #session-end-notice {
+      margin-bottom: var(--sp-space-4);
+      overflow-wrap: anywhere;
+    }
+
+    #btnLogin {
+      text-transform: none;
     }
 
     form fieldset#box-data {

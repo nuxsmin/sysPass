@@ -4739,7 +4739,7 @@ msgstr "User preferences"
 #: app/modules/web/themes/material-blue/views/_partials/fixed-header.inc:163
 #: app/modules/web/themes/material-blue/views/_partials/fixed-header.inc:166
 msgid "Sign Out"
-msgstr "Sign Out"
+msgstr "Sign out"
 
 #: app/modules/web/themes/material-blue/views/_partials/fixed-header.inc:179
 #: app/modules/web/themes/material-blue/views/_partials/footer.inc:60
@@ -6915,6 +6915,15 @@ msgstr "Search results of '%s'"
 #: app/modules/web/themes/material-blue/views/wiki/wikipage.inc:41
 msgid "Page"
 msgstr "Page"
+
+msgid "You have been signed out."
+msgstr "You have been signed out."
+
+msgid "You have been signed out due to inactivity."
+msgstr "You have been signed out due to inactivity."
+
+msgid "Your session has ended. Sign in again to continue."
+msgstr "Your session has ended. Sign in again to continue."
 
 #~ msgid "\"/config\" directory does not exist."
 #~ msgstr "\"/config\" directory does not exist."

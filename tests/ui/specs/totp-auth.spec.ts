@@ -690,32 +690,129 @@ test('trusted HTTP auto-login rejects a disabled user', async ({ browser, baseUR
   }
 });
 
-test('trusted HTTP full-session logout stays signed out without TOTP', async ({ browser, baseURL }) => {
-  test.skip(provider !== 'browser', 'Applies only to trusted HTTP authentication');
-  if (!baseURL) throw new Error('Missing runner-owned origin');
-  const context = await browser.newContext({
-    baseURL, httpCredentials: { username: FIXTURE.trustedHttpLogout.login, password: FIXTURE.trustedHttpLogout.password },
-  });
-  try {
-    const page = await context.newPage();
-    await page.goto('/index.php?r=login/index');
-    await page.waitForURL(/r=index$/);
-    expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
-    let loginRequestsAfterLogout = 0;
-    page.on('request', request => {
-      if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
+const historyTest = test.extend<{ historyBrowser: Browser }>({
+  historyBrowser: async ({ playwright }, use) => {
+    const historyBrowser = await playwright.chromium.launch({
+      ...(process.env.SP_UI_CHROMIUM_EXECUTABLE ? { executablePath: process.env.SP_UI_CHROMIUM_EXECUTABLE } : {}),
+      ignoreDefaultArgs: ['--disable-back-forward-cache'],
     });
-    await page.goto('/index.php?r=login/logout');
-    const toast = page.locator('#toast-container .toast-warning');
-    await expect(toast).toBeVisible();
-    await toast.locator('.toast-close-button').click();
-    await page.waitForURL(/loggedOut=1/);
-    await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
-    expect(loginRequestsAfterLogout).toBe(0);
-    expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(false);
-  } finally {
-    await context.close();
-  }
+    try {
+      await use(historyBrowser);
+    } finally {
+      await historyBrowser.close();
+    }
+  },
+});
+
+historyTest.describe('trusted HTTP history navigation', () => {
+  historyTest('trusted HTTP full-session logout stays signed out on Back', async ({ historyBrowser, baseURL }) => {
+    test.skip(provider !== 'browser', 'Applies only to trusted HTTP authentication');
+    if (!baseURL) throw new Error('Missing runner-owned origin');
+    const context = await historyBrowser.newContext({
+      baseURL, httpCredentials: { username: FIXTURE.trustedHttpLogout.login, password: FIXTURE.trustedHttpLogout.password },
+    });
+    try {
+      const page = await context.newPage();
+      await page.goto('/index.php?r=login/index');
+      await page.waitForURL(/r=index$/);
+      expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
+      const protectedUrl = page.url();
+      const otherTab = await context.newPage();
+      await otherTab.goto(protectedUrl);
+      await expect(otherTab.locator('#frmSearch')).toBeVisible();
+      await otherTab.goto('/public/images/brand/syspass-stacked-primary.svg');
+      let loginRequestsAfterLogout = 0;
+      page.on('request', request => {
+        if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
+      });
+      await page.goto('/index.php?r=login/logout');
+      await expect(page).toHaveURL(/loggedOut=1/);
+      await expect(page.locator('#session-end-notice')).toHaveText('You have been signed out.');
+      await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+      expect(loginRequestsAfterLogout).toBe(0);
+      expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(false);
+
+      otherTab.on('request', request => {
+        if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
+      });
+      await otherTab.evaluate(() => history.back());
+      await expect(otherTab.locator('#frmLogin')).toBeVisible();
+      await otherTab.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+      expect(loginRequestsAfterLogout).toBe(0);
+      await expect(otherTab.locator('#frmSearch')).toHaveCount(0);
+      const navigationType = await otherTab.evaluate(() =>
+        (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).type);
+      expect(['back_forward', 'reload']).toContain(navigationType);
+      console.log('Trusted HTTP sign-in navigation after Back:', navigationType);
+      await otherTab.goto('/index.php?r=login/index');
+      await otherTab.waitForURL(/r=index$/);
+    } finally {
+      await context.close();
+    }
+  });
+
+  historyTest('Back after logout does not restore the script-free TOTP enrollment response', async ({ historyBrowser, baseURL }) => {
+    test.skip(provider !== 'browser', 'Uses the unenrolled trusted HTTP fixture');
+    if (!baseURL) throw new Error('Missing runner-owned origin');
+    const { login, password } = FIXTURE.trustedHttpLogout;
+    const context = await historyBrowser.newContext({ baseURL, httpCredentials: { username: login, password } });
+    try {
+      const recovery = await context.newPage();
+      await recovery.goto('/index.php?r=login/index');
+      await recovery.waitForURL(/r=index$/);
+      await recovery.goto('/index.php?r=userSettingsManager/index&tab=security');
+      const passwordField = recovery.locator('#totp-enroll-password');
+      await passwordField.fill(password);
+      const nativeResponse = recovery.waitForResponse(response => response.request().isNavigationRequest()
+        && response.request().method() === 'POST'
+        && new URL(response.url()).searchParams.get('r') === 'login/recovery');
+      await passwordField.evaluate((input: HTMLInputElement) => {
+        const form = input.form!;
+        const action = document.createElement('input');
+        action.type = 'hidden';
+        action.name = 'action';
+        action.value = 'enroll-start';
+        form.append(action);
+        HTMLFormElement.prototype.submit.call(form);
+      });
+      const response = await nativeResponse;
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-security-policy']).toBe("script-src 'none'");
+      expect(response.headers()['cache-control']).toContain('no-store');
+      const secret = recovery.getByRole('img', { name: 'Authenticator setup QR code' });
+      await expect(secret).toBeVisible();
+      await expect(recovery.locator('script')).toHaveCount(0);
+      const recoveryUrl = recovery.url();
+      const cdp = await context.newCDPSession(recovery);
+      await cdp.send('Page.enable');
+      let restored = false;
+      const noCacheReasons: string[] = [];
+      cdp.on('Page.frameNavigated', ({ type, frame }) => {
+        if (frame.url === recoveryUrl && type === 'BackForwardCacheRestore') restored = true;
+      });
+      cdp.on('Page.backForwardCacheNotUsed', ({ notRestoredExplanations }) => {
+        noCacheReasons.push(...notRestoredExplanations.map(({ reason }) => reason));
+      });
+      await recovery.goto('/public/images/brand/syspass-stacked-primary.svg');
+      const logout = await context.newPage();
+      await logout.goto('/index.php?r=login/logout');
+      await expect(logout.locator('#session-end-notice')).toHaveText('You have been signed out.');
+      await recovery.bringToFront();
+      await recovery.evaluate(() => history.back());
+      await expect.poll(() => restored || noCacheReasons.length > 0).toBe(true);
+      expect(restored).toBe(false);
+      expect(noCacheReasons).not.toContain('BackForwardCacheDisabled');
+      await recovery.waitForURL(recoveryUrl);
+      await expect(secret).toHaveCount(0);
+      await expect(recovery.getByRole('heading', { name: 'Set up your authenticator' })).toHaveCount(0);
+      const denied = await recovery.request.get(recoveryUrl, { maxRedirects: 0 });
+      expect(denied.status()).toBe(403);
+      console.log('Script-free TOTP Back navigation cache result:', noCacheReasons.join(', '));
+      await cdp.detach();
+    } finally {
+      await context.close();
+    }
+  });
 });
 
 async function verifyIssuedRecoveryCodes(page: Page) {
@@ -2374,28 +2471,31 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     page.on('request', request => {
       if (new URL(request.url()).searchParams.get('r') === 'login/login') loginRequestsAfterLogout++;
     });
-    const sessionCookieNames = ['PHPSESSID', '__Secure-PHPSESSID-completion'];
     const cookiesBeforeLogout = await page.context().cookies();
+    const previousSession = cookiesBeforeLogout.find(cookie => cookie.name === 'PHPSESSID');
+    const completionCookieName = '__Secure-PHPSESSID-completion';
+    expect(previousSession, 'Expected an authenticated session before sign-out').toBeDefined();
+    expect(cookiesBeforeLogout.some(cookie => cookie.name === completionCookieName)).toBe(true);
     const response = await page.goto('/index.php?r=login/logout');
     if (!response) throw new Error('Missing logout response');
-    const responseHeaders = await response.headersArray();
+    const redirect = await response.request().redirectedFrom()?.response();
+    expect(redirect?.status()).toBe(302);
+    const responseHeaders = await redirect!.headersArray();
     const cookiesAfterLogout = await page.context().cookies();
-    for (const name of sessionCookieNames) {
-      const previous = cookiesBeforeLogout.find(cookie => cookie.name === name);
-      expect(previous !== undefined, `${name} should be present before logout`).toBe(true);
-      const expired = responseHeaders.some(header => header.name.toLowerCase() === 'set-cookie'
-        && header.value.startsWith(`${name}=`) && /(?:^|;)\s*max-age=0(?:;|$)/i.test(header.value));
-      expect(expired, `Logout should expire ${name}`).toBe(true);
-      const retained = cookiesAfterLogout.some(cookie => cookie.name === name && cookie.value === previous?.value);
-      expect(retained, `The previous ${name} should be removed`).toBe(false);
-    }
-    expect(cookiesAfterLogout.some(cookie => cookie.name === '__Secure-PHPSESSID-completion')).toBe(false);
-    const toast = page.locator('#toast-container .toast-warning');
-    await expect(toast).toBeVisible();
-    await toast.locator('.toast-close-button').click();
-    await page.waitForURL(/loggedOut=1/);
+    const completionExpired = responseHeaders.some(header => header.name.toLowerCase() === 'set-cookie'
+      && header.value.startsWith(`${completionCookieName}=`) && /(?:^|;)\s*max-age=0(?:;|$)/i.test(header.value));
+    expect(completionExpired, 'Logout should explicitly expire the completion cookie').toBe(true);
+    expect(cookiesAfterLogout.some(cookie => cookie.name === completionCookieName)).toBe(false);
+    expect(cookiesAfterLogout.some(cookie => cookie.name === 'PHPSESSID'
+      && cookie.value === previousSession?.value)).toBe(false);
+    const feedbackCookieExpired = (await response.headersArray()).some(header => header.name.toLowerCase() === 'set-cookie'
+      && header.value.startsWith('PHPSESSID=') && /(?:^|;)\s*max-age=0(?:;|$)/i.test(header.value));
+    expect(feedbackCookieExpired, 'Sign-in should expire the anonymous feedback cookie').toBe(true);
+    await expect(page).toHaveURL(/loggedOut=1/);
+    await expect(page.locator('#session-end-notice')).toHaveText('You have been signed out.');
     await page.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
     expect(loginRequestsAfterLogout).toBe(0);
+    expect(await page.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(false);
     await expect(page.locator('#box-login')).toBeVisible();
   }
 });

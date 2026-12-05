@@ -78,7 +78,7 @@ $heading = match (true) {
         <?php elseif (isset($data['codes']) && $route !== 'login/recovery'): ?>
             <p><a href="index.php"><?= $escape(__('Continue to sysPass')) ?></a></p>
         <?php elseif ($route !== 'login/recovery' && ($error !== null || !isset($data['actions']))): ?>
-            <p><a href="index.php?r=login/logout"><?= $escape(__('Return to sign-in')) ?></a></p>
+            <p><a href="index.php?r=login/logout&amp;forced=1"><?= $escape(__('Return to sign-in')) ?></a></p>
         <?php endif; ?>
         <?php if ($route === 'login/recovery'): ?>
             <p><a href="index.php?r=userSettingsManager/index&amp;tab=security"><?= $escape(__('Back to Security')) ?></a></p>

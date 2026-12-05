@@ -793,6 +793,28 @@ failure. Actual session loss is reported as `session-loss`; an unexpected
 login/logout response before authentication is `invalid-response`. Neither is a
 Known Failure kind.
 
+The sign-out interaction in `login.spec.ts` requires the logout request itself
+to redirect to sign-in. It checks the inline confirmation, keyboard focus,
+six viewport widths and disappearance of the notice after reload. It checks
+keyboard sign-out in both menus and verifies that a failed logout navigation
+shows no confirmation. For the Back check, the second tab leaves its
+authenticated page before logout. Chromium runs with its back-forward cache
+enabled, and the test records whether Chromium restored or evicted the page.
+The authenticated layout hides its contents before a snapshot and reloads a
+restored page through the server. The test checks that Back keeps cached
+search contents hidden and requires authentication after logout. Set
+`SP_UI_REQUIRE_BFCACHE_RESTORE=1` for a run that must exercise an actual
+restore. Point `SP_UI_CHROMIUM_EXECUTABLE` at the full pinned Chromium
+executable under `tests/ui/.browsers` if the default headless shell evicts the
+page. The trusted HTTP cases in `totp-auth.spec.ts` check that logout and
+Back leave the browser signed out and that a fresh visit still signs in
+automatically. They also check Back after logout from the native TOTP
+enrollment response, which serves the QR code with scripts disabled and
+`Cache-Control: no-store`. Set
+`SP_UI_LOGOUT_SCREENSHOTS` to an
+absolute directory outside the checkout to capture the sign-in view before
+entering any credentials.
+
 ### Fault injection
 
 The detector and reporter have automated fault-injection unit tests covering

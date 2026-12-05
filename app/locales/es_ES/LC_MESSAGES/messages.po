@@ -7929,6 +7929,15 @@ msgstr "Desbloquear track"
 msgid "Clear the tracks out"
 msgstr "Vaciar tracks"
 
+msgid "You have been signed out."
+msgstr "Has cerrado sesión."
+
+msgid "You have been signed out due to inactivity."
+msgstr "Se ha cerrado tu sesión por inactividad."
+
+msgid "Your session has ended. Sign in again to continue."
+msgstr "Tu sesión ha terminado. Vuelve a iniciar sesión para continuar."
+
 #~ msgid "Method unavailable"
 #~ msgstr "Método no disponible"
 

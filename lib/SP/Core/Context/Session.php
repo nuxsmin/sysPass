@@ -343,6 +343,7 @@ class Session extends ContextBase implements SessionContext
     {
         $this->invalidate();
         $this->resetContext();
+        SessionLifecycleHandler::startFresh();
         $this->initialize();
     }
 

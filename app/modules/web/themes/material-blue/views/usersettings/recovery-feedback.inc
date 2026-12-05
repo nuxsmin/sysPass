@@ -42,5 +42,5 @@ if ($showActions): ?>
         <?php if (!$enrollment && !$activation): ?>
         <p><?= $escape(__('Sign in again to continue managing your authenticator.')) ?></p>
         <?php endif; ?>
-        <p><a href="index.php?r=login/logout"><?= $escape(__('Sign in again')) ?></a></p>
+        <p><a href="index.php?r=login/logout&amp;forced=1"><?= $escape(__('Sign in again')) ?></a></p>
     </div>

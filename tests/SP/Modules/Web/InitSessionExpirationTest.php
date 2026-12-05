@@ -26,12 +26,19 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web;
 
+use Defuse\Crypto\Key;
 use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
+use SessionHandlerInterface;
 use SP\Core\Context\Session;
+use SP\Core\Crypt\CryptSessionHandler;
 use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Crypt\Crypt;
+use SP\Domain\Core\Events\Event;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
 use SP\Domain\Notification\Ports\NotificationService;
@@ -263,6 +270,181 @@ final class InitSessionExpirationTest extends IntegrationTestCase
 
         $decoded = json_decode((string)$response->body(), true, 512, JSON_THROW_ON_ERROR);
         self::assertSame(10, $decoded['status']);
+
+        $signIn = $this->requestAuthPage('login/index');
+        self::assertStringContainsString('You have been signed out due to inactivity.', (string)$signIn->body());
+        self::assertStringContainsString('sp-alert--warning', (string)$signIn->body());
+    }
+
+    #[Test]
+    public function logoutInvalidatesThePreviousSessionAndShowsFeedbackOnce(): void
+    {
+        $this->seedPersistedSession(time());
+        $previousId = session_id();
+
+        $events = $this->createMock(EventDispatcherInterface::class);
+        $events->expects(self::once())->method('notify')->with('logout', self::isInstanceOf(Event::class));
+        $logout = $this->requestAuthPage('login/logout', [], [EventDispatcherInterface::class => $events]);
+        self::assertSame(302, $logout->code());
+        self::assertSame('', (string)$logout->body());
+        self::assertNotSame($previousId, session_id());
+        $anonymousId = session_id();
+
+        session_id($previousId);
+        $oldSession = new Session();
+        $oldSession->initialize();
+        self::assertFalse($oldSession->isLoggedIn());
+        self::assertFalse($oldSession->getAuthCompleted());
+        Session::close();
+
+        session_id($anonymousId);
+        $signIn = $this->requestAuthPage('login/index');
+        self::assertStringContainsString('You have been signed out.', (string)$signIn->body());
+        self::assertStringContainsString('sp-alert--info', (string)$signIn->body());
+
+        $reloaded = $this->requestAuthPage('login/index', ['loggedOut' => '1']);
+        self::assertStringNotContainsString('session-end-notice', (string)$reloaded->body());
+    }
+
+    #[Test]
+    public function forcedLogoutOfAnActiveSessionUsesTheGenericWarning(): void
+    {
+        $this->seedPersistedSession(time());
+
+        $logout = $this->requestAuthPage('login/logout', ['forced' => '1']);
+        self::assertSame(302, $logout->code());
+
+        $signIn = $this->requestAuthPage('login/index');
+        self::assertStringContainsString('Your session has ended. Sign in again to continue.', (string)$signIn->body());
+        self::assertStringContainsString('sp-alert--warning', (string)$signIn->body());
+    }
+
+    #[Test]
+    public function encryptedLogoutUsesFreshAnonymousSessionDespiteIncomingCookie(): void
+    {
+        $handler = new CryptSessionHandler(Key::createNewRandomKey(), new Crypt(), new \SessionHandler());
+        $events = $this->createMock(EventDispatcherInterface::class);
+        $events->expects(self::once())->method('notify')->with('logout', self::isInstanceOf(Event::class));
+        $definitions = [SessionHandlerInterface::class => $handler];
+        session_set_save_handler($handler);
+        $this->seedPersistedSession(time());
+        self::assertTrue(CryptSessionHandler::$isSecured);
+        $previousId = session_id();
+        $cookie = session_name();
+        $_COOKIE[$cookie] = $previousId;
+        self::assertSame(302, $this->requestAuthPage('login/logout', [], $definitions + [
+            EventDispatcherInterface::class => $events,
+        ])->code());
+        $feedbackId = session_id();
+        self::assertTrue($feedbackId !== '' && $feedbackId !== $previousId, 'Feedback must use a fresh session ID');
+
+        $_COOKIE[$cookie] = $previousId;
+        session_id($previousId);
+        $oldSession = new Session();
+        $oldSession->initialize();
+        self::assertFalse($oldSession->isLoggedIn());
+        self::assertArrayNotHasKey('webSessionEndNotice', $_SESSION);
+        Session::close();
+
+        $_COOKIE[$cookie] = $feedbackId;
+        session_id($feedbackId);
+        $signIn = $this->requestAuthPage('login/index', [], $definitions);
+        self::assertTrue(str_contains((string)$signIn->body(), 'You have been signed out.'));
+        unset($_COOKIE[$cookie]);
+    }
+
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function logoutHandlesFailedDeletionWithoutReusingOldSession(bool $failWrite): void
+    {
+        $handler = new class extends \SessionHandler {
+            public bool $failDelete = false;
+            public bool $failWrite = false;
+            public bool $destroyAttempted = false;
+            public bool $fallbackWriteAttempted = false;
+
+            public function destroy(string $id): bool
+            {
+                $this->destroyAttempted = true;
+
+                return !$this->failDelete && parent::destroy($id);
+            }
+
+            public function write(string $id, string $data): bool
+            {
+                if ($this->failDelete && $this->destroyAttempted) {
+                    $this->fallbackWriteAttempted = true;
+                }
+
+                return !$this->failWrite && parent::write($id, $data);
+            }
+        };
+        session_set_save_handler($handler);
+        $this->seedPersistedSession(time());
+        $previousId = session_id();
+        $handler->failDelete = true;
+        $handler->failWrite = $failWrite;
+        $_COOKIE[session_name()] = $previousId;
+
+        // PHP warns when the save handler rejects destruction. The route handles
+        // the resulting invalidation failure after trying its fallback write.
+        set_error_handler(static fn (): bool => true, E_WARNING);
+        try {
+            $logout = $this->requestAuthPage('login/logout', [], [SessionHandlerInterface::class => $handler]);
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertTrue($handler->destroyAttempted);
+        self::assertTrue($handler->fallbackWriteAttempted);
+        $headers = array_change_key_case($logout->headers()->all(), CASE_LOWER);
+        $feedbackId = session_id();
+        if ($failWrite) {
+            self::assertSame(500, $logout->code());
+            self::assertArrayNotHasKey('location', $headers);
+            self::assertArrayNotHasKey('webSessionEndNotice', $_SESSION);
+            self::assertFalse(str_contains((string)$logout->body(), 'You have been signed out.'));
+        } else {
+            self::assertSame(302, $logout->code());
+            self::assertTrue($feedbackId !== '' && $feedbackId !== $previousId, 'Feedback must use a fresh session ID');
+        }
+
+        $handler->failDelete = false;
+        $handler->failWrite = false;
+        session_id($previousId);
+        $oldSession = new Session();
+        $oldSession->initialize();
+        if (!$failWrite) {
+            self::assertFalse($oldSession->isLoggedIn());
+            self::assertArrayNotHasKey('webSessionEndNotice', $_SESSION);
+        }
+        session_destroy();
+        if (!$failWrite) {
+            session_id($feedbackId);
+            $signIn = $this->requestAuthPage('login/index', [], [SessionHandlerInterface::class => $handler]);
+            self::assertTrue(str_contains((string)$signIn->body(), 'You have been signed out.'));
+        }
+        unset($_COOKIE[session_name()]);
+    }
+
+    private function requestAuthPage(string $route, array $query = [], array $definitions = []): Response
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => $route] + $query, [], [], [
+                'HTTP_USER_AGENT' => self::USER_AGENT,
+                'REMOTE_ADDR' => self::REMOTE_ADDR,
+            ]),
+            [Context::class => new Session()] + $definitions
+        );
+        ob_start();
+        try {
+            self::runApp($container);
+        } finally {
+            ob_end_clean();
+        }
+
+        return $container->get(Response::class);
     }
 
     #[Test]
@@ -505,6 +687,9 @@ final class InitSessionExpirationTest extends IntegrationTestCase
         $headers = array_change_key_case($otherResponse->headers()->all(), CASE_LOWER);
         self::assertSame(403, $otherResponse->code());
         self::assertSame('1', (string)($headers['x-syspass-access-denied'] ?? ''));
+
+        $signIn = $this->requestAuthPage('login/index');
+        self::assertTrue(str_contains((string)$signIn->body(), 'Your session has ended. Sign in again to continue.'));
     }
 
     private function seedPersistedSession(int $lastActivity, bool $isAdminApp = false): string

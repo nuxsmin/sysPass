@@ -31,6 +31,7 @@
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
+use SP\Modules\Web\Controllers\Login\SessionEndNotice;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
@@ -45,6 +46,18 @@ use function SP\__;
     </div>
     <div id="box-login" class="box-form sp-panel round">
         <h1 class="sp-auth-title"><?php echo __('Sign in'); ?></h1>
+        <?php $sessionEndNotice = $_getvar('sessionEndNotice'); ?>
+        <?php if ($sessionEndNotice !== null): ?>
+            <div id="session-end-notice"
+                 class="sp-alert <?= $sessionEndNotice === SessionEndNotice::SignedOut ? 'sp-alert--info' : 'sp-alert--warning' ?>"
+                 role="status">
+                <?= htmlspecialchars(match ($sessionEndNotice) {
+                    SessionEndNotice::SignedOut => __('You have been signed out.'),
+                    SessionEndNotice::Inactive => __('You have been signed out due to inactivity.'),
+                    SessionEndNotice::Ended => __('Your session has ended. Sign in again to continue.'),
+                }, ENT_QUOTES) ?>
+            </div>
+        <?php endif; ?>
         <form method="post" name="frmLogin" id="frmLogin" class="form-action"
               data-onsubmit="main/login"
               data-route="login/login">
@@ -55,7 +68,8 @@ use function SP\__;
                         <label class="mdl-textfield__label" for="user"><?php echo __('User'); ?></label>
                         <input id="user" name="user" type="text"
                                class="mdl-textfield__input mdl-color-text--indigo-400"
-                               maxlength="80" autocomplete="username" autofocus>
+                               maxlength="80" autocomplete="username" autofocus
+                               <?php if ($sessionEndNotice !== null): ?>aria-describedby="session-end-notice"<?php endif; ?>>
                     </div>
                 </div>
 

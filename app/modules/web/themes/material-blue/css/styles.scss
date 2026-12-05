@@ -3208,7 +3208,7 @@ div.tag-list-box, div.tags-box {
     }
   }
 
-  .sp-app:not(.login):not(.logout) footer {
+  .sp-app:not(.login) footer {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;

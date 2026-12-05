@@ -99,6 +99,27 @@ final class SessionLifecycleHandler
     }
 
     /**
+     * Start a new session after the caller has invalidated the old one.
+     *
+     * @throws SPException
+     */
+    public static function startFresh(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            throw SPException::error(__u('Session cannot be initialized'));
+        }
+
+        // Supply a server-generated ID so PHP cannot reuse the incoming cookie,
+        // including with save handlers that do not implement strict ID validation.
+        $id = session_create_id();
+        if ($id === false || session_id($id) === false) {
+            throw SPException::error(__u('Session cannot be initialized'));
+        }
+
+        self::start();
+    }
+
+    /**
      * Start a session
      * @throws SPException
      */
@@ -185,43 +206,40 @@ final class SessionLifecycleHandler
         $_SESSION = [];
         self::retireCompletionCookie();
 
-        if (!headers_sent()) {
-            $params = session_get_cookie_params();
-            setcookie(
-                session_name(),
-                '',
-                time() - 42000,
-                $params["path"],
-                $params["domain"],
-                $params["secure"],
-                $params["httponly"]
-            );
+        try {
+            if (!session_destroy()) {
+                self::overwriteSession($id);
+            }
+        } finally {
+            // Retire the browser cookie after teardown, including on storage failure.
+            if (!headers_sent()) {
+                $params = session_get_cookie_params();
+                setcookie(
+                    session_name(),
+                    '',
+                    time() - 42000,
+                    $params["path"],
+                    $params["domain"],
+                    $params["secure"],
+                    $params["httponly"]
+                );
+            }
+        }
+    }
+
+    private static function overwriteSession(string $id): void
+    {
+        // PHP closes the session even when the handler cannot delete its record.
+        // Reopening it for cleanup must not reissue the old cookie.
+        if (session_status() !== PHP_SESSION_ACTIVE
+            && (headers_sent() || session_id($id) === false
+                || !session_start(array_replace(self::options(), ['use_cookies' => '0'])))) {
+            throw SPException::error(__u('Session cannot be invalidated'));
         }
 
-        if (!session_destroy()) {
-            // PHP closes the session even when the handler cannot delete its record.
-            if (session_status() !== PHP_SESSION_ACTIVE) {
-                if (headers_sent() || session_id($id) === false || !session_start(self::options())) {
-                    throw SPException::error(__u('Session cannot be invalidated'));
-                }
-            }
-
-            $_SESSION = [];
-            // PHP can return true from session_commit() after a save-handler write failure.
-            $writeWarning = false;
-            set_error_handler(static function () use (&$writeWarning): bool {
-                $writeWarning = true;
-
-                return true;
-            }, E_WARNING);
-            try {
-                $closed = session_commit();
-            } finally {
-                restore_error_handler();
-            }
-            if (!$closed || $writeWarning) {
-                throw SPException::error(__u('Session cannot be invalidated'));
-            }
+        $_SESSION = [];
+        if (!self::commitChecked()) {
+            throw SPException::error(__u('Session cannot be invalidated'));
         }
     }
 
@@ -257,7 +275,7 @@ final class SessionLifecycleHandler
     {
         self::start();
         self::destroy();
-        self::start();
+        self::startFresh();
     }
 
     public static function needsRegenerate(int $since): bool

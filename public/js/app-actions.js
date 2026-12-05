@@ -1008,7 +1008,7 @@ sysPass.Actions = function (log) {
 
             sysPassApp.requests.getActionCall(opts, function (response) {
                 if (response.length === 0) {
-                    main.logout();
+                    main.logout(false, true);
                 } else {
                     showFloatingBox(response);
                 }
@@ -1246,13 +1246,13 @@ sysPass.Actions = function (log) {
      * @type {{logout: main.logout, login: main.login, install: main.install, twofa: main.twofa}}
      */
     const main = {
-        logout: function (forced = false) {
+        logout: function (forced = false, sessionEnded = forced) {
             if (forced === true) {
                 sysPassApp.triggers?.clearTotpOnSessionEnd?.();
             } else if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
                 return;
             }
-            sysPassApp.util.redirect("index.php?r=login/logout");
+            sysPassApp.util.redirect("index.php?r=login/logout" + (sessionEnded === true ? "&forced=1" : ""));
         },
         login: function ($obj) {
             log.info("main:login");

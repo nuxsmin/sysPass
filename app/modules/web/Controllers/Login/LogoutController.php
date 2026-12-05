@@ -24,7 +24,6 @@
 
 namespace SP\Modules\Web\Controllers\Login;
 
-use SP\Core\Context\ContextBase;
 use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
 use SP\Domain\Common\Attributes\Action;
@@ -36,9 +35,10 @@ use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
 use function SP\__u;
+use function SP\logger;
 
 /**
- * Class LoginController
+ * Class LogoutController
  *
  * @package SP\Modules\Web\Controllers
  */
@@ -62,12 +62,12 @@ final class LogoutController extends ControllerBase
                 try {
                     $this->localChallenge?->cancel($this->session);
                 } catch (\Throwable) {
-                    \SP\logger('Unable to cancel pending sign-in', 'WARNING');
+                    logger('Unable to cancel pending sign-in', 'WARNING');
                 }
                 $this->session->invalidate();
             }
 
-            $this->router->response()->redirect('index.php?r=login&loggedOut=1');
+            $this->router->response()->header('Cache-Control', 'no-store')->redirect('index.php?r=login&loggedOut=1');
 
             return ActionResponse::ok('');
         }
@@ -89,10 +89,11 @@ final class LogoutController extends ControllerBase
 
         SessionLifecycleHandler::clean();
 
-        $this->session->setAppStatus(ContextBase::APP_STATUS_LOGGEDOUT);
+        $notice = $this->request->analyzeBool('forced', false) ? SessionEndNotice::Ended : SessionEndNotice::SignedOut;
+        $notice->storeAfterInvalidation();
 
-        $this->layoutHelper->getCustomLayout('logout', 'logout');
+        $this->router->response()->header('Cache-Control', 'no-store')->redirect('index.php?r=login&loggedOut=1');
 
-        return ActionResponse::ok($this->render());
+        return ActionResponse::ok('');
     }
 }

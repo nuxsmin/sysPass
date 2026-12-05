@@ -47,12 +47,15 @@ final class IndexController extends ControllerBase
             return ActionResponse::ok('');
         }
 
+        SessionLifecycleHandler::start();
+        $notice = SessionEndNotice::read();
         SessionLifecycleHandler::clean();
 
         $this->layoutHelper->getCustomLayout('index', 'login');
 
         $this->view->assign('mailEnabled', $this->configData->isMailEnabled());
         $this->view->assign('loggedOut', $this->request->analyzeBool('loggedOut', false));
+        $this->view->assign('sessionEndNotice', $notice);
 
         $this->prepareSignedUriOnView();
 

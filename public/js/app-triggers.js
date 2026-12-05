@@ -1248,9 +1248,14 @@ sysPass.Triggers = function (log) {
             log.info("views:login");
 
             const $frmLogin = $("#frmLogin");
+            const navigation = performance.getEntriesByType("navigation")[0];
+            // A protected page can redirect here after Back or a cache revalidation.
+            const redirectedHistoryNavigation = navigation && navigation.redirectCount > 0
+                && (navigation.type === "back_forward" || navigation.type === "reload");
 
             if (sysPassApp.config.AUTH.AUTHBASIC_AUTOLOGIN
                 && $frmLogin.find("input[name='loggedOut']").val() === "0"
+                && !redirectedHistoryNavigation
             ) {
                 log.info("views:login:autologin");
 

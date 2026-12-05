@@ -32,6 +32,22 @@ echo $_getvar('lang'); ?>">
 </head>
 <body class="sp-app <?php
 echo $_getvar('page'); ?>" data-theme="light">
+<?php if ($_getvar('loggedIn') && !$_getvar('suppressScripts')): ?>
+<script>
+    window.addEventListener('pagehide', function (event) {
+        if (event.isTrusted && event.persisted) {
+            // A cached authenticated page must stay hidden until the server rechecks access.
+            document.body.style.setProperty('display', 'none', 'important');
+        }
+    });
+    window.addEventListener('pageshow', function (event) {
+        if (event.isTrusted && event.persisted) {
+            document.body.replaceChildren();
+            window.location.reload();
+        }
+    });
+</script>
+<?php endif; ?>
 <div id="wrap"<?= $_getvar('useFixedHeader') && $_getvar('useMenu') && $_getvar('loggedIn')
     ? ' class="sp-fixed-header-shell"' : '' ?>>
     <noscript>

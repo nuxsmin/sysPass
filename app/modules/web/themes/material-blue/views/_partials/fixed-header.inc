@@ -119,7 +119,7 @@ use function SP\__;
                         <li class="btn-action mdl-menu__item"
                             title="<?php echo __('Sign Out'); ?>"
                             data-onclick="main/logout">
-                            <i class="material-icons">exit_to_app</i>
+                            <i class="material-icons" aria-hidden="true">exit_to_app</i>
                             <?php echo __('Sign Out'); ?>
                         </li>
                     </ul>
@@ -194,12 +194,13 @@ use function SP\__;
 
                 <span class="mdl-menu__item--full-bleed-divider"></span>
 
-                <a class="btn-action mdl-navigation__link"
-                   title="<?php echo __('Sign Out'); ?>"
-                   data-onclick="main/logout">
-                    <i class="material-icons">exit_to_app</i>
+                <button type="button"
+                        class="btn-action mdl-navigation__link"
+                        title="<?php echo __('Sign Out'); ?>"
+                        data-onclick="main/logout">
+                    <i class="material-icons" aria-hidden="true">exit_to_app</i>
                     <?php echo __('Sign Out'); ?>
-                </a>
+                </button>
 
                 <span class="mdl-menu__item--full-bleed-divider"></span>
 
