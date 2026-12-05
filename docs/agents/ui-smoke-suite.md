@@ -26,7 +26,9 @@ directory.
 For an existing HTTP demo, rerun setup without `--reset` and use the same
 database and credential settings as the previous run. Setup recreates the
 Web, API, and proxy containers and preserves the database. Use `--stop`
-and `--start` for subsequent restarts.
+and `--start` for subsequent restarts. Use `--down` to remove the stack
+and permanently delete its MariaDB and LDAP volumes. The checkout's
+configuration files remain on disk.
 
 Sign in to the demo and use **Preferences → Security** to enroll a
 dedicated test authenticator. Save the displayed recovery codes, sign out,

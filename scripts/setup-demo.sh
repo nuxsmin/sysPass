@@ -15,7 +15,7 @@
 #
 #   --start         Start the existing Compose stack.
 #   --stop          Stop the Compose stack without removing its containers.
-#   --down          Stop and remove Compose containers and networks.
+#   --down          Remove the stack and delete its MariaDB and LDAP volumes.
 #   --build-image   Rebuild the PHP image with make -C scripts/docker build.
 #   --reset         Drop and recreate the application database (destructive).
 #   --installer     Start the Web Installer with a fresh database name.
@@ -79,7 +79,7 @@ Usage:
 
   --start         Start the existing Compose stack.
   --stop          Stop the Compose stack without removing its containers.
-  --down          Stop and remove Compose containers and networks.
+  --down          Remove the stack and delete its MariaDB and LDAP volumes.
   --build-image   Rebuild the PHP image with make -C scripts/docker build.
   --reset         Drop and recreate the application database (destructive).
   --installer     Start the Web Installer with a fresh database name.
@@ -179,8 +179,8 @@ if [ "$ACTION" = stop ]; then
 fi
 
 if [ "$ACTION" = down ]; then
-  compose down
-  echo "sysPass demo stack removed"
+  compose down --volumes
+  echo "sysPass demo stack and volumes removed"
   exit 0
 fi
 
@@ -520,7 +520,7 @@ cat <<EOF
 Stop the stack:
   $0 --stop
 
-Remove the stack containers and network:
+Remove the stack and permanently delete its MariaDB and LDAP data:
   $0 --down
 
 Remove sysPass development Docker resources, including the demo database volume:
