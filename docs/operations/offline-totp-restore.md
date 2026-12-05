@@ -4,9 +4,17 @@
 
 A database snapshot can contain recovery codes that were spent or replaced after the backup. Revoke every restored recovery-code set before allowing sign-in. This procedure applies to installations with the core TOTP recovery tables.
 
-Web TOTP is enabled by default. To set it explicitly, pass `SYSPASS_TOTP_ENABLED=1` in the Web PHP process environment. Use the same setting on every Web node and restart the Web PHP workers after changing it. If deploying this change over a build with the same version, clear the compiled Web DI cache once during deployment. The values `0`, `false`, `off`, and `no` disable the Web TOTP feature, ignoring case and surrounding whitespace. An unset, blank, or unrecognized value keeps it enabled.
+Optional self-service enrollment of a new authenticator is enabled by default.
+Set `SYSPASS_TOTP_ENABLED=0` in the Web PHP process environment to hide and
+reject optional enrollment. The values `false`, `off`, and `no` have the same
+effect, ignoring case and surrounding whitespace. Use `1` to enable it
+explicitly. An unset, blank, or unrecognized value also enables it.
 
-Disabling the feature suspends sign-in challenges and enforcement of the site-wide mandatory policy for users without a pending administrator reset. It also disables self-service authenticator management. Stored enrollments, recovery codes, and policy settings are retained. Keep Web TOTP enabled throughout the restore handoff.
+Use the same setting on every Web node and restart the PHP workers after
+changing it. If deploying over a build with the same version, clear the
+compiled Web DI cache once during deployment. Existing authenticator
+challenges, mandatory enrollment, and administrator reset recovery apply
+regardless of this setting.
 
 1. **Close general access externally.** Put the deployment's load balancers, proxies and direct node routes under an operator-controlled deny gate. Include Web login, API traffic and any alternate ingress on every node. Keep the gate and authority to reopen in infrastructure outside the restored installation. Disable automatic reopening, failover and restarts that could introduce a writer. Assign one operator to own the restore and record its progress outside the backup.
 2. **Drain all writers.** Stop new jobs, scheduled tasks, workers, other CLI commands and external integrations that write to the database or session stores. Wait for in-flight requests and transactions to finish, or terminate them and confirm rollback. Stop the drained application processes and verify that no other nodes, database clients or replication paths can write to the restore target. Allow only the designated restore operator and the connections needed for this procedure. A maintenance flag or application lock alone cannot establish quiescence.

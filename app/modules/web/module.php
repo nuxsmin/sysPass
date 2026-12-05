@@ -82,9 +82,10 @@ return [
         }
     ),
     SessionContext::class => get(Context::class),
-    // Resolve at runtime so a compiled container does not retain the environment of its first build.
-    'webTotpRecoveryEnabled' => factory(static fn(): bool => !in_array(
-        strtolower(trim((string)getenv('SYSPASS_TOTP_ENABLED'))),
+    'webTotpRecoveryEnabled' => true,
+    // Keep existing sign-in requirements independent of optional self-enrollment.
+    'webTotpSelfEnrollmentEnabled' => factory(static fn(): bool => !in_array(
+        strtolower(trim((string)getenv('SYSPASS_TOTP_ENABLED', true))),
         ['0', 'false', 'off', 'no'],
         true
     )),
@@ -98,9 +99,11 @@ return [
     PendingLoginPolicy::class => autowire(RecoveryPendingLoginPolicy::class)
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     TotpManagementOptions::class => autowire()
-        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled'))
+        ->constructorParameter('selfEnrollmentEnabled', get('webTotpSelfEnrollmentEnabled')),
     WebTotpRecovery::class => autowire()
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled'))
+        ->constructorParameter('selfEnrollmentEnabled', get('webTotpSelfEnrollmentEnabled'))
         ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
     LogoutController::class => autowire()
         ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
