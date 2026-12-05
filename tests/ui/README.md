@@ -100,6 +100,11 @@ TESTS_UI_ENABLED=true SP_UI_TIER=WRITE ./scripts/ui-smoke.sh
 The runner provisions the same isolated, runner-owned seeded instance used by
 the seeded tiers and retains evidence under `summaries/tier-write/`.
 
+The Category edit spec creates a synthetic category, opens its rendered edit
+form, and checks the Save request, success toast, and active-tab refresh.
+A separate authorized category search checks the updated name and description
+for the same row. Set `SP_UI_SPECS=categoryEdit.write.spec.ts` to run it alone.
+
 The Account Manager bulk-edit spec selects two synthetic accounts and checks
 that opening the form sends both IDs and renders the returned form. On submit,
 it checks the success toast and active-tab refresh, then independently reads

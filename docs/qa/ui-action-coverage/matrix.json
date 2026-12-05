@@ -45822,16 +45822,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-REVIEWED",
+        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING",
@@ -45856,16 +45859,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE-2",
+        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-REVIEWED",
+        "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-SUCCESS-BROWSER-WIRING",
@@ -63487,6 +63493,24 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-CATEGORY-SAVEEDIT-PRESERVATION-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 14
+      },
+      "case": "Category Save refreshes the active tab and persists the edited fields",
+      "layer": "browser_write",
+      "assertions": "Open the category row’s rendered edit control, click the Save button bound to #frmCategories, assert the exact POST route and fields, HTTP 200 OK, success toast, form dismissal and a refresh for the active tab. Read the updated name and description for the same ID in a separate authorized category/search response.",
+      "mocking": "No request interception. Live Web actions against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only categoryEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -128713,6 +128737,44 @@
       "case_titles": [
         "saveEditRejectsMissingNameAndPreservesCategoryAndCustomFields"
       ]
+    },
+    {
+      "id": "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-REVIEWED",
+      "type": "source_inspection",
+      "commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 14
+      },
+      "detail": "Open the category row’s rendered edit control, click the Save button bound to #frmCategories, assert the exact POST route and fields, HTTP 200 OK, success toast, form dismissal and a refresh for the active tab. Read the updated name and description for the same ID in a separate authorized category/search response.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVEEDIT-RENDERED-SAVE-RUN",
+      "type": "local_test_execution",
+      "commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91",
+      "test_id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-CATEGORY-SAVEEDIT",
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 14
+      },
+      "detail": "Retained JUnit and the sanitized summary record the exact rendered Save and readback case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Category Save refreshes the active tab and persists the edited fields"
+      ]
     }
   ],
   "gaps": [
@@ -134707,32 +134769,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for category/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for category/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for category/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -142855,6 +142897,63 @@
       "notes": "4 tests, 32 assertions, 4 PHPUnit notices on PHP 8.3.12 and disposable MariaDB 10.3. The schema came from schemas/dbstructure.sql and each case loaded synthetic fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. The selected tests exercised the commit plus the uncommitted batch. The run-owned container was removed after verification.",
       "artifact": null,
       "commit": "a7447f3b57f97d51629d8d93b6618cae750502a0"
+    },
+    {
+      "id": "RUN-UI-WRITE-CATEGORY-SAVEEDIT-PREFLIGHT",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The explicit WRITE manifest expectation in playwright-config.test.mjs needed the new spec. 356 harness checks passed, one failed, and no browser cases ran.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261205T081632Z-1497388/run-summary.json",
+      "commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91",
+      "external_run_id": "ui-smoke.setup-20261205T081632Z-1497388",
+      "artifact_sha256": "d5b542b2c38e8818964b2748f3572d437616ffb378fee8ae0cb36e1b65f969d8",
+      "case_artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261205T081632Z-1497388/junit.xml",
+      "case_artifact_sha256": "12f2d4f10f8b236d9986ce6630f98dcfe1b7f5749323fe7f87453ba48951312a"
+    },
+    {
+      "id": "RUN-UI-WRITE-CATEGORY-SAVEEDIT-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 357 harness checks passed. The browser opened the edit form, but its wait compared the diagnostic parser output, which omits item IDs, against the full edit route. The test switched to matching the r query parameter directly for the edit and save requests.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Rb8IqE-20261205T081747Z/run-summary.json",
+      "commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91",
+      "external_run_id": "sp-ui-smoke.Rb8IqE-20261205T081747Z",
+      "artifact_sha256": "4607fc125cd78d0f5e2a8278e4e1c1547e3f33d57b286ad838aa5fe09c30d697",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Rb8IqE-20261205T081747Z/junit.xml",
+      "case_artifact_sha256": "afd05085dfa6d7151d359a25ba457c3afbc39dd6198945818b197d675233a2cc"
+    },
+    {
+      "id": "RUN-UI-WRITE-CATEGORY-SAVEEDIT",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "One Chromium case passed on its first attempt of the final run and all 357 harness checks passed. The reporting-only subset is marked partial. The run used fresh synthetic fixtures and the base commit plus the uncommitted browser test changes. TypeScript also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.AXMaOV-20261205T081941Z/run-summary.json",
+      "commit": "f793f92fbfe7b39cea3a35db804d21c79ebdba91",
+      "external_run_id": "sp-ui-smoke.AXMaOV-20261205T081941Z",
+      "artifact_sha256": "a8d870886b52d7ba7e5084e3b75af07fbfcb8371252c1220a759f1285610dded",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.AXMaOV-20261205T081941Z/junit.xml",
+      "case_artifact_sha256": "40fbc707a4284070a6e3a5418528f27c6b149653b0cecb3212154439366cd3db"
     }
   ],
   "unmapped_routes": [
