@@ -9,13 +9,15 @@ also contain migration targets that require source verification.
 | Area | Guidance |
 | --- | --- |
 | Contribution | [Contributor guide](../CONTRIBUTING.md), [agent responsibilities](../AGENTS.md), [commits](agents/commits.md) |
+| Agent tooling | [Codex routing](agents/codex-routing.md), [AI command kit](../.ai-cli/README.md) |
 | Architecture | [Vocabulary](../CONTEXT.md), [domain documentation](agents/domain.md), [ADRs](adr/) |
 | Verification | [Testing](agents/testing.md), [environment](agents/testing-environment.md), [linting](agents/linting.md) |
 | Browser tests | [Smoke suite](agents/ui-smoke-suite.md), [workflow observations](agents/ui-workflow-tests.md), [harness](../tests/ui/README.md) |
 | Inventories | [Application intents](agents/use-case-inventory.md), [UI interactions](agents/ui-interaction-inventory.md) |
 | Security | [Disclosure](../SECURITY.md), [implementation guidance](agents/security.md), [master-password rotation](master-password-change.md) |
+| Authenticator | [Disable and reset](operations/offline-totp-restore.md#disable-an-authenticator), [offline restore](operations/offline-totp-restore.md) |
 | Tracker | [Operations](agents/issue-tracker.md), [labels](agents/triage-labels.md) |
-| Presentation | [Brand identity](agents/brand-identity.md) |
+| Presentation | [Web UI interaction guidelines](agents/web-ui.md), [brand identity](agents/brand-identity.md) |
 | Maintenance | [Documentation workflow](agents/documentation.md) |
 
 Historical material: [serialized compatibility handover](handover/2055-serialized-compat-handover.md)

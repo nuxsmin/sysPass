@@ -28,6 +28,7 @@ namespace SP\Domain\User\Ports;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
+use SP\Domain\User\Dtos\UserDto;
 
 /**
  * Class UserPass
@@ -39,5 +40,5 @@ interface UserPassService
      * @throws QueryException
      * @throws NoSuchItemException
      */
-    public function migrateUserPassById(int $id, string $userPass): void;
+    public function migrateUserPassById(int $id, string $userPass, ?UserDto $expected = null): string;
 }

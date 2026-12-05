@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -53,6 +53,23 @@ abstract class DataGridDataBase implements DataGridDataInterface
      */
     private array $sourcesWithIcon = [];
     private int $dataCount = 0;
+    private array $rowAdditions = [];
+
+    /**
+     * @param DataGridInterface::ROW_SLOT_STATUS|DataGridInterface::ROW_SLOT_ACTIONS $slot
+     */
+    public function setRowAddition(int|string $id, string $slot, array $data): void
+    {
+        $this->rowAdditions[$id][$slot] = $data;
+    }
+
+    /**
+     * @return array{properties?: array, actions?: array}
+     */
+    public function getRowAdditions(int|string $id): array
+    {
+        return $this->rowAdditions[$id] ?? [];
+    }
 
     public function getDataRowSourcesWithIcon(): array
     {

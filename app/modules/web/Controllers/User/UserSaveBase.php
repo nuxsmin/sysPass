@@ -39,6 +39,8 @@ use SP\Modules\Web\Forms\UserForm;
 use SP\Modules\Web\Mvc\Controller\ItemTrait;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
+use function SP\__;
+
 /**
  * Class UserSaveBase
  */
@@ -81,12 +83,16 @@ abstract class UserSaveBase extends ControllerBase
     {
         if ($userData->isChangePass()) {
             $hash = $this->userPassRecoverService->requestForUserId($userId);
-
-            $this->mailService->send(
-                __('Password Change'),
-                $userData->getEmail(),
-                $this->userPassRecoverService->getMailMessage($hash, $this->uriContext->getWebUri())
-            );
+            $this->sendPasswordChangeNotice($userData->getEmail(), $hash);
         }
+    }
+
+    final protected function sendPasswordChangeNotice(string $email, #[\SensitiveParameter] string $hash): void
+    {
+        $this->mailService->send(
+            __('Password Change'),
+            $email,
+            $this->userPassRecoverService->getMailMessage($hash, $this->uriContext->getWebUri())
+        );
     }
 }

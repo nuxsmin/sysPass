@@ -27,6 +27,7 @@ namespace SP\Modules\Web\Controllers\Bootstrap;
 use Exception;
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
+use SP\Core\Context\Session;
 use SP\Core\Crypt\CryptPKI;
 use SP\Domain\Auth\Providers\Browser\BrowserAuthService;
 use SP\Domain\Common\Attributes\Action;
@@ -42,7 +43,6 @@ use SP\Domain\File\Ports\FileSystemService;
 use SP\Modules\Web\Controllers\SimpleControllerBase;
 use SP\Modules\Web\Mvc\Controller\SimpleControllerHelper;
 
-use function SP\logger;
 use function SP\processException;
 
 /**
@@ -69,7 +69,17 @@ final class GetEnvironmentController extends SimpleControllerBase
     #[Action(ResponseType::JSON)]
     public function getEnvironmentAction(): ActionResponse
     {
-        $checkStatus = $this->session->getAuthCompleted()
+        $loggedIn = $this->session->isLoggedIn();
+        try {
+            if ($loggedIn && !$this->isBrowserAuthValid($this->browser)) {
+                $this->invalidateSession();
+                $loggedIn = false;
+            }
+        } finally {
+            Session::close();
+        }
+
+        $checkStatus = $loggedIn && $this->session->getAuthCompleted()
                        && ($this->session->getUserData()->isAdminApp
                            || $this->configData->isDemoEnabled());
 
@@ -80,19 +90,19 @@ final class GetEnvironmentController extends SimpleControllerBase
             'max_file_size' => $this->configData->getFilesAllowedSize(),
             'check_updates' => $checkStatus && $this->configData->isCheckUpdates(),
             'check_notices' => $checkStatus && $this->configData->isCheckNotices(),
-            'check_notifications' => $this->getNotificationsEnabled(),
+            'check_notifications' => $loggedIn && $this->session->getUserData()->preferences->isCheckNotifications(),
             'timezone' => date_default_timezone_get(),
             'debug' => DEBUG || $this->configData->isDebug(),
             'cookies_enabled' => $this->getCookiesEnabled(),
             'plugins' => $this->getPlugins(),
-            'loggedin' => $this->session->isLoggedIn(),
+            'loggedin' => $loggedIn,
             'authbasic_autologin' => $this->getAuthBasicAutologinEnabled(),
             'pki_key' => $this->getPublicKey(),
             'pki_max_size' => CryptPKI::getMaxDataSize(),
             'import_allowed_mime' => ImportStrategyService::ALLOWED_MIME,
             'files_allowed_mime' => $this->configData->getFilesAllowedMime(),
             'session_timeout' => $this->configData->getSessionTimeout(),
-            'csrf' => $this->getCSRF(),
+            'csrf' => $loggedIn ? $this->session->getCSRF() : null,
         ];
 
         return ActionResponse::ok('', $data);
@@ -108,18 +118,6 @@ final class GetEnvironmentController extends SimpleControllerBase
         return $this->fileSystem->requireFile(
             $this->fileSystem->buildPath($this->pathsContext[Path::RESOURCES], 'strings.js.inc')
         );
-    }
-
-    /**
-     * @return bool
-     */
-    private function getNotificationsEnabled(): bool
-    {
-        if ($this->session->isLoggedIn()) {
-            return $this->session->getUserData()->preferences->isCheckNotifications();
-        }
-
-        return false;
     }
 
     /**
@@ -166,15 +164,4 @@ final class GetEnvironmentController extends SimpleControllerBase
         }
     }
 
-    /**
-     * Generate the CSRF token if not set
-     *
-     * @return string|null
-     */
-    private function getCSRF(): ?string
-    {
-        logger(sprintf('CSRF key (get): %s', $this->session->getCSRF()));
-
-        return $this->session->getCSRF();
-    }
 }

@@ -6,6 +6,8 @@
 git status --porcelain=v1
 git log --oneline
 git diff --stat
+# Preview the globally installed Codex router. Dry runs skip Codex and validation.
+~/.local/bin/codex-router <task> <prompt> --dry-run (no live execution)
 /usr/bin/gh issue view
 /usr/bin/gh issue list
 /usr/bin/gh pr view

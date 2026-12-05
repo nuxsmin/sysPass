@@ -28,10 +28,11 @@ namespace SP\Tests\Modules\Web\Controllers\Error;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Real HTTP redirect-chain characterization tests executed against an isolated
+ * Real HTTP redirect and logout tests executed against an isolated
  * PHP built-in web server (`php -S`) without modifying repository config files.
  */
 #[Group('integration')]
@@ -47,6 +48,7 @@ final class HttpInitializationRedirectTest extends TestCase
         parent::setUpBeforeClass();
 
         self::$tempDir = sys_get_temp_dir() . '/sp-http-redirect-' . bin2hex(random_bytes(6));
+        mkdir(self::$tempDir, 0700);
         mkdir(self::$tempDir . '/cache', 0777, true);
         mkdir(self::$tempDir . '/sessions', 0777, true);
         mkdir(self::$tempDir . '/config', 0777, true);
@@ -178,10 +180,98 @@ final class HttpInitializationRedirectTest extends TestCase
         self::assertStringContainsString('Application on maintenance', $hop2['body']);
     }
 
+    #[Test]
+    #[TestWith(['encrypted_logout'])]
+    #[TestWith(['fallback_logout'])]
+    public function encryptedLogoutIssuesAFreshCookieAndShowsFeedbackOnce(string $scenario): void
+    {
+        $oldCookie = $this->seedSessionCookie($scenario);
+        $logout = $this->httpGet('/index.php?r=login/logout', $scenario, $oldCookie);
+        self::assertSame(302, $logout['status']);
+        self::assertSame('index.php?r=login&loggedOut=1', $logout['headers']['location']);
+        self::assertSame('no-store', $logout['headers']['cache-control']);
+        self::assertSame('', $logout['body']);
+        $replacement = array_values(array_filter($logout['cookies'], self::isActiveSessionCookie(...)));
+        self::assertCount(1, $replacement);
+        self::assertTrue(
+            self::finalSessionCookie($logout['cookies']) === $replacement[0],
+            'The fresh feedback cookie must be the final session cookie header'
+        );
+        self::assertStringContainsStringIgnoringCase('; HttpOnly', $replacement[0]);
+        self::assertStringContainsStringIgnoringCase('; SameSite=Strict', $replacement[0]);
+        $feedbackCookie = explode(';', $replacement[0], 2)[0];
+        self::assertTrue($feedbackCookie !== $oldCookie, 'Logout feedback must use a fresh session cookie');
+
+        $location = $this->locationToPathAndQuery($logout['headers']['location']);
+        $signIn = $this->httpGet($location, $scenario, $feedbackCookie);
+        self::assertSame(200, $signIn['status']);
+        self::assertStringContainsString('You have been signed out.', $signIn['body']);
+        self::assertFinalSessionCookieExpires($signIn['cookies']);
+        $revisit = $this->httpGet($location, $scenario, $feedbackCookie);
+        self::assertSame(200, $revisit['status']);
+        self::assertStringNotContainsString('You have been signed out.', $revisit['body']);
+
+        $protected = $this->httpGet('/index.php?r=account/index', $scenario, $oldCookie);
+        self::assertSame(302, $protected['status']);
+        self::assertStringContainsString('r=login', $protected['headers']['location']);
+    }
+
+    #[Test]
+    public function failedLogoutExpiresTheCookieWithoutReplacingItOrRedirecting(): void
+    {
+        $scenario = 'failed_logout';
+        $oldCookie = $this->seedSessionCookie($scenario);
+        $logout = $this->httpGet('/index.php?r=login/logout', $scenario, $oldCookie);
+        self::assertSame(500, $logout['status']);
+        self::assertArrayNotHasKey('location', $logout['headers']);
+        self::assertFinalSessionCookieExpires($logout['cookies']);
+        foreach (array_filter($logout['cookies'], self::isActiveSessionCookie(...)) as $cookie) {
+            self::assertTrue(str_starts_with($cookie, $oldCookie . ';'), 'A failed logout must not issue a replacement cookie');
+        }
+        self::assertStringNotContainsString('You have been signed out.', $logout['body']);
+        $signIn = $this->httpGet('/index.php?r=login&loggedOut=1', $scenario);
+        self::assertSame(200, $signIn['status']);
+        self::assertStringNotContainsString('You have been signed out.', $signIn['body']);
+    }
+
+    private function seedSessionCookie(string $scenario): string
+    {
+        $response = $this->httpGet('/test-session', $scenario);
+        self::assertSame(204, $response['status']);
+        $cookies = array_values(array_filter($response['cookies'], self::isActiveSessionCookie(...)));
+        self::assertCount(1, $cookies);
+
+        return explode(';', $cookies[0], 2)[0];
+    }
+
+    private static function isActiveSessionCookie(string $cookie): bool
+    {
+        return str_starts_with($cookie, 'PHPSESSID=') && !str_contains(strtolower($cookie), 'max-age=0');
+    }
+
+    /** @param list<string> $cookies */
+    private static function finalSessionCookie(array $cookies): string
+    {
+        $sessionCookies = array_filter($cookies, static fn(string $cookie): bool =>
+            str_starts_with($cookie, 'PHPSESSID='));
+
+        return end($sessionCookies) ?: '';
+    }
+
+    /** @param list<string> $cookies */
+    private static function assertFinalSessionCookieExpires(array $cookies): void
+    {
+        $final = self::finalSessionCookie($cookies);
+        self::assertTrue(
+            str_starts_with($final, 'PHPSESSID=deleted;') && str_contains(strtolower($final), 'max-age=0'),
+            'The final session cookie header must expire the cookie'
+        );
+    }
+
     /**
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * @return array{status: int, headers: array<string, string>, cookies: list<string>, body: string}
      */
-    private function httpGet(string $pathAndQuery, string $scenario): array
+    private function httpGet(string $pathAndQuery, string $scenario, ?string $cookie = null): array
     {
         $client = @stream_socket_client('tcp://' . self::$hostPort, $errno, $errstr, 5.0);
         self::assertNotFalse($client, 'HTTP socket connect failed: ' . $errstr);
@@ -191,6 +281,7 @@ final class HttpInitializationRedirectTest extends TestCase
         $request = "GET {$pathAndQuery} HTTP/1.1\r\n"
             . 'Host: ' . self::$hostPort . "\r\n"
             . "X-Test-Scenario: {$scenario}\r\n"
+            . ($cookie === null ? '' : "Cookie: {$cookie}\r\n")
             . "Connection: close\r\n\r\n";
 
         fwrite($client, $request);
@@ -212,10 +303,16 @@ final class HttpInitializationRedirectTest extends TestCase
         $status = isset($matches[1]) ? (int) $matches[1] : 0;
 
         $headers = [];
+        $cookies = [];
         foreach ($headerLines as $line) {
             if (str_contains($line, ':')) {
                 [$name, $value] = explode(':', $line, 2);
-                $headers[strtolower(trim($name))] = trim($value);
+                $name = strtolower(trim($name));
+                if ($name === 'set-cookie') {
+                    $cookies[] = trim($value);
+                } else {
+                    $headers[$name] = trim($value);
+                }
             }
         }
 
@@ -226,6 +323,7 @@ final class HttpInitializationRedirectTest extends TestCase
         return [
             'status' => $status,
             'headers' => $headers,
+            'cookies' => $cookies,
             'body' => $body,
         ];
     }
@@ -236,7 +334,7 @@ final class HttpInitializationRedirectTest extends TestCase
         $path = $parts['path'] ?? '/index.php';
         $query = isset($parts['query']) ? ('?' . $parts['query']) : '';
 
-        return $path . $query;
+        return '/' . ltrim($path, '/') . $query;
     }
 
     private static function decodeChunked(string $data): string
@@ -266,20 +364,29 @@ final class HttpInitializationRedirectTest extends TestCase
         return sprintf(
             <<<'PHP'
 <?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 declare(strict_types=1);
 
+use Defuse\Crypto\Key;
 use Dotenv\Dotenv;
 use Klein\Exceptions\LockedResponseException;
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
+use SP\Core\Context\Session;
+use SP\Core\Crypt\CryptSessionHandler;
 use SP\Core\Definitions\ContainerFactory;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Bootstrap\BootstrapInterface;
 use SP\Domain\Core\Bootstrap\ModuleInterface;
+use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Ports\AppLockHandler;
+use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Database\Ports\DatabaseUtilInterface;
+use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Models\ProfileData;
+use SP\Domain\User\Models\UserPreferences;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
 use function DI\add;
@@ -303,6 +410,72 @@ $dotenv = Dotenv::createImmutable(APP_ROOT);
 $dotenv->safeLoad();
 
 $scenario = $_SERVER['HTTP_X_TEST_SCENARIO'] ?? 'uninstalled';
+$logoutScenario = in_array($scenario, ['encrypted_logout', 'fallback_logout', 'failed_logout'], true);
+$sessionDefinitions = [];
+if ($logoutScenario) {
+    $seeding = $_SERVER['REQUEST_URI'] === '/test-session';
+    $failDelete = $scenario !== 'encrypted_logout' && ($_GET['r'] ?? '') === 'login/logout';
+    $storage = new class ($failDelete, $scenario === 'failed_logout') extends SessionHandler {
+        private bool $failedDeletion = false;
+
+        public function __construct(private readonly bool $failDelete, private readonly bool $failWrite)
+        {
+        }
+        public function destroy(string $id): bool
+        {
+            $this->failedDeletion = $this->failDelete;
+
+            return !$this->failedDeletion && parent::destroy($id);
+        }
+        public function write(string $id, string $data): bool
+        {
+            return !($this->failedDeletion && $this->failWrite) && parent::write($id, $data);
+        }
+    };
+    if ($seeding) {
+        file_put_contents($tempDir . '/test-session-key', Key::createNewRandomKey()->saveToAsciiSafeString());
+    }
+    $key = Key::loadFromAsciiSafeString(file_get_contents($tempDir . '/test-session-key'));
+    $handler = new CryptSessionHandler($key, new Crypt(), $storage);
+    if ($seeding) {
+        session_set_save_handler($handler);
+        $session = new Session();
+        $session->initialize();
+        $session->setUserData(new UserDto(login: 'synthetic', preferences: new UserPreferences()));
+        $session->setUserProfile(new ProfileData());
+        $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
+        $session->setSessionTimeout(300);
+        $session->setLastActivity(time());
+        Session::close();
+        http_response_code(CryptSessionHandler::$isSecured ? 204 : 500);
+        return;
+    }
+    $sessionDefinitions = [
+        SessionHandlerInterface::class => $handler,
+        MasterPasswordRequestLock::class => new class implements MasterPasswordRequestLock {
+            public function acquire(): void
+            {
+            }
+            public function upgradeToExclusive(): void
+            {
+            }
+            public function assertCurrentMasterPassword(string $password): void
+            {
+            }
+            public function isActive(): bool
+            {
+                return false;
+            }
+            public function protectWrite(PDO $connection): void
+            {
+            }
+            public function release(): void
+            {
+            }
+        },
+    ];
+}
 $configData = new ConfigData();
 $configData->setSiteLang('en_US');
 $configData->setSiteTheme('material-blue');
@@ -331,6 +504,10 @@ $configFileService = new class ($configData) implements ConfigFileService {
     {
         return $this->data;
     }
+    public function getPersistedBackupHash(): ?string
+    {
+        return $this->data->getBackupHash();
+    }
     public function save(ConfigDataInterface $configData, ?bool $commit = true): ConfigFileService
     {
         $this->data = $configData;
@@ -342,8 +519,8 @@ $configFileService = new class ($configData) implements ConfigFileService {
     }
 };
 
-$dbConnectionOk = in_array($scenario, ['db_tables_fail', 'maintenance_loop'], true);
-$dbTablesOk = $scenario === 'maintenance_loop';
+$dbConnectionOk = $logoutScenario || in_array($scenario, ['db_tables_fail', 'maintenance_loop'], true);
+$dbTablesOk = $logoutScenario || $scenario === 'maintenance_loop';
 $databaseUtil = new class ($dbConnectionOk, $dbTablesOk) implements DatabaseUtilInterface {
     public function __construct(private bool $conn, private bool $tables)
     {
@@ -403,7 +580,7 @@ $builder->addDefinitions([
     ConfigDataInterface::class => $configData,
     DatabaseUtilInterface::class => $databaseUtil,
     AppLockHandler::class => $appLock,
-]);
+] + $sessionDefinitions);
 
 $dic = $builder->build();
 

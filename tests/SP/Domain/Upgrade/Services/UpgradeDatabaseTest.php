@@ -34,6 +34,7 @@ use RuntimeException;
 use SP\Core\Bootstrap\Path;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Database\Ports\DatabaseInterface;
+use SP\Domain\Totp\Ports\TotpEnrollmentSchema;
 use SP\Domain\Upgrade\Services\UpgradeDatabase;
 use SP\Domain\Upgrade\Services\UpgradeException;
 use SP\Tests\UnitaryTestCase;
@@ -52,7 +53,7 @@ class UpgradeDatabaseTest extends UnitaryTestCase
      * @throws UpgradeException
      */
     #[Test]
-    public function testUpgrade()
+    public function testUpgrade(): void
     {
         $configData = $this->createMock(ConfigDataInterface::class);
 
@@ -77,6 +78,30 @@ class UpgradeDatabaseTest extends UnitaryTestCase
     }
 
     #[Test]
+    public function completedDatabaseStageIsSkippedWhenApplicationVersionLags(): void
+    {
+        $configData = $this->createMock(ConfigDataInterface::class);
+        $configData->method('getDatabaseVersion')->willReturn('400.24210101');
+        $configData->expects(self::never())->method('setDatabaseVersion');
+        $this->database->expects(self::never())->method('runQueryRaw');
+
+        self::assertTrue($this->upgradeDatabase->apply('400.24210101', $configData));
+    }
+
+    #[Test]
+    public function previousBuildIsOlderThanTotpSchemaBuild(): void
+    {
+        self::assertTrue(\SP\Domain\Common\Providers\Version::checkVersion(
+            '400.24210101',
+            UpgradeDatabase::TOTP_SCHEMA_VERSION
+        ));
+        self::assertFalse(\SP\Domain\Common\Providers\Version::checkVersion(
+            UpgradeDatabase::TOTP_SCHEMA_VERSION,
+            '400.24210101'
+        ));
+    }
+
+    #[Test]
     public function testNormalizedVersionIsAtOrAboveDatabaseUpgrade(): void
     {
         $normalized = \SP\Domain\Common\Providers\Version::getVersionStringNormalized();
@@ -92,7 +117,7 @@ class UpgradeDatabaseTest extends UnitaryTestCase
      * @throws UpgradeException
      */
     #[Test]
-    public function testUpgradeWithException()
+    public function testUpgradeWithException(): void
     {
         $configData = $this->createMock(ConfigDataInterface::class);
 
@@ -114,7 +139,7 @@ class UpgradeDatabaseTest extends UnitaryTestCase
      * @throws UpgradeException
      */
     #[Test]
-    public function testUpgradeWithFileException()
+    public function testUpgradeWithFileException(): void
     {
         $configData = $this->createMock(ConfigDataInterface::class);
 
@@ -141,7 +166,8 @@ class UpgradeDatabaseTest extends UnitaryTestCase
             $this->context,
             $this->database,
             $this->pathsContext[Path::SQL],
-            new \SP\Infrastructure\Database\DatabaseFileFactory()
+            new \SP\Infrastructure\Database\DatabaseFileFactory(),
+            $this->createStub(TotpEnrollmentSchema::class)
         );
     }
 }

@@ -63,6 +63,7 @@ final class UserForm extends FormBase implements FormInterface
                 $this->checkPass();
                 break;
             case AclActionsInterface::USER_EDIT:
+                $this->checkEditableDemoUser($id);
                 $this->analyzeRequestData();
                 $this->checkCommon();
                 break;
@@ -76,6 +77,29 @@ final class UserForm extends FormBase implements FormInterface
         }
 
         return $this;
+    }
+
+    public function validateDetails(int $id): User
+    {
+        $this->checkEditableDemoUser($id);
+
+        $name = $this->request->analyzeString('name');
+        if ($name === null || $name === '') {
+            throw new ValidationException(__u('An username is needed'));
+        }
+
+        return new User([
+            'id' => $id,
+            'name' => $name,
+            'notes' => $this->request->analyzeUnsafeString('notes'),
+        ]);
+    }
+
+    private function checkEditableDemoUser(?int $id): void
+    {
+        if ($this->configData->isDemoEnabled() && $id === 2) {
+            throw new ValidationException(__u('Ey, this is a DEMO!!'));
+        }
     }
 
     /**
@@ -144,7 +168,7 @@ final class UserForm extends FormBase implements FormInterface
     {
         return $this->configData->isDemoEnabled()
                && $this->itemId === 2 // FIXME: Ugly!!
-               && $this->context->getUserData()->getIsAdminApp();
+               && $this->context->getUserData()->isAdminApp === true;
     }
 
     /**

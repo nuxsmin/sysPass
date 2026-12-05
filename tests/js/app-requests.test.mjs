@@ -127,12 +127,33 @@ function setupRequests(options) {
     };
 }
 
+test("a declined view response leaves the current content and history in place", function () {
+    const ctx = setupRequests();
+    const opts = ctx.requests.getRequestOpts();
+    opts.type = "html";
+    opts.addHistory = true;
+    opts.beforeApply = () => false;
+    let applied = 0;
+    ctx.requests.getActionCall(opts, () => applied++);
+    const request = ctx.record.ajaxCalls[0].config;
+    request.success("<section>Next view</section>");
+    request.error({
+        status: 403,
+        responseText: "<section>Access denied</section>",
+        getResponseHeader: () => "1"
+    }, "error", "Forbidden");
+    assert.equal(applied, 0);
+    assert.equal(ctx.requests.history.length(), 0);
+    assert.deepEqual(ctx.record.contentHtml, []);
+});
+
 test("getActionCall intercepts JSON status 10, logs out once, skips history and callbackOk", function () {
     const ctx = setupRequests();
     const opts = ctx.requests.getRequestOpts();
     opts.url = "/index.php?r=account/search";
     opts.type = "json";
     opts.addHistory = true;
+    opts.beforeApply = () => false;
 
     let callbackCalled = 0;
     ctx.requests.getActionCall(opts, function () {

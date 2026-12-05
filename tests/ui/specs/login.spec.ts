@@ -16,6 +16,15 @@ import { ADMIN_CREDENTIALS } from '../src/fixture';
 import { loginThroughUi } from '../src/login';
 
 const LOGIN_ROUTE = 'login/index';
+const logoutScreenshotDir = process.env.SP_UI_LOGOUT_SCREENSHOTS;
+
+test.use({
+  launchOptions: {
+    ...(process.env.SP_UI_CHROMIUM_EXECUTABLE ? { executablePath: process.env.SP_UI_CHROMIUM_EXECUTABLE } : {}),
+    args: ['--enable-automation'],
+    ignoreDefaultArgs: ['--disable-back-forward-cache'],
+  },
+});
 
 test('real failed logins preserve layout and allow keyboard dismissal', async ({ isolatedPage: { page } }) => {
   await page.goto(`/index.php?r=${LOGIN_ROUTE}`, { waitUntil: 'domcontentloaded' });
@@ -210,24 +219,137 @@ test('login controls remain labeled and vertically aligned at supported widths',
   }
 });
 
-test('sign-out keeps the notification separate and retains its redirect', async ({ isolatedPage: { page } }) => {
+test('sign-out redirects immediately and shows one contextual confirmation', async ({ isolatedPage: { context, page } }, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await loginThroughUi(page, ADMIN_CREDENTIALS);
-  await page.goto('/index.php?r=login/logout', { waitUntil: 'domcontentloaded' });
-  const toast = page.locator('#toast-container .toast-warning');
-  await expect(toast).toBeVisible();
-  await expect(toast).toHaveCSS('opacity', '1');
-  await expect(page.locator('.sp-auth-signin a')).toHaveAttribute('href', 'index.php?r=login');
+  const protectedUrl = page.url();
+  const secondTab = await context.newPage();
+  const cdp = await context.newCDPSession(secondTab);
+  const { arguments: chromiumArgs } = await cdp.send('Browser.getBrowserCommandLine');
+  expect(chromiumArgs.includes('--disable-back-forward-cache')).toBe(false);
+  await cdp.send('Page.enable');
+  let notRestoredReasons: string[] = [];
+  let protectedPageRestored = false;
+  let protectedContentVisibleOnRestore: boolean | undefined;
+  await secondTab.exposeBinding('reportRestoredSearchVisibility', (_, visible: boolean) => {
+    protectedContentVisibleOnRestore = visible;
+  });
+  await secondTab.addInitScript(() => {
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        const visible = Boolean(document.querySelector('#frmSearch')) && getComputedStyle(document.body).display !== 'none';
+        const browser = window as unknown as { reportRestoredSearchVisibility(visible: boolean): Promise<void> };
+        void browser.reportRestoredSearchVisibility(visible);
+      }
+    });
+  });
+  cdp.on('Page.frameNavigated', ({ type, frame }) => {
+    if (type === 'BackForwardCacheRestore' && frame.url === protectedUrl) {
+      protectedPageRestored = true;
+    }
+  });
+  cdp.on('Page.backForwardCacheNotUsed', ({ notRestoredExplanations }) => {
+    notRestoredReasons = notRestoredExplanations.map(({ reason }) => reason);
+  });
+  await secondTab.goto(protectedUrl);
+  await expect(secondTab.locator('#frmSearch')).toBeVisible();
+  await secondTab.goto('/public/images/brand/syspass-stacked-primary.svg');
+  await page.bringToFront();
 
-  for (const width of [375, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    const logoBox = await page.locator('.sp-auth-logo').boundingBox();
-    const toastBox = await toast.boundingBox();
-    expect(logoBox && toastBox).toBeTruthy();
-    expect(toastBox!.y + toastBox!.height).toBeLessThanOrEqual(logoBox!.y);
+  const previousSession = (await context.cookies()).find(cookie => cookie.name === 'PHPSESSID');
+  expect(Boolean(previousSession)).toBe(true);
+  const menuButton = page.getByRole('button', { name: 'User menu' });
+  await menuButton.press('Enter');
+  const signOut = page.locator('.mdl-menu__container.is-visible ul[for="users-menu-lower-right"] [data-onclick="main/logout"]');
+  await expect(signOut).toBeVisible();
+  await menuButton.press('ArrowUp');
+  await expect(signOut).toBeFocused();
+  const logoutResponse = page.waitForResponse(response => new URL(response.url()).searchParams.get('r') === 'login/logout');
+  await page.keyboard.press('Enter');
+  const response = await logoutResponse;
+  expect(response.status()).toBe(302);
+  expect(await response.headerValue('location')).toBe('index.php?r=login&loggedOut=1');
+  const replacementIssued = (await response.headersArray()).some(({ name, value }) =>
+    name.toLowerCase() === 'set-cookie'
+    && value.startsWith('PHPSESSID=')
+    && value.split(';', 1)[0] !== `PHPSESSID=${previousSession?.value}`
+    && !/;\s*max-age=0(?:;|$)/i.test(value)
+    && /;\s*httponly(?:;|$)/i.test(value)
+    && /;\s*samesite=strict(?:;|$)/i.test(value));
+  expect(replacementIssued).toBe(true);
+  await expect(page).toHaveURL(/r=login&loggedOut=1$/);
+  const notice = page.locator('#box-login').getByRole('status');
+  await expect(notice).toHaveText('You have been signed out.');
+  await expect(page.locator('#toast-container .toast-warning')).toHaveCount(0);
+  await expect(page.locator('#user')).toBeFocused();
+  await expect(page.locator('#user')).toHaveAccessibleDescription('You have been signed out.');
+  if (logoutScreenshotDir) {
+    await page.screenshot({ path: path.join(logoutScreenshotDir, 'signed-out.png') });
+  }
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#pass')).toBeFocused();
+
+  for (const width of [1920, 1440, 1024, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: 480 });
+    await expect(notice).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  if (logoutScreenshotDir) {
+    await page.screenshot({ path: path.join(logoutScreenshotDir, 'signed-out-320.png'), fullPage: true });
   }
 
-  await toast.locator('.toast-close-button').click();
-  await expect(page).toHaveURL(/r=login$/);
+  await page.reload();
+  await expect(notice).toHaveCount(0);
+  if (logoutScreenshotDir) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.screenshot({ path: path.join(logoutScreenshotDir, 'normal.png') });
+  }
+
+  await secondTab.bringToFront();
+  await secondTab.evaluate(() => history.back());
+  await expect.poll(() => protectedPageRestored || notRestoredReasons.length > 0).toBe(true);
+  expect(notRestoredReasons).not.toContain('BackForwardCacheDisabled');
+  if (process.env.SP_UI_REQUIRE_BFCACHE_RESTORE === '1') {
+    expect(protectedPageRestored, notRestoredReasons.join(', ')).toBe(true);
+  }
+  console.log('Protected Back navigation cache result:', protectedPageRestored ? 'restored' : notRestoredReasons.join(', '));
+  await expect(secondTab.locator('#frmLogin')).toBeVisible();
+  await expect(secondTab.locator('#frmSearch')).toHaveCount(0);
+  if (protectedPageRestored) {
+    await expect.poll(() => protectedContentVisibleOnRestore).toBe(false);
+  }
+  testInfo.annotations.push({
+    type: 'back-forward-cache',
+    description: protectedPageRestored ? 'Restored while hidden and revalidated' : notRestoredReasons.join(', '),
+  });
+  await cdp.detach();
+
+  await secondTab.goto(protectedUrl);
+  await expect(secondTab.locator('#frmLogin')).toBeVisible();
+
+  await loginThroughUi(page, ADMIN_CREDENTIALS);
+});
+
+test('the mobile drawer sign-out is a keyboard-operable button', async ({ isolatedPage: { page } }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await loginThroughUi(page, ADMIN_CREDENTIALS);
+  await page.locator('.mdl-layout__drawer-button').press('Enter');
+  const signOut = page.locator('.mdl-layout__drawer').getByRole('button', { name: 'Sign out', exact: true });
+  await expect(signOut).toBeVisible();
+  await signOut.press('Enter');
+  await expect(page.locator('#session-end-notice')).toHaveText('You have been signed out.');
+});
+
+test('a failed logout navigation does not show confirmation', async ({ isolatedPage: { page } }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await loginThroughUi(page, ADMIN_CREDENTIALS);
+  const logoutUrl = (url: URL) => url.searchParams.get('r') === 'login/logout';
+  await page.route(logoutUrl, route => route.abort());
+  const failed = page.waitForEvent('requestfailed', request => logoutUrl(new URL(request.url())));
+  await page.getByRole('button', { name: 'User menu' }).click();
+  await page.locator('ul[for="users-menu-lower-right"] [data-onclick="main/logout"]').click();
+  await failed;
+  await expect(page.locator('#session-end-notice')).toHaveCount(0);
 });
 
 test('anonymous login page loads with its current boot contract', async ({ baseURL, isolatedPage: { context, page } }) => {

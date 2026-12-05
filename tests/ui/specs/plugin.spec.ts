@@ -1,17 +1,16 @@
-import { test } from '../src/session';
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
+import { expect, test } from '../src/session';
 import { ActionTracker } from '../src/readiness';
-import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
+import { openSeededShell } from '../src/tier-b';
 
-const indexCase = TIER_B_INDEX_CASES.plugin;
-
-test('plugin/index loads its own plugin grid in-shell', async ({
+test('the admin menu does not expose plugin management', async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
-
   try {
-    await runTierBIndex(page, tracker, session, indexCase);
+    await openSeededShell(page, tracker, session);
+    await expect(page.locator('#btn-1101')).toHaveCount(0);
   } finally {
     tracker.dispose();
   }

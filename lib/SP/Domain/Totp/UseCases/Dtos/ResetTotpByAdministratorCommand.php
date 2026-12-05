@@ -1,0 +1,20 @@
+<?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+
+declare(strict_types=1);
+
+namespace SP\Domain\Totp\UseCases\Dtos;
+
+use SP\Domain\Common\Dtos\Command;
+
+final readonly class ResetTotpByAdministratorCommand implements Command
+{
+    public function __construct(
+        public int $actorId,
+        public int $targetId,
+        public string $verifiedLogin,
+        public string $ipAddress,
+        public ?string $actorSessionGeneration,
+    ) {
+    }
+}

@@ -33,6 +33,7 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\Http\Method;
 use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Ports\UserPassRecoverService;
 use SP\Domain\User\UseCases\Dtos\UpdateUserCommand;
@@ -40,6 +41,7 @@ use SP\Domain\User\UseCases\UpdateUserUseCase;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
 use function SP\__u;
+use function SP\processException;
 
 /**
  * Class SaveEditController
@@ -64,25 +66,51 @@ final class SaveEditController extends UserSaveBase
     #[Action(ResponseType::JSON)]
     public function saveEditAction(int $id): ActionResponse
     {
-        if (!$this->acl->checkUserAccess(AclActionsInterface::USER_EDIT)) {
+        if ($this->request->getMethod() !== Method::POST) {
             return ActionResponse::error(__u('You don\'t have permission to do this operation'));
         }
 
         try {
+            $actorId = $this->session->getUserData()->id;
+            if ($actorId === null) {
+                return ActionResponse::error(__u('You don\'t have permission to do this operation'));
+            }
+
+            $fields = $this->router->request()->paramsPost()->keys();
+            if (array_diff($fields, ['name', 'notes', 'isAjax', 'sk', 'csrf']) === []) {
+                $this->updateUserUseCase->execute(new UpdateUserCommand(
+                    $this->form->validateDetails($id),
+                    $actorId,
+                    detailsOnly: true,
+                ));
+
+                return ActionResponse::ok(__u('User updated'));
+            }
+
             $this->form->validateFor(AclActionsInterface::USER_EDIT, $id);
 
-            $this->updateUserUseCase->execute(
-                new UpdateUserCommand($this->form->getItemData())
-            );
+            $user = $this->form->getItemData();
+            $result = $this->updateUserUseCase->execute(new UpdateUserCommand(
+                $user,
+                $actorId,
+                customFields: self::getCustomFieldsFromRequest($this->request) ?? [],
+            ));
 
-            $this->updateCustomFieldsForItem(
-                AclActionsInterface::USER,
-                $id,
-                $this->request,
-                $this->customFieldService
-            );
-
-            $this->checkChangeUserPass($id, $this->form->getItemData());
+            if ($result->recoveryToken !== null) {
+                $warning = ActionResponse::warning(
+                    __u('User updated, but the password change email could not be sent'),
+                    ['committed' => true],
+                );
+                $email = $user->getEmail();
+                if ($email === null || $email === '') {
+                    return $warning;
+                }
+                try {
+                    $this->sendPasswordChangeNotice($email, $result->recoveryToken);
+                } catch (Exception) {
+                    return $warning;
+                }
+            }
         } catch (SPException $e) {
             return ActionResponse::error($e->getMessage(), $e->getHint());
         } catch (Exception $e) {

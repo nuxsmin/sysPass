@@ -35,8 +35,11 @@ use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\User\Exceptions\UserUpdateException;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserService;
+use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\UseCases\CreateUserUseCase;
 use SP\Domain\User\UseCases\DeleteUserUseCase;
 use SP\Domain\User\UseCases\DeleteUsersUseCase;
@@ -87,13 +90,40 @@ final class UserUseCasesTest extends TestCase
     #[Test]
     public function updateSavesTheUserAndEmitsTheEvent(): void
     {
-        $this->service->expects(self::once())->method('update');
-
-        $result = (new UpdateUserUseCase($this->service, $this->eventEmitter))
-            ->execute(new UpdateUserCommand((new User())->mutate(['id' => 7, 'name' => 'renamed'])));
+        $command = new UpdateUserCommand(new User(['id' => 7, 'name' => 'renamed']), actorId: 1);
+        $this->service->expects(self::once())->method('update')->with($command->model, false, 1);
+        $result = $this->updateUseCase()->execute($command);
 
         self::assertSame(7, $result->id);
         self::assertEvent('edit.user', "User updated\nUser: renamed");
+    }
+
+    #[Test]
+    public function updatePropagatesTheAuthorizationFailure(): void
+    {
+        $model = new User(['id' => 7, 'name' => 'example', 'isAdminApp' => true]);
+        $this->service->expects(self::once())->method('update')->with($model, false, 1)
+            ->willThrowException(UserUpdateException::securityFieldsDenied());
+
+        $this->expectException(UserUpdateException::class);
+        $this->expectExceptionCode(UserUpdateException::SECURITY_FIELDS_DENIED);
+        $this->expectExceptionMessage('Only application administrators can change account security fields');
+        $this->updateUseCase()->execute(new UpdateUserCommand($model, actorId: 1));
+    }
+
+    private function updateUseCase(): UpdateUserUseCase
+    {
+        $repository = $this->createStub(UserRepository::class);
+        $repository->method('transactionAware')
+            ->willReturnCallback(static fn(\Closure $work, object $scope): mixed => $work->call($scope));
+
+        return new UpdateUserUseCase(
+            $this->service,
+            $this->eventEmitter,
+            $repository,
+            $this->customFieldDataService,
+            $this->createStub(UserPassRecoverService::class),
+        );
     }
 
     #[Test]

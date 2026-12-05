@@ -35,7 +35,7 @@ for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
       const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
       const panelId = await panel.getAttribute('id');
       const tabIndex = await panel.getAttribute('data-tab-index');
-      await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+      await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
       const row = grid.locator('tr').filter({ hasText: name });
       await expect(row).toHaveCount(1);
       const id = await row.getAttribute('data-item-id');
@@ -105,7 +105,7 @@ test('Client delete displays a synthetic ERROR and reloads the active tab', asyn
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const row = grid.locator(`tr[data-item-id="${id}"]`);
     await expect(row).toContainText(name);
     const control = row.locator('[data-onclick="appMgmt/delete"]');
@@ -169,7 +169,7 @@ test('Category delete displays a synthetic ERROR and reloads the active tab', as
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const row = grid.locator(`tr[data-item-id="${id}"]`);
     await expect(row).toContainText(name);
     const control = row.locator('[data-onclick="appMgmt/delete"]');
@@ -254,7 +254,7 @@ test('Custom field delete displays a synthetic ERROR and reloads the active tab'
     expect((await created.json()).status).toBe('OK');
 
     await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
-    const tabHrefs = await page.locator('#tabsHeader a[href^="#tabs-"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    const tabHrefs = await page.locator('[data-tab-list] a[href^="#tabs-"]').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
     expect(new Set(tabHrefs).size).toBe(tabHrefs.length);
     expect(tabHrefs.length).toBeGreaterThan(0);
     for (const href of tabHrefs) await expect(page.locator(href!)).toHaveCount(1);
@@ -263,7 +263,7 @@ test('Custom field delete displays a synthetic ERROR and reloads the active tab'
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const row = grid.locator('tr').filter({ hasText: name });
     await expect(row).toHaveCount(1);
     await expect(row.locator('td.cell-data').nth(2)).toHaveText(choices.typeName!);
@@ -356,7 +356,7 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport'] as const
       const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
       const panelId = await panel.getAttribute('id');
       const tabIndex = await panel.getAttribute('data-tab-index');
-      await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+      await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
       const row = grid
         .locator('tr')
         .filter({ hasText: 'session.timeout' })

@@ -575,12 +575,15 @@ class UserTest extends UnitaryTestCase
             true
         );
 
+        $this->userRepository->expects(self::once())->method('getByLogin')
+            ->willReturn(new QueryResult([new UserModel(['id' => 7])]));
         $this->userRepository
             ->expects($this->once())
             ->method('updateOnLogin')
             ->with(
                 self::callback(static function (UserModel $user) use ($userLoginRequest) {
-                    return $user->getLogin() === $userLoginRequest->getLogin()
+                    return $user->getId() === 7
+                           && $user->getLogin() === $userLoginRequest->getLogin()
                            && $user->getName() === $userLoginRequest->getName()
                            && Hash::checkHashKey($userLoginRequest->getPassword(), $user->getPass())
                            && $user->getEmail() === $userLoginRequest->getEmail()
@@ -606,6 +609,8 @@ class UserTest extends UnitaryTestCase
             false
         );
 
+        $this->userRepository->expects(self::once())->method('getByLogin')
+            ->willReturn(new QueryResult([new UserModel(['id' => 7])]));
         $this->userRepository
             ->expects($this->once())
             ->method('updateOnLogin')

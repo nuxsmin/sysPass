@@ -216,6 +216,12 @@ $index = $index ?? 0;
     </ul>
 </div>
 
+<?php
+if (($beforeTableTemplate = $data->getBeforeTableTemplate()) !== null) {
+    include $beforeTableTemplate;
+}
+?>
+
 <div id="data-table-<?php
 echo $data->getId(); ?>">
     <?php

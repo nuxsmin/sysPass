@@ -33,6 +33,7 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserPassService;
 use SP\Domain\User\Ports\UserRepository;
@@ -60,20 +61,23 @@ final class UserPass extends Service implements UserPassService
      * @throws QueryException
      * @throws NoSuchItemException
      */
-    public function migrateUserPassById(int $id, string $userPass): void
+    public function migrateUserPassById(int $id, string $userPass, ?UserDto $expected = null): string
     {
+        $hash = $this->hashService->hashKey($userPass);
         $user = new User(
             [
                 'id' => $id,
-                'pass' => $this->hashService->hashKey($userPass),
-                'isChangePass' => false,
-                'isChangedPass' => true,
+                'pass' => $hash,
+                'isChangePass' => (bool)$expected?->isChangePass,
+                'isChangedPass' => $expected === null || (bool)$expected->isChangedPass,
                 'isMigrate' => false
             ]
         );
 
-        if ($this->userRepository->updatePassById($user) === 0) {
+        if ($this->userRepository->updatePassById($user, $expected?->pass) === 0) {
             throw NoSuchItemException::info(__u('User does not exist'));
         }
+
+        return $hash;
     }
 }

@@ -24,7 +24,7 @@
 
 namespace SP\Modules\Web\Controllers\Login;
 
-use SP\Core\Context\ContextBase;
+use SP\Core\Context\Session;
 use SP\Core\Context\SessionLifecycleHandler;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
@@ -32,16 +32,25 @@ use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
 use SP\Modules\Web\Controllers\ControllerBase;
+use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
 use function SP\__u;
+use function SP\logger;
 
 /**
- * Class LoginController
+ * Class LogoutController
  *
  * @package SP\Modules\Web\Controllers
  */
 final class LogoutController extends ControllerBase
 {
+    public function __construct(
+        WebControllerHelper $helper,
+        private readonly ?LocalTotpChallenge $localChallenge = null,
+    ) {
+        parent::__construct($helper);
+    }
+
     /**
      * Logout action
      */
@@ -49,7 +58,16 @@ final class LogoutController extends ControllerBase
     public function logoutAction(): ActionResponse
     {
         if ($this->session->isLoggedIn() !== true) {
-            $this->router->response()->redirect('index.php?r=login');
+            if ($this->session instanceof Session && $this->session->getPendingLogin() !== null) {
+                try {
+                    $this->localChallenge?->cancel($this->session);
+                } catch (\Throwable) {
+                    logger('Unable to cancel pending sign-in', 'WARNING');
+                }
+                $this->session->invalidate();
+            }
+
+            $this->router->response()->header('Cache-Control', 'no-store')->redirect('index.php?r=login&loggedOut=1');
 
             return ActionResponse::ok('');
         }
@@ -71,10 +89,11 @@ final class LogoutController extends ControllerBase
 
         SessionLifecycleHandler::clean();
 
-        $this->session->setAppStatus(ContextBase::APP_STATUS_LOGGEDOUT);
+        $notice = $this->request->analyzeBool('forced', false) ? SessionEndNotice::Ended : SessionEndNotice::SignedOut;
+        $notice->storeAfterInvalidation();
 
-        $this->layoutHelper->getCustomLayout('logout', 'logout');
+        $this->router->response()->header('Cache-Control', 'no-store')->redirect('index.php?r=login&loggedOut=1');
 
-        return ActionResponse::ok($this->render());
+        return ActionResponse::ok('');
     }
 }

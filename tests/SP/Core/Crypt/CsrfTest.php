@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -67,7 +67,7 @@ class CsrfTest extends UnitaryTestCase
             ->willReturn(true);
 
         $this->sessionContext
-            ->expects(self::exactly(2))
+            ->expects(self::once())
             ->method('getCSRF')
             ->willReturn(null);
 

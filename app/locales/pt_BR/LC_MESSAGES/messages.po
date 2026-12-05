@@ -7320,3 +7320,19 @@ msgstr "Um administrador deve verificar um backup completo e inserir o código d
 #: app/modules/web/themes/material-blue/views/_partials/error.inc
 msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
 msgstr "Você não tem permissão para acessar esta página. Entre em contato com o administrador se acredita que deveria ter acesso."
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification method"
+msgstr "Método de verificação"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification code"
+msgstr "Código de verificação"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Authenticator code"
+msgstr "Código do autenticador"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Recovery code"
+msgstr "Código de recuperação"

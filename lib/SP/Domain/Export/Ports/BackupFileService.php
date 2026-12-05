@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace SP\Domain\Export\Ports;
 
 use SP\Domain\Common\Services\ServiceException;
+use SP\Domain\Export\Dtos\BackupFiles;
 
 /**
  * Esta clase es la encargada de realizar la copia de sysPass.
@@ -38,5 +39,5 @@ interface BackupFileService
      *
      * @throws ServiceException
      */
-    public function doBackup(string $backupPath, string $applicationPath): void;
+    public function doBackup(string $backupPath, string $applicationPath, bool $publishForWeb = true): BackupFiles;
 }

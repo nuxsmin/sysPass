@@ -25,7 +25,7 @@ PHP web based Password Manager for business and personal use.
 
 ## Requirements
 
-- PHP 8.3, 8.4 or 8.5 (`>=8.3 <8.6`). Composer requires `pdo`, `dom`, `gd`, `json`, `gettext`, `fileinfo`, `zlib`, `libxml` and `mbstring`. The MySQL/MariaDB connection also needs `pdo_mysql`; LDAP authentication needs `ldap`. The supplied development image and CI additionally enable `intl`. See `composer.json` for authoritative dependency constraints.
+- PHP 8.3, 8.4 or 8.5 (`>=8.3 <8.6`). Composer requires `pdo`, `dom`, `gd`, `iconv`, `json`, `gettext`, `fileinfo`, `zlib`, `libxml` and `mbstring`. The MySQL/MariaDB connection also needs `pdo_mysql`. LDAP authentication needs `ldap`. The supplied development image and CI additionally enable `intl`. See `composer.json` and `composer.lock` for dependency constraints.
 - MySQL or MariaDB.
 
 Installation instructions and documentation at Doc https://doc.syspass.org

@@ -1,4 +1,26 @@
 <?php
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
+ * This file is part of sysPass.
+ *
+ * sysPass is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * sysPass is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
+ */
 
 declare(strict_types=1);
 
@@ -6,6 +28,7 @@ namespace SP\Tests\Core\Definitions;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -131,13 +154,20 @@ final class ContainerWiringTest extends IntegrationTestCase
         );
     }
 
+    /** @param list<string> $expected */
     #[Test]
-    public function upgradeServiceRegistersAndSelectsDurableAndDatabaseHandlers(): void
+    #[TestWith(['320.0', ['durable', '400.24210101', '400.26112701', '400.26112702', '400.26112801', '400.26112802', '400.26120201']])]
+    #[TestWith(['400.24210101', ['400.26112701', '400.26112702', '400.26112801', '400.26112802', '400.26120201']])]
+    #[TestWith(['400.26112701', ['400.26112702', '400.26112801', '400.26112802', '400.26120201']])]
+    #[TestWith(['400.26112702', ['400.26112801', '400.26112802', '400.26120201']])]
+    #[TestWith(['400.26112801', ['400.26112802', '400.26120201']])]
+    #[TestWith(['400.26112802', ['400.26120201']])]
+    public function upgradeServiceRegistersAndSelectsDurableAndDatabaseHandlers(string $version, array $expected): void
     {
         $order = [];
 
         $durable = $this->createMock(UpgradeHandlerService::class);
-        $durable->expects(self::once())
+        $durable->expects(self::exactly(in_array('durable', $expected, true) ? 1 : 0))
                 ->method('apply')
                 ->with('4.0.0', self::isInstanceOf(ConfigDataInterface::class))
                 ->willReturnCallback(static function () use (&$order): bool {
@@ -147,11 +177,10 @@ final class ContainerWiringTest extends IntegrationTestCase
                 });
 
         $database = $this->createMock(UpgradeHandlerService::class);
-        $database->expects(self::once())
+        $database->expects(self::exactly(count(array_diff($expected, ['durable']))))
                  ->method('apply')
-                 ->with('400.24210101', self::isInstanceOf(ConfigDataInterface::class))
-                 ->willReturnCallback(static function () use (&$order): bool {
-                     $order[] = 'database';
+                 ->willReturnCallback(static function (string $version) use (&$order): bool {
+                     $order[] = $version;
 
                      return true;
                  });
@@ -170,9 +199,9 @@ final class ContainerWiringTest extends IntegrationTestCase
 
         self::assertInstanceOf(Upgrade::class, $upgradeService);
 
-        $upgradeService->upgrade('320.0', $configData);
+        $upgradeService->upgrade($version, $configData);
 
-        self::assertSame(['durable', 'database'], $order);
+        self::assertSame($expected, $order);
     }
 
     /**

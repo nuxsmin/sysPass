@@ -100,7 +100,7 @@ final class BackupCommand extends CommandBase
 
             $this->logger->info(sprintf(__u('Backup path set to: %s'), $path));
 
-            $this->fileBackupService->doBackup($path, $this->appPaths->getApplicationPath());
+            $this->fileBackupService->doBackup($path, $this->appPaths->getApplicationPath(), publishForWeb: false);
 
             $this->logger->info(__u('Application and database backup completed successfully'));
 
@@ -131,7 +131,9 @@ final class BackupCommand extends CommandBase
         StyleInterface $style
     ): string
     {
-        $path = self::getEnvVarOrOption('path', $input);
+        $path = $input->hasParameterOption('--path')
+            ? $input->getOption('path')
+            : self::getEnvVarOrOption('path', $input);
 
         if (empty($path)) {
             $this->logger->debug(__u('Ask for path'));

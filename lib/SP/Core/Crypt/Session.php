@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -29,6 +29,7 @@ namespace SP\Core\Crypt;
 use SP\Core\Context\SessionLifecycleHandler;
 use SP\Domain\Core\Crypt\Crypt;
 use SP\Domain\Core\Crypt\Vault;
+use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\CryptException;
 use SP\Domain\Core\Exceptions\SPException;
@@ -49,7 +50,9 @@ class Session
      */
     public static function getSessionKey(SessionContext $sessionContext): string
     {
-        return $sessionContext->getVault()->getData(self::getKey($sessionContext));
+        $vault = $sessionContext->getVault() ?? throw CryptException::error('Session vault is missing');
+
+        return $vault->getData(self::getKey($sessionContext));
     }
 
     private static function getKey(SessionContext $sessionContext): string
@@ -78,16 +81,21 @@ class Session
      * @throws CryptException
      * @throws SPException
      */
-    public static function reKey(SessionContext $sessionContext): void
+    public static function reKey(SessionContext $sessionContext, ?VaultInterface $stagedVault = null): void
     {
         logger(__METHOD__);
 
         $oldSeed = self::getKey($sessionContext);
+        $vault = $stagedVault ?? $sessionContext->getVault() ?? throw CryptException::error('Session vault is missing');
+        $key = $vault->getData($oldSeed);
 
         SessionLifecycleHandler::regenerate();
 
         $newSeed = self::buildSeed(session_id(), (string)$sessionContext->setSidStartTime(time()));
 
-        $sessionContext->setVault($sessionContext->getVault()->reKey($newSeed, $oldSeed));
+        $sessionContext->setVault($vault->reKey($newSeed, $oldSeed));
+        if ($key === '' || !hash_equals($key, self::getSessionKey($sessionContext))) {
+            throw CryptException::error('Session vault could not be re-keyed');
+        }
     }
 }

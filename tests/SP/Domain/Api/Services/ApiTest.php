@@ -665,7 +665,7 @@ class ApiTest extends UnitaryTestCase
     #[TestWith([true])]
     public function testRequireMasterPass(bool $legacyLongToken)
     {
-        $actionId = self::$faker->randomNumber(4);
+        $actionId = AclActionsInterface::ACCOUNT_VIEW;
         $authToken = $legacyLongToken ? str_repeat('x', 72) : self::$faker->password;
         $authTokenHash = password_hash($authToken, PASSWORD_BCRYPT);
 

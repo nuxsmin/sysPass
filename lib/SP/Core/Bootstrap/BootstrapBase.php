@@ -157,14 +157,16 @@ abstract class BootstrapBase implements BootstrapInterface
      * @throws ConfigException
      * @throws InitializationException
      */
-    final protected function initializeCommon(): void
+    final protected function initializeCommon(bool $normalizeAuthHeaders = true): void
     {
         logger(__FUNCTION__);
 
         self::$checkPhpVersion = Environment::checkPhpVersion();
 
         // Initialize authentication variables
-        $this->initAuthVariables();
+        if ($normalizeAuthHeaders) {
+            $this->initAuthVariables();
+        }
 
         // Initialize logging
         $this->initPHPVars();

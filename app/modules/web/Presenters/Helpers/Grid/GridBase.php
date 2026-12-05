@@ -33,7 +33,7 @@ use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\Core\UI\ThemeInterface;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
-use SP\Modules\Web\Html\DataGrid\DataGridData;
+use SP\Modules\Web\Html\DataGrid\DataGridDataInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeader;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridPager;
@@ -122,7 +122,7 @@ abstract class GridBase extends HelperBase implements GridInterface
     abstract protected function getHeader(): DataGridHeader;
 
     /**
-     * @return DataGridData
+     * @return DataGridDataInterface
      */
-    abstract protected function getData(): DataGridData;
+    abstract protected function getData(): DataGridDataInterface;
 }

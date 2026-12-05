@@ -131,7 +131,19 @@ final class Bootstrap extends BootstrapBase
             try {
                 $this->setCors($response);
 
-                $this->initializeCommon();
+                // The authenticating server must supply REMOTE_USER independently of client headers.
+                // Basic auto-login requires a matching PHP_AUTH_USER and its verified PHP_AUTH_PW.
+                $this->initializeCommon(normalizeAuthHeaders: false);
+                $server = $request->server();
+                $principal = (string)$server->get('REMOTE_USER', '');
+                $basicUser = (string)$server->get('PHP_AUTH_USER', '');
+                if ($principal === '' || ($basicUser !== '' && $principal !== $basicUser)) {
+                    $server->set('REMOTE_USER', '');
+                    $server->set('PHP_AUTH_USER', '');
+                    $server->set('PHP_AUTH_PW', '');
+                } elseif ($basicUser === '') {
+                    $server->set('PHP_AUTH_PW', '');
+                }
 
                 $this->module->initialize($controllerClass);
 

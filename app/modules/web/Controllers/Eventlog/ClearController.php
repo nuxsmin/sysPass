@@ -58,6 +58,6 @@ final class ClearController extends ControllerBase
             return ActionResponse::error($e->getMessage());
         }
 
-        return ActionResponse::ok(__u('Event log cleared'));
+        return ActionResponse::ok(__u('Event log cleared. Valid offline TOTP reset receipts are kept.'));
     }
 }

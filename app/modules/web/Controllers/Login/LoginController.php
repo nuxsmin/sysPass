@@ -25,13 +25,16 @@
 namespace SP\Modules\Web\Controllers\Login;
 
 use Exception;
+use SP\Domain\Auth\Dtos\LoginResponseDto;
 use SP\Domain\Auth\Ports\LoginService;
+use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventMessage;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Modules\Web\Controllers\ControllerBase;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
 
@@ -48,7 +51,8 @@ final class LoginController extends ControllerBase
 
     public function __construct(
         WebControllerHelper $webControllerHelper,
-        LoginService $loginService
+        LoginService $loginService,
+        private readonly WebLoginSession $webLoginSession
     ) {
         parent::__construct($webControllerHelper);
 
@@ -64,14 +68,28 @@ final class LoginController extends ControllerBase
         try {
             $from = $this->getSignedUriFromRequest($this->request, $this->configData);
 
-            $loginResponse = $this->loginService->doLogin($from);
+            $loginResponse = $this->loginService->doLogin(
+                $from,
+                fn(int $id, AuthType $provider, callable $loadKey, callable $loadUser, ?UserDto $user = null, ?array $ldapIdentity = null) => $this->webLoginSession->afterPrimary(
+                    $id,
+                    $provider,
+                    $loadKey,
+                    function () use ($loadUser): LoginResponseDto {
+                        $response = $loadUser();
+                        $this->checkForwarded();
+                        $this->eventDispatcher->notify('login.finish', new Event($this));
 
-            $this->checkForwarded();
-
-            $this->eventDispatcher->notify(
-                'login.finish',
-                new Event($this)
+                        return $response;
+                    },
+                    $user,
+                    (bool)($this->request->analyzeString('oldpass') || $this->request->analyzeString('mpass')),
+                    $ldapIdentity,
+                )
             );
+
+            if ($loginResponse->isPending()) {
+                return ActionResponse::ok('', ['url' => $loginResponse->getRedirect()]);
+            }
 
             return ActionResponse::ok(
                 '',

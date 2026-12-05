@@ -166,7 +166,7 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
       const panelId = await panel.getAttribute('id');
       const tabIndex = await panel.getAttribute('data-tab-index');
       expect(tabIndex).toBeTruthy();
-      await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+      await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
       const searchForm = panel.locator('#frmSearchAccount');
       await searchForm.locator('label[for^="search-"]').first().click();
@@ -384,7 +384,7 @@ test('bulk AccountManager delete sends items[] and reconciles a synthetic ERROR 
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
     expect(tabIndex).toBeTruthy();
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
     const searchForm = panel.locator('#frmSearchAccount');
     await searchForm.locator('label[for^="search-"]').first().click();
@@ -526,7 +526,7 @@ for (const outcome of ['OK', 'ERROR', 'WARNING', 'transport'] as const) {
       const panelId = await panel.getAttribute('id');
       const tabIndex = await panel.getAttribute('data-tab-index');
       expect(tabIndex).toBeTruthy();
-      await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+      await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
       const searchForm = panel.locator('#frmSearchAccountHistory');
       await searchForm.locator('label[for^="search-"]').first().click();
@@ -729,7 +729,7 @@ test('bulk AccountHistoryManager delete sends items[] and reconciles a synthetic
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
     expect(tabIndex).toBeTruthy();
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
     const searchForm = panel.locator('#frmSearchAccountHistory');
     await searchForm.locator('label[for^="search-"]').first().click();

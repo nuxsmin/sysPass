@@ -66,10 +66,20 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
     /**
      * @inheritDoc
      */
-    public function loadMasterPass(UserLoginDto $userLoginDto, UserDto $userDto): void
+    public function loadMasterPass(UserLoginDto $userLoginDto, UserDto $userDto, ?callable $defer = null): void
     {
         $masterPass = $this->request->analyzeEncrypted('mpass');
         $oldPass = $this->request->analyzeEncrypted('oldpass');
+        $temporaryGrant = null;
+        if ($defer !== null) {
+            $register = $defer;
+            $defer = function (callable $persist, ?array $wrapper = null) use ($register, &$temporaryGrant): void {
+                $register(function () use ($persist): void {
+                    $persist();
+                    $this->notifyWrapperUpdated();
+                }, $wrapper, $temporaryGrant);
+            };
+        }
 
         if ($masterPass && $oldPass) {
             throw AuthException::info(
@@ -80,25 +90,17 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
         }
 
         if ($masterPass) {
-            if ($this->request->analyzeString('masterpass_type', 'temporary') !== 'master') {
-                $this->loadTemporary($masterPass, $userLoginDto, $userDto->id);
+            if ($this->request->analyzeString('masterpass_type', 'temporary') === 'master') {
+                $this->updateUsingMasterPass($masterPass, $userLoginDto, $userDto, $defer);
             } else {
-                $result = $this->userMasterPassService->updateOnLogin($masterPass, $userLoginDto, $userDto->id);
-                if ($result->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
-                    $this->eventDispatcher->notify(
-                        'login.masterPass',
-                        new Event($this, EventMessage::build()->addDescription(__u('Wrong master password')))
-                    );
-                    $this->addTracking();
-                    throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
+                // Enrollment can carry a verified grant forward without carrying the temporary password.
+                if ($defer !== null) {
+                    $temporaryGrant = $this->temporaryMasterPassService->activeGrant() ?? '';
                 }
-                $this->eventDispatcher->notify(
-                    'login.masterPass',
-                    new Event($this, EventMessage::build()->addDescription(__u('Master password updated')))
-                );
+                $this->loadTemporary($masterPass, $userLoginDto, $userDto, $defer);
             }
         } elseif ($oldPass) {
-            $this->loadUsingOld($oldPass, $userLoginDto, $userDto);
+            $this->loadUsingOld($oldPass, $userLoginDto, $userDto, $defer);
         } else {
             $this->loadCurrent($userLoginDto, $userDto);
         }
@@ -108,8 +110,12 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
      * @throws AuthException
      * @throws ServiceException
      */
-    private function loadTemporary(string $key, UserLoginDto $userLoginDto, int $userId): void
-    {
+    private function loadTemporary(
+        string $key,
+        UserLoginDto $userLoginDto,
+        UserDto $userDto,
+        ?callable $defer
+    ): void {
         try {
             if (!$this->temporaryMasterPassService->checkKey($key)) {
                 $this->eventDispatcher->notify(
@@ -127,39 +133,30 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
                 new Event($this, EventMessage::build()->addDescription(__u('Using temporary password')))
             );
 
-            $userMasterPassDto = $this->userMasterPassService->updateOnLogin(
+            $this->updateUsingMasterPass(
                 $this->temporaryMasterPassService->getUsingKey($key),
                 $userLoginDto,
-                $userId
-            );
-
-            if ($userMasterPassDto->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
-                $this->eventDispatcher->notify(
-                    'login.masterPass',
-                    new Event($this, EventMessage::build()->addDescription(__u('Wrong master password')))
-                );
-
-                $this->addTracking();
-
-                throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
-            }
-
-            $this->eventDispatcher->notify(
-                'login.masterPass',
-                new Event($this, EventMessage::build()->addDescription(__u('Master password updated')))
+                $userDto,
+                $defer
             );
         } catch (NoSuchItemException|CryptException $e) {
             throw ServiceException::error('Internal error', __FUNCTION__, Service::STATUS_INTERNAL_ERROR, $e);
         }
     }
 
-    /**
-     * @throws AuthException
-     * @throws ServiceException
-     */
-    private function loadUsingOld(string $oldPass, UserLoginDto $userLoginDto, UserDto $userDataDto): void
-    {
-        $userMasterPassDto = $this->userMasterPassService->updateFromOldPass($oldPass, $userLoginDto, $userDataDto);
+    private function updateUsingMasterPass(
+        string $masterPass,
+        UserLoginDto $userLoginDto,
+        UserDto $userDto,
+        ?callable $defer
+    ): void {
+        $userMasterPassDto = $this->userMasterPassService->updateOnLogin(
+            $masterPass,
+            $userLoginDto,
+            $userDto->id,
+            $userDto,
+            $defer
+        );
 
         if ($userMasterPassDto->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
             $this->eventDispatcher->notify(
@@ -172,6 +169,46 @@ final class LoginMasterPass extends LoginBase implements LoginMasterPassService
             throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
         }
 
+        if ($defer === null) {
+            $this->notifyWrapperUpdated();
+        }
+    }
+
+    /**
+     * @throws AuthException
+     * @throws ServiceException
+     */
+    private function loadUsingOld(
+        string $oldPass,
+        UserLoginDto $userLoginDto,
+        UserDto $userDataDto,
+        ?callable $defer
+    ): void {
+        $userMasterPassDto = $this->userMasterPassService->updateFromOldPass(
+            $oldPass,
+            $userLoginDto,
+            $userDataDto,
+            $defer
+        );
+
+        if ($userMasterPassDto->getUserMasterPassStatus() !== UserMasterPassStatus::Ok) {
+            $this->eventDispatcher->notify(
+                'login.masterPass',
+                new Event($this, EventMessage::build()->addDescription(__u('Wrong master password')))
+            );
+
+            $this->addTracking();
+
+            throw AuthException::info(__u('Wrong master password'), null, LoginStatus::INVALID_MASTER_PASS->value);
+        }
+
+        if ($defer === null) {
+            $this->notifyWrapperUpdated();
+        }
+    }
+
+    private function notifyWrapperUpdated(): void
+    {
         $this->eventDispatcher->notify(
             'login.masterPass',
             new Event($this, EventMessage::build()->addDescription(__u('Master password updated')))

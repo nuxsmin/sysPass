@@ -25,7 +25,7 @@ Read this workflow for implementations and documentation reviews.
 | Use cases and DTOs | ADR-0003, use-case inventory, use cases and boundary callers |
 | Dependencies and runtime | `README.md`, `composer.json`, lockfile, Docker definitions, CI |
 | Testing and build commands | Testing guides, `package.json`, `scripts/`, PHPUnit configuration, workflows |
-| Routes and rendering | ADR-0006/0007/0011/0012, UI guides and interaction inventory, controllers, templates, JavaScript |
+| Routes and rendering | ADR-0006/0007/0011/0012, [Web UI interaction guidelines](web-ui.md), UI interaction inventory, controllers, templates, JavaScript |
 | Errors and events | ADR-0002, exception codes, boundary adapters, translation catalogs |
 | Persisted classes | ADR-0005, serialized compatibility fixtures and tests |
 | Authorization and secrets | Security guidance, affected entry points, successful and denied-access tests |

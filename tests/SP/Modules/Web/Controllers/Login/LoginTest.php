@@ -30,10 +30,18 @@ use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SessionHandlerInterface;
+use SP\Core\Context\Session;
 use SP\Domain\Auth\Dtos\LoginResponseDto;
+use SP\Domain\Auth\Models\AttributeCollection;
+use SP\Domain\Auth\Ports\LdapActionsService;
+use SP\Domain\Auth\Ports\LdapService;
+use SP\Domain\Auth\Ports\LoginMasterPassService;
 use SP\Domain\Auth\Ports\LoginService;
+use SP\Domain\Auth\Ports\LoginUserService;
 use SP\Domain\Auth\Services\AuthException;
 use SP\Domain\Auth\Services\Login as RealLoginService;
 use SP\Domain\Auth\Services\LoginStatus;
@@ -44,11 +52,16 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
+use SP\Domain\Core\LanguageInterface;
 use SP\Domain\Crypt\Services\Hash;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\Security\Dtos\TrackRequest;
 use SP\Domain\Security\Ports\TrackService;
+use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserPassRecoverService;
+use SP\Domain\User\Ports\UserRepository;
 use SP\Domain\User\Ports\UserService;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
@@ -61,6 +74,122 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 final class LoginTest extends IntegrationTestCase
 {
+    #[Test]
+    #[TestWith(['ldap', true])]
+    #[TestWith(['ldap', false])]
+    #[TestWith(['browser', true])]
+    #[TestWith(['browser', false])]
+    public function authoritativeExternalLoginValidatesExistingOrNewUser(string $provider, bool $exists): void
+    {
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLdapEnabled' => $provider === 'ldap',
+            'isLdapDatabaseEnabled' => false,
+            'isAuthBasicEnabled' => $provider === 'browser',
+            'isAuthBasicAutoLoginEnabled' => $provider === 'browser',
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($configData);
+
+        $storedUser = $exists ? new User([
+            'id' => 123,
+            'login' => 'synthetic-user',
+            'pass' => Hash::hashKey('synthetic-password'),
+        ]) : null;
+        $repository = $this->createMock(UserRepository::class);
+        $repository->expects(self::once())->method('checkExistsByLogin')->with('synthetic-user')->willReturn($exists);
+        $repository->method('getByLogin')->with('synthetic-user')->willReturnCallback(
+            static function () use (&$storedUser): QueryResult {
+                return new QueryResult($storedUser === null ? [] : [$storedUser]);
+            }
+        );
+        $repository->expects($exists ? self::never() : self::once())->method('create')
+            ->willReturnCallback(static function (User $user) use (&$storedUser): QueryResult {
+                self::assertSame('synthetic-user', $user->getLogin());
+                self::assertEmpty($user->getMPass());
+                self::assertEmpty($user->getMKey());
+                $storedUser = $user->mutate(['id' => 123]);
+
+                return new QueryResult(null, 1, 123);
+            });
+        $repository->expects($exists && $provider === 'ldap' ? self::once() : self::never())
+            ->method('updateOnLogin')
+            ->willReturnCallback(static function (User $user) use (&$storedUser): int {
+                self::assertSame(123, $user->getId());
+                $storedUser = $user;
+
+                return 1;
+            });
+        $track = $this->createStub(TrackService::class);
+        $track->method('buildTrackRequest')->willReturnCallback(static fn(string $src) => new TrackRequest(time(), $src, '127.0.0.1'));
+        $track->method('checkTracking')->willReturn(false);
+        $loginUser = $this->createMock(LoginUserService::class);
+        $loginUser->expects(self::once())->method('checkUser')->willReturnCallback(static function (UserDto $user): never {
+            self::assertSame(123, $user->id);
+            self::assertSame('synthetic-user', $user->login);
+            throw AuthException::info('User disabled', null, LoginStatus::USER_DISABLED->value);
+        });
+        $definitions = [
+            ConfigFileService::class => $configFile,
+            UserRepository::class => $repository,
+            TrackService::class => $track,
+            LoginUserService::class => $loginUser,
+        ];
+
+        if ($provider === 'ldap') {
+            $actions = $this->createStub(LdapActionsService::class);
+            $actions->method('getAttributes')->willReturn(new AttributeCollection([
+                'dn' => 'uid=synthetic-user,dc=example,dc=test', 'fullname' => 'Synthetic User',
+                'mail' => 'synthetic@example.test', 'expire' => 0, 'group' => [],
+            ]));
+            $ldap = $this->createMock(LdapService::class);
+            $ldap->expects(self::exactly(2))->method('connect');
+            $ldap->method('getServer')->willReturn('ldap.example.test');
+            $ldap->method('getUserDnFilter')->willReturn('synthetic-filter');
+            $ldap->method('actions')->willReturn($actions);
+            $ldap->method('isUserInGroup')->willReturn(true);
+            $definitions[LdapService::class] = $ldap;
+        }
+
+        $result = $this->dispatchRoute(
+            'post',
+            'login/login',
+            [],
+            $provider === 'browser' ? ['user' => '', 'pass' => ''] : ['user' => 'synthetic-user', 'pass' => 'synthetic-password'],
+            $definitions,
+            $provider === 'browser' ? [
+                'REMOTE_USER' => 'synthetic-user',
+                'PHP_AUTH_USER' => 'synthetic-user',
+                'PHP_AUTH_PW' => 'synthetic-password',
+            ] : []
+        );
+        self::assertSame(200, $result['code'], $result['body']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $json['status']);
+        self::assertSame('User disabled', $json['description']);
+    }
+
+    #[Test]
+    public function browserAutoLoginRejectsBasicCredentialsWithoutTrustedPrincipal(): void
+    {
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isAuthBasicEnabled' => true, 'isAuthBasicAutoLoginEnabled' => true,
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($configData);
+        $track = $this->createMock(TrackService::class);
+        $track->method('buildTrackRequest')->willReturnCallback(static fn(string $src) => new TrackRequest(time(), $src, '127.0.0.1'));
+        $track->expects(self::once())->method('add')->willReturn(1);
+        $users = $this->createMock(UserService::class);
+        $users->expects(self::never())->method('checkExistsByLogin');
+        $result = $this->dispatchRoute('post', 'login/login', [], ['user' => '', 'pass' => ''],
+            [ConfigFileService::class => $configFile, TrackService::class => $track, UserService::class => $users],
+            ['REMOTE_USER' => '', 'PHP_AUTH_USER' => 'synthetic-user', 'PHP_AUTH_PW' => 'synthetic-password']);
+        self::assertSame(200, $result['code']);
+        $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $json['status']);
+        self::assertSame('Wrong login', $json['description']);
+    }
+
     #[Test]
     #[RunInSeparateProcess]
     #[BodyChecker('outputCheckerIndex')]
@@ -107,10 +236,16 @@ final class LoginTest extends IntegrationTestCase
 
     #[Test]
     #[RunInSeparateProcess]
-    #[BodyChecker('outputCheckerLogout')]
     public function logout(): void
     {
-        $this->runRoute('get', 'login/logout');
+        $result = $this->dispatchRoute('get', 'login/logout');
+
+        self::assertSame(302, $result['code']);
+        self::assertSame(
+            'index.php?r=login&loggedOut=1',
+            $result['headers']['Location'] ?? $result['headers']['location'] ?? null
+        );
+        self::assertSame('', $result['body']);
     }
 
     #[Test]
@@ -166,6 +301,69 @@ final class LoginTest extends IntegrationTestCase
         $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $json['status']);
         self::assertSame('Wrong login', $json['description']);
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function wrapperConflictReturnsTranslatedLoginError(): void
+    {
+        if (setlocale(LC_ALL, 'es_ES.UTF-8', 'es_ES.utf8') === false) {
+            self::markTestSkipped('Spanish locale is not installed');
+        }
+        putenv('LANGUAGE=es_ES');
+        $key = 'User master password changed during login';
+        $translation = 'La contraseña maestra del usuario cambió durante el inicio de sesión.';
+        $root = sys_get_temp_dir() . '/syspass-wrapper-locale-' . bin2hex(random_bytes(8));
+        $directory = $root . '/es_ES/LC_MESSAGES';
+        self::assertTrue(mkdir($directory, 0700, true));
+        $catalog = $directory . '/wrapper-test.mo';
+        try {
+            // GNU gettext catalog with one key and one translation.
+            $header = pack('V7', 0x950412de, 0, 1, 28, 36, 0, 0);
+            $tables = pack('V4', strlen($key), 44, strlen($translation), 45 + strlen($key));
+            self::assertNotFalse(file_put_contents($catalog, $header . $tables . $key . "\0" . $translation . "\0"));
+            bindtextdomain('wrapper-test', $root);
+            bind_textdomain_codeset('wrapper-test', 'UTF-8');
+            textdomain('wrapper-test');
+            self::assertSame($translation, \SP\__($key));
+
+            $user = UserDataGenerator::factory()->buildUserData()->mutate([
+                'id' => 42,
+                'login' => 'synthetic_user',
+                'pass' => Hash::hashKey('synthetic-password'),
+                'isMigrate' => false,
+                'isDisabled' => false,
+                'isChangePass' => false,
+            ]);
+            $users = $this->createStub(UserService::class);
+            $users->method('getByLogin')->with('synthetic_user')->willReturn($user);
+            $masterPass = $this->createMock(LoginMasterPassService::class);
+            $masterPass->expects(self::once())->method('loadMasterPass')
+                ->willThrowException(UserMasterPassException::wrapperConflict());
+
+            $result = $this->dispatchRoute(
+                'post',
+                'login/login',
+                [],
+                ['user' => 'synthetic_user', 'pass' => 'synthetic-password'],
+                [
+                    Context::class => new Session(),
+                    SessionHandlerInterface::class => null,
+                    UserService::class => $users,
+                    LoginMasterPassService::class => $masterPass,
+                    LanguageInterface::class => $this->createStub(LanguageInterface::class),
+                ],
+            );
+
+            $json = json_decode($result['body'], true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('ERROR', $json['status']);
+            self::assertSame($translation, $json['description']);
+        } finally {
+            unlink($catalog);
+            rmdir($directory);
+            rmdir($root . '/es_ES');
+            rmdir($root);
+        }
     }
 
     #[Test]
@@ -531,14 +729,6 @@ final class LoginTest extends IntegrationTestCase
         self::assertSame('Wrong login', $json['description']);
     }
 
-    private function outputCheckerLogout(string $output): void
-    {
-        $crawler = new Crawler($output);
-
-        self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]'));
-        self::assertCount(1, $crawler->filterXPath('//div[@id="box-pub-noheader"]//div[contains(@class, "sp-auth-brand")]//img[contains(@src, "syspass-stacked-primary.svg")]'));
-    }
-
     /**
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
@@ -551,7 +741,14 @@ final class LoginTest extends IntegrationTestCase
         array $definitions = []
     ): void {
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest($method, 'index.php', ['r' => $route] + $paramsGet, $paramsPost),
+            IntegrationTestCase::buildRequest(
+                $method,
+                'index.php',
+                ['r' => $route] + $paramsGet,
+                $paramsPost,
+                [],
+                ['REMOTE_ADDR' => '127.0.0.1']
+            ),
             $definitions
         );
 
@@ -583,6 +780,7 @@ final class LoginTest extends IntegrationTestCase
         $session->setUserData($this->getUserDataDto()->mutate(['login' => 'alice', 'isAdminApp' => true]));
         $session->setUserProfile($this->getUserProfile());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setAppStatus('active');
         $session->setLastActivity(time());
         $session->setVault(\SP\Domain\Core\Crypt\Vault::factory(new \SP\Domain\Core\Crypt\Crypt())->saveData('secret-mk', 'seed'));
@@ -638,6 +836,7 @@ final class LoginTest extends IntegrationTestCase
         $session->setUserData($this->getUserDataDto()->mutate(['login' => 'admin', 'isAdminApp' => true]));
         $session->setUserProfile($this->getUserProfile());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setAppStatus('active');
         $session->setLastActivity(time());
 
@@ -694,6 +893,7 @@ final class LoginTest extends IntegrationTestCase
         $session->setUserData($this->getUserDataDto()->mutate(['login' => 'alice', 'isAdminApp' => true]));
         $session->setUserProfile($this->getUserProfile());
         $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
         $session->setAppStatus('active');
         $session->setLastActivity(time());
 

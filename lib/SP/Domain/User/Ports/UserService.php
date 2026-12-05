@@ -134,14 +134,15 @@ interface UserService
     public function search(ItemSearchDto $searchData): QueryResult;
 
     /**
-     * Updates an item
+     * Updates a User, checking the supplied actor's current authority with the write.
      *
      * @throws ConstraintException
      * @throws QueryException
      * @throws DuplicatedItemException
      * @throws ServiceException
+     * @throws \SP\Domain\User\Exceptions\UserUpdateException
      */
-    public function update(UserModel $user): void;
+    public function update(UserModel $user, bool $detailsOnly = false, ?int $actorId = null): void;
 
     /**
      * Updates a user's pass
@@ -162,7 +163,7 @@ interface UserService
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateOnLogin(UserLoginRequest $userLoginRequest): int;
+    public function updateOnLogin(UserLoginRequest $userLoginRequest, ?int $userId = null): int;
 
     /**
      * Get all items from the service's repository

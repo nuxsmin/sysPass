@@ -9,6 +9,7 @@
 
 use SP\Domain\Common\Providers\Html;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
+use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 if (!isset($data)) {
@@ -16,6 +17,7 @@ if (!isset($data)) {
 }
 
 $dataGridData = $data->getData();
+$rowAdditionTemplates = $data->getRowAdditionTemplates();
 ?>
 
 <!-- Rows -->
@@ -24,6 +26,7 @@ if ($dataGridData->getDataCount() > 0):
     $numFields = count($data->getData()->getDataRowSources());
     foreach ($dataGridData->getData() as $dataIndex => $dataItem):
         $itemId = $dataItem->{$dataGridData->getDataRowSourceId()};
+        $rowAdditions = $dataGridData->getRowAdditions($itemId);
         ?>
         <tr data-item-id="<?php echo $itemId; ?>">
             <?php
@@ -78,6 +81,17 @@ if ($dataGridData->getDataCount() > 0):
             endif; ?>
 
             <?php
+            $slot = DataGridInterface::ROW_SLOT_STATUS;
+            if (isset($rowAdditionTemplates[$slot])): ?>
+                <td class="cell-data cell-status">
+                    <?php if (isset($rowAdditions[$slot])) {
+                        $rowAddition = $rowAdditions[$slot];
+                        include $rowAdditionTemplates[$slot];
+                    } ?>
+                </td>
+            <?php endif; ?>
+
+            <?php
             if ($data->getDataActionsCount() > 0): ?>
                 <td class="cell-actions">
                     <div>
@@ -125,6 +139,12 @@ if ($dataGridData->getDataCount() > 0):
                             endif; ?>
                         <?php
                         endforeach; ?>
+                        <?php
+                        $slot = DataGridInterface::ROW_SLOT_ACTIONS;
+                        if (isset($rowAdditions[$slot], $rowAdditionTemplates[$slot])) {
+                            $rowAddition = $rowAdditions[$slot];
+                            include $rowAdditionTemplates[$slot];
+                        } ?>
                     </div>
                 </td>
             <?php

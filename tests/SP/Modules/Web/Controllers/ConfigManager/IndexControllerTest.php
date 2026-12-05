@@ -29,9 +29,12 @@ namespace Controllers\ConfigManager;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\ProfileData;
 use SP\Modules\Web\Presenters\ConfigManagerPresenter;
 use SP\Tests\BodyChecker;
@@ -72,11 +75,96 @@ class IndexControllerTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerIndex')]
     public function index()
     {
+        $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configManager/index'])
         );
 
         IntegrationTestCase::runApp($container);
+    }
+
+    #[Test]
+    public function mandatoryTotpSwitchIsDisabledForNonAdminHttpOrMissingEnrollment(): void
+    {
+        // Non-admin over HTTPS sees disabled switch without hidden totp_policy_present
+        $nonAdminContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'], [], [], ['HTTPS' => 'on'])
+        );
+        $nonAdminHtml = $nonAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
+        $nonAdminCrawler = new Crawler($nonAdminHtml);
+        $nonAdminSwitch = $nonAdminCrawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
+        self::assertCount(1, $nonAdminSwitch);
+        self::assertNotNull($nonAdminSwitch->attr('disabled'));
+        self::assertCount(0, $nonAdminCrawler->filterXPath('//input[@name="totp_policy_present"]'));
+
+        // Admin over HTTP sees disabled switch without hidden totp_policy_present
+        $adminContext = self::createStub(\SP\Domain\Core\Context\SessionContext::class);
+        $adminContext->method('isLoggedIn')->willReturn(true);
+        $adminContext->method('getAuthCompleted')->willReturn(true);
+        $adminContext->method('getUserData')->willReturn($this->getUserDataDto()->mutate(['id' => 1, 'isAdminApp' => true]));
+        $adminContext->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $httpAdminContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [\SP\Domain\Core\Context\Context::class => $adminContext]
+        );
+        $httpAdminHtml = $httpAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
+        $httpAdminCrawler = new Crawler($httpAdminHtml);
+        $httpAdminSwitch = $httpAdminCrawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
+        self::assertCount(1, $httpAdminSwitch);
+        self::assertNotNull($httpAdminSwitch->attr('disabled'));
+        self::assertCount(0, $httpAdminCrawler->filterXPath('//input[@name="totp_policy_present"]'));
+
+        // An unenrolled administrator sees setup guidance and submits no policy field.
+        $httpsAdminContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'], [], [], ['HTTPS' => 'on']),
+            [\SP\Domain\Core\Context\Context::class => $adminContext]
+        );
+        $httpsAdminHtml = $httpsAdminContainer->get(ConfigManagerPresenter::class)->getGeneral()->render();
+        $httpsAdminCrawler = new Crawler($httpsAdminHtml);
+        $httpsAdminSwitch = $httpsAdminCrawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
+        self::assertCount(1, $httpsAdminSwitch);
+        self::assertNotNull($httpsAdminSwitch->attr('disabled'));
+        self::assertCount(0, $httpsAdminCrawler->filterXPath('//input[@name="totp_policy_present"]'));
+        self::assertStringContainsString('Set up your own authenticator', $httpsAdminHtml);
+    }
+
+    #[Test]
+    #[TestWith(['active', true])]
+    #[TestWith(['reset-pending', false])]
+    #[TestWith(['unreadable', false])]
+    public function mandatoryTotpSwitchRequiresUsableEnrollment(string $state, bool $enabled): void
+    {
+        $adminContext = self::createStub(\SP\Domain\Core\Context\SessionContext::class);
+        $adminContext->method('getUserData')->willReturn($this->getUserDataDto()->mutate(['id' => 1, 'isAdminApp' => true]));
+        $adminContext->method('getUserProfile')->willReturn($this->getUserProfile());
+        $recovery = self::createStub(TotpRecoveryService::class);
+        $recovery->method('hasEnrollment')->willReturn(true);
+        $recovery->method('resetMarker')->willReturn($state === 'reset-pending' ? 'marker' : null);
+        $activeEnrollment = $recovery->method('hasActiveEnrollment');
+        if ($state === 'unreadable') {
+            $activeEnrollment->willThrowException(SPException::error('Synthetic unreadable enrollment'));
+        } else {
+            $activeEnrollment->willReturn(true);
+        }
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'], [], [], ['HTTPS' => 'on']),
+            [
+                \SP\Domain\Core\Context\Context::class => $adminContext,
+                TotpRecoveryService::class => $recovery,
+            ],
+        );
+        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getGeneral()->render());
+
+        $switch = $crawler->filterXPath('//input[@id="totp_mandatory_enabled"]');
+        self::assertSame($enabled, $switch->attr('disabled') === null);
+        $labelId = $switch->attr('aria-labelledby');
+        $descriptionId = $switch->attr('aria-describedby');
+        self::assertNotEmpty($labelId);
+        self::assertNotEmpty($descriptionId);
+        self::assertSame('Require two-factor authentication for all users', $crawler->filterXPath("//*[@id='$labelId']")->text());
+        self::assertNotEmpty($crawler->filterXPath("//*[@id='$descriptionId']")->text());
+        self::assertCount($enabled ? 1 : 0, $crawler->filterXPath('//input[@name="totp_policy_present"]'));
     }
 
     protected function getUserProfile(): ProfileData
@@ -100,11 +188,11 @@ class IndexControllerTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
 
-        $tabs = $crawler->filterXPath('//div[starts-with(@id, \'tabs-\')]');
+        $tabs = $crawler->filterXPath('//div[@data-tab-set]/div[@role="tabpanel"]');
 
         self::assertCount(9, $tabs);
 
-        $forms = $crawler->filterXPath('//div[starts-with(@id, \'tabs-\')]//form')->extract(['id']);
+        $forms = $tabs->filterXPath('.//form')->extract(['id']);
 
         self::assertCount(8, $forms);
 

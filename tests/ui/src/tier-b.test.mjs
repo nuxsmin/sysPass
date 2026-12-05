@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -15,7 +17,6 @@ const TIER_B_INDEXES = [
   ['configManager/index', 'configManager.spec.ts'],
   ['notification/index', 'notification.spec.ts'],
   ['userSettingsManager/index', 'userSettingsManager.spec.ts'],
-  ['plugin/index', 'plugin.spec.ts'],
 ];
 
 function makeDetector() {

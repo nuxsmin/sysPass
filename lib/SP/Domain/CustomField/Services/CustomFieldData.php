@@ -123,6 +123,24 @@ final class CustomFieldData extends Service implements CustomFieldDataService
         }
     }
 
+    public function saveValuesForItem(int $itemId, int $moduleId, array $values): void
+    {
+        foreach ($values as $id => $value) {
+            $field = new CustomFieldDataModel([
+                'itemId' => $itemId,
+                'moduleId' => $moduleId,
+                'definitionId' => $id,
+                'data' => $value,
+            ]);
+
+            if (empty($field->getData())) {
+                $this->deleteByDefinition($itemId, $moduleId, (int)$id);
+            } else {
+                $this->updateOrCreate($field);
+            }
+        }
+    }
+
     /**
      * Creates an item
      *

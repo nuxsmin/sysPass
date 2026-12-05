@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -35,9 +35,21 @@ use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Html\Ports\CssMinifyService;
 use SP\Domain\Html\Ports\JsMinifyService;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
+use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
+use Psr\Container\ContainerInterface;
+use SP\Domain\Auth\Ports\LdapAuthService;
+use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Infrastructure\File\FileCache;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
+use SP\Modules\Web\Controllers\Login\LocalTotpChallenge;
+use SP\Modules\Web\Controllers\Login\LogoutController;
+use SP\Modules\Web\Controllers\Login\PendingLoginPolicy;
+use SP\Modules\Web\Controllers\Login\RecoveryPendingLoginPolicy;
+use SP\Modules\Web\Controllers\Login\TotpManagementOptions;
+use SP\Modules\Web\Controllers\Login\WebLoginSession;
+use SP\Modules\Web\Controllers\Login\WebTotpRecovery;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountHistoryHelper;
 use SP\Modules\Web\Presenters\Helpers\Account\AccountSearchData;
 use SP\Modules\Web\Controllers\Resource\CssController;
@@ -56,7 +68,8 @@ return [
                    ]),
     BootstrapInterface::class => autowire(Bootstrap::class),
     ModuleInterface::class => autowire(Init::class)
-        ->constructorParameter('sessionHandler', get(SessionHandlerInterface::class)),
+        ->constructorParameter('sessionHandler', get(SessionHandlerInterface::class))
+        ->constructorParameter('totpRecoveryEnabled', get('webTotpRecoveryEnabled')),
     CssController::class => autowire(
         CssController::class
     )->constructorParameter('minify', get(CssMinifyService::class)),
@@ -69,6 +82,31 @@ return [
         }
     ),
     SessionContext::class => get(Context::class),
+    // Security-sensitive feature gate (ADR-0013 / #2167): enabled on this branch; requires maintainer security review before merge.
+    'webTotpRecoveryEnabled' => true,
+    'totpLdapEligibility' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
+        $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
+    LocalTotpChallenge::class => autowire()->constructorParameter('ldap', get('totpLdapEligibility')),
+    'sessionTotpHandoff' => autowire(LocalTotpChallenge::class)
+        ->constructorParameter('store', null)
+        ->constructorParameter('ldap', get('totpLdapEligibility')),
+    'uatLocalTotpChallenge' => get('sessionTotpHandoff'),
+    PendingLoginPolicy::class => autowire(RecoveryPendingLoginPolicy::class)
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
+    TotpManagementOptions::class => autowire()
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
+    WebTotpRecovery::class => autowire()
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled'))
+        ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
+    LogoutController::class => autowire()
+        ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
+    WebLoginSession::class => autowire(WebLoginSession::class)
+        ->constructorParameter('policy', get(PendingLoginPolicy::class))
+        ->constructorParameter('totpRecoveryEnabled', get('webTotpRecoveryEnabled'))
+        ->constructorParameter('totpState', get(WebTotpRecoveryRepository::class))
+        ->constructorParameter('totpPolicy', get(TotpPolicyRepository::class))
+        ->constructorParameter('csrf', get(CsrfHandler::class))
+        ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
     CsrfHandler::class => autowire(Csrf::class)
         ->constructorParameter('context', get(Context::class)),
     AccountHistoryHelper::class => autowire(AccountHistoryHelper::class)

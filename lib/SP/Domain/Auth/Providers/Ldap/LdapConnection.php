@@ -93,7 +93,7 @@ final class LdapConnection implements LdapConnectionHandler
             throw LdapException::error(
                 __u('LDAP connection error'),
                 $this->ldap->getLastError(),
-                $this->ldap->getLastErrorCode()
+                $e->getCode() !== 0 ? $e->getCode() : $this->ldap->getLastErrorCode()
             );
         }
     }
@@ -108,10 +108,17 @@ final class LdapConnection implements LdapConnectionHandler
         }
 
         try {
+            $server = $ldapParams->getServer();
+            $schemeEnd = strpos($server, '://');
+            if ($schemeEnd !== false) {
+                $server = strtolower(substr($server, 0, $schemeEnd)) . substr($server, $schemeEnd)
+                    . ':' . $ldapParams->getPort();
+            }
             $this->ldap->setOptions(
                 [
-                    'host' => $ldapParams->getPort(),
+                    'host' => $server,
                     'port' => $ldapParams->getPort(),
+                    'baseDn' => $ldapParams->getSearchBase(),
                     'useStartTls' => $ldapParams->isTlsEnabled(),
                     'username' => $ldapParams->getBindDn(),
                     'password' => $ldapParams->getBindPass(),

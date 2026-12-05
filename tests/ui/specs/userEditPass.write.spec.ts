@@ -19,7 +19,7 @@ test('temporary password is displayed once and does not reappear in settings', a
     await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.configManager);
     const form = page.locator('#frmTempMasterPass');
     const panelId = await form.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]').getAttribute('id');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const responsePromise = page.waitForResponse((response) =>
       response.request().method() === 'POST' && parseActionRoute(response.url()) === 'configEncryption/saveTemp');
     await page.locator('button[form="frmTempMasterPass"]').click();
@@ -134,7 +134,7 @@ test('admin user password save changes a disposable user password and closes the
     const grid = page.locator('#data-table-tblUsers');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
     const row = grid.locator('tr', { hasText: disposableLogin });
     await expect(row).toHaveCount(1);
@@ -398,7 +398,7 @@ for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
       const grid = page.locator('#data-table-tblUsers');
       const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
       const panelId = await panel.getAttribute('id');
-      await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+      await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
       const control = grid.locator(
         `tr[data-item-id="${id}"] [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`,

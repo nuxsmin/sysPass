@@ -43,6 +43,7 @@ use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Crypt\Services\MasterPass;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
 use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Modules\Cli\Init;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -86,7 +87,7 @@ final class CliDatabaseAuditFlowTest extends CliTestCase
         );
         $service = new MasterPass($config, self::$dic->get(EventDispatcherInterface::class), self::$dic->get(Context::class),
             $configService, $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class),
-            $repository, $this->createStub(MasterPasswordStorageGuard::class));
+            $repository, $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class));
         self::$dic->set(ConfigService::class, $configService);
         self::$dic->set(MasterPassService::class, $service);
         self::$dic->set(AccountService::class, $this->createStub(AccountService::class));

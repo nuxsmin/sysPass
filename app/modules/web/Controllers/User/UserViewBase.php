@@ -31,6 +31,7 @@ use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserProfileService;
@@ -84,6 +85,11 @@ abstract class UserViewBase extends ControllerBase
         return $userId
             ? $this->getUserUseCase->execute(new GetUserCommand($userId))->model
             : new User();
+    }
+
+    protected function getUserProfile(?int $profileId): ?ProfileData
+    {
+        return $profileId === null ? null : $this->userProfileService->getById($profileId)->hydrate(ProfileData::class);
     }
 
     /**

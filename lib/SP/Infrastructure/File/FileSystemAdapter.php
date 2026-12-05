@@ -57,4 +57,9 @@ final class FileSystemAdapter implements FileSystemService
     {
         FileSystem::deleteByPattern($path, ...$patterns);
     }
+
+    public function move(string $source, string $destination): bool
+    {
+        return @rename($source, $destination);
+    }
 }
