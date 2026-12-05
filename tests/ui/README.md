@@ -123,6 +123,13 @@ duplicate-login case verifies the returned error, retained form values, and
 unchanged results from independent user searches.
 Set `SP_UI_SPECS=userCreate.write.spec.ts` to run this spec alone.
 
+The New Group rejection case selects a member and adds a duplicate member
+field to the test form before clicking the rendered Save button. It verifies
+the server error and uses independent group search and edit requests to
+confirm that the group list and the synthetic control group's membership
+are unchanged. Set `SP_UI_SPECS=userGroupCreate.write.spec.ts` to run this
+spec alone.
+
 The Account Manager bulk-edit spec selects two synthetic accounts and checks
 that opening the form sends both IDs and renders the returned form. On submit,
 it checks the success toast and active-tab refresh, then independently reads

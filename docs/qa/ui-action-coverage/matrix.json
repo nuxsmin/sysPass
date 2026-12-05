@@ -5254,10 +5254,10 @@
     {
       "id": "UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE",
       "interaction_id": "UI-ADM-ACCESS-SAVE",
-      "trigger": "`#data-table-tblUsers [data-onclick=\"appMgmt/show\"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile`",
+      "trigger": "New Group control in the Groups tab, then the Save button for `#frmGroups`",
       "event": "submit",
-      "context": "Create or edit a user, group or profile",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Create a group through Users and Accesses",
+      "handler": "`appMgmt.show`, then `appMgmt.save` delegates to `tabs.save`",
       "backend_action_ids": [
         "ACT-POST-USERGROUP-SAVECREATE"
       ],
@@ -5268,10 +5268,13 @@
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`USER_*` 701-707, `USERGROUP_*`, `USERPROFILE_*`; admin app",
-      "request_sequence": null,
+      "preconditions": "Active session with `GROUP_CREATE`",
+      "request_sequence": [
+        "GET userGroup/create",
+        "POST userGroup/saveCreate"
+      ],
       "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "failure": "Rendered New Group Save submits duplicate member IDs and receives HTTP 200 with a JSON Integrity constraint error. The error toast appears and the same form retains its values without a success toast or manager refresh. Independent authorized reads confirm the existing group list and control group membership are unchanged, and the proposed group is absent.",
       "cancellation": null
     },
     {
@@ -22680,7 +22683,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE",
       "backend_action_id": "ACT-POST-USERGROUP-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Rendered New Group Save submits duplicate member IDs and receives HTTP 200 with a JSON Integrity constraint error. The error toast appears and the same form retains its values without a success toast or manager refresh. Independent authorized reads confirm the existing group list and control group membership are unchanged, and the proposed group is absent.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -44789,17 +44792,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING-3",
+        "EV-USERGROUP-SAVECREATE-BROWSER-REJECTION-REVIEWED",
+        "EV-USERGROUP-SAVECREATE-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "71cae346d510354acaaf6febb0bd00d5b59ee4c1"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -63886,6 +63892,23 @@
         "REQ-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "case": "New Group Save rejects duplicate member IDs and preserves groups and memberships",
+      "layer": "browser_wiring",
+      "assertions": "The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name.",
+      "mocking": "No request interception. The test form adds a duplicate member field; requests and responses use the live Web app and disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only userGroupCreate.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -130220,6 +130243,42 @@
       "case_titles": [
         "userGroupSaveCreateFailsOnDuplicateUserIdsAndNonNumericUserIds"
       ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-BROWSER-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "71cae346d510354acaaf6febb0bd00d5b59ee4c1",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "run_id": null,
+      "detail": "The fixture administrator opens the rendered New Group control and selects a member. Since Selectize keeps selections unique, the test appends one hidden duplicate users[] field before clicking the rendered Save button for #frmGroups. Assert one POST with both copies of the member ID and the real HTTP 200 ERROR envelope with Integrity constraint and a duplicate-membership detail. Assert the returned error toast, retained form values, and no success toast or Access Manager refresh. Independent authorized userGroup/search and userGroup/edit requests verify the same group list and synthetic control group membership, and no group with the rejected name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "71cae346d510354acaaf6febb0bd00d5b59ee4c1",
+      "test_id": "TEST-USERGROUPCREATE-WRITE-SPEC-TS-DUPLICATE-MEMBER-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userGroupCreate.write.spec.ts",
+        "line": 48
+      },
+      "run_id": "RUN-UI-WRITE-USERGROUP-SAVECREATE-REJECTION",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Group Save rejects duplicate member IDs and preserves groups and memberships"
+      ]
     }
   ],
   "gaps": [
@@ -135660,16 +135719,6 @@
       ],
       "category": "add_ui_wiring_test",
       "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for userGroup/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -144502,6 +144551,44 @@
       "notes": "4 tests, 35 assertions and 3 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the successful creation DB regression, stub-backed Group Create HTTP response, and DB membership rollback regression. MariaDB 10.3 ran with fresh synthetic fixtures and no host port mapping. The run-owned database container was removed. The run exercised the base commit plus the uncommitted rejection assertions.",
       "artifact": null,
       "commit": "7c7142995c9e9c3f3721d997bfba6231e9e3ebc8"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-SAVECREATE-REJECTION-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The test timed out before submission because the rendered Save button has no explicit type attribute. The rerun locates the button by its frmGroups form association.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.npPN3m-20261205T154147Z/run-summary.json",
+      "commit": "71cae346d510354acaaf6febb0bd00d5b59ee4c1",
+      "external_run_id": "sp-ui-smoke.npPN3m-20261205T154147Z",
+      "artifact_sha256": "0a53d0572b3f47f347aab7124c0a7b051579784d6c5ce4732b001405d9ba8bd6",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.npPN3m-20261205T154147Z/junit.xml",
+      "case_artifact_sha256": "1abdd3c77bf9ff2161059c071129bd8621785e29f79eb0fb95f21a2ef5e58072"
+    },
+    {
+      "id": "RUN-UI-WRITE-USERGROUP-SAVECREATE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userGroupCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The single Chromium case passed on its first attempt and all 357 harness checks passed. The reporting-only subset used disposable synthetic fixtures and the base commit plus working-tree changes. TypeScript also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Fw1Wcy-20261205T154325Z/run-summary.json",
+      "commit": "71cae346d510354acaaf6febb0bd00d5b59ee4c1",
+      "external_run_id": "sp-ui-smoke.Fw1Wcy-20261205T154325Z",
+      "artifact_sha256": "ea36a764ab39e6a77839c8f004f38a565e0fc23e21c6f59cbf8a0b89ae468219",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Fw1Wcy-20261205T154325Z/junit.xml",
+      "case_artifact_sha256": "6ce8e52398ef187b6575262d1e11f18684d336b4e928ff5b758905a6877b1d05"
     }
   ],
   "unmapped_routes": [
