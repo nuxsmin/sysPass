@@ -834,6 +834,66 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue($eventsBefore === $readEvents(), 'Duplicate login rejection must preserve the audit log');
     }
 
+    #[Test]
+    public function userGroupSaveCreatePersistsGroupMembershipsAndAuditEvent(): void
+    {
+        $this->configOverrides = ['isLogEnabled' => true, 'getLogEvents' => ['create.']];
+        $pdo = getDbHandler()->getConnection();
+        $readGroups = static fn(): array => $pdo->query('SELECT * FROM UserGroup ORDER BY id')
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $readMemberships = static fn(): array => $pdo->query(
+            'SELECT userGroupId, userId FROM UserToUserGroup ORDER BY userGroupId, userId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.userGroup' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $groupsBefore = $readGroups();
+        $membershipsBefore = $readMemberships();
+        $eventsBefore = $readEvents();
+
+        $name = 'Synthetic Created Group';
+        $description = 'Description for the synthetic group';
+        $result = $this->dispatch(
+            'post',
+            'userGroup/saveCreate',
+            [],
+            ['name' => $name, 'description' => $description, 'users' => ['1', '3']],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Group added', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        $groupsAfter = $readGroups();
+        self::assertCount(count($groupsBefore) + 1, $groupsAfter);
+        $group = array_pop($groupsAfter);
+        self::assertSame($groupsBefore, $groupsAfter);
+        self::assertSame($name, $group['name']);
+        self::assertSame($description, $group['description']);
+        $groupId = (int)$group['id'];
+        self::assertGreaterThan(0, $groupId);
+
+        $membershipsAfter = $readMemberships();
+        self::assertCount(count($membershipsBefore) + 2, $membershipsAfter);
+        self::assertSame($membershipsBefore, array_slice($membershipsAfter, 0, count($membershipsBefore)));
+        $newMemberships = array_slice($membershipsAfter, count($membershipsBefore));
+        self::assertSame([$groupId, $groupId], array_map('intval', array_column($newMemberships, 'userGroupId')));
+        self::assertSame([1, 3], array_map('intval', array_column($newMemberships, 'userId')));
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        $event = array_pop($eventsAfter);
+        self::assertSame($eventsBefore, $eventsAfter);
+        self::assertSame('create.userGroup', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Group added' . PHP_EOL . 'Name: ' . $name, $event['description']);
+    }
+
     protected function getConfigData(): array
     {
         return array_merge(parent::getConfigData(), $this->configOverrides);

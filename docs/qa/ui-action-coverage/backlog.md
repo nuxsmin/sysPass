@@ -188,19 +188,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence for userGroup/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. The action or invoked use case emits create.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE
-- Traceability — REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/saveCreate. No independent database read verifies the required persistence for this action in the identified cases. The action or invoked use case emits create.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for userGroup/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
@@ -3498,18 +3485,18 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection, success for userGroup/saveCreate
+### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for userGroup/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
 
-Literal POST request reaches userGroup/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 243) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short.
+Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE
-- Traceability — REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP, REQ-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php
+- Traceability — REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP
+- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Literal POST request reaches userGroup/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 243) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for userGroup/saveEdit
 

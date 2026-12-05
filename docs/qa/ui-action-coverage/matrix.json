@@ -15930,7 +15930,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USERGROUP-SAVECREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 and an exact JSON envelope with status OK, description Group added and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15960,7 +15960,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USERGROUP-SAVECREATE",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "One new group row and one membership row per submitted member ID persist. Existing group and membership rows are unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15982,7 +15982,7 @@
       "category": "audit",
       "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for create.userGroup.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "The CreateUserGroupUseCase emits create.userGroup after the group and memberships are saved."
     },
     {
       "id": "SCN-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS",
@@ -31727,18 +31727,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPTEST-PHP-SAVECREATE"
+        "TEST-USERGROUPTEST-PHP-SAVECREATE",
+        "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERGROUPTEST-PHP-SAVECREATE",
-        "EV-AUDITED-TEST-USERGROUPTEST-PHP-SAVECREATE-RUN"
+        "EV-AUDITED-TEST-USERGROUPTEST-PHP-SAVECREATE-RUN",
+        "EV-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP-REVIEWED",
+        "EV-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP",
@@ -31783,17 +31785,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-3",
+        "EV-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-REVIEWED",
+        "EV-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVECREATE-PRESERVATION-PHP-DB",
@@ -31821,19 +31826,22 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB-5",
+        "EV-USERGROUP-SAVECREATE-AUDIT-PHP-DB-REVIEWED",
+        "EV-USERGROUP-SAVECREATE-AUDIT-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -63858,6 +63866,25 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 838
+      },
+      "case": "userGroupSaveCreatePersistsGroupMembershipsAndAuditEvent",
+      "layer": "php_db",
+      "assertions": "The fixture administrator posts valid group details and two distinct existing member IDs through production Web routing, ACL and form validation. Assert HTTP 200 and the exact OK envelope with description Group added and null data. Independent SQL snapshots show one new UserGroup row with a generated ID and the submitted name and description. Exactly two new UserToUserGroup rows link the expected members to that ID. Earlier group and membership rows are unchanged. With create logging enabled, independent SQL reads confirm exactly one new create.userGroup event. It records the fixture actor ID and login, INFO level, and the created group name. Earlier create.userGroup rows are unchanged.",
+      "mocking": "Synthetic administrator session. Production ACL, group form, service, MariaDB persistence and event log.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration with disposable MariaDB",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -130048,6 +130075,114 @@
       "case_titles": [
         "userGroupSaveCreateFailsOnDuplicateUserIdsAndNonNumericUserIds"
       ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17",
+      "test_id": "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 838
+      },
+      "run_id": null,
+      "detail": "The fixture administrator posts valid group details and two distinct existing member IDs through production Web routing, ACL and form validation. Assert HTTP 200 and the exact OK envelope with description Group added and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17",
+      "test_id": "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 838
+      },
+      "run_id": "RUN-PHP-USERGROUP-SAVECREATE-SUCCESS-DB",
+      "detail": "The exact group creation case passed against disposable MariaDB in the five-case run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userGroupSaveCreatePersistsGroupMembershipsAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17",
+      "test_id": "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 838
+      },
+      "run_id": null,
+      "detail": "Independent SQL snapshots show one new UserGroup row with a generated ID and the submitted name and description. Exactly two new UserToUserGroup rows link the expected members to that ID. Earlier group and membership rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17",
+      "test_id": "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 838
+      },
+      "run_id": "RUN-PHP-USERGROUP-SAVECREATE-SUCCESS-DB",
+      "detail": "The exact group creation case passed against disposable MariaDB in the five-case run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userGroupSaveCreatePersistsGroupMembershipsAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-AUDIT-PHP-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17",
+      "test_id": "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 838
+      },
+      "run_id": null,
+      "detail": "With create logging enabled, independent SQL reads confirm exactly one new create.userGroup event. It records the fixture actor ID and login, INFO level, and the created group name. Earlier create.userGroup rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-AUDIT-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17",
+      "test_id": "TEST-USERGROUP-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 838
+      },
+      "run_id": "RUN-PHP-USERGROUP-SAVECREATE-SUCCESS-DB",
+      "detail": "The exact group creation case passed against disposable MariaDB in the five-case run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userGroupSaveCreatePersistsGroupMembershipsAndAuditEvent"
+      ]
     }
   ],
   "gaps": [
@@ -130982,16 +131117,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVECREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal POST request reaches userGroup/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 243) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP"
@@ -131008,26 +131133,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact POST route userGroup/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for userGroup/saveCreate. No independent database read verifies the required persistence for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -144340,6 +144445,21 @@
       "notes": "4 tests, 21 assertions and 3 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the existing Group Create HTTP response, Create use case and DB membership rollback regression. MariaDB 10.3 ran with fresh synthetic fixtures and no host port mapping. The run-owned database container was removed. The run exercised the base commit plus the uncommitted preservation assertions.",
       "artifact": null,
       "commit": "9012f6c12d0c8bd432c7fd9c935d6caf92a55bd5"
+    },
+    {
+      "id": "RUN-PHP-USERGROUP-SAVECREATE-SUCCESS-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter 'userGroupSaveCreate|UserGroupTest::saveCreate|UserGroupUseCasesTest::create|updateRollsBackWhenTheNewMembershipCannotBeSaved' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php tests/SP/Domain/User/UseCases/UserGroupUseCasesTest.php tests/SP/Infrastructure/User/Repositories/UserToUserGroupDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "5 tests, 39 assertions and 4 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the existing preservation case, stub-backed Group Create HTTP response, Create use case, and membership rollback regression. MariaDB 10.3 ran with fresh synthetic fixtures and no host port mapping. The run-owned database container was removed. The run exercised the base commit plus the uncommitted success test.",
+      "artifact": null,
+      "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17"
     }
   ],
   "unmapped_routes": [
