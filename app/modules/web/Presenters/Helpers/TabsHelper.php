@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2021, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -57,12 +57,27 @@ final class TabsHelper extends HelperBase
     /**
      * Inicializar las plantillas para las pestañas en una vista concreta
      */
-    public function renderTabsTo(TemplateInterface $view, string $route, int $activeTab = 0): void
-    {
+    public function renderTabsTo(
+        TemplateInterface $view,
+        string $route,
+        int $activeTab = 0,
+        ?string $tabKey = null,
+        ?string $label = null,
+    ): void {
         $view->addTemplate('datatabs', 'common');
 
+        if ($tabKey !== null) {
+            $activeTab = 0;
+            foreach ($this->tabs as $index => $tab) {
+                if ($tab->key === $tabKey) {
+                    $activeTab = $index;
+                    break;
+                }
+            }
+        }
         $view->assign('tabs', $this->tabs);
         $view->assign('activeTab', $activeTab);
+        $view->assign('tabsLabel', $label);
         $view->assign('maxNumActions', self::MAX_NUM_ACTIONS);
         $view->assign('tabsRoute', $route);
     }

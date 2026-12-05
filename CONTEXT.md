@@ -362,6 +362,14 @@ _Avoid_: extra field, metadata
 A person who can log in to sysPass and owns or can access accounts according to permissions.
 _Avoid_: account (an Account is a vault entry, not a login), operator
 
+**TOTP Enrollment**:
+A User's association with an authenticator that produces time-based one-time codes for sysPass login. An enrollment can be active or inactive.
+_Avoid_: plugin, vault Account
+
+**Recovery Code**:
+A single-use credential that can satisfy a User's second-factor challenge when their authenticator is unavailable.
+_Avoid_: master password, API Token
+
 **User Group**:
 A set of users that share permissions and can own accounts together.
 _Avoid_: team, role

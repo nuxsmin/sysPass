@@ -1,13 +1,8 @@
-/* Estilos para mostrar la búsqueda en formato cuadrícula */
-@import "base";
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+@import "search-shared";
 
 #content {
   #data-search {
-    text-align: center;
-    padding: 0.5em 0;
-    width: 100%;
-    margin: 0 auto;
-
     .account-info img,
     .account-actions img {
       width: 24px;
@@ -16,128 +11,28 @@
     }
 
     .account-label {
-      display: flex;
-      justify-content: space-between;
       width: 100%;
       min-height: 0;
-      height: auto;
-      text-align: left;
       margin: 0 auto 0.5em;
-      color: var(--sp-text);
-      background-color: var(--sp-surface);
-      border: 1px solid var(--sp-border);
-      border-radius: var(--sp-radius-md);
-      padding: 0 .5em;
 
       .label-row-up,
-      .label-row-down {
-        display: flex;
-        min-height: 0;
-        height: auto;
-        width: 100%;
-        padding: 0.5em 0;
-      }
-
-      .label-row-down {
-        height: auto;
-      }
-
-      .label-left {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        width: 100%;
-        height: auto;
-      }
-
-      .label-right {
-        display: flex;
-        flex-wrap: wrap;
-        width: 18em;
-        height: auto;
-
-        & > div {
-          width: 18em;
-        }
-      }
-
+      .label-row-down,
       .label-field {
-        width: 100%;
         min-height: 0;
-        height: auto;
-        padding: 0 .3em;
       }
 
-      .field-text {
-        word-wrap: break-word;
-
-        a {
-          color: var(--sp-accent);
-        }
-      }
-
-      .field-customer {
-        flex-grow: 2;
+      .label-right,
+      .label-right > div {
+        width: 18em;
       }
 
       .field-name {
-        padding: 0.3em 0.2em;
-        color: var(--sp-muted);
-        display: none
-      }
-
-      .field-name-hidden {
         display: none;
-      }
-
-      .header .field-name {
-        color: white;
-        font-weight: bold
-      }
-
-      .no-link,
-      .no-link a {
-        color: white;
-        font-weight: bold;
       }
     }
 
     .account-info {
-      padding: .5em 0 .5em 0;
-      text-align: left;
-      opacity: 0.85;
       min-height: 0;
-
-      &:hover {
-        opacity: 1;
-      }
-    }
-
-    .account-actions {
-      align-self: baseline;
-      padding: .5em 0;
-      text-align: right;
-      border-top: 1px solid var(--sp-border);
-    }
-
-    .account-spacer {
-      float: left;
-      clear: left;
-      height: 2em;
-      width: 20%
-    }
-
-    .tags-box {
-      display: inline-block;
-
-      span.tag {
-        cursor: pointer;
-        opacity: 0.85;
-
-        &:hover {
-          opacity: 1;
-        }
-      }
     }
   }
 }
@@ -176,9 +71,3 @@
     }
   }
 }
-
-/* Default styles first then media queries */
-/*@media screen and (min-width: 400px)  {}*/
-/*@media screen and (min-width: 600px)  {}*/
-/*@media screen and (min-width: 1000px) {}*/
-/*@media screen and (min-width: 1400px) {}*/

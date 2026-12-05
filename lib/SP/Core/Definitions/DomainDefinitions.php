@@ -132,6 +132,24 @@ final class DomainDefinitions
 
         // Crypt
         'SP\Domain\Crypt\Ports\MasterPassService' => 'SP\Domain\Crypt\Services\MasterPass',
+        'SP\Domain\Totp\Ports\TotpEnrollmentRepository' => 'SP\Infrastructure\Totp\TotpEnrollmentStorage',
+        'SP\Domain\Totp\Ports\TotpEnrollmentRotation' => 'SP\Infrastructure\Totp\TotpEnrollmentStorage',
+        'SP\Domain\Totp\Ports\TotpEnrollmentSchema' => 'SP\Infrastructure\Totp\TotpEnrollmentSchema',
+        'SP\Domain\Totp\Ports\TotpRecoveryRepository' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpSignInState' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\WebTotpRecoveryRepository' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpRecoveryService' => 'SP\Domain\Totp\Services\TotpRecovery',
+        'SP\Domain\Totp\Ports\TotpPendingEnrollmentResolver' => 'SP\Domain\Totp\Services\TotpPendingEnrollment',
+        'SP\Domain\Totp\Ports\TotpRecoveryEligibility' => 'SP\Domain\Totp\Services\TotpRecoveryPolicy',
+        'SP\Domain\Totp\Ports\TotpSeedConfirmation' => 'SP\Domain\Totp\Services\TotpConfirmation',
+        'SP\Domain\Totp\Ports\RestoredRecoveryCodeRepository' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\OfflineTotpAdministratorReset' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpAdministratorReset' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpAdministratorEnrollmentRequirement' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpEnrollmentDisable' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpSelfEnrollment' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpPolicyRepository' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
+        'SP\Domain\Totp\Ports\TotpAdministratorCodeRevocation' => 'SP\Infrastructure\Totp\TotpRecoveryStorage',
         'SP\Domain\Crypt\Ports\MasterPasswordStorageGuard' => 'SP\Infrastructure\Crypt\MasterPasswordStorageGuard',
         'SP\Domain\Crypt\Ports\MasterPasswordRequestLock' => 'SP\Infrastructure\Crypt\MasterPasswordRequestLock',
         'SP\Domain\Crypt\Ports\TemporaryMasterPassService' => 'SP\Domain\Crypt\Services\TemporaryMasterPass',
@@ -172,6 +190,7 @@ final class DomainDefinitions
         'SP\Domain\Notification\Ports\NotificationService' => 'SP\Domain\Notification\Services\Notification',
 
         // Plugin
+        'SP\Domain\Plugin\Ports\AuthenticatorLegacyReader' => 'SP\Infrastructure\Plugin\AuthenticatorLegacyReader',
         'SP\Domain\Plugin\Ports\PluginCompatilityService' => 'SP\Domain\Plugin\Services\PluginCompatility',
         'SP\Domain\Plugin\Ports\PluginDataRepository' => 'SP\Infrastructure\Plugin\Repositories\PluginData',
         'SP\Domain\Plugin\Ports\PluginDataService' => 'SP\Domain\Plugin\Services\PluginData',

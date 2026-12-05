@@ -26,10 +26,11 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\User;
 
-use Error;
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use SP\Core\Acl\Acl;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Core\Acl\AclActionsInterface;
@@ -39,6 +40,7 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Crypt\Adapters\HashServiceAdapter;
+use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
@@ -50,7 +52,8 @@ use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed HTTP characterization tests for User, UserGroup, UserProfile, and UserSettingsGeneral:
- * - UserForm::isDemo() calling undefined UserDto::getIsAdminApp() in demo mode on user id=2
+ * - User profile edits preserving credentials and checking duplicate identities
+ * - Demo-mode rejection of edits to the protected demo user
  * - User\DeleteController and UserProfile\DeleteController cascades on UserToUserGroup & ItemPreset
  * - UserGroupViewBase / UserProfileViewBase `$this->view->isView === true` omitting disabled/readonly/usedBy
  * - UserGroup\SaveCreateController failing on duplicate users (`UNIQUE KEY uk_UserToUserGroup_01`) and non-numeric user IDs
@@ -60,12 +63,14 @@ use function SP\Tests\getDbHandler;
 final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
 {
     private array $configOverrides = [];
+    private bool $delegatedManager = false;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->configOverrides = [];
+        $this->delegatedManager = false;
     }
 
     #[Test]
@@ -168,23 +173,170 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function userSaveEditCrashesOnDemoUserTwo(): void
+    public function userSaveEditRenamesWithoutOverwritingCredentials(): void
+    {
+        $passwordVerifier = $this->fetchValue('SELECT pass FROM User WHERE id = 3');
+        $masterPasswordKey = $this->fetchValue('SELECT mKey FROM User WHERE id = 3');
+        $email = $this->fetchValue('SELECT email FROM User WHERE id = 3');
+        $edit = [
+            'name' => 'Updated User A',
+            'login' => 'renamed_user_a',
+            'email' => $email,
+            'userprofile_id' => 1,
+            'usergroup_id' => 2,
+        ];
+
+        $result = $this->dispatch('post', 'user/saveEdit/3', [], $edit);
+        $this->assertJsonOk($result, 'User updated');
+        self::assertSame('Updated User A', $this->fetchValue('SELECT name FROM User WHERE id = 3'));
+        self::assertSame('renamed_user_a', $this->fetchValue('SELECT login FROM User WHERE id = 3'));
+        self::assertTrue($passwordVerifier === $this->fetchValue('SELECT pass FROM User WHERE id = 3'));
+        self::assertTrue($masterPasswordKey === $this->fetchValue('SELECT mKey FROM User WHERE id = 3'));
+
+        $edit['email'] = $this->fetchValue('SELECT email FROM User WHERE id = 2');
+        $duplicate = $this->dispatch('post', 'user/saveEdit/3', [], $edit);
+        $body = json_decode($duplicate['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $body['status']);
+        self::assertSame('Duplicated user login/email', $body['description']);
+        self::assertSame($email, $this->fetchValue('SELECT email FROM User WHERE id = 3'));
+    }
+
+    #[Test]
+    public function userEditRollsBackUserAndCustomFieldWhenRecoveryIssuanceFails(): void
+    {
+        $this->configOverrides['isMailEnabled'] = true;
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec("INSERT INTO CustomFieldDefinition (id, name, moduleId, typeId, isEncrypted)
+            VALUES (20, 'Synthetic note', 701, 1, 0)");
+        $pdo->exec("INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (701, 3, 20, 'Before')");
+        $pdo->exec("INSERT INTO UserPassRecover (userId, hash, date)
+            VALUES (3, 'synthetic-a', UNIX_TIMESTAMP()), (3, 'synthetic-b', UNIX_TIMESTAMP()), (3, 'synthetic-c', UNIX_TIMESTAMP())");
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::never())->method('send');
+
+        $response = $this->dispatch('post', 'user/saveEdit/3', [], [
+            'name' => 'Changed user',
+            'login' => 'user_a',
+            'email' => 'user_a@syspass.org',
+            'usergroup_id' => '2',
+            'userprofile_id' => '1',
+            'customfield' => [20 => 'After'],
+            'changepass_enabled' => '1',
+        ], [MailService::class => $mail]);
+
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $body['status']);
+        self::assertSame('Attempts exceeded', $body['description']);
+        self::assertSame('User A', $this->fetchValue('SELECT name FROM User WHERE id = 3'));
+        self::assertSame('Before', $this->fetchValue('SELECT data FROM CustomFieldData WHERE definitionId = 20'));
+        self::assertSame(3, (int)$this->fetchValue('SELECT COUNT(*) FROM UserPassRecover WHERE userId = 3'));
+    }
+
+    #[Test]
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function fullUserEditCommitsCustomFieldsAndTokenBeforeSendingMail(bool $mailFails): void
+    {
+        $this->configOverrides['isMailEnabled'] = true;
+        $pdo = getDbHandler()->getConnection();
+        $pdo->exec("INSERT INTO CustomFieldDefinition (id, name, moduleId, typeId, isEncrypted)
+            VALUES (20, 'Synthetic note', 701, 1, 0), (21, 'Clear this note', 701, 1, 0)");
+        $pdo->exec("INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (701, 3, 21, 'Before')");
+        $mail = $this->createMock(MailService::class);
+        $mail->expects(self::once())->method('send')->with('Password Change', 'user_a@syspass.org')
+            ->willReturnCallback(static function () use ($pdo, $mailFails): void {
+                self::assertFalse($pdo->inTransaction());
+                self::assertSame('Updated', $pdo->query('SELECT name FROM User WHERE id = 3')->fetchColumn());
+                self::assertSame('Saved', $pdo->query('SELECT data FROM CustomFieldData WHERE definitionId = 20')->fetchColumn());
+                self::assertFalse($pdo->query('SELECT data FROM CustomFieldData WHERE definitionId = 21')->fetchColumn());
+                self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM UserPassRecover WHERE userId = 3')->fetchColumn());
+                if ($mailFails) {
+                    throw new RuntimeException('Synthetic mail failure');
+                }
+            });
+
+        $response = $this->dispatch('post', 'user/saveEdit/3', [], [
+            'name' => 'Updated',
+            'login' => 'user_a',
+            'email' => 'user_a@syspass.org',
+            'usergroup_id' => '2',
+            'userprofile_id' => '1',
+            'customfield' => [20 => 'Saved', 21 => ''],
+            'changepass_enabled' => '1',
+        ], [MailService::class => $mail]);
+
+        if ($mailFails) {
+            $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('WARNING', $body['status']);
+            self::assertSame(['committed' => true], $body['data']);
+        } else {
+            $this->assertJsonOk($response, 'User updated');
+        }
+    }
+
+    #[Test]
+    public function delegatedUserEditPersistsOnlyNameAndNotes(): void
+    {
+        $this->delegatedManager = true;
+        $pdo = getDbHandler()->getConnection();
+        $pdo->prepare('UPDATE UserProfile SET profile = :profile WHERE id = (SELECT userProfileId FROM User WHERE id = 4)')
+            ->execute(['profile' => Serde::serialize((new ProfileData())->setMgmUsers(true))]);
+        $readUser = static fn(): array => $pdo->query('SELECT * FROM User WHERE id = 3')->fetch(\PDO::FETCH_ASSOC);
+        $before = $readUser();
+
+        $edit = ['name' => 'Updated ordinary name', 'notes' => 'Updated ordinary notes'];
+        $denied = $this->dispatch('post', 'user/saveEdit/3', [], $edit + [
+            'login' => $before['login'],
+            'email' => $before['email'],
+            'usergroup_id' => $before['userGroupId'],
+            'userprofile_id' => $before['userProfileId'],
+            'adminapp_enabled' => '1',
+        ]);
+        $response = json_decode($denied['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $response['status']);
+        self::assertSame('Only application administrators can change account security fields', $response['description']);
+        self::assertTrue($before === $readUser(), 'Rejected edit changed the stored row');
+
+        $editView = $this->dispatch('get', 'user/edit/3');
+        $view = json_decode($editView['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $view['status']);
+        $html = $view['data']['html'];
+        self::assertStringContainsString('name="name"', $html);
+        self::assertStringContainsString('name="notes"', $html);
+        self::assertStringNotContainsString('name="email"', $html);
+        self::assertStringNotContainsString('name="userprofile_id"', $html);
+        self::assertStringNotContainsString('name="isLdap"', $html);
+
+        $allowed = $this->dispatch('post', 'user/saveEdit/3', [], $edit);
+        $this->assertJsonOk($allowed, 'User updated');
+        $after = $readUser();
+        self::assertSame($edit, array_intersect_key($after, $edit));
+        $untouched = $edit + ['lastUpdate' => null];
+        self::assertTrue(
+            array_diff_key($before, $untouched) === array_diff_key($after, $untouched),
+            'Ordinary edit changed fields outside name, notes, and the update timestamp',
+        );
+    }
+
+    #[Test]
+    public function protectedDemoUserEditLeavesTheRowUnchanged(): void
     {
         $this->configOverrides = ['isDemoEnabled' => true];
 
         $demoResult = $this->dispatch('post', 'user/saveEdit/2', [], [
             'name' => 'Demo Edited',
-            'login' => 'demo',
+            'login' => 'renamed_demo',
             'email' => 'demo@syspass.org',
             'userprofile_id' => 2,
             'usergroup_id' => 2,
         ]);
 
-        self::assertSame(500, $demoResult['code']);
+        self::assertSame(200, $demoResult['code']);
         $demoJson = json_decode($demoResult['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('ERROR', $demoJson['status']);
-        self::assertSame('Internal error', $demoJson['description']);
+        self::assertSame('Ey, this is a DEMO!!', $demoJson['description']);
         self::assertSame('sysPass demo', $this->fetchValue('SELECT name FROM User WHERE id = 2'));
+        self::assertSame('demo', $this->fetchValue('SELECT login FROM User WHERE id = 2'));
     }
 
     #[Test]
@@ -281,7 +433,8 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
     {
         $pdo = getDbHandler()->getConnection();
         $readUser = static fn(int $id) => $pdo->query('SELECT * FROM User WHERE id = ' . $id)->fetch(PDO::FETCH_ASSOC);
-        $pdo->exec("UPDATE User SET email = 'fixture-admin@example.test' WHERE id = 1");
+        $pdo->prepare('UPDATE UserProfile SET profile = :profile WHERE id = (SELECT userProfileId FROM User WHERE id = 4)')
+            ->execute(['profile' => Serde::serialize((new ProfileData())->setMgmUsers(true))]);
         $userBefore = $readUser(3);
         $adminBefore = $readUser(1);
         $csrf = 'v2.synthetic-delegated-edit-token';
@@ -298,23 +451,17 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
             Context::class => $session,
             SessionContext::class => $session,
         ];
-        $fields = [
-            'name' => 'Delegated display name',
+        $details = ['name' => 'Delegated display name', 'notes' => 'Delegated notes'];
+        $fields = $details + [
             'login' => $userBefore['login'],
             'email' => $userBefore['email'],
             'usergroup_id' => $userBefore['userGroupId'],
             'userprofile_id' => $userBefore['userProfileId'],
-            'notes' => 'Delegated notes',
         ];
         foreach ([
             [3, ['userprofile_id' => $userBefore['userProfileId'] === 2 ? 3 : 2] + $fields],
             [3, ['email' => 'different@example.test'] + $fields],
-            [1, [
-                'login' => $adminBefore['login'],
-                'email' => $adminBefore['email'],
-                'usergroup_id' => $adminBefore['userGroupId'],
-                'userprofile_id' => $adminBefore['userProfileId'],
-            ] + $fields],
+            [1, $details],
         ] as [$id, $rejectedFields]) {
             $rejected = $this->dispatch('post', 'user/saveEdit/' . $id, [], $rejectedFields, $overrides, $headers);
             self::assertSame(200, $rejected['code'], $rejected['body']);
@@ -323,7 +470,7 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue($userBefore === $readUser(3), 'Denied edits must preserve the ordinary user');
         self::assertTrue($adminBefore === $readUser(1), 'Denied edits must preserve the administrator');
 
-        $saved = $this->dispatch('post', 'user/saveEdit/3', [], $fields, $overrides, $headers);
+        $saved = $this->dispatch('post', 'user/saveEdit/3', [], $details, $overrides, $headers);
         self::assertSame(200, $saved['code'], $saved['body']);
         $this->assertJsonOk($saved, 'User updated');
         $userAfter = $readUser(3);
@@ -905,5 +1052,12 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
     protected function getConfigData(): array
     {
         return array_merge(parent::getConfigData(), $this->configOverrides);
+    }
+
+    protected function getUserDataDto(): UserDto
+    {
+        $actor = parent::getUserDataDto();
+
+        return $this->delegatedManager ? $actor->mutate(['id' => 4, 'isAdminApp' => false]) : $actor;
     }
 }

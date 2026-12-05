@@ -57,6 +57,9 @@ interface CustomFieldDataService
      */
     public function updateOrCreate(CustomFieldData $customFieldData): void;
 
+    /** @param array<int, string|null> $values */
+    public function saveValuesForItem(int $itemId, int $moduleId, array $values): void;
+
     /**
      * Eliminar los datos de los campos personalizados del módulo
      *

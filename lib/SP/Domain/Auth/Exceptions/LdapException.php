@@ -34,5 +34,16 @@ use SP\Domain\Core\Exceptions\SPException;
  */
 final class LdapException extends SPException
 {
+    public const INVALID_ACCOUNT_STATUS = 703;
+    public const DIRECTORY_IDENTITY_CHANGED = 704;
 
+    public static function invalidAccountStatus(): self
+    {
+        return self::error('Invalid LDAP account status', code: self::INVALID_ACCOUNT_STATUS);
+    }
+
+    public static function directoryIdentityChanged(): self
+    {
+        return self::error('LDAP directory identity changed during sign-in', code: self::DIRECTORY_IDENTITY_CHANGED);
+    }
 }

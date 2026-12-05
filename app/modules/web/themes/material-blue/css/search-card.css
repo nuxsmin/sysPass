@@ -1,9 +1,4 @@
-@charset "UTF-8";
-/* Estilos para mostrar la búsqueda en formato cuadrícula */
 #content #data-search {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
   text-align: center;
   padding: 0.5em 0;
   width: 100%;
@@ -12,12 +7,8 @@
 #content #data-search .account-label {
   display: flex;
   justify-content: space-between;
-  flex-wrap: wrap;
-  width: 25em;
-  min-height: 8em;
   height: auto;
   text-align: left;
-  margin: 0.5em 0.5em;
   color: var(--sp-text);
   background-color: var(--sp-surface);
   border: 1px solid var(--sp-border);
@@ -27,14 +18,9 @@
 #content #data-search .account-label .label-row-up,
 #content #data-search .account-label .label-row-down {
   display: flex;
-  flex-wrap: wrap;
   height: auto;
-  min-height: 3em;
   width: 100%;
   padding: 0.5em 0;
-}
-#content #data-search .account-label .label-row-down {
-  height: 3em;
 }
 #content #data-search .account-label .label-left {
   display: flex;
@@ -46,15 +32,10 @@
 #content #data-search .account-label .label-right {
   display: flex;
   flex-wrap: wrap;
-  width: 100%;
   height: auto;
-}
-#content #data-search .account-label .label-right > div {
-  width: 100%;
 }
 #content #data-search .account-label .label-field {
   width: 100%;
-  min-height: 3em;
   height: auto;
   padding: 0 0.3em;
 }
@@ -70,8 +51,6 @@
 #content #data-search .account-label .field-name {
   padding: 0.3em 0.2em;
   color: var(--sp-muted);
-  text-align: left;
-  border-bottom: 1px solid var(--sp-border);
 }
 #content #data-search .account-label .field-name-hidden {
   display: none;
@@ -89,7 +68,6 @@
   padding: 0.5em 0 0.5em 0;
   text-align: left;
   opacity: 0.85;
-  min-height: 4em;
 }
 #content #data-search .account-info:hover {
   opacity: 1;
@@ -99,12 +77,6 @@
   padding: 0.5em 0;
   text-align: right;
   border-top: 1px solid var(--sp-border);
-}
-#content #data-search .account-actions i {
-  opacity: 0.85;
-}
-#content #data-search .account-actions i:hover {
-  opacity: 1;
 }
 #content #data-search .account-spacer {
   float: left;
@@ -120,6 +92,46 @@
   opacity: 0.85;
 }
 #content #data-search .tags-box span.tag:hover {
+  opacity: 1;
+}
+
+#content #data-search {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+#content #data-search .account-label {
+  flex-wrap: wrap;
+  width: 25em;
+  min-height: 8em;
+  margin: 0.5em 0.5em;
+}
+#content #data-search .account-label .label-row-up,
+#content #data-search .account-label .label-row-down {
+  flex-wrap: wrap;
+  min-height: 3em;
+}
+#content #data-search .account-label .label-row-down {
+  height: 3em;
+}
+#content #data-search .account-label .label-right,
+#content #data-search .account-label .label-right > div {
+  width: 100%;
+}
+#content #data-search .account-label .label-field {
+  min-height: 3em;
+}
+#content #data-search .account-label .field-name {
+  text-align: left;
+  border-bottom: 1px solid var(--sp-border);
+}
+#content #data-search .account-info {
+  min-height: 4em;
+}
+#content #data-search .account-actions i {
+  opacity: 0.85;
+}
+#content #data-search .account-actions i:hover {
   opacity: 1;
 }
 

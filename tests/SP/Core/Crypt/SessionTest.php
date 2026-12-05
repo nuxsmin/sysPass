@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -90,17 +90,21 @@ class SessionTest extends UnitaryTestCase
         $key = sha1(session_id() . $sidStartTime);
 
         $vault = $this->createMock(VaultInterface::class);
+        $vault->expects(self::once())->method('getData')->with($key)->willReturn('master key');
+        $newVault = self::createStub(VaultInterface::class);
+        $newVault->method('getData')->willReturn('master key');
         $vault->expects(self::once())
               ->method('reKey')
-              ->with(self::anything(), $key);
+              ->with(self::anything(), $key)
+              ->willReturn($newVault);
 
         $this->sessionContext
-            ->expects(self::once())
+            ->expects(self::exactly(2))
             ->method('getVault')
-            ->willReturn($vault);
+            ->willReturn($vault, $newVault);
 
         $this->sessionContext
-            ->expects(self::once())
+            ->expects(self::exactly(2))
             ->method('getSidStartTime')
             ->willReturn($sidStartTime);
 

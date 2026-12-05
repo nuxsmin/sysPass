@@ -33,8 +33,8 @@ use SP\Domain\File\Ports\FileHandlerInterface;
  */
 final class FileHandlerFactory implements FileHandlerFactoryInterface
 {
-    public function create(string $file): FileHandlerInterface
+    public function create(string $file, string $mode = 'r'): FileHandlerInterface
     {
-        return new FileHandler($file);
+        return new FileHandler($file, $mode);
     }
 }

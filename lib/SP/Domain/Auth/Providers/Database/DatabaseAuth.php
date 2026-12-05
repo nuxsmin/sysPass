@@ -71,9 +71,13 @@ final readonly class DatabaseAuth implements DatabaseAuthService
             );
 
             if ($userDto->isMigrate && $this->checkMigrateUser($userDto, $userLoginDto)) {
-                $this->userPassService->migrateUserPassById($userDto->id, $userLoginDto->getLoginPass());
+                $hash = $this->userPassService->migrateUserPassById(
+                    $userDto->id,
+                    $userLoginDto->getLoginPass(),
+                    $userDto
+                );
 
-                return $userDto;
+                return $userDto->mutate(['pass' => $hash, 'isMigrate' => false]);
             }
 
             if ($this->hashService->checkHashKey($userLoginDto->getLoginPass(), $userDto->pass)) {

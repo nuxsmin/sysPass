@@ -1,3 +1,5 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # sysPass Brand Identity (AI Agent Guide)
 
 Apply these guidelines when updating the sysPass Web interface, static assets, documentation, or public-facing materials in this repository. The approved identity is **Logo A — Primary (version 1.0.1, 21 November 2026)**. Its brand idea is: **Your passwords. Your infrastructure. Your control.**
@@ -43,6 +45,8 @@ The identity combines a geometric outline padlock, a custom radial six-arm aster
 - The stacked primary asset centers the original v1.0.1 wordmark beneath its symbol without changing the paths; the unmodified reference is retained in Git at `452717e01:public/images/brand/syspass-stacked-primary.svg`.
 - **Alternative text:** If the logo links to the application home, give the interactive control an accessible name such as `sysPass home`; hide duplicate decorative icons from assistive technology (`aria-hidden="true"`).
 - **Subpath & caching:** Resolve all asset, favicon, `apple-touch-icon`, and `manifest.webmanifest` URLs through sysPass's base URL / `UriContextInterface` so reverse-proxy and subpath deployments work cleanly, and update cache-busting parameters when assets change.
+  Bump the Material Blue theme version in [its manifest](../../app/modules/web/themes/material-blue/index.php)
+  when changing its stylesheet bundle. The signed bundle URL includes the application and theme versions.
 
 ## Color Tokens
 
@@ -88,6 +92,8 @@ The canonical machine-readable palette is `tokens.json` from the brand package. 
 - **Icons:** Prefer consistent `24px` rounded-stroke icons (~`2px` stroke); reserve the proprietary six-arm asterisk strictly for the sysPass brand mark.
 
 ## Application Surface Rules
+
+Follow the [Web UI interaction guidelines](web-ui.md) when changing navigation, asynchronous updates or tabs.
 
 - **Header & drawer (`fixed-header.inc`):** Use a **Core Indigo (`#3949AB`)** header with `syspass-horizontal-reversed.svg` on wide viewports and `syspass-symbol-reversed.svg` at compact breakpoints with an accessible `sysPass home` label. Style active nav items with indigo accent **plus** weight/background/border, keeping keyboard focus visually distinct.
 - **Sign-in, password reset & 2FA (`login/index.inc`, `userPassReset/`):** Place the approved logo above the sign-in form; provide visible labels (not placeholder-only inputs); implement password reveal controls as accessible `<button>` elements with dynamic `Show password` / `Hide password` labels rather than hover-only icons; preserve non-enumerating error semantics and keyboard-friendly 2FA flows.

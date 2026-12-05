@@ -1,3 +1,4 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
 name: Feature Build & Test
 
@@ -114,7 +115,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-unitary
+          name: coverage-unitary-${{ matrix.php }}
           path: ./tests/_output/coverage-clover.xml
           if-no-files-found: ignore
 
@@ -253,6 +254,7 @@ jobs:
             tests/SP/Infrastructure/Crypt/MasterPasswordLockInitializationTest.php \
             tests/SP/Infrastructure/Crypt/MasterPasswordActivityLockTest.php \
             tests/SP/Infrastructure/Crypt/MasterPasswordConcurrencyTest.php \
+            tests/SP/Infrastructure/Totp/TotpEnrollmentMariaDbTest.php \
             tests/SP/Modules/Web/Controllers/Account/MasterPasswordConcurrentWriteTest.php \
             tests/SP/Modules/Cli/CliDatabaseAuditFlowTest.php
           ./vendor/bin/phpunit -c ./tests/phpunit.xml --no-coverage --fail-on-skipped \

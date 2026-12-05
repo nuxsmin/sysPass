@@ -41,6 +41,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 UI_DIR="$REPO_ROOT/tests/ui"
 # shellcheck source=lib/ui-smoke-report.sh
 . "$SCRIPT_DIR/lib/ui-smoke-report.sh"
+# shellcheck source=lib/totp-test-stack.sh
+. "$SCRIPT_DIR/lib/totp-test-stack.sh"
 SELECTED_TIER="$(printf '%s' "${SP_UI_TIER:-A}" | tr '[:lower:]' '[:upper:]')"
 case "$SELECTED_TIER" in
   A)
@@ -102,6 +104,8 @@ INSTALL_ROOT=""
 INSTALL_NETWORK_NAME=""
 INSTALL_DB_CONTAINER=""
 INSTALL_WEB_CONTAINER=""
+TOTP_PENDING_VOLUME=""
+LDAP_CONTAINER=""
 SEEDED_STATUS=0
 INSTALL_STATUS=0
 SEEDED_SETUP_ERROR=""
@@ -202,7 +206,7 @@ cleanup() {
     echo "Kept run resources for inspection:"
     echo "  run root:  ${RUN_ROOT:-<none>}"
     echo "  network:   ${NETWORK_NAME:-<none>}"
-    echo "  containers:${WEB_CONTAINER:-<none>} ${DB_CONTAINER:-<none>}"
+    echo "  containers:${WEB_CONTAINER:-<none>} ${DB_CONTAINER:-<none>} ${LDAP_CONTAINER:-<none>}"
     echo "  installer: ${INSTALL_NETWORK_NAME:-<none>} ${INSTALL_WEB_CONTAINER:-<none>} ${INSTALL_DB_CONTAINER:-<none>}"
     exit "$status"
   fi
@@ -218,6 +222,12 @@ cleanup() {
   fi
   if [ -n "${WEB_CONTAINER:-}" ]; then
     "$DOCKER_BIN" rm -f -v "$WEB_CONTAINER" >/dev/null 2>&1 || true
+  fi
+  if [ -n "$TOTP_PENDING_VOLUME" ]; then
+    "$DOCKER_BIN" volume rm "$TOTP_PENDING_VOLUME" >/dev/null 2>&1 || true
+  fi
+  if [ -n "$LDAP_CONTAINER" ]; then
+    "$DOCKER_BIN" rm -f -v "$LDAP_CONTAINER" >/dev/null 2>&1 || true
   fi
   if [ -n "${DB_CONTAINER:-}" ]; then
     "$DOCKER_BIN" rm -f -v "$DB_CONTAINER" >/dev/null 2>&1 || true
@@ -246,6 +256,14 @@ if [ -n "${E2E_BASE_URL:-}" ]; then
   fail "E2E_BASE_URL is runner-owned; unset it and start the suite through scripts/ui-smoke.sh"
 fi
 
+if [ "${SP_UI_TOTP_AUTH:-0}" != 0 ] && [ "${SP_UI_TOTP_AUTH:-0}" != 1 ]; then
+  fail "SP_UI_TOTP_AUTH must be 0 or 1"
+fi
+if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ] && [ "${SP_UI_SPECS:-}" != 'totp-auth.spec.ts' ]; then
+  fail "TOTP authentication fixture requires the dedicated spec alone"
+fi
+case "${SP_UI_TOTP_PROVIDER:-browser}" in browser|local|ldap) ;; *) fail "Invalid TOTP provider" ;; esac
+
 require_executable "$DOCKER_BIN" "Docker wrapper not found: $DOCKER_BIN"
 command -v node >/dev/null 2>&1 || fail "Node.js 20+ is required on the host"
 command -v git >/dev/null 2>&1 || fail "git is required on the host"
@@ -271,7 +289,7 @@ fi
 echo "Running the UI harness unit tests..."
 (
   cd "$UI_DIR"
-  node --test src/*.test.mjs
+  SP_UI_TOTP_AUTH=0 node --test src/*.test.mjs
 )
 
 fingerprint() {
@@ -400,6 +418,8 @@ MASTER_PASSWORD="$(fixture_value credentials.admin.masterPassword)" || fail "Syn
   printf 'SP_UI_FIXTURE_FILE=%s\n' "$FIXTURE_FILE"
   printf 'SP_UI_RUN_ROOT=%s\n' "$RUN_ROOT"
   printf 'SP_UI_RUN_ID=%s\n' "$RUN_ID"
+  printf 'SP_UI_TEMP_ROOT=%s\n' "$(dirname "$RUN_ROOT")"
+  printf 'SP_UI_TOTP_PROVIDER=%s\n' "${SP_UI_TOTP_PROVIDER:-browser}"
 } > "$RUN_ROOT/env/install.env"
 
 {
@@ -410,6 +430,8 @@ MASTER_PASSWORD="$(fixture_value credentials.admin.masterPassword)" || fail "Syn
   printf 'DEBUG=0\n'
   printf 'SP_UI_RUN_ROOT=%s\n' "$RUN_ROOT"
   printf 'SP_UI_RUN_ID=%s\n' "$RUN_ID"
+  printf 'SP_UI_TOTP_AUTH=%s\n' "${SP_UI_TOTP_AUTH:-0}"
+  printf 'SP_UI_TOTP_PROVIDER=%s\n' "${SP_UI_TOTP_PROVIDER:-browser}"
 } > "$RUN_ROOT/env/web.env"
 
 printf '# Runner-owned environment file mounted over the repository .env.\n' > "$RUN_ROOT/env/app.env"
@@ -422,6 +444,17 @@ echo "Run root:  $RUN_ROOT"
 PROVISIONING_STARTED=1
 
 "$DOCKER_BIN" network create --label "org.syspass.ui-smoke=$RUN_HEX" "$NETWORK_NAME" >/dev/null
+
+if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ] && [ "${SP_UI_TOTP_PROVIDER:-browser}" = ldap ]; then
+  "$DOCKER_BIN" image inspect osixia/openldap:1.5.0 >/dev/null 2>&1 || fail "LDAP test image missing"
+  {
+    printf 'LDAP_ORGANISATION=Example Test\nLDAP_DOMAIN=example.test\n'
+    printf 'LDAP_ADMIN_PASSWORD=synthetic-only\nLDAP_TLS=false\n'
+  } > "$RUN_ROOT/env/ldap.env"
+  "$DOCKER_BIN" run -d --label "org.syspass.ui-smoke=$RUN_HEX" --name "sp-ui-ldap-${RUN_HEX}" --network "$NETWORK_NAME" \
+    --network-alias ldap --env-file "$RUN_ROOT/env/ldap.env" osixia/openldap:1.5.0 >/dev/null
+  LDAP_CONTAINER="sp-ui-ldap-${RUN_HEX}"
+fi
 
 "$DOCKER_BIN" run -d \
   --label "org.syspass.ui-smoke=$RUN_HEX" --name "$DB_CONTAINER" \
@@ -510,6 +543,23 @@ echo "Re-applying the synthetic E2E fixture to prove reset is stable..."
 "$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/seed.php --reset
 "$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/fixtures/seed.php --verify
 
+TOTP_MODULE_MOUNT=()
+if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
+  "$DOCKER_BIN" run --env "SP_UI_TOTP_ORIGIN=$ORIGIN" --env "SP_UI_DEMO_EDIT_CHECK=${SP_UI_DEMO_EDIT_CHECK:-0}" \
+    --env "SP_UI_LDAP_FALLBACK_DISABLE_CHECK=${SP_UI_LDAP_FALLBACK_DISABLE_CHECK:-0}" \
+    --env "SP_UI_DELEGATED_USER_EDIT_CHECK=${SP_UI_DELEGATED_USER_EDIT_CHECK:-0}" \
+    "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
+  totp_test_write_overlay "$REPO_ROOT/app/modules/web/module.php" "$RUN_ROOT/totp-module.php" \
+    "${SP_UI_TOTP_PROVIDER:-browser}"
+  TOTP_MODULE_MOUNT=(-v "$RUN_ROOT/totp-module.php:$REPO_ROOT/app/modules/web/module.php:ro")
+  if [ "${SP_UI_TOTP_PROVIDER:-browser}" != browser ]; then
+    TOTP_PENDING_VOLUME="sp-ui-totp-${RUN_HEX}"
+    totp_test_create_pending_volume "$DOCKER_BIN" "$TOTP_PENDING_VOLUME" --label "org.syspass.ui-smoke=$RUN_HEX"
+    TOTP_MODULE_MOUNT+=(--mount "$(totp_test_pending_mount "$TOTP_PENDING_VOLUME")")
+    TOTP_MODULE_MOUNT+=("${TOTP_TEST_PENDING_LIMITS[@]}")
+  fi
+fi
+
 web_server_failure_report() {
   [ -n "${WEB_CONTAINER:-}" ] || return 0
 
@@ -539,6 +589,7 @@ set +e
   -v "$RUN_ROOT/config:$REPO_ROOT/app/config" \
   -v "$RUN_ROOT/app-cache:$REPO_ROOT/app/cache" \
   -v "$RUN_ROOT/app-temp:$REPO_ROOT/app/temp" \
+  "${TOTP_MODULE_MOUNT[@]}" \
   "$PHP_IMAGE" \
   php \
   -d "session.save_path=$RUN_ROOT/sessions" \
@@ -556,10 +607,16 @@ if [ "$WEB_START_STATUS" -ne 0 ]; then
 fi
 
 echo "Waiting for the run-owned web server..."
+READY_URL="http://127.0.0.1:${PORT}/index.php?r=login/index"
+READY_MARKER='id="box-login"'
+if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
+  READY_URL="http://127.0.0.1:${PORT}/__totp_test_ready"
+  READY_MARKER='synthetic test server ready'
+fi
 set +e
 node "$UI_DIR/src/wait-for-http.mjs" \
-  --url "http://127.0.0.1:${PORT}/index.php?r=login/index" \
-  --marker 'id="box-login"' \
+  --url "$READY_URL" \
+  --marker "$READY_MARKER" \
   --timeout 120
 WEB_READY_STATUS=$?
 set -e

@@ -10,6 +10,7 @@
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
+use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Mvc\View\Template;
 
 use function SP\__;
@@ -17,15 +18,16 @@ use function SP\__;
 if (!isset($data)) {
     $data = $_getvar('data');
 }
+$hasStatus = isset($data->getRowAdditionTemplates()[DataGridInterface::ROW_SLOT_STATUS]);
 ?>
     <div class="sp-table-scroll" role="region" tabindex="0" aria-label="<?php echo __('Results'); ?>">
-        <table class="mdl-data-table mdl-js-data-table mdl-data-table--selectable table-responsive data-table"
+        <table class="mdl-data-table mdl-js-data-table mdl-data-table--selectable table-responsive data-table<?= $hasStatus ? ' sp-table-with-status' : '' ?>"
                data-select-all-label="<?php echo htmlspecialchars(__('Select all rows'), ENT_QUOTES); ?>"
                data-select-row-label="<?php echo htmlspecialchars(__('Select row'), ENT_QUOTES); ?>">
             <thead>
             <tr>
                 <?php foreach ($data->getHeader()->getHeaders() as $header): ?>
-                    <th class="mdl-data-table__cell--non-numeric"><?php echo $header; ?></th>
+                    <th scope="col" class="mdl-data-table__cell--non-numeric"><?php echo $header; ?></th>
                 <?php endforeach; ?>
                 <?php if ($data->getDataActionsCount() > 0): ?>
                     <th class="mdl-data-table__cell--non-numeric">&nbsp;</th>

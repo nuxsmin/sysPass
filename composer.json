@@ -56,7 +56,8 @@
     "symfony/lock": "^7.4",
     "aura/sqlquery": "~3.0",
     "laminas/laminas-ldap": "^2.20",
-    "symfony/yaml": "@stable"
+    "symfony/yaml": "@stable",
+    "bacon/bacon-qr-code": "^3.1.1"
   },
   "require-dev": {
     "roave/security-advisories": "dev-latest",

@@ -27,10 +27,13 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\Bootstrap;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Context\Session;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
 
@@ -180,7 +183,7 @@ class BootstrapTest extends IntegrationTestCase
         self::assertFalse($anonData['check_notifications']);
         self::assertSame([], $anonData['plugins']);
         self::assertSame('', $anonData['pki_key']);
-        self::assertSame('anon-csrf-ignored', $anonData['csrf']);
+        self::assertNull($anonData['csrf']);
         self::assertFalse($anonData['debug']);
 
         // 2. Incomplete session (isLoggedIn=true, getAuthCompleted=false) exposes check_notifications and csrf, while suppressing update/notice flags
@@ -255,7 +258,7 @@ class BootstrapTest extends IntegrationTestCase
      * @param array<string, mixed> $configOverrides
      * @return array<string, mixed>
      */
-    private function dispatchEnvironment(array $overrides, array $configOverrides = []): array
+    private function dispatchEnvironment(array $overrides, array $configOverrides = [], array $server = []): array
     {
         if ($configOverrides !== []) {
             $configData = self::createConfiguredStub(
@@ -269,7 +272,7 @@ class BootstrapTest extends IntegrationTestCase
         }
 
         $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'bootstrap/getEnvironment']),
+            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'bootstrap/getEnvironment'], [], [], $server),
             $overrides
         );
 
@@ -281,9 +284,73 @@ class BootstrapTest extends IntegrationTestCase
         }
 
         $decoded = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $decoded['status']);
+        self::assertSame('OK', $decoded['status'], $decoded['description'] ?? '');
 
         return $decoded['data'];
+    }
+
+    #[Test]
+    #[TestWith([[], false])]
+    #[TestWith([['PHP_AUTH_USER' => 'alice'], false])]
+    #[TestWith([['REMOTE_USER' => 'bob'], false])]
+    #[TestWith([['REMOTE_USER' => 'alice'], true])]
+    #[TestWith([['REMOTE_USER' => 'alice-alias'], true])]
+    public function environmentRequiresTheTrustedBrowserIdentity(array $server, bool $allowed): void
+    {
+        $user = $this->getUserDataDto()->mutate(['login' => 'alice', 'ssoLogin' => 'alice-alias', 'isAdminApp' => true]);
+        $context = $this->createMock(\SP\Domain\Core\Context\SessionContext::class);
+        $context->method('isLoggedIn')->willReturn(true);
+        $context->method('getAuthCompleted')->willReturn(true);
+        $context->method('getUserData')->willReturn($user);
+        $context->method('getUserProfile')->willReturn($this->getUserProfile());
+        $context->expects(self::exactly($allowed ? 2 : 1))->method('getCSRF')->willReturn('v2.synthetic-csrf');
+        $context->expects($allowed ? self::never() : self::once())->method('setAuthCompleted')->with(false);
+
+        $data = $this->dispatchEnvironment(
+            [\SP\Domain\Core\Context\Context::class => $context],
+            ['isAuthBasicEnabled' => true, 'isCheckUpdates' => true, 'isCheckNotices' => true],
+            $server,
+        );
+
+        self::assertSame($allowed, $data['loggedin']);
+        self::assertSame($allowed, $data['check_updates']);
+        self::assertSame($allowed, $data['check_notices']);
+        self::assertSame($allowed ? 'v2.synthetic-csrf' : null, $data['csrf']);
+        if (!$allowed) {
+            self::assertFalse($data['check_notifications']);
+        }
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function missingTrustedIdentityInvalidatesTheStoredSession(): void
+    {
+        $session = new Session();
+        $session->initialize();
+        $session->setUserData($this->getUserDataDto());
+        $session->setAuthCompleted(true);
+        $session->setTotpRecoveryEnabledAtLogin(true);
+        $session->setCSRF('synthetic-csrf');
+        $oldId = session_id();
+        Session::close();
+
+        $data = $this->dispatchEnvironment(
+            [\SP\Domain\Core\Context\Context::class => new Session(), \SessionHandlerInterface::class => null],
+            ['isAuthBasicEnabled' => true],
+        );
+        self::assertFalse($data['loggedin']);
+        self::assertNull($data['csrf']);
+
+        session_id($oldId);
+        $reopened = new Session();
+        $reopened->initialize();
+        try {
+            self::assertFalse($reopened->isLoggedIn());
+            self::assertFalse($reopened->getAuthCompleted());
+            self::assertNull($reopened->getCSRF());
+        } finally {
+            $reopened->invalidate();
+        }
     }
 
     #[Test]

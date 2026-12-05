@@ -41,6 +41,10 @@ sysPass.Actions = function (log) {
     const getContent = function (data, view) {
         log.info("getContent");
 
+        if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
+            return $.Deferred().promise();
+        }
+
         data.isAjax = 1;
         data.sk = sysPassApp.sk.get();
 
@@ -48,6 +52,7 @@ sysPass.Actions = function (log) {
         opts.method = "get";
         opts.type = "html";
         opts.addHistory = true;
+        opts.beforeApply = () => sysPassApp.triggers?.allowTotpDeparture?.() !== false;
         opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, data);
 
         return sysPassApp.requests.getActionCall(opts, function (response) {
@@ -982,7 +987,11 @@ sysPass.Actions = function (log) {
         showSettings: function ($obj) {
             log.info("user:showSettings");
 
-            getContent({r: $obj.data("action-route")}, "userSettings");
+            const route = {r: $obj.data("action-route")};
+            if ($obj.attr("data-tab")) {
+                route.tab = $obj.attr("data-tab");
+            }
+            getContent(route, "userSettings");
         },
         saveSettings: function ($obj) {
             log.info("user:saveSettings");
@@ -1004,7 +1013,7 @@ sysPass.Actions = function (log) {
 
             sysPassApp.requests.getActionCall(opts, function (response) {
                 if (response.length === 0) {
-                    main.logout();
+                    main.logout(false, true);
                 } else {
                     showFloatingBox(response);
                 }
@@ -1242,8 +1251,13 @@ sysPass.Actions = function (log) {
      * @type {{logout: main.logout, login: main.login, install: main.install, twofa: main.twofa}}
      */
     const main = {
-        logout: function () {
-            sysPassApp.util.redirect("index.php?r=login/logout");
+        logout: function (forced = false, sessionEnded = forced) {
+            if (forced === true) {
+                sysPassApp.triggers?.clearTotpOnSessionEnd?.();
+            } else if (sysPassApp.triggers?.allowTotpDeparture?.() === false) {
+                return;
+            }
+            sysPassApp.util.redirect("index.php?r=login/logout" + (sessionEnded === true ? "&forced=1" : ""));
         },
         login: function ($obj) {
             log.info("main:login");
@@ -1935,7 +1949,7 @@ sysPass.Actions = function (log) {
             },
             itemId: 0,
             update: function ($obj) {
-                const $currentTab = $("#content").find("[id^='tabs-'].is-active");
+                const $currentTab = $("#content").find("[data-tab-set] > [data-tab-route].is-active");
 
                 if ($currentTab.length > 0) {
                     tabs.state.tab.refresh = !$obj.data("item-dst");
@@ -1950,8 +1964,9 @@ sysPass.Actions = function (log) {
 
             tabs.state.update($obj);
 
+            const route = $obj.data("action-route");
             const opts = sysPassApp.requests.getRequestOpts();
-            opts.url = ajaxUrl.entrypoint + "?r=" + $obj.data("action-route");
+            opts.url = ajaxUrl.entrypoint + "?r=" + route;
             opts.method = $obj.data("action-method") || "post";
             if ($obj.data("action-route") === "accountManager/saveBulkEdit") {
                 opts.errorDescriptionStatus = 400;
@@ -1971,12 +1986,19 @@ sysPass.Actions = function (log) {
                     sysPassApp.msg.out(json);
                 }
 
-                if (json.status === 0 || json.status === "OK") {
+                const committedUserEdit = typeof route === "string" && route.startsWith("user/saveEdit/")
+                    && (json.status === 2 || json.status === "WARNING")
+                    && json.data?.committed === true;
+                if (json.status === 0 || json.status === "OK" || committedUserEdit) {
                     if (typeof onSuccess === "function") {
                         onSuccess(json);
                     }
 
-                    if ($obj.data("reload") !== undefined) {
+                    if (typeof json.data?.url === "string" && json.data.url) {
+                        log.info("redirect");
+
+                        sysPassApp.util.redirect(json.data.url);
+                    } else if ($obj.data("reload") !== undefined) {
                         log.info('reload');
 
                         setTimeout(function () {
@@ -2142,6 +2164,9 @@ sysPass.Actions = function (log) {
             log.info("appMgmt:search");
 
             grid.search($obj);
+        },
+        refreshUserSearch: function (form) {
+            grid.search($(form), userGridReads.get(form)?.data);
         },
         nav: function ($obj) {
             log.info("appMgmt:nav");
@@ -2428,15 +2453,50 @@ sysPass.Actions = function (log) {
      *
      * @type {{search: search, nav: nav, delete: delete, getSelection: getSelection}}
      */
+    const userGridReads = new WeakMap();
     const grid = {
-        search: function ($obj) {
+        search: function ($obj, submittedData = $obj.serialize()) {
             log.info("grid:search");
 
             const $target = $($obj.data("target"));
             const opts = sysPassApp.requests.getRequestOpts();
             opts.method = "get";
             opts.url = sysPassApp.util.getUrl(ajaxUrl.entrypoint, {r: $obj.data("action-route")});
-            opts.data = $obj.serialize();
+            opts.data = submittedData;
+
+            if ($obj[0]?.id === "frmSearchUser") {
+                const form = $obj[0];
+                const read = {data: submittedData};
+                userGridReads.set(form, read);
+                const finish = function (json) {
+                    if (userGridReads.get(form) !== read) {
+                        return;
+                    }
+                    if (!form.isConnected) {
+                        return;
+                    }
+                    if (json?.status !== 0) {
+                        sysPassApp.msg.error(json?.description || sysPassApp.config.LANG[1]);
+                        return;
+                    }
+                    const focused = document.activeElement;
+                    const itemId = $target[0].contains(focused)
+                        ? focused.closest("tr[data-item-id]")?.dataset.itemId
+                        : null;
+                    const securityFocus = focused.closest("[data-totp-trigger], [data-totp-controls]");
+                    $target.html(json.data.html);
+                    componentHandler.upgradeDom();
+                    if (itemId && (securityFocus || focused.hasAttribute("data-totp-status"))) {
+                        const row = $target[0].querySelector(`tr[data-item-id="${CSS.escape(itemId)}"]`);
+                        const control = securityFocus && row?.querySelector("[data-totp-trigger]");
+                        (control || row?.querySelector("[data-totp-status]") || form.querySelector('input[type="text"]'))?.focus();
+                    }
+                };
+                opts.useLoading = false;
+                opts.updateTheme = false;
+                sysPassApp.requests.getActionCall(opts, finish, finish);
+                return;
+            }
 
             sysPassApp.requests.getActionCall(opts, function (json) {
                 if (json.status === 0) {

@@ -76,7 +76,7 @@ final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCa
             ]
         );
 
-        $this->assertJsonOk($result, 'Event log cleared');
+        $this->assertJsonOk($result, 'Event log cleared. Valid offline TOTP reset receipts are kept.');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
     }
 

@@ -67,7 +67,7 @@ final class MasterPasswordStorageGuard implements MasterPasswordStorageGuardPort
         }
     }
 
-    public function assertTransactional(): void
+    public function assertTransactional(): PDO
     {
         $connection = $this->storage->getConnection();
         if (!$connection->inTransaction()) {
@@ -75,12 +75,23 @@ final class MasterPasswordStorageGuard implements MasterPasswordStorageGuardPort
         }
         // Current reads take transaction-duration metadata locks without creating
         // a repeatable-read snapshot before rotation starts.
-        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken'] as $table) {
-            $connection->query("SELECT 1 FROM `$table` LIMIT 1 FOR UPDATE");
+        $tables = ['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken', 'TotpEnrollment'];
+        foreach ($tables as $table) {
+            try {
+                $connection->query("SELECT 1 FROM `$table` LIMIT 1 FOR UPDATE");
+            } catch (\PDOException $e) {
+                if (($e->errorInfo[1] ?? null) === 1146) {
+                    throw ServiceException::error("Master password change requires the $table table");
+                }
+                throw $e;
+            }
         }
-        $statement = $connection->query("SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken')");
+        $names = "'" . implode("', '", $tables) . "'";
+        $statement = $connection->query(
+            "SELECT TABLE_NAME, ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ($names)"
+        );
         $engines = $statement->fetchAll(PDO::FETCH_KEY_PAIR);
-        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken'] as $table) {
+        foreach ($tables as $table) {
             if (!isset($engines[$table]) || strcasecmp((string)$engines[$table], 'InnoDB') !== 0) {
                 throw ServiceException::error('Master password change requires InnoDB storage for all affected tables');
             }
@@ -91,5 +102,7 @@ final class MasterPasswordStorageGuard implements MasterPasswordStorageGuardPort
                 throw ServiceException::error("Master password change cannot run while $table records exist; see the recovery documentation");
             }
         }
+
+        return $connection;
     }
 }

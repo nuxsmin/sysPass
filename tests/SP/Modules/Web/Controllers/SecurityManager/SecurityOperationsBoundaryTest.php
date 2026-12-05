@@ -181,7 +181,7 @@ final class SecurityOperationsBoundaryTest extends IntegrationTestCase
 
         $json = json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('OK', $json['status'] ?? null);
-        self::assertSame('Event log cleared', $json['description'] ?? null);
+        self::assertSame('Event log cleared. Valid offline TOTP reset receipts are kept.', $json['description'] ?? null);
         self::assertContains('clear.eventlog', $emitted);
     }
 

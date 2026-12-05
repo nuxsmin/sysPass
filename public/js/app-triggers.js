@@ -216,15 +216,815 @@ sysPass.Triggers = function (log) {
     };
 
     const initConfigTabs = function () {
-        const $configTabs = $("#tabsHeader").closest(".mdl-tabs").addClass("sp-config-tabs");
+        const $configTabs = $("#content [data-tab-list]").closest("[data-tab-set]").addClass("sp-config-tabs");
         initAccessibleSwitches($configTabs);
         return $configTabs;
+    };
+
+    const selectTab = function (tab) {
+        const tabs = Array.from(tab.parentElement.children);
+        const panels = tab.closest("[data-tab-set]").querySelectorAll(":scope > [role='tabpanel']");
+        const previous = tabs.find(control => control.getAttribute("aria-selected") === "true");
+        const previousPanel = Array.from(panels).find(panel => panel.id === previous?.getAttribute("aria-controls"));
+        if (previous !== tab && previousPanel && !allowTotpDeparture(previousPanel)) {
+            previous?.focus();
+            return;
+        }
+        tabs.forEach(function (control) {
+            const selected = control === tab;
+            const panel = Array.from(panels).find(item => item.id === control.getAttribute("aria-controls"));
+            if (!selected && !panel.hidden) {
+                for (const recovery of panel.querySelectorAll("[data-totp-recovery-codes]")) {
+                    if (recovery.hasAttribute("data-totp-enrolled")) {
+                        refreshTotpSecurity(recovery);
+                    }
+                }
+            }
+            control.classList.toggle("is-active", selected);
+            control.setAttribute("aria-selected", String(selected));
+            control.tabIndex = selected ? 0 : -1;
+            panel.hidden = !selected;
+            panel.classList.toggle("is-active", selected);
+        });
+        tab.focus();
+    };
+
+    const userTotpWrites = new Map();
+    const confirmedTotpForms = new WeakSet();
+    const discardedTotpReveals = new WeakSet();
+    const totpDepartureSelector = "[data-totp-issuing], [data-totp-unsaved-codes]";
+    const totpWriteLockSelector = "[data-totp-recovery-codes] [data-totp-pending], [data-totp-unsaved-codes], [data-totp-outcome-uncertain]";
+
+    const protectTotpUnload = function (event) {
+        event.preventDefault();
+        event.returnValue = true;
+    };
+
+    const syncTotpUnloadGuard = function () {
+        window.removeEventListener("beforeunload", protectTotpUnload);
+        if (document.querySelector(totpDepartureSelector)) {
+            window.addEventListener("beforeunload", protectTotpUnload);
+        }
+    };
+
+    const syncTotpWriteControls = function (panel) {
+        if (!panel) {
+            return;
+        }
+        const locked = Boolean(panel.querySelector(totpWriteLockSelector));
+        panel.querySelectorAll("[data-totp-recovery-codes] button[type='submit']").forEach(button => {
+            if (locked) {
+                button.setAttribute("aria-disabled", "true");
+            } else {
+                button.removeAttribute("aria-disabled");
+            }
+        });
+    };
+
+    const resetTotpField = function (field, disabled = field.disabled) {
+        field.value = "";
+        field.disabled = disabled;
+        const textfield = field.closest(".mdl-textfield")?.MaterialTextfield;
+        textfield?.checkDisabled();
+        textfield?.checkDirty();
+    };
+
+    const clearTotpSetup = function (form) {
+        const setup = form.querySelector("[data-totp-setup]");
+        if (!setup || setup.hidden) {
+            return;
+        }
+        setup.querySelector("img").removeAttribute("src");
+        const candidate = setup.querySelector("[data-totp-setup-candidate]");
+        candidate.value = "";
+        candidate.disabled = true;
+        resetTotpField(form.elements.totpCode, true);
+        if (form.elements.enrollPassword) {
+            resetTotpField(form.elements.enrollPassword, false);
+        }
+        setup.hidden = true;
+        form.querySelector("[data-totp-recovery-actions]").hidden = false;
+    };
+
+    const clearTotpRecovery = function (section) {
+        const form = section.querySelector("[data-totp-management]");
+        if (form?.hasAttribute("data-totp-pending")) {
+            discardedTotpReveals.add(form);
+        }
+        if (form) {
+            clearTotpSetup(form);
+            if (form.elements.enrollPassword) {
+                resetTotpField(form.elements.enrollPassword);
+                if (form.elements.totpCode) {
+                    resetTotpField(form.elements.totpCode);
+                }
+            }
+        }
+        const reveal = section.querySelector("[data-totp-issued-codes]");
+        if (reveal && !reveal.hidden) {
+            reveal.querySelector("[data-totp-code-list]").replaceChildren();
+            reveal.hidden = true;
+            section.removeAttribute("data-totp-unsaved-codes");
+            const regenerated = section.hasAttribute("data-totp-regenerated");
+            if (regenerated) {
+                form.hidden = false;
+                section.removeAttribute("data-totp-regenerated");
+            }
+            section.querySelector("[data-totp-sign-in]").hidden = regenerated || section.hasAttribute("data-totp-enrolled");
+        }
+        syncTotpWriteControls(section.closest("[role='tabpanel']"));
+        syncTotpUnloadGuard();
+    };
+
+    const allowTotpDeparture = function (container = globalThis.document) {
+        const pending = container?.querySelector?.("[data-totp-issuing]");
+        if (pending) {
+            const message = pending.closest("[data-totp-recovery-codes]").querySelector("[data-totp-departure]");
+            pending.querySelector("[data-totp-progress]").textContent = message.dataset.pending;
+            return false;
+        }
+        const reveal = container?.querySelector?.("[data-totp-unsaved-codes]");
+        if (reveal && !window.confirm(reveal.querySelector("[data-totp-departure]").dataset.unsaved)) {
+            return false;
+        }
+        container?.querySelectorAll?.("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
+        return true;
+    };
+
+    const clearTotpOnSessionEnd = function () {
+        document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
+        window.removeEventListener("beforeunload", protectTotpUnload);
+    };
+
+    const refreshTotpSecurity = function (section, focus = false) {
+        const panel = section.closest("[role='tabpanel']");
+        const refresh = section.querySelector("[data-totp-enrollment-complete]");
+        const status = refresh.querySelector("[data-totp-enrollment-status]");
+        const button = refresh.querySelector("[data-totp-security-refresh]");
+        refresh.hidden = false;
+        if (focus) {
+            button.focus();
+        }
+        if (button.hasAttribute("aria-disabled")) {
+            return;
+        }
+        button.setAttribute("aria-disabled", "true");
+        status.textContent = status.dataset.pending;
+
+        const fail = function () {
+            button.removeAttribute("aria-disabled");
+            status.textContent = status.dataset.failure;
+        };
+        const opts = sysPassApp.requests.getRequestOpts();
+        opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
+            r: panel.dataset.tabRoute, tab: "security", isAjax: 1, sk: sysPassApp.sk.get()
+        });
+        opts.method = "get";
+        opts.type = "html";
+        opts.useLoading = false;
+        opts.timeout = 15000;
+        sysPassApp.requests.getActionCall(opts, function (html) {
+            if (!section.isConnected) {
+                return;
+            }
+            const heading = new DOMParser().parseFromString(html, "text/html").querySelector("[data-totp-security-heading]");
+            const updated = heading?.closest("[role='tabpanel']");
+            if (!updated || updated.querySelector("[data-totp-enrollment]")) {
+                fail();
+                return;
+            }
+            const restoreFocus = !panel.hidden && section.contains(document.activeElement);
+            panel.replaceChildren(...updated.childNodes);
+            sysPassApp.triggers.views.common($(panel));
+            if (restoreFocus) {
+                heading.focus();
+            }
+        }, fail);
+    };
+
+    const resetTotpManagement = function (form) {
+        form.removeAttribute("data-totp-pending");
+        form.removeAttribute("data-totp-issuing");
+        form.querySelectorAll("button[type='submit'], [data-totp-setup-cancel]")
+            .forEach(button => button.removeAttribute("aria-disabled"));
+        form.querySelector("[data-totp-progress]").textContent = "";
+    };
+
+    const submitTotpRecovery = function (form, origin) {
+        const action = origin.value;
+        const regenerating = action === "regenerate";
+        const section = form.closest("[data-totp-recovery-codes]");
+        const panel = section.closest("[role='tabpanel']");
+        const error = section.querySelector("[data-totp-recovery-error]");
+        const signIn = section.querySelector("[data-totp-sign-in]");
+        const enrolling = action === "enroll-start" || action === "enroll-confirm";
+        const activating = action === "activate";
+        const starting = action === "start" || action === "enroll-start";
+        const confirming = action === "confirm" || action === "enroll-confirm";
+        error.hidden = true;
+        discardedTotpReveals.delete(form);
+
+        const opts = sysPassApp.requests.getRequestOpts();
+        opts.url = new URL(form.getAttribute("action"), document.baseURI).href;
+        opts.method = "post";
+        opts.useLoading = false;
+        opts.timeout = 15000;
+        opts.data = {...Object.fromEntries(new FormData(form)), action};
+        if (regenerating) {
+            opts.data.csrf = origin.dataset.regenerateCsrf;
+        } else if (enrolling) {
+            opts.data.inlineEnrollment = "1";
+        } else if (starting || confirming) {
+            opts.data.inlineReplacement = "1";
+        }
+        if (action === "enroll-start" || activating) {
+            resetTotpField(form.elements.enrollPassword, true);
+        }
+        if (confirming || activating) {
+            resetTotpField(form.elements.totpCode, activating);
+        }
+        if (!starting) {
+            form.setAttribute("data-totp-issuing", "");
+        }
+        syncTotpWriteControls(panel);
+        syncTotpUnloadGuard();
+
+        const receive = function (result, transportFailure = false) {
+            resetTotpManagement(form);
+            if (!form.isConnected) {
+                return;
+            }
+
+            const data = result?.data;
+            const discarded = discardedTotpReveals.has(form);
+            if (action === "enroll-start" || activating) {
+                resetTotpField(form.elements.enrollPassword, false);
+            }
+            if (activating) {
+                resetTotpField(form.elements.totpCode, false);
+            }
+            if (starting && result?.status === 0) {
+                const setup = form.querySelector("[data-totp-setup]");
+                const candidate = setup.querySelector("[data-totp-setup-candidate]");
+                if (typeof data?.qr === "string" && /^[A-Za-z0-9+/]+={0,2}$/.test(data.qr)
+                    && /^[a-f0-9]{64}$/.test(data[candidate.name])
+                ) {
+                    if (!discarded) {
+                        setup.querySelector("img").src = "data:image/png;base64," + data.qr;
+                        candidate.value = data[candidate.name];
+                        candidate.disabled = false;
+                        resetTotpField(form.elements.totpCode, false);
+                        if (enrolling) {
+                            resetTotpField(form.elements.enrollPassword, true);
+                        }
+                        form.querySelector("[data-totp-recovery-actions]").hidden = true;
+                        setup.hidden = false;
+                        setup.querySelector("h4").focus();
+                    }
+                    return;
+                }
+            }
+
+            const codes = data?.codes;
+            const issued = !starting && result?.status === 0 && Array.isArray(codes) && codes.length > 0
+                && codes.every(code => typeof code === "string" && code.length > 0);
+            const retrySecurity = data?.retrySecurity === true;
+            const restartSetup = data?.restartReplacement === true || data?.restartSetup === true;
+            const unconfirmed = !starting && (transportFailure || !Number.isInteger(result?.status)
+                || (result.status === 0 && !issued)
+                || (regenerating && data?.regenerationUnconfirmed === true)
+                || (confirming && !issued && !retrySecurity && !restartSetup && data?.retryConfirmation !== true)
+                || (activating && !issued && data?.enrollFlow !== true));
+            if (confirming && (issued || unconfirmed || retrySecurity || restartSetup)) {
+                clearTotpSetup(form);
+            }
+            if (issued || (!regenerating && (unconfirmed || retrySecurity))) {
+                form.hidden = true;
+                signIn.hidden = regenerating;
+            }
+            if (unconfirmed && !regenerating) {
+                section.setAttribute("data-totp-outcome-uncertain", "");
+            }
+            if (!issued) {
+                error.textContent = unconfirmed ? (confirming || activating ? error.dataset.setupUnconfirmed : error.dataset.unconfirmed)
+                    : retrySecurity ? error.dataset.retry
+                    : (result?.description || error.dataset.retry);
+                error.hidden = false;
+                if (!discarded) {
+                    error.focus();
+                }
+                return;
+            }
+
+            if (activating) {
+                for (const recovery of panel.querySelectorAll("[data-totp-recovery-codes]")) {
+                    if (recovery !== section) {
+                        clearTotpRecovery(recovery);
+                        recovery.hidden = true;
+                    }
+                }
+            }
+            document.querySelectorAll("[data-totp-recovery-notice]").forEach(notice => { notice.hidden = true; });
+            if (regenerating) {
+                form.querySelector("button[value='start']")?.remove();
+            }
+            if (discarded) {
+                if (regenerating) {
+                    form.hidden = false;
+                }
+                error.textContent = regenerating ? error.dataset.regenerationDiscarded : error.dataset.discarded;
+                error.hidden = false;
+                return;
+            }
+            if (enrolling || activating) {
+                section.setAttribute("data-totp-enrolled", "");
+            }
+            if (regenerating) {
+                section.setAttribute("data-totp-regenerated", "");
+            }
+            const reveal = section.querySelector("[data-totp-issued-codes]");
+            const list = reveal.querySelector("[data-totp-code-list]");
+            const disableAcknowledgement = panel?.querySelector("[data-totp-disable] [name='confirmDisable']");
+            if (disableAcknowledgement) {
+                disableAcknowledgement.checked = false;
+            }
+            reveal.querySelector("[data-totp-copy-status]").textContent = "";
+            for (const code of codes) {
+                const item = document.createElement("li");
+                const value = document.createElement("code");
+                value.textContent = code;
+                item.append(value);
+                list.append(item);
+            }
+            signIn.hidden = true;
+            section.setAttribute("data-totp-unsaved-codes", "");
+            reveal.hidden = false;
+            reveal.querySelector("[data-totp-issued-heading]").focus();
+        };
+        const complete = function (result, transportFailure) {
+            try {
+                receive(result, transportFailure);
+            } finally {
+                syncTotpWriteControls(panel);
+                syncTotpUnloadGuard();
+            }
+        };
+        if (regenerating) {
+            requestTotpVerification(opts, origin, origin.dataset.confirm, (result, cancelled) => {
+                if (cancelled) {
+                    resetTotpManagement(form);
+                    syncTotpWriteControls(panel);
+                    syncTotpUnloadGuard();
+                    return;
+                }
+                complete(result);
+            });
+        } else {
+            sysPassApp.requests.getActionCall(opts, complete, () => complete(null, true));
+        }
+    };
+
+    const requestTotpVerification = function (opts, origin, confirmationText, finish) {
+        const regenerating = opts.data.action === "regenerate";
+        const action = regenerating ? "regenerate" : "disable";
+        let dialog;
+        let viewObserver;
+        let pending = false;
+        let completed = false;
+        let detached = false;
+        let ticket;
+        const closeDialog = function () {
+            viewObserver?.disconnect();
+            if (regenerating) {
+                window.removeEventListener("pagehide", dismissForPageHide);
+            }
+            if (dialog) {
+                dialog.querySelector("form").reset();
+                dialog.remove();
+                dialog = null;
+                if (origin.isConnected) {
+                    origin.focus();
+                }
+            }
+        };
+        const complete = function (result, cancelled = false) {
+            completed = true;
+            closeDialog();
+            finish(result, cancelled);
+        };
+        const dismissForPageHide = function () {
+            detached = true;
+            if (pending) {
+                closeDialog();
+            } else {
+                complete(null, true);
+            }
+        };
+        const receive = function (result) {
+            if (completed) {
+                return;
+            }
+            if (detached) {
+                if (regenerating && origin.isConnected) {
+                    complete(result);
+                    return;
+                }
+                const disabled = result?.status === 0 && result.data?.authenticatorDisabled;
+                complete(result, !disabled);
+                return;
+            }
+            if (!origin.isConnected || !result?.data?.[action + "CredentialsRequired"]) {
+                complete(result);
+                return;
+            }
+            if (regenerating && discardedTotpReveals.has(origin.form)) {
+                complete(null, true);
+                return;
+            }
+            ticket = result.data[action + "Ticket"];
+            if (!dialog) {
+                const template = document.querySelector("#totp-disable-dialog");
+                if (!template || document.querySelector("[data-totp-disable-dialog]")) {
+                    complete(result);
+                    return;
+                }
+                dialog = template.content.firstElementChild.cloneNode(true);
+                dialog.setAttribute("data-totp-disable-dialog", "");
+                const form = dialog.querySelector("form");
+                const password = form.querySelector("[data-totp-password]");
+                const code = form.querySelector("[data-totp-code]");
+                const cancel = form.querySelector("[data-totp-cancel]");
+                const submit = form.querySelector("button[type='submit']");
+                if (regenerating) {
+                    dialog.querySelector("header").textContent = origin.dataset.verificationTitle;
+                    submit.textContent = origin.dataset.confirmLabel;
+                    submit.classList.replace("sp-btn-destructive", "sp-btn-primary");
+                    form.dataset.pending = origin.dataset.verificationPending;
+                }
+                if (confirmationText) {
+                    dialog.querySelector("[data-totp-target]").textContent = confirmationText;
+                }
+                const dismiss = function (event) {
+                    event.preventDefault();
+                    if (!pending) {
+                        complete(null, true);
+                    }
+                };
+                cancel.addEventListener("click", dismiss);
+                dialog.addEventListener("cancel", dismiss);
+                form.addEventListener("submit", function (event) {
+                    event.preventDefault();
+                    if (pending) {
+                        return;
+                    }
+                    if (!origin.isConnected) {
+                        complete(null, true);
+                        return;
+                    }
+                    pending = submit.disabled = cancel.disabled = true;
+                    dialog.querySelector("[data-totp-instructions]").textContent = form.dataset.pending;
+                    const request = Object.create(opts);
+                    request.data = {...opts.data, [action + "Ticket"]: ticket, [action + "Password"]: password.value, totpCode: code.value};
+                    form.reset();
+                    try {
+                        sysPassApp.requests.getActionCall(request, receive, receive);
+                    } finally {
+                        delete request.data[action + "Password"];
+                        delete request.data.totpCode;
+                    }
+                });
+                document.body.append(dialog);
+                viewObserver = new MutationObserver(function () {
+                    if (!origin.isConnected) {
+                        detached = true;
+                        if (pending) {
+                            closeDialog();
+                        } else {
+                            complete(null, true);
+                        }
+                    }
+                });
+                viewObserver.observe(document.body, {childList: true, subtree: true});
+                if (regenerating) {
+                    window.addEventListener("pagehide", dismissForPageHide);
+                }
+                if (typeof dialog.showModal === "function") {
+                    dialog.showModal();
+                } else {
+                    dialog.setAttribute("open", "");
+                }
+            }
+            pending = false;
+            dialog.querySelector("button[type='submit']").disabled = false;
+            dialog.querySelector("[data-totp-cancel]").disabled = false;
+            dialog.querySelector("[data-totp-instructions]").textContent = result.description;
+            dialog.querySelector("[data-totp-password]").focus();
+        };
+        sysPassApp.requests.getActionCall(opts, receive, receive);
+    };
+
+    const disableOwnTotp = function (form) {
+        const error = form.querySelector("[data-totp-disable-error]");
+        const trigger = form.querySelector("button[type='submit']");
+        error.hidden = true;
+        const opts = sysPassApp.requests.getRequestOpts();
+        opts.url = new URL(form.getAttribute("action"), document.baseURI).href;
+        opts.method = "post";
+        opts.useLoading = false;
+        opts.data = Object.fromEntries(new FormData(form));
+        opts.data.action = "disable";
+        opts.timeout = 15000;
+        const finish = function (result, cancelled) {
+            trigger.removeAttribute("aria-disabled");
+            resetTotpManagement(form);
+            if (cancelled) {
+                return;
+            }
+            if (result?.status === 0 && result.data?.authenticatorDisabled && result.data?.url) {
+                clearTotpOnSessionEnd();
+                window.location.assign(result.data.url);
+            } else if (form.isConnected) {
+                error.textContent = typeof result?.description === "string" ? result.description : form.dataset.failure;
+                error.hidden = false;
+                error.focus();
+            }
+        };
+        requestTotpVerification(opts, trigger, "", finish);
+    };
+
+    const updateUserTotp = function (button) {
+        const controls = button.closest("[data-totp-controls]");
+        const row = controls.closest("tr");
+        const panel = row.closest("[role='tabpanel']");
+        const targetId = row.dataset.itemId;
+        if (userTotpWrites.has(targetId)) {
+            return;
+        }
+
+        const trigger = row.querySelector("[data-totp-trigger]");
+        const form = panel.querySelector("#frmSearchUser");
+        const progress = panel.querySelector("[data-totp-progress]");
+        const action = button.dataset.totpAction;
+        const login = controls.dataset.login;
+        const noticeOptions = {escapeHtml: true};
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            Object.assign(noticeOptions, {showDuration: 0, hideDuration: 0});
+        }
+        const confirm = function () {
+            if (userTotpWrites.has(targetId)) {
+                return;
+            }
+            if (!row.isConnected) {
+                sysPassApp.msg.error(controls.dataset.failure, noticeOptions);
+                if (form.isConnected && !panel.hidden) {
+                    (panel.querySelector(`tr[data-item-id="${CSS.escape(targetId)}"] [data-totp-trigger]`)
+                        || form.querySelector('input[type="text"]'))?.focus();
+                }
+                return;
+            }
+
+            userTotpWrites.set(targetId, panel);
+            trigger.setAttribute("aria-disabled", "true");
+            progress.textContent = trigger.dataset.pending;
+
+            const userTotpActions = {
+                "disable-user": { successProperty: "authenticatorDisabled", confirmField: "confirmDisable", markPending: false },
+                "reset-user": { successProperty: "resetPending", confirmField: "confirmReset", markPending: true },
+                "require-user": { successProperty: "enrollmentRequired", confirmField: "confirmRequire", markPending: true },
+                "revoke-codes": { successProperty: "codesRevoked", confirmField: "confirmReset", markPending: false }
+            };
+            const actionMeta = userTotpActions[action] || userTotpActions["revoke-codes"];
+
+            const finish = function (result, cancelled = false) {
+                userTotpWrites.delete(targetId);
+                trigger.removeAttribute("aria-disabled");
+                if (!Array.from(userTotpWrites.values()).includes(panel)) {
+                    progress.textContent = "";
+                }
+                if (cancelled === true) {
+                    return;
+                }
+
+                const disabled = action === "disable-user";
+                if (result?.status !== 0 || !result.data?.[actionMeta.successProperty]) {
+                    const message = typeof result?.description === "string" && result.description;
+                    sysPassApp.msg.error(message || controls.dataset.failure, noticeOptions);
+                    return;
+                }
+
+                sysPassApp.msg.ok(button.dataset.success, noticeOptions);
+                if (form.isConnected) {
+                    if (actionMeta.markPending) {
+                        const currentRow = panel.querySelector(`tr[data-item-id="${CSS.escape(targetId)}"]`);
+                        const currentControls = currentRow?.querySelector("[data-totp-controls]");
+                        if (currentControls?.dataset.login === login) {
+                            const currentTrigger = currentRow.querySelector("[data-totp-trigger]");
+                            const status = currentRow.querySelector("[data-totp-status]");
+                            status.className = "sp-totp-status sp-totp-status--pending";
+                            status.textContent = currentControls.dataset.setupPending;
+                            if (document.activeElement === currentTrigger || currentControls.contains(document.activeElement)) {
+                                status.focus();
+                            }
+                            currentTrigger.remove();
+                            currentControls.remove();
+                        }
+                    }
+                    sysPassApp.actions.appMgmt.refreshUserSearch(form);
+                } else if (disabled) {
+                    const currentForm = document.getElementById("frmSearchUser");
+                    if (currentForm) {
+                        sysPassApp.actions.appMgmt.refreshUserSearch(currentForm);
+                    }
+                }
+            };
+
+            const opts = sysPassApp.requests.getRequestOpts();
+            opts.url = sysPassApp.util.getUrl(sysPassApp.actions.ajaxUrl.entrypoint, {
+                r: "login/recovery",
+                isAjax: 1
+            });
+            opts.method = "post";
+            opts.useLoading = false;
+            opts.timeout = 15000;
+            opts.data = {
+                action,
+                csrf: action === "disable-user" ? controls.dataset.disableCsrf : controls.dataset.csrf,
+                targetId,
+                verifiedLogin: login,
+                [actionMeta.confirmField]: "yes"
+            };
+            if (action === "disable-user") {
+                requestTotpVerification(opts, trigger, button.dataset.confirm, finish);
+            } else {
+                sysPassApp.requests.getActionCall(opts, finish, finish);
+            }
+        };
+
+        if (controls.hidePopover && controls.matches(":popover-open")) {
+            controls.hidePopover();
+            trigger.focus();
+        }
+        if (typeof HTMLDialogElement === "undefined" || !HTMLDialogElement.prototype.showModal) {
+            if (window.confirm(button.dataset.confirm)) {
+                confirm();
+            }
+            return;
+        }
+
+        mdlDialog().show({
+            confirmation: true,
+            title: button.textContent.trim(),
+            text: button.dataset.confirm,
+            negative: {title: controls.dataset.cancel},
+            positive: {title: button.dataset.confirmLabel, onClick: confirm}
+        });
     };
 
     const bodyHooks = function () {
         log.info("bodyHooks");
 
-        $("body").on("click", "button.btn-action[data-onclick][type='button']" +
+        const $body = $("body");
+        if (typeof window !== "undefined") {
+            $(window).on("pagehide", function () {
+                document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
+            });
+        }
+        if (typeof CSS !== "undefined" && CSS.supports("selector(:popover-open)")) {
+            $body[0].addEventListener("scroll", ({target}) => {
+                if (target.matches(".sp-table-scroll")) {
+                    target.querySelector("[data-totp-controls]:popover-open")?.hidePopover();
+                }
+            }, true);
+        }
+
+        $body.on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
+            e.preventDefault();
+            selectTab(this);
+        }).on("keydown", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
+            const tabs = Array.from(this.parentElement.children);
+            const index = tabs.indexOf(this);
+            const destinations = {
+                ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                ArrowRight: (index + 1) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1,
+                " ": index,
+                Enter: index
+            };
+            if (Object.hasOwn(destinations, e.key)) {
+                e.preventDefault();
+                selectTab(tabs[destinations[e.key]]);
+            }
+        }).on("click", "[data-totp-trigger][aria-disabled='true']", function (e) {
+            e.preventDefault();
+        }).on("click", "[data-totp-action]", function () {
+            updateUserTotp(this);
+        }).on("click", "[data-totp-copy-codes]", async function () {
+            const reveal = this.closest("[data-totp-issued-codes]");
+            const list = reveal.querySelector("[data-totp-code-list]");
+            const firstItem = list.firstElementChild;
+            if (reveal.hidden || !firstItem) {
+                return;
+            }
+            const status = reveal.querySelector("[data-totp-copy-status]");
+            status.textContent = "";
+            let message;
+            try {
+                const codes = Array.from(list.querySelectorAll("code"), code => code.textContent);
+                await window.navigator.clipboard.writeText(codes.join("\n"));
+                message = this.dataset.copied;
+            } catch {
+                message = this.dataset.copyFailed;
+            }
+            if (list.firstElementChild === firstItem) {
+                status.textContent = message;
+            }
+        }).on("click", "[data-totp-codes-done]", function () {
+            const section = this.closest("[data-totp-recovery-codes]");
+            const regenerated = section.hasAttribute("data-totp-regenerated");
+            clearTotpRecovery(section);
+            if (section.hasAttribute("data-totp-enrolled")) {
+                refreshTotpSecurity(section, true);
+            } else if (regenerated) {
+                section.querySelector("button[value='regenerate']").focus();
+            } else {
+                section.querySelector("[data-totp-sign-in] a").focus();
+            }
+        }).on("click", "[data-totp-security-refresh]", function () {
+            refreshTotpSecurity(this.closest("[data-totp-recovery-codes]"), true);
+        }).on("click", "[data-totp-setup-cancel]", function () {
+            const form = this.form;
+            if (!form.hasAttribute("data-totp-pending")) {
+                clearTotpSetup(form);
+                form.closest("[data-totp-recovery-codes]").querySelector("[data-totp-recovery-error]").hidden = true;
+                (form.elements.enrollPassword || form.querySelector("button[value='start']")).focus();
+            }
+        }).on("keydown", "[data-totp-enrollment] [name='enrollPassword']", function (e) {
+            if (e.key === "Enter" && !e.originalEvent?.isComposing) {
+                e.preventDefault();
+                this.form.requestSubmit(this.form.querySelector("button[value='enroll-start'], button[value='activate']"));
+            }
+        }).on("submit", "[data-totp-management]", function (e) {
+            const recovery = this.closest?.("[data-totp-recovery-codes]");
+            const panel = recovery?.closest?.("[role='tabpanel']");
+            if (this.hasAttribute("data-totp-pending") || panel?.querySelector(totpWriteLockSelector)) {
+                e.preventDefault();
+                return;
+            }
+            const submitter = e.originalEvent?.submitter;
+            const confirmation = submitter?.dataset.confirm;
+            if (confirmation && !confirmedTotpForms.has(this)) {
+                if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal
+                    && typeof mdlDialog === "function" && typeof this.requestSubmit === "function") {
+                    e.preventDefault();
+                    const id = "totp-regenerate-confirmation";
+                    if (document.querySelector("#" + id + "[open]")) {
+                        return;
+                    }
+                    submitter.focus();
+                    mdlDialog().show({
+                        id,
+                        confirmation: true,
+                        title: submitter.dataset.confirmTitle,
+                        text: confirmation,
+                        negative: {title: submitter.dataset.cancel},
+                        positive: {title: submitter.dataset.confirmLabel, onClick: () => {
+                            if (!this.isConnected || submitter.form !== this) {
+                                return;
+                            }
+                            confirmedTotpForms.add(this);
+                            try {
+                                this.requestSubmit(submitter);
+                            } finally {
+                                confirmedTotpForms.delete(this);
+                            }
+                        }}
+                    });
+                    return;
+                }
+                if (!window.confirm(confirmation)) {
+                    e.preventDefault();
+                    return;
+                }
+            }
+            this.querySelector("[data-totp-progress]").textContent = this.dataset.pending;
+            this.setAttribute("data-totp-pending", "");
+            this.querySelectorAll("button[type='submit'], [data-totp-setup-cancel]")
+                .forEach(button => button.setAttribute("aria-disabled", "true"));
+            if (this.hasAttribute("data-totp-disable")) {
+                e.preventDefault();
+                disableOwnTotp(this);
+                return;
+            }
+            if (["regenerate", "start", "confirm", "enroll-start", "enroll-confirm", "activate"].includes(submitter?.value)
+                && recovery
+            ) {
+                e.preventDefault();
+                submitTotpRecovery(this, submitter);
+                return;
+            }
+            $(window).one("pageshow", () => resetTotpManagement(this));
+        }).on("click", "button.btn-action[data-onclick][type='button']" +
             ",li.btn-action[data-onclick]" +
             ",span.btn-action[data-onclick]" +
             ",i.btn-action[data-onclick]" +
@@ -232,18 +1032,31 @@ sysPass.Triggers = function (log) {
             ",.btn-action-pager[data-onclick]", function () {
             handleActionButton($(this));
         }).on("click", ".btn-back", function () {
-            if (sysPassApp.requests.history.length() > 0) {
+            if (!allowTotpDeparture()) {
+                return;
+            }
+            const requests = sysPassApp.requests;
+            const history = requests.history;
+            const entries = history.get();
+            const current = entries[entries.length - 1];
+            const previous = entries[entries.length - 2];
+            if (previous) {
                 log.info("back");
 
-                const lastHistory = sysPassApp.requests.history.del();
-
-                if (!lastHistory.hasOwnProperty('data')) {
-                    lastHistory.data = {sk: sysPassApp.sk.get()};
-                } else {
-                    lastHistory.data.sk = sysPassApp.sk.get();
-                }
-
-                sysPassApp.requests.getActionCall(lastHistory, lastHistory.callback);
+                const opts = Object.assign(requests.getRequestOpts(), previous, {
+                    data: {...previous.data, sk: sysPassApp.sk.get()},
+                    addHistory: false,
+                    beforeApply: function () {
+                        const latest = history.get();
+                        return latest[latest.length - 1] === current
+                            && latest[latest.length - 2] === previous
+                            && (typeof previous.beforeApply !== "function" || previous.beforeApply());
+                    },
+                });
+                requests.getActionCall(opts, function (response) {
+                    history.del();
+                    previous.callback(response);
+                });
             } else {
                 const $accountPage = $(this).closest('.sp-account-page');
                 const $editPassForm = $accountPage.find('#frmEditPass[data-item-id]');
@@ -323,6 +1136,17 @@ sysPass.Triggers = function (log) {
         main: function ($obj) {
             log.info("views:main");
 
+            const recoveryMessage = document.querySelector("[data-totp-recovery-message]");
+            if (recoveryMessage) {
+                const status = recoveryMessage.closest("[data-totp-recovery-notice]").querySelector("[role='status']");
+                // Let the empty live region render before announcing the server-rendered guidance.
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (status.isConnected && !status.closest("[hidden]") && !status.textContent) {
+                        status.textContent = recoveryMessage.innerText;
+                    }
+                }));
+            }
+
             if (!clipboard.isSupported()) {
                 sysPassApp.msg.info(sysPassApp.config.LANG[65]);
             }
@@ -331,6 +1155,9 @@ sysPass.Triggers = function (log) {
                 const $this = $(this);
 
                 if ($this.attr("data-history-reset") === "1") {
+                    if (!allowTotpDeparture()) {
+                        return;
+                    }
                     sysPassApp.requests.history.reset();
                 }
 
@@ -421,9 +1248,14 @@ sysPass.Triggers = function (log) {
             log.info("views:login");
 
             const $frmLogin = $("#frmLogin");
+            const navigation = performance.getEntriesByType("navigation")[0];
+            // A protected page can redirect here after Back or a cache revalidation.
+            const redirectedHistoryNavigation = navigation && navigation.redirectCount > 0
+                && (navigation.type === "back_forward" || navigation.type === "reload");
 
             if (sysPassApp.config.AUTH.AUTHBASIC_AUTOLOGIN
                 && $frmLogin.find("input[name='loggedOut']").val() === "0"
+                && !redirectedHistoryNavigation
             ) {
                 log.info("views:login:autologin");
 
@@ -709,6 +1541,8 @@ sysPass.Triggers = function (log) {
         selectDetect: selectDetect,
         updateSk: updateSk,
         updateFormHash: updateFormHash,
+        allowTotpDeparture: allowTotpDeparture,
+        clearTotpOnSessionEnd: clearTotpOnSessionEnd,
         bodyHooks: bodyHooks
     };
 };

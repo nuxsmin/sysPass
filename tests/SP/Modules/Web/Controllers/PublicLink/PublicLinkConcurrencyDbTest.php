@@ -430,6 +430,7 @@ $configFileService = new class($configData) implements ConfigFileService {
     public function getConfigData(): ConfigDataInterface { return $this->data; }
     public function save(ConfigDataInterface $configData, ?bool $commit = true): ConfigFileService { $this->data = $configData; return $this; }
     public function reload(): ConfigDataInterface { return $this->data; }
+    public function getPersistedBackupHash(): ?string { return $this->data->getBackupHash(); }
     public function generateUpgradeKey(): ConfigFileService { return $this; }
 };
 

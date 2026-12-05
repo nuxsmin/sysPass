@@ -34,8 +34,11 @@ use SP\Modules\Web\Mvc\View\TemplateInterface;
 final readonly class DataTab
 {
 
-    public function __construct(protected string $title, protected TemplateInterface $template)
-    {
+    public function __construct(
+        protected string $title,
+        protected TemplateInterface $template,
+        public ?string $key = null,
+    ) {
     }
 
     public function getTitle(): string

@@ -99,7 +99,7 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
       const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
       const panelId = await panel.getAttribute('id');
       const tabIndex = await panel.getAttribute('data-tab-index');
-      await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+      await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
       const row = grid.locator('tr').filter({
         has: page.locator('td.cell-data', {
@@ -326,7 +326,7 @@ test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves select
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
     for (const label of targetLabels) {
       const row = grid.locator('tr').filter({

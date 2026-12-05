@@ -310,15 +310,15 @@ final class ConfigBoundaryDbIntegrationTest extends TestCase
         self::assertSame(4, $this->countApiTracks($pdo));
 
         // Denied config/backup dispatches leave zero .sql, .tar.gz, or .xml files on disk
-        // because CoreDefinitions injects LazyFileHandler instead of eagerly opening BackupFileService.
+        // because the service opens the handlers only after authorization.
         $remaining = glob($this->backupDir . DIRECTORY_SEPARATOR . '*') ?: [];
         self::assertSame([], $remaining);
     }
 
     /**
      * Characterization:
-     * - API config/backup discloses full server paths in files.{app,db}, deletes prior archives
-     *   before completing, updates backupHash, and has NO demo-mode check.
+     * - API config/backup reports published paths in files.{app,db}, prunes superseded archives,
+     *   preserves the Web backup hash, and has no demo-mode check.
      */
     #[Test]
     public function configBackupDisclosesFullServerPathsReplacesPriorArchivesAndIgnoresDemoMode(): void

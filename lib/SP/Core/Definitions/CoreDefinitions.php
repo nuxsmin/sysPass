@@ -69,6 +69,7 @@ use SP\Core\UI\Theme;
 use SP\Core\UI\ThemeContext;
 use SP\Domain\Account\Ports\PasswordValidator;
 use SP\Domain\Auth\Dtos\LdapParams;
+use SP\Domain\Auth\Ports\CurrentPasswordVerification;
 use SP\Domain\Auth\Ports\LdapActionsService;
 use SP\Domain\Auth\Ports\LdapAuthService;
 use SP\Domain\Auth\Ports\LdapConnectionHandler;
@@ -87,6 +88,7 @@ use SP\Domain\Auth\Providers\Ldap\LdapAuth;
 use SP\Domain\Auth\Providers\Ldap\LdapBase;
 use SP\Domain\Auth\Providers\Ldap\LdapConnection;
 use SP\Domain\Auth\Providers\Ldap\LdapFactory;
+use SP\Domain\Auth\Services\VerifyCurrentPassword;
 use SP\Domain\Common\Ports\EventEmitter;
 use SP\Domain\Common\Ports\TranslationService;
 use SP\Domain\Common\Providers\Filter;
@@ -171,7 +173,6 @@ use SP\Infrastructure\Database\DatabaseUtil;
 use SP\Infrastructure\Database\MysqlFileParser;
 use SP\Infrastructure\Database\MysqlHandler;
 use SP\Infrastructure\Database\QueryFactoryAdapter;
-use SP\Infrastructure\File\ArchiveHandler;
 use SP\Infrastructure\File\ArchiveHandlerFactory;
 use SP\Infrastructure\File\DirectoryHandlerFactory;
 use SP\Infrastructure\File\FileCache;
@@ -180,7 +181,6 @@ use SP\Infrastructure\File\FileHandler;
 use SP\Infrastructure\File\FileHandlerFactory;
 use SP\Infrastructure\File\FileSystem;
 use SP\Infrastructure\File\FileSystemAdapter;
-use SP\Infrastructure\File\LazyFileHandler;
 use SP\Infrastructure\File\PhpFileLoader;
 use SP\Infrastructure\File\XmlFileStorage;
 use SP\Infrastructure\File\YamlFileStorage;
@@ -328,6 +328,10 @@ final class CoreDefinitions
             LdapConnectionHandler::class => autowire(LdapConnection::class),
             LdapActionsService::class => autowire(LdapActions::class),
             LdapAuthService::class => autowire(LdapAuth::class),
+            'currentPasswordLdap' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
+                $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
+            CurrentPasswordVerification::class => autowire(VerifyCurrentPassword::class)
+                ->constructorParameter('ldap', get('currentPasswordLdap')),
             AuthProviderService::class => factory(
                 static function (
                     ContainerInterface  $container,
@@ -443,34 +447,7 @@ final class CoreDefinitions
 
                 return new BackupFiles($appBackupFile, $dbBackupFile);
             }),
-            'backup.dbArchiveHandler' => autowire(ArchiveHandler::class)
-                ->constructorParameter(
-                    'archive',
-                    factory(
-                        static fn(BackupFiles $backupFiles) => (string)$backupFiles->getDbBackupFile()
-                    )
-                ),
-            'backup.appArchiveHandler' => autowire(ArchiveHandler::class)
-                ->constructorParameter(
-                    'archive',
-                    factory(
-                        static fn(BackupFiles $backupFiles) => (string)$backupFiles->getAppBackupFile()
-                    )
-                ),
-            BackupFileService::class => autowire(BackupFile::class)
-                ->constructorParameter(
-                    'dbBackupFile',
-                    create(LazyFileHandler::class)
-                        ->constructor(
-                            factory(
-                                static fn(BackupFiles $backupFiles) => (string)$backupFiles->getDbBackupFile()
-                            ),
-                            'wb+'
-                        )
-                )
-                ->constructorParameter('dbArchiveHandler', get('backup.dbArchiveHandler'))
-                ->constructorParameter('appArchiveHandler', get('backup.appArchiveHandler'))
-                ->constructorParameter('backupFiles', get(BackupFiles::class)),
+            BackupFileService::class => autowire(BackupFile::class),
             RouteContextData::class => factory(static function (KleinRequest $request) {
                 return RouteContext::getRouteContextData(Filter::getString($request->param('r', 'index/index')));
             }),

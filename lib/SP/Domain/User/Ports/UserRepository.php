@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace SP\Domain\User\Ports;
 
+use SP\Domain\User\Dtos\UserDto;
+
 use Exception;
 use JsonException;
 use SP\Domain\Common\Ports\Repository;
@@ -44,7 +46,8 @@ use SP\Domain\Database\Dtos\QueryResult;
 interface UserRepository extends Repository
 {
     /**
-     * Updates an item
+     * Updates a User. When an actor ID is supplied, checks current authority
+     * and updates the User in the same transaction.
      *
      * @param UserModel $user
      *
@@ -52,8 +55,9 @@ interface UserRepository extends Repository
      * @throws ConstraintException
      * @throws QueryException
      * @throws DuplicatedItemException
+     * @throws \SP\Domain\User\Exceptions\UserUpdateException
      */
-    public function update(UserModel $user, bool $metadataOnly = false): int;
+    public function update(UserModel $user, bool $detailsOnly = false, ?int $actorId = null): int;
 
     /**
      * Updates a user's pass
@@ -64,7 +68,7 @@ interface UserRepository extends Repository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updatePassById(UserModel $user): int;
+    public function updatePassById(UserModel $user, ?string $expectedPass = null): int;
 
     /**
      * @param $login string
@@ -94,7 +98,7 @@ interface UserRepository extends Repository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateMasterPassById(int $id, string $pass, string $key): int;
+    public function updateMasterPassById(int $id, string $pass, string $key, ?UserDto $expected = null): int;
 
     /**
      * Actualiza el último inicio de sesión del usuario en la BBDD.

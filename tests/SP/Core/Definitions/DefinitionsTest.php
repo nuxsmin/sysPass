@@ -37,7 +37,6 @@ use SP\Core\Definitions\DomainDefinitions;
 use SP\Domain\Auth\Ports\LdapConnectionHandler;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Http\Ports\RequestService;
-use SP\Infrastructure\File\ArchiveHandler;
 
 /**
  * Class DefinitionsTest
@@ -81,8 +80,6 @@ class DefinitionsTest extends TestCase
             ConfigDataInterface::class => $configData,
             RequestService::class => $requestService,
             LdapConnectionHandler::class => $this->createStub(LdapConnectionHandler::class),
-            'backup.dbArchiveHandler' => $this->createStub(ArchiveHandler::class),
-            'backup.appArchiveHandler' => $this->createStub(ArchiveHandler::class)
         ];
 
         $definitions = CoreDefinitions::getDefinitions(TEST_ROOT, 'test');

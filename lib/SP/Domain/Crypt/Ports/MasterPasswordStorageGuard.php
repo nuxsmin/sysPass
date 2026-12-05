@@ -26,10 +26,13 @@ declare(strict_types=1);
 
 namespace SP\Domain\Crypt\Ports;
 
+use PDO;
+
 /** Verifies the storage prerequisites for an atomic master password change. */
 interface MasterPasswordStorageGuard
 {
-    public function assertTransactional(): void;
+    /** Return the current transaction connection after verifying the storage. */
+    public function assertTransactional(): PDO;
 
     /** Lock the current password configuration and revalidate it within the rotation transaction. */
     public function lockAndVerifyCurrentPassword(string $password): void;

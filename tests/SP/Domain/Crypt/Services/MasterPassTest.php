@@ -43,6 +43,7 @@ use SP\Domain\Crypt\Dtos\UpdateMasterPassRequest;
 use SP\Domain\Crypt\Ports\MasterPasswordStorageGuard;
 use SP\Domain\Crypt\Services\MasterPass;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Tests\UnitaryTestCase;
 
 /**
@@ -267,7 +268,7 @@ class MasterPassTest extends UnitaryTestCase
             $this->accountMasterPasswordService,
             $this->customFieldCryptService,
             $this->repository,
-            $this->createStub(MasterPasswordStorageGuard::class)
+            $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class)
         );
     }
 }

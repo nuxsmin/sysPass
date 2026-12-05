@@ -31,8 +31,10 @@ use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Ports\LanguageList;
 use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Core\Context\Session;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Modules\Web\Controllers\ControllerBase;
+use SP\Modules\Web\Controllers\Login\TotpManagementOptions;
 use SP\Modules\Web\Presenters\Helpers\TabsHelper;
 use SP\Modules\Web\Mvc\Controller\ExtensibleTabControllerInterface;
 use SP\Modules\Web\Mvc\Controller\WebControllerHelper;
@@ -54,7 +56,8 @@ final class IndexController extends ControllerBase implements ExtensibleTabContr
     public function __construct(
         WebControllerHelper $webControllerHelper,
         TabsHelper $tabsHelper,
-        private readonly LanguageList $languageList
+        private readonly LanguageList $languageList,
+        private readonly TotpManagementOptions $totpManagement,
     ) {
         parent::__construct($webControllerHelper);
 
@@ -74,15 +77,32 @@ final class IndexController extends ControllerBase implements ExtensibleTabContr
      */
     protected function getTabs(): string
     {
+        $this->tabsHelper->clearTabs();
         $this->tabsHelper->addTab($this->getUserPreferences());
+        if ($this->session instanceof Session) {
+            $options = $this->totpManagement->read($this->session)->extra;
+            if (is_array($options) && (!empty($options['hasEnrollment']) || !empty($options['canEnroll']))) {
+                $template = clone $this->view;
+                $template->addTemplate('security', 'usersettings');
+                $template->assign('totpOptions', $options);
+                $template->assign('totpRetry', $this->request->analyzeString('recovery') === 'retry');
+                $this->tabsHelper->addTab(new DataTab(__('Security'), $template, 'security'));
+            }
+        }
 
         $this->eventDispatcher->notify('show.userSettings', new Event($this));
 
+        $tabKey = $this->request->analyzeString('tab');
         $this->tabsHelper->renderTabsTo(
             $this->view,
             $this->acl->getRouteFor(AclActionsInterface::USERSETTINGS),
-            $this->request->analyzeInt('tabIndex', 0)
+            $this->request->analyzeInt('tabIndex', 0),
+            $tabKey,
+            'User preferences',
         );
+        if ($tabKey !== null && !$this->request->isAjax()) {
+            $this->upgradeView('userSettings');
+        }
 
         return $this->render();
     }

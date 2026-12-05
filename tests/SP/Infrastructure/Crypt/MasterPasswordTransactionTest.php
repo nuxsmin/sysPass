@@ -39,6 +39,7 @@ use SP\Domain\Crypt\Ports\MasterPasswordStorageGuard;
 use SP\Domain\Crypt\Services\MasterPass;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
 use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Infrastructure\Common\Repositories\SimpleRepository;
 use SP\Infrastructure\Database\Database;
 use SP\Tests\UnitaryTestCase;
@@ -87,7 +88,7 @@ final class MasterPasswordTransactionTest extends UnitaryTestCase
         $config->method('save')->willReturn(true);
         $repository = new SimpleRepository(new Database($storage, $events), $this->context, $events, new QueryFactory('mysql'));
         $service = new MasterPass($this->config, $events, $this->context, $config, $accounts,
-            $this->createStub(CustomFieldCryptService::class), $repository, $this->createStub(MasterPasswordStorageGuard::class));
+            $this->createStub(CustomFieldCryptService::class), $repository, $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class));
         try {
             $service->changeMasterPassword(new UpdateMasterPassRequest('old', 'new', 'hash'));
             self::fail('A completion event failure must be reported');
@@ -114,7 +115,7 @@ final class MasterPasswordTransactionTest extends UnitaryTestCase
         $config->expects(self::exactly(2))->method('save')->willReturn(true);
         $service = new MasterPass($this->config, $events, $this->context, $config,
             $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class),
-            $repository, $this->createStub(MasterPasswordStorageGuard::class));
+            $repository, $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class));
         $service->changeMasterPassword(new UpdateMasterPassRequest('old synthetic', 'new synthetic', 'hash'));
         self::assertFalse($pdo->inTransaction());
     }
@@ -136,7 +137,7 @@ final class MasterPasswordTransactionTest extends UnitaryTestCase
         });
         $service = new MasterPass($this->config, $events, $this->context, $config,
             $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class),
-            $repository, $this->createStub(MasterPasswordStorageGuard::class));
+            $repository, $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class));
         $service->changeMasterPassword(new UpdateMasterPassRequest('old', 'new', 'hash'));
         self::assertSame('', $values['tempmaster_passkey']);
     }
@@ -152,10 +153,14 @@ final class MasterPasswordTransactionTest extends UnitaryTestCase
         $guard = $this->createMock(MasterPasswordStorageGuard::class);
         $guard->expects(self::once())->method('lockAndVerifyCurrentPassword')->with('old')
             ->willReturnCallback(static function () use ($pdo): void { self::assertTrue($pdo->inTransaction()); });
+        $rotation = $this->createMock(TotpEnrollmentRotation::class);
+        $guard->method('assertTransactional')->willReturn($pdo);
+        $rotation->expects(self::once())->method('rotate')->with($pdo, 'old', 'new')
+            ->willReturnCallback(static function () use ($pdo): void { self::assertTrue($pdo->inTransaction()); });
         $config = $this->createStub(ConfigService::class);
         $config->method('save')->willReturn(true);
         $service = new MasterPass($this->config, $events, $this->context, $config,
-            $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class), $repository, $guard);
+            $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class), $repository, $guard, $rotation);
         $service->changeMasterPassword(new UpdateMasterPassRequest('old', 'new', 'hash'));
     }
 
@@ -257,7 +262,7 @@ final class MasterPasswordTransactionTest extends UnitaryTestCase
         $guard = $this->createStub(MasterPasswordStorageGuard::class);
         $guard->method('assertTransactional')->willThrowException(ServiceException::error('PluginData records exist'));
         $service = new MasterPass($this->config, $events, $this->context, $this->createStub(ConfigService::class),
-            $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class), $repository, $guard);
+            $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class), $repository, $guard, $this->createStub(TotpEnrollmentRotation::class));
         $this->expectException(ServiceException::class);
         $this->expectExceptionMessage('PluginData records exist');
         $service->changeMasterPassword(new UpdateMasterPassRequest('old', 'new', 'hash'));
@@ -294,7 +299,7 @@ final class MasterPasswordTransactionTest extends UnitaryTestCase
             $accounts,
             $this->createStub(CustomFieldCryptService::class),
             $repository,
-            $this->createStub(MasterPasswordStorageGuard::class)
+            $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class)
         );
 
         try {

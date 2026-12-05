@@ -200,7 +200,7 @@ test('stabilize user details, password change dialogs and user preferences acros
     await expect(page.locator('#frmPreferences')).toBeVisible();
 
     const prefsState = await page.evaluate(() => {
-      const tabsRoot = document.querySelector('#tabsHeader')?.closest('.mdl-tabs');
+      const tabsRoot = document.querySelector('[data-tab-list]')?.closest('.mdl-tabs');
       const titleEl = document.querySelector('#content #title') as HTMLElement;
       const titleStyle = getComputedStyle(titleEl);
       const descField = document.querySelector('#tblSite td.descField') as HTMLElement;

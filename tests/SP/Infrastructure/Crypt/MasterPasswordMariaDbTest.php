@@ -38,6 +38,7 @@ use SP\Domain\Crypt\Services\MasterPass;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
 use SP\Domain\Database\Ports\DbStorageHandler;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Infrastructure\Common\Repositories\SimpleRepository;
 use SP\Infrastructure\Crypt\MasterPasswordStorageGuard;
 use SP\Infrastructure\Database\Database;
@@ -53,7 +54,7 @@ final class MasterPasswordMariaDbTest extends UnitaryTestCase
     public function testRotationWithNoTemporarySettingsUsesRealConfigRepository(): void
     {
         $pdo = $this->isolatedDatabase();
-        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'PluginData', 'AuthToken'] as $table) {
+        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'PluginData', 'AuthToken', 'TotpEnrollment'] as $table) {
             $pdo->exec("CREATE TABLE `$table` (id INT PRIMARY KEY, value VARCHAR(100)) ENGINE=InnoDB");
         }
         $pdo->exec('CREATE TABLE Config (parameter VARCHAR(50) PRIMARY KEY, value VARCHAR(255)) ENGINE=InnoDB');
@@ -73,7 +74,7 @@ final class MasterPasswordMariaDbTest extends UnitaryTestCase
             static fn() => $pdo->exec("UPDATE Account SET value = 'new' WHERE id = 1")
         );
         $service = new MasterPass($this->config, $events, $this->context, $config, $accounts,
-            $this->createStub(CustomFieldCryptService::class), $repository, new MasterPasswordStorageGuard($storage));
+            $this->createStub(CustomFieldCryptService::class), $repository, new MasterPasswordStorageGuard($storage), $this->createStub(TotpEnrollmentRotation::class));
         $service->changeMasterPassword(new UpdateMasterPassRequest('old synthetic', 'new synthetic', $oldHash));
         self::assertSame('new', $pdo->query('SELECT value FROM Account WHERE id = 1')->fetchColumn());
         $newHash = $pdo->query("SELECT value FROM Config WHERE parameter = 'masterPwd'")->fetchColumn();
@@ -122,7 +123,7 @@ final class MasterPasswordMariaDbTest extends UnitaryTestCase
     public function testStorageChecksAndAtomicRollback(): void
     {
         $pdo = $this->isolatedDatabase();
-        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'PluginData', 'AuthToken'] as $table) {
+        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'PluginData', 'AuthToken', 'TotpEnrollment'] as $table) {
             $pdo->exec("CREATE TABLE `$table` (id INT PRIMARY KEY, value VARCHAR(100)) ENGINE=InnoDB");
         }
         $pdo->exec('CREATE TABLE Config (parameter VARCHAR(50) PRIMARY KEY, value VARCHAR(255)) ENGINE=InnoDB');
@@ -154,7 +155,7 @@ final class MasterPasswordMariaDbTest extends UnitaryTestCase
             return false;
         });
         $service = new MasterPass($this->config, $events, $this->context, $config, $accounts,
-            $this->createStub(CustomFieldCryptService::class), $repository, $guard);
+            $this->createStub(CustomFieldCryptService::class), $repository, $guard, $this->createStub(TotpEnrollmentRotation::class));
         try {
             $service->changeMasterPassword(new UpdateMasterPassRequest('old', 'new', 'hash'));
             self::fail('The failed configuration write must abort the change');

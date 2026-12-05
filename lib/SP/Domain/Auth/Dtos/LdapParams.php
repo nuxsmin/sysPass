@@ -56,6 +56,9 @@ final class LdapParams
         private readonly string       $bindDn,
         private readonly string       $bindPass
     ) {
+        if (strncasecmp($server, 'ldaps://', 8) === 0) {
+            $this->port = 636;
+        }
     }
 
     /**
@@ -107,7 +110,9 @@ final class LdapParams
         );
 
         $ldapParams->searchBase = $params['searchBase'];
-        $ldapParams->port = $serverAndPort['port'] ?? 389;
+        if (isset($serverAndPort['port'])) {
+            $ldapParams->port = (int)$serverAndPort['port'];
+        }
         $ldapParams->group = $params['group'];
         $ldapParams->tlsEnabled = $params['tlsEnabled'];
         $ldapParams->filterUserObject = $params['filterUserObject'];

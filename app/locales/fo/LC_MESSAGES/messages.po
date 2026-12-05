@@ -7603,3 +7603,19 @@ msgstr "Ein umsitari má vátta eitt fult trygdaravrit og skriva trygdarkotuna u
 #: app/modules/web/themes/material-blue/views/_partials/error.inc
 msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
 msgstr "Tú hevur ikki loyvi at fara inn á hesa síðuna. Set teg í samband við umsitara tín, um tú heldur, at tú eigur at hava atgongd."
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification method"
+msgstr "Staðfestingarháttur"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification code"
+msgstr "Staðfestingarkota"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Authenticator code"
+msgstr "Váttanarkota"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Recovery code"
+msgstr "Endurheimtingarkota"

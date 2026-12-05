@@ -30,5 +30,5 @@ namespace SP\Domain\File\Ports;
  */
 interface FileHandlerFactoryInterface
 {
-    public function create(string $file): FileHandlerInterface;
+    public function create(string $file, string $mode = 'r'): FileHandlerInterface;
 }

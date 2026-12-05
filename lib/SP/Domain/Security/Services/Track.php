@@ -104,16 +104,20 @@ final class Track extends Service implements TrackService
     /**
      * Comprobar los intentos de login
      *
-     * @return bool True if delay is performed, false otherwise
+     * @return bool True if the attempt limit has been reached
      * @throws Exception
      */
-    public function checkTracking(TrackRequest $trackRequest): bool
+    public function checkTracking(TrackRequest $trackRequest, bool $delay = true): bool
     {
         try {
             $attempts = $this->trackRepository->getTracksForClientFromTime($this->buildTrackFrom($trackRequest))
                                               ->getNumRows();
 
             if ($attempts >= self::TIME_TRACKING_MAX_ATTEMPTS) {
+                if (!$delay) {
+                    return true;
+                }
+
                 $delaySeconds = (int)(self::TIME_SLEEP * $attempts);
 
                 $this->eventDispatcher->notify(

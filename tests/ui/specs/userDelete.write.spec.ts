@@ -30,7 +30,7 @@ test('User delete reconciles the ERROR outcome', async ({ sessionPage: { page, c
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const row = grid.locator(`tr[data-item-id="${id}"]`);
     await expect(row).toContainText(name);
     const control = row.locator('[data-onclick="appMgmt/delete"]');
@@ -142,7 +142,7 @@ test('admin user password save displays a synthetic ERROR and keeps the form ope
     const grid = page.locator('#data-table-tblUsers');
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const control = grid.locator(`tr[data-item-id="${id}"] [data-onclick="appMgmt/show"][data-action-route="user/editPass"]`);
     await expect(control).toHaveAttribute('data-item-id', id);
     const open = page.waitForResponse((response) => response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === `user/editPass/${id}`);
@@ -201,7 +201,7 @@ test('bulk User delete displays a synthetic ERROR and reloads the active tab', a
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     for (const [index, id] of ids.entries()) {
       const row = grid.locator(`tr[data-item-id="${id}"]`);
       const expectedName = names[index];

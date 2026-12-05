@@ -30,6 +30,7 @@ use SP\Domain\Auth\Dtos\UserLoginDto;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Dtos\UserMasterPassDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 
 /**
  * Class UserPassService
@@ -38,15 +39,20 @@ use SP\Domain\User\Dtos\UserMasterPassDto;
  */
 interface UserMasterPassService
 {
+    /** @throws UserMasterPassException */
+    public function persistPreparedWrapper(UserDto $expected, string $pass, string $key): void;
+
     /**
      * Update the current user's master password with the previous user's login password
      *
      * @throws ServiceException
+     * @throws UserMasterPassException
      */
     public function updateFromOldPass(
         string       $oldUserPass,
         UserLoginDto $userLoginDto,
-        UserDto $userDto
+        UserDto $userDto,
+        ?callable $defer = null
     ): UserMasterPassDto;
 
     /**
@@ -69,8 +75,15 @@ interface UserMasterPassService
      * @param int $userId
      * @return UserMasterPassDto
      * @throws ServiceException
+     * @throws UserMasterPassException
      */
-    public function updateOnLogin(string $userMasterPass, UserLoginDto $userLoginDto, int $userId): UserMasterPassDto;
+    public function updateOnLogin(
+        string $userMasterPass,
+        UserLoginDto $userLoginDto,
+        int $userId,
+        ?UserDto $expected = null,
+        ?callable $defer = null
+    ): UserMasterPassDto;
 
     /**
      * Update the user's master password in the database

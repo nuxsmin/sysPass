@@ -617,7 +617,7 @@ async function openSyntheticAccountHistory(
   const grid = page.locator('#data-table-tblAccountsHistory');
   const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
   const panelId = await panel.getAttribute('id');
-  await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+  await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
   const searchForm = page.locator('#frmSearchAccountHistory');
   await searchForm.locator('label[for^="search-"]').first().click();
   await searchForm.locator('input[name="search"]').fill(historicalName);
@@ -1028,7 +1028,7 @@ test('single account history delete displays a synthetic ERROR and reloads the a
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const form = page.locator('#frmSearchAccountHistory');
     await form.locator('label[for^="search-"]').first().click();
     await form.locator('input[name="search"]').fill(historyName);

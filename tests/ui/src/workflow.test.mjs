@@ -1,4 +1,5 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

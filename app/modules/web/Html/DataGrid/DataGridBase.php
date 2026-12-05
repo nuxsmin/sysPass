@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -58,7 +58,7 @@ abstract class DataGridBase implements DataGridInterface
     /**
      * Los datos de la matriz
      */
-    protected ?DataGridData $data = null;
+    protected ?DataGridDataInterface $data = null;
     protected ?DataGridPagerBase $pager = null;
     /**
      * Las acciones asociadas a los elementos de la matriz
@@ -90,6 +90,8 @@ abstract class DataGridBase implements DataGridInterface
      * La plantilla a utilizar para presentar el paginador
      */
     protected ?string $pagerTemplate = null;
+    private ?string $beforeTableTemplate = null;
+    private array $rowAdditionTemplates = [];
     /**
      * La plantilla a utilizar para presentar los datos
      */
@@ -274,6 +276,28 @@ abstract class DataGridBase implements DataGridInterface
     public function getDataPagerTemplate(): ?string
     {
         return $this->pagerTemplate;
+    }
+
+    public function setBeforeTableTemplate(string $template, ?string $base = null): void
+    {
+        $this->beforeTableTemplate = $this->checkTemplate($template, $base);
+    }
+
+    public function getBeforeTableTemplate(): ?string
+    {
+        return $this->beforeTableTemplate;
+    }
+
+    /** @param DataGridInterface::ROW_SLOT_STATUS|DataGridInterface::ROW_SLOT_ACTIONS $slot */
+    public function setRowAdditionTemplate(string $slot, string $template, ?string $base = null): void
+    {
+        $this->rowAdditionTemplates[$slot] = $this->checkTemplate($template, $base);
+    }
+
+    /** @return array{properties?: string, actions?: string} */
+    public function getRowAdditionTemplates(): array
+    {
+        return $this->rowAdditionTemplates;
     }
 
     public function setDataRowTemplate(string $template, ?string $base = null): DataGridBase

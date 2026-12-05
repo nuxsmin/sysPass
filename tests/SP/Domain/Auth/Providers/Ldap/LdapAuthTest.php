@@ -27,11 +27,13 @@ namespace SP\Tests\Domain\Auth\Providers\Ldap;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Rule\InvokedCount;
 use SP\Domain\Auth\Dtos\UserLoginDto;
+use SP\Domain\Auth\Enums\LdapTypeEnum;
 use SP\Domain\Auth\Ports\LdapActionsService;
 use SP\Domain\Auth\Ports\LdapService;
 use SP\Domain\Auth\Models\AttributeCollection;
@@ -54,6 +56,155 @@ class LdapAuthTest extends UnitaryTestCase
     private EventDispatcherInterface|MockObject $eventDispatcher;
     private ConfigDataInterface|MockObject      $configData;
     private LdapAuth                            $ldapAuth;
+
+    #[Test]
+    public function malformedAccountStatusIsDenied(): void
+    {
+        $user = new UserLoginDto();
+        $user->setLoginUser('synthetic-user');
+        $user->setLoginPass('synthetic-password');
+        $actions = $this->createStub(LdapActionsService::class);
+        $attributes = $this->buildAttributes();
+        $attributes->set('expire', 'invalid');
+        $actions->method('getAttributes')->willReturn($attributes);
+        $this->ldap->method('getUserDnFilter')->willReturn('filter');
+        $this->ldap->method('actions')->willReturn($actions);
+        $this->ldap->expects(self::once())->method('connect');
+        $result = $this->ldapAuth->authenticate($user);
+        self::assertFalse($result->isOk());
+        self::assertSame(703, $result->getStatusCode());
+    }
+
+    #[Test]
+    #[TestWith([true, 512, true, '0', true])]
+    #[TestWith([true, 512, true, '9223372036854775807', true])]
+    #[TestWith([true, 512, true, '200000000000000000', true])]
+    #[TestWith([true, 512, true, '133000000000000000', false])]
+    #[TestWith([true, 512, true, '9223372036854775808', false])]
+    #[TestWith([true, 512, true, 'invalid', false])]
+    #[TestWith([true, 512, true, null, false])]
+    #[TestWith([true, null, true, '0', false])]
+    #[TestWith([true, 514, true, '0', false])]
+    #[TestWith([false, 512, true, '0', false])]
+    #[TestWith([true, 512, false, '0', false])]
+    #[TestWith([true, 512, true, '0', false, '00112233445566778899aabbccddeeff'])]
+    #[TestWith([true, 512, true, '0', false, null])]
+    #[TestWith([true, 512, true, '0', false, '102132435465768798a9bacbdcedfe0f', null])]
+    #[TestWith([true, 512, true, '0', true, '102132435465768798a9bacbdcedfe0f', null, 0])]
+    #[TestWith([true, 512, true, '0', false, '102132435465768798a9bacbdcedfe0f', 0, 16])]
+    #[TestWith([true, 512, true, '0', true, '102132435465768798a9bacbdcedfe0f', 133000000000000000, 0])]
+    #[TestWith([true, 512, true, '0', false, '102132435465768798a9bacbdcedfe0f', 133000000000000000])]
+    #[TestWith([true, 514, true, '0', false, '102132435465768798a9bacbdcedfe0f', 133000000000000000, 0])]
+    public function eligibilityUsesOnlyTheServiceBind(
+        bool $inGroup,
+        ?int $accountControl,
+        bool $sameDn,
+        ?string $accountExpires,
+        bool $expected,
+        ?string $objectGuid = '102132435465768798a9bacbdcedfe0f',
+        ?int $lockoutTime = 0,
+        ?int $computedControl = null,
+    ): void
+    {
+        $actions = $this->createStub(LdapActionsService::class);
+        $attributes = $this->buildAttributes();
+        unset($attributes['expire']);
+        if ($lockoutTime !== null) {
+            $attributes->set('expire', $lockoutTime);
+        }
+        $attributes->set('computedAccountControl', $computedControl);
+        if ($accountControl !== null) {
+            $attributes->set('accountControl', $accountControl);
+        }
+        if ($accountExpires !== null) {
+            $attributes->set('accountExpires', $accountExpires);
+        }
+        if ($objectGuid !== null) {
+            $attributes->set('objectGuid', $objectGuid);
+        }
+        $this->configData->method('getLdapType')->willReturn(LdapTypeEnum::ADS->value);
+        $actions->method('getAttributes')->willReturn($attributes);
+        $this->ldap->method('getUserDnFilter')->willReturn('filter');
+        $this->ldap->method('actions')->willReturn($actions);
+        $this->ldap->method('isUserInGroup')->willReturn($inGroup);
+        $this->ldap->expects(self::once())->method('connect')->with(null, null);
+
+        self::assertSame($expected, $this->ldapAuth->isEligible(
+            'synthetic-alias', $sameDn ? $attributes->get('dn') : 'different-dn', '102132435465768798a9bacbdcedfe0f',
+        ));
+    }
+
+    #[Test]
+    #[TestWith([LdapTypeEnum::STD, 'entryUuid', '167be348-cc78-4bc0-ab55-ba9f51bf650c', 'd3725354-9438-40fb-b6d0-bb86fa9b5319'])]
+    #[TestWith([LdapTypeEnum::ADS, 'objectGuid', '102132435465768798a9bacbdcedfe0f', '00112233445566778899aabbccddeeff'])]
+    #[TestWith([LdapTypeEnum::ADS, 'objectGuid', '102132435465768798a9bacbdcedfe0f', null])]
+    #[TestWith([LdapTypeEnum::STD, 'entryUuid', '167be348-cc78-4bc0-ab55-ba9f51bf650c', '167BE348-CC78-4BC0-AB55-BA9F51BF650C', true])]
+    public function primaryAuthenticationRechecksDirectoryIdentity(
+        LdapTypeEnum $type,
+        string $attribute,
+        string $originalId,
+        ?string $idAfterBind,
+        bool $expected = false,
+    ): void {
+        $user = new UserLoginDto();
+        $user->setLoginUser('synthetic-user');
+        $user->setLoginPass('synthetic-password');
+        $original = new AttributeCollection(['dn' => 'cn=synthetic,dc=example,dc=test', $attribute => $originalId]);
+        $afterBind = new AttributeCollection(['dn' => $original->get('dn'), $attribute => $idAfterBind]);
+        $bound = false;
+        $this->ldap->expects(self::exactly(3))->method('connect')->willReturnCallback(
+            static function (?string $dn = null) use (&$bound): void {
+                $bound = $bound || $dn !== null;
+            }
+        );
+        $actions = $this->createMock(LdapActionsService::class);
+        $otherAliasMatch = new AttributeCollection(['dn' => 'cn=another,dc=example,dc=test', $attribute => $originalId]);
+        $actions->method('getAttributes')->willReturnCallback(
+            static function () use (&$bound, $original, $otherAliasMatch): AttributeCollection {
+                return $bound ? $otherAliasMatch : $original;
+            }
+        );
+        $actions->expects(self::once())->method('getAttributesByDn')->with($original->get('dn'))
+            ->willReturnCallback(static function () use (&$bound, $afterBind): AttributeCollection {
+                self::assertTrue($bound);
+
+                return $afterBind;
+            });
+        $this->configData->method('getLdapType')->willReturn($type->value);
+        $this->ldap->method('getUserDnFilter')->willReturn('filter');
+        $this->ldap->method('actions')->willReturn($actions);
+        $this->ldap->method('isUserInGroup')->willReturn(true);
+
+        $result = $this->ldapAuth->authenticate($user);
+        self::assertSame($expected, $result->isOk());
+        self::assertSame($expected ? 0 : 704, $result->getStatusCode());
+        if ($expected) {
+            self::assertSame($originalId, $result->getDirectoryId());
+        }
+    }
+
+    #[Test]
+    public function enrollmentEligibilityUsesTheAuthenticatedDnWhenAliasesOverlap(): void
+    {
+        $dn = 'uid=verified,dc=example,dc=test';
+        $uuid = '167be348-cc78-4bc0-ab55-ba9f51bf650c';
+        $other = new AttributeCollection([
+            'dn' => 'uid=other,dc=example,dc=test',
+            'entryUuid' => 'd3725354-9438-40fb-b6d0-bb86fa9b5319',
+        ]);
+        $verified = new AttributeCollection(['dn' => $dn, 'entryUuid' => $uuid]);
+        $actions = $this->createStub(LdapActionsService::class);
+        $actions->method('getAttributes')->willReturnCallback(
+            static fn(string $filter, ?string $baseDn = null): AttributeCollection =>
+                $filter === 'alias-filter' && $baseDn === $dn ? $verified : $other
+        );
+        $this->ldap->method('getUserDnFilter')->with('shared-alias')->willReturn('alias-filter');
+        $this->ldap->method('actions')->willReturn($actions);
+        $this->ldap->method('isUserInGroup')->willReturn(true);
+        $this->ldap->expects(self::once())->method('connect')->with(null, null);
+
+        self::assertTrue($this->ldapAuth->isEligible('shared-alias', $dn, $uuid));
+    }
 
     /**
      * @throws Exception

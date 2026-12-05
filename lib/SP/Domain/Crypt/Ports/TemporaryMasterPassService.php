@@ -67,6 +67,9 @@ interface TemporaryMasterPassService
     /** Check whether a key is currently usable without changing attempt counters. */
     public function isCurrentKey(string $key): bool;
 
+    /** Fingerprint the current usable grant without exposing its verifier or key. */
+    public function activeGrant(): ?string;
+
     /** Atomically clear expired or exhausted key material, if any exists. */
     public function cleanupExpired(): bool;
 

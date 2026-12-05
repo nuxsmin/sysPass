@@ -41,7 +41,7 @@ test('User Group delete reconciles the ERROR outcome', async ({ sessionPage: { p
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const row = grid.locator('tr').filter({ hasText: name });
     await expect(row).toHaveCount(1);
     const id = await row.getAttribute('data-item-id');
@@ -174,7 +174,7 @@ test('bulk User Group delete displays a synthetic ERROR and reloads the active t
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
     const tabIndex = await panel.getAttribute('data-tab-index');
-    await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
     const ids: string[] = [];
     for (const name of names) {
       const row = grid.locator('tr').filter({ hasText: name });

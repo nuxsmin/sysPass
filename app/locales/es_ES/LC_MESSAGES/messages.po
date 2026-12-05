@@ -7929,6 +7929,15 @@ msgstr "Desbloquear track"
 msgid "Clear the tracks out"
 msgstr "Vaciar tracks"
 
+msgid "You have been signed out."
+msgstr "Has cerrado sesión."
+
+msgid "You have been signed out due to inactivity."
+msgstr "Se ha cerrado tu sesión por inactividad."
+
+msgid "Your session has ended. Sign in again to continue."
+msgstr "Tu sesión ha terminado. Vuelve a iniciar sesión para continuar."
+
 #~ msgid "Method unavailable"
 #~ msgstr "Método no disponible"
 
@@ -8003,3 +8012,135 @@ msgstr "Un administrador debe verificar una copia de seguridad completa e introd
 #: app/modules/web/themes/material-blue/views/_partials/error.inc
 msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
 msgstr "No tiene permiso para acceder a esta página. Póngase en contacto con su administrador si cree que debería tener acceso."
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification method"
+msgstr "Método de verificación"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification code"
+msgstr "Código de verificación"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Authenticator code"
+msgstr "Código del autenticador"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Recovery code"
+msgstr "Código de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Authenticator"
+msgstr "Autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Enable authenticator"
+msgstr "Activar el autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Protect your account with a time-based one-time password (TOTP) authenticator. Enter your current password to begin setup."
+msgstr "Protege tu cuenta con un autenticador de contraseñas de un solo uso basadas en el tiempo (TOTP). Introduce tu contraseña actual para iniciar la configuración."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Enabling authenticator…"
+msgstr "Activando el autenticador…"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Authenticator recovery"
+msgstr "Recuperación del autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Disable authenticator"
+msgstr "Desactivar el autenticador"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "After disabling your authenticator, you can sign in without an authenticator code."
+msgstr "Después de desactivar el autenticador, puedes iniciar sesión sin un código del autenticador."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "I understand that disabling my authenticator will invalidate my recovery codes and sign me out of all Web sessions."
+msgstr "Entiendo que al desactivar mi autenticador se invalidarán mis códigos de recuperación y se cerrarán todas mis sesiones web."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Recovery codes"
+msgstr "Códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "If you regenerate recovery codes, all existing recovery codes will stop working."
+msgstr "Si generas nuevos códigos de recuperación, todos los códigos de recuperación anteriores dejarán de funcionar."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Regenerate recovery codes"
+msgstr "Generar nuevos códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Regenerate recovery codes?"
+msgstr "¿Generar nuevos códigos de recuperación?"
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Your existing recovery codes will become invalid. Save the new codes securely after regeneration."
+msgstr "Tus códigos de recuperación actuales dejarán de funcionar. Guarda los nuevos códigos de forma segura después de generarlos."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Regenerate codes"
+msgstr "Generar códigos"
+
+#: app/modules/web/themes/material-blue/views/_partials/totp-disable-dialog.inc
+msgid "Current password"
+msgstr "Contraseña actual"
+
+#: app/modules/web/themes/material-blue/views/_partials/totp-disable-dialog.inc
+msgid "Disabling your authenticator removes TOTP protection, invalidates your recovery codes, and signs you out of all Web sessions."
+msgstr "Al desactivar tu autenticador, se elimina la protección TOTP, se invalidan tus códigos de recuperación y se cierran todas tus sesiones web."
+
+#: app/modules/web/Controllers/Login/WebTotpRecovery.php
+msgid "Enter your sysPass or LDAP password and a current authenticator code."
+msgstr "Introduce tu contraseña de sysPass o LDAP y un código vigente del autenticador."
+
+#: app/modules/web/themes/material-blue/views/usersettings/security.inc
+msgid "Verify recovery-code regeneration"
+msgstr "Verificar la regeneración de los códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/recovery-notice.inc
+msgid "You signed in using a recovery code."
+msgstr "Has iniciado sesión con un código de recuperación."
+
+#: app/modules/web/themes/material-blue/views/usersettings/recovery-notice.inc
+msgid "Replace your authenticator or regenerate your recovery codes in Security."
+msgstr "Sustituye tu autenticador o genera nuevos códigos de recuperación en Seguridad."
+
+#: app/modules/web/themes/material-blue/views/usersettings/recovery-notice.inc
+msgid "Open Security"
+msgstr "Abrir Seguridad"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Save your recovery codes"
+msgstr "Guarda tus códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Your authenticator is now enabled."
+msgstr "Tu autenticador ya está habilitado."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Save these recovery codes securely. Each code can be used once to sign in if your authenticator is unavailable."
+msgstr "Guarda estos códigos de recuperación en un lugar seguro. Cada código puede usarse una sola vez para iniciar sesión si no tienes acceso a tu autenticador."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "These codes will not be shown again."
+msgstr "Estos códigos no se volverán a mostrar."
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Copy codes"
+msgstr "Copiar códigos"
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Recovery codes copied."
+msgstr "Se han copiado los códigos de recuperación."
+
+#: app/modules/web/themes/material-blue/views/_partials/recovery-codes.inc
+msgid "Could not copy recovery codes. Select and copy them manually."
+msgstr "No se pudieron copiar los códigos de recuperación. Selecciónalos y cópialos manualmente."
+
+#: app/modules/web/themes/material-blue/views/login/recovery.inc
+msgid "Continue to sysPass"
+msgstr "Continuar a sysPass"

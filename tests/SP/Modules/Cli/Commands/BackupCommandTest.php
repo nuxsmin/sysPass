@@ -28,13 +28,10 @@ namespace SP\Tests\Modules\Cli\Commands;
 use DI\Container;
 use DI\DependencyException;
 use DI\NotFoundException;
-use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Core\Bootstrap\AppPathsAdapter;
 use SP\Core\Bootstrap\PathsContext;
 use SP\Domain\Core\Ports\AppPaths;
 use SP\Domain\Core\Exceptions\FileNotFoundException;
-use SP\Domain\Export\Dtos\BackupFile as BackupFileDto;
-use SP\Domain\Export\Dtos\BackupType;
 use SP\Modules\Cli\Commands\BackupCommand;
 use SP\Core\Bootstrap\Path;
 use SP\Tests\Modules\Cli\CliTestCase;
@@ -107,34 +104,18 @@ class BackupCommandTest extends CliTestCase
 
     private function checkBackupFilesAreCreated(): void
     {
-        $configData = self::$dic->get(ConfigFileService::class)->getConfigData();
-        $pathsContext = self::$dic->get(PathsContext::class);
+        $appArchives = glob($this->backupPath . '/sysPass_app-*.tar.gz') ?: [];
+        $dbArchives = glob($this->backupPath . '/sysPass_db-*.tar.gz') ?: [];
+        self::assertCount(1, $appArchives);
+        self::assertCount(1, $dbArchives);
 
-        $hash = $configData->getBackupHash();
-        $backupPath = $pathsContext[Path::BACKUP];
-
-        $appBackupFiles = glob(sprintf('%s/sysPass_app-%s*', $backupPath, $hash)) ?: [];
-        $dbBackupFiles = glob(sprintf('%s/sysPass_db-%s*', $backupPath, $hash)) ?: [];
-
-        $this->assertNotEmpty($appBackupFiles);
-        $this->assertNotEmpty($dbBackupFiles);
-
-        $this->assertContains(
-            (string)new BackupFileDto(BackupType::app, $hash, $backupPath, 'tar.gz'),
-            $appBackupFiles
-        );
-        $this->assertContains(
-            (string)new BackupFileDto(BackupType::db, $hash, $backupPath, 'tar.gz'),
-            $dbBackupFiles
-        );
-
-        foreach (array_merge($appBackupFiles, $dbBackupFiles) as $backupFile) {
-            $this->assertSame('gz', pathinfo($backupFile, PATHINFO_EXTENSION));
+        $appName = basename($appArchives[0]);
+        self::assertSame(str_replace('sysPass_app-', 'sysPass_db-', $appName), basename($dbArchives[0]));
+        foreach (array_merge($appArchives, $dbArchives) as $file) {
+            self::assertSame(0600, fileperms($file) & 0777);
         }
-
-        $this->assertEmpty(glob(sprintf('%s/sysPass_app-%s.tar', $backupPath, $hash)) ?: []);
-        $this->assertEmpty(glob(sprintf('%s/sysPass_db-%s.tar', $backupPath, $hash)) ?: []);
-        $this->assertEmpty(glob(sprintf('%s/sysPass_db-%s.sql', $backupPath, $hash)) ?: []);
+        self::assertSame([], glob($this->backupPath . '/sysPass_*.sql') ?: []);
+        self::assertSame([], glob($this->backupPath . '/.syspass-backup-*') ?: []);
     }
 
     /**

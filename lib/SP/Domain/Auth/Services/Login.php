@@ -39,15 +39,18 @@ use SP\Domain\Auth\Ports\LoginService;
 use SP\Domain\Auth\Ports\LoginUserService;
 use SP\Domain\Auth\Providers\AuthProviderService;
 use SP\Domain\Auth\Providers\AuthResult;
+use SP\Domain\Auth\Providers\AuthType;
 use SP\Domain\Common\Services\ServiceException;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Core\LanguageInterface;
+use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Security\Ports\TrackService;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Ports\UserProfileService;
@@ -61,7 +64,11 @@ use function SP\__u;
  */
 final class Login extends LoginBase implements LoginService
 {
-    private readonly UserLoginDto $userLoginDto;
+    private UserLoginDto $userLoginDto;
+    private ?AuthType $authenticatedBy = null;
+    private ?int $externalUserId = null;
+    private ?string $authenticatedLdapDn = null;
+    private ?string $authenticatedDirectoryId = null;
 
     /**
      * @throws InvalidArgumentException
@@ -91,11 +98,21 @@ final class Login extends LoginBase implements LoginService
      * @return LoginResponseDto
      * @throws AuthException
      */
-    public function doLogin(?string $from = null): LoginResponseDto
+    public function doLogin(?string $from = null, ?callable $afterPrimary = null): LoginResponseDto
     {
         try {
             $user = $this->request->analyzeString('user');
             $pass = $this->request->analyzeEncrypted('pass');
+
+            $config = $this->config->getConfigData();
+            if (!$user && !$pass && $config->isAuthBasicEnabled() && $config->isAuthBasicAutoLoginEnabled()) {
+                $user = $this->request->getServer('PHP_AUTH_USER') ?: $this->request->getServer('REMOTE_USER');
+                $pass = $this->request->getServer('PHP_AUTH_PW');
+                $suffix = '@' . $config->getAuthBasicDomain();
+                if (str_ends_with($user, $suffix)) {
+                    $user = substr($user, 0, -strlen($suffix));
+                }
+            }
 
             if (empty($user) || empty($pass)) {
                 $this->addTracking();
@@ -110,7 +127,19 @@ final class Login extends LoginBase implements LoginService
 
             $userDataDto = $this->authProviderService->doAuth($this->userLoginDto, [$this, 'handleAuthResponse']);
 
-            if ($userDataDto === null) {
+            if (in_array($this->authenticatedBy, [AuthType::Ldap, AuthType::Browser], true)) {
+                $userDataDto ??= UserDto::fromModel(
+                    $this->userService->getByLogin($this->userLoginDto->getLoginUser())
+                );
+                if ($userDataDto->id !== $this->externalUserId
+                    || ($this->authenticatedBy === AuthType::Ldap
+                        && !Hash::checkHashKey($pass, $userDataDto->pass ?? ''))
+                ) {
+                    throw AuthException::info(__u('Wrong login'));
+                }
+            }
+
+            if ($userDataDto === null || $userDataDto->id === null) {
                 throw ServiceException::error(
                     __u('Internal error'),
                     __u('Authoritative provider didn\'t return the user\'s data')
@@ -123,13 +152,38 @@ final class Login extends LoginBase implements LoginService
                 return $checkUser;
             }
 
-            $this->loginMasterPassService->loadMasterPass($this->userLoginDto, $userDataDto);
-            $this->setUserSession($userDataDto);
-            $this->loadUserPreferences();
+            $loadKey = function (?callable $defer = null) use ($userDataDto): void {
+                $this->loginMasterPassService->loadMasterPass($this->userLoginDto, $userDataDto, $defer);
+            };
+            $loadUser = function () use ($userDataDto, $from): LoginResponseDto {
+                return $this->establishUserSession($userDataDto, $from);
+            };
 
-            return new LoginResponseDto(LoginStatus::OK, $this->getUriForRoute($from ?? 'index'));
-        } catch (ServiceException $e) {
+            if ($afterPrimary !== null) {
+                $provider = $this->authenticatedBy ?? throw AuthException::error(__u('Unknown authentication provider'));
+
+                $principal = $this->userLoginDto->getLoginUser();
+                $ldapIdentity = $provider === AuthType::Ldap && $this->authenticatedLdapDn !== null
+                    && $this->authenticatedDirectoryId !== null && $principal !== null
+                    ? ['login' => $principal, 'dn' => $this->authenticatedLdapDn, 'directoryId' => $this->authenticatedDirectoryId]
+                    : null;
+
+                return $afterPrimary($userDataDto->id, $provider, $loadKey, $loadUser, $userDataDto, $ldapIdentity);
+            }
+
+            $loadKey();
+            $response = $loadUser();
+            $this->context->setAuthCompleted(true);
+
+            return $response;
+        } catch (ServiceException|UserMasterPassException|ConstraintException|QueryException|NoSuchItemException $e) {
             throw AuthException::from($e);
+        } finally {
+            $this->userLoginDto = new UserLoginDto();
+            $this->authenticatedBy = null;
+            $this->externalUserId = null;
+            $this->authenticatedLdapDn = null;
+            $this->authenticatedDirectoryId = null;
         }
     }
 
@@ -137,18 +191,29 @@ final class Login extends LoginBase implements LoginService
      * @throws ServiceException
      * @throws SPException
      */
-    private function setUserSession(UserDto $userDataDto): void
+    public function establishUserSession(UserDto $userDataDto, ?string $from = null, bool $updateLastLogin = true): LoginResponseDto
+    {
+        $this->setUserSession($userDataDto, $updateLastLogin);
+        $this->loadUserPreferences();
+
+        return new LoginResponseDto(LoginStatus::OK, $this->getUriForRoute($from ?? 'index'));
+    }
+
+    private function setUserSession(UserDto $userDataDto, bool $updateLastLogin): void
     {
         try {
-            $this->userService->updateLastLoginById($userDataDto->id);
+            if ($updateLastLogin) {
+                $this->userService->updateLastLoginById($userDataDto->id);
+            }
+
+            if ($userDataDto->preferences === null) {
+                $userDataDto = $userDataDto->mutate(['preferences' => new UserPreferences()]);
+            }
 
 //        if ($this->context->getTrasientKey(UserMasterPass::SESSION_MASTERPASS_UPDATED)) {
 //            $this->context->setTrasientKey('user_master_pass_last_update', time());
 //        }
 
-            if ($userDataDto->preferences === null) {
-                $userDataDto = $userDataDto->mutate(['preferences' => new UserPreferences()]);
-            }
             $this->context->setUserData($userDataDto);
             $this->context->setUserProfile(
                 $this->userProfileService
@@ -172,7 +237,6 @@ final class Login extends LoginBase implements LoginService
     private function loadUserPreferences(): void
     {
         $this->language->setLanguage(true);
-        $this->context->setAuthCompleted(true);
         $this->eventDispatcher->notify('login.preferences.load', new Event($this));
     }
 
@@ -188,7 +252,16 @@ final class Login extends LoginBase implements LoginService
         if (method_exists($this->loginAuthHandlerService, $authType)) {
             $authData = $authResult->getAuthData();
 
-            $this->loginAuthHandlerService->{$authType}($authData, $this->userLoginDto);
+            $userId = $this->loginAuthHandlerService->{$authType}($authData, $this->userLoginDto);
+
+            if ($authData->isOk() && $authData->isAuthoritative()) {
+                $this->authenticatedBy = $authResult->getAuthType();
+                $this->externalUserId = $userId;
+                if ($authData instanceof \SP\Domain\Auth\Providers\Ldap\LdapAuthData) {
+                    $this->authenticatedLdapDn = $authData->getDn();
+                    $this->authenticatedDirectoryId = $authData->getDirectoryId();
+                }
+            }
         }
     }
 }

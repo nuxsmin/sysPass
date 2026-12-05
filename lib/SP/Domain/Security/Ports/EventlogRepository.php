@@ -39,7 +39,7 @@ use SP\Domain\Database\Dtos\QueryResult;
 interface EventlogRepository
 {
     /**
-     * Clears the event log
+     * Clears the event log while retaining valid offline TOTP reset receipts.
      *
      * @return bool con el resultado
      * @throws QueryException

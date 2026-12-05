@@ -10,11 +10,14 @@ export interface FixtureCredential {
 }
 
 export interface UiFixture {
+  totpSeed: string;
   credentials: {
     admin: FixtureCredential;
     demo: FixtureCredential;
     restricted: FixtureCredential;
   };
+  trustedHttpLogout: Pick<FixtureCredential, 'login' | 'password'>;
+  trustedHttpActivation: Pick<FixtureCredential, 'login' | 'password'>;
   ids: {
     groups: { demo: number; restricted: number };
     profiles: { demo: number; restricted: number };

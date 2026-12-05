@@ -37,6 +37,9 @@ use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Config\Ports\ConfigService;
 use SP\Domain\Core\Ports\AppPaths;
 use SP\Domain\Crypt\Ports\MasterPassService;
+use SP\Domain\Export\Dtos\BackupFile;
+use SP\Domain\Export\Dtos\BackupFiles;
+use SP\Domain\Export\Dtos\BackupType;
 use SP\Domain\Export\Ports\BackupFileService;
 use SP\Modules\Cli\Commands\BackupCommand;
 use SP\Modules\Cli\Commands\Crypt\UpdateMasterPasswordCommand;
@@ -282,7 +285,11 @@ PHP,
         $okBackupService = $this->createMock(BackupFileService::class);
         $okBackupService->expects(self::exactly(2))
             ->method('doBackup')
-            ->with($targetSubdir, APP_PATH);
+            ->with($targetSubdir, APP_PATH, false)
+            ->willReturn(new BackupFiles(
+                new BackupFile(BackupType::app, 'synthetic', $targetSubdir, 'tar'),
+                new BackupFile(BackupType::db, 'synthetic', $targetSubdir, 'sql')
+            ));
 
         $okCommand = new BackupCommand($okBackupService, $logger, $config, $appPaths);
         $firstRun = new CommandTester($okCommand);

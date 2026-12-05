@@ -48,6 +48,7 @@ use SP\Domain\Crypt\Ports\MasterPasswordStorageGuard;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
 use SP\Domain\Database\Exceptions\TransactionCommittedException;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use Throwable;
 use function SP\__u;
 
@@ -67,7 +68,8 @@ final class MasterPass extends Service implements MasterPassService
         private readonly AccountMasterPasswordService $accountMasterPasswordService,
         private readonly CustomFieldCryptService      $customFieldCryptService,
         private readonly Repository                   $repository,
-        private readonly MasterPasswordStorageGuard $storageGuard,
+        private readonly MasterPasswordStorageGuard   $storageGuard,
+        private readonly TotpEnrollmentRotation       $totpEnrollmentRotation,
         private readonly LoggerInterface              $logger = new NullLogger()
     ) {
         parent::__construct($config, $eventDispatcher, $context);
@@ -114,10 +116,15 @@ final class MasterPass extends Service implements MasterPassService
             $this->repository->transactionAware(
                 function () use ($request) {
                     $this->storageGuard->lockAndVerifyCurrentPassword($request->getCurrentMasterPass());
-                    $this->storageGuard->assertTransactional();
+                    $connection = $this->storageGuard->assertTransactional();
                     $this->accountMasterPasswordService->updateMasterPassword($request);
                     $this->accountMasterPasswordService->updateHistoryMasterPassword($request);
                     $this->customFieldCryptService->updateMasterPassword($request);
+                    $this->totpEnrollmentRotation->rotate(
+                        $connection,
+                        $request->getCurrentMasterPass(),
+                        $request->getNewMasterPass()
+                    );
                     $this->updateConfig($request->getHash());
                     foreach (['tempmaster_pass' => '', 'tempmaster_passkey' => '', 'tempmaster_passhash' => '',
                                  'tempmaster_passtime' => '0', TemporaryMasterPassService::PARAM_MAX_TIME => '0',

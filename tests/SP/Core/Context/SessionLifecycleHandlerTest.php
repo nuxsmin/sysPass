@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -137,6 +137,23 @@ class SessionLifecycleHandlerTest extends UnitaryTestCase
         $this->assertEquals(PHP_SESSION_ACTIVE, session_status());
         $this->assertNotEquals($oldId, $out);
         $this->assertEquals($out, session_id());
+    }
+
+    #[Test]
+    public function testRegenerateRejectsAnUnchangedActiveSession(): void
+    {
+        SessionLifecycleHandler::start();
+        $oldId = session_id();
+
+        echo 'Headers already sent';
+        ob_flush();
+
+        try {
+            SessionLifecycleHandler::regenerate();
+            self::fail('Rotation reported success with headers already sent');
+        } catch (SPException) {
+            self::assertSame($oldId, session_id());
+        }
     }
 
     /**

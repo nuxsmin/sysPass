@@ -37,6 +37,17 @@ final class LdapAuthData extends AuthDataBase
     protected ?string $dn      = null;
     protected int     $expire  = 0;
     protected bool    $inGroup = false;
+    private ?string $directoryId = null;
+
+    public function getDirectoryId(): ?string
+    {
+        return $this->directoryId;
+    }
+
+    public function setDirectoryId(string $directoryId): void
+    {
+        $this->directoryId = $directoryId;
+    }
 
     public function getDn(): ?string
     {

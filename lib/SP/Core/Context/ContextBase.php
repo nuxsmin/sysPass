@@ -58,6 +58,12 @@ abstract class ContextBase implements Context
      */
     public function setTrasientKey(string $key, mixed $value): mixed
     {
+        if ($key === Context::MASTER_PASSWORD_KEY && $value === null) {
+            $this->trasient->offsetUnset($key);
+
+            return null;
+        }
+
         // If the key starts with "_" it's a protected key, thus cannot be overwritten
         if (str_starts_with($key, '_')
             && $this->trasient->exists($key)

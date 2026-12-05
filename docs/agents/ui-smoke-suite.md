@@ -2,6 +2,321 @@
 
 # UI Smoke Suite
 
+## HTTPS TOTP user acceptance testing
+
+Run `./scripts/setup-demo.sh --uat` to create a retained synthetic sysPass
+instance with local primary sign-in and TOTP recovery. It uses the current
+checkout, including uncommitted changes. Each invocation prints its loopback
+HTTPS origin, private run root and public certificate path.
+
+Use a local Linux Docker host with tmpfs `noswap` support,
+Bash, Node.js, OpenSSL, curl and standard Linux utilities including `flock`.
+Have the `php-testing-composer:latest`, `mariadb:10.3` and `nginx:1.27-alpine`
+images available locally. Install Composer dependencies and build the frontend
+assets as for the smoke suite. The checkout needs an empty or existing `.env`
+file and the `app/config`, `app/cache` and `app/temp` directories as bind
+targets. UAT mounts its own files and directories over them. For automated
+verification, also install the UI dependencies and Playwright Chromium as
+described below. AI sessions use the Docker and PHP wrappers from
+`.ai-cli/env.sh` and run the commands through `.ai-cli/bin/ai-run` with
+Docker approval.
+
+Set `RUN_ROOT` to the absolute path printed by setup and run lifecycle commands
+from the same checkout.
+
+Open the printed origin in a dedicated browser profile. Accept the warning for
+that origin or use the printed `tls/cert.pem` as a trust anchor where the client
+supports it. The self-signed certificate covers `127.0.0.1` and is valid for 30
+days. Start and refresh renew it when less than one day remains. For command-line
+clients, pass `--cacert "$RUN_ROOT/tls/cert.pem"` to curl. Keep the private key
+inside the run root.
+
+Open [the synthetic fixture](../../tests/ui/fixtures/e2e-fixture.json) in a
+local editor and use `credentials.admin` for primary sign-in. The administrator
+and demo user already have a TOTP enrollment with the fixture's `totpSeed`.
+That field contains the raw seed. If your authenticator requires Base32, use
+the following optional Python 3 command to prepare a private file, then open
+it in a local editor. Configure the authenticator for six digits, SHA-1 and a
+30-second period. Use only synthetic data and separate authenticator entries
+for this instance.
+
+```bash
+(umask 077; python3 -c 'import base64, json; print(base64.b32encode(json.load(open("tests/ui/fixtures/e2e-fixture.json"))["totpSeed"].encode()).decode().rstrip("="))' > "$RUN_ROOT/authenticator-seed.txt")
+```
+
+```bash
+./scripts/setup-demo.sh --uat --refresh "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --stop "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --start "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --down "$RUN_ROOT"
+./scripts/setup-demo.sh --uat --verify
+```
+
+Refresh and start recreate the Web backend and HTTPS proxy from the working
+tree. They check Docker ownership and mounts, regenerate the Web module
+overlay, reapply local authentication and the HTTPS origin, and clear the
+compiled DI cache before opening the HTTPS port. The database, existing users,
+enrollments and recovery codes persist. Finish any pending challenge before a
+restart because the pending-key tmpfs is discarded when the Web backend stops.
+Use **stop** to retain the run and **down** to delete its database and files.
+
+**Verify** creates and removes a separate fresh stack. Chromium submits the
+synthetic primary credentials, confirms denial of a protected account during
+the TOTP challenge, supplies an authenticator code and checks session rotation,
+reveals the expected fixture password from the account page, and confirms
+logout. The verifier accepts the self-signed certificate only in its temporary
+browser context and reports outcomes without recording browser traces or
+fixture values.
+
+Run the lifecycle regression with `bash tests/ui/uat-lifecycle.sh`. It creates
+and removes its own stack, checks refusal of checkout-local run roots and
+incorrect Web mounts, refreshes with a deliberately stale DI cache and Web
+overlay, and compares database checksums across refresh and stop/start.
+
+## Synthetic TOTP and trusted HTTP authentication
+
+For the dedicated authentication scenario, run the following after the usual
+prerequisites:
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_SPECS=totp-auth.spec.ts \
+  ./scripts/ui-smoke.sh
+```
+
+For visual verification of inline enrollment, set
+`SP_UI_ENROLLMENT_SCREENSHOTS` to an absolute output directory outside the
+checkout. The trusted HTTP scenario captures the Security subsection and masks
+the enrollment QR and issued recovery codes before saving images.
+Set `SP_UI_ENROLLMENT_ZOOM=1` for the optional 200% and 400% browser zoom
+checks. They use the full pinned Chromium in a temporary profile and inject
+longer French sample copy to exercise wrapping and keyboard focus.
+
+Set `SP_UI_TOTP_PROVIDER=local` or `SP_UI_TOTP_PROVIDER=ldap` to exercise
+those primary providers; the default is `browser` (trusted HTTP). Run each
+selection separately. The LDAP selection also needs the pinned
+`osixia/openldap:1.5.0` image and creates a disposable synthetic directory on
+the run-owned network. The runner removes it with the other run resources.
+
+Set `SP_UI_RECOVERY_NOTICE_SCREENSHOTS` to an absolute output directory outside
+the checkout to capture the recovery sign-in banner, its Security action and
+the view after remediation. The dark preview applies the reference brand
+tokens in the browser test. The shipped application shell uses the light theme.
+Set `SP_UI_RECOVERY_NOTICE_ZOOM=1` to check reflow at 200% and 400% browser zoom
+with longer sample translations.
+
+Set `SP_UI_RECOVERY_CODES_SCREENSHOTS` to an absolute output directory outside
+the checkout to capture the enrollment completion view, Security preferences
+copy feedback, and the authenticated destination. The captures mask issued
+codes. The dark preview applies reference brand tokens and the reversed logo
+in the browser test.
+
+AI sessions source `.ai-cli/env.sh` and run the same command through
+`.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
+
+Run the self-service disable retry separately because it consumes the synthetic
+administrator enrollment. This checks credential dialog cleanup when its
+initiating control disappears, a rejected CSRF token, the pending state,
+duplicate-submit suppression and the sign-in redirect without an unload prompt
+when unsaved recovery codes were visible before disable.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the self-service inline expiry scenario on its own fixture. It keeps two
+sessions active for the same User while the server's five-minute proof expires,
+then verifies the sign-in redirect and the second session's rejection.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_SELF_INLINE_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the LDAP inline disable scenario on a separate fresh fixture. It signs
+in through the disposable LDAP directory and uses a recovery code to reach
+Security without disable proof. It checks rejection of an incorrect password
+and then disables the enrollment using the current password and a live code.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=ldap \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_LDAP_INLINE_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run these two selections separately. The local scenario regenerates recovery
+codes in another session to invalidate the first session's proof. It removes
+the initiating control during submission and checks the sign-in redirect.
+The mixed LDAP/database scenario gives a marked account different directory and database
+passwords and verifies that the database password works through fallback.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_INVALIDATED_PROOF_CHECK=1 ./scripts/ui-smoke.sh
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=ldap \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_LDAP_FALLBACK_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the inline replay scenario on a separate fresh fixture. It reuses the
+live code consumed at sign-in, checks that the enrollment stays active, then
+disables the authenticator with a fresh code.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_REPLAY_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the administrator inline disable scenario on a separate fresh fixture.
+It uses two independent Web sessions and checks the target's next protected
+request after the acting administrator verifies a password and live code.
+It also verifies that the Users search refreshes when the initiating control
+disappears during submission.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_ADMIN_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the renamed-target regression on its own fixture. It changes the target's
+login through User Edit in a second administrator tab after confirmation.
+The test verifies that the stale disable request leaves the authenticator
+and target session active.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_STALE_DISABLE_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run the demo-mode User Edit regression on a separate fixture. It enables demo
+mode, submits the protected user's edit, and reopens the form to verify that
+the stored values still match.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_DEMO_EDIT_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+Run delegated User Edit on its own fixture. A synthetic manager saves name
+and notes, then submits a request containing administrator flags, a profile
+change, and a recovery email. A separate administrator session verifies the
+stored details and permissions.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=browser \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_DELEGATED_USER_EDIT_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+This partial selection creates active administrator and demo enrollments and an
+inactive restricted-user enrollment in the runner-owned database. The trusted HTTP
+selection also creates a dedicated unenrolled user for the full-session logout test.
+It enables the recovery
+definitions in a temporary module file mounted into that run. The test router checks the synthetic Basic
+credentials before providing the server identity for the browser selection.
+It simulates HTTPS termination for authentication and recovery settings and
+sets the application URL to the runner's HTTP loopback origin for signed
+assets. The selected spec exercises the sign-in form,
+encrypted primary credentials, disabled-user and wrong-password denial, and
+the TOTP challenge. It uses an issued recovery code in a fresh session, checks
+replay denial in another session, and confirms authenticator replacement. It
+also resets the demo User and checks that primary authentication and seed
+generation leave access restricted until the new authenticator is confirmed.
+The spec checks `Cache-Control: no-store` on the recovery form responses.
+It verifies that regeneration keeps the current document and Security tab,
+focuses the inline reveal, prevents duplicate submission, and shows local
+feedback for expired proof, lost responses and uncertain regeneration outcomes.
+The spec verifies that Security stays open while issuance is pending, warns
+before leaving an unsaved reveal, and clears the codes on dismissal or
+confirmed departure.
+Reloading, revisiting Security and using browser history do not show issued
+codes again. The local selection also checks that leaving the tab clears them.
+For replacement, the spec checks that Security displays the QR and confirmation
+form in place, clears the QR and entered code on cancellation or tab departure,
+and keeps the setup available for retry after a rejected code. Successful
+confirmation clears the QR and focuses the same recovery-code reveal.
+The trusted HTTP selection also enables an authenticator from Security for an
+unenrolled User. It checks wrong-password and wrong-code feedback, cancellation,
+the shared recovery-code reveal, and the refreshed Security controls after
+dismissal. A fresh sign-in then reaches the dedicated verification page.
+The same selection activates a separate User's preserved inactive enrollment.
+It checks rejected credentials and inline issuance, then signs in through the
+dedicated verification page using one of the newly issued recovery codes.
+It also checks that the challenge uses the sign-in panel and background.
+The local selection enables a factor-only challenge for ordinary sign-in.
+The local and LDAP selections use the isolated pending-key mount during
+enrollment. The trusted HTTP selection exercises the sealed session fallback.
+All selections exercise missing, mismatched and consumed enrollment credentials.
+The mount-backed selections also simulate an expired pending key.
+It needs a Docker host that supports the Linux tmpfs `noswap` option.
+The runner mounts a private, non-swappable filesystem for the per-challenge
+keys and encrypted payloads. The browser scenario covers copied-session
+denial, missing ciphertext, concurrent submissions and an enrollment
+replaced during sign-in. As an unprivileged runner it also forces session
+rotation to fail and verifies that the accepted recovery code stays spent.
+The enrollment handoff lasts at most five minutes. The fallback stores an
+encrypted envelope in the restricted session and its random wrapping credential
+in a separate Secure, HttpOnly cookie. The envelope binds to the pending user,
+provider, session and reset generation. The primary sign-in form prompts for
+any required vault unlock credential. An encrypted wrapper update waits until
+TOTP confirmation, and a temporary unlock grant must still be current.
+Confirmation commits the wrapper update, enrollment and recovery codes in the
+same transaction. After primary sign-in, the LDAP selection tests both an
+entry missing from search results and a new entry at the original
+distinguished name. Confirmation is denied in both cases while the User's
+sysPass record is still enabled.
+All selections exercise both authenticator and recovery codes and open
+**User preferences → Security** with the keyboard, the recovery sign-in
+notice and the one-time code page's **Back to Security** link.
+The local selection regenerates recovery codes and verifies that a fresh
+challenge rejects an unused code from the previous set and accepts a code
+from the new set. The assertions report only authentication outcomes.
+The regeneration checks also exercise the inline verification dialog after
+the invalidation confirmation. They check focus restoration on cancel,
+cleared credentials after a failed attempt, duplicate-submit blocking during
+verification, and an in-place retry after an unconfirmed response. Issued
+codes disappear when the user selects **Done** or leaves Security. If the
+credential POST completes after the page is hidden, the restored view reports
+discarded codes or an unconfirmed outcome. The HTTP suite covers expired proof,
+stale enrollment and recovery-set versions, session expiry, and both optional
+and mandatory TOTP policies, including valid proof for a preserved inactive
+enrollment under mandatory TOTP.
+
+Run the focused local scenario to consume recent proof, reject the code
+already used at sign-in, and regenerate with a fresh authenticator code
+while the Web session stays signed in. Clearing the session cookie then
+verifies that regeneration returns the browser to sign-in.
+
+```bash
+TESTS_UI_ENABLED=true SP_UI_TOTP_AUTH=1 SP_UI_TOTP_PROVIDER=local \
+  SP_UI_SPECS=totp-auth.spec.ts SP_UI_INLINE_REGENERATION_CHECK=1 ./scripts/ui-smoke.sh
+```
+
+In **Access Management → Users**, they check the **2FA** column, including
+**Enabled** after codes-only revocation and **Setup pending** after full reset.
+They also check CSRF before visiting Security and stale login rejection.
+The spec opens the row's Security actions with the keyboard, checks initial
+Cancel focus and focus containment, and verifies that Escape and Cancel send
+no recovery request. It checks that the loading status contains progress text
+while the request is pending and clears after completion. It checks success
+and failure notifications in the existing toast container.
+The test holds a pre-reset search response until after the replacement read. The flow checks
+that feedback, focus and the current search stay in the Users view and then
+signs the reset User in through restricted enrollment.
+For enrollment and replacement, the spec decodes the rendered QR image with
+the test-only jsQR dependency and confirms the displayed seed with a TOTP code.
+It also checks that the QR code and recovery-code pages contain no scripts and
+that the script restriction is present.
+The Web integration tests fetch the signed stylesheets from the enrollment
+page, and the browser spec verifies that Chromium loads and parses the
+stylesheet bundle, including `totp.min.css`, during the pending challenge
+and enrollment. It also checks that the recovery button's computed background
+and text colors follow runtime theme token overrides.
+The trusted HTTP selection also checks automatic login,
+disabled-user denial, sign-out from a pending challenge and full-session
+sign-out with and without TOTP. These sign-out paths return to a login page
+that suppresses auto-login until the user starts a new sign-in.
+The selection does not verify TLS or an actual external HTTP authentication
+deployment. The fixture is restricted to the dedicated spec.
+It does not enable recovery in the repository's normal Web configuration.
+
 This is the contributor, triage and qualification runbook for the isolated
 browser smoke harness. It documents the current implementation, not a target
 design. Optional work that has not landed is marked **not yet available**.
@@ -483,6 +798,28 @@ login. Visiting the session-destroying login route in an authenticated test is a
 failure. Actual session loss is reported as `session-loss`; an unexpected
 login/logout response before authentication is `invalid-response`. Neither is a
 Known Failure kind.
+
+The sign-out interaction in `login.spec.ts` requires the logout request itself
+to redirect to sign-in. It checks the inline confirmation, keyboard focus,
+six viewport widths and disappearance of the notice after reload. It checks
+keyboard sign-out in both menus and verifies that a failed logout navigation
+shows no confirmation. For the Back check, the second tab leaves its
+authenticated page before logout. Chromium runs with its back-forward cache
+enabled, and the test records whether Chromium restored or evicted the page.
+The authenticated layout hides its contents before a snapshot and reloads a
+restored page through the server. The test checks that Back keeps cached
+search contents hidden and requires authentication after logout. Set
+`SP_UI_REQUIRE_BFCACHE_RESTORE=1` for a run that must exercise an actual
+restore. Point `SP_UI_CHROMIUM_EXECUTABLE` at the full pinned Chromium
+executable under `tests/ui/.browsers` if the default headless shell evicts the
+page. The trusted HTTP cases in `totp-auth.spec.ts` check that logout and
+Back leave the browser signed out and that a fresh visit still signs in
+automatically. They also check Back after logout from the native TOTP
+enrollment response, which serves the QR code with scripts disabled and
+`Cache-Control: no-store`. Set
+`SP_UI_LOGOUT_SCREENSHOTS` to an
+absolute directory outside the checkout to capture the sign-in view before
+entering any credentials.
 
 ### Fault injection
 

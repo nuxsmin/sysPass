@@ -43,6 +43,7 @@ use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Dtos\UserMasterPassDto;
+use SP\Domain\User\Exceptions\UserMasterPassException;
 use SP\Domain\User\Models\UserMasterPassStatus;
 use SP\Domain\User\Ports\UserMasterPassService;
 use SP\Domain\User\Ports\UserRepository;
@@ -78,12 +79,13 @@ final class UserMasterPass extends Service implements UserMasterPassService
     public function updateFromOldPass(
         string       $oldUserPass,
         UserLoginDto $userLoginDto,
-        UserDto $userDto
+        UserDto $userDto,
+        ?callable $defer = null
     ): UserMasterPassDto {
         $response = $this->load($userLoginDto, $userDto, $oldUserPass);
 
         if ($response->getUserMasterPassStatus() === UserMasterPassStatus::Ok) {
-            return $this->updateOnLogin($response->getClearMasterPass(), $userLoginDto, $userDto->id);
+            return $this->updateOnLogin($response->getClearMasterPass(), $userLoginDto, $userDto->id, $userDto, $defer);
         }
 
         return new UserMasterPassDto(UserMasterPassStatus::Invalid);
@@ -155,8 +157,13 @@ final class UserMasterPass extends Service implements UserMasterPassService
     /**
      * @inheritDoc
      */
-    public function updateOnLogin(string $userMasterPass, UserLoginDto $userLoginDto, int $userId): UserMasterPassDto
-    {
+    public function updateOnLogin(
+        string $userMasterPass,
+        UserLoginDto $userLoginDto,
+        int $userId,
+        ?UserDto $expected = null,
+        ?callable $defer = null
+    ): UserMasterPassDto {
         try {
             try {
                 $systemMasterPassHash = $this->configService->getByParam(self::PARAM_MASTER_PWD);
@@ -175,13 +182,15 @@ final class UserMasterPass extends Service implements UserMasterPassService
                     $userLoginDto->getLoginPass()
                 );
 
-                $this->userRepository->updateMasterPassById(
-                    $userId,
-                    $response->getCryptMasterPass(),
-                    $response->getCryptSecuredKey()
-                );
-
-//            $this->context->setTrasientKey(self::SESSION_MASTERPASS_UPDATED, true);
+                // Capture only the encrypted wrapper and the expected row version.
+                $pass = $response->getCryptMasterPass();
+                $key = $response->getCryptSecuredKey();
+                $persist = fn() => $this->persistWrapper($userId, $pass, $key, $expected);
+                if ($defer === null) {
+                    $persist();
+                } else {
+                    $defer($persist, ['pass' => $pass, 'key' => $key]);
+                }
 
                 $this->masterKeyStore->set($userMasterPass);
 
@@ -189,10 +198,22 @@ final class UserMasterPass extends Service implements UserMasterPassService
             }
 
             return new UserMasterPassDto(UserMasterPassStatus::Invalid);
-        } catch (ServiceException $e) {
+        } catch (ServiceException|UserMasterPassException $e) {
             throw $e;
         } catch (Exception $e) {
             throw ServiceException::from($e);
+        }
+    }
+
+    public function persistPreparedWrapper(UserDto $expected, string $pass, string $key): void
+    {
+        $this->persistWrapper($expected->id, $pass, $key, $expected);
+    }
+
+    private function persistWrapper(int $userId, string $pass, string $key, ?UserDto $expected): void
+    {
+        if ($this->userRepository->updateMasterPassById($userId, $pass, $key, $expected) !== 1) {
+            throw UserMasterPassException::wrapperConflict();
         }
     }
 

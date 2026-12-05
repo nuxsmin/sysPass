@@ -35,7 +35,12 @@ use SP\Domain\User\Models\User;
  */
 final readonly class UpdateUserCommand implements Command
 {
-    public function __construct(public User $model, public bool $metadataOnly = false)
-    {
+    /** @param array<int, string|null> $customFields */
+    public function __construct(
+        public User $model,
+        public int $actorId,
+        public bool $detailsOnly = false,
+        public array $customFields = [],
+    ) {
     }
 }

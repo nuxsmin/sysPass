@@ -1,4 +1,5 @@
 <?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 
 declare(strict_types=1);
 
@@ -37,7 +38,7 @@ final class RepositoryDbTestCoverageTest extends TestCase
     /**
      * Monotonic limit for the method allowlist. It may only be lowered.
      */
-    private const UNCOVERED_METHOD_ALLOWLIST_LIMIT = 90;
+    private const UNCOVERED_METHOD_ALLOWLIST_LIMIT = 89;
 
     /**
      * Public methods of repositories that already have a *DbTest class but are not
@@ -149,9 +150,7 @@ final class RepositoryDbTestCoverageTest extends TestCase
             'getAll',
             'getUserEmail',
             'getUserEmailById',
-            'update',
             'updateLastLoginById',
-            'updateMasterPassById',
             'updatePreferencesById',
         ],
         'UserGroup' => [
