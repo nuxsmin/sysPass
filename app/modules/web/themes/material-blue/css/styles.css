@@ -1856,6 +1856,7 @@ body.userpassreset footer a:visited {
   margin: var(--sp-space-4) auto 0;
 }
 #content .sp-config-tabs #title.titleNormal,
+#content .sp-config-tabs .sp-settings-heading,
 #content .sp-config-tabs tr.header > td {
   display: flex;
   align-items: center;
@@ -1869,9 +1870,16 @@ body.userpassreset footer a:visited {
   letter-spacing: normal;
 }
 #content .sp-config-tabs #title.titleNormal .material-icons,
+#content .sp-config-tabs .sp-settings-heading .material-icons,
 #content .sp-config-tabs tr.header > td .material-icons {
   color: var(--sp-accent);
   font-size: 20px;
+}
+#content .sp-config-tabs .sp-settings-heading {
+  height: auto;
+  margin: 0;
+  font-family: inherit;
+  line-height: inherit;
 }
 #content .sp-config-tabs tr.header > td {
   display: table-cell;

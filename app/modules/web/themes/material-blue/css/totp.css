@@ -133,29 +133,12 @@
   clip-path: inset(50%);
 }
 
-.sp-totp-recovery-title,
 .sp-totp-recovery-group h3,
 .sp-totp-subheading {
   margin: 0 0 var(--sp-space-2);
   font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
-}
-
-#content .sp-totp-recovery-title {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-space-2);
-  padding: var(--sp-space-3) 0;
-  background: transparent;
-  color: var(--sp-text);
-  border-bottom: 1px solid var(--sp-border);
-  font-size: 18px;
-  letter-spacing: normal;
-}
-#content .sp-totp-recovery-title .material-icons {
-  color: var(--sp-accent);
-  font-size: 20px;
 }
 
 .sp-totp-recovery-group {

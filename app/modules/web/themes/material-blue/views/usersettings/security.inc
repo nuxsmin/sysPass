@@ -16,7 +16,7 @@ $renderFeedback = static function (bool $showActions, bool $enrollment = false, 
     include __DIR__ . '/recovery-feedback.inc';
 };
 ?>
-<h2 class="sp-totp-recovery-title" tabindex="-1" data-totp-security-heading><i class="material-icons" aria-hidden="true">security</i> <?= $escape(__('Authenticator')) ?></h2>
+<h2 class="sp-settings-heading" tabindex="-1" data-totp-security-heading><i class="material-icons" aria-hidden="true">security</i> <?= $escape(__('Authenticator')) ?></h2>
 <?php if ($_getvar('totpRetry')): ?>
     <p role="alert" tabindex="-1" autofocus><?= $escape(__('The recovery change could not be completed. Follow the available steps below.')) ?></p>
 <?php endif; ?>

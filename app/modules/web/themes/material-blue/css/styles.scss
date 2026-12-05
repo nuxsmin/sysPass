@@ -1154,6 +1154,7 @@
     }
 
     #title.titleNormal,
+    .sp-settings-heading,
     tr.header > td {
       display: flex;
       align-items: center;
@@ -1170,6 +1171,13 @@
         color: var(--sp-accent);
         font-size: 20px;
       }
+    }
+
+    .sp-settings-heading {
+      height: auto;
+      margin: 0;
+      font-family: inherit;
+      line-height: inherit;
     }
 
     tr.header > td {
