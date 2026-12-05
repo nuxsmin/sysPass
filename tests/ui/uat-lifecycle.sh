@@ -87,7 +87,8 @@ if grep -Fq 'Stale overlay regression marker' "$run/module.php"; then
   echo 'FAIL: refresh retained the stale Web overlay' >&2
   exit 1
 fi
-grep -Fq "'webTotpRecoveryEnabled' => true" "$run/module.php"
+"$docker_bin" container inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$prefix-web" \
+  | grep -Fx 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=1' >/dev/null
 grep -Fq "'uatLocalTotpChallenge' => get(LocalTotpChallenge::class)" "$run/module.php"
 
 control --stop "$run" >/dev/null

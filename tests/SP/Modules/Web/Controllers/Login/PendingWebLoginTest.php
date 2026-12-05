@@ -35,6 +35,7 @@ use Klein\Response;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use SessionHandler;
 use SessionHandlerInterface;
 use SP\Core\Context\Session;
@@ -289,11 +290,10 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame(403, $this->dispatch('login/index', method: 'post'));
     }
 
-    #[TestWith([false, 'bootstrap/getEnvironment', 200])]
-    #[TestWith([true, 'bootstrap/getEnvironment', 403])]
-    #[TestWith([false, 'login/challenge', 200])]
-    #[TestWith([true, 'login/challenge', 403])]
-    public function testPreEnablementSessionsRespectNodePolicy(bool $enabled, string $route, int $status): void
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
+    #[TestWith(['bootstrap/getEnvironment'])]
+    #[TestWith(['login/challenge'])]
+    public function testDisablingOptionalEnrollmentStillRejectsPreEnablementSessions(string $route): void
     {
         if ($route === 'login/challenge') {
             $session = $this->beginPending(PendingLoginStep::Challenge, recoveryEnabled: false);
@@ -316,15 +316,35 @@ final class PendingWebLoginTest extends IntegrationTestCase
         Session::close();
 
         $reopened = new Session();
-        self::assertSame($status, $this->dispatch($route, [
-            Context::class => $reopened,
-            'webTotpRecoveryEnabled' => $enabled,
-        ]));
-        if ($enabled) {
-            self::assertFalse($reopened->getAuthCompleted());
-            self::assertNull($reopened->getPendingLogin());
-            self::assertNull($reopened->getVault());
-        }
+        self::assertSame(403, $this->dispatch($route, [Context::class => $reopened]));
+        self::assertFalse($reopened->getAuthCompleted());
+        self::assertNull($reopened->getPendingLogin());
+        self::assertNull($reopened->getVault());
+    }
+
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
+    #[TestWith([true, false, false, PendingLoginStep::Challenge])]
+    #[TestWith([false, true, false, PendingLoginStep::Enrollment])]
+    #[TestWith([false, false, true, PendingLoginStep::Enrollment])]
+    public function testDisablingOptionalEnrollmentPreservesRequiredLoginSteps(
+        bool $enrolled,
+        bool $mandatory,
+        bool $resetPending,
+        PendingLoginStep $expected,
+    ): void {
+        $recovery = self::createStub(TotpRecoveryService::class);
+        $recovery->method('resetMarker')->willReturn($resetPending ? random_bytes(16) : null);
+        $recovery->method('hasEnrollment')->willReturn($enrolled);
+        $recovery->method('hasActiveEnrollment')->willReturn($enrolled);
+        $policy = self::createStub(TotpPolicyRepository::class);
+        $policy->method('isMandatory')->willReturn($mandatory);
+        $container = $this->buildContainer(self::buildRequest('get', 'index.php'), [
+            TotpRecoveryService::class => $recovery,
+            TotpPolicyRepository::class => $policy,
+        ]);
+        self::assertSame($expected, $container->get(PendingLoginPolicy::class)->requiredStep(
+            7, AuthType::Database, static fn(callable $inspect): bool => $inspect()
+        ));
     }
 
     #[TestWith([null])]
@@ -636,6 +656,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
     }
 
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
     #[TestWith([false, false])]
     #[TestWith([true, false])]
     #[TestWith([false, true])]
@@ -720,7 +741,6 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     LoginService::class => $login,
                     WebTotpRecoveryRepository::class => $state,
                     TotpSeedConfirmation::class => $confirmation,
-                    'webTotpRecoveryEnabled' => true,
                 ],
             );
             ob_start();
@@ -2158,6 +2178,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertNull($reopened->getPendingLogin());
     }
 
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
     #[TestWith([false])]
     #[TestWith([true])]
     public function testMandatoryPolicyEnrollmentCompletesWithoutResetMarker(bool $browser): void
@@ -2248,7 +2269,6 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 TotpRecoveryService::class => $recovery,
                 WebTotpRecoveryRepository::class => $state,
                 LoginService::class => $login,
-                'webTotpRecoveryEnabled' => true,
             ],
         );
         ob_start();
@@ -2280,7 +2300,6 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 WebTotpRecoveryRepository::class => $state,
                 TotpSeedConfirmation::class => $confirmation,
                 LoginService::class => $login,
-                'webTotpRecoveryEnabled' => true,
             ],
         );
         ob_start();
@@ -2311,11 +2330,20 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame($issuedCodes, $confirmPayload['data']['codes'] ?? []);
     }
 
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '1')]
     #[TestWith([true])]
     #[TestWith([false])]
     #[TestWith([false, true])]
-    public function testSelfServiceEnrollmentRequiresHttpsCsrfPasswordAndPersistsOnce(bool $browser, bool $inline = false): void
+    #[TestWith([false, false, false])]
+    public function testSelfServiceEnrollmentRequiresHttpsCsrfPasswordAndPersistsOnce(
+        bool $browser,
+        bool $inline = false,
+        bool $selfEnrollmentEnabled = true,
+    ): void
     {
+        if (!$selfEnrollmentEnabled) {
+            putenv('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=0');
+        }
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
         (new WebLoginSession($session, totpRecoveryEnabled: true))->completePending(
@@ -2337,6 +2365,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         $session->setSessionTimeout(600);
         $generation = bin2hex(random_bytes(16));
         $session->setTotpSessionGeneration($generation);
+        $existingEnrollCsrf = $session->initializeTotpEnrollCsrf();
         Session::close();
 
         $state = self::createStub(WebTotpRecoveryRepository::class);
@@ -2364,7 +2393,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
             range(1, 10)
         );
         $selfEnrollment = $this->createMock(TotpSelfEnrollment::class);
-        $selfEnrollment->expects(self::once())->method('enroll')
+        $selfEnrollment->expects(self::exactly($selfEnrollmentEnabled ? 1 : 0))->method('enroll')
             ->willReturnCallback(static function (
                 EnrollTotpCommand $command,
                 int $confirmedStep,
@@ -2417,6 +2446,20 @@ final class PendingWebLoginTest extends IntegrationTestCase
             Session::close();
         }
         $discoverBody = (string)$discoverContainer->get(Response::class)->body();
+        if (!$selfEnrollmentEnabled) {
+            $discovery = json_decode($discoverBody, true, flags: JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $discovery['status']);
+            self::assertFalse($discovery['data']['canEnroll']);
+            self::assertNotContains('enroll-start', $discovery['data']['actions']);
+            $result = $this->requestRecovery('post', [
+                'action' => 'enroll-start',
+                'csrf' => $existingEnrollCsrf,
+                'enrollPassword' => 'correct-password',
+            ], self::createStub(TotpAdministratorReset::class), $definitions);
+            self::assertSame('ERROR', $result['status']);
+            self::assertArrayNotHasKey('seed', $result['data'] ?? []);
+            return;
+        }
         if ($browser) {
             self::assertStringContainsString('name="action" value="enroll-start"', $discoverBody);
             $security = new Crawler($discoverBody);
@@ -2563,13 +2606,32 @@ final class PendingWebLoginTest extends IntegrationTestCase
             }
         }
 
-        // 5. Valid TOTP code persists enrollment, clears candidate, discloses 10 recovery codes once
+        $confirmationPost = ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData;
+        if (!$browser && !$inline) {
+            $blockedEnrollment = $this->createMock(TotpSelfEnrollment::class);
+            $blockedEnrollment->expects(self::never())->method('enroll');
+            putenv('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=0');
+            try {
+                $blocked = $this->requestRecovery(
+                    'post',
+                    $confirmationPost,
+                    self::createStub(TotpAdministratorReset::class),
+                    [TotpSelfEnrollment::class => $blockedEnrollment] + $definitions,
+                );
+            } finally {
+                putenv('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=1');
+            }
+            self::assertSame('ERROR', $blocked['status']);
+            self::assertArrayNotHasKey('codes', $blocked['data'] ?? []);
+        }
+
+        // 5. The same confirmation succeeds while optional enrollment is enabled.
         $confirmContainer = $this->buildContainer(
             self::buildRequest(
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData,
+                $confirmationPost,
                 [],
                 $headers,
             ),
@@ -2601,7 +2663,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                 'post',
                 'index.php',
                 ['r' => 'login/recovery'],
-                ['action' => 'enroll-confirm', 'csrf' => $enrollCsrf, 'totpCode' => '123456'] + $inlineData,
+                $confirmationPost,
                 [],
                 $headers,
             ),

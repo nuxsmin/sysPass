@@ -4,6 +4,18 @@
 
 A database snapshot can contain recovery codes that were spent or replaced after the backup. Revoke every restored recovery-code set before allowing sign-in. This procedure applies to installations with the core TOTP recovery tables.
 
+Optional self-service enrollment of a new authenticator is enabled by default.
+Set `SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=0` in the Web PHP process environment to hide and
+reject optional enrollment. The values `false`, `off`, and `no` have the same
+effect, ignoring case and surrounding whitespace. Use `1` to enable it
+explicitly. An unset, blank, or unrecognized value also enables it.
+
+Use the same setting on every Web node and restart the PHP workers after
+changing it. If deploying over a build with the same version, clear the
+compiled Web DI cache once during deployment. Existing authenticator
+challenges, mandatory enrollment, and administrator reset recovery apply
+regardless of this setting.
+
 1. **Close general access externally.** Put the deployment's load balancers, proxies and direct node routes under an operator-controlled deny gate. Include Web login, API traffic and any alternate ingress on every node. Keep the gate and authority to reopen in infrastructure outside the restored installation. Disable automatic reopening, failover and restarts that could introduce a writer. Assign one operator to own the restore and record its progress outside the backup.
 2. **Drain all writers.** Stop new jobs, scheduled tasks, workers, other CLI commands and external integrations that write to the database or session stores. Wait for in-flight requests and transactions to finish, or terminate them and confirm rollback. Stop the drained application processes and verify that no other nodes, database clients or replication paths can write to the restore target. Allow only the designated restore operator and the connections needed for this procedure. A maintenance flag or application lock alone cannot establish quiescence.
 3. **Invalidate pre-restore sessions and proof.** After draining requests, retire all session state for this installation on every node, including local stores, shared stores and replicas. Delete the installation's records or use a fresh isolated namespace that cannot resolve old session IDs. Include pending authentication and recovery proof, and exclude any session payloads from the restored files or database from the live session backend. Keep old namespaces inaccessible to workers and ensure that restarts or failover cannot bring them back. Cookie removal and waiting for expiry cannot substitute for server-side invalidation.

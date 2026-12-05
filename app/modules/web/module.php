@@ -24,6 +24,7 @@
 
 use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
+use SP\Core\Bootstrap\ProcessEnvironment;
 use SP\Core\Context\Session;
 use SP\Core\Crypt\Csrf;
 use SP\Domain\Account\Ports\AccountHistoryRepository;
@@ -82,8 +83,11 @@ return [
         }
     ),
     SessionContext::class => get(Context::class),
-    // Security-sensitive feature gate (ADR-0013 / #2167): enabled on this branch; requires maintainer security review before merge.
     'webTotpRecoveryEnabled' => true,
+    // Keep existing sign-in requirements independent of optional self-enrollment.
+    'webTotpSelfEnrollmentEnabled' => factory([ProcessEnvironment::class, 'boolean'])
+        ->parameter('name', 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED')
+        ->parameter('default', true),
     'totpLdapEligibility' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
         $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),
     LocalTotpChallenge::class => autowire()->constructorParameter('ldap', get('totpLdapEligibility')),
@@ -94,9 +98,11 @@ return [
     PendingLoginPolicy::class => autowire(RecoveryPendingLoginPolicy::class)
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
     TotpManagementOptions::class => autowire()
-        ->constructorParameter('enabled', get('webTotpRecoveryEnabled')),
+        ->constructorParameter('enabled', get('webTotpRecoveryEnabled'))
+        ->constructorParameter('selfEnrollmentEnabled', get('webTotpSelfEnrollmentEnabled')),
     WebTotpRecovery::class => autowire()
         ->constructorParameter('enabled', get('webTotpRecoveryEnabled'))
+        ->constructorParameter('selfEnrollmentEnabled', get('webTotpSelfEnrollmentEnabled'))
         ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),
     LogoutController::class => autowire()
         ->constructorParameter('localChallenge', get('uatLocalTotpChallenge')),

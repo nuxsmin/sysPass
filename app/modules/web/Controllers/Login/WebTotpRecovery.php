@@ -81,6 +81,7 @@ final readonly class WebTotpRecovery
         private TotpPendingEnrollmentResolver $pendingEnrollment,
         private TotpPolicyRepository $totpPolicy,
         private ?LocalTotpChallenge $localChallenge = null,
+        private bool $selfEnrollmentEnabled = true,
     ) {
     }
 
@@ -143,6 +144,9 @@ final readonly class WebTotpRecovery
         try {
             $enroll = in_array($action, ['enroll-start', 'enroll-confirm', 'activate'], true);
             if ($enroll) {
+                if (!$this->selfEnrollmentEnabled && $action !== 'activate') {
+                    return $this->denied();
+                }
                 if (!$this->validPost($session->getTotpEnrollCsrf(), true)) {
                     return $this->denied();
                 }
