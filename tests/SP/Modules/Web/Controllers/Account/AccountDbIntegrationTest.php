@@ -335,12 +335,17 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
                 'password_repeat' => 'secret',
                 'owner_id' => '',
                 'main_usergroup_id' => '',
-            ]
+            ],
+            [AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class))]
         );
 
+        self::assertSame(200, $result['code']);
         $json = $this->assertJsonOk($result, 'Account created');
-        $itemId = (int)($json['data']['itemId'] ?? 0);
-
+        self::assertSame(['status', 'description', 'data'], array_keys($json));
+        self::assertSame(['itemId', 'nextAction'], array_keys($json['data']));
+        self::assertSame('account/edit', $json['data']['nextAction']);
+        $itemId = $json['data']['itemId'];
+        self::assertIsInt($itemId);
         self::assertGreaterThan(0, $itemId);
         self::assertSame(1, (int)$this->fetchValue('SELECT userId FROM Account WHERE id = ' . $itemId));
         self::assertSame(1, (int)$this->fetchValue('SELECT userGroupId FROM Account WHERE id = ' . $itemId));
@@ -684,7 +689,11 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
             [AclInterface::class => $this->denyAclFor(AclActionsInterface::ACCOUNT_CREATE)]
         );
 
-        $this->assertJsonDenied($result, self::DENIED_OP);
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => self::DENIED_OP, 'data' => null],
+            $this->decodeJson($result['body'])
+        );
 
         self::assertSame(
             0,
@@ -833,74 +842,37 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
     {
         $initialCount = (int)$this->fetchValue('SELECT COUNT(*) FROM Account');
 
+        $validFields = [
+            'name' => 'Valid Account',
+            'login' => 'valid-login',
+            'client_id' => '1',
+            'category_id' => '1',
+            'password' => 'secret',
+            'password_repeat' => 'secret',
+        ];
         $invalidCases = [
-            'whitespace name' => [
-                'name' => '   ',
-                'login' => 'valid-login',
-                'client_id' => '1',
-                'category_id' => '1',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
-            ],
-            'oversized name' => [
-                'name' => str_repeat('N', 101),
-                'login' => 'valid-login',
-                'client_id' => '1',
-                'category_id' => '1',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
-            ],
-            'oversized login' => [
-                'name' => 'Valid Account',
-                'login' => str_repeat('L', 51),
-                'client_id' => '1',
-                'category_id' => '1',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
-            ],
-            'oversized url' => [
-                'name' => 'Valid Account',
-                'login' => 'valid-login',
-                'url' => 'https://example.test/' . str_repeat('u', 240),
-                'client_id' => '1',
-                'category_id' => '1',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
-            ],
-            'nonexistent client' => [
-                'name' => 'Missing Client Account',
-                'login' => 'valid-login',
-                'client_id' => '99999',
-                'category_id' => '1',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
-            ],
-            'nonexistent category' => [
-                'name' => 'Missing Category Account',
-                'login' => 'valid-login',
-                'client_id' => '1',
-                'category_id' => '99999',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
-            ],
-            'mismatched private and privateGroup owner group' => [
-                'name' => 'Incompatible Privacy',
-                'login' => 'valid-login',
-                'client_id' => '1',
-                'category_id' => '1',
+            'whitespace name' => ['An account name needed', ['name' => '   ']],
+            'oversized name' => ['An account name needed', ['name' => str_repeat('N', 101)]],
+            'oversized login' => ['Invalid login', ['login' => str_repeat('L', 51)]],
+            'oversized url' => ['Invalid URL', ['url' => 'https://example.test/' . str_repeat('u', 240)]],
+            'nonexistent client' => ['A client is needed', ['client_id' => '99999']],
+            'nonexistent category' => ['A category is needed', ['category_id' => '99999']],
+            'incompatible privacy' => ['Invalid privacy configuration', [
                 'owner_id' => '1',
                 'main_usergroup_id' => '2',
                 'private_enabled' => 'on',
                 'private_group_enabled' => 'on',
-                'password' => 'secret',
-                'password_repeat' => 'secret',
-            ],
+            ]],
         ];
 
-        foreach ($invalidCases as $label => $post) {
-            $res = $this->dispatch('post', 'account/saveCreate', [], $post);
-            $json = $this->decodeJson($res['body']);
-            self::assertSame('ERROR', $json['status'] ?? null, "$label: " . $res['body']);
+        foreach ($invalidCases as $label => [$description, $invalidFields]) {
+            $res = $this->dispatch('post', 'account/saveCreate', [], $invalidFields + $validFields);
+            self::assertSame(400, $res['code'], $label . ': ' . $res['body']);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($res['body']),
+                $label
+            );
         }
 
         // Atomic rollback when a custom field definition does not exist
@@ -996,9 +968,15 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
                 SessionContext::class => $limitedContext,
             ]
         );
-        $privDenyJson = $this->decodeJson($privDenyRes['body']);
-        self::assertSame('ERROR', $privDenyJson['status'] ?? null, $privDenyRes['body']);
-        self::assertStringContainsString('permission', (string)($privDenyJson['description'] ?? ''), $privDenyRes['body']);
+        self::assertSame(403, $privDenyRes['code']);
+        self::assertSame(
+            [
+                'status' => 'ERROR',
+                'description' => "You don't have permission to access this account",
+                'data' => 'Please contact to the administrator',
+            ],
+            $this->decodeJson($privDenyRes['body'])
+        );
 
         self::assertSame($initialCount, (int)$this->fetchValue('SELECT COUNT(*) FROM Account'));
         self::assertSame(

@@ -441,19 +441,6 @@ Assert the response contract and action-specific observable result. Assert the a
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVECREATE-REJECTION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-ACCOUNT-SAVEREQUEST-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveRequest
 
 Resolve the exact missing evidence described for this scenario.

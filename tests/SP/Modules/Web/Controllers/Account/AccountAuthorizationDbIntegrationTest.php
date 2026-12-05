@@ -360,14 +360,17 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
             'password' => 'synthetic-password', 'password_repeat' => 'synthetic-password',
         ]);
 
-        self::assertSame('ERROR', $this->decodeJson($response['body'])['status'] ?? null);
+        $clientError = ['status' => 'ERROR', 'description' => 'A client is needed', 'data' => null];
+        self::assertSame(400, $response['code']);
+        self::assertSame($clientError, $this->decodeJson($response['body']));
         self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM Account WHERE name = 'Denied Client Selection'")->fetchColumn());
         $missing = $this->dispatchAsUser('post', 'account/saveCreate', $user, $profile, [], [
             'name' => 'Missing Client Selection', 'login' => 'missing-client-selection',
             'client_id' => '999999', 'category_id' => '1',
             'password' => 'synthetic-password', 'password_repeat' => 'synthetic-password',
         ]);
-        self::assertSame($this->decodeJson($missing['body'])['description'] ?? null, $this->decodeJson($response['body'])['description'] ?? null);
+        self::assertSame(400, $missing['code']);
+        self::assertSame($clientError, $this->decodeJson($missing['body']));
 
         $managerProfile = (new ProfileData())->setAccView(true)->setAccAdd(true)->setMgmCustomers(true);
         $manager = $this->seedUser($pdo, 'web_client_manager', 6, $managerProfile);
@@ -1194,7 +1197,16 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
                 'parent_account_id' => (string)$privateParentId,
             ]
         );
-        $this->assertJsonDenied($deniedCreate, self::DENIED_ACCOUNT);
+        self::assertSame(403, $deniedCreate['code']);
+        self::assertSame(
+            [
+                'status' => 'ERROR',
+                'description' => self::DENIED_ACCOUNT,
+                'data' => 'Please contact to the administrator',
+            ],
+            $this->decodeJson($deniedCreate['body'])
+        );
+        self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM Account WHERE name = 'Denied Private Child'"));
 
         // 2. Rejects whitespace-only name and notes > 5000 chars
         $blankNameRes = $this->dispatchAsUser(

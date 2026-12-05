@@ -30,6 +30,7 @@ use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -502,9 +503,49 @@ class AccountTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
+        self::assertSame(200, $container->get(\Klein\Response::class)->code());
         $this->expectOutputString(
             '{"status":"ERROR","description":"You don\'t have permission to do this operation","data":null}'
         );
+    }
+
+    #[Test]
+    #[TestWith([false], 'anonymous')]
+    #[TestWith([true], 'incomplete authentication')]
+    public function accountCreateRequiresCompletedSession(bool $loggedIn): void
+    {
+        $accountService = $this->createMock(AccountService::class);
+        $accountService->expects(self::never())->method('create');
+
+        $request = self::buildRequest(
+            'post',
+            'index.php',
+            ['r' => 'account/saveCreate'],
+            [
+                'name' => 'Synthetic Session Denied Create',
+                'client_id' => '1',
+                'category_id' => '1',
+                'password' => 'synthetic-only',
+                'password_repeat' => 'synthetic-only',
+            ],
+            [],
+            ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+        );
+        $container = $this->buildContainer($request, [
+            Context::class => $this->getUnauthenticatedContext($loggedIn),
+            AccountService::class => $accountService,
+        ]);
+        self::runApp($container);
+
+        $response = $container->get(\Klein\Response::class);
+        self::assertSame(200, $response->code());
+        self::assertSame([
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ], json_decode($response->body(), true, 512, JSON_THROW_ON_ERROR));
+        $this->expectOutputString($response->body());
     }
 
     /**
@@ -1883,6 +1924,7 @@ class AccountTest extends IntegrationTestCase
 
         IntegrationTestCase::runApp($container);
 
+        self::assertSame(200, $container->get(\Klein\Response::class)->code());
         $this->expectOutputString(
             '{"status":"OK","description":"Account created","data":{"itemId":100,"nextAction":"5"}}'
         );
@@ -1999,10 +2041,10 @@ class AccountTest extends IntegrationTestCase
      * @throws Exception
      * @throws \SP\Domain\Core\Exceptions\SPException
      */
-    private function getUnauthenticatedContext(): SessionContext
+    private function getUnauthenticatedContext(bool $loggedIn = false): SessionContext
     {
         $context = self::createStub(SessionContext::class);
-        $context->method('isLoggedIn')->willReturn(false);
+        $context->method('isLoggedIn')->willReturn($loggedIn);
         $context->method('getAuthCompleted')->willReturn(false);
         $context->method('getUserData')->willReturn($this->getUserDataDto());
         $context->method('getUserProfile')->willReturn($this->getUserProfile());
