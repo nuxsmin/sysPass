@@ -4908,7 +4908,7 @@
         "On OK, GET account/edit/{itemId}"
       ],
       "success": "HTTP 200 + JSON OK with a new itemId and nextAction account/edit. The success toast shows the returned description and the edit form loads for the new ID.",
-      "failure": null,
+      "failure": "A whitespace-only name returns HTTP 400 with a JSON ERROR and null data. The error toast includes the server description. The copy form keeps its entered name and login and enables Save again. There is no success toast or follow-up account navigation. An independent Account Manager search finds no account for the submitted login.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-WRITE-ACCOUNT-COPY-SUCCESS",
@@ -22298,9 +22298,9 @@
       "binding_id": "UI-ACC-COPY-B-ACCOUNT-SAVECOPY",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECOPY",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A whitespace-only name returns HTTP 400 with a JSON ERROR and null data. The error toast includes the server description. The copy form keeps its entered name and login and enables Save again. There is no success toast or follow-up account navigation. An independent Account Manager search finds no account for the submitted login.",
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": null
     },
     {
       "id": "SCN-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK",
@@ -44007,18 +44007,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR"
+        "TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR",
+        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-VALIDATION"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR",
-        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT"
+        "EV-TEST-ACCOUNTEDIT-WRITE-SPEC-TS-ACCOUNT-COPY-DISPLAYS-A-SYNTHETIC-ERROR-CURRENT",
+        "EV-ACCOUNT-COPY-VALIDATION-ASSERTIONS",
+        "EV-ACCOUNT-COPY-VALIDATION-INITIAL-RUN",
+        "EV-ACCOUNT-COPY-VALIDATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3d121913494d2f78011d7d885446a1d2a7e850e7"
     },
     {
       "id": "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE",
@@ -63356,6 +63359,23 @@
       "requirement_ids": [
         "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-VALIDATION",
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 462
+      },
+      "case": "account copy validation keeps the form open without creating an account",
+      "layer": "browser_wiring",
+      "assertions": "The rendered Copy control opens the seeded account copy form. Clicking its Save button sends a single live form-urlencoded POST to account/saveCopy with a whitespace-only name, unique login, fixture client and category, and both password fields present and different from typed synthetic plaintext. The server returns HTTP 400 and the exact ERROR envelope with An account name needed and null data. The error toast contains the description, the original copy form and entered values remain, and Save is enabled again. No success toast or account follow-up request is observed. Separate authenticated Account Manager searches before and after submission return HTTP 200 OK with no rows for the unique login.",
+      "mocking": "Live Chromium and sysPass on a fresh instance with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE (reporting-only)",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -128199,6 +128219,62 @@
       "case_titles": [
         "account copy submits through the rendered form and persists a distinct account"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-VALIDATION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "3d121913494d2f78011d7d885446a1d2a7e850e7",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-VALIDATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 505
+      },
+      "run_id": null,
+      "detail": "The rendered Copy control opens the seeded account copy form. Clicking its Save button sends a single live form-urlencoded POST to account/saveCopy with a whitespace-only name, unique login, fixture client and category, and both password fields present and different from typed synthetic plaintext. The server returns HTTP 400 and the exact ERROR envelope with An account name needed and null data. The error toast contains the description, the original copy form and entered values remain, and Save is enabled again. No success toast or account follow-up request is observed. Separate authenticated Account Manager searches before and after submission return HTTP 200 OK with no rows for the unique login.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-VALIDATION-INITIAL-RUN",
+      "type": "local_test_execution",
+      "commit": "3d121913494d2f78011d7d885446a1d2a7e850e7",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-VALIDATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 505
+      },
+      "run_id": "RUN-UI-WRITE-ACCOUNT-COPY-VALIDATION-INITIAL",
+      "detail": "The server returned the expected HTTP 400 envelope. The exact-text toast assertion failed because the rendered toast included the server description within generic Bad Request text and its JSON response. The assertion was adjusted to require that the toast contain the server description.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "account copy validation keeps the form open without creating an account"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-VALIDATION-RUN",
+      "type": "local_test_execution",
+      "commit": "3d121913494d2f78011d7d885446a1d2a7e850e7",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-VALIDATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 505
+      },
+      "run_id": "RUN-UI-WRITE-ACCOUNT-COPY-VALIDATION",
+      "detail": "The live validation rejection and independent absence check passed on the first Chromium attempt in the fresh rerun.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account copy validation keeps the form open without creating an account"
+      ]
     }
   ],
   "gaps": [
@@ -133678,16 +133754,6 @@
         "REQ-UI-ACC-COPY-B-ACCOUNT-COPY-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
@@ -142325,6 +142391,42 @@
       "artifact_sha256": "b2e3a49c87aff8a210389275dea514faf0c621c76e0d57e0ce2c06759744533b",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.3NgUb0-20261205T072722Z/junit.xml",
       "case_artifact_sha256": "66c38c71313d35fcbb01f7475bcf2dee72a8fd26e643a76056e13ac74b6189fb"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-COPY-VALIDATION-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 3,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The server returned the expected HTTP 400 envelope. The exact-text toast assertion failed because the rendered toast included the server description within generic Bad Request text and its JSON response. The assertion was adjusted to require that the toast contain the server description. All three regressions and 357 harness tests passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.3r3tSf-20261205T073231Z/run-summary.json",
+      "commit": "3d121913494d2f78011d7d885446a1d2a7e850e7",
+      "external_run_id": "sp-ui-smoke.3r3tSf-20261205T073231Z",
+      "artifact_sha256": "561a415f0b1b8ab1013f0822cd4a2b03dbddfcc82c1f442a9a5d41972090fd39"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-COPY-VALIDATION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The live rejection case, copy success and both create regressions passed on the first attempt of the fresh rerun. All 357 harness unit tests passed. The retained summary marks the reporting-only selection as partial because it ran one WRITE spec. TypeScript verification passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ofDVU8-20261205T073440Z/run-summary.json",
+      "commit": "3d121913494d2f78011d7d885446a1d2a7e850e7",
+      "external_run_id": "sp-ui-smoke.ofDVU8-20261205T073440Z",
+      "artifact_sha256": "c82fdb2f69e088a5bf8e977a8435ad1d9953a546ddcdb861550aef43e0a07100",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ofDVU8-20261205T073440Z/junit.xml",
+      "case_artifact_sha256": "f8a1c78d12079784964ec9a4732bfc6d3a0453ff963c69e8b45b645400a4e83f"
     }
   ],
   "unmapped_routes": [

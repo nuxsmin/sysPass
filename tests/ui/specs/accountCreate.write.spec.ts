@@ -375,22 +375,8 @@ test('account copy submits through the rendered form and persists a distinct acc
 
   try {
     await openSeededShell(page, tracker, session);
-    await page.goto(`/index.php?r=account/view/${sourceId}`, { waitUntil: 'domcontentloaded' });
-    await page.locator('#actions-menu-account').click();
-    const copy = page.locator('.item-actions [data-onclick="account/copy"]');
-    await expect(copy).toHaveAttribute('data-action-route', 'account/copy');
-    await expect(copy).toHaveAttribute('data-item-id', String(sourceId));
-    const opening = page.waitForResponse((response) =>
-      response.request().method() === 'GET' &&
-      new URL(response.url()).searchParams.get('r') === `account/copy/${sourceId}`,
-    );
-    await copy.click();
-    expect((await opening).status()).toBe(200);
-
+    await openCopyForm(page, sourceId);
     const form = page.locator('#frmAccount');
-    await expect(form).toHaveAttribute('data-onsubmit', 'account/save');
-    await expect(form).toHaveAttribute('data-action-route', SAVE_COPY_ROUTE);
-    await expect(form).toHaveAttribute('data-item-id', '');
     await expect(form.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.primary));
     await expect(form.locator('#category_id')).toHaveValue(String(FIXTURE.ids.categories.primary));
     await form.locator('#name').fill(name);
@@ -450,6 +436,113 @@ test('account copy submits through the rendered form and persists a distinct acc
     await expect(form.locator('#category_id')).toHaveValue(String(FIXTURE.ids.categories.primary));
   } finally {
     page.off('request', recordWrite);
+    tracker.dispose();
+  }
+});
+
+async function openCopyForm(page: Page, sourceId: number): Promise<void> {
+  await page.goto(`/index.php?r=account/view/${sourceId}`, { waitUntil: 'domcontentloaded' });
+  await page.locator('#actions-menu-account').click();
+  const copy = page.locator('.item-actions [data-onclick="account/copy"]');
+  await expect(copy).toHaveAttribute('data-action-route', 'account/copy');
+  await expect(copy).toHaveAttribute('data-item-id', String(sourceId));
+  const opening = page.waitForResponse((response) =>
+    response.request().method() === 'GET' &&
+    new URL(response.url()).searchParams.get('r') === `account/copy/${sourceId}`,
+  );
+  await copy.click();
+  expect((await opening).status()).toBe(200);
+
+  const form = page.locator('#frmAccount');
+  await expect(form).toHaveAttribute('data-onsubmit', 'account/save');
+  await expect(form).toHaveAttribute('data-action-route', SAVE_COPY_ROUTE);
+  await expect(form).toHaveAttribute('data-item-id', '');
+}
+
+test('account copy validation keeps the form open without creating an account', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = uniqueSuffix();
+  const login = `ui-copy-rejected-${suffix}`;
+  const password = `Synthetic-Copy-Rejected-${suffix}!`;
+  const name = '   ';
+  const writes: PlaywrightRequest[] = [];
+  const followUps: string[] = [];
+  const recordRequest = (request: PlaywrightRequest): void => {
+    const route = parseActionRoute(request.url());
+    if (request.method() === 'POST' && route?.startsWith('account/save')) {
+      writes.push(request);
+    }
+    if (route && /^account\/(copy|create|edit|view)$/.test(route)) {
+      followUps.push(route);
+    }
+  };
+
+  try {
+    await openSeededShell(page, tracker, session);
+    await openCopyForm(page, FIXTURE.ids.accounts.parent);
+    const { sk } = await getSecurityContext(page);
+    const assertAbsent = async (): Promise<void> => {
+      const read = await page.request.get('/index.php', {
+        params: { r: 'accountManager/search', search: login, sk, isAjax: '1' },
+      });
+      expect(read.status()).toBe(200);
+      const result = await read.json();
+      expect(result).toMatchObject({
+        status: 'OK',
+        data: { html: expect.stringContaining('id="data-rows-tblAccounts"') },
+      });
+      expect(await extractRowIds(page, result.data.html)).toEqual([]);
+    };
+    await assertAbsent();
+
+    const form = page.locator('#frmAccount');
+    const save = page.locator('.item-actions button[type="submit"][form="frmAccount"]');
+    // Whitespace passes the browser's required check and fails server validation.
+    await form.locator('#name').fill(name);
+    await form.locator('#login').fill(login);
+    await form.locator('input[name="password"]').fill(password);
+    await form.locator('input[name="password_repeat"]').fill(password);
+
+    page.on('request', recordRequest);
+    const submitSince = Date.now();
+    const saving = page.waitForResponse((response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).searchParams.get('r') === SAVE_COPY_ROUTE,
+    );
+    await save.click();
+    const response = await saving;
+    expect(response.status()).toBe(400);
+    const result = await response.json();
+    expect(result).toEqual({ status: 'ERROR', description: 'An account name needed', data: null });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(result.description);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(form).toHaveAttribute('data-action-route', SAVE_COPY_ROUTE);
+    await expect(form).toHaveAttribute('data-item-id', '');
+    await expect(form.locator('#name')).toHaveValue(name);
+    await expect(form.locator('#login')).toHaveValue(login);
+    await expect(save).toBeEnabled();
+    await tracker.waitForQuiet(submitSince);
+    expect(followUps).toEqual([]);
+
+    const dispatch = validateCreateDispatch({
+      route: SAVE_COPY_ROUTE,
+      requests: writes.map((request) => ({
+        method: request.method(),
+        url: request.url(),
+        headers: request.headers(),
+        body: request.postData(),
+      })),
+      expected: { name, login, clientId: FIXTURE.ids.clients.primary, categoryId: FIXTURE.ids.categories.primary, password },
+    });
+    if (!dispatch.ok) {
+      throw new Error(dispatch.message);
+    }
+    await assertAbsent();
+  } finally {
+    page.off('request', recordRequest);
     tracker.dispose();
   }
 });

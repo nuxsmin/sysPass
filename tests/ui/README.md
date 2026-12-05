@@ -139,6 +139,9 @@ The spec covers saving a copy from a seeded synthetic Account. It checks the
 rendered Copy and Save controls, one `account/saveCopy` POST, the server's
 success toast and the edit form for the new Account. A separate Account Details
 request verifies the new ID and the persisted name, login, client and category.
+The copy validation case submits a whitespace-only name to the real server,
+checks the error toast and retained copy form, and verifies through Account
+Manager search that the attempted login is absent.
 
 The create success case creates exactly one synthetic Account. It fills a unique
 name/login derived from the run timestamp, selects the fixture client and
