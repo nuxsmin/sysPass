@@ -4924,14 +4924,14 @@ The broad rejection scenario does not specify a non-authorization trigger or exp
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.
+No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH
 - Traceability — REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-CLIENT-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for client/search
 

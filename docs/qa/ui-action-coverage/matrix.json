@@ -19139,7 +19139,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test."
     },
     {
       "id": "SCN-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION",
@@ -38292,11 +38292,19 @@
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP-2",
+        "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+        "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-INPUT",
+        "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+        "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+        "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+        "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+        "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-TESTS"
       ],
       "gap_ids": [
         "GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -134143,6 +134151,118 @@
       "run_id": "RUN-CATEGORY-SEARCH-SUCCESS-HTTP",
       "detail": "The category-manager Search case passed in the 16-case Category GET selection with 76 assertions across the selection.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/SearchGridControllerBase.php",
+        "line": 45
+      },
+      "detail": "The inherited action checks the Category controller's ACL action and then renders the grid in an OK envelope. The explicit error branch is permission denial.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-INPUT",
+      "type": "source_inspection",
+      "commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Mvc/Controller/ItemTrait.php",
+        "line": 153
+      },
+      "detail": "The Category controller reads search, start and count through the shared request analyzers and passes the DTO to the service and pager. Missing paging values use defaults. There is no action validation for invalid values; a nonnumeric paging value can become null in Filter::getInt and cause a return type error in ItemSearchDto.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+      "type": "source_inspection",
+      "commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Infrastructure/Category/Repositories/Category.php",
+        "line": 282
+      },
+      "detail": "The Category service delegates to this read query, which applies pagination and optional name or description matching. It returns the query result without a business-error branch for zero rows.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+      "type": "source_inspection",
+      "commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/themes/material-blue/views/grid/datagrid-table.inc",
+        "line": 37
+      },
+      "detail": "The grid template renders a no-records row when no data is available. The HTTP action still returns the rendered grid in the OK envelope.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+      "type": "source_inspection",
+      "commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "detail": "QueryException and uncaught type errors can flow through the shared Internal error response with HTTP 500. Category search does not define a separate response for those conditions.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+      "type": "source_inspection",
+      "commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2501
+      },
+      "detail": "The category form submits a GET using its rendered action-route. Pager controls set start and count and reuse the same form. The generic grid handler renders JSON errors in the target, but neither binding defines a non-authorization rejection trigger.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-TESTS",
+      "type": "source_inspection",
+      "commit": "2065a3cb3b11c336de2ed0993a60a4efe4abc4fb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 340
+      },
+      "detail": "The boundary test verifies the authorized success envelope and rows, and denies unauthorized sessions before search. CategoryTest::search exercises a populated query result. Neither test defines a validation or business rejection.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -136602,7 +136722,7 @@
         "REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "description": "No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
       "blocking_ids": [],
       "security": false
     },

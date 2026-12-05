@@ -19596,7 +19596,7 @@
     "id": "TASK-ACT-GET-CATEGORY-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for category/search",
-    "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+    "description": "No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -19620,9 +19620,16 @@
     ],
     "existing_evidence": [
       "EV-AUDIT-REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP-2"
+      "EV-AUDIT-REQ-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP-2",
+      "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+      "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+      "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+      "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+      "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-INPUT",
+      "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+      "EV-CATEGORY-SEARCH-HTTP-REJECTION-AUDIT-TESTS"
     ],
-    "missing": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+    "missing": "No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -19635,7 +19642,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "No non-authorization validation or business rejection is defined for GET category/search. After the session and CATEGORY_SEARCH checks, the action filters and pages a read query and renders the Categories grid in JSON OK, including searches with no matches. Malformed query input can reach shared HTTP 500 handling, as can database failures. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
