@@ -19121,7 +19121,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-SEARCH",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 returns an OK Action envelope with an empty description and account grid HTML. Search text, count and offset constrain the visible rows. An exhausted page returns an empty grid.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -19141,7 +19141,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTMANAGER-SEARCH",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Missing and incomplete AJAX sessions receive the session-timeout envelope. Denied action permission yields HTTP 200 ERROR with null data. A scoped manager receives only accessible matching accounts.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -38086,18 +38086,21 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTMANAGERTEST-PHP-SEARCH"
+        "TEST-ACCOUNTMANAGERTEST-PHP-SEARCH",
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTMANAGERTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-ACCOUNTMANAGERTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-ACCOUNTMANAGERTEST-PHP-SEARCH-RUN",
+        "EV-ACCOUNT-MANAGER-SEARCH-HTTP-GRID-AND-PAGING-ASSERTIONS",
+        "EV-ACCOUNT-MANAGER-SEARCH-HTTP-GRID-AND-PAGING-RUN",
+        "EV-ACCOUNT-MANAGER-SEARCH-HTTP-STUB-REGRESSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "618da72f0fa973e50c961547ceb9189582a24f4d"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP",
@@ -38122,17 +38125,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP-3",
+        "EV-ACCOUNT-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-ASSERTIONS",
+        "EV-ACCOUNT-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "618da72f0fa973e50c961547ceb9189582a24f4d"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP",
@@ -58671,11 +58677,11 @@
       "id": "TEST-ACCOUNTMANAGERTEST-PHP-SEARCH",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
-        "line": 418
+        "line": 492
       },
       "case": "search",
       "layer": "php_http",
-      "assertions": "Literal GET request reaches accountManager/search through the Web bootstrap. outputCheckerSearch (line 457) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only.",
+      "assertions": "A literal GET reaches accountManager/search through the Web bootstrap. outputCheckerSearch asserts OK and counts two stub-backed rows with data-item-id in the Account Manager grid.",
       "mocking": "Substituted dependencies or fixture setup as described.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -63093,6 +63099,24 @@
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 499
+      },
+      "case": "accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches",
+      "layer": "php_http",
+      "assertions": "Authorized GETs assert HTTP 200, exactly status OK, an empty description, and data containing only grid HTML. The grid contains the exact IDs of the two visible text matches. Count 1 with offsets 0 and 1 returns the expected page IDs. The next offset returns an empty grid in the same success envelope. Anonymous and incomplete AJAX GETs return the exact status-10 session envelope with HTTP 200. A completed session with account view but without account management receives an exact HTTP 200 ERROR with null data. The permitted scoped manager sees owned and eligible group matches. A private match from the same group and an inaccessible match from another group are omitted.",
+      "mocking": "Synthetic session and config fixtures with real action ACL, SQL search and grid rendering on disposable MariaDB.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Focused PHPUnit modules integration with MariaDB 10.3",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -126828,6 +126852,98 @@
       },
       "detail": "The browser case fulfills the GET with a synthetic HTTP 200 ERROR for the search form and pager to verify feedback. This source inspection does not establish a business rejection from the server.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-HTTP-GRID-AND-PAGING-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 539
+      },
+      "detail": "Authorized GETs assert HTTP 200, exactly status OK, an empty description, and data containing only grid HTML. The grid contains the exact IDs of the two visible text matches. Count 1 with offsets 0 and 1 returns the expected page IDs. The next offset returns an empty grid in the same success envelope.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-HTTP-GRID-AND-PAGING-RUN",
+      "type": "local_test_execution",
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 499
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-HTTP-STUB-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d",
+      "test_id": "TEST-ACCOUNTMANAGERTEST-PHP-SEARCH",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-MANAGER-SEARCH-HTTP-STUB-REGRESSION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+        "line": 492
+      },
+      "detail": "The existing stub-backed search case passed in the module regression suite.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "search"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 509
+      },
+      "detail": "Anonymous and incomplete AJAX GETs return the exact status-10 session envelope with HTTP 200. A completed session with account view but without account management receives an exact HTTP 200 ERROR with null data. The permitted scoped manager sees owned and eligible group matches. A private match from the same group and an inaccessible match from another group are omitted.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-RUN",
+      "type": "local_test_execution",
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 499
+      },
+      "detail": "The exact case passed in the recorded focused MariaDB run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches"
+      ]
     }
   ],
   "gaps": [
@@ -130092,16 +130208,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches accountManager/search through the Web bootstrap. outputCheckerSearch (line 457) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP"
@@ -130110,16 +130216,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP",
@@ -140818,6 +140914,51 @@
       "notes": "The focused search authorization and paging case passed against disposable MariaDB 10.3. 42 assertions and 1 PHPUnit notice.",
       "artifact": null,
       "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2"
+    },
+    {
+      "id": "RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB-SELECTOR",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches|accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 1,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Initial run on synthetic MariaDB 10.3: 61 assertions and 1 PHPUnit notice. The new test's nested XPath extracted zero rows. The History Manager search regression passed. The test switched to a single XPath from the response document.",
+      "artifact": null,
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d"
+    },
+    {
+      "id": "RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches|accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both routed search tests passed on synthetic MariaDB 10.3 with 91 assertions and 2 PHPUnit notices. The disposable container was removed after testing.",
+      "artifact": null,
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d"
+    },
+    {
+      "id": "RUN-ACCOUNT-MANAGER-SEARCH-HTTP-STUB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The AccountManagerTest regression suite, including its existing search case, passed with 36 assertions and 14 PHPUnit notices.",
+      "artifact": null,
+      "commit": "618da72f0fa973e50c961547ceb9189582a24f4d"
     }
   ],
   "unmapped_routes": [

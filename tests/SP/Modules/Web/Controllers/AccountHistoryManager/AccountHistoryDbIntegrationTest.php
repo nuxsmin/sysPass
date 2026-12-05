@@ -60,7 +60,7 @@ use function SP\Tests\getDbHandler;
 
 /**
  * DB-backed integration tests for Account History, AccountHistoryManager,
- * AccountManager bulk edit/delete, and single-account delete/restore contracts against MariaDB.
+ * AccountManager search/bulk edit/delete, and single-account delete/restore contracts against MariaDB.
  */
 #[Group('integration')]
 final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
@@ -492,6 +492,67 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             self::assertSame($code, $result['code'], $case);
             self::assertSame($expected, $this->decodeJson($result['body']), $case);
             self::assertSame($before, $this->accountStateDigest(), $case);
+        }
+    }
+
+    #[Test]
+    public function accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $profile = (new ProfileData())->setMgmAccounts(true)->setAccView(true);
+        $manager = $this->seedUser($pdo, 'account_search_manager', 5, $profile);
+        $sameGroup = $this->seedUser($pdo, 'account_search_peer', 5, $profile);
+        $otherGroup = $this->seedUser($pdo, 'account_search_other', 6, $profile);
+        $route = 'accountManager/search';
+        $params = ['search' => 'Manager Search Match', 'isAjax' => '1'];
+
+        foreach ([false, true] as $loggedIn) {
+            $response = $this->dispatch(
+                'get',
+                $route,
+                $params,
+                [],
+                [Context::class => $this->buildSessionContext($manager, $profile, $loggedIn, false)],
+                ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+            );
+            self::assertSame(200, $response['code']);
+            self::assertSame(
+                ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
+                $this->decodeJson($response['body'])
+            );
+        }
+
+        $denied = $this->dispatchAsUser('get', $route, $manager, (new ProfileData())->setAccView(true), $params);
+        self::assertSame(200, $denied['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => self::DENIED_OP, 'data' => null],
+            $this->decodeJson($denied['body'])
+        );
+
+        $firstId = $this->seedAccount($pdo, 'Manager Search Match B', $manager->id, 5);
+        $secondId = $this->seedAccount($pdo, 'Manager Search Match C', $sameGroup->id, 5);
+        $this->seedAccount($pdo, 'Manager Search Match A Private', $sameGroup->id, 5, null, 1);
+        $this->seedAccount($pdo, 'Manager Search Match D Outside Group', $otherGroup->id, 6);
+        $this->seedAccount($pdo, 'Manager Search Unmatched', $manager->id, 5);
+
+        foreach ([
+            ['0', '50', [(string)$firstId, (string)$secondId]],
+            ['0', '1', [(string)$firstId]],
+            ['1', '1', [(string)$secondId]],
+            ['2', '1', []],
+        ] as [$start, $count, $expectedIds]) {
+            $response = $this->dispatchAsUser('get', $route, $manager, $profile, $params + [
+                'start' => $start,
+                'count' => $count,
+            ]);
+            self::assertSame(200, $response['code']);
+            $json = $this->assertJsonOk($response, '');
+            self::assertSame(['status', 'description', 'data'], array_keys($json));
+            self::assertSame(['html'], array_keys($json['data']));
+            $crawler = new Crawler($json['data']['html']);
+            self::assertCount(1, $crawler->filterXPath('//tbody[@id="data-rows-tblAccounts"]'));
+            $rows = $crawler->filterXPath('//tbody[@id="data-rows-tblAccounts"]/tr[@data-item-id]');
+            self::assertSame($expectedIds, $rows->extract(['data-item-id']));
         }
     }
 

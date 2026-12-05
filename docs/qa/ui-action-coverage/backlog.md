@@ -4145,19 +4145,6 @@ Assert the response contract and action-specific observable result. Live GET ret
 
 ## P2 / security_review / php_http / administration
 
-### TASK-ACT-GET-ACCOUNTMANAGER-SEARCH-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for accountManager/search
-
-Resolve the exact missing evidence described for this scenario.
-
-The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-AUTHTOKEN-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/search
 
 Resolve the exact missing evidence described for this scenario.
@@ -5885,19 +5872,6 @@ The broad rejection scenario does not specify a non-authorization trigger or exp
 - Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
 
 ## P2 / functional / php_http / administration
-
-### TASK-ACT-GET-ACCOUNTMANAGER-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for accountManager/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches accountManager/search through the Web bootstrap. outputCheckerSearch (line 457) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches accountManager/search through the Web bootstrap. outputCheckerSearch (line 457) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-ACCOUNTMANAGER-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountManager/search
 

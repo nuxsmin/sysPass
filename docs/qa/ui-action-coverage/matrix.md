@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 577 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 578 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 395 | 1191 | 33.2% | 395 | 316 | 2 | 363 | 115 | 0 | 79 | 87 | 0 |
-| Execution-verified requirements | 393 | 1191 | 33.0% | 395 | 316 | 2 | 363 | 115 | 0 | 79 | 87 | 0 |
+| All requirements | 397 | 1191 | 33.3% | 397 | 315 | 2 | 362 | 115 | 0 | 79 | 87 | 0 |
+| Execution-verified requirements | 395 | 1191 | 33.2% | 397 | 315 | 2 | 362 | 115 | 0 | 79 | 87 | 0 |
 | module / accounts | 134 | 229 | 58.5% | 134 | 40 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 217 | 682 | 31.8% | 217 | 161 | 0 | 267 | 37 | 0 | 37 | 60 | 0 |
+| module / administration | 219 | 682 | 32.1% | 219 | 160 | 0 | 266 | 37 | 0 | 37 | 60 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,19 +48,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 297 | 687 | 43.2% | 297 | 139 | 2 | 210 | 39 | 0 | 0 | 54 | 0 |
-| priority / P2 | 32 | 222 | 14.4% | 32 | 64 | 0 | 77 | 49 | 0 | 0 | 14 | 0 |
+| priority / P2 | 34 | 222 | 15.3% | 34 | 63 | 0 | 76 | 49 | 0 | 0 | 14 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 162 | 422 | 38.4% | 162 | 24 | 2 | 176 | 58 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 36 | 72 | 50.0% | 36 | 4 | 0 | 32 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 97 | 218 | 44.5% | 97 | 37 | 0 | 80 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 92 | 462 | 19.9% | 92 | 245 | 0 | 72 | 53 | 0 | 0 | 23 | 0 |
+| testing_layer / php_http | 94 | 462 | 20.3% | 94 | 244 | 0 | 71 | 53 | 0 | 0 | 23 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 28 | 69 | 40.6% | 28 | 0 | 0 | 37 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 30 | 154 | 19.5% | 30 | 84 | 0 | 40 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 31 | 154 | 20.1% | 31 | 84 | 0 | 39 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,12 +87,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 86 | 342 | 25.1% | 86 | 143 | 2 | 104 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 87 | 342 | 25.4% | 87 | 142 | 2 | 104 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 33 | 154 | 21.4% | 33 | 118 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 34 | 154 | 22.1% | 34 | 117 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 29 | 152 | 19.1% | 29 | 43 | 0 | 28 | 52 | 0 | 0 | 9 | 0 |
 | browser_wiring / success | 52 | 178 | 29.2% | 52 | 19 | 2 | 98 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 43 | 176 | 24.4% | 43 | 4 | 0 | 78 | 51 | 0 | 31 | 10 | 0 |
@@ -108,7 +108,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 139 | 0 | 0 | 0 | 98 | 0 |
-| php_http | 344 | 0 | 0 | 0 | 141 | 0 |
+| php_http | 345 | 0 | 0 | 0 | 140 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -286,8 +286,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-AUTHTOKEN-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH · #frmSearchItemPreset | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH · #frmSearchAccount | ACT-GET-ACCOUNTMANAGER-SEARCH | partial | missing / undefined | partial | missing | partial | P2 | GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTMANAGER-SEARCH | partial | missing / undefined | missing | missing | partial | P2 | GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH · #frmSearchAccount | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | partial | partial | missing | partial | P2 | GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-ACCOUNTMANAGER-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH · #frmSearchAccountHistory[data-onsubmit="appMgmt/search"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER · #data-table-tblAccountsHistory .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH · #frmSearchNotification | ACT-GET-NOTIFICATION-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
@@ -691,7 +691,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTTEST-PHP-EDITPASSRENDERSMODERNIZEDLAYOUTANDREADONLYCONTEXT | [tests/SP/Modules/Web/Controllers/Account/AccountTest.php:2301](../../../tests/SP/Modules/Web/Controllers/Account/AccountTest.php#L2301) | PHPUnit modules integration | The renderAccountEditPass helper dispatches GET through the bootstrap. The case asserts account context, form binding, password fields and actions. This is substituted response evidence. |
 | TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500 | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:50](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L50) | PHPUnit modules integration | A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. |
 | TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php:353](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php#L353) | PHPUnit modules integration | The stub-backed GET asserts HTTP 200, the exact JSON keys and empty OK description, and both expected row IDs in the returned history grid HTML. |
-| TEST-ACCOUNTMANAGERTEST-PHP-SEARCH | [tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php:418](../../../tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php#L418) | PHPUnit modules integration | Literal GET request reaches accountManager/search through the Web bootstrap. outputCheckerSearch (line 457) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. |
+| TEST-ACCOUNTMANAGERTEST-PHP-SEARCH | [tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php:492](../../../tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php#L492) | PHPUnit modules integration | A literal GET reaches accountManager/search through the Web bootstrap. outputCheckerSearch asserts OK and counts two stub-backed rows with data-item-id in the Account Manager grid. |
 | TEST-AUTHTOKENTEST-PHP-SEARCH | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php:473](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php#L473) | PHPUnit modules integration | Literal GET request reaches authToken/search through the Web bootstrap. outputCheckerSearch (line 675) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. |
 | TEST-CATEGORYTEST-PHP-SEARCH | [tests/SP/Modules/Web/Controllers/Category/CategoryTest.php:170](../../../tests/SP/Modules/Web/Controllers/Category/CategoryTest.php#L170) | PHPUnit modules integration | Literal GET request reaches category/search through the Web bootstrap. outputCheckerSearch (line 250) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. |
 | TEST-CLIENTTEST-PHP-SEARCH | [tests/SP/Modules/Web/Controllers/Client/ClientTest.php:171](../../../tests/SP/Modules/Web/Controllers/Client/ClientTest.php#L171) | PHPUnit modules integration | Literal GET request reaches client/search through the Web bootstrap. outputCheckerSearch (line 251) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. |
@@ -939,6 +939,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTHISTORYMANAGERRESTORE-WRITE-SPEC-TS-STALE-SNAPSHOT-REJECTION | [tests/ui/specs/accountHistoryManagerRestore.write.spec.ts:18](../../../tests/ui/specs/accountHistoryManagerRestore.write.spec.ts#L18) | WRITE (reporting-only) | The test removes a synthetic deleted-account snapshot through the authorized delete route after the History Manager grid renders. Clicking its stale row control sends the live restore GET with the snapshot ID and receives an HTTP 500 ERROR envelope. The toast text equals the server description, the original tab and search stay active, the same control remains rendered and no tab refresh is dispatched. Independent authorized searches confirm both the live account and snapshot are absent. |
 | TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREREJECTSMISSINGORINCOMPLETESESSION | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php:317](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php#L317) | PHPUnit modules integration | Anonymous and incomplete AJAX sessions return HTTP 200 with the exact session-timeout envelope. The history service is never called to load the snapshot. |
 | TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER | [tests/ui/specs/accountHistoryManagerSearch.write.spec.ts:14](../../../tests/ui/specs/accountHistoryManagerSearch.write.spec.ts#L14) | WRITE (reporting-only) | Submitting the history search form sends GET with the entered search, start=0, count=1 and isAjax=1. The live HTTP 200 OK HTML response supplies one matching history row, which renders in the targeted grid. The rendered next-page control targets the history search form and sends GET with the same search, start=1 and count=1. The live OK response replaces the grid with the distinct second matching row. Clicking the rendered previous-page control sends GET with the preserved search, start=0 and count=1. A synthetic HTTP 200 ERROR envelope replaces the history grid rows with scoped error markup and its server-supplied description. The tab remains active and the search input is retained. Submitting the rendered history search form sends GET with the rejected search value and paging fields. A distinct synthetic HTTP 200 ERROR envelope displays its description in the target grid. The tab remains active and the attempted search is retained. |
+| TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php:499](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php#L499) | Focused PHPUnit modules integration with MariaDB 10.3 | Authorized GETs assert HTTP 200, exactly status OK, an empty description, and data containing only grid HTML. The grid contains the exact IDs of the two visible text matches. Count 1 with offsets 0 and 1 returns the expected page IDs. The next offset returns an empty grid in the same success envelope. Anonymous and incomplete AJAX GETs return the exact status-10 session envelope with HTTP 200. A completed session with account view but without account management receives an exact HTTP 200 ERROR with null data. The permitted scoped manager sees owned and eligible group matches. A private match from the same group and an inaccessible match from another group are omitted. |
 
 ## Execution
 
@@ -1161,6 +1162,9 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP-FIXTURE | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '^.*AccountHistoryManagerTest::search$' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | — | The concrete response passed the HTTP and JSON checks. The fixture Simple constructor stored projected fields without exposing them as grid properties, so the exact row ID assertion failed. Hydrated Simple fields fixed the fixture. |
 | RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The module suite passed with 19 assertions and 7 PHPUnit notices. The search test asserts the concrete response status and exact rendered row IDs. |
 | RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP-DB | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The focused search authorization and paging case passed against disposable MariaDB 10.3. 42 assertions and 1 PHPUnit notice. |
+| RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB-SELECTOR | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches&#124;accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php` | failed | 1 | {'passed': 1, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | — | Initial run on synthetic MariaDB 10.3: 61 assertions and 1 PHPUnit notice. The new test's nested XPath extracted zero rows. The History Manager search regression passed. The test switched to a single XPath from the response document. |
+| RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches&#124;accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Both routed search tests passed on synthetic MariaDB 10.3 with 91 assertions and 2 PHPUnit notices. The disposable container was removed after testing. |
+| RUN-ACCOUNT-MANAGER-SEARCH-HTTP-STUB-REGRESSION | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php` | passed | 0 | {'passed': 14, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The AccountManagerTest regression suite, including its existing search case, passed with 36 assertions and 14 PHPUnit notices. |
 
 ## Blockers and limits
 
