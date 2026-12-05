@@ -5661,24 +5661,35 @@
     {
       "id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE",
       "interaction_id": "UI-ADM-ITEMS-SAVE",
-      "trigger": "`#data-table-tblClients [data-onclick=\"appMgmt/show\"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields`",
+      "trigger": "The rendered New Client grid action opens #frmClients. The rendered Save button submits that form.",
       "event": "submit",
       "context": "Create or edit a client, category, tag or custom field",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "handler": "appMgmt.show opens the create form. appMgmt.save calls tabs.save to post the serialized form.",
       "backend_action_ids": [
         "ACT-POST-CLIENT-SAVECREATE"
       ],
       "sources": [
         {
-          "path": "public/js/app-actions.js",
-          "line": 1221
+          "path": "app/modules/web/Presenters/Helpers/Grid/ClientGrid.php",
+          "line": 154
+        },
+        {
+          "path": "app/modules/web/Controllers/Client/CreateController.php",
+          "line": 64
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/client.inc",
+          "line": 48
         }
       ],
       "observed_at_runtime": null,
       "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "request_sequence": [
+        "GET client/create",
+        "POST client/saveCreate from #frmClients"
+      ],
+      "success": "HTTP 200 OK, success toast, form closes and the active tab refreshes.",
+      "failure": "A duplicate name returns HTTP 400 ERROR. The returned description appears in the error toast and the form stays open.",
       "cancellation": null
     },
     {
@@ -23206,7 +23217,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE",
       "backend_action_id": "ACT-POST-CLIENT-SAVECREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Open the create form with the rendered New Client control and click Save. A single POST client/saveCreate serializes the name, description and checked Global flag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the newly created row.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23216,7 +23227,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE",
       "backend_action_id": "ACT-POST-CLIENT-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Submit the seed client name with a different description and checked Global flag. A single POST client/saveCreate returns HTTP 400 with the exact Duplicated client ERROR envelope. The error toast contains the response description, the form retains the submitted values, and no success toast or manager refresh occurs. Separate authorized search and edit requests show the same original client ID and fields after rejection.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23226,7 +23237,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE",
       "backend_action_id": "ACT-POST-CLIENT-SAVECREATE",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "Independent authorized client/search requests show the unique synthetic name absent before Save and present exactly once afterward. A separate client/edit read for the ID returned by that search verifies the persisted name, description and checked Global flag.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -45808,52 +45819,61 @@
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Open the create form with the rendered New Client control and click Save. A single POST client/saveCreate serializes the name, description and checked Global flag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the newly created row.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5d32a9080457e572cb44077d88117ccb2f02ffda"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Submit the seed client name with a different description and checked Global flag. A single POST client/saveCreate returns HTTP 400 with the exact Duplicated client ERROR envelope. The error toast contains the response description, the form retains the submitted values, and no success toast or manager refresh occurs. Separate authorized search and edit requests show the same original client ID and fields after rejection.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTCREATE-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING-2",
+        "EV-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING-SOURCE",
+        "EV-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5d32a9080457e572cb44077d88117ccb2f02ffda"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK",
       "layer": "browser_write",
-      "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
+      "assertion": "Independent authorized client/search requests show the unique synthetic name absent before Save and present exactly once afterward. A separate client/edit read for the ID returned by that search verifies the persisted name, description and checked Global flag.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5d32a9080457e572cb44077d88117ccb2f02ffda"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -64167,6 +64187,41 @@
         "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-CLIENT-SAVECREATE-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-CLIENT-SAVECREATE-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 232
+      },
+      "case": "New Client Save refreshes the active tab and creates the client with its Global flag",
+      "layer": "browser_write",
+      "assertions": "Open the create form with the rendered New Client control and click Save. A single POST client/saveCreate serializes the name, description and checked Global flag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the newly created row. Independent authorized client/search requests show the unique synthetic name absent before Save and present exactly once afterward. A separate client/edit read for the ID returned by that search verifies the persisted name, description and checked Global flag.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only clientEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 275
+      },
+      "case": "New Client Save rejects a duplicate name and preserves the existing client",
+      "layer": "browser_wiring",
+      "assertions": "Submit the seed client name with a different description and checked Global flag. A single POST client/saveCreate returns HTTP 400 with the exact Duplicated client ERROR envelope. The error toast contains the response description, the form retains the submitted values, and no success toast or manager refresh occurs. Separate authorized search and edit requests show the same original client ID and fields after rejection.",
+      "mocking": "Live requests with disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only clientEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -131537,6 +131592,114 @@
       "run_id": "RUN-CLIENT-SAVECREATE-HTTP",
       "detail": "The mapped provider case or cases passed. The literal client/saveEdit/1 case still exercises anonymous and incomplete sessions through the production Web bootstrap.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 232
+      },
+      "run_id": null,
+      "detail": "Open the create form with the rendered New Client control and click Save. A single POST client/saveCreate serializes the name, description and checked Global flag. HTTP 200 OK produces the success toast, closes the form and refreshes the active tab with the newly created row.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 232
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Client Save refreshes the active tab and creates the client with its Global flag"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 232
+      },
+      "run_id": null,
+      "detail": "Independent authorized client/search requests show the unique synthetic name absent before Save and present exactly once afterward. A separate client/edit read for the ID returned by that search verifies the persisted name, description and checked Global flag.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 232
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Client Save refreshes the active tab and creates the client with its Global flag"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 275
+      },
+      "run_id": null,
+      "detail": "Submit the seed client name with a different description and checked Global flag. A single POST client/saveCreate returns HTTP 400 with the exact Duplicated client ERROR envelope. The error toast contains the response description, the form retains the submitted values, and no success toast or manager refresh occurs. Separate authorized search and edit requests show the same original client ID and fields after rejection.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "test_id": "TEST-CLIENTCREATE-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 275
+      },
+      "run_id": "RUN-CLIENT-SAVECREATE-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Client Save rejects a duplicate name and preserves the existing client"
+      ]
     }
   ],
   "gaps": [
@@ -137037,36 +137200,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for client/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/saveCreate in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for client/saveCreate in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -145939,6 +146072,25 @@
       "notes": "50 tests and 365 assertions passed at the recorded HEAD with the working-tree boundary test change. This includes the existing Client edit HTTP coverage.",
       "artifact": null,
       "commit": "ab9d8a56c175023346a4efcceee9993039008932"
+    },
+    {
+      "id": "RUN-CLIENT-SAVECREATE-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=clientEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Two New Client cases and two Client edit regressions passed on the first attempt in Chromium against the disposable synthetic instance. All 356 harness checks and the separate UI TypeScript check passed. The retained JUnit marks the overall tier partial because this was an explicit subset.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ztzlE1-20261205T174856Z/run-summary.json",
+      "artifact_sha256": "8af9556d4348f3de316b453340072e36487159fef878b0398e5e86df5bd4a9b7",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.ztzlE1-20261205T174856Z/junit.xml",
+      "case_artifact_sha256": "a3d8d5ed289ea01152a34d6df54d187ba200c2fa6049647ed3e0ea108692a4bb",
+      "commit": "5d32a9080457e572cb44077d88117ccb2f02ffda",
+      "external_run_id": "sp-ui-smoke.ztzlE1-20261205T174856Z"
     }
   ],
   "unmapped_routes": [
