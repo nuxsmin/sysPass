@@ -14,6 +14,7 @@ import { expect, test } from '../src/session';
 import { openSeededShell } from '../src/tier-b';
 
 const SAVE_CREATE_ROUTE = 'account/saveCreate';
+const SAVE_COPY_ROUTE = 'account/saveCopy';
 
 function uniqueSuffix(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -351,6 +352,104 @@ test('account create validation keeps the form open without creating an account'
     await assertAbsent();
   } finally {
     page.off('request', recordRequest);
+    tracker.dispose();
+  }
+});
+
+test('account copy submits through the rendered form and persists a distinct account', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const sourceId = FIXTURE.ids.accounts.parent;
+  const suffix = uniqueSuffix();
+  const name = `Synthetic account copy ${suffix}`;
+  const login = `ui-copy-${suffix}`;
+  const password = `Synthetic-Copy-${suffix}!`;
+  const writes: PlaywrightRequest[] = [];
+  const recordWrite = (request: PlaywrightRequest): void => {
+    const route = parseActionRoute(request.url());
+    if (request.method() === 'POST' && route?.startsWith('account/save')) {
+      writes.push(request);
+    }
+  };
+
+  try {
+    await openSeededShell(page, tracker, session);
+    await page.goto(`/index.php?r=account/view/${sourceId}`, { waitUntil: 'domcontentloaded' });
+    await page.locator('#actions-menu-account').click();
+    const copy = page.locator('.item-actions [data-onclick="account/copy"]');
+    await expect(copy).toHaveAttribute('data-action-route', 'account/copy');
+    await expect(copy).toHaveAttribute('data-item-id', String(sourceId));
+    const opening = page.waitForResponse((response) =>
+      response.request().method() === 'GET' &&
+      new URL(response.url()).searchParams.get('r') === `account/copy/${sourceId}`,
+    );
+    await copy.click();
+    expect((await opening).status()).toBe(200);
+
+    const form = page.locator('#frmAccount');
+    await expect(form).toHaveAttribute('data-onsubmit', 'account/save');
+    await expect(form).toHaveAttribute('data-action-route', SAVE_COPY_ROUTE);
+    await expect(form).toHaveAttribute('data-item-id', '');
+    await expect(form.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.primary));
+    await expect(form.locator('#category_id')).toHaveValue(String(FIXTURE.ids.categories.primary));
+    await form.locator('#name').fill(name);
+    await form.locator('#login').fill(login);
+    await form.locator('input[name="password"]').fill(password);
+    await form.locator('input[name="password_repeat"]').fill(password);
+
+    page.on('request', recordWrite);
+    const submitSince = Date.now();
+    const saving = page.waitForResponse((response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).searchParams.get('r') === SAVE_COPY_ROUTE,
+    );
+    const openingEdit = page.waitForResponse((response) =>
+      response.request().method() === 'GET' && parseActionRoute(response.url()) === 'account/edit',
+    );
+    await page.locator('.item-actions button[type="submit"][form="frmAccount"]').click();
+    const response = await saving;
+    expect(response.status()).toBe(200);
+    const result = await response.json();
+    const envelope = validateCreateEnvelope(result);
+    if (!envelope.ok) {
+      throw new Error(envelope.message);
+    }
+    const { itemId, nextAction } = envelope;
+    expect(itemId).not.toBe(sourceId);
+    expect(nextAction).toBe('account/edit');
+    expect(result.description).toEqual(expect.stringMatching(/\S/));
+    await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
+    const edit = await openingEdit;
+    expect(edit.status()).toBe(200);
+    expect(new URL(edit.url()).searchParams.get('r')).toBe(`account/edit/${itemId}`);
+    await expect(form).toHaveAttribute('data-action-route', 'account/saveEdit');
+    await expect(form).toHaveAttribute('data-item-id', String(itemId));
+    await tracker.waitForQuiet(submitSince);
+
+    const dispatch = validateCreateDispatch({
+      route: SAVE_COPY_ROUTE,
+      requests: writes.map((request) => ({
+        method: request.method(),
+        url: request.url(),
+        headers: request.headers(),
+        body: request.postData(),
+      })),
+      expected: { name, login, clientId: FIXTURE.ids.clients.primary, categoryId: FIXTURE.ids.categories.primary, password },
+    });
+    if (!dispatch.ok) {
+      throw new Error(dispatch.message);
+    }
+
+    const read = await page.goto(`/index.php?r=account/view/${itemId}`, { waitUntil: 'domcontentloaded' });
+    expect(read?.status()).toBe(200);
+    await expect(form).toHaveAttribute('data-item-id', String(itemId));
+    await expect(form.locator('#name')).toHaveValue(name);
+    await expect(form.locator('#login')).toHaveValue(login);
+    await expect(form.locator('#client_id')).toHaveValue(String(FIXTURE.ids.clients.primary));
+    await expect(form.locator('#category_id')).toHaveValue(String(FIXTURE.ids.categories.primary));
+  } finally {
+    page.off('request', recordWrite);
     tracker.dispose();
   }
 });

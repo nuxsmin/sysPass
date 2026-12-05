@@ -1149,22 +1149,9 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
 - Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
+- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/ui/specs/accountEdit.write.spec.ts
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for account/saveCopy
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for accountFavorite/mark
 
@@ -2601,19 +2588,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / browser_write / accounts
-
-### TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for account/saveCopy
-
-Resolve the exact missing evidence described for this scenario.
-
-The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
-- Traceability — REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE, GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ACC-FAVORITE-B-ACCOUNTFAVORITE-MARK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for accountFavorite/mark
 

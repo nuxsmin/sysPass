@@ -4884,28 +4884,39 @@
     {
       "id": "UI-ACC-COPY-B-ACCOUNT-SAVECOPY",
       "interaction_id": "UI-ACC-COPY",
-      "trigger": "`.item-actions [data-onclick=\"account/copy\"]`; `#frmAccount` submit",
+      "trigger": "`.item-actions button[type=\"submit\"][form=\"frmAccount\"]` on the form opened by the Copy control",
       "event": "submit",
       "context": "Copy an account into a new form and save it",
-      "handler": "`account.copy` `public/js/app-actions.js:284-288`; `account.save` `423-446`",
+      "handler": "account.save on the rendered `#frmAccount[data-action-route=\"account/saveCopy\"]` form.",
       "backend_action_ids": [
         "ACT-POST-ACCOUNT-SAVECOPY"
       ],
       "sources": [
         {
+          "path": "app/modules/web/themes/material-blue/views/account/account.inc",
+          "line": 109
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 284
+          "line": 839
         }
       ],
-      "observed_at_runtime": null,
+      "observed_at_runtime": true,
       "preconditions": "`ACCOUNT_COPY` 10 and `ACCOUNT_CREATE` 4; controllers `app/modules/web/Controllers/Account/CopyController.php:66-97` and `app/modules/web/Controllers/Account/SaveCopyController.php:47-84`",
       "request_sequence": [
         "POST account/saveCopy",
-        "On OK, GET returned nextAction/itemId"
+        "On OK, GET account/edit/{itemId}"
       ],
-      "success": "200 + form; then `OK` + `itemId` + `nextAction`",
+      "success": "HTTP 200 + JSON OK with a new itemId and nextAction account/edit. The success toast shows the returned description and the edit form loads for the new ID.",
       "failure": null,
-      "cancellation": null
+      "cancellation": null,
+      "runtime_observation": {
+        "run_id": "RUN-UI-WRITE-ACCOUNT-COPY-SUCCESS",
+        "contexts": [
+          "admin/account-copy"
+        ],
+        "count": 1
+      }
     },
     {
       "id": "UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS",
@@ -22277,7 +22288,7 @@
       "binding_id": "UI-ACC-COPY-B-ACCOUNT-SAVECOPY",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECOPY",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + `itemId` + `nextAction`",
+      "expected_outcome": "HTTP 200 + JSON OK with a new itemId and nextAction account/edit. The success toast shows the returned description and the edit form loads for the new ID.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -22297,7 +22308,7 @@
       "binding_id": "UI-ACC-COPY-B-ACCOUNT-SAVECOPY",
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECOPY",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "An independent authenticated GET account/view/{itemId} opens the new account and renders its saved name, login, client and category.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -43976,16 +43987,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING-2",
+        "EV-ACCOUNT-COPY-SUCCESS-ASSERTIONS",
+        "EV-ACCOUNT-COPY-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c0b0baad6550ed1abb9d3a380649441708e8e496"
     },
     {
       "id": "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING",
@@ -44012,16 +44026,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE-2",
+        "EV-ACCOUNT-COPY-READ-BACK-ASSERTIONS",
+        "EV-ACCOUNT-COPY-READ-BACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c0b0baad6550ed1abb9d3a380649441708e8e496"
     },
     {
       "id": "REQ-UI-ACC-REQUEST-B-ACCOUNT-REQUESTACCESS-SUCCESS-BROWSER-WIRING",
@@ -63322,6 +63339,24 @@
         "line": 808
       },
       "assertions": "A whitespace-only name and mismatched passwords yield HTTP 400 and the exact corresponding ERROR envelopes with null data. Independent database digests match before and after each request."
+    },
+    {
+      "id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 359
+      },
+      "case": "account copy submits through the rendered form and persists a distinct account",
+      "layer": "browser_wiring",
+      "assertions": "Clicking the rendered Copy control sends GET account/copy/{sourceId} and receives HTTP 200. The rendered account/save submit has the account/saveCopy route and an empty item ID. Clicking Save sends exactly one form-urlencoded account/saveCopy POST with isAjax, name, login, client and category, and both password fields present and different from the typed synthetic plaintext. HTTP 200 returns OK, a positive new itemId and nextAction account/edit. The success toast displays the response description, GET account/edit/{itemId} returns HTTP 200, and the edit form binds the new ID. The returned positive account ID differs from the seeded source ID. A separate authenticated GET account/view/{itemId} returns HTTP 200 and renders the new account ID, submitted name and login, and the copied fixture client and category.",
+      "mocking": "Live Chromium and sysPass on a fresh disposable instance seeded with synthetic fixtures.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE (reporting-only)",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
+      ]
     }
   ],
   "evidence": [
@@ -128092,6 +128127,78 @@
       "case_titles": [
         "linkedParentEnforcesAuthorizationInheritanceValidationAndRevokesPublicLinks"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c0b0baad6550ed1abb9d3a380649441708e8e496",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 379
+      },
+      "run_id": null,
+      "detail": "Clicking the rendered Copy control sends GET account/copy/{sourceId} and receives HTTP 200. The rendered account/save submit has the account/saveCopy route and an empty item ID. Clicking Save sends exactly one form-urlencoded account/saveCopy POST with isAjax, name, login, client and category, and both password fields present and different from the typed synthetic plaintext. HTTP 200 returns OK, a positive new itemId and nextAction account/edit. The success toast displays the response description, GET account/edit/{itemId} returns HTTP 200, and the edit form binds the new ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "c0b0baad6550ed1abb9d3a380649441708e8e496",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 379
+      },
+      "run_id": "RUN-UI-WRITE-ACCOUNT-COPY-SUCCESS",
+      "detail": "The real copy save and separate authenticated read passed on the first Chromium attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account copy submits through the rendered form and persists a distinct account"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-READ-BACK-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c0b0baad6550ed1abb9d3a380649441708e8e496",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 444
+      },
+      "run_id": null,
+      "detail": "The returned positive account ID differs from the seeded source ID. A separate authenticated GET account/view/{itemId} returns HTTP 200 and renders the new account ID, submitted name and login, and the copied fixture client and category.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-READ-BACK-RUN",
+      "type": "local_test_execution",
+      "commit": "c0b0baad6550ed1abb9d3a380649441708e8e496",
+      "test_id": "TEST-ACCOUNTCREATE-WRITE-SPEC-TS-SAVECOPY-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountCreate.write.spec.ts",
+        "line": 444
+      },
+      "run_id": "RUN-UI-WRITE-ACCOUNT-COPY-SUCCESS",
+      "detail": "The real copy save and separate authenticated read passed on the first Chromium attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "account copy submits through the rendered form and persists a distinct account"
+      ]
     }
   ],
   "gaps": [
@@ -133576,32 +133683,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
       "blocking_ids": [],
       "security": false
     },
@@ -142219,6 +142306,25 @@
       "notes": "Both resource cases passed on disposable MariaDB 10.3 with 135 assertions and 2 PHPUnit notices. The companion create requests ran as regressions. The disposable container was removed.",
       "artifact": null,
       "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
+    },
+    {
+      "id": "RUN-UI-WRITE-ACCOUNT-COPY-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The live copy success case and both account-create regressions passed on the first attempt. All 357 harness unit tests passed. The retained summary marks the reporting-only selection as partial because it ran one WRITE spec. TypeScript verification also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.3NgUb0-20261205T072722Z/run-summary.json",
+      "commit": "c0b0baad6550ed1abb9d3a380649441708e8e496",
+      "external_run_id": "sp-ui-smoke.3NgUb0-20261205T072722Z",
+      "artifact_sha256": "b2e3a49c87aff8a210389275dea514faf0c621c76e0d57e0ce2c06759744533b",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.3NgUb0-20261205T072722Z/junit.xml",
+      "case_artifact_sha256": "66c38c71313d35fcbb01f7475bcf2dee72a8fd26e643a76056e13ac74b6189fb"
     }
   ],
   "unmapped_routes": [

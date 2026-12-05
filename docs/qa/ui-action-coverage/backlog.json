@@ -4986,6 +4986,7 @@
     "module": "accounts",
     "production_files": [
       "app/modules/web/Controllers/Account/SaveCopyController.php",
+      "app/modules/web/themes/material-blue/views/account/account.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
@@ -4998,56 +4999,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for account/saveCopy",
-    "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-COPY"
-    ],
-    "binding_ids": [
-      "UI-ACC-COPY-B-ACCOUNT-SAVECOPY"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNT-SAVECOPY"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/SaveCopyController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -10601,56 +10552,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for account/saveCopy",
-    "description": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-COPY"
-    ],
-    "binding_ids": [
-      "UI-ACC-COPY-B-ACCOUNT-SAVECOPY"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNT-SAVECOPY"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE-1",
-      "EV-AUDIT-REQ-UI-ACC-COPY-B-ACCOUNT-SAVECOPY-READ-BACK-BROWSER-WRITE-2"
-    ],
-    "missing": "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/SaveCopyController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The matching browser case intercepts only the write rejection and verifies preserved state. No successful click followed by the intended read-back was found in the reviewed account workflow specs.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

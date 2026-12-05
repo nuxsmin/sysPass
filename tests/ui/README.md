@@ -135,7 +135,12 @@ server validation error while leaving the create form open. After each attempt,
 an independent Account Manager search verifies that the unique account is
 absent. Use `SP_UI_SPECS=accountCreate.write.spec.ts` to run this spec by itself.
 
-The success case creates exactly one synthetic Account per run. It fills a unique
+The spec covers saving a copy from a seeded synthetic Account. It checks the
+rendered Copy and Save controls, one `account/saveCopy` POST, the server's
+success toast and the edit form for the new Account. A separate Account Details
+request verifies the new ID and the persisted name, login, client and category.
+
+The create success case creates exactly one synthetic Account. It fills a unique
 name/login derived from the run timestamp, selects the fixture client and
 category, types a synthetic password and repeat, and submits through the real
 `.form-action` pipeline rather than calling the Action URL directly. It
