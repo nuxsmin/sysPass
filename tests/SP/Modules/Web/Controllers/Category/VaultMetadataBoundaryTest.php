@@ -302,10 +302,11 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
         $id = 1;
         $name = 'Synthetic Category';
+        $description = 'Synthetic category description';
         $categoryService = $this->createMock(CategoryService::class);
         if ($expectedError === null) {
             $categoryService->expects(self::once())->method('getById')->with($id)->willReturn(
-                new Category(['id' => $id, 'name' => $name])
+                new Category(['id' => $id, 'name' => $name, 'description' => $description])
             );
         } else {
             $categoryService->expects(self::never())->method('getById');
@@ -325,14 +326,14 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $json['status']);
-        $nameField = (new Crawler($json['data']['html']))->filterXPath(
-            '//div[@id="box-popup"]//form[@id="frmCategories"]//input[@name="name"]'
-        );
-        self::assertSame($name, $nameField->attr('value'));
+        $popup = $this->assertCategoryDialogResponse($response['contentType'], $json);
+        $form = $popup->filterXPath('.//form[@id="frmCategories" and @data-action-route=""]');
+        self::assertCount(1, $form);
+        self::assertSame($name, $form->filterXPath('.//input[@name="name"]')->attr('value'));
+        self::assertSame($description, $form->filterXPath('.//input[@name="description"]')->attr('value'));
     }
 
-    private function assertCategoryFormResponse(?string $contentType, array $json, string $saveRoute): Crawler
+    private function assertCategoryDialogResponse(?string $contentType, array $json): Crawler
     {
         self::assertSame('application/json; charset=utf-8', $contentType);
         $html = $json['data']['html'] ?? null;
@@ -341,6 +342,13 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
         $popup = (new Crawler($html))->filterXPath('//div[@id="box-popup"]');
         self::assertCount(1, $popup);
+
+        return $popup;
+    }
+
+    private function assertCategoryFormResponse(?string $contentType, array $json, string $saveRoute): Crawler
+    {
+        $popup = $this->assertCategoryDialogResponse($contentType, $json);
         $form = $popup->filterXPath(
             './/form[@id="frmCategories" and @method="post"'
             . ' and @data-onsubmit="appMgmt/save" and @data-action-route="' . $saveRoute . '"]'
