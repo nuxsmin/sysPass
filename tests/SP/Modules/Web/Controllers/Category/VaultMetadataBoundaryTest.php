@@ -238,11 +238,22 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $json['status']);
-        $form = (new Crawler($json['data']['html']))->filterXPath(
-            '//form[@id="frmCategories" and @data-action-route="category/saveCreate"]'
+        self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        $html = $json['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
+
+        $popup = (new Crawler($html))->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $popup);
+        $form = $popup->filterXPath(
+            './/form[@id="frmCategories" and @method="post"'
+            . ' and @data-onsubmit="appMgmt/save" and @data-action-route="category/saveCreate"]'
         );
         self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath('.//input[@name="name" and @type="text" and @required and @value=""]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="description" and @type="text" and @value=""]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
+        self::assertCount(1, $popup->filterXPath('.//button[@form="frmCategories" and (not(@type) or @type="submit")]'));
     }
 
     public static function categoryCreateRejectionCases(): array
@@ -665,7 +676,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     /**
      * @param array<string, mixed> $post
      * @param array<class-string, mixed> $overrides
-     * @return array{body: string, code: int}
+     * @return array{body: string, code: int, contentType: ?string}
      */
     private function dispatchWeb(
         string $method,
@@ -727,6 +738,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         return [
             'body' => $output,
             'code' => $response->status()->getCode(),
+            'contentType' => $response->headers()->get('Content-Type'),
         ];
     }
 }

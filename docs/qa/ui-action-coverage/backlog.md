@@ -3132,19 +3132,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P1 / functional / php_http / administration/shared
 
-### TASK-ACT-GET-CATEGORY-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for category/create
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to category/create through the in-process bootstrap. outputCheckerCreate at line 217 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE, UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
-- Traceability — REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to category/create through the in-process bootstrap. outputCheckerCreate at line 217 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CATEGORY-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for category/create
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

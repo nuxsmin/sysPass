@@ -12396,59 +12396,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-CATEGORY-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for category/create",
-    "description": "The GET request dispatches to category/create through the in-process bootstrap. outputCheckerCreate at line 217 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CATEGORY-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-CATEGORY-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-CATEGORYTEST-PHP-CREATE",
-      "EV-AUDITED-TEST-CATEGORYTEST-PHP-CREATE-RUN"
-    ],
-    "missing": "The GET request dispatches to category/create through the in-process bootstrap. outputCheckerCreate at line 217 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Category/CreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Category/CategoryTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The GET request dispatches to category/create through the in-process bootstrap. outputCheckerCreate at line 217 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-CATEGORY-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for category/create",

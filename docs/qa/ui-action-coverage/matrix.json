@@ -16714,7 +16714,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CATEGORY-CREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authenticated category manager receives HTTP 200 with a JSON OK envelope, an empty description, and data.html containing the empty category creation form bound to POST category/saveCreate.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -33286,18 +33286,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CATEGORYTEST-PHP-CREATE"
+        "TEST-CATEGORYTEST-PHP-CREATE",
+        "TEST-CATEGORY-CREATE-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CATEGORYTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-CATEGORYTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-CATEGORYTEST-PHP-CREATE-RUN",
+        "EV-CATEGORY-CREATE-SUCCESS-HTTP-REVIEWED",
+        "EV-CATEGORY-CREATE-SUCCESS-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c95a78e22850c933ab07a60e421a5be808a21bb4"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP",
@@ -64579,13 +64581,14 @@
       },
       "case": "categoryCreateRequiresCompleteSessionAndCategoryPermission",
       "layer": "php_http",
-      "assertions": "Dispatches the exact GET category/create through Web bootstrap with the real ACL. In all four cases HTTP status is 200. Anonymous and incomplete sessions return the exact JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the exact permission-denied JSON envelope. An authenticated category manager receives OK and the rendered category/saveCreate form.",
+      "assertions": "Dispatches the exact GET category/create through Web bootstrap with the real ACL. In all four cases HTTP status is 200. Anonymous and incomplete sessions return the exact JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the exact permission-denied JSON envelope. An authenticated category manager receives OK and the rendered category/saveCreate form. The routed category-manager GET returns HTTP 200, application/json with UTF-8, and exactly the OK envelope with an empty description and string data.html. The HTML contains one popup and POST form bound to appMgmt/save and category/saveCreate, a required empty name, an empty description, the Ajax marker, and an associated submit button.",
       "mocking": "Synthetic session and profile through the actual Web bootstrap and ACL with fixture view dependencies.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -133332,6 +133335,38 @@
       "run_id": "RUN-CATEGORY-CREATE-AUTHORIZATION-HTTP",
       "detail": "The exact four profile and session provider cases passed with nine assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-CREATE-SUCCESS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "c95a78e22850c933ab07a60e421a5be808a21bb4",
+      "test_id": "TEST-CATEGORY-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 241
+      },
+      "run_id": null,
+      "detail": "The routed category-manager GET returns HTTP 200, application/json with UTF-8, and exactly the OK envelope with an empty description and string data.html. The HTML contains one popup and POST form bound to appMgmt/save and category/saveCreate, a required empty name, an empty description, the Ajax marker, and an associated submit button.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-CREATE-SUCCESS-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "c95a78e22850c933ab07a60e421a5be808a21bb4",
+      "test_id": "TEST-CATEGORY-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 241
+      },
+      "run_id": "RUN-CATEGORY-CREATE-SUCCESS-HTTP",
+      "detail": "The category-manager case passed in the four-case authorization and success selection, with 16 assertions across the selection.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -134574,16 +134609,6 @@
       "description": "No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to category/create through the in-process bootstrap. outputCheckerCreate at line 217 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP",
@@ -147747,6 +147772,36 @@
       "artifact": null,
       "commit": "ffbdccaed12171222656c92f4ea2e9dd996f0726",
       "notes": "70 tests and 482 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-CREATE-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categoryCreateRequiresCompleteSessionAndCategoryPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "c95a78e22850c933ab07a60e421a5be808a21bb4",
+      "notes": "4 tests and 16 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-CREATE-SUCCESS-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "c95a78e22850c933ab07a60e421a5be808a21bb4",
+      "notes": "70 tests and 489 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
     }
   ],
   "unmapped_routes": [
