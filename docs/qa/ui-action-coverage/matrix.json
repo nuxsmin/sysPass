@@ -16726,7 +16726,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement."
     },
     {
       "id": "SCN-ACT-GET-CATEGORY-CREATE-AUTHORIZATION",
@@ -33312,11 +33312,15 @@
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP-2",
+        "EV-CATEGORY-CREATE-HTTP-REJECTION-AUDIT-ACTION",
+        "EV-CATEGORY-CREATE-HTTP-REJECTION-AUDIT-FORM-DATA",
+        "EV-CATEGORY-CREATE-HTTP-REJECTION-AUDIT-FAILURE-HANDLING"
       ],
       "gap_ids": [
         "GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "eff4f4c2416d2ece45a76654bfa36cb94764773d"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP",
@@ -133367,6 +133371,54 @@
       "run_id": "RUN-CATEGORY-CREATE-SUCCESS-HTTP",
       "detail": "The category-manager case passed in the four-case authorization and success selection, with 16 assertions across the selection.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-CREATE-HTTP-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "eff4f4c2416d2ece45a76654bfa36cb94764773d",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/Category/CreateController.php",
+        "line": 47
+      },
+      "detail": "The zero-argument GET action returns a permission error or calls setViewData with no item ID and renders the form. It validates no submitted category fields. Name and duplicate validation belong to the separate save action.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-CREATE-HTTP-REJECTION-AUDIT-FORM-DATA",
+      "type": "source_inspection",
+      "commit": "eff4f4c2416d2ece45a76654bfa36cb94764773d",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/Category/CategoryViewBase.php",
+        "line": 74
+      },
+      "detail": "The no-ID call constructs a new Category and loads custom-field metadata. It has no category lookup or invalid target condition.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-CREATE-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+      "type": "source_inspection",
+      "commit": "eff4f4c2416d2ece45a76654bfa36cb94764773d",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "detail": "Exceptions while loading data or rendering flow through shared HTTP 500 handling. The route defines no validation or business-rejection response for a request with an authorized session.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -134616,7 +134668,7 @@
         "REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "description": "No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement.",
       "blocking_ids": [],
       "security": false
     },

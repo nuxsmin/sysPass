@@ -3136,14 +3136,14 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
+No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE, UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
 - Traceability — REQ-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
 - Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-CLIENT-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for client/create
 
