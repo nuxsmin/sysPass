@@ -16734,7 +16734,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CATEGORY-CREATE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A complete session and CATEGORY_CREATE permission are required to receive the category form. Anonymous and incomplete JSON requests receive the session-timeout envelope. A complete unprivileged session receives the permission error envelope. This form-opening GET has no target resource or protected-GET token requirement.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -33322,16 +33322,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-CREATE-AUTHORIZATION-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP-2",
+        "EV-CATEGORY-CREATE-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-CATEGORY-CREATE-AUTHORIZATION-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ffbdccaed12171222656c92f4ea2e9dd996f0726"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP",
@@ -64566,6 +64569,23 @@
       "selection": "Reporting-only WRITE, accountVisual.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-CREATE-AUTHORIZATION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 222
+      },
+      "case": "categoryCreateRequiresCompleteSessionAndCategoryPermission",
+      "layer": "php_http",
+      "assertions": "Dispatches the exact GET category/create through Web bootstrap with the real ACL. In all four cases HTTP status is 200. Anonymous and incomplete sessions return the exact JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the exact permission-denied JSON envelope. An authenticated category manager receives OK and the rendered category/saveCreate form.",
+      "mocking": "Synthetic session and profile through the actual Web bootstrap and ACL with fixture view dependencies.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -133280,6 +133300,38 @@
       "case_titles": [
         "inline Category open shows the rejection and keeps the account draft"
       ]
+    },
+    {
+      "id": "EV-CATEGORY-CREATE-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "ffbdccaed12171222656c92f4ea2e9dd996f0726",
+      "test_id": "TEST-CATEGORY-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 222
+      },
+      "run_id": null,
+      "detail": "Dispatches the exact GET category/create through Web bootstrap with the real ACL. In all four cases HTTP status is 200. Anonymous and incomplete sessions return the exact JSON session-timeout envelope even with a category-manager profile. An authenticated non-manager receives the exact permission-denied JSON envelope. An authenticated category manager receives OK and the rendered category/saveCreate form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-CREATE-AUTHORIZATION-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "ffbdccaed12171222656c92f4ea2e9dd996f0726",
+      "test_id": "TEST-CATEGORY-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 222
+      },
+      "run_id": "RUN-CATEGORY-CREATE-AUTHORIZATION-HTTP",
+      "detail": "The exact four profile and session provider cases passed with nine assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -134542,16 +134594,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route category/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP",
@@ -147675,6 +147717,36 @@
       "artifact_sha256": "ed996e9e8360e138b5e1191f08d04d8d0e32c47c0347dbbd81de579408af6d5d",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EPwDBj-20261205T211757Z/junit.xml",
       "case_artifact_sha256": "7fb3f989156c459dfaf5b70688ea2e4e7dc0d90839e74925ab72137f1c8247b1"
+    },
+    {
+      "id": "RUN-CATEGORY-CREATE-AUTHORIZATION-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categoryCreateRequiresCompleteSessionAndCategoryPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "ffbdccaed12171222656c92f4ea2e9dd996f0726",
+      "notes": "4 tests and 9 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-CREATE-AUTHORIZATION-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "ffbdccaed12171222656c92f4ea2e9dd996f0726",
+      "notes": "70 tests and 482 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
     }
   ],
   "unmapped_routes": [

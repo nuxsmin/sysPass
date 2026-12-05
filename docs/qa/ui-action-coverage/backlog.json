@@ -3314,57 +3314,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-CATEGORY-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Authorization for category/create",
-    "description": "No adequate applicable authorization assertion was identified for the exact GET route category/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CATEGORY-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-CATEGORY-CREATE-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP-2"
-    ],
-    "missing": "No adequate applicable authorization assertion was identified for the exact GET route category/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Category/CreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "No adequate applicable authorization assertion was identified for the exact GET route category/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-CLIENT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
     "title": "Authorization for client/create",

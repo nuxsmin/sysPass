@@ -768,19 +768,6 @@ Assert the response contract and action-specific observable result. Explicit ide
 
 ## P1 / security_review / php_http / administration/shared
 
-### TASK-ACT-GET-CATEGORY-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for category/create
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route category/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE, UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
-- Traceability — REQ-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route category/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CLIENT-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for client/create
 
 Resolve the exact missing evidence described for this scenario.

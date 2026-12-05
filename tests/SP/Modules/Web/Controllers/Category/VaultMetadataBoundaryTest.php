@@ -60,6 +60,7 @@ use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Infrastructure\File\FileSystem;
 use SP\Tests\IntegrationTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\decorate;
 use function DI\factory;
@@ -193,6 +194,55 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             'client/saveCreate', 'create', true, self::CLIENT_WRITE_CSRF, 400, 'ERROR', 'A client name needed', '',
         ];
         return $cases;
+    }
+
+    public static function categoryCreateAuthorizationCases(): array
+    {
+        $sessionError = [
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ];
+
+        return [
+            'anonymous' => [false, false, true, $sessionError],
+            'incomplete session' => [true, false, true, $sessionError],
+            'unprivileged' => [true, true, false, [
+                'status' => 'ERROR',
+                'description' => "You don't have permission to do this operation",
+                'data' => null,
+            ]],
+            'category manager' => [true, true, true, null],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('categoryCreateAuthorizationCases')]
+    public function categoryCreateRequiresCompleteSessionAndCategoryPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCategories,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCategories($manageCategories);
+
+        $response = $this->dispatchWeb('get', 'category/create', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        self::assertSame('OK', $json['status']);
+        $form = (new Crawler($json['data']['html']))->filterXPath(
+            '//form[@id="frmCategories" and @data-action-route="category/saveCreate"]'
+        );
+        self::assertCount(1, $form);
     }
 
     public static function categoryCreateRejectionCases(): array
