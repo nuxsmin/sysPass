@@ -7323,7 +7323,7 @@
         "GET category/search"
       ],
       "success": "In the admin Categories tab, the initial grid contains the uniquely named synthetic category and the seeded nonmatch. Pressing Enter in #frmSearchCategory dispatches GET category/search with search, activetab, start=0, count and isAjax=1. HTTP 200 JSON OK carries HTML with just the matching category ID, name and description. The Categories grid renders that same single row and the form retains the submitted query.",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "failure": "Pressing Enter in the rendered search form sends GET category/search with the newly entered filter and start=0. HTTP 200 JSON ERROR replaces the category rows with the returned description inside the Categories grid. The tab stays selected and the search input retains the submitted filter.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -7371,7 +7371,7 @@
         "GET category/search"
       ],
       "success": "Clicking Next in the admin Categories grid uses the rendered control's search form and paging values. It sends GET category/search with the current filter and next offset. HTTP 200 JSON OK replaces the grid with the next page and the form retains the filter.",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "failure": "Clicking Previous on the second results page sends GET category/search with the current filter and start=0. HTTP 200 JSON ERROR replaces the category rows with the returned description inside the Categories grid. The tab stays selected and the search input retains the submitted filter.",
       "cancellation": null
     },
     {
@@ -25289,9 +25289,9 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-CATEGORY-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "Pressing Enter in the rendered search form sends GET category/search with the newly entered filter and start=0. HTTP 200 JSON ERROR replaces the category rows with the returned description inside the Categories grid. The tab stays selected and the search input retains the submitted filter.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "appMgmt.search and appMgmt.nav both reach grid.search. The request client normalizes HTTP 200 JSON ERROR, then grid.search renders msg.html.error with the response description in the results target. The Categories tab and search form are outside the replaced target."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS",
@@ -25309,9 +25309,9 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER",
       "backend_action_id": "ACT-GET-CATEGORY-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "Clicking Previous on the second results page sends GET category/search with the current filter and start=0. HTTP 200 JSON ERROR replaces the category rows with the returned description inside the Categories grid. The tab stays selected and the search input retains the submitted filter.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "appMgmt.search and appMgmt.nav both reach grid.search. The request client normalizes HTTP 200 JSON ERROR, then grid.search renders msg.html.error with the response description in the results target. The Categories tab and search form are outside the replaced target."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH-SUCCESS",
@@ -49726,17 +49726,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3",
+        "EV-ADMIN-CATEGORY-SEARCH-REJECTION-HANDLER-AUDIT",
+        "EV-ADMIN-CATEGORY-SEARCH-FORM-REJECTION",
+        "EV-ADMIN-CATEGORY-SEARCH-FORM-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
@@ -49765,17 +49769,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3",
+        "EV-ADMIN-CATEGORY-SEARCH-REJECTION-HANDLER-AUDIT",
+        "EV-ADMIN-CATEGORY-SEARCH-PAGER-REJECTION",
+        "EV-ADMIN-CATEGORY-SEARCH-PAGER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -64080,7 +64088,7 @@
       "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 282
+        "line": 321
       },
       "case": "Category Save refreshes the active tab and persists the edited fields",
       "layer": "browser_write",
@@ -64099,7 +64107,7 @@
       "id": "TEST-CATEGORYEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 321
+        "line": 360
       },
       "case": "Category Save shows a duplicate-name rejection and preserves the category",
       "layer": "browser_wiring",
@@ -64726,7 +64734,7 @@
       "id": "TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 178
+        "line": 217
       },
       "case": "New Category Save creates a category and rejects a duplicate without changing it",
       "layer": "browser_write",
@@ -64798,7 +64806,7 @@
       "id": "TEST-ADMIN-CATEGORY-OPEN-REJECTION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 370
+        "line": 409
       },
       "case": "New Category open shows the rejection and keeps the Categories grid",
       "layer": "browser_wiring",
@@ -64815,7 +64823,7 @@
       "id": "TEST-ADMIN-CATEGORY-EDIT-OPEN-REJECTION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/categoryEdit.write.spec.ts",
-        "line": 370
+        "line": 409
       },
       "case": "Edit Category open shows the rejection and keeps the Categories grid",
       "layer": "browser_wiring",
@@ -64941,14 +64949,16 @@
       },
       "case": "Categories search submits the rendered form and replaces the grid with matching rows",
       "layer": "browser_wiring",
-      "assertions": "The unfiltered Categories grid contains two synthetic matches and a seeded nonmatch. Pressing Enter in #frmSearchCategory dispatches GET category/search with the submitted filter and first-page offset, and the grid shows only the first matching category. With two matching synthetic categories and a page size of one, the initial search renders the first matching row. Clicking the rendered Next control bound to frmSearchCategory dispatches GET category/search with start=1, count=1, isAjax=1, and the original search term and activetab. HTTP 200 JSON OK contains only the second matching category ID, name and description. The Categories grid replaces the first row with that exact second row and keeps the query in the search input.",
-      "mocking": "Seeded administrator and two uniquely named synthetic categories. The test sets the form page size to one to exercise the real Next control. Both searches use the live disposable server.",
+      "assertions": "The unfiltered Categories grid contains two synthetic matches and a seeded nonmatch. Pressing Enter in #frmSearchCategory dispatches GET category/search with the submitted filter and first-page offset, and the grid shows only the first matching category. With two matching synthetic categories and a page size of one, the initial search renders the first matching row. Clicking the rendered Next control bound to frmSearchCategory dispatches GET category/search with start=1, count=1, isAjax=1, and the original search term and activetab. HTTP 200 JSON OK contains only the second matching category ID, name and description. The Categories grid replaces the first row with that exact second row and keeps the query in the search input. The Previous control and a fresh search form submission each dispatch the expected GET with their own filter and start=0, then show the corresponding JSON ERROR description in the grid, clear the result rows, and retain the selected Categories tab and submitted filter.",
+      "mocking": "Seeded administrator and two uniquely named synthetic categories. The test sets the form page size to one. The successful requests use the disposable server and Playwright fulfills only the two targeted rejection requests.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "Reporting-only WRITE, categoryEdit.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -134391,6 +134401,95 @@
       "case_titles": [
         "Categories search submits the rendered form and replaces the grid with matching rows"
       ]
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SEARCH-REJECTION-HANDLER-AUDIT",
+      "type": "source_inspection",
+      "commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2501
+      },
+      "run_id": null,
+      "detail": "appMgmt.search and appMgmt.nav both reach grid.search. The request client normalizes HTTP 200 JSON ERROR, then grid.search renders msg.html.error with the response description in the results target. The Categories tab and search form are outside the replaced target.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SEARCH-PAGER-REJECTION",
+      "type": "source_inspection",
+      "commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4",
+      "test_id": "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 203
+      },
+      "run_id": null,
+      "detail": "Clicking Previous on the second results page sends GET category/search with the current filter and start=0. HTTP 200 JSON ERROR replaces the category rows with the returned description inside the Categories grid. The tab stays selected and the search input retains the submitted filter. The test also asserts count=1, activetab and isAjax=1 in the browser request.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SEARCH-PAGER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4",
+      "test_id": "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 203
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-SEARCH-REJECTIONS",
+      "detail": "Retained JUnit reports first-attempt success for the Category search case containing the pager rejection assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Categories search submits the rendered form and replaces the grid with matching rows"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SEARCH-FORM-REJECTION",
+      "type": "source_inspection",
+      "commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4",
+      "test_id": "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 210
+      },
+      "run_id": null,
+      "detail": "Pressing Enter in the rendered search form sends GET category/search with the newly entered filter and start=0. HTTP 200 JSON ERROR replaces the category rows with the returned description inside the Categories grid. The tab stays selected and the search input retains the submitted filter. The test also asserts count=1, activetab and isAjax=1 in the browser request.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CATEGORY-SEARCH-FORM-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4",
+      "test_id": "TEST-ADMIN-CATEGORY-SEARCH-FORM-SUCCESS-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/categoryEdit.write.spec.ts",
+        "line": 210
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CATEGORY-SEARCH-REJECTIONS",
+      "detail": "Retained JUnit reports first-attempt success for the Category search case containing the form rejection assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Categories search submits the rendered form and replaces the grid with matching rows"
+      ]
     }
   ],
   "gaps": [
@@ -140448,26 +140547,6 @@
       "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-CLIENT-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
@@ -149052,6 +149131,25 @@
       "artifact_sha256": "255cd2ecdf4d54cffd4786b3d45d3da1e02015f0f225a6ce21f7be13bd768cc1",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zWm36t-20261205T223830Z/junit.xml",
       "case_artifact_sha256": "9fdddccf6b2ac3eca8bf05373064784f5689fd7dfc53b0b785acac5319dbf661"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CATEGORY-SEARCH-REJECTIONS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed six browser cases on their first attempt and 356 harness tests. The search and pager success paths used the live server. Playwright supplied the JSON ERROR envelopes for the two browser rejection paths. Verified cleanup of the run root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.VXgMoQ-20261205T224214Z/run-summary.json",
+      "commit": "f2f457e9adb99c45156dde94cc0b736fc1bf61e4",
+      "external_run_id": "sp-ui-smoke.VXgMoQ-20261205T224214Z",
+      "artifact_sha256": "1c590ffcb83f4522f1e4dbfeb0b235edd7a62ec9039d684be5e7508feb71ac9c",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.VXgMoQ-20261205T224214Z/junit.xml",
+      "case_artifact_sha256": "3c0e196cc9c21b7784e450593a1629530c63244256b9c2c8d589c58966fee9c3"
     }
   ],
   "unmapped_routes": [

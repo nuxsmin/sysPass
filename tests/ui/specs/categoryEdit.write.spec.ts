@@ -6,7 +6,7 @@
  * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  */
 import { randomUUID } from 'node:crypto';
-import type { Request } from '@playwright/test';
+import type { Request, Route } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
@@ -95,6 +95,21 @@ test('Categories search submits the rendered form and replaces the grid with mat
   const firstName = `Synthetic ${search} A`;
   const nextName = `Synthetic ${search} B`;
   const description = 'Synthetic category search result';
+  const rejectedQuery = `${search} rejected`;
+  const pagerError = 'Synthetic Categories pager error';
+  const formError = 'Synthetic Categories form error';
+  const matchesRejectedSearch = (url: URL) =>
+    parseActionRoute(url.href) === searchRoute
+    && url.searchParams.get('start') === '0'
+    && [search, rejectedQuery].includes(url.searchParams.get('search') ?? '');
+  const replyWithError = (route: Route) => route.fulfill({
+    status: 200,
+    json: {
+      status: 'ERROR',
+      description: new URL(route.request().url()).searchParams.get('search') === search ? pagerError : formError,
+      data: null,
+    },
+  });
 
   try {
     await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
@@ -116,7 +131,8 @@ test('Categories search submits the rendered form and replaces the grid with mat
     const grid = page.locator(gridSelector);
     const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
     const panelId = await panel.getAttribute('id');
-    await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
+    const categoryTab = page.locator(`[data-tab-list] a[href="#${panelId}"]`);
+    await categoryTab.click();
 
     const rows = grid.locator('tr[data-item-id]');
     await expect(grid.locator(`tr[data-item-id="${FIXTURE.ids.categories.primary}"]`)).toBeVisible();
@@ -141,20 +157,24 @@ test('Categories search submits the rendered form and replaces the grid with mat
     await form.locator('label[for^="search-"]').first().click();
     await input.fill(search);
 
-    const verifyPage = async (activate: () => Promise<void>, start: string, id: string, name: string) => {
+    const dispatchSearch = async (activate: () => Promise<void>, query: string, start: string) => {
       const [response] = await Promise.all([
         page.waitForResponse((response) => parseActionRoute(response.url()) === searchRoute),
         activate(),
       ]);
       expect(response.request().method()).toBe('GET');
       const params = new URL(response.url()).searchParams;
-      expect(params.getAll('search')).toEqual([search]);
+      expect(params.getAll('search')).toEqual([query]);
       expect(params.getAll('activetab')).toEqual([activeTab]);
       expect(params.getAll('start')).toEqual([start]);
       expect(params.getAll('count')).toEqual(['1']);
       expect(params.getAll('isAjax')).toEqual(['1']);
       expect(response.status()).toBe(200);
-      const result = await response.json();
+      return response.json();
+    };
+
+    const verifyPage = async (activate: () => Promise<void>, start: string, id: string, name: string) => {
+      const result = await dispatchSearch(activate, search, start);
       expect(result).toMatchObject({ status: 'OK', data: { html: expect.any(String) } });
       expect(await parseCategoryRows(page, result.data.html)).toEqual([{ id, fields: [name, description] }]);
       await expect(rows).toHaveCount(1);
@@ -170,7 +190,26 @@ test('Categories search submits the rendered form and replaces the grid with mat
     await expect(next).toHaveAttribute('data-start', '1');
     await expect(next).toHaveAttribute('data-count', '1');
     await verifyPage(() => next.click(), '1', nextId, nextName);
+
+    const verifyRejection = async (activate: () => Promise<void>, query: string, message: string) => {
+      expect(await dispatchSearch(activate, query, '0')).toEqual({ status: 'ERROR', description: message, data: null });
+      await expect(grid.locator('p.error.round')).toContainText(message);
+      await expect(rows).toHaveCount(0);
+      await expect(categoryTab).toHaveAttribute('aria-selected', 'true');
+      await expect(input).toHaveValue(query);
+    };
+
+    await page.route(matchesRejectedSearch, replyWithError);
+    const previous = grid.locator('#btn-pager-prev[data-onclick="appMgmt/nav"]');
+    await expect(previous).toHaveAttribute('data-action-form', 'frmSearchCategory');
+    await expect(previous).toHaveAttribute('data-start', '0');
+    await expect(previous).toHaveAttribute('data-count', '1');
+    await verifyRejection(() => previous.click(), search, pagerError);
+
+    await input.fill(rejectedQuery);
+    await verifyRejection(() => input.press('Enter'), rejectedQuery, formError);
   } finally {
+    await page.unroute(matchesRejectedSearch, replyWithError);
     tracker.dispose();
   }
 });
