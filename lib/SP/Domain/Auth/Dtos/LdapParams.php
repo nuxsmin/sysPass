@@ -29,7 +29,6 @@ namespace SP\Domain\Auth\Dtos;
 use SP\Domain\Auth\Enums\LdapTypeEnum;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Exceptions\ValidationException;
-use SP\Domain\Http\Ports\RequestService;
 
 use function SP\__u;
 
@@ -96,7 +95,7 @@ final class LdapParams
             throw ValidationException::error(__u('Missing LDAP parameters'));
         }
 
-        $data = preg_match(sprintf("#%s#i", self::REGEX_SERVER), $params['server'], $serverAndPort);
+        $data = preg_match(sprintf("#%s#i", self::REGEX_SERVER), $params['server'] ?? '', $serverAndPort);
 
         if ($data !== 1 || empty($serverAndPort)) {
             throw ValidationException::error(__u('Wrong LDAP parameters'));
@@ -121,30 +120,6 @@ final class LdapParams
         $ldapParams->filterGroupAttributes = $params['filterGroupAttributes'];
 
         return $ldapParams;
-    }
-
-    /**
-     * @param RequestService $request
-     * @return LdapParams
-     * @throws ValidationException
-     */
-    public static function fromRequest(RequestService $request): LdapParams
-    {
-        return self::fromArray(
-            [
-                'server' => $request->analyzeString('ldap_server'),
-                'type' => $request->analyzeInt('ldap_server_type'),
-                'bindUser' => $request->analyzeString('ldap_binduser'),
-                'bindPass' => $request->analyzeEncrypted('ldap_bindpass'),
-                'searchBase' => $request->analyzeString('ldap_base'),
-                'group' => $request->analyzeString('ldap_group'),
-                'tlsEnabled' => $request->analyzeBool('ldap_tls_enabled', false),
-                'filterUserObject' => $request->analyzeString('ldap_filter_user_object'),
-                'filterGroupObject' => $request->analyzeString('ldap_filter_group_object'),
-                'filterUserAttributes' => $request->analyzeArray('ldap_filter_user_attributes'),
-                'filterGroupAttributes' => $request->analyzeArray('ldap_filter_group_attributes'),
-            ]
-        );
     }
 
     public function getFilterUserObject(): ?string
@@ -173,7 +148,7 @@ final class LdapParams
 
     public function getFilterUserAttributes(): ?array
     {
-        return $this->filterUserAttributes;
+        return $this->filterUserAttributes === null ? null : self::normalizeAttributes($this->filterUserAttributes);
     }
 
     public function setFilterUserAttributes(?array $filterUserAttributes = null): void
@@ -183,7 +158,19 @@ final class LdapParams
 
     public function getFilterGroupAttributes(): ?array
     {
-        return $this->filterGroupAttributes;
+        return $this->filterGroupAttributes === null ? null : self::normalizeAttributes($this->filterGroupAttributes);
+    }
+
+    /**
+     * @param array<array-key, mixed> $attributes
+     * @return list<string>
+     */
+    public static function normalizeAttributes(array $attributes): array
+    {
+        return array_values(array_filter(
+            $attributes,
+            static fn (mixed $attribute): bool => is_string($attribute) && trim($attribute) !== ''
+        ));
     }
 
     public function setFilterGroupAttributes(?array $filterGroupAttributes = null): void

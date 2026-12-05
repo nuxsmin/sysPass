@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -36,6 +36,7 @@ use function SP\__;
  * @var TemplateInterface $this
  */
 
+$escape = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 
 <?php
@@ -126,8 +127,8 @@ endif; ?>
                 <div class="lowres-title"><?php
                     echo __('Server Type'); ?></div>
 
-                <select id="ldap_defaultgroup" name="ldap_server_type"
-                        class="select-box sel-chosen-usergroup" required>
+                <select id="ldap_server_type" name="ldap_server_type"
+                        class="select-box sel-chosen-usergroup">
                     <option value=""><?php
                         echo __('Server Type'); ?></option>
                     <?php
@@ -181,7 +182,7 @@ endif; ?>
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            maxlength="128"
                            value="<?php
-                           echo htmlspecialchars($configData->getLdapServer(), ENT_QUOTES); ?>"/>
+                           echo $escape($configData->getLdapServer() ?? ''); ?>"/>
                     <label class="mdl-textfield__label"
                            for="ldap_server"><?php
                         echo __('Server'); ?></label>
@@ -222,7 +223,7 @@ endif; ?>
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            maxlength="128"
                            value="<?php
-                           echo htmlspecialchars($configData->getLdapBindUser(), ENT_QUOTES); ?>"/>
+                           echo $escape($configData->getLdapBindUser() ?? ''); ?>"/>
                     <label class="mdl-textfield__label"
                            for="ldap_binduser"><?php
                         echo __('User'); ?></label>
@@ -315,7 +316,7 @@ endif; ?>
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            maxlength="128"
                            value="<?php
-                           echo htmlspecialchars($configData->getLdapBase(), ENT_QUOTES); ?>"/>
+                           echo $escape($configData->getLdapBase() ?? ''); ?>"/>
                     <label class="mdl-textfield__label"
                            for="ldap_base"><?php
                         echo __('Search base'); ?></label>
@@ -361,7 +362,7 @@ endif; ?>
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            maxlength="128"
                            value="<?php
-                           echo htmlspecialchars($configData->getLdapGroup(), ENT_QUOTES); ?>"/>
+                           echo $escape($configData->getLdapGroup() ?? ''); ?>"/>
                     <label class="mdl-textfield__label"
                            for="ldap_group"><?php
                         echo __('Group'); ?></label>
@@ -391,7 +392,7 @@ endif; ?>
                     echo __('Default Group'); ?></div>
 
                 <select id="ldap_defaultgroup" name="ldap_defaultgroup"
-                        class="select-box sel-chosen-usergroup" required>
+                        class="select-box sel-chosen-usergroup">
                     <option value=""><?php
                         echo __('Select Group'); ?></option>
                     <?php
@@ -433,7 +434,7 @@ endif; ?>
                     echo __('Default Profile'); ?></div>
 
                 <select id="ldap_defaultprofile" name="ldap_defaultprofile"
-                        class="select-box sel-chosen-profile" required>
+                        class="select-box sel-chosen-profile">
                     <option value=""><?php
                         echo __('Select User'); ?></option>
                     <?php
@@ -493,7 +494,7 @@ endif; ?>
                            type="text"
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            value="<?php
-                           echo $configData->getLdapFilterUserObject(); ?>"/>
+                           echo $escape($configData->getLdapFilterUserObject() ?? ''); ?>"/>
                     <label class="mdl-textfield__label"
                            for="ldap_filter_user_object"><?php
                         echo __('Filter'); ?></label>
@@ -536,7 +537,7 @@ endif; ?>
                            type="text"
                            class="mdl-textfield__input mdl-color-text--indigo-400"
                            value="<?php
-                           echo $configData->getLdapFilterGroupObject(); ?>"/>
+                           echo $escape($configData->getLdapFilterGroupObject() ?? ''); ?>"/>
                     <label class="mdl-textfield__label"
                            for="ldap_filter_group_object"><?php
                         echo __('Filter'); ?></label>
@@ -578,11 +579,11 @@ endif; ?>
                     foreach ($_getvar('userAttributes') as $userAttribute): ?>
                         <option
                                 value="<?php
-                                echo $userAttribute->getName(); ?>"
+                                echo $escape($userAttribute->getName()); ?>"
                             <?php
                             echo $userAttribute->isSelected() ? 'selected' : ''; ?>>
                             <?php
-                            echo $userAttribute->getName(); ?>
+                            echo $escape($userAttribute->getName()); ?>
                         </option>
                     <?php
                     endforeach; ?>
@@ -624,11 +625,11 @@ endif; ?>
                     foreach ($_getvar('groupAttributes') as $groupAttribute): ?>
                         <option
                                 value="<?php
-                                echo $groupAttribute->getName(); ?>"
+                                echo $escape($groupAttribute->getName()); ?>"
                             <?php
                             echo $groupAttribute->isSelected() ? 'selected' : ''; ?>>
                             <?php
-                            echo $groupAttribute->getName(); ?>
+                            echo $escape($groupAttribute->getName()); ?>
                         </option>
                     <?php
                     endforeach; ?>

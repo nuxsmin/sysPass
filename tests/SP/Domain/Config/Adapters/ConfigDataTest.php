@@ -26,11 +26,15 @@ declare(strict_types=1);
 
 namespace SP\Tests\Domain\Config\Adapters;
 
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use SP\Domain\Config\Adapters\ConfigData;
 
+#[Group('unitary')]
 final class ConfigDataTest extends TestCase
 {
+    #[Test]
     public function testNullLdapUserFilterAttributesReturnAnEmptyArray(): void
     {
         $config = new ConfigData();
@@ -39,6 +43,7 @@ final class ConfigDataTest extends TestCase
         self::assertSame([], $config->getLdapFilterUserAttributes());
     }
 
+    #[Test]
     public function testNullLdapGroupFilterAttributesReturnAnEmptyArray(): void
     {
         $config = new ConfigData();

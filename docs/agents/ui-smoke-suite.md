@@ -65,6 +65,15 @@ members of `cn=syspass-demo,dc=demo,dc=example,dc=test` can sign in through
 LDAP. The demo administrator still signs in using the local credentials
 printed by setup.
 
+The LDAP management page restores saved user and group filters and attribute
+selections when reopened. Its **Check** action uses saved settings.
+With LDAP authentication disabled, you can leave Server Type, Default Group
+and Default Profile unselected and still save the page. Select those values
+and provide the connection settings before enabling LDAP.
+Blank entries in **User Attributes** and **Group Attributes** are ignored.
+When either list has no attribute names, sysPass uses the corresponding
+defaults for the selected LDAP server type.
+
 | Login | Synthetic password | Expected LDAP sign-in |
 |---|---|---|
 | `ldap-demo` | `synthetic-ldap-demo` | Allowed |
