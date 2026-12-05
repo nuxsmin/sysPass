@@ -23236,7 +23236,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT",
       "backend_action_id": "ACT-POST-CLIENT-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Click the rendered Save button for #frmClients. Verify POST client/saveEdit/{id} with the submitted name, description and isglobal=on. Verify HTTP 200 OK, the success toast, editor closing, and the active-tab refresh with the edited row.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23246,7 +23246,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT",
       "backend_action_id": "ACT-POST-CLIENT-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Submit the seeded duplicate Client name with a new description and checked Global flag through #frmClients Save. Verify the exact POST, HTTP 400 ERROR envelope, and that the error toast includes the returned description. The form retains all submitted values, and no success toast or manager refresh occurs. Separate authorized edit requests verify the original name, description and Global flag before and after the rejection.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23256,7 +23256,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT",
       "backend_action_id": "ACT-POST-CLIENT-SAVEEDIT",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "After the Save response, issue a separate authorized GET client/edit/{id} and verify the returned form contains the saved name, description and checked Global flag.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -45834,52 +45834,64 @@
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Click the rendered Save button for #frmClients. Verify POST client/saveEdit/{id} with the submitted name, description and isglobal=on. Verify HTTP 200 OK, the success toast, editor closing, and the active-tab refresh with the edited row.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-SOURCE",
+        "EV-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-STALE-SELECTOR",
+        "EV-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION",
       "layer": "browser_wiring",
-      "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "assertion": "Submit the seeded duplicate Client name with a new description and checked Global flag through #frmClients Save. Verify the exact POST, HTTP 400 ERROR envelope, and that the error toast includes the returned description. The form retains all submitted values, and no success toast or manager refresh occurs. Separate authorized edit requests verify the original name, description and Global flag before and after the rejection.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-SOURCE",
+        "EV-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-STALE-SELECTOR",
+        "EV-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE",
       "scenario_id": "SCN-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK",
       "layer": "browser_write",
-      "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
+      "assertion": "After the Save response, issue a separate authorized GET client/edit/{id} and verify the returned form contains the saved name, description and checked Global flag.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-2",
+        "EV-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-SOURCE",
+        "EV-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-STALE-SELECTOR",
+        "EV-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CATEGORY-CREATE-SUCCESS-BROWSER-WIRING",
@@ -64056,6 +64068,41 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-CLIENT-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "case": "Client Save refreshes the active tab and persists the edited fields and Global flag",
+      "layer": "browser_write",
+      "assertions": "Click the rendered Save button for #frmClients. Verify POST client/saveEdit/{id} with the submitted name, description and isglobal=on. Verify HTTP 200 OK, the success toast, editor closing, and the active-tab refresh with the edited row. After the Save response, issue a separate authorized GET client/edit/{id} and verify the returned form contains the saved name, description and checked Global flag.",
+      "mocking": "Live requests against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only clientEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 121
+      },
+      "case": "Client Save shows a duplicate-name rejection and preserves the client",
+      "layer": "browser_wiring",
+      "assertions": "Submit the seeded duplicate Client name with a new description and checked Global flag through #frmClients Save. Verify the exact POST, HTTP 400 ERROR envelope, and that the error toast includes the returned description. The form retains all submitted values, and no success toast or manager refresh occurs. Separate authorized edit requests verify the original name, description and Global flag before and after the rejection.",
+      "mocking": "Live requests against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only clientEdit.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -130922,6 +130969,174 @@
       "run_id": "RUN-CLIENT-SAVEEDIT-AUTHORIZATION",
       "detail": "POST client/saveEdit/1 uses production Web dispatch, CSRF verification and ACL. Missing or invalid tokens receive HTTP 500 Invalid request token. A valid token with a blank profile receives HTTP 200 ERROR permission denied. All denied cases expect zero client updates. A client manager with a valid token receives HTTP 200 OK and submits one update scoped to client 1 with the Global flag set.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": null,
+      "detail": "Click the rendered Save button for #frmClients. Verify POST client/saveEdit/{id} with the submitted name, description and isglobal=on. Verify HTTP 200 OK, the success toast, editor closing, and the active-tab refresh with the edited row.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-STALE-SELECTOR",
+      "type": "local_test_execution",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-BROWSER-STALE-TAB-SELECTOR",
+      "detail": "The first case attempt timed out in the tab opener before Save.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Client Save refreshes the active tab and persists the edited fields and Global flag"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt in the corrected run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client Save refreshes the active tab and persists the edited fields and Global flag"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-SOURCE",
+      "type": "source_inspection",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": null,
+      "detail": "After the Save response, issue a separate authorized GET client/edit/{id} and verify the returned form contains the saved name, description and checked Global flag.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-STALE-SELECTOR",
+      "type": "local_test_execution",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-BROWSER-STALE-TAB-SELECTOR",
+      "detail": "The first case attempt timed out in the tab opener before Save.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Client Save refreshes the active tab and persists the edited fields and Global flag"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-SAVE-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 82
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt in the corrected run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client Save refreshes the active tab and persists the edited fields and Global flag"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-SOURCE",
+      "type": "source_inspection",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 121
+      },
+      "run_id": null,
+      "detail": "Submit the seeded duplicate Client name with a new description and checked Global flag through #frmClients Save. Verify the exact POST, HTTP 400 ERROR envelope, and that the error toast includes the returned description. The form retains all submitted values, and no success toast or manager refresh occurs. Separate authorized edit requests verify the original name, description and Global flag before and after the rejection.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-STALE-SELECTOR",
+      "type": "local_test_execution",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 121
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-BROWSER-STALE-TAB-SELECTOR",
+      "detail": "The first case attempt timed out in the tab opener before Save.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "Client Save shows a duplicate-name rejection and preserves the client"
+      ]
+    },
+    {
+      "id": "EV-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "test_id": "TEST-CLIENTEDIT-WRITE-SPEC-TS-REJECTION-AND-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/clientEdit.write.spec.ts",
+        "line": 121
+      },
+      "run_id": "RUN-CLIENT-SAVEEDIT-BROWSER",
+      "detail": "The mapped Chromium case passed on its first attempt in the corrected run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Client Save shows a duplicate-name rejection and preserves the client"
+      ]
     }
   ],
   "gaps": [
@@ -136512,36 +136727,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for client/saveCreate in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for client/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for client/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -145331,6 +145516,44 @@
       "notes": "45 tests and 349 assertions passed with the uncommitted boundary-test change at the recorded HEAD.",
       "artifact": null,
       "commit": "2da0a8caa7cea591eaeb6566647148d22754755f"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-BROWSER-STALE-TAB-SELECTOR",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=clientEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The first reporting-only run timed out before Save in both cases. The merged tab markup no longer uses the #tabsHeader selector. All 356 harness checks passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.VTAwnV-20261205T170700Z/run-summary.json",
+      "artifact_sha256": "a526645d6ed3ff5bf83c6401c436c77ea9f18c9f08d243d771428f2c915ded96",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.VTAwnV-20261205T170700Z/junit.xml",
+      "case_artifact_sha256": "ff14787be68c42b9684477cd407acef769432772180e4ab7511a2d77e4abb85e",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "external_run_id": "sp-ui-smoke.VTAwnV-20261205T170700Z"
+    },
+    {
+      "id": "RUN-CLIENT-SAVEEDIT-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=clientEdit.write.spec.ts,categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both Client and both Category Chromium cases passed on their first attempt with the current tab-list selector. All 356 harness checks passed. The runner used an isolated synthetic instance. TypeScript validation passed after npm --prefix tests/ui ci --offline restored the lockfile dependencies.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.jQBG5R-20261205T170902Z/run-summary.json",
+      "artifact_sha256": "e5740a520f702325ef6de3ec36dd22379c18a9a42dde11019242503199074a48",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.jQBG5R-20261205T170902Z/junit.xml",
+      "case_artifact_sha256": "ed2f251db0db7bdb1e2f1d1b9f9aa2f66908b424df1ff4e33c2afbb7361977e1",
+      "commit": "b87fec1203cef2cfb5b0c891dd9b960c16d27155",
+      "external_run_id": "sp-ui-smoke.jQBG5R-20261205T170902Z"
     }
   ],
   "unmapped_routes": [

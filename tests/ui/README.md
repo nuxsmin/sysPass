@@ -107,6 +107,12 @@ HTTP 400, checks the error toast and open form, and compares independent
 category reads before and after the rejection.
 Set `SP_UI_SPECS=categoryEdit.write.spec.ts` to run this spec alone.
 
+The Client edit spec submits the rendered Save button against a synthetic
+client. It checks the success toast and active-tab refresh, then reads the
+saved name, description and Global flag through a separate authorized edit
+request. A duplicate-name rejection keeps the form open and preserves those
+fields on the server. Set `SP_UI_SPECS=clientEdit.write.spec.ts` to run this spec alone.
+
 The User edit spec exercises the rendered Save button as the fixture
 administrator. The success case creates a disposable synthetic user, then
 checks the success toast, editor closing, active-tab refresh, and saved name

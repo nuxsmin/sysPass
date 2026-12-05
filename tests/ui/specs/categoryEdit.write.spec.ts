@@ -37,7 +37,7 @@ async function openCategoryEdit({ page, session }: SessionPage, tracker: ActionT
   const panelId = await panel.getAttribute('id');
   const tabIndex = await panel.getAttribute('data-tab-index');
   expect(tabIndex).toBeTruthy();
-  await page.locator(`#tabsHeader a[href="#${panelId}"]`).click();
+  await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
   const row = grid.locator('tr[data-item-id]').filter({ hasText: initialName });
   await expect(row).toHaveCount(1);
