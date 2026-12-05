@@ -37,13 +37,11 @@ return [
     'css' => [
         'fonts.min.css',
         'material.min.css',
-        'material-custom.min.css',
         'mdl-datetimepicker.min.css',
         'mdl-jquery-modal-dialog.min.css',
         'selectize-custom.min.css',
         'toastr.min.css',
         'styles.min.css',
-        'management-accessibility.css',
         'totp.min.css'
     ]
 ];

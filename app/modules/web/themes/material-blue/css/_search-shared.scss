@@ -1,0 +1,118 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+#content {
+  #data-search {
+    text-align: center;
+    padding: 0.5em 0;
+    width: 100%;
+    margin: 0 auto;
+
+    .account-label {
+      display: flex;
+      justify-content: space-between;
+      height: auto;
+      text-align: left;
+      color: var(--sp-text);
+      background-color: var(--sp-surface);
+      border: 1px solid var(--sp-border);
+      border-radius: var(--sp-radius-md);
+      padding: 0 .5em;
+
+      .label-row-up,
+      .label-row-down {
+        display: flex;
+        height: auto;
+        width: 100%;
+        padding: 0.5em 0;
+      }
+
+      .label-left {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        width: 100%;
+        height: auto;
+      }
+
+      .label-right {
+        display: flex;
+        flex-wrap: wrap;
+        height: auto;
+      }
+
+      .label-field {
+        width: 100%;
+        height: auto;
+        padding: 0 .3em;
+      }
+
+      .field-text {
+        word-wrap: break-word;
+
+        a {
+          color: var(--sp-accent);
+        }
+      }
+
+      .field-customer {
+        flex-grow: 2;
+      }
+
+      .field-name {
+        padding: 0.3em 0.2em;
+        color: var(--sp-muted);
+      }
+
+      .field-name-hidden {
+        display: none;
+      }
+
+      .header .field-name {
+        color: white;
+        font-weight: bold
+      }
+
+      .no-link,
+      .no-link a {
+        color: white;
+        font-weight: bold;
+      }
+    }
+
+    .account-info {
+      padding: .5em 0 .5em 0;
+      text-align: left;
+      opacity: 0.85;
+
+      &:hover {
+        opacity: 1;
+      }
+    }
+
+    .account-actions {
+      align-self: baseline;
+      padding: .5em 0;
+      text-align: right;
+      border-top: 1px solid var(--sp-border);
+    }
+
+    .account-spacer {
+      float: left;
+      clear: left;
+      height: 2em;
+      width: 20%
+    }
+
+    .tags-box {
+      display: inline-block;
+
+      span.tag {
+        cursor: pointer;
+        opacity: 0.85;
+
+        &:hover {
+          opacity: 1;
+        }
+      }
+    }
+  }
+}
