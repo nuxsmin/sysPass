@@ -671,8 +671,15 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
 
         self::assertSame(200, $dupResult['code']);
         $dupJson = json_decode($dupResult['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('ERROR', $dupJson['status']);
-        self::assertSame('Integrity constraint', $dupJson['description']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Integrity constraint'],
+            array_diff_key($dupJson, ['data' => null])
+        );
+        self::assertIsString($dupJson['data'] ?? null);
+        self::assertMatchesRegularExpression(
+            '/^SQLSTATE\[23000\].*Duplicate entry.*\buk_UserToUserGroup_01\b/',
+            $dupJson['data']
+        );
         self::assertSame($groupsBefore, $readGroups());
         self::assertSame($membershipsBefore, $readMemberships());
 
@@ -683,9 +690,10 @@ final class UserLifecycleDbIntegrationTest extends DatabaseIntegrationTestCase
         ], $acl, $headers);
 
         self::assertSame(200, $typeErrResult['code']);
-        $typeErrJson = json_decode($typeErrResult['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('ERROR', $typeErrJson['status']);
-        self::assertSame('Rollback', $typeErrJson['description']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Rollback', 'data' => null],
+            json_decode($typeErrResult['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
         self::assertSame($groupsBefore, $readGroups());
         self::assertSame($membershipsBefore, $readMemberships());
     }

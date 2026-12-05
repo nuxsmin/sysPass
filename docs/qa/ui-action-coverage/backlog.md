@@ -3485,19 +3485,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERGROUP-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for userGroup/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVECREATE
-- Traceability — REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for userGroup/saveEdit
 
 Resolve the exact missing evidence described for this scenario.

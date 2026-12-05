@@ -15940,7 +15940,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-USERGROUP-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Duplicate member IDs return HTTP 200 with JSON ERROR, description Integrity constraint, and a duplicate-membership constraint detail. Non-numeric member IDs return HTTP 200 with JSON ERROR, description Rollback and null data.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -31748,18 +31748,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERGROUPSAVECREATEFAILSONDUPLICATEUSERIDSANDNONNUMERICUSERIDS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERGROUPSAVECREATEFAILSONDUPLICATEUSERIDSANDNONNUMERICUSERIDS",
-        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERGROUPSAVECREATEFAILSONDUPLICATEUSERIDSANDNONNUMERICUSERIDS-RUN"
+        "EV-AUDITED-TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERGROUPSAVECREATEFAILSONDUPLICATEUSERIDSANDNONNUMERICUSERIDS-RUN",
+        "EV-USERGROUP-SAVECREATE-REJECTION-HTTP-REVIEWED",
+        "EV-USERGROUP-SAVECREATE-REJECTION-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7c7142995c9e9c3f3721d997bfba6231e9e3ebc8"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -57722,7 +57723,7 @@
       },
       "case": "userGroupSaveCreateFailsOnDuplicateUserIdsAndNonNumericUserIds",
       "layer": "php_db",
-      "assertions": "POST userGroup/saveCreate through production Web routing, ACL, form, service and MariaDB using the synthetic administrator. Duplicate existing member IDs return HTTP 200 with JSON ERROR and Integrity constraint. Independent ordered SQL reads verify every UserGroup and UserToUserGroup row equals its pre-request snapshot. The existing non-numeric member case also returns HTTP 200 ERROR with Rollback and preserves both tables.",
+      "assertions": "POST userGroup/saveCreate through production Web routing, ACL, form, service and MariaDB using the synthetic administrator. Duplicate existing member IDs return HTTP 200 with JSON status ERROR, description Integrity constraint, and a string data field identifying the duplicate membership constraint. Non-numeric IDs return HTTP 200 with the exact ERROR envelope, description Rollback and null data. Independent ordered SQL reads verify all group and membership rows are unchanged after both requests.",
       "mocking": "Synthetic administrator session. Production ACL, user group form and MariaDB persistence.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -130183,6 +130184,42 @@
       "case_titles": [
         "userGroupSaveCreatePersistsGroupMembershipsAndAuditEvent"
       ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-REJECTION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "7c7142995c9e9c3f3721d997bfba6231e9e3ebc8",
+      "test_id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERGROUPSAVECREATEFAILSONDUPLICATEUSERIDSANDNONNUMERICUSERIDS",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 653
+      },
+      "run_id": null,
+      "detail": "POST userGroup/saveCreate through production Web routing, ACL, form, service and MariaDB using the synthetic administrator. Duplicate existing member IDs return HTTP 200 with JSON status ERROR, description Integrity constraint, and a string data field identifying the duplicate membership constraint. Non-numeric IDs return HTTP 200 with the exact ERROR envelope, description Rollback and null data. Independent ordered SQL reads verify all group and membership rows are unchanged after both requests.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVECREATE-REJECTION-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "7c7142995c9e9c3f3721d997bfba6231e9e3ebc8",
+      "test_id": "TEST-USERLIFECYCLEDBINTEGRATIONTEST-PHP-USERGROUPSAVECREATEFAILSONDUPLICATEUSERIDSANDNONNUMERICUSERIDS",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php",
+        "line": 653
+      },
+      "run_id": "RUN-PHP-USERGROUP-SAVECREATE-REJECTION-HTTP",
+      "detail": "The duplicate and non-numeric member HTTP error assertions passed in the four-case run on disposable MariaDB.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "userGroupSaveCreateFailsOnDuplicateUserIdsAndNonNumericUserIds"
+      ]
     }
   ],
   "gaps": [
@@ -131115,16 +131152,6 @@
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts rejected duplicate memberships and invalid membership input, plus independent SQL absence of each proposed group. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-POST-USERGROUP-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -144460,6 +144487,21 @@
       "notes": "5 tests, 39 assertions and 4 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the existing preservation case, stub-backed Group Create HTTP response, Create use case, and membership rollback regression. MariaDB 10.3 ran with fresh synthetic fixtures and no host port mapping. The run-owned database container was removed. The run exercised the base commit plus the uncommitted success test.",
       "artifact": null,
       "commit": "fcf6b5be9e8d9e1c32b306f85ef888c00b498b17"
+    },
+    {
+      "id": "RUN-PHP-USERGROUP-SAVECREATE-REJECTION-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter 'userGroupSaveCreate|UserGroupTest::saveCreate|updateRollsBackWhenTheNewMembershipCannotBeSaved' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php tests/SP/Infrastructure/User/Repositories/UserToUserGroupDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "4 tests, 35 assertions and 3 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the successful creation DB regression, stub-backed Group Create HTTP response, and DB membership rollback regression. MariaDB 10.3 ran with fresh synthetic fixtures and no host port mapping. The run-owned database container was removed. The run exercised the base commit plus the uncommitted rejection assertions.",
+      "artifact": null,
+      "commit": "7c7142995c9e9c3f3721d997bfba6231e9e3ebc8"
     }
   ],
   "unmapped_routes": [
