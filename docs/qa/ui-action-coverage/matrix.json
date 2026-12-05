@@ -19162,8 +19162,8 @@
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH",
       "category": "rejection",
       "expected_outcome": null,
-      "applicability": "applicable",
-      "rationale": null
+      "applicability": "not_applicable",
+      "rationale": "This read-only GET has no action-specific validation or business rejection. An authorized search with no eligible matches returns OK with an empty history grid. Session and ACL denials belong to HTTP authorization. Request-processing and query failures are technical failures. The browser tests intercept the GET to verify handling of a synthetic ERROR envelope."
     },
     {
       "id": "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION",
@@ -38162,18 +38162,21 @@
       "scenario_id": "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION",
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
-      "applicability": "applicable",
-      "assessment_status": "undefined",
+      "applicability": "not_applicable",
+      "assessment_status": "not_applicable",
       "execution_status": "not_run",
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP-3",
+        "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-CONTROLLER",
+        "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-SEARCH-INPUT",
+        "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-QUERY",
+        "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-BROWSER-FIXTURE"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0d6befc02e470d16edaa764d5a20768966e592c1"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -126761,6 +126764,70 @@
       "case_titles": [
         "accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery"
       ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "0d6befc02e470d16edaa764d5a20768966e592c1",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/SearchGridControllerBase.php",
+        "line": 45
+      },
+      "detail": "The History Manager search controller checks the session and inherits this action. The action returns ERROR when the history search permission is denied and otherwise returns OK with rendered grid HTML.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-SEARCH-INPUT",
+      "type": "source_inspection",
+      "commit": "0d6befc02e470d16edaa764d5a20768966e592c1",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Mvc/Controller/ItemTrait.php",
+        "line": 170
+      },
+      "detail": "The shared helper parses and supplies defaults for search and pagination inputs. ItemSearchDto sanitizes the search text. The History Manager controller forwards the DTO to the read path without a business validation branch.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-QUERY",
+      "type": "source_inspection",
+      "commit": "0d6befc02e470d16edaa764d5a20768966e592c1",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Infrastructure/Account/Repositories/AccountHistory.php",
+        "line": 575
+      },
+      "detail": "Search and visibility constrain the SELECT. The repository returns the query result to the grid, which renders zero history rows when there are no eligible matches and still returns OK.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-BUSINESS-REJECTION-SCOPE-BROWSER-FIXTURE",
+      "type": "source_inspection",
+      "commit": "0d6befc02e470d16edaa764d5a20768966e592c1",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/accountHistoryManagerSearch.write.spec.ts",
+        "line": 94
+      },
+      "detail": "The browser case fulfills the GET with a synthetic HTTP 200 ERROR for the search form and pager to verify feedback. This source inspection does not establish a business rejection from the server.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -130053,16 +130120,6 @@
       "description": "The reviewed cases do not establish authorization for this exact GET boundary. A successful fixture request, a different route, or a rendered menu does not assert the applicable session or profile decision.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP",

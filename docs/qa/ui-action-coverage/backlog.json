@@ -23618,56 +23618,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
-    "category": "resolve_undefined_contract",
-    "title": "Rejection for accountHistoryManager/search",
-    "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-GRID-SEARCH-NAV"
-    ],
-    "binding_ids": [
-      "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER",
-      "UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP-3"
-    ],
-    "missing": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-    "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/SearchGridControllerBase.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ACCOUNTMANAGER-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Success for accountManager/search",
