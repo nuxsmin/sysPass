@@ -300,7 +300,7 @@ It also checks that the QR code and recovery-code pages contain no scripts and
 that the script restriction is present.
 The Web integration tests fetch the signed stylesheets from the enrollment
 page, and the browser spec verifies that Chromium loads and parses the
-stylesheet bundle, including `recovery.min.css`, during the pending challenge
+stylesheet bundle, including `totp.min.css`, during the pending challenge
 and enrollment. It also checks that the recovery button's computed background
 and text colors follow runtime theme token overrides.
 The trusted HTTP selection also checks automatic login,

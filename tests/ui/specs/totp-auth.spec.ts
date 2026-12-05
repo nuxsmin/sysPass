@@ -221,12 +221,12 @@ async function expectRecoveryStylesheets(page: Page): Promise<void> {
       return {
         signed: url.searchParams.get('r') === 'resource/css' && url.searchParams.has('h'),
         status: request?.responseStatus ?? 0,
-        recovery: url.searchParams.get('f')?.split(',').includes('recovery.min.css') ?? false,
+        totp: url.searchParams.get('f')?.split(',').includes('totp.min.css') ?? false,
       };
     })
   )), { message: 'Chromium should fetch both signed CSS bundles' }).toEqual([
-    { signed: true, status: 200, recovery: false },
-    { signed: true, status: 200, recovery: true },
+    { signed: true, status: 200, totp: false },
+    { signed: true, status: 200, totp: true },
   ]);
   const recoveryButton = page.locator('.sp-recovery button').first();
   await expect(recoveryButton).toHaveCSS('min-height', '44px');
