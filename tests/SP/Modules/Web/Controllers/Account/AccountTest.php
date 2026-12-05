@@ -510,9 +510,11 @@ class AccountTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[TestWith([false], 'anonymous')]
-    #[TestWith([true], 'incomplete authentication')]
-    public function accountCreateRequiresCompletedSession(bool $loggedIn): void
+    #[TestWith(['account/saveCreate', false], 'anonymous')]
+    #[TestWith(['account/saveCreate', true], 'incomplete authentication')]
+    #[TestWith(['account/saveCopy', false], 'anonymous copy')]
+    #[TestWith(['account/saveCopy', true], 'incomplete copy authentication')]
+    public function accountCreateRequiresCompletedSession(string $route, bool $loggedIn): void
     {
         $accountService = $this->createMock(AccountService::class);
         $accountService->expects(self::never())->method('create');
@@ -520,9 +522,9 @@ class AccountTest extends IntegrationTestCase
         $request = self::buildRequest(
             'post',
             'index.php',
-            ['r' => 'account/saveCreate'],
+            ['r' => $route],
             [
-                'name' => 'Synthetic Session Denied Create',
+                'name' => 'Synthetic Session Denied Account',
                 'client_id' => '1',
                 'category_id' => '1',
                 'password' => 'synthetic-only',

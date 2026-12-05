@@ -354,23 +354,19 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $hiddenId = $this->seedAccount($pdo, 'Hidden Client Owner', 1, 1, 'hidden-client-owner');
         $pdo->prepare('UPDATE Account SET clientId = ? WHERE id = ?')->execute([$clientId, $hiddenId]);
 
-        $response = $this->dispatchAsUser('post', 'account/saveCreate', $user, $profile, [], [
-            'name' => 'Denied Client Selection', 'login' => 'denied-client-selection',
-            'client_id' => (string)$clientId, 'category_id' => '1',
-            'password' => 'synthetic-password', 'password_repeat' => 'synthetic-password',
-        ]);
-
         $clientError = ['status' => 'ERROR', 'description' => 'A client is needed', 'data' => null];
-        self::assertSame(400, $response['code']);
-        self::assertSame($clientError, $this->decodeJson($response['body']));
-        self::assertSame(0, (int)$pdo->query("SELECT COUNT(*) FROM Account WHERE name = 'Denied Client Selection'")->fetchColumn());
-        $missing = $this->dispatchAsUser('post', 'account/saveCreate', $user, $profile, [], [
-            'name' => 'Missing Client Selection', 'login' => 'missing-client-selection',
-            'client_id' => '999999', 'category_id' => '1',
-            'password' => 'synthetic-password', 'password_repeat' => 'synthetic-password',
-        ]);
-        self::assertSame(400, $missing['code']);
-        self::assertSame($clientError, $this->decodeJson($missing['body']));
+        foreach (['account/saveCreate', 'account/saveCopy'] as $route) {
+            foreach ([(string)$clientId, '999999'] as $requestedClientId) {
+                $response = $this->dispatchAsUser('post', $route, $user, $profile, [], [
+                    'name' => 'Denied Client Selection', 'login' => 'denied-client-selection',
+                    'client_id' => $requestedClientId, 'category_id' => '1',
+                    'password' => 'synthetic-password', 'password_repeat' => 'synthetic-password',
+                ]);
+                self::assertSame(400, $response['code'], $route);
+                self::assertSame($clientError, $this->decodeJson($response['body']), $route);
+                self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM Account WHERE name = 'Denied Client Selection'"), $route);
+            }
+        }
 
         $managerProfile = (new ProfileData())->setAccView(true)->setAccAdd(true)->setMgmCustomers(true);
         $manager = $this->seedUser($pdo, 'web_client_manager', 6, $managerProfile);
@@ -1183,30 +1179,26 @@ final class AccountAuthorizationDbIntegrationTest extends DatabaseIntegrationTes
         $otherOwnedId = $this->seedAccount($pdo, 'Other Owned Account', $user->id, 5, 'other-owned-login');
 
         // 1. Rejects creating child linked to inaccessible parent
-        $deniedCreate = $this->dispatchAsUser(
-            'post',
-            'account/saveCreate',
-            $user,
-            $profile,
-            [],
-            [
+        foreach (['account/saveCreate', 'account/saveCopy'] as $route) {
+            $denied = $this->dispatchAsUser('post', $route, $user, $profile, [], [
                 'name' => 'Denied Private Child',
                 'login' => 'child-login',
                 'client_id' => '1',
                 'category_id' => '1',
                 'parent_account_id' => (string)$privateParentId,
-            ]
-        );
-        self::assertSame(403, $deniedCreate['code']);
-        self::assertSame(
-            [
-                'status' => 'ERROR',
-                'description' => self::DENIED_ACCOUNT,
-                'data' => 'Please contact to the administrator',
-            ],
-            $this->decodeJson($deniedCreate['body'])
-        );
-        self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM Account WHERE name = 'Denied Private Child'"));
+            ]);
+            self::assertSame(403, $denied['code'], $route);
+            self::assertSame(
+                [
+                    'status' => 'ERROR',
+                    'description' => self::DENIED_ACCOUNT,
+                    'data' => 'Please contact to the administrator',
+                ],
+                $this->decodeJson($denied['body']),
+                $route
+            );
+            self::assertSame(0, (int)$this->fetchValue("SELECT COUNT(*) FROM Account WHERE name = 'Denied Private Child'"), $route);
+        }
 
         // 2. Rejects whitespace-only name and notes > 5000 chars
         $blankNameRes = $this->dispatchAsUser(

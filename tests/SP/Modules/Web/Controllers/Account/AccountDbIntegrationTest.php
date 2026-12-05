@@ -508,10 +508,19 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
             'password_repeat' => 'synthetic-only',
             'owner_id' => '1',
             'main_usergroup_id' => '1',
-        ], [ConfigDataInterface::class => $configData, ConfigFileService::class => $configFileService]);
+        ], [
+            ConfigDataInterface::class => $configData,
+            ConfigFileService::class => $configFileService,
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+        ]);
 
+        self::assertSame(200, $result['code']);
         $json = $this->assertJsonOk($result, 'Account created');
-        $id = (int)($json['data']['itemId'] ?? 0);
+        self::assertSame(['status', 'description', 'data'], array_keys($json));
+        self::assertSame(['itemId', 'nextAction'], array_keys($json['data']));
+        self::assertSame('account/edit', $json['data']['nextAction']);
+        $id = $json['data']['itemId'];
+        self::assertIsInt($id);
         self::assertGreaterThan(0, $id);
         $account = $pdo->prepare('SELECT name, login FROM Account WHERE id = ?');
         $account->execute([$id]);
@@ -782,12 +791,46 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
             [AclInterface::class => $this->denyAclFor(AclActionsInterface::ACCOUNT_CREATE)]
         );
 
-        $this->assertJsonDenied($result, self::DENIED_OP);
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => self::DENIED_OP, 'data' => null],
+            $this->decodeJson($result['body'])
+        );
 
         self::assertSame(
             0,
             (int)$this->fetchValue("SELECT COUNT(*) FROM Account WHERE name = 'Denied Copy Attempt'")
         );
+    }
+
+    #[Test]
+    #[InjectCrypt]
+    public function saveCopyRejectsInvalidFieldsWithoutCreatingAccount(): void
+    {
+        $validFields = [
+            'name' => 'Synthetic Rejected Copy',
+            'login' => 'synthetic-rejected-copy',
+            'client_id' => '1',
+            'category_id' => '1',
+            'password' => 'synthetic-only',
+            'password_repeat' => 'synthetic-only',
+        ];
+        $before = $this->accountStateDigest();
+
+        foreach ([
+            'whitespace name' => ['An account name needed', ['name' => '   ']],
+            'mismatched passwords' => ['Passwords do not match', ['password_repeat' => 'synthetic-mismatch']],
+        ] as $case => [$description, $invalidFields]) {
+            $response = $this->dispatch('post', 'account/saveCopy', [], $invalidFields + $validFields);
+
+            self::assertSame(400, $response['code'], $case);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($response['body']),
+                $case
+            );
+            self::assertSame($before, $this->accountStateDigest(), $case);
+        }
     }
 
     /**

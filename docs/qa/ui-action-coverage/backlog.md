@@ -428,19 +428,6 @@ Assert the response contract and action-specific observable result. Verifies ide
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Verifies identical generic denial responses across unavailable or concealed resources. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVECOPY-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveCopy
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ACC-COPY-B-ACCOUNT-SAVECOPY
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP, REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveCopyController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Account/AccountTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-ACCOUNT-SAVEREQUEST-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for account/saveRequest
 
 Resolve the exact missing evidence described for this scenario.

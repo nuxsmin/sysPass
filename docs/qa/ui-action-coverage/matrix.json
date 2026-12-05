@@ -15267,7 +15267,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECOPY",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized valid POST returns HTTP 200 with the OK Action envelope, Account created, a positive integer itemId and nextAction account/edit. The returned ID identifies the persisted account.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15277,7 +15277,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECOPY",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A whitespace-only name or mismatched passwords returns HTTP 400 with a JSON ERROR, the validation description and null data. The rejected copy adds no account.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -15287,7 +15287,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECOPY",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete JSON/AJAX sessions receive HTTP 200 with the status-10 session envelope. Denied ACCOUNT_CREATE yields HTTP 200 ERROR with null data. Inaccessible and missing clients receive identical HTTP 400 errors. An inaccessible linked parent yields HTTP 403. The source copy form's access checks are assessed under its GET route.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -30338,19 +30338,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTEST-PHP-SAVECOPY"
+        "TEST-ACCOUNTTEST-PHP-SAVECOPY",
+        "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTTEST-PHP-SAVECOPY",
         "EV-TEST-ACCOUNTTEST-PHP-SAVECOPY-RUN",
-        "EV-TEST-ACCOUNTTEST-PHP-SAVECOPY-CURRENT"
+        "EV-TEST-ACCOUNTTEST-PHP-SAVECOPY-CURRENT",
+        "EV-ACCOUNT-COPY-HTTP-STUB-SUCCESS-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-STUB-SUCCESS-RUN",
+        "EV-ACCOUNT-COPY-HTTP-SUCCESS-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP",
@@ -30358,18 +30362,17 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED"
+        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYREJECTSINVALIDFIELDSWITHOUTCREATINGACCOUNT"
       ],
       "evidence_ids": [
-        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
-        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED-CURRENT"
+        "EV-ACCOUNT-COPY-HTTP-VALIDATION-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-VALIDATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP",
@@ -30377,18 +30380,33 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT"
+        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT",
+        "TEST-ACCOUNTTEST-PHP-ACCOUNTCREATEREQUIRESCOMPLETEDSESSION",
+        "TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
+        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-ACCOUNTCREATIONREJECTSCLIENTUSEDONLYBYINACCESSIBLEACCOUNTS",
+        "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-LINKEDPARENTENFORCESAUTHORIZATIONINHERITANCEVALIDATIONANDREVOKESPUBLICLINKS"
       ],
       "evidence_ids": [
         "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT",
-        "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT-CURRENT"
+        "EV-TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT-CURRENT",
+        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
+        "EV-TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED-CURRENT",
+        "EV-ACCOUNT-COPY-HTTP-SESSION-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-SESSION-RUN",
+        "EV-ACCOUNT-COPY-HTTP-STUB-ACL-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-STUB-ACL-RUN",
+        "EV-ACCOUNT-COPY-HTTP-ACL-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-ACL-RUN",
+        "EV-ACCOUNT-COPY-HTTP-CLIENT-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-CLIENT-RUN",
+        "EV-ACCOUNT-COPY-HTTP-PARENT-ASSERTIONS",
+        "EV-ACCOUNT-COPY-HTTP-PARENT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
     },
     {
       "id": "REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB",
@@ -53064,11 +53082,11 @@
       "id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
-        "line": 525
+        "line": 775
       },
       "case": "saveCopyIsDeniedWithoutAccountCreateAccessAndDoesNotCreateAccount",
       "layer": "php_http",
-      "assertions": "Dispatches with denied per-action ACL, checks denial envelope and uses independent database comparison for the asserted state.",
+      "assertions": "The otherwise valid POST with ACCOUNT_CREATE denied returns HTTP 200 and the exact operation-denied ERROR with null data. An independent query confirms no account was inserted.",
       "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -53155,11 +53173,11 @@
       "id": "TEST-ACCOUNTTEST-PHP-SAVECOPY",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 1706
+        "line": 1787
       },
       "case": "saveCopy",
       "layer": "php_http",
-      "assertions": "Dispatches through web bootstrap and checks the returned successful account mutation envelope with substituted persistence.",
+      "assertions": "A literal POST through Web bootstrap returns the exact successful Action envelope with the fixture ID and mocked edit action.",
       "mocking": "In-process web bootstrap with stubbed dependencies.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -55201,17 +55219,17 @@
       "id": "TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 479
+        "line": 560
       },
       "case": "accountCopyWithoutActionIsRejected",
       "layer": "php_http",
-      "assertions": "Literal POST route through the in-process bootstrap; exact output expectation starts with ERROR. The stub-backed check does not exercise persistence.",
+      "assertions": "The POST with ACCOUNT_CREATE denied returns the exact operation-denied ERROR envelope with null data and does not invoke create.",
       "mocking": "Stub-backed IntegrationTestCase with literal route dispatch.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -61895,11 +61913,11 @@
       "id": "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
-        "line": 375
+        "line": 471
       },
       "case": "saveCopyPersistsAccountAndAuditEvent",
       "layer": "php_db",
-      "assertions": "Independent Account name and login read after successful copy; denied copy preserves nine account-related tables and the selected event IDs; success adds one create.account event. The new create.account event has the fixture actor and INFO level, with the copied account name and client in the description.",
+      "assertions": "Independent Account name and login read after successful copy; denied copy preserves nine account-related tables and the selected event IDs; success adds one create.account event. The new create.account event has the fixture actor and INFO level, with the copied account name and client in the description. With real action definitions, a valid POST returns HTTP 200 with the exact OK envelope fields, a positive integer itemId and nextAction account/edit. An independent database query matches the copied name and login to that ID.",
       "mocking": "Synthetic session and logging configuration; real repositories and event logger against an isolated synthetic database.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -61907,7 +61925,8 @@
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVECOPY-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-ACCOUNT-SAVECOPY-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB"
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUDIT-PHP-DB",
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -63225,13 +63244,14 @@
       "independent_read_back": false,
       "selection": "Focused PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
-        "line": 515
+        "line": 517
       },
-      "assertions": "Anonymous and incomplete JSON/AJAX sessions post valid fields and receive the exact HTTP 200 status-10 session envelope. A service expectation verifies neither dispatch invokes create."
+      "assertions": "Anonymous and incomplete JSON/AJAX sessions post valid fields and receive the exact HTTP 200 status-10 session envelope. A service expectation verifies neither dispatch invokes create. Anonymous and incomplete JSON/AJAX sessions post valid fields to saveCopy, receive the exact HTTP 200 status-10 envelope, and never invoke the create service."
     },
     {
       "id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-ACCOUNTCREATIONREJECTSCLIENTUSEDONLYBYINACCESSIBLEACCOUNTS",
@@ -63242,13 +63262,14 @@
       "independent_read_back": true,
       "selection": "Focused PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
         "line": 347
       },
-      "assertions": "A scoped user receives the same exact HTTP 400 validation envelope for an inaccessible and a missing client. The denied account is absent, and the same route permits eligible client selections."
+      "assertions": "A scoped user receives the same exact HTTP 400 validation envelope for an inaccessible and a missing client. The denied account is absent, and the same route permits eligible client selections. For saveCopy, the scoped user receives the same exact HTTP 400 validation envelope for an inaccessible and a missing client. Both requests leave the attempted account absent."
     },
     {
       "id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-LINKEDPARENTENFORCESAUTHORIZATIONINHERITANCEVALIDATIONANDREVOKESPUBLICLINKS",
@@ -63259,13 +63280,14 @@
       "independent_read_back": true,
       "selection": "Focused PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
-        "line": 1157
+        "line": 1153
       },
-      "assertions": "The POST with an inaccessible private parent returns the exact HTTP 403 ERROR envelope with the permission description and administrator hint. A DB read confirms the denied child is absent. A permitted parent link still succeeds."
+      "assertions": "The POST with an inaccessible private parent returns the exact HTTP 403 ERROR envelope with the permission description and administrator hint. A DB read confirms the denied child is absent. A permitted parent link still succeeds. For saveCopy, the POST with an inaccessible private parent returns the exact HTTP 403 ERROR envelope with the permission description and administrator hint. A database query confirms the child is absent."
     },
     {
       "id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEREJECTSMISSINGORINVALIDCSRFWITHOUTCREATINGACCOUNT",
@@ -63283,6 +63305,23 @@
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
       ]
+    },
+    {
+      "id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYREJECTSINVALIDFIELDSWITHOUTCREATINGACCOUNT",
+      "case": "saveCopyRejectsInvalidFieldsWithoutCreatingAccount",
+      "layer": "php_http",
+      "mocking": "Synthetic session and real repository fixtures.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Focused PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 808
+      },
+      "assertions": "A whitespace-only name and mismatched passwords yield HTTP 400 and the exact corresponding ERROR envelopes with null data. Independent database digests match before and after each request."
     }
   ],
   "evidence": [
@@ -66071,7 +66110,7 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
       ],
       "run_id": null,
       "locator": {
@@ -70597,7 +70636,7 @@
       "commit": "7e6ab643568feef8c2e6103f117eec0a7f364920",
       "test_id": "TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
       "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
       ],
       "run_id": "RUN-PHP-MARIADB-MODULES",
       "locator": {
@@ -127765,6 +127804,294 @@
       "case_titles": [
         "saveCreateRejectsMissingOrInvalidCsrfWithoutCreatingAccount"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-STUB-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTTEST-PHP-SAVECOPY",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1787
+      },
+      "detail": "A literal POST through Web bootstrap returns the exact successful Action envelope with the fixture ID and mocked edit action.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-STUB-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTTEST-PHP-SAVECOPY",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-STUB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 1787
+      },
+      "detail": "The focused PHPUnit run passed the cited case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCopy"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 471
+      },
+      "detail": "With real action definitions, a valid POST returns HTTP 200 with the exact OK envelope fields, a positive integer itemId and nextAction account/edit. An independent database query matches the copied name and login to that ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACT-POST-ACCOUNT-SAVECOPY-DB-AUDIT-PRESERVATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 471
+      },
+      "detail": "The focused PHPUnit run passed the cited case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCopyPersistsAccountAndAuditEvent"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-VALIDATION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYREJECTSINVALIDFIELDSWITHOUTCREATINGACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 808
+      },
+      "detail": "A whitespace-only name and mismatched passwords yield HTTP 400 and the exact corresponding ERROR envelopes with null data. Independent database digests match before and after each request.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-VALIDATION-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYREJECTSINVALIDFIELDSWITHOUTCREATINGACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 808
+      },
+      "detail": "The focused PHPUnit run passed the cited case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCopyRejectsInvalidFieldsWithoutCreatingAccount"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-SESSION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTTEST-PHP-ACCOUNTCREATEREQUIRESCOMPLETEDSESSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 517
+      },
+      "detail": "Anonymous and incomplete JSON/AJAX sessions post valid fields to saveCopy, receive the exact HTTP 200 status-10 envelope, and never invoke the create service.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTTEST-PHP-ACCOUNTCREATEREQUIRESCOMPLETEDSESSION",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-STUB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 517
+      },
+      "detail": "Both named copy session datasets passed in the focused PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountCreateRequiresCompletedSession"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-STUB-ACL-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 560
+      },
+      "detail": "The POST with ACCOUNT_CREATE denied returns the exact operation-denied ERROR envelope with null data and does not invoke create.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-STUB-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTTEST-PHP-ACCOUNTCOPYWITHOUTACTIONISREJECTED",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-STUB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+        "line": 560
+      },
+      "detail": "The focused PHPUnit run passed the cited case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountCopyWithoutActionIsRejected"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-ACL-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 775
+      },
+      "detail": "The otherwise valid POST with ACCOUNT_CREATE denied returns HTTP 200 and the exact operation-denied ERROR with null data. An independent query confirms no account was inserted.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-ACL-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECOPYISDENIEDWITHOUTACCOUNTCREATEACCESSANDDOESNOTCREATEACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 775
+      },
+      "detail": "The focused PHPUnit run passed the cited case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCopyIsDeniedWithoutAccountCreateAccessAndDoesNotCreateAccount"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-CLIENT-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-ACCOUNTCREATIONREJECTSCLIENTUSEDONLYBYINACCESSIBLEACCOUNTS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 347
+      },
+      "detail": "For saveCopy, the scoped user receives the same exact HTTP 400 validation envelope for an inaccessible and a missing client. Both requests leave the attempted account absent.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-CLIENT-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-ACCOUNTCREATIONREJECTSCLIENTUSEDONLYBYINACCESSIBLEACCOUNTS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-RESOURCE-AUTHORIZATION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 347
+      },
+      "detail": "The focused PHPUnit run passed the cited case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountCreationRejectsClientUsedOnlyByInaccessibleAccounts"
+      ]
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-PARENT-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-LINKEDPARENTENFORCESAUTHORIZATIONINHERITANCEVALIDATIONANDREVOKESPUBLICLINKS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1153
+      },
+      "detail": "For saveCopy, the POST with an inaccessible private parent returns the exact HTTP 403 ERROR envelope with the permission description and administrator hint. A database query confirms the child is absent.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-COPY-HTTP-PARENT-RUN",
+      "type": "local_test_execution",
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09",
+      "test_id": "TEST-ACCOUNTAUTHORIZATIONDBINTEGRATIONTEST-PHP-LINKEDPARENTENFORCESAUTHORIZATIONINHERITANCEVALIDATIONANDREVOKESPUBLICLINKS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-COPY-HTTP-RESOURCE-AUTHORIZATION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+        "line": 1153
+      },
+      "detail": "The focused PHPUnit run passed the cited case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "linkedParentEnforcesAuthorizationInheritanceValidationAndRevokesPublicLinks"
+      ]
     }
   ],
   "gaps": [
@@ -128495,36 +128822,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact GET route account/copy. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECOPY-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
       "blocking_ids": [],
       "security": true
     },
@@ -141862,6 +142159,66 @@
       "notes": "The existing CSRF policy unit suite passed with 81 assertions and 13 PHPUnit notices. These tests exercise the shared token policy.",
       "artifact": null,
       "commit": "748ebfb0117214a947049711682cb6c5f60d366c"
+    },
+    {
+      "id": "RUN-ACCOUNT-COPY-HTTP-STUB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The complete Account controller stub suite passed with 309 assertions and 75 PHPUnit notices.",
+      "artifact": null,
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
+    },
+    {
+      "id": "RUN-ACCOUNT-COPY-HTTP-STUB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '::(saveCopy|accountCopyWithoutActionIsRejected|accountCreateRequiresCompletedSession)( |$)' tests/SP/Modules/Web/Controllers/Account/AccountTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Six focused cases passed with 19 assertions and 6 PHPUnit notices. The two create session datasets also ran as a regression.",
+      "artifact": null,
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
+    },
+    {
+      "id": "RUN-ACCOUNT-COPY-HTTP-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '::saveCopy' tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The focused copy cases passed on disposable MariaDB 10.3 with 38 assertions and 3 PHPUnit notices. The existing persistence and copy audit assertions also passed.",
+      "artifact": null,
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
+    },
+    {
+      "id": "RUN-ACCOUNT-COPY-HTTP-RESOURCE-AUTHORIZATION",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountCreationRejectsClientUsedOnlyByInaccessibleAccounts|linkedParentEnforcesAuthorizationInheritanceValidationAndRevokesPublicLinks' tests/SP/Modules/Web/Controllers/Account/AccountAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both resource cases passed on disposable MariaDB 10.3 with 135 assertions and 2 PHPUnit notices. The companion create requests ran as regressions. The disposable container was removed.",
+      "artifact": null,
+      "commit": "c899c265784fb9f7ff941bd8b4a61a820976ba09"
     }
   ],
   "unmapped_routes": [
