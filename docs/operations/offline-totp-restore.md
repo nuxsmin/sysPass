@@ -5,7 +5,7 @@
 A database snapshot can contain recovery codes that were spent or replaced after the backup. Revoke every restored recovery-code set before allowing sign-in. This procedure applies to installations with the core TOTP recovery tables.
 
 Optional self-service enrollment of a new authenticator is enabled by default.
-Set `SYSPASS_TOTP_ENABLED=0` in the Web PHP process environment to hide and
+Set `SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=0` in the Web PHP process environment to hide and
 reject optional enrollment. The values `false`, `off`, and `no` have the same
 effect, ignoring case and surrounding whitespace. Use `1` to enable it
 explicitly. An unset, blank, or unrecognized value also enables it.

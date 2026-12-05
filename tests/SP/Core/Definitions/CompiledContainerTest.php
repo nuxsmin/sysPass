@@ -96,7 +96,7 @@ final class CompiledContainerTest extends TestCase
     }
 
     #[Test]
-    #[WithEnvironmentVariable('SYSPASS_TOTP_ENABLED', '0')]
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
     public function compiledWebContainerReadsOptionalTotpEnrollmentAtRuntime(): void
     {
         $moduleFile = FileSystem::buildPath(APP_ROOT, 'app', 'modules', 'web', 'module.php');
@@ -104,7 +104,7 @@ final class CompiledContainerTest extends TestCase
             ['0', false], ['1', true], ['false', false], [' OFF ', false],
             ['no', false], ['', true], ['invalid', true], [null, true],
         ] as [$value, $expected]) {
-            putenv($value === null ? 'SYSPASS_TOTP_ENABLED' : 'SYSPASS_TOTP_ENABLED=' . $value);
+            putenv($value === null ? 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED' : 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=' . $value);
             $container = ContainerFactory::createBuilder(
                 APP_ROOT,
                 'web',

@@ -549,7 +549,7 @@ if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ]; then
     --env "SP_UI_LDAP_FALLBACK_DISABLE_CHECK=${SP_UI_LDAP_FALLBACK_DISABLE_CHECK:-0}" \
     --env "SP_UI_DELEGATED_USER_EDIT_CHECK=${SP_UI_DELEGATED_USER_EDIT_CHECK:-0}" \
     "${PHP_ARGS[@]}" tests/ui/fixtures/totp-auth.php
-  TOTP_WEB_ARGS=(-e SYSPASS_TOTP_ENABLED=1)
+  TOTP_WEB_ARGS=(-e SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=1)
   if [ "${SP_UI_TOTP_PROVIDER:-browser}" != browser ]; then
     totp_test_write_overlay "$REPO_ROOT/app/modules/web/module.php" "$RUN_ROOT/totp-module.php" \
       "${SP_UI_TOTP_PROVIDER:-browser}"

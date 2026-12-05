@@ -290,7 +290,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame(403, $this->dispatch('login/index', method: 'post'));
     }
 
-    #[WithEnvironmentVariable('SYSPASS_TOTP_ENABLED', '0')]
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
     #[TestWith(['bootstrap/getEnvironment'])]
     #[TestWith(['login/challenge'])]
     public function testDisablingOptionalEnrollmentStillRejectsPreEnablementSessions(string $route): void
@@ -322,7 +322,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertNull($reopened->getVault());
     }
 
-    #[WithEnvironmentVariable('SYSPASS_TOTP_ENABLED', '0')]
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
     #[TestWith([true, false, false, PendingLoginStep::Challenge])]
     #[TestWith([false, true, false, PendingLoginStep::Enrollment])]
     #[TestWith([false, false, true, PendingLoginStep::Enrollment])]
@@ -656,7 +656,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         }
     }
 
-    #[WithEnvironmentVariable('SYSPASS_TOTP_ENABLED', '0')]
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
     #[TestWith([false, false])]
     #[TestWith([true, false])]
     #[TestWith([false, true])]
@@ -2178,7 +2178,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertNull($reopened->getPendingLogin());
     }
 
-    #[WithEnvironmentVariable('SYSPASS_TOTP_ENABLED', '0')]
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
     #[TestWith([false])]
     #[TestWith([true])]
     public function testMandatoryPolicyEnrollmentCompletesWithoutResetMarker(bool $browser): void
@@ -2330,7 +2330,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         self::assertSame($issuedCodes, $confirmPayload['data']['codes'] ?? []);
     }
 
-    #[WithEnvironmentVariable('SYSPASS_TOTP_ENABLED', '1')]
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '1')]
     #[TestWith([true])]
     #[TestWith([false])]
     #[TestWith([false, true])]
@@ -2342,7 +2342,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
     ): void
     {
         if (!$selfEnrollmentEnabled) {
-            putenv('SYSPASS_TOTP_ENABLED=0');
+            putenv('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=0');
         }
         $_SERVER['SERVER_SOFTWARE'] ??= 'synthetic';
         $session = $this->beginPending(PendingLoginStep::Challenge);
@@ -2610,7 +2610,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
         if (!$browser && !$inline) {
             $blockedEnrollment = $this->createMock(TotpSelfEnrollment::class);
             $blockedEnrollment->expects(self::never())->method('enroll');
-            putenv('SYSPASS_TOTP_ENABLED=0');
+            putenv('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=0');
             try {
                 $blocked = $this->requestRecovery(
                     'post',
@@ -2619,7 +2619,7 @@ final class PendingWebLoginTest extends IntegrationTestCase
                     [TotpSelfEnrollment::class => $blockedEnrollment] + $definitions,
                 );
             } finally {
-                putenv('SYSPASS_TOTP_ENABLED=1');
+                putenv('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=1');
             }
             self::assertSame('ERROR', $blocked['status']);
             self::assertArrayNotHasKey('codes', $blocked['data'] ?? []);

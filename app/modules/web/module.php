@@ -86,7 +86,7 @@ return [
     'webTotpRecoveryEnabled' => true,
     // Keep existing sign-in requirements independent of optional self-enrollment.
     'webTotpSelfEnrollmentEnabled' => factory([ProcessEnvironment::class, 'boolean'])
-        ->parameter('name', 'SYSPASS_TOTP_ENABLED')
+        ->parameter('name', 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED')
         ->parameter('default', true),
     'totpLdapEligibility' => factory(static fn(ConfigDataInterface $config, ContainerInterface $container) =>
         $config->isLdapEnabled() ? $container->get(LdapAuthService::class) : null),

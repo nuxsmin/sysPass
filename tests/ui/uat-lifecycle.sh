@@ -88,7 +88,7 @@ if grep -Fq 'Stale overlay regression marker' "$run/module.php"; then
   exit 1
 fi
 "$docker_bin" container inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$prefix-web" \
-  | grep -Fx 'SYSPASS_TOTP_ENABLED=1' >/dev/null
+  | grep -Fx 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=1' >/dev/null
 grep -Fq "'uatLocalTotpChallenge' => get(LocalTotpChallenge::class)" "$run/module.php"
 
 control --stop "$run" >/dev/null
