@@ -2463,59 +2463,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-CATEGORY-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization for category/saveEdit",
-    "description": "The selected HTTP provider case covers anonymous and incomplete sessions. The existing database case substitutes the action ACL result. Verify real-profile denial and request token enforcement for this route.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CATEGORY-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-CATEGORY-SAVEEDIT-SESSION-REVIEWED",
-      "EV-CATEGORY-SAVEEDIT-SESSION-RUN",
-      "EV-TEST-CATEGORYDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTCATEGORYEDITACCESSANDDOESNOTMUTATEDATA",
-      "EV-TEST-CATEGORYDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTCATEGORYEDITACCESSANDDOESNOTMUTATEDATA-CURRENT"
-    ],
-    "missing": "The selected HTTP provider case covers anonymous and incomplete sessions. The existing database case substitutes the action ACL result. Verify real-profile denial and request token enforcement for this route.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Category/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Category/CategoryDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "The selected HTTP provider case covers anonymous and incomplete sessions. The existing database case substitutes the action ACL result. Verify real-profile denial and request token enforcement for this route.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-CUSTOMFIELD-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for customField/saveCreate",

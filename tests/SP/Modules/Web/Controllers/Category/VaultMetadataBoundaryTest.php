@@ -370,6 +370,65 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         );
     }
 
+    public static function categorySaveEditAuthorizationCases(): array
+    {
+        $tokenError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
+
+        return [
+            ...self::categoryFormAuthorizationCases(),
+            'missing token' => [true, true, true, $tokenError, null, 500],
+            'invalid token' => [true, true, true, $tokenError, 'v2.synthetic-invalid-token', 500],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('categorySaveEditAuthorizationCases')]
+    public function categorySaveEditRequiresCompleteSessionPermissionAndToken(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCategories,
+        ?array $expectedError,
+        ?string $token = self::CATEGORY_WRITE_CSRF,
+        int $expectedCode = 200
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCategories($manageCategories);
+
+        $id = 1;
+        $name = 'Synthetic Edited Category';
+        $description = 'Synthetic edited description';
+        $categoryService = $this->createMock(CategoryService::class);
+        if ($expectedError === null) {
+            $categoryService->expects(self::once())->method('update')->with(self::callback(
+                static fn(Category $category): bool => $category->getId() === $id
+                    && $category->getName() === $name
+                    && $category->getDescription() === $description
+            ));
+        } else {
+            $categoryService->expects(self::never())->method('update');
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $result = $this->dispatchWeb(
+            'post',
+            'category/saveEdit/' . $id,
+            ['name' => $name, 'description' => $description],
+            [CategoryService::class => $categoryService],
+            $server,
+            self::CATEGORY_WRITE_CSRF
+        );
+
+        self::assertSame($expectedCode, $result['code']);
+        self::assertSame(
+            $expectedError ?? ['status' => 'OK', 'description' => 'Category updated', 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+    }
+
     #[Test]
     #[DataProvider('clientWriteResponseCases')]
     public function clientWriteEnforcesTokenPermissionAndValidation(
