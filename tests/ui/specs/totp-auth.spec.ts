@@ -1,12 +1,163 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import { expect, test, type Browser, type Dialog, type Locator, type Page } from '@playwright/test';
-import { writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import jsQR from 'jsqr';
 import { authenticatorCode } from '../src/authenticator-code.cjs';
 import { ADMIN_CREDENTIALS, DEMO_CREDENTIALS, FIXTURE, RESTRICTED_CREDENTIALS, type FixtureCredential } from '../src/fixture';
 
 const provider = process.env.SP_UI_TOTP_PROVIDER ?? 'browser';
+const recoveryNoticeScreenshots = process.env.SP_UI_RECOVERY_NOTICE_SCREENSHOTS;
+const checkRecoveryNoticeZoom = process.env.SP_UI_RECOVERY_NOTICE_ZOOM === '1';
+const shellRecoveryNotice = (page: Page) => page.locator('main > [data-totp-recovery-notice]');
+
+async function captureRecoveryNotice(page: Page, name: string): Promise<void> {
+  if (!recoveryNoticeScreenshots) return;
+  await mkdir(recoveryNoticeScreenshots, { recursive: true });
+  await page.screenshot({
+    path: join(recoveryNoticeScreenshots, name + '.png'),
+    animations: 'disabled',
+    mask: [page.locator('[data-sensitive], [data-totp-code-list]')],
+  });
+}
+
+async function verifyRecoveryNotice(page: Page): Promise<void> {
+  const notice = shellRecoveryNotice(page);
+  const action = notice.getByRole('button', { name: 'Open Security', exact: true });
+  const viewport = page.viewportSize()!;
+  await expect(notice.locator('.sp-alert')).toHaveCSS('background-color', 'rgb(255, 246, 229)');
+  await expect(notice.getByRole('status')).toContainText('You signed in using a recovery code.');
+  await expect(action).toHaveCSS('text-transform', 'none');
+
+  const checkLayout = async () => {
+    const result = await notice.evaluate(element => {
+      const bounds = element.getBoundingClientRect();
+      const content = document.querySelector('#content')!.getBoundingClientRect();
+      const button = element.querySelector('button')!;
+      const target = button.getBoundingClientRect();
+      return {
+        aligned: Math.abs(bounds.left - content.left) < 1 && Math.abs(bounds.right - content.right) < 1,
+        fits: bounds.left > 0 && bounds.right < innerWidth && element.scrollWidth <= element.clientWidth,
+        target: target.width >= 24 && target.height >= 24 && button.scrollWidth <= button.clientWidth,
+      };
+    });
+    expect(result).toEqual({ aligned: true, fits: true, target: true });
+  };
+  const checkContrast = async () => {
+    const ratios = await notice.evaluate(element => {
+      const canvas = document.createElement('canvas').getContext('2d')!;
+      const luminance = (color: string) => {
+        canvas.fillStyle = color;
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = Array.from(canvas.getImageData(0, 0, 1, 1).data).slice(0, 3).map(byte => {
+          const value = byte / 255;
+          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+      };
+      const contrast = (foreground: string, background: string) => {
+        const colors = [luminance(foreground), luminance(background)];
+        return (Math.max(...colors) + 0.05) / (Math.min(...colors) + 0.05);
+      };
+      const alert = getComputedStyle(element.querySelector('.sp-alert')!);
+      const message = getComputedStyle(element.querySelector('.sp-alert__text')!);
+      const action = getComputedStyle(element.querySelector('button')!);
+      return {
+        text: contrast(message.color, alert.backgroundColor),
+        action: contrast(action.color, action.backgroundColor),
+        boundary: contrast(action.borderTopColor, alert.backgroundColor),
+        focus: contrast(action.getPropertyValue('--sp-focus'), alert.backgroundColor),
+      };
+    });
+    expect(ratios.text).toBeGreaterThanOrEqual(4.5);
+    expect(ratios.action).toBeGreaterThanOrEqual(4.5);
+    expect(ratios.boundary).toBeGreaterThanOrEqual(3);
+    expect(ratios.focus).toBeGreaterThanOrEqual(3);
+  };
+  await checkContrast();
+  for (const width of [1920, 1440, 1024, 768, 375, 320]) {
+    await page.setViewportSize({ width, height: width <= 375 ? 360 : 900 });
+    await checkLayout();
+    if (width === 1440) await captureRecoveryNotice(page, '01-desktop-light');
+  }
+  await page.setViewportSize({ width: 320, height: 700 });
+  await captureRecoveryNotice(page, '03-narrow-mobile');
+  await page.setViewportSize({ width: 320, height: 360 });
+  const copy = notice.locator('.sp-alert__title, .sp-alert__text, button');
+  const originalCopy = await copy.allTextContents();
+  const replaceCopy = (strings: string[]) => copy.evaluateAll((elements, values) => {
+    elements.forEach((element, index) => { element.textContent = values[index]!; });
+  }, strings);
+  await replaceCopy([
+    'Vous vous êtes connecté à l’aide d’un code de récupération.',
+    'Remplacez votre application d’authentification ou générez de nouveaux codes de récupération dans les paramètres de sécurité.',
+    'Ouvrir les paramètres de sécurité',
+  ]);
+  await checkLayout();
+  if (checkRecoveryNoticeZoom) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const settings = await page.context().newPage();
+    await settings.goto('chrome://settings/appearance');
+    const setZoom = (factor: number) => settings.evaluate(zoom => {
+      const api = (globalThis as unknown as {
+        chrome: { settingsPrivate: { setDefaultZoom(zoom: number): void } };
+      }).chrome.settingsPrivate;
+      api.setDefaultZoom(zoom);
+    }, factor);
+    try {
+      for (const factor of [2, 4]) {
+        await setZoom(factor);
+        await page.bringToFront();
+        await expect.poll(() => page.evaluate(() => innerWidth)).toBe(1280 / factor);
+        await checkLayout();
+      }
+    } finally {
+      await setZoom(1);
+      await settings.close();
+    }
+  }
+  await replaceCopy(originalCopy);
+
+  // The checked-in dark palette is a brand reference. Apply it in the test
+  // context to verify the banner's token consumption without changing the app theme.
+  const tokensPath = join(import.meta.dirname, '../../../app/modules/web/themes/material-blue/tokens/tokens.json');
+  const { themes: { dark } } = JSON.parse(await readFile(tokensPath, 'utf8'));
+  const darkStyles = await page.addStyleTag({ content: `
+    .sp-app[data-theme] {
+      ${Object.entries(dark).map(([name, value]) => `--sp-${name.replaceAll('_', '-')}: ${value};`).join('\n')}
+      --sp-warning-bg: color-mix(in srgb, var(--sp-warning) 12%, var(--sp-background));
+    }
+  ` });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(notice.locator('.sp-alert')).toHaveCSS('color', 'rgb(245, 247, 252)');
+  await expect(notice.locator('.sp-alert')).toHaveCSS('border-left-color', 'rgb(255, 210, 122)');
+  await expect(action).toHaveCSS('color', 'rgb(245, 247, 252)');
+  await expect(action).toHaveCSS('background-color', 'rgb(28, 41, 64)');
+  await checkLayout();
+  await checkContrast();
+  await captureRecoveryNotice(page, '02-desktop-dark-token-preview');
+  await darkStyles.evaluate(style => style.parentNode?.removeChild(style));
+  await page.setViewportSize(viewport);
+  await action.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(action).toBeFocused();
+  await expect(action).toHaveCSS('outline-style', 'solid');
+  await expect(action).toHaveCSS('background-color', 'rgb(232, 234, 246)');
+  await checkContrast();
+  await captureRecoveryNotice(page, '04-keyboard-focus');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+  await expect(notice).toBeVisible();
+  await captureRecoveryNotice(page, '05-security-preferences');
+  await page.getByRole('button', { name: 'sysPass home', exact: true }).click();
+  await expect(page.locator('#frmSearch')).toBeVisible();
+  await expect(notice).toBeVisible();
+  await action.click();
+  await expect(page.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+}
+
 if (provider === 'browser') {
   test.use({ httpCredentials: { username: ADMIN_CREDENTIALS.login, password: ADMIN_CREDENTIALS.password } });
 }
@@ -1635,7 +1786,7 @@ test('regeneration verifies a fresh authenticator code in the active Security ta
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 });
 
-test('challenge, recovery-code sign-in, and reset re-enrollment protect Web access', async ({ page, browser, baseURL }) => {
+test('challenge, recovery-code sign-in, and reset re-enrollment protect Web access', async ({ page, browser, playwright, baseURL }) => {
   test.skip(process.env.SP_UI_DISABLE_CHECK === '1' || process.env.SP_UI_SELF_INLINE_DISABLE_CHECK === '1'
     || process.env.SP_UI_ADMIN_DISABLE_CHECK === '1' || process.env.SP_UI_LDAP_INLINE_DISABLE_CHECK === '1'
     || process.env.SP_UI_REPLAY_DISABLE_CHECK === '1' || process.env.SP_UI_STALE_DISABLE_CHECK === '1'
@@ -1691,6 +1842,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
   await page.locator('input[name="verificationCode"]').fill(code);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL(/r=index$/);
+  await expect(shellRecoveryNotice(page)).toHaveCount(0);
   const after = await page.context().cookies();
   expect(after.find(cookie => cookie.name === 'PHPSESSID')?.value !== oldSession!.value, 'Session ID should rotate').toBe(true);
   const completion = after.find(cookie => cookie.name === '__Secure-PHPSESSID-completion');
@@ -1946,7 +2098,13 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     baseURL,
     ...(provider === 'browser' ? { httpCredentials: { username: credential.login, password: credential.password } } : {}),
   });
-  const recoveryContext = await newContext(ADMIN_CREDENTIALS);
+  const recoveryContext = checkRecoveryNoticeZoom
+    ? await playwright.chromium.launchPersistentContext('', {
+      baseURL,
+      channel: 'chromium',
+      ...(provider === 'browser' ? { httpCredentials: { username: ADMIN_CREDENTIALS.login, password: ADMIN_CREDENTIALS.password } } : {}),
+    })
+    : await newContext(ADMIN_CREDENTIALS);
   const replayContext = await newContext(ADMIN_CREDENTIALS);
   const enrollmentContext = await newContext(DEMO_CREDENTIALS);
   const staleContext = await newContext(ADMIN_CREDENTIALS);
@@ -1975,15 +2133,16 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
       }
       await recoveryPage.goto('/index.php');
       await recoveryPage.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
-      await recoveryPage.getByRole('button', { name: 'Open Security' }).click();
-      await expect(recoveryPage.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
     } else {
       await submitRecoveryForm(recoveryPage, 'Sign in with a recovery code', { recoveryCode }, ADMIN_CREDENTIALS);
       await recoveryPage.waitForURL(/r=index$/);
-      await expect(recoveryPage.getByRole('status').filter({ hasText: 'You signed in with a recovery code' })).toBeVisible();
       await recoveryPage.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
-      await recoveryPage.getByRole('button', { name: 'Open Security' }).click();
-      await expect(recoveryPage.getByRole('tab', { name: 'Security' })).toHaveAttribute('aria-selected', 'true');
+    }
+    await expect(shellRecoveryNotice(recoveryPage)).toBeVisible();
+    await recoveryPage.reload();
+    await recoveryPage.waitForFunction("typeof sysPassApp !== 'undefined' && Object.isFrozen(sysPassApp)");
+    await verifyRecoveryNotice(recoveryPage);
+    if (provider !== 'local') {
       await expect(recoveryPage.locator('#content').getByText(/signed in with a recovery code/)).toBeVisible();
     }
     expect(await recoveryPage.evaluate(async () => (await (await fetch('/index.php?r=bootstrap/getEnvironment')).json()).data.loggedin)).toBe(true);
@@ -1997,6 +2156,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(recoveryPage.getByRole('button', { name: 'Regenerate recovery codes' })).toBeVisible();
     if (regeneratedContext) {
       await submitRecoveryForm(recoveryPage, 'Regenerate recovery codes');
+      await expect(shellRecoveryNotice(recoveryPage)).toBeHidden();
       const codes = recoveryPage.getByRole('region', { name: 'Recovery codes', exact: true });
       await expect(codes.locator('li code')).toHaveCount(10);
       const newCode = await codes.locator('li code').first().textContent();
@@ -2060,6 +2220,7 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
       totpCode: validCode === '000000' ? '000001' : '000000',
     });
     await expect(security.getByRole('alert')).toContainText('Enter a new code and try again');
+    await expect(shellRecoveryNotice(recoveryPage)).toBeVisible();
     await expect(security.getByRole('alert')).toBeFocused();
     await expect(code).toHaveValue('');
     await expect(qr).toBeVisible();
@@ -2088,6 +2249,8 @@ test('challenge, recovery-code sign-in, and reset re-enrollment protect Web acce
     await expect(security.locator('img[alt="Authenticator setup QR code"]')).not.toHaveAttribute('src', /.+/);
     await security.getByRole('button', { name: 'Done' }).click();
     await expect(security.locator('li code')).toHaveCount(0);
+    await expect(shellRecoveryNotice(recoveryPage)).toBeHidden();
+    await captureRecoveryNotice(recoveryPage, '06-after-remediation');
     if (provider === 'local') {
       await submitRecoveryForm(stalePage, 'Sign in', { verificationCode: authenticatorCode(replacementSeed) });
       await expect(stalePage.getByRole('alert')).toBeVisible();

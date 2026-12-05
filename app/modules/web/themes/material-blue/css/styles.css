@@ -742,14 +742,60 @@ body.userpassreset footer a:visited {
   width: 50px;
   opacity: 0.75;
 }
-#container #content {
+#container #content,
+#container .sp-recovery-notice {
   width: 95%;
+}
+#container #content {
   margin: 2em auto 8em auto;
 }
 #container #content.public-link {
   width: 70%;
   min-height: 0;
   margin: 5em auto;
+}
+
+.sp-recovery-notice {
+  margin: var(--sp-space-4) auto 0;
+}
+.sp-recovery-notice .sp-alert__icon {
+  align-self: flex-start;
+  margin-block-start: var(--sp-space-1);
+}
+.sp-recovery-notice .sp-alert__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-space-2) var(--sp-space-4);
+}
+.sp-recovery-notice__message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sp-recovery-notice .mdl-button.sp-recovery-notice__action {
+  height: auto;
+  min-height: 36px;
+  max-width: 100%;
+  padding-block: var(--sp-space-1);
+  border: 1px solid var(--sp-accent);
+  font: 500 14px/1.5 var(--sp-font-sans);
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sp-recovery-notice .mdl-button.sp-recovery-notice__action:active {
+  background-color: var(--sp-surface-alt) !important;
+}
+.sp-recovery-notice .mdl-button.sp-recovery-notice__action:focus-visible {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 3px;
+}
+.sp-recovery-notice__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 #content tr.header td, #box-popup tr.header td {
@@ -4096,7 +4142,9 @@ body.upgrade #wrap > footer #project {
   border-color: var(--sp-error);
   background-color: var(--sp-error-bg);
 }
-#actions.sp-flow-page .sp-alert {
+
+#actions.sp-flow-page .sp-alert,
+.sp-recovery-notice .sp-alert {
   display: flex;
   align-items: flex-start;
   gap: var(--sp-space-3);
@@ -4111,58 +4159,76 @@ body.upgrade #wrap > footer #project {
   color: var(--sp-text);
   background-color: var(--sp-surface);
 }
-#actions.sp-flow-page .sp-alert[hidden] {
+#actions.sp-flow-page .sp-alert[hidden],
+.sp-recovery-notice .sp-alert[hidden] {
   display: none !important;
 }
-#actions.sp-flow-page .sp-alert--info {
+#actions.sp-flow-page .sp-alert--info,
+.sp-recovery-notice .sp-alert--info {
   background-color: var(--sp-info-bg);
   border-color: var(--sp-info);
 }
-#actions.sp-flow-page .sp-alert--info .sp-alert__icon {
+#actions.sp-flow-page .sp-alert--info .sp-alert__icon,
+.sp-recovery-notice .sp-alert--info .sp-alert__icon {
   color: var(--sp-info);
 }
-#actions.sp-flow-page .sp-alert--warning {
+#actions.sp-flow-page .sp-alert--warning,
+.sp-recovery-notice .sp-alert--warning {
   background-color: var(--sp-warning-bg);
   border-color: var(--sp-warning);
 }
-#actions.sp-flow-page .sp-alert--warning .sp-alert__icon {
+#actions.sp-flow-page .sp-alert--warning .sp-alert__icon,
+.sp-recovery-notice .sp-alert--warning .sp-alert__icon {
   color: var(--sp-warning);
 }
-#actions.sp-flow-page .sp-alert--error, #actions.sp-flow-page .sp-alert.msg-critical {
+#actions.sp-flow-page .sp-alert--error, #actions.sp-flow-page .sp-alert.msg-critical,
+.sp-recovery-notice .sp-alert--error,
+.sp-recovery-notice .sp-alert.msg-critical {
   background-color: var(--sp-error-bg);
   border-color: var(--sp-error);
 }
-#actions.sp-flow-page .sp-alert--error .sp-alert__icon, #actions.sp-flow-page .sp-alert.msg-critical .sp-alert__icon {
+#actions.sp-flow-page .sp-alert--error .sp-alert__icon, #actions.sp-flow-page .sp-alert.msg-critical .sp-alert__icon,
+.sp-recovery-notice .sp-alert--error .sp-alert__icon,
+.sp-recovery-notice .sp-alert.msg-critical .sp-alert__icon {
   color: var(--sp-error);
 }
-#actions.sp-flow-page .sp-alert--success, #actions.sp-flow-page .sp-alert.msg-ok {
+#actions.sp-flow-page .sp-alert--success, #actions.sp-flow-page .sp-alert.msg-ok,
+.sp-recovery-notice .sp-alert--success,
+.sp-recovery-notice .sp-alert.msg-ok {
   background-color: var(--sp-success-bg);
   border-color: var(--sp-success);
 }
-#actions.sp-flow-page .sp-alert--success .sp-alert__icon, #actions.sp-flow-page .sp-alert.msg-ok .sp-alert__icon {
+#actions.sp-flow-page .sp-alert--success .sp-alert__icon, #actions.sp-flow-page .sp-alert.msg-ok .sp-alert__icon,
+.sp-recovery-notice .sp-alert--success .sp-alert__icon,
+.sp-recovery-notice .sp-alert.msg-ok .sp-alert__icon {
   color: var(--sp-success);
 }
-#actions.sp-flow-page .sp-alert .sp-alert__icon {
+#actions.sp-flow-page .sp-alert .sp-alert__icon,
+.sp-recovery-notice .sp-alert .sp-alert__icon {
   flex: 0 0 auto;
   font-size: 20px;
   line-height: 1.3;
   cursor: default;
 }
-#actions.sp-flow-page .sp-alert .sp-alert__body {
+#actions.sp-flow-page .sp-alert .sp-alert__body,
+.sp-recovery-notice .sp-alert .sp-alert__body {
   flex: 1 1 auto;
   min-width: 0;
 }
-#actions.sp-flow-page .sp-alert .sp-alert__title {
+#actions.sp-flow-page .sp-alert .sp-alert__title,
+.sp-recovery-notice .sp-alert .sp-alert__title {
   display: block;
   margin: 0;
   font-weight: 600;
   color: var(--sp-text);
 }
-#actions.sp-flow-page .sp-alert .sp-alert__text {
+#actions.sp-flow-page .sp-alert .sp-alert__text,
+.sp-recovery-notice .sp-alert .sp-alert__text {
   margin: var(--sp-space-1) 0 0;
   color: var(--sp-text);
   font-size: 14px;
 }
+
 #actions.sp-flow-page form {
   width: 100%;
   margin: 0;

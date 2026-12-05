@@ -8091,3 +8091,15 @@ msgstr "Introduce tu contraseña de sysPass o LDAP y un código vigente del aute
 #: app/modules/web/themes/material-blue/views/usersettings/security.inc
 msgid "Verify recovery-code regeneration"
 msgstr "Verificar la regeneración de los códigos de recuperación"
+
+#: app/modules/web/themes/material-blue/views/usersettings/recovery-notice.inc
+msgid "You signed in using a recovery code."
+msgstr "Has iniciado sesión con un código de recuperación."
+
+#: app/modules/web/themes/material-blue/views/usersettings/recovery-notice.inc
+msgid "Replace your authenticator or regenerate your recovery codes in Security."
+msgstr "Sustituye tu autenticador o genera nuevos códigos de recuperación en Seguridad."
+
+#: app/modules/web/themes/material-blue/views/usersettings/recovery-notice.inc
+msgid "Open Security"
+msgstr "Abrir Seguridad"

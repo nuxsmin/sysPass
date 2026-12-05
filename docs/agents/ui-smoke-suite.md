@@ -97,6 +97,13 @@ selection separately. The LDAP selection also needs the pinned
 `osixia/openldap:1.5.0` image and creates a disposable synthetic directory on
 the run-owned network. The runner removes it with the other run resources.
 
+Set `SP_UI_RECOVERY_NOTICE_SCREENSHOTS` to an absolute output directory outside
+the checkout to capture the recovery sign-in banner, its Security action and
+the view after remediation. The dark preview applies the reference brand
+tokens in the browser test. The shipped application shell uses the light theme.
+Set `SP_UI_RECOVERY_NOTICE_ZOOM=1` to check reflow at 200% and 400% browser zoom
+with longer sample translations.
+
 AI sessions source `.ai-cli/env.sh` and run the same command through
 `.ai-cli/bin/ai-run --timeout 900 --`, following the Docker approval rules below.
 

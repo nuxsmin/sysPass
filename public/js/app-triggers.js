@@ -1136,6 +1136,17 @@ sysPass.Triggers = function (log) {
         main: function ($obj) {
             log.info("views:main");
 
+            const recoveryMessage = document.querySelector("[data-totp-recovery-message]");
+            if (recoveryMessage) {
+                const status = recoveryMessage.closest("[data-totp-recovery-notice]").querySelector("[role='status']");
+                // Let the empty live region render before announcing the server-rendered guidance.
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    if (status.isConnected && !status.closest("[hidden]") && !status.textContent) {
+                        status.textContent = recoveryMessage.innerText;
+                    }
+                }));
+            }
+
             if (!clipboard.isSupported()) {
                 sysPassApp.msg.info(sysPassApp.config.LANG[65]);
             }
