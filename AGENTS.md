@@ -51,6 +51,9 @@ This worktree has no repository-specific agent personas in `.kilo/agent/`. Avail
 
 One contributor or agent may perform several responsibilities. Skills provide reusable workflows for these activities; they are not runtime dependencies. Delegation does not expand the user's authorization or remove human approval requirements.
 
+For Codex model selection, delegation or validation-driven escalation, follow
+the [Codex routing guide](docs/agents/codex-routing.md).
+
 ### Issues and Handoffs
 
 GitHub Issues are the source of truth for issues and specs. Read the relevant issue and acceptance criteria before implementation; include scope, affected files, decisions, blockers and verification results in handoffs.

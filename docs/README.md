@@ -9,6 +9,7 @@ also contain migration targets that require source verification.
 | Area | Guidance |
 | --- | --- |
 | Contribution | [Contributor guide](../CONTRIBUTING.md), [agent responsibilities](../AGENTS.md), [commits](agents/commits.md) |
+| Agent tooling | [Codex routing](agents/codex-routing.md), [AI command kit](../.ai-cli/README.md) |
 | Architecture | [Vocabulary](../CONTEXT.md), [domain documentation](agents/domain.md), [ADRs](adr/) |
 | Verification | [Testing](agents/testing.md), [environment](agents/testing-environment.md), [linting](agents/linting.md) |
 | Browser tests | [Smoke suite](agents/ui-smoke-suite.md), [workflow observations](agents/ui-workflow-tests.md), [harness](../tests/ui/README.md) |

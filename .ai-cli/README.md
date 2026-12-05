@@ -151,6 +151,12 @@ The build uses the network (`--pull`); the package set includes
 .ai-cli/session-hooks/post-session.sh   # diff snapshot, runs at end
 ```
 
+## 7. Codex routing
+
+Use the [Codex routing guide](../docs/agents/codex-routing.md) for role
+selection, global router usage and dry-run verification. Live routing and validator
+execution follow the command approval rules below.
+
 ## Rules
 
 1. `gh` === host `/usr/bin/gh`, invoked only as `$GH_BIN` (`$AI_CLI_ROOT/bin/gh` wrapper — execs host gh via host-spawn inside Flatpak). No bare `gh`, no PATH lookup, no alias.
