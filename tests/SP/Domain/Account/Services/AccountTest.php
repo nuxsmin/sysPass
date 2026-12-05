@@ -1079,9 +1079,16 @@ class AccountTest extends UnitaryTestCase
                             ->with('masterPwd')->willReturn($password);
 
         $accountDataGenerator = AccountDataGenerator::factory();
-        $account = $accountDataGenerator->buildAccount();
-
-        $accountHistoryDto = $accountDataGenerator->buildAccountHistoryDto();
+        $account = $accountDataGenerator->buildAccount()->mutate([
+            'id' => 100,
+            'clientId' => 10,
+            'categoryId' => 20,
+        ]);
+        $accountHistoryDto = $accountDataGenerator->buildAccountHistoryDto()->mutate([
+            'accountId' => 100,
+            'clientId' => 11,
+            'categoryId' => 21,
+        ]);
 
         $this->accountRepository->expects(self::once())->method('getById')
             ->with($accountHistoryDto->accountId)->willReturn(new QueryResult([$account]));
