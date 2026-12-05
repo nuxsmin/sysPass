@@ -46,9 +46,11 @@ use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
+use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\CustomField\Models\CustomFieldDefinition;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\CustomField\Ports\CustomFieldDefinitionService;
+use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Tag\Models\Tag;
@@ -155,6 +157,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
             $tagRepository = $this->createMock(TagRepository::class);
             $tagRepository->expects(self::never())->method('update');
+            $tagRepository->expects(self::never())->method('create');
 
             $presetService = $this->createMock(ItemPresetService::class);
             $presetService->expects(self::never())->method('delete');
@@ -239,28 +242,34 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    #[DataProvider('tagEditResponseCases')]
-    public function tagEditEnforcesTokenPermissionAndValidation(
+    #[DataProvider('tagWriteResponseCases')]
+    public function tagWriteEnforcesTokenPermissionAndValidation(
+        string $route,
+        string $operation,
         bool $manageTags,
         ?string $token,
         int $code,
         string $status,
         string $description,
         string $name = 'Synthetic Tag',
-        int|DuplicatedItemException|null $updateOutcome = null
+        int|SPException|null $writeOutcome = null,
+        ?string $data = null
     ): void {
         $this->sessionProfile = (new ProfileData())->setMgmTags($manageTags);
         $repository = $this->createMock(TagRepository::class);
-        if ($updateOutcome === null) {
-            $repository->expects(self::never())->method('update');
+        if ($writeOutcome === null) {
+            $repository->expects(self::never())->method($operation);
         } else {
-            $update = $repository->expects(self::once())->method('update')->with(self::callback(
-                static fn(Tag $tag): bool => $tag->getId() === 1 && $tag->getName() === $name
+            $tagId = $operation === 'update' ? 1 : 0;
+            $write = $repository->expects(self::once())->method($operation)->with(self::callback(
+                static fn(Tag $tag): bool => $tag->getId() === $tagId && $tag->getName() === $name
             ));
-            if ($updateOutcome instanceof DuplicatedItemException) {
-                $update->willThrowException($updateOutcome);
+            if ($writeOutcome instanceof SPException) {
+                $write->willThrowException($writeOutcome);
+            } elseif ($operation === 'create') {
+                $write->willReturn(new QueryResult(affectedNumRows: 1, lastId: $writeOutcome));
             } else {
-                $update->willReturn($updateOutcome);
+                $write->willReturn($writeOutcome);
             }
         }
 
@@ -270,7 +279,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         }
         $result = $this->dispatchWeb(
             'post',
-            'tag/saveEdit/1',
+            $route,
             ['name' => $name],
             [TagRepository::class => $repository],
             $server,
@@ -278,24 +287,41 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         );
         self::assertSame($code, $result['code']);
         self::assertSame(
-            ['status' => $status, 'description' => $description, 'data' => null],
+            ['status' => $status, 'description' => $description, 'data' => $data],
             json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
         );
     }
 
-    public static function tagEditResponseCases(): array
+    public static function tagWriteResponseCases(): array
     {
-        return [
-            'missing token' => [true, null, 500, 'ERROR', 'Invalid request token'],
-            'invalid token' => [true, 'v2.synthetic-invalid-token', 500, 'ERROR', 'Invalid request token'],
-            'unprivileged user' => [false, self::TAG_WRITE_CSRF, 200, 'ERROR', "You don't have permission to do this operation"],
-            'tag manager' => [true, self::TAG_WRITE_CSRF, 200, 'OK', 'Tag updated', 'Synthetic Tag', 1],
-            'missing name' => [true, self::TAG_WRITE_CSRF, 200, 'ERROR', 'A tag name is needed', ''],
-            'duplicate name' => [
-                true, self::TAG_WRITE_CSRF, 200, 'ERROR', 'Duplicated tag', 'Existing Tag',
+        $cases = [];
+        foreach ([
+            'tag/saveEdit/1' => ['update', 'Tag updated', 1],
+            'tag/saveCreate' => ['create', 'Tag added', 100],
+        ] as $route => [$operation, $success, $writeOutcome]) {
+            $cases[$route . ' missing token'] = [$route, $operation, true, null, 500, 'ERROR', 'Invalid request token'];
+            $cases[$route . ' invalid token'] = [
+                $route, $operation, true, 'v2.synthetic-invalid-token', 500, 'ERROR', 'Invalid request token',
+            ];
+            $cases[$route . ' unprivileged user'] = [
+                $route, $operation, false, self::TAG_WRITE_CSRF, 200, 'ERROR', "You don't have permission to do this operation",
+            ];
+            $cases[$route . ' tag manager'] = [
+                $route, $operation, true, self::TAG_WRITE_CSRF, 200, 'OK', $success, 'Synthetic Tag', $writeOutcome,
+            ];
+            $cases[$route . ' missing name'] = [
+                $route, $operation, true, self::TAG_WRITE_CSRF, 200, 'ERROR', 'A tag name is needed', '',
+            ];
+            $cases[$route . ' duplicate name'] = [
+                $route, $operation, true, self::TAG_WRITE_CSRF, 200, 'ERROR', 'Duplicated tag', 'Existing Tag',
                 new DuplicatedItemException('Duplicated tag'),
-            ],
+            ];
+        }
+        $cases['tag/saveCreate normalized hash collision'] = [
+            'tag/saveCreate', 'create', true, self::TAG_WRITE_CSRF, 200, 'ERROR', 'Integrity constraint', 'Existing.Tag',
+            ConstraintException::error('Integrity constraint', 'Synthetic duplicate hash'), 'Synthetic duplicate hash',
         ];
+        return $cases;
     }
 
     #[Test]

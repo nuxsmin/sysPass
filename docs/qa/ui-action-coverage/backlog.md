@@ -835,19 +835,6 @@ Assert the response contract and action-specific observable result. A real Maria
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-TAG-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for tag/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal POST request reaches tag/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 234) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVECREATE, UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE
-- Traceability — REQ-ACT-POST-TAG-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-TAG-SAVECREATE-REJECTION-PHP-HTTP, REQ-ACT-POST-TAG-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-TAG-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-TAG-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-TAG-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Tag/TagTest.php
-- Blockers — —
-- Acceptance — Literal POST request reaches tag/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 234) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_http / administration/shell
 
 ### TASK-ACT-GET-USER-EDITPASS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for user/editPass
