@@ -34,6 +34,7 @@ use Psr\Container\ContainerInterface;
 use SP\Core\Acl\Acl;
 use SP\Core\Bootstrap\Path;
 use SP\Domain\Category\Models\Category;
+use SP\Domain\Category\Ports\CategoryRepository;
 use SP\Domain\Category\Ports\CategoryService;
 use SP\Domain\Client\Models\Client;
 use SP\Domain\Client\Ports\ClientService;
@@ -305,6 +306,28 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertCount(1, $popup->filterXPath('.//button[@form="frmCategories" and (not(@type) or @type="submit")]'));
 
         return $form;
+    }
+
+    #[Test]
+    public function categoryEditReturnsCategoryNotFoundForMissingCategory(): void
+    {
+        $id = 900001;
+        $repository = $this->createMock(CategoryRepository::class);
+        $repository->expects(self::once())->method('getById')->with($id)->willReturn(new QueryResult([]));
+
+        $response = $this->dispatchWeb(
+            'get',
+            'category/edit/' . $id,
+            overrides: [CategoryRepository::class => $repository],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(500, $response['code']);
+        self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Category not found', 'data' => null],
+            json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
     }
 
     public static function categoryCreateRejectionCases(): array

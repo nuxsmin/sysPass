@@ -16766,9 +16766,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CATEGORY-EDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized GET category/edit/{id} for a missing category receives HTTP 500 and a JSON ERROR envelope with description Category not found and null data.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "Category service getById raises NoSuchItemException for an empty repository result. Web Bootstrap maps this exception through its shared SPException handler. HTTP 500 characterizes the current response for this path."
     },
     {
       "id": "SCN-ACT-GET-CATEGORY-EDIT-AUTHORIZATION",
@@ -33381,18 +33381,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-EDIT-MISSING-CATEGORY-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP-4",
+        "EV-CATEGORY-EDIT-MISSING-CATEGORY-HTTP-REVIEWED",
+        "EV-CATEGORY-EDIT-MISSING-CATEGORY-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8cd768c09a64fa16a07d26a8fcb3a087121e7a9b"
     },
     {
       "id": "REQ-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP",
@@ -64675,6 +64678,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-CATEGORY-EDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-CATEGORY-EDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-EDIT-MISSING-CATEGORY-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 312
+      },
+      "case": "categoryEditReturnsCategoryNotFoundForMissingCategory",
+      "layer": "php_http",
+      "assertions": "An authorized GET category/edit/900001 performs one category lookup for ID 900001. An empty repository result flows through the actual category service and Web exception handler. The routed response is HTTP 500, application/json with UTF-8, and exactly the Category not found ERROR envelope with null data.",
+      "mocking": "Synthetic authorized session and repository returning no category rows. The Web bootstrap, ACL, and category service are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -133709,6 +133729,38 @@
       "run_id": "RUN-CATEGORY-EDIT-SUCCESS-HTTP",
       "detail": "The authorized Edit Category case passed in the eight-case Create and Edit GET selection, with 39 assertions across the selection.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-EDIT-MISSING-CATEGORY-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "8cd768c09a64fa16a07d26a8fcb3a087121e7a9b",
+      "test_id": "TEST-CATEGORY-EDIT-MISSING-CATEGORY-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 312
+      },
+      "run_id": null,
+      "detail": "An authorized GET category/edit/900001 performs one category lookup for ID 900001. An empty repository result flows through the actual category service and Web exception handler. The routed response is HTTP 500, application/json with UTF-8, and exactly the Category not found ERROR envelope with null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-EDIT-MISSING-CATEGORY-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "8cd768c09a64fa16a07d26a8fcb3a087121e7a9b",
+      "test_id": "TEST-CATEGORY-EDIT-MISSING-CATEGORY-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 312
+      },
+      "run_id": "RUN-CATEGORY-EDIT-MISSING-CATEGORY-HTTP",
+      "detail": "The exact routed missing-category case passed with five assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -134959,16 +135011,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "No non-authorization validation or business rejection is defined for this form-opening GET. After the session and CATEGORY_CREATE checks, the action takes no form input or category ID, builds an empty Category, and loads custom-field metadata for rendering. Shared HTTP 500 exception handling applies to infrastructure failures. A concrete non-authorization rejection and expected response would be needed for this requirement.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CATEGORY-EDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
     },
@@ -148182,6 +148224,36 @@
       "artifact": null,
       "commit": "c3df01e270a9f798ff93de6738ed6a0dff1bf86d",
       "notes": "74 tests and 512 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-EDIT-MISSING-CATEGORY-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter categoryEditReturnsCategoryNotFoundForMissingCategory tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "8cd768c09a64fa16a07d26a8fcb3a087121e7a9b",
+      "notes": "1 test(s) and 5 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper."
+    },
+    {
+      "id": "RUN-CATEGORY-EDIT-MISSING-CATEGORY-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php tests/SP/Domain/Category/Services/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 87,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "8cd768c09a64fa16a07d26a8fcb3a087121e7a9b",
+      "notes": "87 test(s) and 552 assertions passed at the recorded HEAD with the working-tree test change using the ephemeral PHP wrapper. PHPUnit reported 12 notices."
     }
   ],
   "unmapped_routes": [
