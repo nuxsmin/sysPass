@@ -13128,60 +13128,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-ACCOUNT-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Csrf rejection for account/saveCreate",
-    "description": "A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ACC-CREATE-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ACCOUNT-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-4",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-5",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-6",
-      "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-7"
-    ],
-    "missing": "A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "accounts",
-    "production_files": [
-      "app/modules/web/Controllers/Account/SaveCreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-ACCOUNTFAVORITE-MARK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for accountFavorite/mark",

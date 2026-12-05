@@ -3249,19 +3249,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ACCOUNT-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Csrf rejection for account/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ACC-CREATE-SAVE-B-ACCOUNT-SAVECREATE
-- Traceability — REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP, GAP-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Account/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-ACCOUNTFAVORITE-MARK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for accountFavorite/mark
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

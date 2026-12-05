@@ -32,6 +32,7 @@ use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use SP\Core\Acl\Acl;
+use SP\Core\Crypt\Csrf;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Ports\AccountAclService;
 use SP\Domain\Common\Adapters\Serde;
@@ -43,6 +44,7 @@ use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\Crypt;
+use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Core\Crypt\Vault;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
@@ -349,6 +351,59 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertGreaterThan(0, $itemId);
         self::assertSame(1, (int)$this->fetchValue('SELECT userId FROM Account WHERE id = ' . $itemId));
         self::assertSame(1, (int)$this->fetchValue('SELECT userGroupId FROM Account WHERE id = ' . $itemId));
+    }
+
+    #[Test]
+    #[InjectCrypt]
+    public function saveCreateRejectsMissingOrInvalidCsrfWithoutCreatingAccount(): void
+    {
+        $token = 'v2.synthetic-create-token';
+        $context = self::createConfiguredStub(SessionContext::class, [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto(),
+            'getUserProfile' => $this->getUserProfile(),
+            'getCSRF' => $token,
+        ]);
+        $definitions = [
+            Context::class => $context,
+            CsrfHandler::class => autowire(Csrf::class),
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+        ];
+        $fields = [
+            'name' => 'Synthetic CSRF Create',
+            'login' => 'synthetic-csrf-create',
+            'client_id' => '1',
+            'category_id' => '1',
+            'password' => 'synthetic-only',
+            'password_repeat' => 'synthetic-only',
+        ];
+        $headers = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $route = 'account/saveCreate';
+        $before = $this->accountStateDigest();
+
+        foreach ([
+            'missing header' => [],
+            'mismatched token' => ['HTTP_X_CSRF' => 'v2.synthetic-other-token'],
+        ] as $case => $csrfHeader) {
+            $result = $this->dispatch('post', $route, [], $fields, $definitions, $headers + $csrfHeader);
+
+            self::assertSame(500, $result['code'], $case);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null],
+                $this->decodeJson($result['body']),
+                $case
+            );
+            self::assertSame($before, $this->accountStateDigest(), $case);
+        }
+
+        $allowed = $this->dispatch('post', $route, [], $fields, $definitions, $headers + ['HTTP_X_CSRF' => $token]);
+        self::assertSame(200, $allowed['code']);
+        $json = $this->assertJsonOk($allowed, 'Account created');
+        $id = $json['data']['itemId'];
+        self::assertIsInt($id);
+        self::assertGreaterThan(0, $id);
+        self::assertSame($fields['login'], $this->fetchValue('SELECT login FROM Account WHERE id = ' . $id));
     }
 
     #[Test]

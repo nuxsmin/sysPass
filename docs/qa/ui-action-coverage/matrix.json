@@ -27197,7 +27197,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ACCOUNT-SAVECREATE",
       "category": "csrf_rejection",
-      "expected_outcome": "Invalid request token is rejected before controller dispatch.",
+      "expected_outcome": "With a completed session and active CSRF token, a missing or mismatched X-CSRF header yields HTTP 500 with JSON ERROR, description Invalid request token and null data. The Web initializer rejects the POST before account creation. The same payload with the matching token succeeds.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -52469,9 +52469,11 @@
       "layer": "php_http",
       "assertion": "Exercise the HTTP initializer with an active CSRF context and assert application rejection before account persistence.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEREJECTSMISSINGORINVALIDCSRFWITHOUTCREATINGACCOUNT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-2",
@@ -52479,11 +52481,12 @@
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-4",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-5",
         "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-6",
-        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-7"
+        "EV-AUDIT-REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP-7",
+        "EV-ACCOUNT-CREATE-CSRF-HTTP-ASSERTIONS",
+        "EV-ACCOUNT-CREATE-CSRF-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "748ebfb0117214a947049711682cb6c5f60d366c"
     },
     {
       "id": "REQ-UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-UPLOAD-SIMULATED-ERROR-BROWSER-WIRING",
@@ -63263,6 +63266,23 @@
         "line": 1157
       },
       "assertions": "The POST with an inaccessible private parent returns the exact HTTP 403 ERROR envelope with the permission description and administrator hint. A DB read confirms the denied child is absent. A permitted parent link still succeeds."
+    },
+    {
+      "id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEREJECTSMISSINGORINVALIDCSRFWITHOUTCREATINGACCOUNT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 358
+      },
+      "case": "saveCreateRejectsMissingOrInvalidCsrfWithoutCreatingAccount",
+      "layer": "php_http",
+      "assertions": "Dispatches the same valid POST payload through the real Web initializer and CSRF handler with an active session token. Both missing and mismatched headers return HTTP 500 and the exact Invalid request token ERROR envelope with null data. An independent database digest is identical after each rejection. The matching header returns HTTP 200 OK, and an independent Account query confirms the synthetic login at the returned ID.",
+      "mocking": "Synthetic completed session, real CSRF and action ACL implementations, and a disposable MariaDB fixture.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Focused PHPUnit modules integration with MariaDB 10.3",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
+      ]
     }
   ],
   "evidence": [
@@ -127709,6 +127729,42 @@
       "case_titles": [
         "linkedParentEnforcesAuthorizationInheritanceValidationAndRevokesPublicLinks"
       ]
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-CSRF-HTTP-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "748ebfb0117214a947049711682cb6c5f60d366c",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEREJECTSMISSINGORINVALIDCSRFWITHOUTCREATINGACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 358
+      },
+      "detail": "Dispatches the same valid POST payload through the real Web initializer and CSRF handler with an active session token. Both missing and mismatched headers return HTTP 500 and the exact Invalid request token ERROR envelope with null data. An independent database digest is identical after each rejection. The matching header returns HTTP 200 OK, and an independent Account query confirms the synthetic login at the returned ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ACCOUNT-CREATE-CSRF-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "748ebfb0117214a947049711682cb6c5f60d366c",
+      "test_id": "TEST-ACCOUNTDBINTEGRATIONTEST-PHP-SAVECREATEREJECTSMISSINGORINVALIDCSRFWITHOUTCREATINGACCOUNT",
+      "requirement_ids": [
+        "REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-CREATE-CSRF-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+        "line": 358
+      },
+      "detail": "The focused PHPUnit run passed the cited case with both token rejections and the matching-token control.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCreateRejectsMissingOrInvalidCsrfWithoutCreatingAccount"
+      ]
     }
   ],
   "gaps": [
@@ -135541,16 +135597,6 @@
       "description": "Clarify and assert the error contract when upload is missing, including user-visible feedback.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ACCOUNT-SAVECREATE-CSRF-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "A unit test checks the token policy. No reviewed Web test sets up the active CSRF branch, rejects the routed account create and independently verifies preservation.",
-      "blocking_ids": [],
-      "security": false
     }
   ],
   "blockers": [
@@ -141786,6 +141832,36 @@
       "notes": "The complete Account controller stub suite passed with 301 assertions and 73 PHPUnit notices.",
       "artifact": null,
       "commit": "91b6a6c405de404c0101067214ef6842ca9afe1a"
+    },
+    {
+      "id": "RUN-ACCOUNT-CREATE-CSRF-HTTP-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '::(saveCreate|saveEditPassRejectsMissingSessionAuthorizationOrRequestToken)' tests/SP/Modules/Web/Controllers/Account/AccountDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Six routed cases passed on disposable MariaDB 10.3 with 99 assertions and 6 PHPUnit notices. The new create CSRF case, four create regressions, and the edit-password CSRF boundary case passed. The test container was removed.",
+      "artifact": null,
+      "commit": "748ebfb0117214a947049711682cb6c5f60d366c"
+    },
+    {
+      "id": "RUN-ACCOUNT-CREATE-CSRF-POLICY-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Core/Crypt/CsrfTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The existing CSRF policy unit suite passed with 81 assertions and 13 PHPUnit notices. These tests exercise the shared token policy.",
+      "artifact": null,
+      "commit": "748ebfb0117214a947049711682cb6c5f60d366c"
     }
   ],
   "unmapped_routes": [
