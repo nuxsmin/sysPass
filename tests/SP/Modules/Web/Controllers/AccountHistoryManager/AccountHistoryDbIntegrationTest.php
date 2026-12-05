@@ -506,6 +506,26 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
             ->setAccViewHistory(true);
         $mgrUser = $this->seedUser($pdo, 'hist_search_mgr', 5, $mgrProfile);
         $otherUser = $this->seedUser($pdo, 'hist_search_other', 6, $mgrProfile);
+        $route = 'accountHistoryManager/search';
+
+        foreach ([false, true] as $loggedIn) {
+            $noSession = $this->dispatch(
+                'get',
+                $route,
+                ['isAjax' => '1'],
+                [],
+                [Context::class => $this->buildSessionContext($mgrUser, $mgrProfile, $loggedIn, false)],
+                ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest']
+            );
+            self::assertSame(200, $noSession['code']);
+            self::assertSame(
+                ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
+                $this->decodeJson($noSession['body'])
+            );
+        }
+
+        $denied = $this->dispatchAsUser('get', $route, $mgrUser, new ProfileData(), ['isAjax' => '1']);
+        $this->assertHistoryActionResponse($denied, 200, 'ERROR', self::DENIED_OP);
 
         // Live private account owned by otherUser (even with non-private snapshot): hidden
         $liveOtherPriv = $this->seedAccount($pdo, 'Live Priv Target', $otherUser->id, 6, null, 1, 0);
@@ -516,8 +536,8 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->seedAccountHistory($pdo, null, $liveOwn, 'VISIBLE_LIVE_OWN_HIST', $mgrUser->id, 5, 'p', 1, 0);
 
         // Deleted account with valid single isDeleted=1 snapshot owned by mgrUser: visible (both isModify & isDeleted rows)
-        $this->seedAccountHistory($pdo, null, 9201, 'VISIBLE_DEL_MOD_HIST', $mgrUser->id, 5, 'p', 1, 0, null, 1, 0);
-        $this->seedAccountHistory($pdo, null, 9201, 'VISIBLE_DEL_SNAP_HIST', $mgrUser->id, 5, 'p', 0, 1, null, 1, 0);
+        $olderId = $this->seedAccountHistory($pdo, null, 9201, 'VISIBLE_DEL_MOD_HIST', $mgrUser->id, 5, 'p', 1, 0, '2026-01-01 10:00:00', 1, 0);
+        $newerId = $this->seedAccountHistory($pdo, null, 9201, 'VISIBLE_DEL_SNAP_HIST', $mgrUser->id, 5, 'p', 0, 1, '2026-01-02 10:00:00', 1, 0);
 
         // Deleted account private to otherUser: hidden
         $this->seedAccountHistory($pdo, null, 9202, 'SECRET_DEL_OTHER_PRIV', $otherUser->id, 6, 'p', 0, 1, null, 1, 0);
@@ -529,7 +549,8 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         $this->seedAccountHistory($pdo, null, 9204, 'AMBIG_DEL_SNAP_1', $mgrUser->id, 5, 'p', 0, 1, null, 0, 0);
         $this->seedAccountHistory($pdo, null, 9204, 'AMBIG_DEL_SNAP_2', $mgrUser->id, 5, 'p', 0, 1, null, 0, 0);
 
-        $res = $this->dispatchAsUser('get', 'accountHistoryManager/search', $mgrUser, $mgrProfile);
+        $res = $this->dispatchAsUser('get', $route, $mgrUser, $mgrProfile);
+        self::assertSame(200, $res['code']);
         $json = $this->assertJsonOk($res);
         $html = (string)($json['data']['html'] ?? '');
 
@@ -544,11 +565,10 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
 
         // Search filter against Client name ('Google') must NOT bypass ACL via unparenthesized OR
         $clientSearchRes = $this->dispatchAsUser(
-            'post',
-            'accountHistoryManager/search',
+            'get',
+            $route,
             $mgrUser,
             $mgrProfile,
-            [],
             ['search' => 'Google']
         );
         $clientJson = $this->assertJsonOk($clientSearchRes);
@@ -556,6 +576,19 @@ final class AccountHistoryDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringContainsString('VISIBLE_LIVE_OWN_HIST', $clientHtml);
         self::assertStringNotContainsString('SECRET_LIVE_PRIV_HIST', $clientHtml);
         self::assertStringNotContainsString('SECRET_DEL_OTHER_PRIV', $clientHtml);
+
+        foreach ([$newerId, $olderId] as $start => $expectedId) {
+            $page = $this->dispatchAsUser('get', $route, $mgrUser, $mgrProfile, [
+                'search' => 'VISIBLE_DEL_',
+                'start' => (string)$start,
+                'count' => '1',
+                'isAjax' => '1',
+            ]);
+            self::assertSame(200, $page['code']);
+            $data = $this->assertJsonOk($page, '')['data'];
+            $rows = (new Crawler($data['html']))->filterXPath('//tbody[@id="data-rows-tblAccountsHistory"]/tr[@data-item-id]');
+            self::assertSame([(string)$expectedId], $rows->extract(['data-item-id']));
+        }
     }
 
     #[Test]

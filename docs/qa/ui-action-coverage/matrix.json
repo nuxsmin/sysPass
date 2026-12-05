@@ -12679,9 +12679,15 @@
         "line": 45
       },
       "route_parameters": [],
-      "request_fields": null,
+      "request_fields": [
+        "search",
+        "start",
+        "count",
+        "activetab",
+        "isAjax"
+      ],
       "response_type": "JSON",
-      "authorization": "Corresponding `*_SEARCH` ACL action",
+      "authorization": "Requires a completed authenticated session and ACCOUNTMGR_HISTORY_SEARCH. Search results are scoped by the live-account and deleted-snapshot visibility rules.",
       "mutation": false,
       "service": null,
       "audit_effects": null,
@@ -19145,7 +19151,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 returns an OK Action envelope with history grid HTML. The result respects the search filter, offset and count.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -19165,7 +19171,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Missing or incomplete AJAX sessions receive the session-timeout envelope. Denied action permission yields HTTP 200 ERROR with null data. Permitted scoped users receive only eligible live and deleted history rows, including in client-name searches.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -38134,18 +38140,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH"
+        "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH",
+        "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH-RUN",
+        "EV-HISTORY-MANAGER-SEARCH-HTTP-ENVELOPE-ASSERTIONS",
+        "EV-HISTORY-MANAGER-SEARCH-HTTP-ENVELOPE-RUN",
+        "EV-HISTORY-MANAGER-SEARCH-HTTP-PAGING-ASSERTIONS",
+        "EV-HISTORY-MANAGER-SEARCH-HTTP-PAGING-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP",
@@ -38171,18 +38181,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY",
-        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY-RUN"
+        "EV-AUDITED-TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY-RUN",
+        "EV-HISTORY-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-ASSERTIONS",
+        "EV-HISTORY-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP",
@@ -58640,11 +58651,11 @@
       "id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
-        "line": 314
+        "line": 353
       },
       "case": "search",
       "layer": "php_http",
-      "assertions": "Literal GET request reaches accountHistoryManager/search through the Web bootstrap. outputCheckerSearch (line 340) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only.",
+      "assertions": "The stub-backed GET asserts HTTP 200, the exact JSON keys and empty OK description, and both expected row IDs in the returned history grid HTML.",
       "mocking": "Substituted dependencies or fixture setup as described.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -58950,17 +58961,18 @@
       "id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
-        "line": 429
+        "line": 499
       },
       "case": "accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery",
       "layer": "php_http",
-      "assertions": "Routed search asserts OK and visible results for permitted live and deleted snapshots; inaccessible rows are excluded for the scoped profile.",
+      "assertions": "Routed search asserts OK and visible results for permitted live and deleted snapshots; inaccessible rows are excluded for the scoped profile. On a real database, filtered GETs with count=1 and offsets 0 and 1 return HTTP 200 with OK envelopes and the expected newest and older matching snapshot IDs respectively. Anonymous and incomplete AJAX GETs return the exact HTTP 200 session-timeout envelope. A completed session lacking the search action receives HTTP 200 with an exact operation-denied ERROR envelope and null data. With the action granted, the real GET includes eligible live and deleted history, omits private or invalid snapshots, and retains scope when the client-name filter matches.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -126641,6 +126653,114 @@
       "case_titles": [
         "Account History Manager search and pager render results and rejection feedback"
       ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-HTTP-ENVELOPE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 353
+      },
+      "detail": "The stub-backed GET asserts HTTP 200, the exact JSON keys and empty OK description, and both expected row IDs in the returned history grid HTML.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-HTTP-ENVELOPE-RUN",
+      "type": "local_test_execution",
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2",
+      "test_id": "TEST-ACCOUNTHISTORYMANAGERTEST-PHP-SEARCH",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+        "line": 353
+      },
+      "detail": "The asserted method passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "search"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-HTTP-PAGING-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 580
+      },
+      "detail": "On a real database, filtered GETs with count=1 and offsets 0 and 1 return HTTP 200 with OK envelopes and the expected newest and older matching snapshot IDs respectively.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-HTTP-PAGING-RUN",
+      "type": "local_test_execution",
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 580
+      },
+      "detail": "The asserted method passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery"
+      ]
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 511
+      },
+      "detail": "Anonymous and incomplete AJAX GETs return the exact HTTP 200 session-timeout envelope. A completed session lacking the search action receives HTTP 200 with an exact operation-denied ERROR envelope and null data. With the action granted, the real GET includes eligible live and deleted history, omits private or invalid snapshots, and retains scope when the client-name filter matches.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-HISTORY-MANAGER-SEARCH-HTTP-SESSION-ACTION-AND-SCOPE-RUN",
+      "type": "local_test_execution",
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2",
+      "test_id": "TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTHISTORYMANAGERSEARCHFILTERSBYLIVEANDDELETEDSNAPSHOTACLANDPARENTHESIZESQUERY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+        "line": 511
+      },
+      "detail": "The asserted method passed in the corresponding recorded PHPUnit run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery"
+      ]
     }
   ],
   "gaps": [
@@ -129935,16 +130055,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches accountHistoryManager/search through the Web bootstrap. outputCheckerSearch (line 340) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-REJECTION-PHP-HTTP"
@@ -129953,16 +130063,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Routed search asserts OK and visible results for permitted live and deleted snapshots; inaccessible rows are excluded for the scoped profile. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP",
@@ -140601,6 +140701,66 @@
       "notes": "TypeScript check passed for the UI test harness.",
       "artifact": null,
       "commit": "ed20f6200f20bbd12711e1819d791a7fea3d36cd"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP-BODY-CHECKER",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+      "status": "failed",
+      "exit_code": 2,
+      "counts": {
+        "passed": 6,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The initial search test errored in its BodyChecker while processing bootstrap error output. Six other module cases passed. The assertion was moved to the concrete HTTP response.",
+      "artifact": null,
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP-FIXTURE",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter '^.*AccountHistoryManagerTest::search$' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The concrete response passed the HTTP and JSON checks. The fixture Simple constructor stored projected fields without exposing them as grid properties, so the exact row ID assertion failed. Hydrated Simple fields fixed the fixture.",
+      "artifact": null,
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The module suite passed with 19 assertions and 7 PHPUnit notices. The search test asserts the concrete response status and exact rendered row IDs.",
+      "artifact": null,
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2"
+    },
+    {
+      "id": "RUN-ACCOUNT-HISTORY-MANAGER-SEARCH-HTTP-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The focused search authorization and paging case passed against disposable MariaDB 10.3. 42 assertions and 1 PHPUnit notice.",
+      "artifact": null,
+      "commit": "7980d08a08ec664c4d9cb760cb1b9429d4b23ca2"
     }
   ],
   "unmapped_routes": [

@@ -4145,19 +4145,6 @@ Assert the response contract and action-specific observable result. Live GET ret
 
 ## P2 / security_review / php_http / administration
 
-### TASK-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for accountHistoryManager/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches accountHistoryManager/search through the Web bootstrap. outputCheckerSearch (line 340) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Routed search asserts OK and visible results for permitted live and deleted snapshots; inaccessible rows are excluded for the scoped profile. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches accountHistoryManager/search through the Web bootstrap. outputCheckerSearch (line 340) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Routed search asserts OK and visible results for permitted live and deleted snapshots; inaccessible rows are excluded for the scoped profile. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ACCOUNTMANAGER-SEARCH-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for accountManager/search
 
 Resolve the exact missing evidence described for this scenario.

@@ -350,44 +350,46 @@ class AccountHistoryManagerTest extends IntegrationTestCase
      * @throws NotFoundExceptionInterface
      */
     #[Test]
-    #[BodyChecker('outputCheckerSearch')]
     public function search()
     {
-        $accountDataGenerator = AccountDataGenerator::factory();
+        $row = [
+            'clientName' => 'Synthetic Client',
+            'categoryName' => 'Synthetic Category',
+            'isModify' => 1,
+            'isDeleted' => 0,
+            'date' => '2026-01-01 00:00:00',
+        ];
 
-        $this->addDatabaseMapperResolver(
-            Simple::class,
-            QueryResult::withTotalNumRows(
-                [
-                    $accountDataGenerator->buildAccountHistoryData(),
-                    $accountDataGenerator->buildAccountHistoryData()
-                ],
-                2
-            )
-        );
+        $results = [];
+        foreach ([100 => 'Synthetic History One', 200 => 'Synthetic History Two'] as $id => $name) {
+            $result = new Simple();
+            foreach (['id' => $id, 'name' => $name] + $row as $field => $value) {
+                $result->{$field} = $value;
+            }
+            $results[] = $result;
+        }
+        $this->addDatabaseMapperResolver(Simple::class, QueryResult::withTotalNumRows($results, 2));
 
         $container = $this->buildContainer(
             IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'accountHistoryManager/search'])
         );
 
         IntegrationTestCase::runApp($container);
-    }
 
-    /**
-     * @param string $output
-     * @return void
-     */
-    private function outputCheckerSearch(string $output): void
-    {
-        $json = json_decode($output);
-
-        $crawler = new Crawler($json->data->html);
+        $response = $container->get(Response::class);
+        self::assertSame(200, $response->code());
+        $this->expectOutputString($response->body());
+        $json = json_decode($response->body(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame(['status', 'description', 'data'], array_keys($json));
+        self::assertSame('OK', $json['status']);
+        self::assertSame('', $json['description']);
+        self::assertSame(['html'], array_keys($json['data']));
+        $crawler = new Crawler($json['data']['html']);
         $filter = $crawler->filterXPath(
             '//table/tbody[@id="data-rows-tblAccountsHistory"]//tr[string-length(@data-item-id) > 0]'
         )
                           ->extract(['data-item-id']);
 
-        self::assertCount(2, $filter);
-        self::assertEquals('OK', $json->status);
+        self::assertSame(['100', '200'], $filter);
     }
 }
