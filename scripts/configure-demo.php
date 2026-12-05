@@ -1,4 +1,5 @@
 <?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 
 declare(strict_types=1);
 
@@ -14,6 +15,7 @@ use DOMXPath;
 use PDO;
 use RuntimeException;
 use SP\Domain\Core\Crypt\Crypt;
+use SP\Domain\User\Models\ProfileData;
 use Throwable;
 
 $root = dirname(__DIR__);
@@ -25,6 +27,70 @@ function envValue(string $name, string $default): string
     $value = getenv($name);
 
     return $value === false || $value === '' ? $default : $value;
+}
+
+function configureDemoDirectory(PDO $pdo, DOMDocument $dom, DOMXPath $xpath, string $adminLogin): void
+{
+    $currentServer = $xpath->evaluate('string(/config/ldapServer)');
+    if ($currentServer !== '' && $currentServer !== 'ldap') {
+        throw new RuntimeException('An external LDAP server is configured. Use --no-fixtures to preserve that configuration.');
+    }
+
+    $directoryLogins = ['ldap-demo', 'ldap-guest'];
+    if (in_array(strtolower($adminLogin), $directoryLogins, true)) {
+        throw new RuntimeException('The local admin login conflicts with a demo directory account.');
+    }
+
+    $profileData = (new ProfileData())->setAccView(true)->toJson();
+    $profile = $pdo->query("SELECT id, profile FROM UserProfile WHERE name = 'Demo LDAP'")->fetch(PDO::FETCH_ASSOC);
+    if ($profile !== false && $profile['profile'] !== $profileData) {
+        throw new RuntimeException('An existing Demo LDAP profile has different permissions.');
+    }
+
+    $groupId = $pdo->query("SELECT id FROM UserGroup WHERE name = 'Demo LDAP'")->fetchColumn();
+    $users = $pdo->prepare(
+        'SELECT id, userGroupId, userProfileId, isLdap, isAdminApp, isAdminAcc FROM `User` WHERE login IN (?, ?)'
+    );
+    $users->execute($directoryLogins);
+    foreach ($users->fetchAll(PDO::FETCH_ASSOC) as $user) {
+        if ((int)$user['id'] === 1 || !(bool)$user['isLdap'] || (bool)$user['isAdminApp'] || (bool)$user['isAdminAcc']
+            || $groupId === false || $profile === false
+            || (int)$user['userGroupId'] !== (int)$groupId || (int)$user['userProfileId'] !== (int)$profile['id']
+        ) {
+            throw new RuntimeException('An existing user conflicts with a demo directory account.');
+        }
+    }
+
+    if ($groupId === false) {
+        $pdo->exec("INSERT INTO UserGroup (name, description) VALUES ('Demo LDAP', 'Synthetic directory users')");
+        $groupId = $pdo->lastInsertId();
+    }
+    if ($profile === false) {
+        $statement = $pdo->prepare("INSERT INTO UserProfile (name, profile) VALUES ('Demo LDAP', ?)");
+        $statement->execute([$profileData]);
+        $profileId = $pdo->lastInsertId();
+    } else {
+        $profileId = $profile['id'];
+    }
+
+    $settings = [
+        'ldapServer' => 'ldap',
+        'ldapEnabled' => '1',
+        'ldapDatabaseEnabled' => '1',
+        'ldapType' => '1',
+        'ldapTlsEnabled' => '0',
+        'ldapBase' => 'dc=demo,dc=example,dc=test',
+        'ldapBindUser' => 'cn=demo-reader,dc=demo,dc=example,dc=test',
+        'ldapBindPass' => 'synthetic-demo-directory-reader',
+        'ldapGroup' => 'cn=syspass-demo,dc=demo,dc=example,dc=test',
+        'ldapDefaultGroup' => (string)$groupId,
+        'ldapDefaultProfile' => (string)$profileId,
+    ];
+    foreach ($settings as $name => $value) {
+        $node = $xpath->query('/config/' . $name)->item(0)
+            ?? $dom->documentElement->appendChild($dom->createElement($name));
+        $node->nodeValue = $value;
+    }
 }
 
 try {
@@ -43,7 +109,7 @@ try {
         throw new RuntimeException(sprintf('Config template not found: %s', $template));
     }
 
-    $appUrl = rtrim(envValue('APP_URL', 'http://localhost:8080'), '/');
+    $appUrl = rtrim(envValue('APP_URL', 'https://localhost:8080'), '/');
     $dbHost = envValue('APP_DB_HOST', 'db');
     $dbPort = envValue('APP_DB_PORT', '3306');
     $dbName = envValue('APP_DB_NAME', 'syspass');
@@ -115,6 +181,21 @@ try {
         throw new RuntimeException('The config template has no passwordSalt');
     }
 
+    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $dbHost, $dbPort, $dbName);
+    $pdo = new PDO($dsn, $dbUser, $dbPass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+
+    $tableCount = (int)$pdo->query(
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'Config'"
+    )->fetchColumn();
+
+    if ($tableCount === 0) {
+        throw new RuntimeException('The Config table does not exist; load schemas/dbstructure.sql first');
+    }
+
+    if (envValue('APP_DEMO_LDAP', '0') === '1') {
+        configureDemoDirectory($pdo, $dom, $xpath, $adminLogin);
+    }
+
     $tmpFile = $configFile . '.tmp';
 
     if ($dom->save($tmpFile) === false) {
@@ -129,17 +210,6 @@ try {
 
     if (is_file($cacheFile) && !unlink($cacheFile)) {
         throw new RuntimeException(sprintf('Unable to remove config cache: %s', $cacheFile));
-    }
-
-    $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $dbHost, $dbPort, $dbName);
-    $pdo = new PDO($dsn, $dbUser, $dbPass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-
-    $tableCount = (int)$pdo->query(
-        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'Config'"
-    )->fetchColumn();
-
-    if ($tableCount === 0) {
-        throw new RuntimeException('The Config table does not exist; load schemas/dbstructure.sql first');
     }
 
     $masterHash = $pdo->query("SELECT `value` FROM `Config` WHERE `parameter` = 'masterPwd'")->fetchColumn();
