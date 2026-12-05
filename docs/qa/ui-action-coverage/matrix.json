@@ -17219,9 +17219,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized POST customField/saveCreate with a blank name and otherwise valid fields returns HTTP 200 and JSON with status ERROR, description Field name not set, and data null.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "CustomFieldDefForm raises a validation exception for a blank name before the create use case runs. SaveCreateController catches it and returns ActionResponse::error, which the Web bootstrap serializes as JSON."
     },
     {
       "id": "SCN-ACT-POST-CUSTOMFIELD-SAVECREATE-AUTHORIZATION",
@@ -34297,17 +34297,21 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-SAVECREATE-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP-3",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-PRESERVATION",
+        "EV-CUSTOMFIELD-SAVECREATE-DB-PRESERVATION-RUN",
+        "EV-CUSTOMFIELD-SAVECREATE-HTTP-REJECTION-REVIEWED"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "73087473ba1a137a071dd556e7278a43e87fde34"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -64989,7 +64993,8 @@
       "requirement_ids": [
         "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-AUDIT-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -134578,14 +134583,15 @@
       "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
       "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
       "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
         "line": 924
       },
       "run_id": null,
-      "detail": "A real POST with a blank name is rejected with HTTP 200 and JSON ERROR Field name not set. Independent snapshots of CustomFieldDefinition, CustomFieldData and the scoped EventLog rows are identical before and after the rejection.",
+      "detail": "A real POST with a blank name is rejected with HTTP 200 and JSON with status ERROR, description Field name not set, and data null. Independent snapshots of CustomFieldDefinition, CustomFieldData and the scoped EventLog rows are identical before and after the rejection.",
       "assertion_status": "reviewed"
     },
     {
@@ -134594,7 +134600,8 @@
       "commit": "73087473ba1a137a071dd556e7278a43e87fde34",
       "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
       "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
@@ -134635,6 +134642,22 @@
       "run_id": "RUN-CUSTOMFIELD-SAVECREATE-DB",
       "detail": "The focused routed case passed with 22 assertions on disposable MariaDB 10.3.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVECREATE-HTTP-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "79998240ef8109ad661035b62d947f0e7d155e8e",
+      "test_id": "TEST-CUSTOMFIELD-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 924
+      },
+      "run_id": null,
+      "detail": "The committed case dispatches an authorized POST with Accept application/json through the Web bootstrap and asserts HTTP 200 and the complete blank-name error envelope. The valid submission in the same fixture confirms that the route and session permit creation. The rendered Custom Field form also targets this route through appMgmt/save. The existing recorded DB run already exercised the HTTP assertions.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -136015,16 +136038,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Literal POST request reaches customField/saveCreate through the Web bootstrap. outputCheckerSaveCreate (line 255) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "Reviewed literal route calls, provider cases and asserted response helpers for customField/saveCreate. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
       "blocking_ids": [],
       "security": false
     },
