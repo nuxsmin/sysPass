@@ -38,6 +38,7 @@ done
 
 # HOME + XDG caches must be writable (image runs as an unprivileged user).
 exec "$DOCKER_BIN" run --rm --pull=never \
+  --label org.syspass.php-wrapper=true \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e XDEBUG_MODE="${XDEBUG_MODE:-off}" \
