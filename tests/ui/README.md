@@ -124,6 +124,11 @@ live search and pager requests and rendered results. It also checks the grid
 feedback for a synthetic JSON error from each control. Use
 `SP_UI_SPECS=accountHistoryManagerSearch.write.spec.ts` for this selection.
 
+The Account Manager search spec uses two synthetic accounts to verify the
+live search form and pager requests and the exact row rendered on each page.
+It also verifies the grid feedback for a synthetic JSON error from each
+control. Use `SP_UI_SPECS=accountManagerSearch.write.spec.ts` to run it by itself.
+
 The create spec creates exactly one synthetic Account per run. It fills a unique
 name/login derived from the run timestamp, selects the fixture client and
 category, types a synthetic password and repeat, and submits through the real

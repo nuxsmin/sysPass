@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 578 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 579 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 397 | 1190 | 33.4% | 397 | 315 | 2 | 362 | 114 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 395 | 1190 | 33.2% | 397 | 315 | 2 | 362 | 114 | 0 | 79 | 88 | 0 |
+| All requirements | 401 | 1190 | 33.7% | 401 | 314 | 2 | 359 | 114 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 399 | 1190 | 33.5% | 401 | 314 | 2 | 359 | 114 | 0 | 79 | 88 | 0 |
 | module / accounts | 134 | 229 | 58.5% | 134 | 40 | 0 | 34 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 219 | 681 | 32.2% | 219 | 160 | 0 | 266 | 36 | 0 | 37 | 61 | 0 |
+| module / administration | 223 | 681 | 32.7% | 223 | 159 | 0 | 263 | 36 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,9 +48,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 297 | 687 | 43.2% | 297 | 139 | 2 | 210 | 39 | 0 | 0 | 54 | 0 |
-| priority / P2 | 34 | 221 | 15.4% | 34 | 63 | 0 | 76 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 162 | 422 | 38.4% | 162 | 24 | 2 | 176 | 58 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 166 | 422 | 39.3% | 166 | 23 | 2 | 173 | 58 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 36 | 72 | 50.0% | 36 | 4 | 0 | 32 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 30 | 70 | 42.9% | 30 | 26 | 0 | 14 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 30 | 70 | 42.9% | 30 | 11 | 0 | 29 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 36 | 72 | 50.0% | 36 | 4 | 0 | 32 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 72 | 327 | 22.0% | 72 | 47 | 0 | 106 | 102 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 74 | 327 | 22.6% | 74 | 47 | 0 | 104 | 102 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,15 +87,15 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 87 | 342 | 25.4% | 87 | 142 | 2 | 104 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 89 | 342 | 26.0% | 89 | 141 | 2 | 103 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 0 | 1 | 0.0% | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 34 | 154 | 22.1% | 34 | 117 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 29 | 151 | 19.2% | 29 | 43 | 0 | 28 | 51 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 52 | 178 | 29.2% | 52 | 19 | 2 | 98 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 43 | 176 | 24.4% | 43 | 4 | 0 | 78 | 51 | 0 | 31 | 10 | 0 |
+| browser_wiring / success | 54 | 178 | 30.3% | 54 | 18 | 2 | 97 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / rejection | 45 | 176 | 25.6% | 45 | 4 | 0 | 76 | 51 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,7 +103,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 185 | 0 | 0 | 0 | 330 | 0 |
+| browser_wiring | 188 | 0 | 0 | 0 | 327 | 0 |
 | browser_write | 36 | 0 | 0 | 0 | 57 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -117,7 +117,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 53 | 227 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 223 | 223 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 50 | 233 | Catalogued bindings including excluded/background scope |
+| Full contract | 52 | 233 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -286,8 +286,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-AUTHTOKEN-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH · #frmSearchItemPreset | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH · #frmSearchAccount | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | partial | missing | partial | P2 | GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | missing | missing | partial | P2 | GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH · #frmSearchAccount[data-onsubmit="appMgmt/search"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER · #data-table-tblAccounts .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH · #frmSearchAccountHistory[data-onsubmit="appMgmt/search"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER · #data-table-tblAccountsHistory .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH · #frmSearchNotification | ACT-GET-NOTIFICATION-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
@@ -940,6 +940,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ACCOUNTHISTORYMANAGERTEST-PHP-RESTOREREJECTSMISSINGORINCOMPLETESESSION | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php:317](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryManagerTest.php#L317) | PHPUnit modules integration | Anonymous and incomplete AJAX sessions return HTTP 200 with the exact session-timeout envelope. The history service is never called to load the snapshot. |
 | TEST-ACCOUNTHISTORYMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER | [tests/ui/specs/accountHistoryManagerSearch.write.spec.ts:14](../../../tests/ui/specs/accountHistoryManagerSearch.write.spec.ts#L14) | WRITE (reporting-only) | Submitting the history search form sends GET with the entered search, start=0, count=1 and isAjax=1. The live HTTP 200 OK HTML response supplies one matching history row, which renders in the targeted grid. The rendered next-page control targets the history search form and sends GET with the same search, start=1 and count=1. The live OK response replaces the grid with the distinct second matching row. Clicking the rendered previous-page control sends GET with the preserved search, start=0 and count=1. A synthetic HTTP 200 ERROR envelope replaces the history grid rows with scoped error markup and its server-supplied description. The tab remains active and the search input is retained. Submitting the rendered history search form sends GET with the rejected search value and paging fields. A distinct synthetic HTTP 200 ERROR envelope displays its description in the target grid. The tab remains active and the attempted search is retained. |
 | TEST-ACCOUNTHISTORYDBINTEGRATIONTEST-PHP-ACCOUNTMANAGERSEARCHREQUIRESSESSIONANDPERMISSIONANDPAGESVISIBLEMATCHES | [tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php:499](../../../tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php#L499) | Focused PHPUnit modules integration with MariaDB 10.3 | Authorized GETs assert HTTP 200, exactly status OK, an empty description, and data containing only grid HTML. The grid contains the exact IDs of the two visible text matches. Count 1 with offsets 0 and 1 returns the expected page IDs. The next offset returns an empty grid in the same success envelope. Anonymous and incomplete AJAX GETs return the exact status-10 session envelope with HTTP 200. A completed session with account view but without account management receives an exact HTTP 200 ERROR with null data. The permitted scoped manager sees owned and eligible group matches. A private match from the same group and an inaccessible match from another group are omitted. |
+| TEST-ACCOUNTMANAGERSEARCH-WRITE-SPEC-TS-SEARCH-AND-PAGER | [tests/ui/specs/accountManagerSearch.write.spec.ts:15](../../../tests/ui/specs/accountManagerSearch.write.spec.ts#L15) | WRITE (reporting-only) | Press Enter in the rendered Account Manager search form. Assert GET with the entered query, start=0, count=1 and isAjax=1. Assert the live HTTP 200 OK envelope and the exact first synthetic account ID in both response HTML and rendered rows. Click the rendered next control bound to frmSearchAccount. Assert the same query, start=1 and count=1, and verify the live OK response and the exact second account ID in both response HTML and rendered rows. Click the rendered previous control, verify GET with the preserved query and start=0, and intercept with HTTP 200 and a synthetic JSON ERROR envelope. Assert the returned description in the target grid, removal of old rows, and retention of the active Accounts tab and search value. Submit the rendered search form with a distinct query. Verify GET with the attempted query and page fields. A distinct intercepted HTTP 200 JSON ERROR displays its description in the target grid with no result rows, preserving the active Accounts tab and attempted query. |
 
 ## Execution
 
@@ -1165,6 +1166,9 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB-SELECTOR | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches&#124;accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php` | failed | 1 | {'passed': 1, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | — | Initial run on synthetic MariaDB 10.3: 61 assertions and 1 PHPUnit notice. The new test's nested XPath extracted zero rows. The History Manager search regression passed. The test switched to a single XPath from the response document. |
 | RUN-ACCOUNT-MANAGER-SEARCH-HTTP-DB | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'accountManagerSearchRequiresSessionAndPermissionAndPagesVisibleMatches&#124;accountHistoryManagerSearchFiltersByLiveAndDeletedSnapshotAclAndParenthesizesQuery' tests/SP/Modules/Web/Controllers/AccountHistoryManager/AccountHistoryDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Both routed search tests passed on synthetic MariaDB 10.3 with 91 assertions and 2 PHPUnit notices. The disposable container was removed after testing. |
 | RUN-ACCOUNT-MANAGER-SEARCH-HTTP-STUB-REGRESSION | `.ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/AccountManager/AccountManagerTest.php` | passed | 0 | {'passed': 14, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The AccountManagerTest regression suite, including its existing search case, passed with 36 assertions and 14 PHPUnit notices. |
+| sp-ui-smoke.h4atIv-20261205T064303Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerSearch.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.h4atIv-20261205T064303Z/run-summary.json | All 357 harness unit tests passed. The browser case passed both live page assertions and reached the pager feedback. The initial text equality assertion included the grid's localized error heading and failed. The assertion was corrected to check the returned description within the error paragraph. |
+| sp-ui-smoke.qfoQnQ-20261205T064441Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountManagerSearch.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.qfoQnQ-20261205T064441Z/run-summary.json | The focused reporting-only WRITE rerun used a fresh synthetic instance and passed the selected case on its first attempt without retries. All 357 harness unit tests passed. The summary records partial selection because only one WRITE spec was selected. |
+| RUN-ACCOUNT-MANAGER-SEARCH-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript check passed before and after the assertion correction. |
 
 ## Blockers and limits
 
