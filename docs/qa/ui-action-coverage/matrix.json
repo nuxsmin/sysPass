@@ -5159,7 +5159,7 @@
         "GET user/create",
         "POST user/saveCreate"
       ],
-      "success": "200 + form; then `OK` + refresh the active tab",
+      "success": "Rendered New User Save submits one POST, receives HTTP 200 OK, shows User added, closes the editor and refreshes the active tab.",
       "failure": "Rendered New User Save submits the duplicate login and receives HTTP 200 with a JSON ERROR. The error toast appears and the same form retains its values without a success toast or manager refresh. Independent authorized searches confirm the original user row and absence of the attempted new user.",
       "cancellation": null
     },
@@ -22570,7 +22570,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE",
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Rendered New User Save submits one POST, receives HTTP 200 OK, shows User added, closes the editor and refreshes the active tab.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -22590,7 +22590,7 @@
       "binding_id": "UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE",
       "backend_action_id": "ACT-POST-USER-SAVECREATE",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "Independent authorized user search and view confirm the new user ID and the submitted name, login, email, group and profile.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -44561,16 +44561,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-USER-SAVECREATE-BROWSER-SUCCESS-REVIEWED",
+        "EV-USER-SAVECREATE-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -44588,10 +44591,12 @@
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING-3",
         "EV-USER-SAVECREATE-BROWSER-REJECTION-REVIEWED",
-        "EV-USER-SAVECREATE-BROWSER-REJECTION-RUN"
+        "EV-USER-SAVECREATE-BROWSER-REJECTION-RUN",
+        "EV-USER-SAVECREATE-BROWSER-REJECTION-REGRESSION-REVIEWED",
+        "EV-USER-SAVECREATE-BROWSER-REJECTION-REGRESSION-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "338279d0e12a8ceff3e42efed487a48d63d70b7e"
+      "assessment_commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -44599,16 +44604,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-USER-SAVECREATE-BROWSER-READBACK-REVIEWED",
+        "EV-USER-SAVECREATE-BROWSER-READBACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6"
     },
     {
       "id": "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -63801,7 +63809,7 @@
       "id": "TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
       "locator": {
         "path": "tests/ui/specs/userCreate.write.spec.ts",
-        "line": 32
+        "line": 91
       },
       "case": "New User Save rejects a duplicate login and preserves the existing user",
       "layer": "browser_wiring",
@@ -63812,6 +63820,24 @@
       "selection": "WRITE reporting-only userCreate.write.spec.ts",
       "requirement_ids": [
         "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 150
+      },
+      "case": "New User Save closes the editor, refreshes the tab, and creates the user",
+      "layer": "browser_wiring",
+      "assertions": "The fixture administrator opens the rendered New User control and clicks the Save button for #frmUsers. Assert a single POST to user/saveCreate with the submitted name, login, email, group and profile, and one encrypted RSA block per password field. Assert HTTP 200 and the exact User added OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the new user. An independent authorized user/search finds no matching login before Save and one row with a new ID, the expected name and login, and the selected group and profile after Save. An independent authorized user/view for that ID confirms the stored email.",
+      "mocking": "No request interception. Live Web actions against disposable synthetic data.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE reporting-only userCreate.write.spec.ts",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -129815,6 +129841,114 @@
       "case_titles": [
         "New User Save rejects a duplicate login and preserves the existing user"
       ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 150
+      },
+      "run_id": null,
+      "detail": "The fixture administrator opens the rendered New User control and clicks the Save button for #frmUsers. Assert a single POST to user/saveCreate with the submitted name, login, email, group and profile, and one encrypted RSA block per password field. Assert HTTP 200 and the exact User added OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the new user.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 150
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVECREATE-SUCCESS",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New User Save closes the editor, refreshes the tab, and creates the user"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-READBACK-REVIEWED",
+      "type": "source_inspection",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 150
+      },
+      "run_id": null,
+      "detail": "An independent authorized user/search finds no matching login before Save and one row with a new ID, the expected name and login, and the selected group and profile after Save. An independent authorized user/view for that ID confirms the stored email.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-READBACK-RUN",
+      "type": "local_test_execution",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 150
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVECREATE-SUCCESS",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New User Save closes the editor, refreshes the tab, and creates the user"
+      ]
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-REJECTION-REGRESSION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 91
+      },
+      "run_id": null,
+      "detail": "The fixture administrator opens the rendered New User control and clicks Save in #frmUsers. Assert one POST to user/saveCreate with the case-variant duplicate login, synthetic name and email, selected group and profile, and one encrypted RSA block for each password field. The real backend returns HTTP 200 and the exact duplicate-login ERROR envelope. Assert the returned error toast, retained form and values, and no success toast or Access Manager refresh. Independent authorized user/search reads show the same single original row and displayed fields before and after the rejection and no row under the attempted name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USER-SAVECREATE-BROWSER-REJECTION-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "test_id": "TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION",
+      "requirement_ids": [
+        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/userCreate.write.spec.ts",
+        "line": 91
+      },
+      "run_id": "RUN-UI-WRITE-USER-SAVECREATE-SUCCESS",
+      "detail": "Retained JUnit and the sanitized summary record the Chromium case passing on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New User Save rejects a duplicate login and preserves the existing user"
+      ]
     }
   ],
   "gaps": [
@@ -135265,26 +135399,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for user/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
       "blocking_ids": [],
       "security": false
     },
@@ -144083,6 +144197,25 @@
       "artifact_sha256": "4ea00079fd63011f0ac2968aa425cdd0a2bffce52d5d433b25a4767e1bbbebff",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.njeywa-20261205T142022Z/junit.xml",
       "case_artifact_sha256": "44290f4342dd5688a720fa87194626e4e146abab0acad742d48015986e44574a"
+    },
+    {
+      "id": "RUN-UI-WRITE-USER-SAVECREATE-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both Chromium cases passed on their first attempts, and all 357 harness checks passed. The reporting-only subset used fresh disposable synthetic fixtures and the base commit plus working-tree changes. TypeScript also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.IjsESN-20261205T142504Z/run-summary.json",
+      "commit": "0e5c7b26358b472a4bca5a0700de020e446f7da6",
+      "external_run_id": "sp-ui-smoke.IjsESN-20261205T142504Z",
+      "artifact_sha256": "a62e9f819c4cff441f7be56dae7a7b8389567f9065fa30f6a708dd486eb47cd3",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.IjsESN-20261205T142504Z/junit.xml",
+      "case_artifact_sha256": "91110eb0c5d36b4e144422cf8cf16134a9afa1ef7b0b5721abc9bd4c717441c2"
     }
   ],
   "unmapped_routes": [

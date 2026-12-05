@@ -116,10 +116,12 @@ whitespace-only name, checks the error toast and retained form values, and
 compares independent user views before and after the rejection.
 Set `SP_UI_SPECS=userEdit.write.spec.ts` to run this spec alone.
 
-The New User rejection case submits a case variant of a seeded username
-through the rendered Save button. It verifies the returned duplicate-login
-error, retained form values, and unchanged results from independent user
-searches. Set `SP_UI_SPECS=userCreate.write.spec.ts` to run this spec alone.
+The New User spec submits the rendered Save button in two cases. The success
+case verifies the toast, editor closing, and active-tab refresh, then checks
+the new user's details through independent search and view requests. The
+duplicate-login case verifies the returned error, retained form values, and
+unchanged results from independent user searches.
+Set `SP_UI_SPECS=userCreate.write.spec.ts` to run this spec alone.
 
 The Account Manager bulk-edit spec selects two synthetic accounts and checks
 that opening the form sends both IDs and renders the returned form. On submit,

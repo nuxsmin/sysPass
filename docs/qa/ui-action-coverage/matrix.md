@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 56 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1357 scenarios, 1357 verification requirements and 605 assertion-mapped test cases.
+1357 scenarios, 1357 verification requirements and 606 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,11 +34,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 438 | 1190 | 36.8% | 438 | 297 | 2 | 339 | 114 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 436 | 1190 | 36.6% | 438 | 297 | 2 | 339 | 114 | 0 | 79 | 88 | 0 |
+| All requirements | 440 | 1190 | 37.0% | 440 | 297 | 2 | 337 | 114 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 438 | 1190 | 36.8% | 440 | 297 | 2 | 337 | 114 | 0 | 79 | 88 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 246 | 681 | 36.1% | 246 | 151 | 0 | 248 | 36 | 0 | 37 | 61 | 0 |
+| module / administration | 248 | 681 | 36.4% | 248 | 151 | 0 | 246 | 36 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 0 | 27 | 0.0% | 0 | 14 | 0 | 10 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -47,11 +47,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 11 | 141 | 7.8% | 11 | 70 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 334 | 687 | 48.6% | 334 | 122 | 2 | 190 | 39 | 0 | 0 | 54 | 0 |
+| priority / P1 | 336 | 687 | 48.9% | 336 | 122 | 2 | 188 | 39 | 0 | 0 | 54 | 0 |
 | priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 175 | 422 | 41.5% | 175 | 21 | 2 | 166 | 58 | 0 | 62 | 31 | 0 |
-| testing_layer / browser_write | 39 | 72 | 54.2% | 39 | 4 | 0 | 29 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 176 | 422 | 41.7% | 176 | 21 | 2 | 165 | 58 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_write | 40 | 72 | 55.6% | 40 | 4 | 0 | 28 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 106 | 218 | 48.6% | 106 | 34 | 0 | 74 | 4 | 0 | 0 | 19 | 0 |
@@ -74,7 +74,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 33 | 70 | 47.1% | 33 | 25 | 0 | 12 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 33 | 70 | 47.1% | 33 | 9 | 0 | 28 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 39 | 72 | 54.2% | 39 | 4 | 0 | 29 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / read_back | 40 | 72 | 55.6% | 40 | 4 | 0 | 28 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 84 | 327 | 25.7% | 84 | 43 | 0 | 98 | 102 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -87,14 +87,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 98 | 342 | 28.7% | 98 | 135 | 2 | 100 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 99 | 342 | 28.9% | 99 | 135 | 2 | 99 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 40 | 154 | 26.0% | 40 | 111 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 34 | 151 | 22.5% | 34 | 40 | 0 | 26 | 51 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 57 | 178 | 32.0% | 57 | 18 | 2 | 94 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 58 | 178 | 32.6% | 58 | 18 | 2 | 93 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 50 | 176 | 28.4% | 50 | 3 | 0 | 72 | 51 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -103,8 +103,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 195 | 0 | 0 | 0 | 320 | 0 |
-| browser_write | 39 | 0 | 0 | 0 | 54 | 0 |
+| browser_wiring | 196 | 0 | 0 | 0 | 319 | 0 |
+| browser_write | 40 | 0 | 0 | 0 | 53 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 145 | 0 | 0 | 0 | 92 | 0 |
@@ -191,7 +191,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ACC-FILE-UPLOAD-DELETE | accounts | UI-ACC-FILE-UPLOAD-DELETE-B-ACCOUNTFILE-DELETE · `#drop-account-files` (`app/modules/web/themes/material-blue/views/account/files.inc:55-85`); `.list-actions [data-onclick="file/delete"]` (`files-list.inc:73-86`) | ACT-GET-ACCOUNTFILE-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-CREATE | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USER-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USER-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USER-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-EDIT-REJECTION-BROWSER-WIRING |
-| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE · New User control in the Users tab, then the Save button for `#frmUsers` | ACT-POST-USER-SAVECREATE | covered | partial | missing | covered | partial | P1 | GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE-READ-BACK-BROWSER-WRITE |
+| UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-SAVECREATE · New User control in the Users tab, then the Save button for `#frmUsers` | ACT-POST-USER-SAVECREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-POST-USER-SAVECREATE-AUTHORIZATION-PHP-HTTP |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USER-SAVEEDIT · User row Edit control in `#data-table-tblUsers`, then the Save button for `#frmUsers` | ACT-POST-USER-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCESS-SAVE | administration | UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT · `#data-table-tblUsers [data-onclick="appMgmt/show"]`, `#data-table-tblGroups ...`, `#data-table-tblProfiles ...`; forms `#frmUsers`, `#frmGroups`, `#frmProfile` | ACT-GET-USERGROUP-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-USERGROUP-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ACCESS-SAVE-B-USERGROUP-EDIT-REJECTION-BROWSER-WIRING |
@@ -966,7 +966,8 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-USEREDIT-WRITE-SPEC-TS-SUCCESS-AND-READBACK | [tests/ui/specs/userEdit.write.spec.ts:117](../../../tests/ui/specs/userEdit.write.spec.ts#L117) | WRITE reporting-only userEdit.write.spec.ts | The fixture administrator opens the disposable synthetic user through the rendered grid Edit control. Clicking the rendered Save button for #frmUsers sends exactly one item-specific POST with the edited name and notes and unchanged login and email. Assert HTTP 200 with the exact OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the updated name. Separate authorized GET user/view/{id} requests before and after the Save verify the original fixture values, then the updated name and notes with the original login and email. |
 | TEST-USER-SAVECREATE-SUCCESS-PERSISTENCE-AUDIT | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:712](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L712) | PHPUnit modules integration with disposable MariaDB | The fixture administrator posts valid fields to user/saveCreate through production Web routing, ACL and form validation. Assert HTTP 200 and the exact OK envelope with description User added and null data. Independent SQL reads confirm the synthetic login is absent before the POST and identifies one new user afterwards. Verify the generated ID, name, login, email, notes, group and profile, both administrator flags disabled, and a stored hash that verifies the synthetic password. With create logging enabled, independent SQL reads confirm exactly one new create.user event, unchanged earlier events, the actor ID and login, INFO level, and the created user name in the event description. |
 | TEST-USER-SAVECREATE-DUPLICATE-LOGIN-REJECTION-PRESERVATION | [tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php:786](../../../tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php#L786) | PHPUnit modules integration with disposable MariaDB | The synthetic administrator posts a case variant of an existing login with an unused email and matching passwords. The production Web route and repository return HTTP 200 with the exact JSON ERROR envelope, description Duplicated user login/email, and null data. With create logging enabled, independent ordered SQL reads compare every row in User and EventLog before and after the real duplicate-login rejection. All rows are unchanged. |
-| TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION | [tests/ui/specs/userCreate.write.spec.ts:32](../../../tests/ui/specs/userCreate.write.spec.ts#L32) | WRITE reporting-only userCreate.write.spec.ts | The fixture administrator opens the rendered New User control and clicks Save in #frmUsers. Assert one POST to user/saveCreate with the case-variant duplicate login, synthetic name and email, selected group and profile, and one encrypted RSA block for each password field. The real backend returns HTTP 200 and the exact duplicate-login ERROR envelope. Assert the returned error toast, retained form and values, and no success toast or Access Manager refresh. Independent authorized user/search reads show the same single original row and displayed fields before and after the rejection and no row under the attempted name. |
+| TEST-USERCREATE-WRITE-SPEC-TS-DUPLICATE-LOGIN-REJECTION-PRESERVATION | [tests/ui/specs/userCreate.write.spec.ts:91](../../../tests/ui/specs/userCreate.write.spec.ts#L91) | WRITE reporting-only userCreate.write.spec.ts | The fixture administrator opens the rendered New User control and clicks Save in #frmUsers. Assert one POST to user/saveCreate with the case-variant duplicate login, synthetic name and email, selected group and profile, and one encrypted RSA block for each password field. The real backend returns HTTP 200 and the exact duplicate-login ERROR envelope. Assert the returned error toast, retained form and values, and no success toast or Access Manager refresh. Independent authorized user/search reads show the same single original row and displayed fields before and after the rejection and no row under the attempted name. |
+| TEST-USERCREATE-WRITE-SPEC-TS-SUCCESS-AND-READBACK | [tests/ui/specs/userCreate.write.spec.ts:150](../../../tests/ui/specs/userCreate.write.spec.ts#L150) | WRITE reporting-only userCreate.write.spec.ts | The fixture administrator opens the rendered New User control and clicks the Save button for #frmUsers. Assert a single POST to user/saveCreate with the submitted name, login, email, group and profile, and one encrypted RSA block per password field. Assert HTTP 200 and the exact User added OK envelope, a success toast with the returned description, a closed editor, and one refresh of the same Access Manager tab that shows the new user. An independent authorized user/search finds no matching login before Save and one row with a new ID, the expected name and login, and the selected group and profile after Save. An independent authorized user/view for that ID confirms the stored email. |
 
 ## Execution
 
@@ -1233,6 +1234,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-PHP-USER-SAVECREATE-DUPLICATE-LOGIN-DB | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --colors=never --filter 'userSaveCreate&#124;UserTest::saveCreate&#124;UserUseCasesTest::create' tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php tests/SP/Modules/Web/Controllers/User/UserTest.php tests/SP/Domain/User/UseCases/UserUseCasesTest.php` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 4 tests, 36 assertions, and 4 PHPUnit notices on PHP 8.3.12 and PHPUnit 12.5.43. Includes the successful creation DB regression, stub-backed Create HTTP response, and Create use case. Fresh synthetic fixtures ran on disposable MariaDB 10.3 without a host port mapping. The run-owned database container was removed. The run exercised the base commit plus the uncommitted Create tests. |
 | sp-ui-smoke.CYqj0L-20261205T141828Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.CYqj0L-20261205T141828Z/run-summary.json | The case stopped before submission because the native group select was hidden by Selectize. The test switched to clicking the visible group and profile dropdown options. |
 | sp-ui-smoke.njeywa-20261205T142022Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.njeywa-20261205T142022Z/run-summary.json | The single Chromium case passed on its first attempt and all 357 harness checks passed. The reporting-only subset used disposable synthetic fixtures and the base commit plus working-tree changes. TypeScript passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
+| sp-ui-smoke.IjsESN-20261205T142504Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=userCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.IjsESN-20261205T142504Z/run-summary.json | Both Chromium cases passed on their first attempts, and all 357 harness checks passed. The reporting-only subset used fresh disposable synthetic fixtures and the base commit plus working-tree changes. TypeScript also passed with .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
 
 ## Blockers and limits
 
