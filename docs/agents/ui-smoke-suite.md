@@ -5,8 +5,8 @@
 ## HTTPS demo for manual TOTP testing
 
 Run `./scripts/setup-demo.sh` from the checkout to provision the standard
-demo. It requires Docker Compose, the local PHP image, OpenSSL, and an
-existing `.env` file, which may be empty. The demo
+demo. It requires Docker Compose, the local PHP image, and OpenSSL. Setup
+creates an empty `.env` if needed. The demo
 listens on `https://localhost:8080` by default. Set `APP_PORT` to change the
 published port. The generated certificate covers `localhost` and
 `127.0.0.1`; use one of those names in any `APP_URL` override.
@@ -32,6 +32,21 @@ Sign in to the demo and use **Preferences → Security** to enroll a
 dedicated test authenticator. Save the displayed recovery codes, sign out,
 then sign in again to test the second-factor challenge. Use only synthetic
 data and a separate authenticator entry for the demo.
+
+### Start at the Web Installer
+
+Run `./scripts/setup-demo.sh --installer` from an uninstalled checkout.
+Use a fresh `DB_NAME` if the selected database already exists. The script
+starts MariaDB and the HTTPS Web Installer and prints their connection
+details. Enter the printed database credentials and choose the sysPass
+administrator and master passwords in the browser. Leave **Hosting Mode**
+unchecked so the installer can create its database and application database
+user.
+
+The Web Installer creates the application schema without the SQL demo
+fixtures. Unless `--no-fixtures` is set, the LDAP directory and its
+fixtures are available and the script prints the LDAP bind settings.
+LDAP authentication can be configured in sysPass after installation.
 
 ### LDAP demo identities
 
