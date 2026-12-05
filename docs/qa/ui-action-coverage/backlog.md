@@ -227,21 +227,6 @@ The audited action and directly invoked use cases do not define an action-specif
 - Blockers — —
 - Acceptance — The audited action and directly invoked use cases do not define an action-specific persisted event for this scenario. A generic exception event or unrelated notification does not establish the required audit contract. Record inspectable assertion evidence against each requirement ID.
 
-## P1 / security_review / php_db / administration/shared
-
-### TASK-ACT-POST-CATEGORY-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for category/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for category/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE, UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
-- Traceability — REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Category/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for category/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ## P1 / security_review / php_db / shell
 
 ### TASK-ACT-GET-LOGIN-LOGOUT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for login/logout
@@ -821,19 +806,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Sources — app/modules/web/Controllers/Tag/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route tag/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-CATEGORY-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for category/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE, UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
-- Traceability — REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP, REQ-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP, GAP-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Category/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/CategoryTest.php, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / security_review / php_http / administration/shell
 
@@ -2633,21 +2605,6 @@ Checks actual persisted settings after routed save. This is characterization evi
 - Sources — app/modules/web/Controllers/UserSettingsGeneral/SaveController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/User/UserLifecycleDbIntegrationTest.php
 - Blockers — —
 - Acceptance — Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-## P1 / functional / php_db / administration/shared
-
-### TASK-ACT-POST-CATEGORY-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for category/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE, UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
-- Traceability — REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Category/SaveCreateController.php, app/modules/web/themes/material-blue/views/account/account.inc, public/js/app-actions.js, tests/SP/Infrastructure/Category/Repositories/CategoryDbTest.php
-- Blockers — —
-- Acceptance — Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / php_http / accounts
 

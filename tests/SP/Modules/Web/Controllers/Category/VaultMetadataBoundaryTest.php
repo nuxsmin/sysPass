@@ -78,6 +78,7 @@ use function DI\factory;
 final class VaultMetadataBoundaryTest extends IntegrationTestCase
 {
     private const CLIENT_WRITE_CSRF = 'v2.synthetic-client-write-token';
+    private const CATEGORY_WRITE_CSRF = 'v2.synthetic-category-write-token';
     private const TAG_WRITE_CSRF = 'v2.synthetic-tag-write-token';
 
     private bool $sessionLoggedIn = true;
@@ -192,6 +193,46 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             'client/saveCreate', 'create', true, self::CLIENT_WRITE_CSRF, 400, 'ERROR', 'A client name needed', '',
         ];
         return $cases;
+    }
+
+    public static function categoryCreateRejectionCases(): array
+    {
+        return [
+            'missing token' => [null, 'Synthetic Category', 500, 'Invalid request token'],
+            'invalid token' => ['v2.synthetic-invalid-token', 'Synthetic Category', 500, 'Invalid request token'],
+            'missing name' => [self::CATEGORY_WRITE_CSRF, '', 400, 'A category name needed'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('categoryCreateRejectionCases')]
+    public function categoryCreateRejectsInvalidRequestBeforeWriting(
+        ?string $token,
+        string $name,
+        int $code,
+        string $description
+    ): void {
+        $categoryService = $this->createMock(CategoryService::class);
+        $categoryService->expects(self::never())->method('create');
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $result = $this->dispatchWeb(
+            'post',
+            'category/saveCreate',
+            ['name' => $name],
+            [CategoryService::class => $categoryService],
+            $server,
+            self::CATEGORY_WRITE_CSRF
+        );
+
+        self::assertSame($code, $result['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => $description, 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
     }
 
     #[Test]
@@ -461,14 +502,20 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             });
 
         $catRes = $this->dispatchWeb('post', 'category/saveCreate', [
-            'name' => '  Infra  ',
+            'name' => 'Infra',
+            'description' => 'Synthetic infrastructure category',
         ], [
             CategoryService::class => $categoryService,
             CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
-        ]);
-        $catJson = json_decode($catRes['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $catJson['status'] ?? null);
+        ], ['HTTP_X_CSRF' => self::CATEGORY_WRITE_CSRF], self::CATEGORY_WRITE_CSRF);
+        self::assertSame(200, $catRes['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Category added', 'data' => null],
+            json_decode($catRes['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
         self::assertNotNull($createdCategory);
+        self::assertSame('Infra', $createdCategory->getName());
+        self::assertSame('Synthetic infrastructure category', $createdCategory->getDescription());
         // Form does not compute hash pre-insert, so getHash() is null before CategoryService::create()
         self::assertNull($createdCategory->getHash());
     }

@@ -687,20 +687,80 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
 
         // 2. Fixture Category id=1 ('Web') stores a legacy 32-char MD5 hash, whereas makeItemHash() computes 40-char SHA-1.
         // Thus 'W.e.b' persists first, then 'W_e_b' bypasses checkDuplicatedOnAdd() (hash=null) and hits uk_Category_01 -> 500 JSON.
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic category field', ?, 1, 0)"
+        );
+        $definition->execute([AclActionsInterface::CATEGORY]);
+        $definitionId = (int)$pdo->lastInsertId();
+        [$overrides] = $this->metadataWriteContext('create.category');
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+
+        $readCategories = static fn(): array => $pdo->query('SELECT * FROM Category ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readFields = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.category' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $categoriesBefore = $readCategories();
+        $fieldsBefore = $readFields();
+        $eventsBefore = $readEvents();
+
+        $description = 'Synthetic category with the normalized Web hash';
         $firstWebNormalized = $this->dispatch('post', 'category/saveCreate', [], [
             'name' => 'W.e.b',
-            'description' => 'Does not collide with legacy MD5 hash on fixture id=1',
-        ]);
+            'description' => $description,
+            'customfield' => [$definitionId => 'Synthetic category field value'],
+        ], $overrides, $server);
         $this->assertJsonOk($firstWebNormalized, 'Category added');
+
+        $categoriesAfter = $readCategories();
+        $newCategories = array_diff_key($categoriesAfter, $categoriesBefore);
+        self::assertCount(1, $newCategories);
+        self::assertSame($categoriesBefore, array_intersect_key($categoriesAfter, $categoriesBefore));
+        $categoryId = array_key_first($newCategories);
+        self::assertSame(
+            ['name' => 'W.e.b', 'description' => $description, 'hash' => sha1('web')],
+            $newCategories[$categoryId]
+        );
+
+        $fieldsAfter = $readFields();
+        $newFields = array_values(array_filter(
+            $fieldsAfter,
+            static fn(array $field): bool => (int)$field['definitionId'] === $definitionId
+        ));
+        self::assertCount(1, $newFields);
+        self::assertSame(AclActionsInterface::CATEGORY, (int)$newFields[0]['moduleId']);
+        self::assertSame((int)$categoryId, (int)$newFields[0]['itemId']);
+        self::assertSame('Synthetic category field value', $newFields[0]['data']);
+        self::assertSame($fieldsBefore, array_values(array_filter(
+            $fieldsAfter,
+            static fn(array $field): bool => (int)$field['definitionId'] !== $definitionId
+        )));
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('create.category', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Category added' . PHP_EOL . 'Category: W.e.b', $event['description']);
 
         $dupCat = $this->dispatch('post', 'category/saveCreate', [], [
             'name' => 'W_e_b',
             'description' => 'Normalized SHA-1 collision with W.e.b',
-        ]);
+            'customfield' => [$definitionId => 'Rejected category field value'],
+        ], $overrides, $server);
         self::assertSame(500, $dupCat['code']);
         $dupCatJson = $this->decodeJson($dupCat['body']);
         self::assertSame('ERROR', $dupCatJson['status']);
         self::assertSame('Integrity constraint', $dupCatJson['description']);
+        self::assertSame($categoriesAfter, $readCategories());
+        self::assertSame($fieldsAfter, $readFields());
+        self::assertSame($eventsAfter, $readEvents());
 
         // 3. Fixture Tag id=1 ('www') also stores legacy 32-char MD5 hash; 'w.w.w' persists first, then 'w_w_w' hits uk_Tag_01
         // and Tag\SaveCreateController catches SPException -> 200 JSON ERROR

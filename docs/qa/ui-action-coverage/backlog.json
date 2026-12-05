@@ -1069,73 +1069,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-CATEGORY-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit, preservation for category/saveCreate",
-    "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for category/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CATEGORY-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CATEGORY-SAVECREATE-AUDIT",
-      "SCN-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB",
-      "REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB",
-      "GAP-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-6",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-7",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-5"
-    ],
-    "missing": "Reviewed Web fixture integrations and the corresponding repository and event assertions for category/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Category/SaveCreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed Web fixture integrations and the corresponding repository and event assertions for category/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "The action or invoked use case emits create.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-LOGIN-LOGOUT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
     "title": "Audit for login/logout",
@@ -3528,73 +3461,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "No adequate applicable authorization assertion was identified for the exact GET route tag/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-CATEGORY-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for category/saveCreate",
-    "description": "Assert the response contract and action-specific observable result. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CATEGORY-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION",
-      "SCN-ACT-POST-CATEGORY-SAVECREATE-REJECTION",
-      "SCN-ACT-POST-CATEGORY-SAVECREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP",
-      "REQ-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP",
-      "GAP-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP",
-      "GAP-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC-RUN",
-      "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500",
-      "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500-RUN",
-      "EV-TEST-CATEGORYTEST-PHP-SAVECREATE",
-      "EV-TEST-CATEGORYTEST-PHP-SAVECREATE-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Category/SaveCreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short.",
-      "Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -10541,61 +10407,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Checks actual persisted settings after routed save. This is characterization evidence and does not establish the intended validation contract. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-CATEGORY-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence for category/saveCreate",
-    "description": "Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CATEGORY-SAVECREATE",
-      "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CATEGORY-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-CREATEPERSISTSTHECATEGORYANDITSNORMALISEDHASH",
-      "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-CREATEPERSISTSTHECATEGORYANDITSNORMALISEDHASH-RUN"
-    ],
-    "missing": "Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration/shared",
-    "production_files": [
-      "app/modules/web/Controllers/Category/SaveCreateController.php",
-      "app/modules/web/themes/material-blue/views/account/account.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Infrastructure/Category/Repositories/CategoryDbTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

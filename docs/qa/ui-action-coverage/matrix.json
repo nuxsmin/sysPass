@@ -16774,7 +16774,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CATEGORY-SAVECREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "A category manager with a valid request token receives HTTP 200 and the Category added OK JSON envelope. The submitted category name and description reach the create port.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -16784,7 +16784,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CATEGORY-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized POST missing the category name receives HTTP 400 and a JSON ERROR envelope without reaching category creation.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -16794,7 +16794,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CATEGORY-SAVECREATE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "The POST requires a complete session, category-create permission and a valid request token. Creation has no existing category resource to authorize.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -33386,18 +33386,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CATEGORYTEST-PHP-SAVECREATE"
+        "TEST-CATEGORYTEST-PHP-SAVECREATE",
+        "TEST-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST"
       ],
       "evidence_ids": [
         "EV-TEST-CATEGORYTEST-PHP-SAVECREATE",
-        "EV-TEST-CATEGORYTEST-PHP-SAVECREATE-CURRENT"
+        "EV-TEST-CATEGORYTEST-PHP-SAVECREATE-CURRENT",
+        "EV-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST-SUCCESS",
+        "EV-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b95251388f5d0f986db4249138cab272e7b11ed1"
     },
     {
       "id": "REQ-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP",
@@ -33405,18 +33407,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500"
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500",
+        "TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500",
-        "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-NORMALIZEDDUPLICATESBYPASSFORMHASHCHECKWITHCLIENTPERSISTINGANDCATEGORYTAGTHROWING500-RUN",
+        "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-REJECTION",
+        "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b95251388f5d0f986db4249138cab272e7b11ed1"
     },
     {
       "id": "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -33424,18 +33428,25 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
+        "TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST",
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC-RUN",
+        "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-AUTHORIZATION",
+        "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-AUTHORIZATION-RUN",
+        "EV-CATEGORY-SAVECREATE-HTTP-SESSION-AUTHORIZATION",
+        "EV-CATEGORY-SAVECREATE-HTTP-SESSION-AUTHORIZATION-RUN",
+        "EV-CATEGORY-SAVECREATE-HTTP-PROFILE-AUTHORIZATION",
+        "EV-CATEGORY-SAVECREATE-HTTP-PROFILE-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b95251388f5d0f986db4249138cab272e7b11ed1"
     },
     {
       "id": "REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB",
@@ -33443,18 +33454,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CATEGORYDBTEST-PHP-CREATEPERSISTSTHECATEGORYANDITSNORMALISEDHASH"
+        "TEST-CATEGORYDBTEST-PHP-CREATEPERSISTSTHECATEGORYANDITSNORMALISEDHASH",
+        "TEST-CATEGORY-SAVECREATE-DB"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-CREATEPERSISTSTHECATEGORYANDITSNORMALISEDHASH",
-        "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-CREATEPERSISTSTHECATEGORYANDITSNORMALISEDHASH-RUN"
+        "EV-AUDITED-TEST-CATEGORYDBTEST-PHP-CREATEPERSISTSTHECATEGORYANDITSNORMALISEDHASH-RUN",
+        "EV-CATEGORY-SAVECREATE-DB-PERSISTENCE",
+        "EV-CATEGORY-SAVECREATE-DB-PERSISTENCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b95251388f5d0f986db4249138cab272e7b11ed1"
     },
     {
       "id": "REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB",
@@ -33462,19 +33475,22 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-SAVECREATE-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB-5",
+        "EV-CATEGORY-SAVECREATE-DB-PRESERVATION",
+        "EV-CATEGORY-SAVECREATE-DB-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b95251388f5d0f986db4249138cab272e7b11ed1"
     },
     {
       "id": "REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB",
@@ -33482,9 +33498,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CATEGORY-SAVECREATE-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-2",
@@ -33492,11 +33510,12 @@
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB-7",
+        "EV-CATEGORY-SAVECREATE-DB-AUDIT",
+        "EV-CATEGORY-SAVECREATE-DB-AUDIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b95251388f5d0f986db4249138cab272e7b11ed1"
     },
     {
       "id": "REQ-ACT-POST-CATEGORY-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -59017,7 +59036,8 @@
         "REQ-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-CATEGORY-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-CLIENT-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-POST-TAG-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-TAG-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -64397,6 +64417,60 @@
         "REQ-ACT-POST-TAG-SAVECREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-TAG-SAVECREATE-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-TAG-SAVECREATE-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 209
+      },
+      "case": "categoryCreateRejectsInvalidRequestBeforeWriting",
+      "layer": "php_http",
+      "assertions": "Missing and mismatched CSRF tokens on authenticated category manager POSTs receive HTTP 500 and the complete invalid-token JSON envelope. The category write port is never called. A category manager POST with a valid token and an empty category name receives HTTP 400 and the complete category-name-required JSON envelope. The category write port is never called.",
+      "mocking": "Synthetic session and stubbed service dependencies through Web bootstrap with real ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 464
+      },
+      "case": "clientFormMapsGlobalCheckboxAndMetadataCreateIgnoresDemoMode",
+      "layer": "php_http",
+      "assertions": "A category manager POST with a valid token returns HTTP 200 and the complete Category added OK envelope. The create port is called once with the submitted name and description.",
+      "mocking": "Synthetic session and stubbed service dependencies through Web bootstrap with real ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CATEGORY-SAVECREATE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 668
+      },
+      "case": "normalizedDuplicatesBypassFormHashCheckWithClientPersistingAndCategoryTagThrowing500",
+      "layer": "php_db",
+      "assertions": "Independent SQL finds exactly one new category with the submitted name and description and normalized SHA-1 hash. Exactly one custom field is stored for that category and definition. Existing category and custom-field rows are unchanged. An actual POST with a colliding normalized name and a different description and field value receives HTTP 500 and the integrity error. Independent snapshots of Category, CustomFieldData, and the scoped EventLog rows are identical before and after the rejection. With the event log enabled, independent SQL finds exactly one additional create.category INFO event for fixture actor admin (user 1), with the Category added message and W.e.b as its target. Existing scoped events are unchanged.",
+      "mocking": "Synthetic session and logging configuration. Routed controller, ACL, database repositories, and event persistence use the fixture MariaDB database.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit DB-backed Web integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -132639,6 +132713,262 @@
       "run_id": "RUN-TAG-SAVECREATE-HTTP",
       "detail": "The mapped provider case or cases passed. The edit cases retain the exact blank-name and duplicate-name rejection envelopes.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 209
+      },
+      "run_id": null,
+      "detail": "Missing and mismatched CSRF tokens on authenticated category manager POSTs receive HTTP 500 and the complete invalid-token JSON envelope. The category write port is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 209
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-HTTP",
+      "detail": "The containing HTTP test class passed in this session.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-REJECTION",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 209
+      },
+      "run_id": null,
+      "detail": "A category manager POST with a valid token and an empty category name receives HTTP 400 and the complete category-name-required JSON envelope. The category write port is never called.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-HTTP-INVALID-REQUEST",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 209
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-HTTP",
+      "detail": "The containing HTTP test class passed in this session.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-SESSION-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 143
+      },
+      "run_id": null,
+      "detail": "The exact category/saveCreate POST provider case asserts an empty response for both anonymous and incomplete sessions.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-SESSION-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 143
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-HTTP",
+      "detail": "The containing HTTP test class passed in this session.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-PROFILE-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 369
+      },
+      "run_id": null,
+      "detail": "The route list dispatches category/saveCreate as an authenticated user with a blank profile. The real ACL produces an application ERROR with the permission-denied description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-PROFILE-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 369
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-HTTP",
+      "detail": "The containing HTTP test class passed in this session.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST-SUCCESS",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 464
+      },
+      "run_id": null,
+      "detail": "A category manager POST with a valid token returns HTTP 200 and the complete Category added OK envelope. The create port is called once with the submitted name and description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-HTTP-VALID-REQUEST",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 464
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-HTTP",
+      "detail": "The containing HTTP test class passed in this session.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-DB-PERSISTENCE",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 718
+      },
+      "run_id": null,
+      "detail": "Independent SQL finds exactly one new category with the submitted name and description and normalized SHA-1 hash. Exactly one custom field is stored for that category and definition. Existing category and custom-field rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-DB-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 718
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-DB",
+      "detail": "The exact routed collision case passed with 43 assertions against disposable MariaDB 10.3.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-DB-PRESERVATION",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 752
+      },
+      "run_id": null,
+      "detail": "An actual POST with a colliding normalized name and a different description and field value receives HTTP 500 and the integrity error. Independent snapshots of Category, CustomFieldData, and the scoped EventLog rows are identical before and after the rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-DB-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 752
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-DB",
+      "detail": "The exact routed collision case passed with 43 assertions against disposable MariaDB 10.3.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-DB-AUDIT",
+      "type": "source_inspection",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 742
+      },
+      "run_id": null,
+      "detail": "With the event log enabled, independent SQL finds exactly one additional create.category INFO event for fixture actor admin (user 1), with the Category added message and W.e.b as its target. Existing scoped events are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CATEGORY-SAVECREATE-DB-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "test_id": "TEST-CATEGORY-SAVECREATE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 742
+      },
+      "run_id": "RUN-CATEGORY-SAVECREATE-DB",
+      "detail": "The exact routed collision case passed with 43 assertions against disposable MariaDB 10.3.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -133939,66 +134269,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CATEGORY-SAVECREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CATEGORY-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "A real MariaDB duplicate POST asserts application ERROR and the translated integrity response. The observed HTTP status is recorded by the characterization and is not a normative validation policy. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CATEGORY-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Independent lookup checks category name, description and normalized hash. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CATEGORY-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for category/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CATEGORY-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.category. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -146989,6 +147259,51 @@
       "notes": "74 tests and 555 assertions passed with 8 PHPUnit notices at the recorded HEAD with the working-tree test change. The first run failed three create cases because the test expected a null ID from the Tag getter. The mock expectation was corrected to the public getter value 0.",
       "artifact": null,
       "commit": "adf9b1681a823422dfd2113c35ef7f1c4ccd4175"
+    },
+    {
+      "id": "RUN-CATEGORY-SAVECREATE-HTTP",
+      "command": "source .ai-cli/env.sh\n.ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Category/CategoryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "notes": "66 tests and 473 assertions passed using the Docker PHP wrapper at the recorded HEAD with the working-tree test changes. No DB-backed or browser tests ran."
+    },
+    {
+      "id": "RUN-CATEGORY-SAVECREATE-DB",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter normalizedDuplicatesBypassFormHashCheckWithClientPersistingAndCategoryTagThrowing500 tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "notes": "1 test(s) and 43 assertions passed at the recorded HEAD with the working-tree test change. The checkout schema and synthetic fixtures ran on disposable MariaDB 10.3. The session stopped the auto-remove container after testing."
+    },
+    {
+      "id": "RUN-CATEGORY-SAVECREATE-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Infrastructure/Category/Repositories/CategoryDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b95251388f5d0f986db4249138cab272e7b11ed1",
+      "notes": "25 test(s) and 360 assertions passed at the recorded HEAD with the working-tree test change. The checkout schema and synthetic fixtures ran on disposable MariaDB 10.3. The session stopped the auto-remove container after testing."
     }
   ],
   "unmapped_routes": [
