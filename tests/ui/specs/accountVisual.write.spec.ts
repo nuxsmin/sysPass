@@ -364,3 +364,66 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
     tracker.dispose();
   }
 });
+
+test('inline Category open shows the rejection and keeps the account draft', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const matchesCreate = (url: URL) => parseActionRoute(url.href) === 'category/create';
+  const message = 'Synthetic inline Category open error';
+  const error = { status: 'ERROR', description: message, data: null };
+  let opens = 0;
+  let refreshes = 0;
+  let saves = 0;
+  const recordRequest = (request: Request) => {
+    const action = parseActionRoute(request.url());
+    if (request.method() === 'GET' && action === 'items/categories') refreshes++;
+    if (request.method() === 'POST' && action === 'category/saveCreate') saves++;
+  };
+
+  try {
+    await openSeededShell(page, tracker, session);
+    await page.goto('/index.php?r=account/create', { waitUntil: 'domcontentloaded' });
+    const account = page.locator('#frmAccount');
+    const draft = account.locator('[name="name"]');
+    const draftName = 'Synthetic account draft before category open';
+    await draft.fill(draftName);
+    const category = account.locator('#category_id');
+    await account.locator('#category_id + .selectize-control input').fill(FIXTURE.names.category);
+    await page.locator('.selectize-dropdown:visible').getByText(FIXTURE.names.category, { exact: true }).click();
+    await expect(category).toHaveValue(String(FIXTURE.ids.categories.primary));
+    const accountUrl = page.url();
+
+    await page.route(matchesCreate, async route => {
+      if (route.request().method() === 'GET') {
+        opens++;
+        await route.fulfill({ status: 200, json: error });
+      } else {
+        await route.continue();
+      }
+    });
+    page.on('request', recordRequest);
+    const openedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' && matchesCreate(new URL(response.url()))),
+      account.locator('[data-onclick="appMgmt/show"][data-item-route="items/categories"]').click(),
+    ]);
+    expect(rejected.status()).toBe(200);
+    expect(await rejected.json()).toEqual(error);
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(message);
+    await tracker.waitForQuiet(openedAt);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(page.locator('#box-popup')).toHaveCount(0);
+    await expect(page).toHaveURL(accountUrl);
+    await expect(draft).toHaveValue(draftName);
+    await expect(category).toHaveValue(String(FIXTURE.ids.categories.primary));
+    expect(opens).toBe(1);
+    expect(saves).toBe(0);
+    expect(refreshes).toBe(0);
+  } finally {
+    page.off('request', recordRequest);
+    tracker.dispose();
+    await page.unroute(matchesCreate);
+  }
+});

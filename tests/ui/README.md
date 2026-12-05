@@ -176,6 +176,8 @@ inline Category button dispatches `GET category/create`, opens the returned
 form, and makes the saved category available in the account form's select.
 The inline duplicate-name case submits a real rejection and checks the error
 toast, open dialog, and preserved account draft and category selection.
+The inline open rejection case supplies the GET action's JSON error envelope
+and checks the error toast and retained account draft without opening a dialog.
 
 The create spec also checks that submitting without a name shows field
 validation before any save request, and that a whitespace-only name produces a

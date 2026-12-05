@@ -8846,7 +8846,7 @@
         "After OK, GET items/categories to refresh the select"
       ],
       "success": "Open item dialog from the account form.",
-      "failure": "Saving an existing category name in the inline dialog returns HTTP 400 and a Duplicated category JSON error. The UI shows the error toast, retains the dialog values and usable Save control, and preserves the account draft and selected category without refreshing items/categories.",
+      "failure": "Activating the inline Category control dispatches one GET category/create. An HTTP 200 JSON ERROR response shows the returned error toast and keeps the account page, draft, and category selection intact. No dialog, success toast, category save, or category options refresh follows. Saving an existing category name in the inline dialog returns HTTP 400 and a Duplicated category JSON error. The UI shows the error toast, retains the dialog values and usable Save control, and preserves the account draft and selected category without refreshing items/categories.",
       "cancellation": null
     },
     {
@@ -26494,9 +26494,9 @@
       "binding_id": "UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE",
       "backend_action_id": "ACT-GET-CATEGORY-CREATE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Activating the inline Category control dispatches one GET category/create. An HTTP 200 JSON ERROR response shows the returned error toast and keeps the account page, draft, and category selection intact. No dialog, success toast, category save, or category options refresh follows.",
       "applicability": "applicable",
-      "rationale": "The expected feedback and account form state for a rejected initial GET category/create still require clarification."
+      "rationale": "Category CreateController returns an ActionResponse error when the action is denied. The shared request handler normalizes ERROR, and appMgmt.show forwards it to msg.out. Only the success branch opens the dialog and installs the close callback that refreshes the destination select."
     },
     {
       "id": "SCN-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-SUCCESS",
@@ -51576,13 +51576,17 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
-      "evidence_ids": [],
-      "gap_ids": [
-        "GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-INLINE-CATEGORY-OPEN-REJECTION-BROWSER"
+      ],
+      "evidence_ids": [
+        "EV-INLINE-CATEGORY-OPEN-REJECTION-REVIEWED",
+        "EV-INLINE-CATEGORY-OPEN-REJECTION-REVIEWED-RUN"
+      ],
+      "gap_ids": [],
+      "assessment_commit": "fe33406f5806615772af5da171021a8b8eaabc65"
     },
     {
       "id": "REQ-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-SUCCESS-BROWSER-WIRING",
@@ -64545,6 +64549,23 @@
       "selection": "Reporting-only WRITE, accountVisual.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-DUPLICATE-NAME-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-INLINE-CATEGORY-OPEN-REJECTION-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 368
+      },
+      "case": "inline Category open shows the rejection and keeps the account draft",
+      "layer": "browser_wiring",
+      "assertions": "Activating the inline Category control dispatches one GET category/create. An HTTP 200 JSON ERROR response shows the returned error toast and keeps the account page, draft, and category selection intact. No dialog, success toast, category save, or category options refresh follows.",
+      "mocking": "Seeded administrator. Playwright intercepts only the form-opening GET and supplies the JSON ERROR response. The rendered control and browser handlers are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, accountVisual.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -133223,6 +133244,42 @@
       "case_titles": [
         "inline Category Save keeps the dialog and account draft after a duplicate-name rejection"
       ]
+    },
+    {
+      "id": "EV-INLINE-CATEGORY-OPEN-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "fe33406f5806615772af5da171021a8b8eaabc65",
+      "test_id": "TEST-INLINE-CATEGORY-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 398
+      },
+      "run_id": null,
+      "detail": "Activating the inline Category control dispatches one GET category/create. An HTTP 200 JSON ERROR response shows the returned error toast and keeps the account page, draft, and category selection intact. No dialog, success toast, category save, or category options refresh follows. The response is supplied at the network boundary to test browser wiring.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-INLINE-CATEGORY-OPEN-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "fe33406f5806615772af5da171021a8b8eaabc65",
+      "test_id": "TEST-INLINE-CATEGORY-OPEN-REJECTION-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/accountVisual.write.spec.ts",
+        "line": 398
+      },
+      "run_id": "RUN-UI-WRITE-INLINE-CATEGORY-OPEN-REJECTION",
+      "detail": "Retained JUnit reports the exact case passed on its first attempt.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "inline Category open shows the rejection and keeps the account draft"
+      ]
     }
   ],
   "gaps": [
@@ -140013,16 +140070,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "The expected feedback and account form state for a rejected initial GET category/create still require clarification.",
       "blocking_ids": [],
       "security": false
     },
@@ -147609,6 +147656,25 @@
       "artifact_sha256": "1bf6ed5ebe2a0411997872412fd2961f26eff506a866016ab19e734a2a829a0c",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.c5Iqlp-20261205T211417Z/junit.xml",
       "case_artifact_sha256": "8bddc83ae48296d66450488eed826f854a949cd2147e30a7a3162fc02749894b"
+    },
+    {
+      "id": "RUN-UI-WRITE-INLINE-CATEGORY-OPEN-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Four browser cases and 356 harness tests passed with no Playwright retries on a disposable instance. The GET rejection case supplied the controller error envelope through request interception. The runner summary classifies this reporting-only WRITE subset as partial.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EPwDBj-20261205T211757Z/run-summary.json",
+      "commit": "fe33406f5806615772af5da171021a8b8eaabc65",
+      "external_run_id": "sp-ui-smoke.EPwDBj-20261205T211757Z",
+      "artifact_sha256": "ed996e9e8360e138b5e1191f08d04d8d0e32c47c0347dbbd81de579408af6d5d",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.EPwDBj-20261205T211757Z/junit.xml",
+      "case_artifact_sha256": "7fb3f989156c459dfaf5b70688ea2e4e7dc0d90839e74925ab72137f1c8247b1"
     }
   ],
   "unmapped_routes": [

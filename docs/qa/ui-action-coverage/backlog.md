@@ -6492,19 +6492,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 
 ## Unassigned / functional / browser_wiring / shared
 
-### TASK-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for category/create
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-The expected feedback and account form state for a rejected initial GET category/create still require clarification.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE
-- Traceability — REQ-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Category/CreateController.php, app/modules/web/themes/material-blue/views/account/account.inc
-- Blockers — —
-- Acceptance — The expected feedback and account form state for a rejected initial GET category/create still require clarification. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for client/create
 
 Resolve the exact missing evidence described for this scenario.

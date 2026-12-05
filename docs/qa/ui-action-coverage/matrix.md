@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 161 resolved controller mappings out of 161 action records.
 
-1358 scenarios, 1358 verification requirements and 630 assertion-mapped test cases.
+1358 scenarios, 1358 verification requirements and 631 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 491 | 1191 | 41.2% | 491 | 275 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 489 | 1191 | 41.1% | 491 | 275 | 2 | 310 | 113 | 0 | 79 | 88 | 0 |
+| All requirements | 492 | 1191 | 41.3% | 492 | 275 | 2 | 310 | 112 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 490 | 1191 | 41.1% | 492 | 275 | 2 | 310 | 112 | 0 | 79 | 88 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / administration | 279 | 681 | 41.0% | 279 | 141 | 0 | 226 | 35 | 0 | 37 | 61 | 0 |
@@ -43,14 +43,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
-| module / shared | 19 | 83 | 22.9% | 19 | 35 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
+| module / shared | 20 | 83 | 24.1% | 20 | 35 | 0 | 15 | 13 | 0 | 15 | 15 | 0 |
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
-| priority / unassigned | 13 | 142 | 9.2% | 13 | 69 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
+| priority / unassigned | 14 | 142 | 9.9% | 14 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 385 | 687 | 56.0% | 385 | 101 | 2 | 161 | 38 | 0 | 0 | 54 | 0 |
 | priority / P2 | 38 | 221 | 17.2% | 38 | 62 | 0 | 73 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 187 | 423 | 44.2% | 187 | 20 | 2 | 156 | 58 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 188 | 423 | 44.4% | 188 | 20 | 2 | 156 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 44 | 72 | 61.1% | 44 | 4 | 0 | 24 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 39 | 70 | 55.7% | 39 | 20 | 0 | 11 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 39 | 70 | 55.7% | 39 | 8 | 0 | 23 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 44 | 72 | 61.1% | 44 | 4 | 0 | 24 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 96 | 328 | 29.3% | 96 | 40 | 0 | 91 | 101 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 97 | 328 | 29.6% | 97 | 40 | 0 | 91 | 100 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -95,7 +95,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | php_http / success | 46 | 154 | 29.9% | 46 | 105 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 40 | 151 | 26.5% | 40 | 37 | 0 | 24 | 50 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 63 | 178 | 35.4% | 63 | 17 | 2 | 89 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 56 | 177 | 31.6% | 56 | 3 | 0 | 67 | 51 | 0 | 31 | 10 | 0 |
+| browser_wiring / rejection | 57 | 177 | 32.2% | 57 | 3 | 0 | 67 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
 
@@ -103,7 +103,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 206 | 0 | 0 | 0 | 310 | 0 |
+| browser_wiring | 207 | 0 | 0 | 0 | 309 | 0 |
 | browser_write | 44 | 0 | 0 | 0 | 49 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -337,7 +337,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NEW-BOOT-ENVIRONMENT | shared | UI-NEW-BOOT-ENVIRONMENT-B-BOOTSTRAP-GETENVIRONMENT · Application initialization | ACT-GET-BOOTSTRAP-GETENVIRONMENT | partial | partial | not_applicable | not_applicable | partial | — | GAP-ACT-GET-BOOTSTRAP-GETENVIRONMENT-SUCCESS-PHP-HTTP GAP-ACT-GET-BOOTSTRAP-GETENVIRONMENT-REJECTION-PHP-HTTP GAP-ACT-GET-BOOTSTRAP-GETENVIRONMENT-AUTHORIZATION-PHP-HTTP |
 | UI-NEW-RELEASE-LINK | shared | UI-NEW-RELEASE-LINK-B-CONTROL · #link-updates |  | not_applicable | not_applicable | missing | not_applicable | missing | — | GAP-UI-NEW-RELEASE-LINK-B-CONTROL-SUCCESS-JAVASCRIPT |
 | UI-NEW-ACCOUNT-INLINE-CLIENT | shared | UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE · [data-item-route="items/clients"] | ACT-GET-CLIENT-CREATE, ACT-POST-CLIENT-SAVECREATE, ACT-GET-ITEMS-CLIENTS | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-CLIENT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CLIENT-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CLIENTS-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-CLIENT-B-CLIENT-CREATE-REJECTION-BROWSER-WIRING |
-| UI-NEW-ACCOUNT-INLINE-CATEGORY | shared | UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE · [data-item-route="items/categories"] | ACT-GET-CATEGORY-CREATE, ACT-POST-CATEGORY-SAVECREATE, ACT-GET-ITEMS-CATEGORIES | partial | partial | covered | partial | partial | — | GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE-REJECTION-BROWSER-WIRING |
+| UI-NEW-ACCOUNT-INLINE-CATEGORY | shared | UI-NEW-ACCOUNT-INLINE-CATEGORY-B-CATEGORY-CREATE · [data-item-route="items/categories"] | ACT-GET-CATEGORY-CREATE, ACT-POST-CATEGORY-SAVECREATE, ACT-GET-ITEMS-CATEGORIES | partial | partial | covered | covered | partial | — | GAP-ACT-GET-CATEGORY-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-CATEGORY-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-CATEGORIES-AUTHORIZATION-PHP-HTTP |
 | UI-NEW-ACCOUNT-INLINE-TAG | shared | UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE · [data-item-route="items/tags"] | ACT-GET-TAG-CREATE, ACT-POST-TAG-SAVECREATE, ACT-GET-ITEMS-TAGS | partial | partial | partial | undefined | partial | — | GAP-ACT-GET-TAG-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-CREATE-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMS-TAGS-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-NEW-ACCOUNT-INLINE-TAG-B-TAG-CREATE-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-USER | shared | UI-NEW-GRID-VIEW-USER-B-USER-VIEW · [data-action-route="user/view"] | ACT-GET-USER-VIEW | partial | missing | partial | undefined | partial | — | GAP-ACT-GET-USER-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-USER-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-USER-B-USER-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-USER-B-USER-VIEW-REJECTION-BROWSER-WIRING |
 | UI-NEW-GRID-VIEW-USERGROUP | shared | UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW · [data-action-route="userGroup/view"] | ACT-GET-USERGROUP-VIEW | partial | partial | missing | undefined | partial | — | GAP-ACT-GET-USERGROUP-VIEW-SUCCESS-PHP-HTTP GAP-ACT-GET-USERGROUP-VIEW-REJECTION-PHP-HTTP GAP-ACT-GET-USERGROUP-VIEW-AUTHORIZATION-PHP-HTTP GAP-UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW-SUCCESS-BROWSER-WIRING GAP-UI-NEW-GRID-VIEW-USERGROUP-B-USERGROUP-VIEW-REJECTION-BROWSER-WIRING |
@@ -992,6 +992,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-CATEGORY-SAVECREATE-DB | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:668](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L668) | PHPUnit DB-backed Web integration | Independent SQL finds exactly one new category with the submitted name and description and normalized SHA-1 hash. Exactly one custom field is stored for that category and definition. Existing category and custom-field rows are unchanged. An actual POST with a colliding normalized name and a different description and field value receives HTTP 500 and the integrity error. Independent snapshots of Category, CustomFieldData, and the scoped EventLog rows are identical before and after the rejection. With the event log enabled, independent SQL finds exactly one additional create.category INFO event for fixture actor admin (user 1), with the Category added message and W.e.b as its target. Existing scoped events are unchanged. |
 | TEST-ADMIN-CATEGORY-SAVECREATE-BROWSER | [tests/ui/specs/categoryEdit.write.spec.ts:84](../../../tests/ui/specs/categoryEdit.write.spec.ts#L84) | Reporting-only WRITE, categoryEdit.write.spec.ts subset | The rendered admin New Category control opens the form with GET category/create. Save sends a single POST category/saveCreate with the submitted name and description, Ajax marker, and CSRF header. HTTP 200 OK produces the success toast, closes the form, and refreshes the Categories tab with the new row. Submitting the same category name again through the rendered Save sends a single POST with a different description. The real HTTP 400 duplicate response produces an error toast, preserves the open form and its values, enables Save, and produces no success toast or additional tab refresh. Separate authorized category/search requests find no matching row before creation, exactly one row with the saved ID, name and description afterward, and the same row after the server rejects the duplicate. |
 | TEST-INLINE-CATEGORY-DUPLICATE-NAME-BROWSER | [tests/ui/specs/accountVisual.write.spec.ts:26](../../../tests/ui/specs/accountVisual.write.spec.ts#L26) | Reporting-only WRITE, accountVisual.write.spec.ts subset | Saving an existing category name in the inline dialog returns HTTP 400 and a Duplicated category JSON error. The UI shows the error toast, retains the dialog values and usable Save control, and preserves the account draft and selected category without refreshing items/categories. |
+| TEST-INLINE-CATEGORY-OPEN-REJECTION-BROWSER | [tests/ui/specs/accountVisual.write.spec.ts:368](../../../tests/ui/specs/accountVisual.write.spec.ts#L368) | Reporting-only WRITE, accountVisual.write.spec.ts subset | Activating the inline Category control dispatches one GET category/create. An HTTP 200 JSON ERROR response shows the returned error toast and keeps the account page, draft, and category selection intact. No dialog, success toast, category save, or category options refresh follows. |
 
 ## Execution
 
@@ -1297,6 +1298,7 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.Z2Yagu-20261205T210508Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=categoryEdit.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Z2Yagu-20261205T210508Z/run-summary.json | All three browser cases and 356 harness tests passed after correcting the locator and fixture text. The summary classifies this as a partial reporting-only WRITE selection. No Playwright retries ran. |
 | sp-ui-smoke.8sf6VK-20261205T211009Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.8sf6VK-20261205T211009Z/run-summary.json | Both browser cases and 356 harness tests passed on a disposable instance with synthetic fixtures and no Playwright retries. The runner summary classifies the reporting-only WRITE subset as partial. |
 | sp-ui-smoke.c5Iqlp-20261205T211417Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.c5Iqlp-20261205T211417Z/run-summary.json | All three browser cases and 356 harness tests passed against disposable synthetic fixtures with no Playwright retries. The runner summary classifies this reporting-only WRITE subset as partial. |
+| sp-ui-smoke.EPwDBj-20261205T211757Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.EPwDBj-20261205T211757Z/run-summary.json | Four browser cases and 356 harness tests passed with no Playwright retries on a disposable instance. The GET rejection case supplied the controller error envelope through request interception. The runner summary classifies this reporting-only WRITE subset as partial. |
 
 ## Blockers and limits
 
