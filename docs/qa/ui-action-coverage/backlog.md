@@ -1656,22 +1656,9 @@ Reviewed WIRING/WRITE and other committed browser specs for customField/saveCrea
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE
 - Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/SaveCreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/CustomField/SaveCreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, app/modules/web/themes/material-blue/views/itemshow/custom_field.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for customField/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for customField/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for customField/saveEdit
 
@@ -2198,19 +2185,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Sources — app/modules/web/Controllers/ItemPreset/SaveEditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for itemPreset/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for customField/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/CustomField/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for customField/saveEdit
 
