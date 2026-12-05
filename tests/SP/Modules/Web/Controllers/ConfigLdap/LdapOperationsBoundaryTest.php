@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -37,6 +37,10 @@ use SP\Core\Messages\TextFormatter;
 use SP\Domain\Auth\Dtos\LdapCheckResults;
 use SP\Domain\Auth\Dtos\LdapParams;
 use SP\Domain\Auth\Ports\LdapCheckService;
+use SP\Domain\Common\Providers\Version;
+use SP\Domain\Config\Adapters\ConfigData;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
@@ -104,6 +108,41 @@ final class LdapOperationsBoundaryTest extends IntegrationTestCase
             'configLdap/checkImport' => ['configLdap/checkImport'],
             'configLdap/import' => ['configLdap/import'],
         ];
+    }
+
+    #[Test]
+    public function savingLdapSettingsPreservesEnabledDatabaseFallback(): void
+    {
+        $version = Version::getVersionStringNormalized();
+        $configData = (new ConfigData([
+            ConfigDataInterface::INSTALLED => true,
+            ConfigDataInterface::APP_VERSION => $version,
+            ConfigDataInterface::DATABASE_VERSION => $version,
+            ConfigDataInterface::DB_NAME => 'syspass_test',
+            ConfigDataInterface::PASSWORD_SALT => 'salt',
+            ConfigDataInterface::AUTH_BASIC_ENABLED => false,
+            ConfigDataInterface::HTTPS_ENABLED => false,
+            ConfigDataInterface::MAINTENANCE => false,
+            ConfigDataInterface::DEMO_ENABLED => false,
+            ConfigDataInterface::LDAP_ENABLED => false,
+            ConfigDataInterface::LDAP_BIND_PASS => 'fixture-password',
+        ]))->setLdapDatabaseEnabled(true);
+        $config = $this->createStub(ConfigFileService::class);
+        $config->method('getConfigData')->willReturn($configData);
+        $config->method('save')->willReturnSelf();
+
+        $response = $this->dispatchWeb('post', 'configLdap/save', [
+            'ldap_enabled' => 1,
+            'ldap_server' => 'ldap.example.test',
+            'ldap_server_type' => 1,
+            'ldap_binduser' => 'cn=reader',
+            'ldap_bindpass' => '***',
+            'ldap_base' => 'dc=example,dc=test',
+        ], [ConfigFileService::class => $config]);
+
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $json['status'], $json['description']);
+        self::assertTrue($configData->isLdapDatabaseEnabled());
     }
 
     #[Test]

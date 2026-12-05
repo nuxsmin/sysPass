@@ -78,8 +78,9 @@ final class SaveController extends ConfigSaveControllerBase
             $configData->setLdapFilterUserAttributes($ldapParams->getFilterUserAttributes());
             $configData->setLdapFilterGroupAttributes($ldapParams->getFilterGroupAttributes());
 
-            $databaseEnabled = $this->request->analyzeBool('ldap_database_enabled', false);
-            $configData->setLdapDatabaseEnabled($databaseEnabled);
+            if ($this->request->hasParam('ldap_database_enabled')) {
+                $configData->setLdapDatabaseEnabled($this->request->analyzeBool('ldap_database_enabled'));
+            }
 
             if ($ldapParams->getBindPass() !== '***') {
                 $configData->setLdapBindPass($ldapParams->getBindPass());
