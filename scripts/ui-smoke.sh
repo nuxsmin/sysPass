@@ -443,7 +443,7 @@ echo "Run root:  $RUN_ROOT"
 
 PROVISIONING_STARTED=1
 
-"$DOCKER_BIN" network create "$NETWORK_NAME" >/dev/null
+"$DOCKER_BIN" network create --label "org.syspass.ui-smoke=$RUN_HEX" "$NETWORK_NAME" >/dev/null
 
 if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ] && [ "${SP_UI_TOTP_PROVIDER:-browser}" = ldap ]; then
   "$DOCKER_BIN" image inspect osixia/openldap:1.5.0 >/dev/null 2>&1 || fail "LDAP test image missing"
@@ -457,7 +457,7 @@ if [ "${SP_UI_TOTP_AUTH:-0}" = 1 ] && [ "${SP_UI_TOTP_PROVIDER:-browser}" = ldap
 fi
 
 "$DOCKER_BIN" run -d \
-  --name "$DB_CONTAINER" \
+  --label "org.syspass.ui-smoke=$RUN_HEX" --name "$DB_CONTAINER" \
   --network "$NETWORK_NAME" \
   --network-alias db \
   --env-file "$RUN_ROOT/env/db.env" \
@@ -576,7 +576,7 @@ web_server_failure_report() {
 echo "Starting the run-owned web server..."
 set +e
 "$DOCKER_BIN" run -d \
-  --name "$WEB_CONTAINER" \
+  --label "org.syspass.ui-smoke=$RUN_HEX" --name "$WEB_CONTAINER" \
   --network "$NETWORK_NAME" \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
@@ -827,9 +827,9 @@ prepare_install_instance() {
   printf '# Runner-owned installer environment file mounted over the repository .env.\n' \
     > "$INSTALL_ROOT/env/app.env"
 
-  "$DOCKER_BIN" network create "$INSTALL_NETWORK_NAME" >/dev/null
+  "$DOCKER_BIN" network create --label "org.syspass.ui-smoke=$RUN_HEX" "$INSTALL_NETWORK_NAME" >/dev/null
   "$DOCKER_BIN" run -d \
-    --name "$INSTALL_DB_CONTAINER" \
+    --label "org.syspass.ui-smoke=$RUN_HEX" --name "$INSTALL_DB_CONTAINER" \
     --network "$INSTALL_NETWORK_NAME" \
     --network-alias db \
     --env-file "$INSTALL_ROOT/env/db.env" \
@@ -911,7 +911,7 @@ prepare_install_instance() {
 
   echo "Starting the run-owned installer web server..."
   "$DOCKER_BIN" run -d \
-    --name "$INSTALL_WEB_CONTAINER" \
+    --label "org.syspass.ui-smoke=$RUN_HEX" --name "$INSTALL_WEB_CONTAINER" \
     --network "$INSTALL_NETWORK_NAME" \
     --user "$(id -u):$(id -g)" \
     -e HOME=/tmp \

@@ -1366,3 +1366,8 @@ node tests/ui/src/ci-report.mjs \
 | `tests/ui/fixtures/` | Committed synthetic fixture, seeder and fault fixtures. |
 | `tests/ui/known-failures.json` | Known Failure registry (initially empty). |
 | `tests/ui/summaries/` | Local retained evidence, gitignored. |
+
+To preview Docker resources from demo, UI smoke and retained UAT runs, use
+`./scripts/cleanup-docker.sh --dry-run`. Run without `--dry-run` to confirm
+removal, including database volumes. Older unlabelled resources are matched by
+their standard names; custom names may need separate cleanup.

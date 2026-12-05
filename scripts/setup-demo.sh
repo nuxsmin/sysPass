@@ -392,6 +392,9 @@ Stop the stack:
 Remove the stack containers and network:
   $0 --down
 
+Remove sysPass development Docker resources, including the demo database volume:
+  scripts/cleanup-docker.sh
+
 Start the stack again:
   $0 --start
 

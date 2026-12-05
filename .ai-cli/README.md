@@ -113,6 +113,8 @@ source .ai-cli/env.sh
   `--no-coverage` (as CI does) or `XDEBUG_MODE=coverage` to get a clean exit.
 - `PHP_IMAGE` overrides the image.
 - Each invocation uses the local image with `docker run --rm --pull=never`.
+  Containers carry the `org.syspass.php-wrapper=true` label; the shared
+  `scripts/cleanup-docker.sh --dry-run` includes them while they are running.
   Docker reports a missing image directly.
 - Never prefix commands with `php`, `vendor/bin/...` directly, or composer
   scripts that shell out to `php`: use `"$PHP_BIN" <script>` so the container
