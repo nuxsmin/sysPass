@@ -716,19 +716,6 @@ Assert the response contract and action-specific observable result. Asserts deni
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-TAG-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for tag/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal POST request reaches tag/saveEdit through the Web bootstrap. outputCheckerSaveEdit (line 239) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT
-- Traceability — REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/Tag/TagTest.php
-- Blockers — —
-- Acceptance — Literal POST request reaches tag/saveEdit through the Web bootstrap. outputCheckerSaveEdit (line 239) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for track/clear
 
 Resolve the exact missing evidence described for this scenario.
@@ -3250,19 +3237,6 @@ Reviewed literal route calls, provider cases and asserted response helpers for i
 - Sources — app/modules/web/Controllers/ItemPreset/SaveEditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for itemPreset/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-TAG-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for tag/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open. A blank name returns HTTP 200 with ERROR, description A tag name is needed and null data. An exact name collision with another tag returns HTTP 200 with ERROR, description Duplicated tag and null data.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-TAG-SAVEEDIT
-- Traceability — REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Tag/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open. A blank name returns HTTP 200 with ERROR, description A tag name is needed and null data. An exact name collision with another tag returns HTTP 200 with ERROR, description Duplicated tag and null data. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for track/clear
 

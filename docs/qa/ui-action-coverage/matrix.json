@@ -33857,18 +33857,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-TAGTEST-PHP-SAVEEDIT"
+        "TEST-TAGTEST-PHP-SAVEEDIT",
+        "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-TAGTEST-PHP-SAVEEDIT",
-        "EV-AUDITED-TEST-TAGTEST-PHP-SAVEEDIT-RUN"
+        "EV-AUDITED-TEST-TAGTEST-PHP-SAVEEDIT-RUN",
+        "EV-TAG-SAVEEDIT-SUCCESS-PHP-HTTP-SOURCE",
+        "EV-TAG-SAVEEDIT-SUCCESS-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4"
     },
     {
       "id": "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -33876,18 +33878,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP-2",
-        "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-DB-CONTRACT-AUDIT"
+        "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-DB-CONTRACT-AUDIT",
+        "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-SOURCE",
+        "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "assessment_commit": "c68be1b4c960a50b2e44a3ce225564117504964d"
+      "gap_ids": [],
+      "assessment_commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4"
     },
     {
       "id": "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -33895,18 +33899,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+        "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
+        "EV-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP-SOURCE",
+        "EV-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP-RUN",
+        "EV-TAG-SAVEEDIT-SESSION-HTTP-SOURCE",
+        "EV-TAG-SAVEEDIT-SESSION-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4"
     },
     {
       "id": "REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -64254,6 +64262,25 @@
         "REQ-ACT-POST-TAG-SAVEEDIT-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-TAG-SAVEEDIT-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-TAG-SAVEEDIT-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 243
+      },
+      "case": "tagEditEnforcesTokenPermissionAndValidation",
+      "layer": "php_http",
+      "assertions": "An authorized Tag manager needs a matching CSRF token. Missing and invalid tokens return HTTP 500 Invalid request token. A blank profile with a valid token returns HTTP 200 ERROR permission denied. The rejected requests never reach the Tag repository update. A Tag manager with a valid token submits a rename. The production use case calls the repository once for tag 1 with the submitted name. The route returns HTTP 200 with the exact Tag updated OK envelope. A blank name returns HTTP 200 with A tag name is needed and the repository receives no update. A duplicate-name repository exception reaches the Web controller as HTTP 200 with Duplicated tag. Both exact ERROR envelopes carry null data.",
+      "mocking": "Synthetic sessions and monitored TagRepository with production Web routing, ACL, CSRF, controller and UpdateTagUseCase.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -131892,6 +131919,134 @@
       "run_id": null,
       "detail": "The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 243
+      },
+      "run_id": null,
+      "detail": "An authorized Tag manager needs a matching CSRF token. Missing and invalid tokens return HTTP 500 Invalid request token. A blank profile with a valid token returns HTTP 200 ERROR permission denied. The rejected requests never reach the Tag repository update.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 243
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-HTTP",
+      "detail": "The mapped provider case or cases passed. An authorized Tag manager needs a matching CSRF token. Missing and invalid tokens return HTTP 500 Invalid request token. A blank profile with a valid token returns HTTP 200 ERROR permission denied. The rejected requests never reach the Tag repository update.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-SUCCESS-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 243
+      },
+      "run_id": null,
+      "detail": "A Tag manager with a valid token submits a rename. The production use case calls the repository once for tag 1 with the submitted name. The route returns HTTP 200 with the exact Tag updated OK envelope.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 243
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-HTTP",
+      "detail": "The mapped provider case or cases passed. A Tag manager with a valid token submits a rename. The production use case calls the repository once for tag 1 with the submitted name. The route returns HTTP 200 with the exact Tag updated OK envelope.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 243
+      },
+      "run_id": null,
+      "detail": "A blank name returns HTTP 200 with A tag name is needed and the repository receives no update. A duplicate-name repository exception reaches the Web controller as HTTP 200 with Duplicated tag. Both exact ERROR envelopes carry null data.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-REJECTION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-TAG-EDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 243
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-HTTP",
+      "detail": "The mapped provider case or cases passed. A blank name returns HTTP 200 with A tag name is needed and the repository receives no update. A duplicate-name repository exception reaches the Web controller as HTTP 200 with Duplicated tag. Both exact ERROR envelopes carry null data.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-SESSION-HTTP-SOURCE",
+      "type": "source_inspection",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 140
+      },
+      "run_id": null,
+      "detail": "The literal tag/saveEdit/1 case verifies empty responses and zero Tag repository updates for anonymous and incomplete sessions.",
+      "assertion_status": "asserted"
+    },
+    {
+      "id": "EV-TAG-SAVEEDIT-SESSION-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4",
+      "test_id": "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 140
+      },
+      "run_id": "RUN-TAG-SAVEEDIT-HTTP",
+      "detail": "The mapped provider case or cases passed. The literal tag/saveEdit/1 case verifies empty responses and zero Tag repository updates for anonymous and incomplete sessions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -133382,36 +133537,6 @@
       ],
       "category": "add_database_integration_test",
       "description": "The action or invoked use case emits create.tag. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-TAG-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal POST request reaches tag/saveEdit through the Web bootstrap. outputCheckerSaveEdit (line 239) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-TAG-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "The DB-backed Web case establishes both rejection envelopes. Dedicated PHP HTTP boundary assertions remain open. A blank name returns HTTP 200 with ERROR, description A tag name is needed and null data. An exact name collision with another tag returns HTTP 200 with ERROR, description Duplicated tag and null data.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-TAG-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -146283,6 +146408,21 @@
       "artifact": null,
       "commit": "c68be1b4c960a50b2e44a3ce225564117504964d",
       "notes": "40 tests and 408 assertions passed, with 8 PHPUnit notices. Executed at the recorded HEAD with the working-tree test change against the checkout schema and synthetic fixtures on disposable MariaDB 10.3. The container was removed afterward."
+    },
+    {
+      "id": "RUN-TAG-SAVEEDIT-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/Tag/TagTest.php tests/SP/Domain/Tag/UseCases/TagUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "67 tests and 531 assertions passed with 8 PHPUnit notices at the recorded HEAD with the working-tree boundary test change.",
+      "artifact": null,
+      "commit": "55d2adba740c263e9163bb34e435d5afeb7a69c4"
     }
   ],
   "unmapped_routes": [

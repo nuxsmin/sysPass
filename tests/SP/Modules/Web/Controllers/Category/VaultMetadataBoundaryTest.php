@@ -44,12 +44,15 @@ use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
+use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\CustomField\Models\CustomFieldDefinition;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\CustomField\Ports\CustomFieldDefinitionService;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\Notification\Ports\NotificationService;
+use SP\Domain\Tag\Models\Tag;
+use SP\Domain\Tag\Ports\TagRepository;
 use SP\Domain\Tag\Ports\TagService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
@@ -73,6 +76,7 @@ use function DI\factory;
 final class VaultMetadataBoundaryTest extends IntegrationTestCase
 {
     private const CLIENT_WRITE_CSRF = 'v2.synthetic-client-write-token';
+    private const TAG_WRITE_CSRF = 'v2.synthetic-tag-write-token';
 
     private bool $sessionLoggedIn = true;
     private bool $sessionAuthCompleted = true;
@@ -149,12 +153,16 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             $tagService = $this->createMock(TagService::class);
             $tagService->expects(self::never())->method('delete');
 
+            $tagRepository = $this->createMock(TagRepository::class);
+            $tagRepository->expects(self::never())->method('update');
+
             $presetService = $this->createMock(ItemPresetService::class);
             $presetService->expects(self::never())->method('delete');
 
             $result = $this->dispatchWeb($method, $route, [], [
                 CategoryService::class => $categoryService,
                 ClientService::class => $clientService,
+                TagRepository::class => $tagRepository,
                 TagService::class => $tagService,
                 ItemPresetService::class => $presetService,
             ]);
@@ -228,6 +236,66 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             ['status' => $status, 'description' => $description, 'data' => null],
             json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
         );
+    }
+
+    #[Test]
+    #[DataProvider('tagEditResponseCases')]
+    public function tagEditEnforcesTokenPermissionAndValidation(
+        bool $manageTags,
+        ?string $token,
+        int $code,
+        string $status,
+        string $description,
+        string $name = 'Synthetic Tag',
+        int|DuplicatedItemException|null $updateOutcome = null
+    ): void {
+        $this->sessionProfile = (new ProfileData())->setMgmTags($manageTags);
+        $repository = $this->createMock(TagRepository::class);
+        if ($updateOutcome === null) {
+            $repository->expects(self::never())->method('update');
+        } else {
+            $update = $repository->expects(self::once())->method('update')->with(self::callback(
+                static fn(Tag $tag): bool => $tag->getId() === 1 && $tag->getName() === $name
+            ));
+            if ($updateOutcome instanceof DuplicatedItemException) {
+                $update->willThrowException($updateOutcome);
+            } else {
+                $update->willReturn($updateOutcome);
+            }
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $result = $this->dispatchWeb(
+            'post',
+            'tag/saveEdit/1',
+            ['name' => $name],
+            [TagRepository::class => $repository],
+            $server,
+            self::TAG_WRITE_CSRF
+        );
+        self::assertSame($code, $result['code']);
+        self::assertSame(
+            ['status' => $status, 'description' => $description, 'data' => null],
+            json_decode($result['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+    }
+
+    public static function tagEditResponseCases(): array
+    {
+        return [
+            'missing token' => [true, null, 500, 'ERROR', 'Invalid request token'],
+            'invalid token' => [true, 'v2.synthetic-invalid-token', 500, 'ERROR', 'Invalid request token'],
+            'unprivileged user' => [false, self::TAG_WRITE_CSRF, 200, 'ERROR', "You don't have permission to do this operation"],
+            'tag manager' => [true, self::TAG_WRITE_CSRF, 200, 'OK', 'Tag updated', 'Synthetic Tag', 1],
+            'missing name' => [true, self::TAG_WRITE_CSRF, 200, 'ERROR', 'A tag name is needed', ''],
+            'duplicate name' => [
+                true, self::TAG_WRITE_CSRF, 200, 'ERROR', 'Duplicated tag', 'Existing Tag',
+                new DuplicatedItemException('Duplicated tag'),
+            ],
+        ];
     }
 
     #[Test]
