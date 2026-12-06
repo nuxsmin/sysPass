@@ -311,19 +311,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ITEMPRESET-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for itemPreset/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT
-- Traceability — REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ItemPreset/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for notification/check
 
 Resolve the exact missing evidence described for this scenario.
@@ -1270,32 +1257,6 @@ Reviewed WIRING/WRITE and other committed browser specs for authToken/saveEdit i
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for authToken/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for itemPreset/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT
-- Traceability — REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for itemPreset/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT
-- Traceability — REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for itemPreset/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
@@ -2216,7 +2177,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT
 - Traceability — REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ItemPreset/EditController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/ItemPreset/EditController.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 

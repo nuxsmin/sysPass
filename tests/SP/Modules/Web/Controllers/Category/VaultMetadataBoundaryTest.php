@@ -1440,4 +1440,60 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             'contentType' => $response->headers()->get('Content-Type'),
         ];
     }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function itemPresetEditRequiresCompleteSessionAndPresetPermissionBeforeLookup(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageItemPresets,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmItemsPreset($manageItemPresets);
+
+        $id = 42;
+        $type = ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD;
+        $presetService = $this->createMock(ItemPresetService::class);
+        if ($expectedError === null) {
+            $preset = (new ItemPreset(['id' => $id, 'type' => $type, 'priority' => 5]))
+                ->dehydrate(new Password(length: 16, useNumbers: true));
+            $presetService->expects(self::once())->method('getById')->with($id)->willReturn($preset);
+        } else {
+            $presetService->expects(self::never())->method('getById');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'itemPreset/edit/' . $id,
+            overrides: [ItemPresetService::class => $presetService],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $popup = $this->assertHtmlSuccessResponse($response['contentType'], $json)
+            ->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $popup);
+        self::assertStringContainsString('Edit Value', $popup->filterXPath('.//h2')->text());
+        $form = $popup->filterXPath(
+            './/form[@id="frmItemPreset" and @method="post"'
+            . ' and @data-onsubmit="appMgmt/save" and @data-action-route="itemPreset/saveEdit/' . $id . '"]'
+        );
+        self::assertCount(1, $form);
+        self::assertSame($type, $form->filterXPath('.//input[@name="type" and @type="hidden"]')->attr('value'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="priority" and @value="5" and not(@disabled or @readonly)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="length" and @value="16" and not(@disabled or @readonly)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="use_numbers_enabled" and @checked and not(@disabled)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
+        self::assertCount(1, $popup->filterXPath(
+            './/button[@form="frmItemPreset" and not(@disabled) and (not(@type) or @type="submit")]'
+        ));
+    }
 }

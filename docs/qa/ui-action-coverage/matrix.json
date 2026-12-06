@@ -6553,24 +6553,38 @@
     {
       "id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT",
       "interaction_id": "UI-ADM-ITEMPRESET-SAVE",
-      "trigger": "`#data-table-tblItemPreset [data-onclick=\"appMgmt/show\"]`; form `#frmItemPreset`",
+      "trigger": "Edit Value button on the selected row in the Preset Values grid",
       "event": "click",
-      "context": "Create or edit an item preset",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296`",
+      "context": "Open the selected Item Preset edit dialog in the admin Preset Values tab",
+      "handler": "appMgmt.show requests JSON and opens the returned dialog on success or displays the error toast",
       "backend_action_ids": [
         "ACT-GET-ITEMPRESET-EDIT"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php",
+          "line": 240
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc",
+          "line": 124
+        },
+        {
+          "path": "app/modules/web/Controllers/ItemPreset/EditController.php",
+          "line": 43
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2032
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`ITEMPRESET_*` 1801-1806",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`",
+      "preconditions": "Complete admin session with ITEMPRESET_EDIT and an existing preset in the Preset Values grid",
+      "request_sequence": [
+        "GET itemPreset/edit/{id}"
+      ],
+      "success": "Clicking Edit Value for the disposable Session Timeout Preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. The live HTTP 200 JSON OK response opens Edit Value with the stored type, user, priority, IP address and timeout, and enables Save bound to appMgmt/save and itemPreset/saveEdit/{id}. Opening the dialog sends no save or manager refresh.",
+      "failure": "Clicking Edit Value for the selected preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. Upon an HTTP 200 JSON ERROR, the UI shows the description and preserves the manager URL, selected tab and visible row ID and contents. Edit remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "cancellation": null
     },
     {
@@ -17962,7 +17976,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-EDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "The authorized GET returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Edit Value popup contains the editable frmItemPreset POST form with appMgmt/save, the matching itemPreset/saveEdit/{id} target, the hidden preset type and Ajax marker, the fixture priority, password length and checked number option, and an enabled Save button.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17982,7 +17996,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-EDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete sessions with preset management permission return HTTP 200 and the complete session error envelope. A complete non-admin session without preset management permission returns HTTP 200 and the complete permission-denied envelope. All three denials occur before the preset lookup. A complete non-admin session with preset management permission looks up the requested ID exactly once.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24362,7 +24376,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT",
       "backend_action_id": "ACT-GET-ITEMPRESET-EDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Clicking Edit Value for the disposable Session Timeout Preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. The live HTTP 200 JSON OK response opens Edit Value with the stored type, user, priority, IP address and timeout, and enables Save bound to appMgmt/save and itemPreset/saveEdit/{id}. Opening the dialog sends no save or manager refresh.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24372,7 +24386,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT",
       "backend_action_id": "ACT-GET-ITEMPRESET-EDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`",
+      "expected_outcome": "Clicking Edit Value for the selected preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. Upon an HTTP 200 JSON ERROR, the UI shows the description and preserves the manager URL, selected tab and visible row ID and contents. Edit remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -35813,21 +35827,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITFORMLOADSSEEDEDPRESET",
-        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITFORMLOADSSEEDEDPRESET"
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITFORMLOADSSEEDEDPRESET",
+        "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITFORMLOADSSEEDEDPRESET",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITFORMLOADSSEEDEDPRESET",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITFORMLOADSSEEDEDPRESET-CURRENT",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITFORMLOADSSEEDEDPRESET-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITFORMLOADSSEEDEDPRESET-CURRENT",
+        "EV-ITEMPRESET-EDIT-HTTP-SUCCESS",
+        "EV-ITEMPRESET-EDIT-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "db99a8a1b645783338ce66eeb7faa27d56a81634"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP",
@@ -35855,18 +35871,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTPRESETEDITACCESS"
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTPRESETEDITACCESS",
+        "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTPRESETEDITACCESS",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTPRESETEDITACCESS-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTPRESETEDITACCESS-CURRENT",
+        "EV-ITEMPRESET-EDIT-HTTP-AUTHORIZATION",
+        "EV-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "db99a8a1b645783338ce66eeb7faa27d56a81634"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -48096,16 +48114,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-SUCCESS",
+        "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "db99a8a1b645783338ce66eeb7faa27d56a81634"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING",
@@ -48113,16 +48134,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-REJECTION",
+        "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "db99a8a1b645783338ce66eeb7faa27d56a81634"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING",
@@ -65489,12 +65513,12 @@
       "id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 37
+        "line": 41
       },
       "case": "New Session Timeout Preset Save creates a preset and reads it back",
       "layer": "browser_write",
-      "assertions": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row. A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout. After creating a Session Timeout Preset, the rendered New Value form submits the same type, user and priority with a different timeout in exactly one POST itemPreset/saveCreate. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic string. The matching error toast appears and the same form retains its type, selected user, priority, IP address and attempted timeout, with Save visible and enabled. There is no success toast or manager refresh. The existing row retains its ID and a separate authorized GET itemPreset/edit/{id} returns the original values. Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
-      "mocking": "Synthetic administrator and demo-user fixtures, reserved priority and documentation-only IP address on a disposable instance. The form, create response, refresh and independent edit GET use the live Web server. Playwright fulfills only the first targeted create form GET with a JSON ERROR envelope. The retry and state-changing requests and reads use the live Web server.",
+      "assertions": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row. A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout. After creating a Session Timeout Preset, the rendered New Value form submits the same type, user and priority with a different timeout in exactly one POST itemPreset/saveCreate. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic string. The matching error toast appears and the same form retains its type, selected user, priority, IP address and attempted timeout, with Save visible and enabled. There is no success toast or manager refresh. The existing row retains its ID and a separate authorized GET itemPreset/edit/{id} returns the original values. Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows. Clicking Edit Value for the disposable Session Timeout Preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. The live HTTP 200 JSON OK response opens Edit Value with the stored type, user, priority, IP address and timeout, and enables Save bound to appMgmt/save and itemPreset/saveEdit/{id}. Opening the dialog sends no save or manager refresh. Clicking Edit Value for the selected preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. Upon an HTTP 200 JSON ERROR, the UI shows the description and preserves the manager URL, selected tab and visible row ID and contents. Edit remains enabled. No dialog, success toast, save request or manager refresh follows.",
+      "mocking": "Synthetic administrator and demo-user fixtures, reserved priority and documentation-only IP address on a disposable instance. The form, create response, refresh and independent edit GET use the live Web server. Playwright fulfills only the first targeted create form GET with a JSON ERROR envelope. The retry and state-changing requests and reads use the live Web server. Playwright fulfills only the targeted initial Edit Value GET for the new preset with an ERROR envelope. The retry reaches the live server and renders the real edit form.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
@@ -65503,7 +65527,9 @@
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING"
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -65528,7 +65554,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 260
+        "line": 326
       },
       "case": "Account Password Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -65546,7 +65572,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-PERMISSION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 260
+        "line": 326
       },
       "case": "Permission Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -65564,7 +65590,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 260
+        "line": 326
       },
       "case": "Private Account Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -65576,6 +65602,24 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1446
+      },
+      "case": "itemPresetEditRequiresCompleteSessionAndPresetPermissionBeforeLookup",
+      "layer": "php_http",
+      "assertions": "Anonymous and incomplete sessions with preset management permission return HTTP 200 and the complete session error envelope. A complete non-admin session without preset management permission returns HTTP 200 and the complete permission-denied envelope. All three denials occur before the preset lookup. A complete non-admin session with preset management permission looks up the requested ID exactly once. The authorized GET returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Edit Value popup contains the editable frmItemPreset POST form with appMgmt/save, the matching itemPreset/saveEdit/{id} target, the hidden preset type and Ajax marker, the fixture priority, password length and checked number option, and an enabled Save button.",
+      "mocking": "Synthetic sessions and profiles, real Web bootstrap and ACL, and an ItemPresetService lookup mock returning one synthetic password preset.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit Web integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -137164,6 +137208,142 @@
       "case_titles": [
         "Private Account Preset opening reports rejection and opens the live form on retry"
       ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 227
+      },
+      "run_id": null,
+      "detail": "Clicking Edit Value for the disposable Session Timeout Preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. The live HTTP 200 JSON OK response opens Edit Value with the stored type, user, priority, IP address and timeout, and enables Save bound to appMgmt/save and itemPreset/saveEdit/{id}. Opening the dialog sends no save or manager refresh. The existing direct readback confirms persistence; the new step exercises the rendered Edit control.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 227
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-EDIT-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the Item Preset Edit GET success step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Session Timeout Preset Save creates a preset and reads it back"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 200
+      },
+      "run_id": null,
+      "detail": "Clicking Edit Value for the selected preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. Upon an HTTP 200 JSON ERROR, the UI shows the description and preserves the manager URL, selected tab and visible row ID and contents. Edit remains enabled. No dialog, success toast, save request or manager refresh follows. Playwright supplies the envelope for this specific GET. Backend rejection remains a separate requirement.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-EDIT-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 200
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-EDIT-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the Item Preset Edit GET rejection step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Session Timeout Preset Save creates a preset and reads it back"
+      ]
+    },
+    {
+      "id": "EV-ITEMPRESET-EDIT-HTTP-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1446
+      },
+      "run_id": null,
+      "detail": "The cited DB case asserts the ACL denial through an injected ACL. The new test exercises the real session and ACL gates. Anonymous and incomplete sessions with preset management permission return HTTP 200 and the complete session error envelope. A complete non-admin session without preset management permission returns HTTP 200 and the complete permission-denied envelope. All three denials occur before the preset lookup. A complete non-admin session with preset management permission looks up the requested ID exactly once.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1446
+      },
+      "run_id": "RUN-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "All four session cases passed in the focused Web boundary run and in the related regression run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-EDIT-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1446
+      },
+      "run_id": null,
+      "detail": "The cited DB cases check password and permission form fragments and the POST target. The new test adds the exact HTTP response contract and scoped form assertions. The authorized GET returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Edit Value popup contains the editable frmItemPreset POST form with appMgmt/save, the matching itemPreset/saveEdit/{id} target, the hidden preset type and Ajax marker, the fixture priority, password length and checked number option, and an enabled Save button.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-EDIT-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "test_id": "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1446
+      },
+      "run_id": "RUN-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "All four session cases passed in the focused Web boundary run and in the related regression run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -138678,16 +138858,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP"
@@ -138696,16 +138866,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -142304,26 +142464,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -152254,6 +152394,55 @@
       "artifact_sha256": "63461dbead4f0ad07ef5060364d23ace3a6c94a1da4d35454824e711df17620f",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4y9oX5-20261206T104853Z/junit.xml",
       "case_artifact_sha256": "cd4a6b7c31f5cfd5d4bfac3d7e39eefa8329d7152a864945c8128ca860bb111a"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-EDIT-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed all four Chromium cases on their first attempts, including the Item Preset Edit GET error and live retry, the Session Timeout Preset create success and duplicate rejection, and the other preset form openings. All 358 harness checks passed. The partial entry in JUnit records the focused selection. Disposable root, containers and network removal verified. TypeScript also passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Gc4gNj-20261206T105302Z/run-summary.json",
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "external_run_id": "sp-ui-smoke.Gc4gNj-20261206T105302Z",
+      "artifact_sha256": "d957a42ce8e77677608befbf6241b82a1a16f3538f89407619320448c67def1a",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Gc4gNj-20261206T105302Z/junit.xml",
+      "case_artifact_sha256": "3d627bc7b9782ad95915f29ba87e9dae8efcb5ff05b1df1e13469d6040451a6a"
+    },
+    {
+      "id": "RUN-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter itemPresetEditRequiresCompleteSessionAndPresetPermissionBeforeLookup tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "notes": "Four cases passed with 24 assertions. PHP lint also passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 128,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
+      "notes": "Both HTTP integration classes passed with 832 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
     }
   ],
   "unmapped_routes": [

@@ -13,9 +13,13 @@ async function openPresetDialog(page: Page, panel: Locator, name: string, route:
   const create = panel.getByRole('menuitem', { name, exact: true })
     .and(panel.locator(`[data-onclick="appMgmt/show"][data-action-route="${route}"]`));
   await panel.getByRole('button', { name: 'More Actions' }).click();
+  return openPresetForm(page, create, createAction, route);
+}
+
+async function openPresetForm(page: Page, control: Locator, action: string, route: string) {
   const [response] = await Promise.all([
-    page.waitForResponse(response => parseActionRoute(response.url()) === createAction),
-    create.click(),
+    page.waitForResponse(response => parseActionRoute(response.url()) === action),
+    control.click(),
   ]);
   const url = new URL(response.url());
   expect(response.request().method()).toBe('GET');
@@ -178,6 +182,68 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     };
     const original = { route: `itemPreset/saveEdit/${id}`, type, userId, priority, address, timeout };
     expect(await readPreset()).toEqual(original);
+
+    const editAction = 'itemPreset/edit';
+    const editRoute = `${editAction}/${id}`;
+    const edit = row.getByRole('button', { name: 'Edit Value', exact: true });
+    await expect(edit).toHaveAttribute('data-onclick', 'appMgmt/show');
+    await expect(edit).toHaveAttribute('data-action-route', editAction);
+    await expect(edit).toHaveAttribute('data-item-id', id);
+    const assertOnlyEditGet = async (openedAt: number) => {
+      await tracker.waitForQuiet(openedAt);
+      expect(tracker.actionCount(editAction, openedAt)).toBe(1);
+      expect(tracker.actionCount(saveRoute, openedAt)).toBe(0);
+      expect(tracker.actionCount('itemPreset/saveEdit', openedAt)).toBe(0);
+      expect(tracker.actionCount('itemManager/index', openedAt)).toBe(0);
+    };
+
+    await test.step('The Edit Value GET error leaves the selected preset visible', async () => {
+      const managerUrl = page.url();
+      const initialRow = await row.innerText();
+      const error = { status: 'ERROR', description: 'Synthetic Edit Value open error', data: null };
+      const matchesEdit = (url: URL) => url.pathname === '/index.php' && url.searchParams.get('r') === editRoute;
+      await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+      await page.route(matchesEdit, route => route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, json: error })
+        : route.fallback());
+      try {
+        const openedAt = Date.now();
+        expect(await openPresetForm(page, edit, editAction, editRoute)).toEqual(error);
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+        await assertOnlyEditGet(openedAt);
+        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+        await expect(popup).toHaveCount(0);
+        await expect(page).toHaveURL(managerUrl);
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        await expect(row).toBeVisible();
+        await expect(row).toHaveAttribute('data-item-id', id);
+        await expect.poll(() => row.innerText()).toBe(initialRow);
+        await expect(edit).toBeEnabled();
+      } finally {
+        await page.unroute(matchesEdit);
+      }
+    });
+
+    await test.step('The live Edit Value GET opens the saved preset', async () => {
+      const openedAt = Date.now();
+      expect(await openPresetForm(page, edit, editAction, editRoute)).toEqual({
+        status: 'OK', description: '', data: { html: expect.stringContaining('id="frmItemPreset"') },
+      });
+      await expect(popup.getByRole('heading', { name: /Edit Value/ })).toBeVisible();
+      await expect(form).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', original.route);
+      await expect(form.locator('[name="type"]')).toHaveValue(type);
+      await expect(form.locator('[name="user_id"]')).toHaveValue(userId);
+      await expect(form.locator('[name="priority"]')).toHaveValue(priority);
+      await popup.getByRole('link', { name: 'Session Timeout Preset', exact: true }).click();
+      await expect(form.locator('[name="ip_address"]')).toHaveValue(address);
+      await expect(form.locator('[name="timeout"]')).toHaveValue(timeout);
+      await expect(save).toBeEnabled();
+      await assertOnlyEditGet(openedAt);
+      await popup.locator('.btn-popup-close').click();
+      await expect(popup).toBeHidden();
+    });
 
     await test.step('Duplicate preset Save shows the live rejection and preserves the draft', async () => {
       const rejectedTimeout = '389';

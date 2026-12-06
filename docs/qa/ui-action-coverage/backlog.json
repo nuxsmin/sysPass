@@ -1359,64 +1359,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ITEMPRESET-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for itemPreset/edit",
-    "description": "Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMPRESET-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ITEMPRESET-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION",
-      "SCN-ACT-GET-ITEMPRESET-EDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTPRESETEDITACCESS",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-EDITISDENIEDWITHOUTPRESETEDITACCESS-CURRENT",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITFORMLOADSSEEDEDPRESET",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITFORMLOADSSEEDEDPRESET-CURRENT",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITFORMLOADSSEEDEDPRESET",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITFORMLOADSSEEDEDPRESET-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/ItemPreset/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Assert required session, ACL and resource constraints at the request boundary.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
     "category": "add_php_integration_test",
     "title": "Authorization for notification/check",
@@ -5154,106 +5096,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for itemPreset/edit",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMPRESET-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ITEMPRESET-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/ItemPreset/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for itemPreset/edit",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMPRESET-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ITEMPRESET-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING-2"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/ItemPreset/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Rejection for itemPreset/saveEdit",
@@ -8803,6 +8645,8 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/ItemPreset/EditController.php",
+      "app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php",
+      "app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
