@@ -18532,7 +18532,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "Authorized POSTs with an empty or omitted notification_user return HTTP 200 and the exact JSON envelope with status ERROR, description A target  is needed, and data null. An explicit zero recipient with sticky enabled reaches the MariaDB foreign key rejection and returns HTTP 200 with the same envelope shape and description Integrity constraint.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -36916,18 +36916,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
+      "assessment_commit": "73ee3f1a297a9d61d22414064bb93a64a2944de9",
       "test_ids": [
         "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
-        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN",
+        "EV-NOTIFICATION-SAVECREATE-REJECTION-HTTP",
+        "EV-NOTIFICATION-SAVECREATE-REJECTION-HTTP-RUN",
+        "EV-NOTIFICATION-SAVECREATE-REJECTION-HTTP-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-NOTIFICATION-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": []
     },
     {
       "id": "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -58602,7 +58604,7 @@
       },
       "case": "createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState",
       "layer": "php_http",
-      "assertions": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. An authorized POST with an empty or omitted target is rejected by form validation. A sticky create with explicit userId 0 is rejected by the MariaDB foreign key. Independent SQL snapshots show that every Notification row and every create.notification event is unchanged after each rejection. An authorized create for a valid recipient appends exactly one create.notification INFO event to EventLog. Independent SQL confirms the administrator actor ID and login and the Notification created description. The earlier matching events are preserved. After an authorized POST for a valid recipient, independent ordered SQL reads verify exactly one new Notification row with a new ID, the submitted recipient, type, component and description, a positive creation timestamp, and checked, sticky and onlyAdmin stored as zero. The pre-existing notification is preserved.",
+      "assertions": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. An authorized POST with an empty or omitted target is rejected by form validation. A sticky create with explicit userId 0 is rejected by the MariaDB foreign key. Independent SQL snapshots show that every Notification row and every create.notification event is unchanged after each rejection. An authorized create for a valid recipient appends exactly one create.notification INFO event to EventLog. Independent SQL confirms the administrator actor ID and login and the Notification created description. The earlier matching events are preserved. After an authorized POST for a valid recipient, independent ordered SQL reads verify exactly one new Notification row with a new ID, the submitted recipient, type, component and description, a positive creation timestamp, and checked, sticky and onlyAdmin stored as zero. The pre-existing notification is preserved. Authorized POSTs with an empty or omitted notification_user return HTTP 200 and the exact JSON envelope with status ERROR, description A target  is needed, and data null. An explicit zero recipient with sticky enabled reaches the MariaDB foreign key rejection and returns HTTP 200 with the same envelope shape and description Integrity constraint.",
       "mocking": "Synthetic administrator, user and notification fixtures with real Web ACL, notification repository and event logger backed by MariaDB. The create cases enable logging for create.notification through the fixture configuration.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -138306,6 +138308,54 @@
       "run_id": "RUN-NOTIFICATION-SAVECREATE-PERSISTENCE-DB-REGRESSION",
       "detail": "The adjacent regression run completed with 36 tests, 507 assertions and four PHPUnit notices.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVECREATE-REJECTION-HTTP",
+      "type": "source_inspection",
+      "commit": "73ee3f1a297a9d61d22414064bb93a64a2944de9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 707
+      },
+      "run_id": null,
+      "detail": "Authorized POSTs with an empty or omitted notification_user return HTTP 200 and the exact JSON envelope with status ERROR, description A target  is needed, and data null. An explicit zero recipient with sticky enabled reaches the MariaDB foreign key rejection and returns HTTP 200 with the same envelope shape and description Integrity constraint.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVECREATE-REJECTION-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "73ee3f1a297a9d61d22414064bb93a64a2944de9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 707
+      },
+      "run_id": "RUN-NOTIFICATION-SAVECREATE-REJECTION-HTTP",
+      "detail": "The focused case passed with 72 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVECREATE-REJECTION-HTTP-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "73ee3f1a297a9d61d22414064bb93a64a2944de9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 707
+      },
+      "run_id": "RUN-NOTIFICATION-SAVECREATE-REJECTION-HTTP-REGRESSION",
+      "detail": "The Web notification suite passed with 19 tests and 417 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -139886,16 +139936,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-NOTIFICATION-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -153594,6 +153634,36 @@
       "artifact": null,
       "commit": "1a1e2e6479269c70a78ac7bfcc6e116abf2ddcfb",
       "notes": "The related notification Web, repository and use-case tests completed with 507 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable DB container."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVECREATE-REJECTION-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "73ee3f1a297a9d61d22414064bb93a64a2944de9",
+      "notes": "Passed with 72 assertions against disposable MariaDB 10.3 using PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both runs."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVECREATE-REJECTION-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "73ee3f1a297a9d61d22414064bb93a64a2944de9",
+      "notes": "The Web notification controller suite passed with 417 assertions and no failures or skips. Verified removal of the disposable DB container."
     }
   ],
   "unmapped_routes": [

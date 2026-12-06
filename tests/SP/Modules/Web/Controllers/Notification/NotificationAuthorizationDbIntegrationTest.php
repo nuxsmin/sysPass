@@ -704,15 +704,18 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 ),
                 configOverrides: $config
             );
-            $json = $this->decodeJson($res['body']);
-            self::assertSame('ERROR', $json['status'] ?? null, $label);
-            self::assertSame('A target  is needed', $json['description'] ?? null, $label);
+            self::assertSame(200, $res['code'], $label);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => 'A target  is needed', 'data' => null],
+                $this->decodeJson($res['body']),
+                $label
+            );
             self::assertSame($before, $readRows(), $label);
             self::assertSame($auditBefore, $readAudit(), $label);
         }
 
         // 3. Explicit notification_user='0' + sticky=1 passes NotificationForm validation and sets userId=0,
-        //    then fails MariaDB FK fk_Notification_userId -> ERROR "Error while adding the notification"
+        //    then fails MariaDB FK fk_Notification_userId with "Integrity constraint".
         $fkBroadcastRes = $this->dispatchAsUser(
             'post',
             'notification/saveCreate',
@@ -728,9 +731,11 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             ],
             configOverrides: $config
         );
-        $fkBroadcastJson = $this->decodeJson($fkBroadcastRes['body']);
-        self::assertSame('ERROR', $fkBroadcastJson['status'] ?? null);
-        self::assertSame('Integrity constraint', $fkBroadcastJson['description'] ?? null);
+        self::assertSame(200, $fkBroadcastRes['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Integrity constraint', 'data' => null],
+            $this->decodeJson($fkBroadcastRes['body'])
+        );
         self::assertSame($before, $readRows());
         self::assertSame($auditBefore, $readAudit());
 
