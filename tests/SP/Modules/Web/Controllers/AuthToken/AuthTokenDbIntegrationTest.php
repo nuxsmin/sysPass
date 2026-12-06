@@ -26,11 +26,13 @@ declare(strict_types=1);
 
 namespace SP\Tests\Modules\Web\Controllers\AuthToken;
 
+use Klein\Response;
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use SP\Core\Acl\Acl;
+use SP\Core\Crypt\Csrf;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
@@ -39,6 +41,7 @@ use SP\Domain\Core\Acl\AclInterface;
 use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
+use SP\Domain\Core\Crypt\CsrfHandler;
 use SP\Domain\Crypt\Ports\MasterKeyStore;
 use SP\Domain\Crypt\Services\Hash;
 use SP\Domain\User\Dtos\UserDto;
@@ -865,6 +868,95 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
+    public function saveCreateEnforcesAuthorizationAndReturnsExactSuccessResponse(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $actor = $this->seedUser($pdo, 'synthetic_create_actor', false);
+        $recipient = $this->seedUser($pdo, 'synthetic_create_target', false);
+        $csrf = 'v2.' . bin2hex(random_bytes(32));
+        $profile = (new ProfileData())->setMgmApiTokens(true)->setAccView(true);
+        $allowed = $this->buildSessionContext($actor, $profile, csrf: $csrf);
+        $withoutCreate = $this->buildSessionContext($actor, (new ProfileData())->setAccView(true), csrf: $csrf);
+        $incomplete = $this->buildSessionContext($actor, $profile, authCompleted: false, csrf: $csrf);
+        $anonymous = self::createStub(SessionContext::class);
+        $anonymous->method('getUserData')->willReturn(new UserDto());
+
+        $loggedIn = true;
+        $expired = $this->createMock(SessionContext::class);
+        $expired->method('getUserData')->willReturn($actor);
+        $expired->method('getUserProfile')->willReturn($profile);
+        $expired->method('getAuthCompleted')->willReturn(true);
+        $expired->method('isLoggedIn')->willReturnCallback(static function () use (&$loggedIn): bool {
+            return $loggedIn;
+        });
+        $expired->method('getLastActivity')->willReturn(time() - 120);
+        $expired->method('getSessionTimeout')->willReturn(60);
+        $expired->expects(self::once())->method('restart')->willReturnCallback(static function () use (&$loggedIn): void {
+            $loggedIn = false;
+        });
+
+        $overrides = [
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+            MasterKeyStore::class => $this->buildMasterKeyStore(),
+        ];
+        $ajax = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $headers = $ajax + ['HTTP_X_CSRF' => $csrf];
+        $fields = ['users' => $actor->id, 'actions' => AclActionsInterface::ACCOUNT_SEARCH, 'pass' => ''];
+        $route = 'authToken/saveCreate';
+        $denied = "You don't have permission to do this operation";
+        $timeout = ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []];
+        $error = static fn(string $description, ?string $hint = null): array => [
+            'status' => 'ERROR', 'description' => $description, 'data' => $hint,
+        ];
+        $before = $this->tokenStateDigest($pdo);
+
+        foreach ([
+            'anonymous' => [$anonymous, $fields, $headers, 200, $timeout],
+            'incomplete authentication' => [$incomplete, $fields, $headers, 200, $timeout],
+            'expired session' => [$expired, $fields, $headers, 200, $timeout],
+            'missing CSRF' => [$allowed, $fields, $ajax, 500, $error('Invalid request token')],
+            'invalid CSRF' => [
+                $allowed, $fields, $ajax + ['HTTP_X_CSRF' => 'v2.synthetic-invalid'], 500, $error('Invalid request token'),
+            ],
+            'missing create permission' => [$withoutCreate, $fields, $headers, 200, $error($denied)],
+            'other recipient' => [
+                $allowed, array_replace($fields, ['users' => $recipient->id]), $headers, 400, $error($denied),
+            ],
+            'ungranted action' => [
+                $allowed, array_replace($fields, ['actions' => AclActionsInterface::TAG_SEARCH]), $headers, 400, $error($denied),
+            ],
+            'non-admin no-expiry' => [
+                $allowed, $fields + ['no_expiry' => 'on'], $headers, 403, $error($denied, 'Please contact to the administrator'),
+            ],
+        ] as $case => [$context, $post, $server, $code, $expected]) {
+            $result = $this->dispatch('post', $route, [], $post, $overrides + [Context::class => $context], $server);
+            self::assertSame($code, $result['code'], $case);
+            self::assertTrue($expected === json_decode($result['body'], true), "Unexpected denial response for $case");
+            self::assertTrue(hash_equals($before, $this->tokenStateDigest($pdo)), "Denied request wrote state for $case");
+        }
+
+        $response = new Response();
+        $result = $this->dispatch(
+            'post',
+            $route,
+            [],
+            $fields,
+            $overrides + [Context::class => $allowed, Response::class => $response],
+            $headers
+        );
+        self::assertSame(200, $result['code']);
+        self::assertSame('application/json; charset=utf-8', $response->headers()->get('Content-Type'));
+        $json = json_decode($result['body'], true);
+        $token = $json['data']['token'] ?? null;
+        self::assertTrue(is_string($token) && preg_match('/^[0-9a-f]{64}$/', $token) === 1, 'Expected a generated bearer');
+        self::assertTrue(
+            ['status' => 'OK', 'description' => 'Authorization added', 'data' => ['token' => $token]] === $json,
+            'Successful creation must return only the expected envelope and bearer'
+        );
+    }
+
+    #[Test]
     #[TestWith([21], 'short actor login')]
     #[TestWith([50], 'maximum-width actor login')]
     public function createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation(int $loginLength): void
@@ -1047,14 +1139,15 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
     private function buildSessionContext(
         UserDto $userDto,
         ?ProfileData $profile = null,
-        bool $authCompleted = true
+        bool $authCompleted = true,
+        ?string $csrf = null
     ): SessionContext {
         $context = self::createStub(SessionContext::class);
         $context->method('isLoggedIn')->willReturn(true);
         $context->method('getAuthCompleted')->willReturn($authCompleted);
         $context->method('getUserData')->willReturn($userDto);
         $context->method('getUserProfile')->willReturn($profile ?? new ProfileData());
-        $context->method('getCSRF')->willReturn(null);
+        $context->method('getCSRF')->willReturn($csrf);
 
         return $context;
     }

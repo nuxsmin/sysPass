@@ -17802,9 +17802,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "HTTP 200 and application/json; charset=utf-8. The JSON object contains status OK, description Authorization added in the fixture locale, and data with only token, a 64-character lowercase hexadecimal bearer.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "CreateController sets the frmTokens POST binding to authToken/saveCreate. SaveCreateController returns the one-time token after successful creation, and ActionResponse serializes status, description and data."
     },
     {
       "id": "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION",
@@ -17822,9 +17822,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "A completed unexpired session with valid CSRF, AUTHTOKEN_CREATE, the requested action permission and the same recipient can create. Application administrators can create for another recipient. Non-admin no-expiry is forbidden.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The Web bootstrap and controller base enforce the session and CSRF gates. SaveCreateController checks AUTHTOKEN_CREATE. AuthTokenForm enforces ordinary-user recipient, action and expiry constraints. AuthToken also enforces recipient management."
     },
     {
       "id": "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE",
@@ -35425,18 +35425,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
+        "TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
-        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT"
+        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS-RUN",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS-READBACK",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS-READBACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d404c05902500781ab573d129b53ec1cda050936"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP",
@@ -35467,18 +35472,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENTEST-PHP-SAVECREATEFORANOTHERUSERISDENIED"
+        "TEST-AUTHTOKENTEST-PHP-SAVECREATEFORANOTHERUSERISDENIED",
+        "TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVECREATEFORANOTHERUSERISDENIED",
-        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVECREATEFORANOTHERUSERISDENIED-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVECREATEFORANOTHERUSERISDENIED-RUN",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-RUN",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-ADMIN",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-ADMIN-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d404c05902500781ab573d129b53ec1cda050936"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB",
@@ -66281,7 +66291,7 @@
       "id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
-        "line": 870
+        "line": 962
       },
       "case": "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation",
       "layer": "php_db",
@@ -66294,7 +66304,9 @@
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB",
-        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -66312,6 +66324,24 @@
       "selection": "PHPUnit targeted migration regression",
       "requirement_ids": [
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 871
+      },
+      "case": "saveCreateEnforcesAuthorizationAndReturnsExactSuccessResponse",
+      "layer": "php_http",
+      "assertions": "Existing routed cross-user denial asserts the permission message with the fixture ACL. The new routed case uses the real ACL, real CSRF and synthetic session contexts. Anonymous, incomplete and expired JSON POST requests return HTTP 200 with the exact session-timeout envelope. Missing or invalid CSRF returns HTTP 500 and the exact invalid-token error. A complete actor with the target action but without AUTHTOKEN_CREATE receives HTTP 200 and the exact permission error. A token manager attempting another recipient or an ungranted action receives HTTP 400 and the exact permission error. Non-admin no-expiry receives HTTP 403 with the administrator-contact hint. Independent digests show no token or custom-field writes for each denial. A complete non-admin with create and action permission can create for self. Existing DB tests verify HTTP success and distinct generated bearers for multiple scopes, and independently match an administrator-created bearer to the persisted row for a separate recipient. The new authorized own-scope POST with valid CSRF asserts HTTP 200, Content-Type application/json; charset=utf-8, strict equality to the exact OK/Authorization added envelope, and data containing only a 64-character lowercase hexadecimal bearer.",
+      "mocking": "Synthetic session and master-key fixture with real Web routing, ACL, CSRF, HTTP response and MariaDB.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -142011,6 +142041,152 @@
         "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"short actor login\"",
         "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"maximum-width actor login\""
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 914
+      },
+      "run_id": null,
+      "detail": "Existing routed cross-user denial asserts the permission message with the fixture ACL. The new routed case uses the real ACL, real CSRF and synthetic session contexts. Anonymous, incomplete and expired JSON POST requests return HTTP 200 with the exact session-timeout envelope. Missing or invalid CSRF returns HTTP 500 and the exact invalid-token error. A complete actor with the target action but without AUTHTOKEN_CREATE receives HTTP 200 and the exact permission error. A token manager attempting another recipient or an ungranted action receives HTTP 400 and the exact permission error. Non-admin no-expiry receives HTTP 403 with the administrator-contact hint. Independent digests show no token or custom-field writes for each denial. A complete non-admin with create and action permission can create for self.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 914
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-FOCUSED",
+      "detail": "The listed cases passed in the focused disposable MariaDB run and in both AuthToken controller classes.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCreateEnforcesAuthorizationAndReturnsExactSuccessResponse"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 948
+      },
+      "run_id": null,
+      "detail": "Existing DB tests verify HTTP success and distinct generated bearers for multiple scopes, and independently match an administrator-created bearer to the persisted row for a separate recipient. The new authorized own-scope POST with valid CSRF asserts HTTP 200, Content-Type application/json; charset=utf-8, strict equality to the exact OK/Authorization added envelope, and data containing only a 64-character lowercase hexadecimal bearer.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 948
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-FOCUSED",
+      "detail": "The listed cases passed in the focused disposable MariaDB run and in both AuthToken controller classes.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveCreateEnforcesAuthorizationAndReturnsExactSuccessResponse"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-ADMIN",
+      "type": "source_inspection",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 996
+      },
+      "run_id": null,
+      "detail": "The existing administrator fixture passes a separate recipient to the routed action; HTTP success and independent readback confirm that token creation for another recipient is available to the administrator. The new ordinary-user case verifies the corresponding denial under the real ACL.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-ADMIN-RUN",
+      "type": "local_test_execution",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 996
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-FOCUSED",
+      "detail": "The listed cases passed in the focused disposable MariaDB run and in both AuthToken controller classes.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"short actor login\"",
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"maximum-width actor login\""
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS-READBACK",
+      "type": "source_inspection",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 998
+      },
+      "run_id": null,
+      "detail": "Both existing administrator cases assert HTTP 200, OK, Authorization added and a correctly formatted token, then match the returned bearer with the persisted token for the submitted recipient and scope. The new case verifies the header and exact JSON structure.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-SUCCESS-READBACK-RUN",
+      "type": "local_test_execution",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 998
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-FOCUSED",
+      "detail": "The listed cases passed in the focused disposable MariaDB run and in both AuthToken controller classes.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"short actor login\"",
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"maximum-width actor login\""
+      ]
     }
   ],
   "gaps": [
@@ -143381,26 +143557,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -158205,6 +158361,69 @@
       "artifact": "tests/_output/auth-token-create-http-rejection-audit-regression.xml",
       "artifact_sha256": "388def7877dab29262e681c76b0e28aac22b5b8cd358400fe5033e08aae3360b",
       "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-FIRST-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'saveCreateEnforcesAuthorizationAndReturnsExactSuccessResponse|createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation' --log-junit tests/_output/auth-token-create-http-contract-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The new test reached the correct 403 for non-admin no-expiry but the expected JSON incorrectly used null data. Both existing administrator data sets passed. Source audit found the existing administrator-contact hint in the authorization exception handler, and the test expectation was corrected. 3 tests and 90 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-http-contract-focused.xml",
+      "artifact_sha256": "993b19b5525d0f4cd853ebc82581b144bf43b4377b3c490566f33b520d448045",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'saveCreateEnforcesAuthorizationAndReturnsExactSuccessResponse|createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation' --log-junit tests/_output/auth-token-create-http-contract-verified.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The exact authorization denials and successful ordinary-user contract passed. Both existing administrator creation and readback data sets also passed. 3 tests and 96 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-http-contract-verified.xml",
+      "artifact_sha256": "41699837b0b50e355c591118535536c799e331724ba0050dc00b7c20df1a2d90",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/auth-token-create-http-contract-regression.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both full AuthToken controller classes passed. PHPUnit reported one notice. 31 tests and 381 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-http-contract-regression.xml",
+      "artifact_sha256": "cea61298692cd679a657c3de0b2847ba9284322adccb5929c3b62046dd2f423b",
+      "commit": "d404c05902500781ab573d129b53ec1cda050936"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper.",
+      "artifact": null,
+      "commit": "d404c05902500781ab573d129b53ec1cda050936"
     }
   ],
   "unmapped_routes": [

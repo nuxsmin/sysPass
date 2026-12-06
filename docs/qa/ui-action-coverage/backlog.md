@@ -363,19 +363,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-AUTHTOKEN-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE
-- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP, GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-AUTHTOKEN-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for authToken/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
