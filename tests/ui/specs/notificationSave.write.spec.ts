@@ -653,3 +653,69 @@ test('notification create GET rejection shows the error and leaves the dialog cl
     tracker.dispose();
   }
 });
+
+test('notification edit GET shows an error and stays closed when the row is gone', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const description = `Removed notification ${shortId()}`;
+  let security: SecurityTokens | null = null;
+  let createdId: string | null = null;
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+    security = await getSecurityTokens(page);
+    await createSyntheticNotification(page, security, {
+      type: 'Notice',
+      component: 'Edit rejection',
+      description,
+      checked: true,
+    });
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+
+    const grid = page.locator('#data-table-tblNotifications');
+    const row = grid.locator('tr[data-item-id]').filter({ hasText: description });
+    const edit = row.locator('[data-onclick="notification/show"][data-action-route="notification/edit"]');
+    await expect(edit).toBeVisible();
+    const id = (await row.getAttribute('data-item-id')) ?? '';
+    expect(id).toMatch(/^[1-9]\d*$/);
+    createdId = id;
+    await expect(edit).toHaveAttribute('data-item-id', id);
+
+    await deleteNotificationById(page, security, id);
+    const searchHtml = await readNotificationSearch(page, security);
+    expect(searchHtml).toContain('id="data-rows-tblNotifications"');
+    expect(searchHtml).not.toContain(description);
+    createdId = null;
+    await expect(row).toBeVisible();
+
+    const indexUrl = page.url();
+    const editRoute = `notification/edit/${id}`;
+    const openedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' && new URL(response.url()).searchParams.get('r') === editRoute,
+      ),
+      edit.click(),
+    ]);
+
+    expect(rejected.status()).toBe(500);
+    expect(await rejected.json()).toEqual({
+      status: 'ERROR', description: 'Notification not found', data: null,
+    });
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText('Notification not found');
+    await tracker.waitForQuiet(openedAt);
+    expect(tracker.actionCount('notification/edit', openedAt)).toBe(1);
+    expect(tracker.actionCount('notification/saveEdit', openedAt)).toBe(0);
+    expect(tracker.actionCount('notification/index', openedAt)).toBe(0);
+    await expect(page.locator('#box-popup')).toHaveCount(0);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(page).toHaveURL(indexUrl);
+    await expect(row).toBeVisible();
+  } finally {
+    if (createdId && security) {
+      await deleteNotificationById(page, security, createdId);
+    }
+    tracker.dispose();
+  }
+});

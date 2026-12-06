@@ -5346,58 +5346,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for notification/edit",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-NOTIFICATION-EDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-3",
-      "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-4"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for notification/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/EditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for notification/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Rejection for notification/saveEdit",

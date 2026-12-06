@@ -24772,7 +24772,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT",
       "backend_action_id": "ACT-GET-NOTIFICATION-EDIT",
       "category": "rejection",
-      "expected_outcome": "Save: HTTP 200 `ERROR` or `WARNING` displays returned status via `msg.out` without `.toast-success`, keeps `#frmNotices` open, and skips `notification/index` + `items/notifications` reload (`json.status === 0` guard); transport failure displays `.toast-error` via `getActionCall` without closing modal or refreshing. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays received status and refreshes `notification/index` then reloads `items/notifications` (`DeleteController` emits `OK` or `ERROR`, not `WARNING`; bulk deletion can partially mutate before `ERROR`); transport failure displays `.toast-error` without refreshing list/badge (observed 1s).",
+      "expected_outcome": "Clicking Edit on a stale notification row sends GET notification/edit/{id}. The live HTTP 500 ERROR response shows an error toast containing Notification not found, keeps the Edit dialog closed, and leaves the notification index in place.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48839,18 +48839,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING-4",
+        "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER",
+        "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER-RUN-SEARCH-FRAGMENT",
+        "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER-RUN-ROUTE-MATCHER",
+        "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-CANCEL-BROWSER-WIRING",
@@ -65881,6 +65886,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 657
+      },
+      "case": "notification edit GET shows an error and stays closed when the row is gone",
+      "layer": "browser_wiring",
+      "assertions": "The test creates a synthetic notification, renders its Edit control, deletes the row through a separate authenticated request and verifies its absence in an independent search result. Clicking the still-rendered control sends one GET notification/edit/{id} for that same ID. The live server returns HTTP 500 and the exact ERROR envelope with Notification not found and null data. The error toast contains the server message. The dialog stays closed and the index URL and stale row remain present. No success toast, save request or index refresh follows.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -138965,6 +138987,82 @@
       "run_id": "RUN-NOTIFICATION-EDIT-GET-HTTP-REJECTION",
       "detail": "The routed case passed with 123 assertions and also passed in the 19-test notification controller regression suite.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER",
+      "type": "source_inspection",
+      "commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 657
+      },
+      "run_id": null,
+      "detail": "The test creates a synthetic notification, renders its Edit control, deletes the row through a separate authenticated request and verifies its absence in an independent search result. Clicking the still-rendered control sends one GET notification/edit/{id} for that same ID. The live server returns HTTP 500 and the exact ERROR envelope with Notification not found and null data. The error toast contains the server message. The dialog stays closed and the index URL and stale row remain present. No success toast, save request or index refresh follows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER-RUN-SEARCH-FRAGMENT",
+      "type": "local_test_execution",
+      "commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 657
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-SEARCH-FRAGMENT",
+      "detail": "The case stopped before clicking Edit because the search fragment assertion used the index wrapper ID.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "notification edit GET shows an error and stays closed when the row is gone"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER-RUN-ROUTE-MATCHER",
+      "type": "local_test_execution",
+      "commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 657
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-ROUTE-MATCHER",
+      "detail": "The case timed out in its route matcher even though diagnostics recorded the exact GET and its HTTP 500 response.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "notification edit GET shows an error and stays closed when the row is gone"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 657
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-EDIT-GET-REJECTION",
+      "detail": "The corrected stale-row Edit case and all seven notification regressions passed on their first attempts in Chromium.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification edit GET shows an error and stays closed when the row is gone"
+      ]
     }
   ],
   "gaps": [
@@ -143885,16 +143983,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -154400,6 +154488,63 @@
       "artifact": null,
       "commit": "e14b35833df3b82c6e4a98958b8f81e2f2fdd532",
       "notes": "Passed with 486 assertions and no failures or skips. Verified removal of the disposable DB container."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-SEARCH-FRAGMENT",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 7,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The first reporting-only run in /tmp/syspass-notification-edit-open.bZdX6F/repo completed with seven passing cases. The new case stopped before clicking Edit because the setup assertion looked for the notification index wrapper ID in the search fragment. The fragment exposes the notification rows ID instead. Verified removal of the temporary checkout, run root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.JDWru3-20261206T143238Z/run-summary.json",
+      "commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6",
+      "external_run_id": "sp-ui-smoke.JDWru3-20261206T143238Z",
+      "artifact_sha256": "f15121e8506fac70d10f868deccade2b2010fdd57b527e7710ff107d634dad57",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.JDWru3-20261206T143238Z/junit.xml",
+      "case_artifact_sha256": "672bfbf3fe32cfa7732fa88931619a94fc142727afe6dc25b0592e697360e811"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-EDIT-GET-REJECTION-ROUTE-MATCHER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 7,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The second reporting-only run in /tmp/syspass-notification-edit-open.u7KpNd/repo completed with seven passing cases. The diagnostics recorded the exact Edit GET returning HTTP 500 and Notification not found. The new case timed out because the matcher compared a normalized controller/action pair with the full route containing the ID. Verified removal of the temporary checkout, run root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.TN0zct-20261206T143440Z/run-summary.json",
+      "commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6",
+      "external_run_id": "sp-ui-smoke.TN0zct-20261206T143440Z",
+      "artifact_sha256": "240859bb2f034dc729daacba3e7d0f64ee6364d68cbe49a862c7ea88242a6830",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.TN0zct-20261206T143440Z/junit.xml",
+      "case_artifact_sha256": "6a8efccdfd774f88c32b34409ae31cad92a635b7d13c15a8f23154aa3f1cfb5d"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-EDIT-GET-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-edit-open.AHCdRx/repo at the recorded commit with the edited spec and installed dependencies. All eight Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.p7McJW-20261206T143709Z/run-summary.json",
+      "commit": "adce28794cf07c5a7f1bbb4e4c9b5fbfe7ab6ee6",
+      "external_run_id": "sp-ui-smoke.p7McJW-20261206T143709Z",
+      "artifact_sha256": "02927e8e6aa9011685fa10f14b15c469380a0648021be64c7407fdfd8b441101",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.p7McJW-20261206T143709Z/junit.xml",
+      "case_artifact_sha256": "41c8c6cfb60b36f884321a4bc055db052abe58bd91348f347d06985263ec956d"
     }
   ],
   "unmapped_routes": [
