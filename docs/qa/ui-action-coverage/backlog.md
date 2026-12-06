@@ -19,18 +19,18 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-AUTHTOKEN-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for authToken/saveEdit
+### TASK-ACT-POST-AUTHTOKEN-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Audit, persistence for authToken/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
 
-Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.authToken, refresh.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short. A successful ordinary edit persists exactly one edit.authToken event scoped to the actor and authorization ID. Extend the existing explicit-refresh case or edit audit fixture to assert the persisted refresh.authToken event for a successful refresh.
 
-- Category and status — `add_database_integration_test`, `open`
+- Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT
-- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB
+- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/AuthToken/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.authToken, refresh.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short. A successful ordinary edit persists exactly one edit.authToken event scoped to the actor and authorization ID. Extend the existing explicit-refresh case or edit audit fixture to assert the persisted refresh.authToken event for a successful refresh. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for eventlog/clear
 
@@ -1487,19 +1487,6 @@ POST reaches the same unlock action. An independent SQL query verifies the unloc
 - Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
 - Blockers — —
 - Acceptance — POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-AUTHTOKEN-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for authToken/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT
-- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/AuthToken/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for eventlog/clear
 

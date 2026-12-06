@@ -1300,6 +1300,93 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         );
     }
 
+    #[Test]
+    public function saveEditPreservesRejectedStateAndAuditsSuccessfulEdit(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $admin = $this->seedUser($pdo, 'synthetic_edit_auditor', true);
+        $recipient = $this->seedUser($pdo, 'synthetic_edit_audit_recipient', false);
+        $action = AclActionsInterface::ACCOUNT_SEARCH;
+        $now = time();
+        $id = $this->insertAuthTokenRow(
+            $pdo, $recipient->id, bin2hex(random_bytes(32)), $action, $admin->id, expireDate: $now + 5 * 86400
+        );
+        $this->insertAuthTokenRow(
+            $pdo, $recipient->id, bin2hex(random_bytes(32)), AclActionsInterface::TAG_SEARCH, $admin->id
+        );
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic edit audit field', ?, 1, 0)"
+        );
+        $definition->execute([AclActionsInterface::AUTHTOKEN]);
+        $definitionId = (int)$pdo->lastInsertId();
+        $field = $pdo->prepare(
+            'INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, ?, ?, ?)'
+        );
+        $field->execute([AclActionsInterface::AUTHTOKEN, $id, $definitionId, 'Synthetic initial edit value']);
+
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['edit.authToken', 'refresh.authToken'],
+            'getAuthTokenDefaultTime' => 15 * 86400,
+            'getAuthTokenMaxTime' => 30 * 86400,
+        ]));
+        $configFile = self::createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $csrf = 'v2.' . bin2hex(random_bytes(32));
+        $overrides = [
+            Context::class => $this->buildSessionContext($admin, csrf: $csrf),
+            MasterKeyStore::class => $this->buildMasterKeyStore(),
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+            ConfigDataInterface::class => $config,
+            ConfigFileService::class => $configFile,
+        ];
+        $headers = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_X_CSRF' => $csrf];
+        $route = 'authToken/saveEdit/' . $id;
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog
+             WHERE action IN ('edit.authToken', 'refresh.authToken') ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $eventsBefore = $readEvents();
+        $stateBefore = $this->tokenStateDigest($pdo);
+
+        $fields = [
+            'users' => $recipient->id,
+            'actions' => $action,
+            'pass' => '',
+            'expire_date_unix' => (string)($now + 45 * 86400),
+            'customfield' => [$definitionId => 'Synthetic rejected edit value'],
+        ];
+        $rejected = $this->dispatch('post', $route, [], $fields, $overrides, $headers);
+        self::assertSame(400, $rejected['code']);
+        self::assertTrue(
+            ['status' => 'ERROR', 'description' => 'Expiration date exceeds the maximum allowed lifetime', 'data' => null]
+                === $this->decodeJson($rejected['body']),
+            'The over-limit expiry must be rejected without returning a bearer'
+        );
+        self::assertTrue(hash_equals($stateBefore, $this->tokenStateDigest($pdo)), 'Rejection must preserve tokens and custom fields');
+        self::assertTrue($eventsBefore === $readEvents(), 'Rejection must preserve edit and refresh audit rows');
+
+        $fields['expire_date_unix'] = (string)($now + 10 * 86400);
+        $fields['customfield'][$definitionId] = 'Synthetic accepted edit value';
+        $edited = $this->dispatch('post', $route, [], $fields, $overrides, $headers);
+        self::assertSame(200, $edited['code']);
+        $this->assertJsonOk($edited, 'Authorization updated');
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertTrue($eventsBefore === array_slice($eventsAfter, 0, count($eventsBefore)), 'Prior audit rows must be preserved');
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('edit.authToken', $event['action']);
+        self::assertSame($admin->id, (int)$event['userId']);
+        self::assertSame($admin->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(
+            $event['description'] === implode(PHP_EOL, ['Authorization updated', 'Authorization: ' . $id]),
+            'The edit event description must identify only the updated authorization'
+        );
+    }
+
     private function seedUser(PDO $pdo, string $login, bool $isAdminApp): UserDto
     {
         $stmt = $pdo->prepare(

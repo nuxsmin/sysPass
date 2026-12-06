@@ -17902,9 +17902,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVEEDIT",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "A rejected over-limit expiry on POST authToken/saveEdit/{id} preserves all AuthToken and CustomFieldData rows and the stored edit.authToken and refresh.authToken audit rows.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event."
     },
     {
       "id": "SCN-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT",
@@ -17912,9 +17912,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVEEDIT",
       "category": "audit",
-      "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for edit.authToken, refresh.authToken.",
+      "expected_outcome": "With event logging enabled, read back a persisted edit.authToken row for an ordinary edit and a persisted refresh.authToken row for an explicit refresh, each identifying the acting user and target authorization.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit. The persisted successful refresh event is outside this batch and remains unverified."
     },
     {
       "id": "SCN-ACT-GET-AUTHTOKEN-DELETE-SUCCESS",
@@ -35676,18 +35676,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
+        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT"
+        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT",
+        "EV-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION",
+        "EV-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB",
@@ -35695,9 +35697,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-2",
@@ -35706,11 +35710,14 @@
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-6",
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-7",
-        "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-8"
+        "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-8",
+        "EV-AUTHTOKEN-SAVEEDIT-DB-AUDIT",
+        "EV-AUTHTOKEN-SAVEEDIT-DB-AUDIT-RUN"
       ],
       "gap_ids": [
         "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP",
@@ -66461,6 +66468,24 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1304
+      },
+      "case": "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit",
+      "layer": "php_db",
+      "assertions": "The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event. The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit. The persisted successful refresh event is outside this batch and remains unverified.",
+      "mocking": "Synthetic session and master-key fixture with controlled expiry and audit configuration. Real Web routing, ACL, CSRF, token write, event handling and MariaDB readback.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -142886,6 +142911,78 @@
       "case_titles": [
         "New Authorization Save creates an API token and reads back the authorization"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION",
+      "type": "source_inspection",
+      "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1351
+      },
+      "run_id": null,
+      "detail": "The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1351
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVEEDIT-DB-FOCUSED",
+      "detail": "The routed saveEdit case passed with 18 assertions against disposable MariaDB and passed again in the 35-case AuthToken regressions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-DB-AUDIT",
+      "type": "source_inspection",
+      "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1376
+      },
+      "run_id": null,
+      "detail": "The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit. The persisted successful refresh event is outside this batch and remains unverified.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-DB-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1376
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVEEDIT-DB-FOCUSED",
+      "detail": "The routed saveEdit case passed with 18 assertions against disposable MariaDB and passed again in the 35-case AuthToken regressions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
+      ]
     }
   ],
   "gaps": [
@@ -144250,22 +144347,12 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Compare independent state before and after server rejection, including unintended writes.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB",
       "requirement_ids": [
         "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
       ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits edit.authToken, refresh.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "category": "extend_php_integration_assertions",
+      "description": "A successful ordinary edit persists exactly one edit.authToken event scoped to the actor and authorization ID. Extend the existing explicit-refresh case or edit audit fixture to assert the persisted refresh.authToken event for a successful refresh.",
       "blocking_ids": [],
       "security": true
     },
@@ -159476,6 +159563,53 @@
       "notes": "TypeScript passed on the final browser assertions.",
       "artifact": null,
       "commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVEEDIT-DB-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter saveEditPreservesRejectedStateAndAuditsSuccessfulEdit --log-junit tests/_output/auth-token-save-edit-db-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The over-limit expiry rejection preserved token and custom-field state and both audit event types. A successful same-scope edit added exactly one persisted edit.authToken event. 1 test(s) and 18 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-save-edit-db-focused.xml",
+      "artifact_sha256": "16b97b75e9f1c7ad4a43fbb418960fc2915b4909cdf26f575b01419c1582542a",
+      "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVEEDIT-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --log-junit tests/_output/auth-token-save-edit-db-regression.xml tests/SP/Modules/Web/Controllers/AuthToken",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The full AuthToken controller directory passed. PHPUnit reported one existing mock-without-expectations notice in AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied. 35 test(s) and 551 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-save-edit-db-regression.xml",
+      "artifact_sha256": "d6e64b7237a6b0ef3688f10484f84271b161890a0fbc268d1ca1d4cf9805aaab",
+      "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVEEDIT-DB-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper.",
+      "artifact": null,
+      "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6"
     }
   ],
   "unmapped_routes": [

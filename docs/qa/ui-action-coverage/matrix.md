@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 683 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 684 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 644 | 1194 | 53.9% | 644 | 218 | 2 | 223 | 107 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 642 | 1194 | 53.8% | 644 | 218 | 2 | 223 | 107 | 0 | 79 | 88 | 0 |
+| All requirements | 645 | 1194 | 54.0% | 645 | 218 | 2 | 222 | 107 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 643 | 1194 | 53.9% | 645 | 218 | 2 | 222 | 107 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 421 | 681 | 61.8% | 421 | 90 | 0 | 141 | 29 | 0 | 37 | 61 | 0 |
+| module / administration | 422 | 681 | 62.0% | 422 | 90 | 0 | 140 | 29 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,19 +48,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 12 | 79 | 15.2% | 12 | 21 | 2 | 16 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 506 | 687 | 73.7% | 506 | 56 | 2 | 91 | 32 | 0 | 0 | 54 | 0 |
+| priority / P1 | 507 | 687 | 73.8% | 507 | 56 | 2 | 90 | 32 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 221 | 29.0% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 246 | 423 | 58.2% | 246 | 16 | 2 | 102 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 52 | 72 | 72.2% | 52 | 2 | 0 | 18 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| testing_layer / php_db | 148 | 218 | 67.9% | 148 | 20 | 0 | 46 | 4 | 0 | 0 | 19 | 0 |
+| testing_layer / php_db | 149 | 218 | 68.3% | 149 | 20 | 0 | 45 | 4 | 0 | 0 | 19 | 0 |
 | testing_layer / php_http | 190 | 464 | 40.9% | 190 | 174 | 0 | 54 | 46 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / audit | 45 | 69 | 65.2% | 45 | 0 | 0 | 20 | 4 | 0 | 0 | 7 | 0 |
+| scenario_type / audit | 45 | 69 | 65.2% | 45 | 1 | 0 | 19 | 4 | 0 | 0 | 7 | 0 |
 | scenario_type / authorization | 64 | 155 | 41.3% | 64 | 60 | 0 | 31 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -74,7 +74,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / empty_state | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 47 | 70 | 67.1% | 47 | 13 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / preservation | 47 | 70 | 67.1% | 47 | 7 | 0 | 16 | 0 | 0 | 0 | 6 | 0 |
+| scenario_type / preservation | 48 | 70 | 68.6% | 48 | 6 | 0 | 16 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 52 | 72 | 72.2% | 52 | 2 | 0 | 18 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 140 | 329 | 42.6% | 140 | 35 | 0 | 59 | 95 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -108,7 +108,7 @@ A case result establishes execution of the mapped test. Structural status record
 | browser_write | 50 | 0 | 0 | 0 | 43 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
-| php_db | 173 | 0 | 0 | 0 | 64 | 0 |
+| php_db | 174 | 0 | 0 | 0 | 63 | 0 |
 | php_http | 371 | 0 | 0 | 0 | 117 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
@@ -237,7 +237,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-GET-AUTHTOKEN-CREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP |
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-GET-AUTHTOKEN-EDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVEEDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-READ-BACK-BROWSER-WRITE |
+| UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVEEDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-READ-BACK-BROWSER-WRITE |
 | UI-ADM-AUTHTOKEN-DELETE | administration | UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW · `#data-table-tblTokens [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AuthTokenGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php), rendered in `accessManager/index`) [row context] | ACT-GET-AUTHTOKEN-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-AUTHTOKEN-DELETE | administration | UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION · `#data-table-tblTokens [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AuthTokenGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php), rendered in `accessManager/index`) [selection context] | ACT-GET-AUTHTOKEN-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMPRESET-SAVE | administration | UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION · Preset Values > More Actions > Permission Preset | ACT-GET-ITEMPRESET-CREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP |
@@ -1046,6 +1046,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-AUTHTOKEN-CREATE-GET-HTTP-AUTHORIZATION | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:1039](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L1039) | PHPUnit modules integration | The earlier create test uses a substituted ACL to render an authorized form. The added test dispatches the exact GET authToken/create through production Web routing, ACL and CSRF handlers with synthetic sessions. Anonymous, incomplete and expired JSON AJAX sessions receive HTTP 200 and the complete session-timeout envelope. Anonymous and incomplete plain requests redirect to r=login with HTTP 302 and no form. A complete actor without API token management permission receives HTTP 200 and the complete permission-error envelope. Missing or invalid CSRF on an otherwise authorized AJAX request returns HTTP 500 and the complete invalid-token envelope. A complete non-admin with API token management permission and the application administrator both receive the create form with valid AJAX CSRF. A non-AJAX GET by the authorized manager also reaches the form without a CSRF header. The route has no item identifier. Recipient and scope constraints belong to the separate save action. The earlier AuthTokenTest create case counts rendered fields with a permissive ACL fixture. The existing real-ACL case already proved HTTP 200, OK and the presence of the create form and save route; the added assertions verify the remaining response contract. A token manager and application administrator using valid AJAX CSRF, and a manager using non-AJAX GET, receive HTTP 200 and application/json; charset=utf-8. The decoded object contains exactly status OK, an empty description, and data with only an HTML string. The fragment contains one box-popup with a frmTokens POST form bound to appMgmt/save and authToken/saveCreate, a submit button, required enabled user and action selectors with the synthetic user and Account Search option, an unfilled password field and the blank create expiration defaults. The hidden isAjax field is 1. The no-expiry checkbox appears unchecked only for the application administrator. |
 | TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:1141](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L1141) | PHPUnit modules integration | Anonymous, incomplete and expired AJAX sessions receive HTTP 200 and the exact timeout envelope. Anonymous and incomplete non-AJAX sessions redirect to login with HTTP 302. A completed session without API token management permission receives HTTP 200 with a permission-error envelope. A permitted non-admin is denied access to another owner’s token with HTTP 403 and the exact permission error and administrator hint. Missing or invalid AJAX CSRF receives HTTP 500 and the invalid-token envelope. A permitted owner and an application administrator can open the form for their authorized resources. A non-AJAX owner GET also succeeds without a CSRF header. For authorized requests the route returns HTTP 200 with application/json; charset=utf-8 and exactly status OK, an empty description, and data containing only the rendered HTML. The edit form identifies the requested token in its POST route and prefills the stored recipient, action and expiry state without exposing either fixture bearer. |
 | TEST-AUTHTOKEN-EDIT-GET-HTTP-REJECTION | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:1277](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L1277) | PHPUnit modules integration | An authorized AJAX GET for a positive token ID with no stored row returns HTTP 500 and application/json; charset=utf-8. The JSON object contains exactly status ERROR, description Token not found, and data null. The focused case uses the existing empty AuthToken table fixture and sends GET authToken/edit/999999 with an application administrator session and valid AJAX CSRF. It asserts the exact HTTP status, content type and decoded JSON envelope, which contains no form fragment. The earlier edit success and denial cases do not exercise an absent row. |
+| TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:1304](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L1304) | PHPUnit modules integration | The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event. The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit. The persisted successful refresh event is outside this batch and remains unverified. |
 
 ## Execution
 
@@ -1581,6 +1582,9 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-LINT | `.ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper. |
 | sp-ui-smoke.pm5Glp-20261206T230140Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts,authTokenDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 10, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.pm5Glp-20261206T230140Z/run-summary.json | The reporting-only WRITE subset ran in /tmp/syspass-auth-edit.PGHkEP/repo with the changed browser spec. Both live Edit Authorization GET steps and the existing authorization create and delete regressions passed on the first Chromium attempt. All 358 harness checks passed. Verified cleanup of the checkout, runner root /tmp/sp-ui-smoke.pm5Glp, and Docker containers and network for sp_ui_8f3127fc2618. |
 | RUN-UI-WRITE-ADMIN-AUTHTOKEN-EDIT-GET-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript passed on the final browser assertions. |
+| RUN-AUTHTOKEN-SAVEEDIT-DB-FOCUSED | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter saveEditPreservesRejectedStateAndAuditsSuccessfulEdit --log-junit tests/_output/auth-token-save-edit-db-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/auth-token-save-edit-db-focused.xml | The over-limit expiry rejection preserved token and custom-field state and both audit event types. A successful same-scope edit added exactly one persisted edit.authToken event. 1 test(s) and 18 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container. |
+| RUN-AUTHTOKEN-SAVEEDIT-DB-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --log-junit tests/_output/auth-token-save-edit-db-regression.xml tests/SP/Modules/Web/Controllers/AuthToken` | passed | 0 | {'passed': 35, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/auth-token-save-edit-db-regression.xml | The full AuthToken controller directory passed. PHPUnit reported one existing mock-without-expectations notice in AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied. 35 test(s) and 551 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container. |
+| RUN-AUTHTOKEN-SAVEEDIT-DB-LINT | `.ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper. |
 
 ## Blockers and limits
 
