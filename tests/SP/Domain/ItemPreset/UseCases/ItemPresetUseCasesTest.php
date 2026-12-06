@@ -82,12 +82,12 @@ final class ItemPresetUseCasesTest extends TestCase
     #[Test]
     public function updateSavesTheValueAndEmitsTheEvent(): void
     {
-        $this->service->method('update')->willReturn(7);
+        $this->service->method('update')->willReturn(1);
 
         $result = (new UpdateItemPresetUseCase($this->service, $this->eventEmitter))
             ->execute(new UpdateItemPresetCommand((new ItemPreset())->mutate(['id' => 7, 'type' => 'account_password'])));
 
-        self::assertSame(7, $result->id);
+        self::assertSame(1, $result->id);
         self::assertEvent('edit.itemPreset', "Value updated\nType: account_password\nID: 7");
     }
 

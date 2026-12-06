@@ -413,36 +413,61 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function passwordEditPersistsDataAndHash(): void
     {
-        $result = $this->dispatch(
-            'post',
-            'itemPreset/saveEdit/'.$this->passwordPresetId,
-            [],
-            [
-                'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD,
-                'user_id' => '2',
-                'priority' => '7',
-                'length' => '20',
-                'use_letters_enabled' => '1',
-                'expire_time' => '15',
-                'regex' => '^[A-Z]+$',
-            ]
-        );
+        $type = ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD;
+        $id = $this->passwordPresetId;
+        $route = 'itemPreset/saveEdit/'.$id;
+        $overrides = $this->eventLogOverrides('edit.itemPreset');
+        $fields = [
+            'type' => $type,
+            'user_id' => '2',
+            'priority' => '8',
+            'length' => '20',
+            'use_letters_enabled' => '1',
+            'expire_time' => '15',
+            'regex' => '^[A-Z]+$',
+        ];
+        $this->seedItemPreset($type, 2, null, null, 9, new Password(length: 24));
+        $pdo = getDbHandler()->getConnection();
+        $readAudit = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.itemPreset' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $presetsBefore = $this->readPresetRows();
+        $auditBefore = $readAudit();
 
+        $duplicate = $this->dispatch('post', $route, [], ['priority' => '9'] + $fields, $overrides);
+        self::assertSame(200, $duplicate['code']);
+        $this->assertJsonDenied($duplicate, 'Integrity constraint');
+        self::assertSame($presetsBefore, $this->readPresetRows());
+        self::assertSame($auditBefore, $readAudit());
+
+        $result = $this->dispatch('post', $route, [], $fields, $overrides);
         $this->assertJsonOk($result, 'Value updated');
 
-        self::assertSame(
-            sha1('account.password'.'2'.'0'.'0'.'7'),
-            $this->fetchValue('SELECT hash FROM ItemPreset WHERE id = '.$this->passwordPresetId)
-        );
-
-        $password = $this->getItemPresetModel($this->passwordPresetId)->hydrate(Password::class);
-
+        $row = $this->assertOnlyPresetUpdated($presetsBefore, $id);
+        self::assertSame($type, $row['type']);
+        self::assertSame(2, (int)$row['userId']);
+        self::assertSame(8, (int)$row['priority']);
+        self::assertSame(sha1('account.password'.'2'.'0'.'0'.'8'), $row['hash']);
+        $password = $this->getItemPresetModel($id)->hydrate(Password::class);
         self::assertInstanceOf(Password::class, $password);
         self::assertSame(20, $password->getLength());
         self::assertTrue($password->isUseLetters());
         self::assertFalse($password->isUseNumbers());
         self::assertSame('^[A-Z]+$', $password->getRegex());
         self::assertSame(15 * Password::EXPIRE_TIME_MULTIPLIER, $password->getExpireTime());
+
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame('edit.itemPreset', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame(
+            'Value updated' . PHP_EOL . 'Type: account.password' . PHP_EOL . 'ID: ' . $id,
+            $event['description']
+        );
     }
 
     /**
@@ -454,14 +479,16 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function permissionEditPersistsDataAndHash(): void
     {
+        $presetsBefore = $this->readPresetRows();
+        $id = $this->permissionPresetId;
         $result = $this->dispatch(
             'post',
-            'itemPreset/saveEdit/'.$this->permissionPresetId,
+            'itemPreset/saveEdit/'.$id,
             [],
             [
                 'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION,
                 'user_id' => '3',
-                'priority' => '7',
+                'priority' => '8',
                 'users_view' => ['4'],
                 'users_edit' => ['5'],
                 'user_groups_view' => ['2'],
@@ -471,12 +498,12 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
 
         $this->assertJsonOk($result, 'Value updated');
 
-        self::assertSame(
-            sha1('account.permission'.'3'.'0'.'0'.'7'),
-            $this->fetchValue('SELECT hash FROM ItemPreset WHERE id = '.$this->permissionPresetId)
-        );
-
-        $permission = $this->getItemPresetModel($this->permissionPresetId)->hydrate(AccountPermission::class);
+        $row = $this->assertOnlyPresetUpdated($presetsBefore, $id);
+        self::assertSame(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION, $row['type']);
+        self::assertSame(3, (int)$row['userId']);
+        self::assertSame(8, (int)$row['priority']);
+        self::assertSame(sha1('account.permission'.'3'.'0'.'0'.'8'), $row['hash']);
+        $permission = $this->getItemPresetModel($id)->hydrate(AccountPermission::class);
 
         self::assertInstanceOf(AccountPermission::class, $permission);
         self::assertSame([4], $permission->getUsersView());
@@ -579,5 +606,18 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
 
         self::assertInstanceOf(Password::class, $password);
         self::assertSame(12, $password->getLength());
+    }
+
+    private function assertOnlyPresetUpdated(array $before, int $id): array
+    {
+        $before = array_column($before, null, 'id');
+        $after = array_column($this->readPresetRows(), null, 'id');
+        self::assertArrayHasKey($id, $before);
+        self::assertArrayHasKey($id, $after);
+        $updated = $after[$id];
+        unset($before[$id], $after[$id]);
+        self::assertSame($before, $after);
+
+        return $updated;
     }
 }

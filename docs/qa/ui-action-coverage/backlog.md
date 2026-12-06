@@ -71,19 +71,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for eventlog/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.eventlog. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ITEMPRESET-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for itemPreset/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Read authoritative state independently after success; verify persistence and related state. Reviewed Web fixture integrations and the corresponding repository and event assertions for itemPreset/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.itemPreset. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT
-- Traceability — REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB, REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/ItemPreset/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Reviewed Web fixture integrations and the corresponding repository and event assertions for itemPreset/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.itemPreset. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-NOTIFICATION-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for notification/saveCreate
 
 Resolve the exact missing evidence described for this scenario.

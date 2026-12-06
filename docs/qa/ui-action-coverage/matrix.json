@@ -18096,7 +18096,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVEEDIT",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "After accepted password and permission edits, independent SQL confirms the target preset ID remains present with the expected type, user scope, changed priority and recomputed hash. Every other ItemPreset row is identical. A fresh repository read verifies the changed hydrated payload.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18106,7 +18106,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVEEDIT",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "An authorized edit that conflicts with another password preset’s unique hash receives HTTP 200 ERROR with an integrity-constraint description. Independent SQL snapshots show that every preset row and every scoped edit.itemPreset event is unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18116,9 +18116,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVEEDIT",
       "category": "audit",
-      "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for edit.itemPreset.",
+      "expected_outcome": "An authorized successful password edit appends exactly one edit.itemPreset INFO row in EventLog. Independent SQL confirms actor ID 1, login admin, preset type and the edited preset ID. Earlier matching events are unchanged and a rejected duplicate edit adds no matching event.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "UpdateItemPresetUseCase emits the scoped edit.itemPreset event after the persistence adapter accepts the update."
     },
     {
       "id": "SCN-ACT-GET-ITEMPRESET-DELETE-SUCCESS",
@@ -36100,7 +36100,7 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
@@ -36110,11 +36110,14 @@
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH-CURRENT",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH-CURRENT",
+        "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE",
+        "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE-RUN",
+        "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE-PERMISSION",
+        "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE-PERMISSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -36122,19 +36125,22 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB-5",
+        "EV-ITEMPRESET-SAVEEDIT-DB-PRESERVATION",
+        "EV-ITEMPRESET-SAVEEDIT-DB-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB",
@@ -36142,9 +36148,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB-2",
@@ -36152,11 +36160,13 @@
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB-7",
+        "EV-ITEMPRESET-SAVEEDIT-DB-AUDIT",
+        "EV-ITEMPRESET-SAVEEDIT-DB-AUDIT-RUN",
+        "EV-ITEMPRESET-SAVEEDIT-DB-AUDIT-RED"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-DELETE-SUCCESS-PHP-HTTP",
@@ -55297,18 +55307,20 @@
       "id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
-        "line": 262
+        "line": 414
       },
       "case": "passwordEditPersistsDataAndHash",
       "layer": "php_http",
-      "assertions": "Checks success, queries persisted preset and hydrates values to verify the requested password fields.",
-      "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
+      "assertions": "After accepted password and permission edits, independent SQL confirms the target preset ID remains present with the expected type, user scope, changed priority and recomputed hash. Every other ItemPreset row is identical. A fresh repository read verifies the changed hydrated payload. An authorized edit that conflicts with another password preset’s unique hash receives HTTP 200 ERROR with an integrity-constraint description. Independent SQL snapshots show that every preset row and every scoped edit.itemPreset event is unchanged. An authorized successful password edit appends exactly one edit.itemPreset INFO row in EventLog. Independent SQL confirms actor ID 1, login admin, preset type and the edited preset ID. Earlier matching events are unchanged and a rejected duplicate edit adds no matching event.",
+      "mocking": "Synthetic database fixtures and application session. The Web route uses the real preset repository, and the password case enables the event log.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP",
-        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB"
       ]
     },
     {
@@ -55333,12 +55345,12 @@
       "id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
-        "line": 303
+        "line": 480
       },
       "case": "permissionEditPersistsDataAndHash",
       "layer": "php_http",
-      "assertions": "Checks success, queries persisted preset and hydrates values to verify the requested permission fields.",
-      "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
+      "assertions": "An accepted permission edit preserves the target ID, changes the expected priority and hash, and persists the new user and group permissions. Independent SQL compares the other rows.",
+      "mocking": "Synthetic database fixtures and application session. The Web route uses the real preset repository, and the password case enables the event log.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
@@ -58236,7 +58248,7 @@
       "id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
-        "line": 409
+        "line": 588
       },
       "case": "saveEditIsDeniedWithoutPresetEditAccessAndDoesNotMutateData",
       "layer": "php_http",
@@ -137396,6 +137408,150 @@
       "run_id": "RUN-ITEMPRESET-EDIT-REJECTION-HTTP",
       "assertion_status": null,
       "detail": "The focused missing-preset HTTP case passed with five assertions. Both related Web integration classes passed with 129 tests and 837 assertions."
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE",
+      "type": "source_inspection",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 414
+      },
+      "run_id": null,
+      "detail": "The existing password case reads the saved hash and hydrated payload. The expanded case changes priority and compares all rows by ID, verifying the hash change and that every other preset stays unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 414
+      },
+      "run_id": "RUN-ITEMPRESET-SAVEEDIT-DB",
+      "detail": "Both focused DB cases passed with 50 assertions after the audit fix. The related integration and use-case regression run passed with 34 tests and 286 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE-PERMISSION",
+      "type": "source_inspection",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 480
+      },
+      "run_id": null,
+      "detail": "The existing permission case reads the saved hash and hydrated payload. The expanded case changes priority and compares all rows by ID, verifying the hash change and that every other preset stays unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-PERSISTENCE-PERMISSION-RUN",
+      "type": "local_test_execution",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 480
+      },
+      "run_id": "RUN-ITEMPRESET-SAVEEDIT-DB",
+      "detail": "Both focused DB cases passed with 50 assertions after the audit fix. The related integration and use-case regression run passed with 34 tests and 286 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-PRESERVATION",
+      "type": "source_inspection",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 414
+      },
+      "run_id": null,
+      "detail": "An authorized edit that conflicts with another password preset’s unique hash receives HTTP 200 ERROR with an integrity-constraint description. Independent SQL snapshots show that every preset row and every scoped edit.itemPreset event is unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 414
+      },
+      "run_id": "RUN-ITEMPRESET-SAVEEDIT-DB",
+      "detail": "Both focused DB cases passed with 50 assertions after the audit fix. The related integration and use-case regression run passed with 34 tests and 286 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-AUDIT",
+      "type": "source_inspection",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 414
+      },
+      "run_id": null,
+      "detail": "An authorized successful password edit appends exactly one edit.itemPreset INFO row in EventLog. Independent SQL confirms actor ID 1, login admin, preset type and the edited preset ID. Earlier matching events are unchanged and a rejected duplicate edit adds no matching event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 414
+      },
+      "run_id": "RUN-ITEMPRESET-SAVEEDIT-DB",
+      "detail": "Both focused DB cases passed with 50 assertions after the audit fix. The related integration and use-case regression run passed with 34 tests and 286 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-DB-AUDIT-RED",
+      "type": "local_test_execution",
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 414
+      },
+      "run_id": "RUN-ITEMPRESET-SAVEEDIT-DB-RED",
+      "detail": "Before the fix, the persisted audit description recorded ID 1, the affected-row count, for the edited preset ID 6. The test failed on that assertion after its persistence and preservation checks passed.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -138936,36 +139092,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for itemPreset/saveEdit. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits edit.itemPreset. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -152545,6 +152671,66 @@
       "artifact": null,
       "commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e",
       "notes": "The existing missing-row service case completed with five assertions and a PHPUnit notice about the ConfigFileService mock having no expectations."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVEEDIT-DB-RED",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter passwordEditPersistsDataAndHash tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "notes": "One failure with 33 assertions. Expected persisted audit preset ID 6, observed affected-row count 1."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVEEDIT-DB",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'passwordEditPersistsDataAndHash|permissionEditPersistsDataAndHash' tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "notes": "Passed with 50 assertions on disposable MariaDB 10.3, initialized from schemas/dbstructure.sql and loaded with synthetic PHPUnit fixtures. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l for UpdateItemPresetUseCase.php, ItemPresetUseCasesTest.php, and ItemPresetDbIntegrationTest.php. Verified removal of the recorded DB container after the suite."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVEEDIT-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/ItemPreset tests/SP/Infrastructure/ItemPreset/Repositories/ItemPresetDbTest.php tests/SP/Domain/ItemPreset/UseCases/ItemPresetUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "notes": "Completed with 286 assertions, 10 PHPUnit notices and no failures or skips. The use-case test also checks that the result retains the affected-row count while the event uses the preset ID."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVEEDIT-DB-CONTRACTS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Domain/Common/Ports/UseCaseContractTest.php tests/SP/Domain/Common/Ports/UseCaseEventEmissionTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "03ce59879b3aadfdabaff25fdd758f9c70bd4d7d",
+      "notes": "Both use-case contract and event emission classes passed with 57 assertions."
     }
   ],
   "unmapped_routes": [

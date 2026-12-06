@@ -59,14 +59,16 @@ final readonly class UpdateItemPresetUseCase implements UseCase
             throw new LogicException(sprintf('Expected command %s', UpdateItemPresetCommand::class));
         }
 
-        $id = $this->itemPresetService->update($command->model);
+        $affectedRows = $this->itemPresetService->update($command->model);
 
         $this->eventEmitter->emit(
             'edit.itemPreset',
             $this,
-            EventMessage::build('Value updated')->addDetail('Type', $command->model->getType())->addDetail('ID', $id)
+            EventMessage::build('Value updated')
+                ->addDetail('Type', $command->model->getType())
+                ->addDetail('ID', $command->model->getId())
         );
 
-        return new UpdateItemPresetResult($id);
+        return new UpdateItemPresetResult($affectedRows);
     }
 }
