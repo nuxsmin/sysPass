@@ -14,7 +14,7 @@ async function checkFocus(field: Locator) {
     const fieldStyle = getComputedStyle(input);
     const wrapper = input.parentElement!;
     const label = input.nextElementSibling;
-    const usesLabel = label?.matches('.mdl-textfield__label');
+    const usesLabel = label !== null && label.matches('.mdl-textfield__label');
     const underline = getComputedStyle(usesLabel ? label : wrapper, '::after');
     return {
       outline: fieldStyle.outlineStyle,
