@@ -88,7 +88,7 @@ The canonical machine-readable palette is `tokens.json` from the brand package. 
 - **Font stack:** `Inter, Roboto, system-ui, sans-serif` for UI (locally bundled `Roboto` WOFF2 and system fallbacks are compliant without adding remote font requests); `ui-monospace, SFMono-Regular, Consolas, monospace` for code, API examples, CLI, and log snippets.
 - **Scale:** Body default `16px` (`line-height: 1.5`); dense data tables `≥14px` where practicable; caption minimum `12px` (never use tiny text for essential instructions). Avoid uppercase microtaglines near logos.
 - **Tabular numerals:** Apply `font-variant-numeric: tabular-nums` to timestamps, dates, and counters.
-- **Geometry & motion:** `4px` spacing base (`4, 8, 12, 16, 24, 32`), radii `6px` (fields), `10px` (buttons/small surfaces), `16px` (main panels); motion `120ms` (quick) / `180ms` (standard) with `@media (prefers-reduced-motion: reduce)` disabling nonessential transitions.
+- **Geometry & motion:** `4px` spacing base (`4, 8, 12, 16, 24, 32`), radii `10px` (buttons/small surfaces), `16px` (main panels); motion `120ms` (quick) / `180ms` (standard) with `@media (prefers-reduced-motion: reduce)` disabling nonessential transitions. Input fields must retain the original MDL underlined geometry and animated indigo focus indicator, without a redundant enclosing outline. Keep focus visible for keyboard users, including when reduced motion is requested. Follow the [Web UI input requirements](web-ui.md#input-fields-and-keyboard-focus).
 - **Icons:** Prefer consistent `24px` rounded-stroke icons (~`2px` stroke); reserve the proprietary six-arm asterisk strictly for the sysPass brand mark.
 
 ## Application Surface Rules

@@ -51,6 +51,17 @@ limitation and needs its own review of secret handling.
    reference or chosen theme conventions and the checks performed in the
    handoff.
 
+## Input fields and keyboard focus
+
+Input fields must preserve the original MDL underlined geometry and animated
+indigo focus indicator. Do not add a redundant outline enclosing the field.
+Keyboard navigation must remain accessible: keep a clearly visible focus
+indicator with sufficient contrast, preserve logical tab order, and ensure the
+indicator remains visible when reduced motion is requested. Other controls must
+also retain a visible keyboard focus indicator appropriate to their geometry.
+Verify focus and validation states at narrow widths and zoom, including after
+asynchronous replacement.
+
 ## Choose the scope of each update
 
 | User interaction | Expected behavior |
@@ -196,7 +207,7 @@ of each applicable check in the handoff.
 
 The authenticated fixed-header shell gives the footer its own space below the scrolling
 content. When checking keyboard focus at narrow widths or browser zoom, confirm
-that the focused control and its outline stay clear of both the header and footer.
+that the focused control and its focus indicator stay clear of both the header and footer.
 
 - **Navigation and form updates.** Observe whether the action updates a region,
   replaces the main content or navigates to a complete Page. Exercise success
