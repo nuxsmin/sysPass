@@ -311,19 +311,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ITEMPRESET-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for itemPreset/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT
-- Traceability — REQ-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ITEMPRESET-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for itemPreset/edit
 
 Resolve the exact missing evidence described for this scenario.

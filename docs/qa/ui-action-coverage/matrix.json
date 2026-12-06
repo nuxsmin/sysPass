@@ -17902,7 +17902,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized GET for account.password, account.permission, account.private or session.timeout returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with an empty description and HTML. The New Value popup contains the matching editable frmItemPreset form with the requested hidden type, enabled user selector, Ajax marker, appMgmt/save binding, itemPreset/saveCreate target and enabled Save. The form contains the password length and number option, permission user and group selectors, private-user and private-group switches, or required address and timeout with a 3600 default, according to type.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17922,7 +17922,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "For each of the four rendered preset types, anonymous and incomplete sessions receive HTTP 200 and the complete session-timeout JSON envelope, even with the preset management permission. A complete non-admin session without that permission receives HTTP 200 and the complete permission-denied JSON envelope. A complete non-admin session with preset management permission can open each form.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -35715,21 +35715,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEFORMRENDERSDEFAULTS",
-        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEFORMRENDERSPERMISSIONSELECTORS"
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEFORMRENDERSPERMISSIONSELECTORS",
+        "TEST-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEFORMRENDERSDEFAULTS",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEFORMRENDERSPERMISSIONSELECTORS",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEFORMRENDERSDEFAULTS-CURRENT",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEFORMRENDERSPERMISSIONSELECTORS-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEFORMRENDERSPERMISSIONSELECTORS-CURRENT",
+        "EV-ITEMPRESET-CREATE-HTTP-SUCCESS",
+        "EV-ITEMPRESET-CREATE-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d0e10955c403941e4a4153092b8e40d2165f21aa"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP",
@@ -35757,18 +35759,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-CREATEISDENIEDWITHOUTPRESETCREATEACCESS"
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-CREATEISDENIEDWITHOUTPRESETCREATEACCESS",
+        "TEST-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-CREATEISDENIEDWITHOUTPRESETCREATEACCESS",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-CREATEISDENIEDWITHOUTPRESETCREATEACCESS-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-CREATEISDENIEDWITHOUTPRESETCREATEACCESS-CURRENT",
+        "EV-ITEMPRESET-CREATE-HTTP-AUTHORIZATION",
+        "EV-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d0e10955c403941e4a4153092b8e40d2165f21aa"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP",
@@ -65449,6 +65453,24 @@
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1032
+      },
+      "case": "itemPresetCreateRequiresCompleteSessionAndPresetPermission",
+      "layer": "php_http",
+      "assertions": "For each of the four rendered preset types, anonymous and incomplete sessions receive HTTP 200 and the complete session-timeout JSON envelope, even with the preset management permission. A complete non-admin session without that permission receives HTTP 200 and the complete permission-denied JSON envelope. A complete non-admin session with preset management permission can open each form. An authorized GET for account.password, account.permission, account.private or session.timeout returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with an empty description and HTML. The New Value popup contains the matching editable frmItemPreset form with the requested hidden type, enabled user selector, Ajax marker, appMgmt/save binding, itemPreset/saveCreate target and enabled Save. The form contains the password length and number option, permission user and group selectors, private-user and private-group switches, or required address and timeout with a 3600 default, according to type.",
+      "mocking": "Synthetic sessions and profiles through the shared Web integration fixture with real Web bootstrap and ACL.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit Web integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -136709,6 +136731,70 @@
       "case_titles": [
         "New Session Timeout Preset Save creates a preset and reads it back"
       ]
+    },
+    {
+      "id": "EV-ITEMPRESET-CREATE-HTTP-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "d0e10955c403941e4a4153092b8e40d2165f21aa",
+      "test_id": "TEST-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1032
+      },
+      "run_id": null,
+      "detail": "The existing password-form denial exercises an injected ACL. The new cases reuse the shared session fixtures and exercise exact denials through the real ACL for all four preset types. For each of the four rendered preset types, anonymous and incomplete sessions receive HTTP 200 and the complete session-timeout JSON envelope, even with the preset management permission. A complete non-admin session without that permission receives HTTP 200 and the complete permission-denied JSON envelope. A complete non-admin session with preset management permission can open each form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "d0e10955c403941e4a4153092b8e40d2165f21aa",
+      "test_id": "TEST-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1032
+      },
+      "run_id": "RUN-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "Four session cases covering all four preset types passed in the focused Web boundary run and in the related regression run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-CREATE-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "d0e10955c403941e4a4153092b8e40d2165f21aa",
+      "test_id": "TEST-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1032
+      },
+      "run_id": null,
+      "detail": "The cited DB cases already check the password and permission form fields and POST target. The existing Session Timeout characterization locates the form. The added cases use the shared HTTP response helper to assert the exact status, content type and envelope and verify the binding and type-specific controls for all four preset types. An authorized GET for account.password, account.permission, account.private or session.timeout returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with an empty description and HTML. The New Value popup contains the matching editable frmItemPreset form with the requested hidden type, enabled user selector, Ajax marker, appMgmt/save binding, itemPreset/saveCreate target and enabled Save. The form contains the password length and number option, permission user and group selectors, private-user and private-group switches, or required address and timeout with a 3600 default, according to type.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-CREATE-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "d0e10955c403941e4a4153092b8e40d2165f21aa",
+      "test_id": "TEST-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1032
+      },
+      "run_id": "RUN-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "Four session cases covering all four preset types passed in the focused Web boundary run and in the related regression run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -138213,16 +138299,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP"
@@ -138231,16 +138307,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP",
@@ -151777,6 +151843,36 @@
       "artifact_sha256": "7a8f1fdc454089b4a6116fdfdc99219309eae9e5e2d70bddf174795f02c2f4d1",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.oO7XyI-20261206T102526Z/junit.xml",
       "case_artifact_sha256": "ae4ce42b71a38090b3a43bb6010c4b5884f7d0ca29dc1378e3b36a5f8db61813"
+    },
+    {
+      "id": "RUN-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter itemPresetCreateRequiresCompleteSessionAndPresetPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "d0e10955c403941e4a4153092b8e40d2165f21aa",
+      "notes": "Four HTTP session cases covering all four preset types passed with 72 assertions. PHP lint also passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 124,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "d0e10955c403941e4a4153092b8e40d2165f21aa",
+      "notes": "The two related HTTP integration classes passed with 808 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
     }
   ],
   "unmapped_routes": [

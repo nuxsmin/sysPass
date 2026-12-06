@@ -1029,6 +1029,65 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
 
     #[Test]
     #[DataProvider('metadataAuthorizationCases')]
+    public function itemPresetCreateRequiresCompleteSessionAndPresetPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageItemPresets,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmItemsPreset($manageItemPresets);
+
+        $types = [
+            ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD => [
+                './/input[@name="length" and @type="number"]',
+                './/input[@name="use_numbers_enabled" and @type="checkbox"]',
+            ],
+            ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION => [
+                './/select[@name="users_view[]" and @multiple]',
+                './/select[@name="user_groups_edit[]" and @multiple]',
+            ],
+            ItemPresetInterface::ITEM_TYPE_ACCOUNT_PRIVATE => [
+                './/input[@name="private_user_enabled" and @type="checkbox"]',
+                './/input[@name="private_group_enabled" and @type="checkbox"]',
+            ],
+            ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT => [
+                './/input[@name="ip_address" and @type="text" and @required]',
+                './/input[@name="timeout" and @type="number" and @required and @value="3600"]',
+            ],
+        ];
+        foreach ($types as $type => $fields) {
+            $response = $this->dispatchWeb('get', 'itemPreset/create/' . $type, server: ['HTTP_ACCEPT' => 'application/json']);
+            self::assertSame(200, $response['code'], $type);
+            $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+            if ($expectedError !== null) {
+                self::assertSame($expectedError, $json, $type);
+                continue;
+            }
+
+            $popup = $this->assertHtmlSuccessResponse($response['contentType'], $json)
+                ->filterXPath('//div[@id="box-popup"]');
+            self::assertCount(1, $popup, $type);
+            $form = $popup->filterXPath(
+                './/form[@id="frmItemPreset" and @method="post"'
+                . ' and @data-onsubmit="appMgmt/save" and @data-action-route="itemPreset/saveCreate"]'
+            );
+            self::assertCount(1, $form, $type);
+            self::assertSame($type, $form->filterXPath('.//input[@name="type" and @type="hidden"]')->attr('value'));
+            self::assertCount(1, $form->filterXPath('.//select[@name="user_id" and not(@disabled)]'), $type);
+            self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'), $type);
+            foreach ($fields as $field) {
+                self::assertCount(1, $form->filterXPath($field), $type . ' ' . $field);
+            }
+            self::assertCount(1, $popup->filterXPath(
+                './/button[@form="frmItemPreset" and not(@disabled) and (not(@type) or @type="submit")]'
+            ), $type);
+        }
+    }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
     public function customFieldCreateRequiresCompleteSessionAndCustomFieldPermission(
         bool $loggedIn,
         bool $authCompleted,
