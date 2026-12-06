@@ -215,12 +215,6 @@ sysPass.Triggers = function (log) {
         });
     };
 
-    const initConfigTabs = function () {
-        const $configTabs = $("#content [data-tab-list]").closest("[data-tab-set]").addClass("sp-config-tabs");
-        initAccessibleSwitches($configTabs);
-        return $configTabs;
-    };
-
     const selectTab = function (tab) {
         const tabs = Array.from(tab.parentElement.children);
         const panels = tab.closest("[data-tab-set]").querySelectorAll(":scope > [role='tabpanel']");
@@ -1306,8 +1300,6 @@ sysPass.Triggers = function (log) {
         config: function () {
             log.info("views:config");
 
-            initConfigTabs();
-
             const $dropFiles = $("#drop-import-files");
 
             if ($dropFiles.length > 0) {
@@ -1329,16 +1321,6 @@ sysPass.Triggers = function (log) {
                     });
                 };
             }
-        },
-        userSettings: function () {
-            log.info("views:userSettings");
-
-            initConfigTabs();
-        },
-        usersettings: function () {
-            log.info("views:usersettings");
-
-            initConfigTabs();
         },
         account: function () {
             log.info("views:account");
