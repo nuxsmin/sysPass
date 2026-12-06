@@ -2,76 +2,111 @@
 
 # UI Smoke Suite
 
-## HTTPS TOTP user acceptance testing
+## HTTPS demo for manual TOTP testing
 
-Run `./scripts/setup-demo.sh --uat` to create a retained synthetic sysPass
-instance with local primary sign-in and TOTP recovery. It uses the current
-checkout, including uncommitted changes. Each invocation prints its loopback
-HTTPS origin, private run root and public certificate path.
+Run `./scripts/setup-demo.sh` from the checkout to provision the standard
+demo. It requires Docker Compose, the local PHP image, and OpenSSL. Setup
+creates an empty `.env` if needed. The demo
+listens on `https://localhost:8080` by default. Set `APP_PORT` to change the
+published port. The generated certificate covers `localhost` and
+`127.0.0.1`; use one of those names in any `APP_URL` override.
 
-Use a local Linux Docker host with tmpfs `noswap` support,
-Bash, Node.js, OpenSSL, curl and standard Linux utilities including `flock`.
-Have the `php-testing-composer:latest`, `mariadb:10.3` and `nginx:1.27-alpine`
-images available locally. Install Composer dependencies and build the frontend
-assets as for the smoke suite. The checkout needs an empty or existing `.env`
-file and the `app/config`, `app/cache` and `app/temp` directories as bind
-targets. UAT mounts its own files and directories over them. For automated
-verification, also install the UI dependencies and Playwright Chromium as
-described below. AI sessions use the Docker and PHP wrappers from
-`.ai-cli/env.sh` and run the commands through `.ai-cli/bin/ai-run` with
-Docker approval.
-
-Set `RUN_ROOT` to the absolute path printed by setup and run lifecycle commands
-from the same checkout.
-
-Open the printed origin in a dedicated browser profile. Accept the warning for
-that origin or use the printed `tls/cert.pem` as a trust anchor where the client
-supports it. The self-signed certificate covers `127.0.0.1` and is valid for 30
-days. Start and refresh renew it when less than one day remains. For command-line
-clients, pass `--cacert "$RUN_ROOT/tls/cert.pem"` to curl. Keep the private key
-inside the run root.
-
-Open [the synthetic fixture](../../tests/ui/fixtures/e2e-fixture.json) in a
-local editor and use `credentials.admin` for primary sign-in. The administrator
-and demo user already have a TOTP enrollment with the fixture's `totpSeed`.
-That field contains the raw seed. If your authenticator requires Base32, use
-the following optional Python 3 command to prepare a private file, then open
-it in a local editor. Configure the authenticator for six digits, SHA-1 and a
-30-second period. Use only synthetic data and separate authenticator entries
-for this instance.
+Use the certificate path printed by setup to trust the demo in a dedicated
+browser profile or pass it to curl:
 
 ```bash
-(umask 077; python3 -c 'import base64, json; print(base64.b32encode(json.load(open("tests/ui/fixtures/e2e-fixture.json"))["totpSeed"].encode()).decode().rstrip("="))' > "$RUN_ROOT/authenticator-seed.txt")
+curl --cacert app/config/demo-tls/cert.pem 'https://localhost:8080/index.php?r=login'
 ```
 
-```bash
-./scripts/setup-demo.sh --uat --refresh "$RUN_ROOT"
-./scripts/setup-demo.sh --uat --stop "$RUN_ROOT"
-./scripts/setup-demo.sh --uat --start "$RUN_ROOT"
-./scripts/setup-demo.sh --uat --down "$RUN_ROOT"
-./scripts/setup-demo.sh --uat --verify
-```
+Setup reuses the certificate across restarts and renews it when less than
+one day remains. After renewal, update clients that trusted the old
+certificate. Keep the private key in the checkout's ignored configuration
+directory.
 
-Refresh and start recreate the Web backend and HTTPS proxy from the working
-tree. They check Docker ownership and mounts, regenerate the Web module
-overlay, reapply local authentication and the HTTPS origin, and clear the
-compiled DI cache before opening the HTTPS port. The database, existing users,
-enrollments and recovery codes persist. Finish any pending challenge before a
-restart because the pending-key tmpfs is discarded when the Web backend stops.
-Use **stop** to retain the run and **down** to delete its database and files.
+For an existing HTTP demo, rerun setup without `--reset` and use the same
+database and credential settings as the previous run. Setup recreates the
+Web, API, and proxy containers and preserves the database. Use `--stop`
+and `--start` for subsequent restarts. Use `--down` to remove the stack
+and permanently delete its MariaDB and LDAP volumes. The checkout's
+configuration files remain on disk.
 
-**Verify** creates and removes a separate fresh stack. Chromium submits the
-synthetic primary credentials, confirms denial of a protected account during
-the TOTP challenge, supplies an authenticator code and checks session rotation,
-reveals the expected fixture password from the account page, and confirms
-logout. The verifier accepts the self-signed certificate only in its temporary
-browser context and reports outcomes without recording browser traces or
-fixture values.
+Sign in to the demo and use **Preferences → Security** to enroll a
+dedicated test authenticator. Save the displayed recovery codes, sign out,
+then sign in again to test the second-factor challenge. Use only synthetic
+data and a separate authenticator entry for the demo.
 
-Run the lifecycle regression with `bash tests/ui/uat-lifecycle.sh`. It creates
-and removes its own stack, checks refusal of checkout-local run roots and
-incorrect Web mounts, refreshes with a deliberately stale DI cache and Web
-overlay, and compares database checksums across refresh and stop/start.
+### Debug the demo with Xdebug
+
+Run `./scripts/setup-demo.sh --xdebug` when provisioning a new demo to enable
+step debugging for the Web and API containers. For an existing demo, run
+`./scripts/setup-demo.sh --start --xdebug` to recreate only the PHP containers
+and skip provisioning. Plain `--start` reuses the containers' existing settings.
+
+In PhpStorm, configure a PHP server named `sysPass Demo` for the demo host
+and HTTPS port. The checkout has the same absolute path inside and outside
+the containers, so path mappings can be disabled. To use an existing server
+entry, set `DEMO_XDEBUG_SERVER` to its name before running setup.
+
+Start listening for PHP debug connections on TCP port `9003`, set a
+breakpoint in `index.php` or `api.php`, and add `XDEBUG_TRIGGER=PHPSTORM`
+to the request's query string. For example, open
+`https://localhost:8080/index.php?r=login&XDEBUG_TRIGGER=PHPSTORM`.
+
+### Start at the Web Installer
+
+Run `./scripts/setup-demo.sh --installer` from an uninstalled checkout.
+Use a fresh `DB_NAME` if the selected database already exists. The script
+starts MariaDB and the HTTPS Web Installer and prints their connection
+details. Enter the printed database credentials and choose the sysPass
+administrator and master passwords in the browser. Leave **Hosting Mode**
+unchecked so the installer can create its database and application database
+user.
+
+To reinstall in the same checkout after `--down` deletes the demo volumes,
+run `./scripts/setup-demo.sh --installer --backup-config`. Once setup
+confirms the selected database is absent, it saves the old configuration
+as a private `app/config/config.xml.backup.*` file and prints the path.
+The Web Installer then creates a fresh configuration. The backup contains
+only the old configuration file and does not restore deleted database data.
+
+The Web Installer creates the application schema without the SQL demo
+fixtures. Unless `--no-fixtures` is set, the LDAP directory and its
+fixtures are available and the script prints the LDAP bind settings.
+LDAP authentication can be configured in sysPass after installation.
+
+### LDAP demo identities
+
+Standard setup starts OpenLDAP and loads a synthetic directory on a private
+Compose network. The directory uses `dc=demo,dc=example,dc=test` and only
+members of `cn=syspass-demo,dc=demo,dc=example,dc=test` can sign in through
+LDAP. The demo administrator still signs in using the local credentials
+printed by setup.
+
+The LDAP management page restores saved user and group filters and attribute
+selections when reopened. Its **Check** action uses saved settings.
+With LDAP authentication disabled, you can leave Server Type, Default Group
+and Default Profile unselected and still save the page. Select those values
+and provide the connection settings before enabling LDAP.
+Blank entries in **User Attributes** and **Group Attributes** are ignored.
+When either list has no attribute names, sysPass uses the corresponding
+defaults for the selected LDAP server type.
+
+| Login | Synthetic password | Expected LDAP sign-in |
+|---|---|---|
+| `ldap-demo` | `synthetic-ldap-demo` | Allowed |
+| `ldap-guest` | `synthetic-ldap-guest` | Allowed |
+| `ldap-excluded` | `synthetic-ldap-excluded` | Denied by group membership |
+
+Use the printed demo master password if sysPass prompts for it on the first
+LDAP sign-in. LDAP-created sysPass users get a dedicated group and
+non-administrator profile. Directory data persists across stop and start.
+Use `--no-fixtures` to skip LDAP provisioning and SQL fixtures. On an
+existing demo this option leaves the saved LDAP settings intact.
+
+Standalone UAT provisioning has been retired. Existing retained UAT resources
+can still be found with `scripts/cleanup-docker.sh --dry-run`. The cleanup
+command also targets other local sysPass development stacks, so review the
+list before confirming deletion.
 
 ## Synthetic TOTP and trusted HTTP authentication
 

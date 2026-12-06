@@ -23,6 +23,33 @@ Select tests for the affected layer. Validate dependency changes with `tests/SP/
 
 Documentation-only changes do not require new application tests; behavior-preserving refactors should retain passing regression coverage.
 
+## Pre-push Coverage Gate
+
+Before pushing code, run the full core unit suite with coverage on the exact
+revision to be pushed for every PHP version in the
+[CI unit matrix](../../.github/workflows/feature.yaml). Use an isolated checkout
+of that revision if the working tree has other code changes. Export `PHP_IMAGE`
+to the approved Xdebug-enabled test image for each version and confirm the PHP
+version with `"$PHP_BIN" -v`.
+
+Run these commands for each matrix entry:
+
+```bash
+source .ai-cli/env.sh
+mkdir -p tests/_output
+pre_push_coverage_report=$(mktemp "$PWD/tests/_output/coverage-pre-push.XXXXXX")
+XDEBUG_MODE=coverage .ai-cli/bin/ai-run --timeout 600 -- "$PHP_BIN" \
+    vendor/bin/phpunit -c tests/phpunit.xml --group unitary --testsuite core \
+    --fail-on-deprecation --coverage-clover "$pre_push_coverage_report" &&
+.ai-cli/bin/ai-run -- "$PHP_BIN" scripts/coverage-gate.php \
+    --clover="$pre_push_coverage_report" --gate
+```
+
+Push only after the suite and gate exit successfully for every matrix entry.
+The [configured thresholds](../../tests/coverage-thresholds.php) apply to each
+report independently. Regenerate reports after changes to the revision. If a
+test runtime is missing or a check fails, report the blocker and hold the push.
+
 ## Verification Evidence
 
 Include the red and green commands and outcomes, plus regression and static-analysis results, in the handoff. Report exactly which checks ran and any failures or unavailable prerequisites. If the runtime or required services prevent execution, report the blocker rather than claiming a verified cycle.

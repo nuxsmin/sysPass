@@ -33,6 +33,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\ProfileData;
@@ -47,6 +48,110 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class IndexControllerTest extends IntegrationTestCase
 {
+    #[Test]
+    public function ldapFormRestoresSavedUserAndGroupFiltersAndAttributes(): void
+    {
+        $userAttributes = ['uid', 'employeeNumber'];
+        $groupAttributes = ['memberOf', 'customMembership'];
+        $configData = $this->createConfiguredStub(ConfigDataInterface::class, array_merge(
+            $this->getConfigData(),
+            [
+                'getLdapFilterUserAttributes' => $userAttributes,
+                'getLdapFilterGroupAttributes' => $groupAttributes,
+                'getLdapBindUser' => 'cn="Demo & Guests",dc=example',
+                'getLdapBase' => 'ou=R&D,dc=example',
+                'getLdapGroup' => 'cn=R&D,dc=example',
+                'getLdapFilterUserObject' => '(&(objectClass=inetOrgPerson)(cn=Alice "Demo"))',
+                'getLdapFilterGroupObject' => '(&(objectClass=groupOfNames)(cn="Demo &amp; Guests"))',
+            ]
+        ));
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [ConfigDataInterface::class => $configData]
+        );
+        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getLdap()->render());
+
+        self::assertEqualsCanonicalizing(
+            $userAttributes,
+            $crawler->filterXPath('//select[@id="ldap_filter_user_attributes"]/option[@selected]')->extract(['value'])
+        );
+        self::assertEqualsCanonicalizing(
+            $groupAttributes,
+            $crawler->filterXPath('//select[@id="ldap_filter_group_attributes"]/option[@selected]')->extract(['value'])
+        );
+        self::assertSame(
+            '(&(objectClass=inetOrgPerson)(cn=Alice "Demo"))',
+            $crawler->filterXPath('//input[@id="ldap_filter_user_object"]')->attr('value')
+        );
+        self::assertSame(
+            '(&(objectClass=groupOfNames)(cn="Demo &amp; Guests"))',
+            $crawler->filterXPath('//input[@id="ldap_filter_group_object"]')->attr('value')
+        );
+        self::assertSame(
+            'cn="Demo & Guests",dc=example',
+            $crawler->filterXPath('//input[@id="ldap_binduser"]')->attr('value')
+        );
+        self::assertSame('ou=R&D,dc=example', $crawler->filterXPath('//input[@id="ldap_base"]')->attr('value'));
+        self::assertSame('cn=R&D,dc=example', $crawler->filterXPath('//input[@id="ldap_group"]')->attr('value'));
+    }
+
+    #[Test]
+    #[TestWith([['uid', 'custom "user" & <attribute>'], ['memberOf', 'custom "group" & <attribute>']])]
+    #[TestWith([['uid', null, '', '  '], ['memberOf', null, '', '  ']])]
+    public function ldapFormRendersSavedAttributeOptions(array $userAttributes, array $groupAttributes): void
+    {
+        $configData = $this->createConfiguredStub(ConfigDataInterface::class, array_merge(
+            $this->getConfigData(),
+            [
+                'getLdapFilterUserAttributes' => $userAttributes,
+                'getLdapFilterGroupAttributes' => $groupAttributes,
+            ]
+        ));
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [ConfigDataInterface::class => $configData]
+        );
+        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getLdap()->render());
+
+        foreach (['user' => $userAttributes, 'group' => $groupAttributes] as $kind => $attributes) {
+            $options = "//select[@id='ldap_filter_{$kind}_attributes']/option";
+            $selected = $crawler->filterXPath($options . '[@selected]');
+            $expected = array_filter($attributes, static fn (?string $value): bool => trim($value ?? '') !== '');
+            self::assertEqualsCanonicalizing($expected, $selected->extract(['value']));
+            self::assertEqualsCanonicalizing($expected, $selected->each(static fn (Crawler $option): string => $option->text()));
+            self::assertCount(0, $crawler->filterXPath($options . '[not(normalize-space(@value))]'));
+        }
+    }
+
+    #[Test]
+    public function disabledLdapFormAllowsUnselectedSetupOptions(): void
+    {
+        $configData = $this->createConfiguredStub(ConfigDataInterface::class, array_merge(
+            $this->getConfigData(),
+            [
+                'isLdapEnabled' => false,
+                'getLdapType' => 0,
+                'getLdapDefaultGroup' => 0,
+                'getLdapDefaultProfile' => 0,
+            ]
+        ));
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [ConfigDataInterface::class => $configData]
+        );
+        $crawler = new Crawler($container->get(ConfigManagerPresenter::class)->getLdap()->render());
+
+        self::assertCount(0, $crawler->filterXPath('//input[@name="ldap_enabled"][@checked]'));
+        foreach (['ldap_server_type', 'ldap_defaultgroup', 'ldap_defaultprofile'] as $name) {
+            $selectPath = "//select[@name='$name']";
+            $select = $crawler->filterXPath($selectPath);
+            self::assertCount(1, $select);
+            self::assertNull($select->attr('required'));
+            self::assertSame('', $crawler->filterXPath($selectPath . '/option[1]')->attr('value'));
+            self::assertCount(0, $crawler->filterXPath($selectPath . '/option[@selected][@value!=""]'));
+        }
+    }
+
     #[Test]
     #[RunInSeparateProcess]
     public function temporaryPasswordWarningIsRenderedInSpanish(): void

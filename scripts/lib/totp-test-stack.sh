@@ -23,14 +23,6 @@ totp_test_write_overlay() {
   node - "$1" "$3" > "$2" <<'NODE'
 const fs = require('node:fs');
 let moduleSource = fs.readFileSync(process.argv[2], 'utf8');
-const disabledFlag = "'webTotpRecoveryEnabled' => false";
-const enabledFlag = "'webTotpRecoveryEnabled' => true";
-if (moduleSource.split(disabledFlag).length === 2) {
-  moduleSource = moduleSource.replace(disabledFlag, enabledFlag);
-} else if (moduleSource.split(enabledFlag).length !== 2) {
-  console.error('TOTP test overlay requires exactly one webTotpRecoveryEnabled definition');
-  process.exit(1);
-}
 const definitions = [];
 if (process.argv[3] !== 'browser') {
   definitions.push([

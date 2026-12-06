@@ -70,7 +70,7 @@ final class ImportController extends SimpleControllerBase
 
         [$ldapImportParams, $checkImportGroups] = $this->getImportParams();
 
-        $ldapParams = LdapParams::fromRequest($this->request);
+        $ldapParams = LdapParams::fromArray(LdapRequest::read($this->request));
 
         $this->eventDispatcher->notify(
             'import.ldap.start',

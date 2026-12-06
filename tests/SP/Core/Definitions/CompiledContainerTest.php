@@ -29,6 +29,7 @@ namespace SP\Tests\Core\Definitions;
 use FilesystemIterator;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\WithEnvironmentVariable;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -92,6 +93,27 @@ final class CompiledContainerTest extends TestCase
             FileSystem::buildPath($this->compilationPath, 'CompiledContainer.php')
         );
         self::assertInstanceOf(XmlFile::class, $container->get(XmlFileService::class));
+    }
+
+    #[Test]
+    #[WithEnvironmentVariable('SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED', '0')]
+    public function compiledWebContainerReadsOptionalTotpEnrollmentAtRuntime(): void
+    {
+        $moduleFile = FileSystem::buildPath(APP_ROOT, 'app', 'modules', 'web', 'module.php');
+        foreach ([
+            ['0', false], ['1', true], ['false', false], [' OFF ', false],
+            ['no', false], ['', true], ['invalid', true], [null, true],
+        ] as [$value, $expected]) {
+            putenv($value === null ? 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED' : 'SYSPASS_TOTP_SELF_ENROLLMENT_ENABLED=' . $value);
+            $container = ContainerFactory::createBuilder(
+                APP_ROOT,
+                'web',
+                FileSystem::require($moduleFile),
+                $this->compilationPath
+            )->build();
+            self::assertSame($expected, $container->get('webTotpSelfEnrollmentEnabled'));
+            self::assertTrue($container->get('webTotpRecoveryEnabled'));
+        }
     }
 
     #[Test]

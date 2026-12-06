@@ -1,3 +1,5 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 name: syspass-demo
 
 services:
@@ -12,6 +14,25 @@ services:
     volumes:
       - db-data:/var/lib/mysql
 
+  ldap:
+    image: osixia/openldap:1.5.0
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: sysPass Demo
+      LDAP_DOMAIN: demo.example.test
+      LDAP_TLS: "false"
+      LDAP_ADMIN_PASSWORD: synthetic-demo-directory-admin
+      LDAP_CONFIG_PASSWORD: synthetic-demo-directory-config
+      LDAP_READONLY_USER: "true"
+      LDAP_READONLY_USER_USERNAME: demo-reader
+      LDAP_READONLY_USER_PASSWORD: synthetic-demo-directory-reader
+    networks:
+      - directory
+    volumes:
+      - ldap-data:/var/lib/ldap
+      - ldap-config:/etc/ldap/slapd.d
+      - ./demo/ldap:/container/service/slapd/assets/config/bootstrap/ldif/custom:ro
+
   app:
     image: ${PHP_IMAGE:-php-testing-composer:latest}
     container_name: ${APP_CONTAINER_NAME:-syspass-uw-app}
@@ -20,13 +41,18 @@ services:
     environment:
       HOME: /tmp
       PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-4}
+      SYSPASS_DEMO_ENTRYPOINT: index.php
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       XDEBUG_CONFIG: ${XDEBUG_CONFIG:-}
+      PHP_IDE_CONFIG: ${DEMO_PHP_IDE_CONFIG:-}
     volumes:
       - ${REPO_ROOT:?REPO_ROOT is required}:${REPO_ROOT:?REPO_ROOT is required}
+    networks:
+      - default
+      - directory
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command:
+    command: &demo_php_server
       - php
       - -d
       - session.save_path=/tmp
@@ -34,11 +60,19 @@ services:
       - upload_tmp_dir=/tmp
       - -d
       - error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED
+      - -d
+      - xdebug.start_with_request=trigger
+      - -d
+      - xdebug.client_host=host.docker.internal
+      - -d
+      - xdebug.client_port=9003
+      - -d
+      - xdebug.idekey=PHPSTORM
       - -S
       - 0.0.0.0:8080
       - -t
       - ${REPO_ROOT:?REPO_ROOT is required}
-      - index.php
+      - build/demo/router.php
 
   api:
     image: ${PHP_IMAGE:-php-testing-composer:latest}
@@ -48,25 +82,15 @@ services:
     environment:
       HOME: /tmp
       PHP_CLI_SERVER_WORKERS: ${PHP_CLI_SERVER_WORKERS:-4}
+      SYSPASS_DEMO_ENTRYPOINT: api.php
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       XDEBUG_CONFIG: ${XDEBUG_CONFIG:-}
+      PHP_IDE_CONFIG: ${DEMO_PHP_IDE_CONFIG:-}
     volumes:
       - ${REPO_ROOT:?REPO_ROOT is required}:${REPO_ROOT:?REPO_ROOT is required}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command:
-      - php
-      - -d
-      - session.save_path=/tmp
-      - -d
-      - upload_tmp_dir=/tmp
-      - -d
-      - error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED
-      - -S
-      - 0.0.0.0:8080
-      - -t
-      - ${REPO_ROOT:?REPO_ROOT is required}
-      - api.php
+    command: *demo_php_server
 
   web:
     image: nginx:1.27-alpine
@@ -78,9 +102,16 @@ services:
       REPO_ROOT: ${REPO_ROOT:?REPO_ROOT is required}
     volumes:
       - ./demo/nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${REPO_ROOT:?REPO_ROOT is required}/app/config/demo-tls:/etc/nginx/demo-tls:ro
       - ${REPO_ROOT:?REPO_ROOT is required}:${REPO_ROOT:?REPO_ROOT is required}:ro
     ports:
-      - "127.0.0.1:${APP_PORT:-8080}:80"
+      - "127.0.0.1:${APP_PORT:-8080}:443"
 
 volumes:
   db-data:
+  ldap-data:
+  ldap-config:
+
+networks:
+  directory:
+    internal: true

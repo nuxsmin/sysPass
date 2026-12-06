@@ -23,6 +23,7 @@ final readonly class TotpManagementOptions
         private RequestService $request,
         private TotpRecoveryService $recovery,
         private TotpPolicyRepository $totpPolicy,
+        private bool $selfEnrollmentEnabled = true,
     ) {
     }
 
@@ -57,7 +58,7 @@ final readonly class TotpManagementOptions
             if ($canRegenerate) {
                 $actions[] = 'regenerate';
             }
-            $canEnroll = !$hasEnrollment && !$resetPending;
+            $canEnroll = $this->selfEnrollmentEnabled && !$hasEnrollment && !$resetPending;
             $canActivate = $hasEnrollment && !$activeEnrollment && !$resetPending;
             $canDisable = $activeEnrollment && !$mandatory;
             if ($canDisable && $proof?->permits($userId, $binding, TotpMutationPurpose::Disable, $now)) {

@@ -62,7 +62,7 @@ final class CheckController extends SimpleControllerBase
         if ($useConfigParams) {
             $ldapParams = LdapParams::fromConfig($this->configData);
         } else {
-            $ldapParams = LdapParams::fromRequest($this->request);
+            $ldapParams = LdapParams::fromArray(LdapRequest::read($this->request));
         }
 
         $data = $this->ldapCheckService->getObjects($ldapParams, false);
