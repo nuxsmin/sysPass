@@ -240,6 +240,68 @@ test("selectDetect forwards aria-describedby from original select to selectize c
     assert.equal(controlInput.attr("aria-describedby"), "sitelang-hint");
 });
 
+test("makeAssignmentSelectorAccessible sets aria-required only when select is required", function (t) {
+    const prevObserver = globalThis.MutationObserver;
+    globalThis.MutationObserver = class {
+        observe() {}
+        disconnect() {}
+    };
+    t.after(() => {
+        if (prevObserver) globalThis.MutationObserver = prevObserver;
+        else delete globalThis.MutationObserver;
+    });
+
+    const runInit = (required) => {
+        const select = makeNode("select", required ? {id: "sel-req", required: "required"} : {id: "sel-opt"});
+        select.addClass("sp-selectize-bordered");
+        select.hasAttribute = (k) => k === "required" && required;
+        select.required = required;
+
+        const emptySet = {each: () => emptySet, selectize: () => emptySet};
+        const container = {
+            find(sel) {
+                return sel === ".select-box" ? select : emptySet;
+            }
+        };
+
+        globalThis.$ = (sel) => (typeof sel === "object" && sel !== null ? sel : makeNode("div"));
+        globalThis.$.extend = Object.assign;
+        globalThis.sysPassApp = {config: {LANG: {51: "Clear"}}};
+
+        const triggers = globalThis.sysPass.Triggers({info: () => {}, debug: () => {}});
+        triggers.selectDetect(container);
+
+        const inputAttrs = new Map();
+        const controlInput = {
+            id: select.attrs.id + "-selectized",
+            labels: [{id: ""}],
+            setAttribute: (k, v) => inputAttrs.set(k, String(v)),
+            getAttribute: (k) => inputAttrs.get(k) ?? null,
+            removeAttribute: (k) => inputAttrs.delete(k)
+        };
+        const listEl = {
+            id: "",
+            setAttribute() {},
+            removeAttribute() {},
+            querySelectorAll: () => []
+        };
+        select.selectizeConfig.onInitialize.call({
+            isRequired: required,
+            isOpen: false,
+            $wrapper: [makeNode("div")],
+            $input: [select],
+            $control: [{querySelector: () => null}],
+            $control_input: [controlInput],
+            $dropdown_content: [listEl],
+            on() {}
+        });
+        return inputAttrs.get("aria-required") ?? null;
+    };
+
+    assert.equal(runInit(false), null);
+    assert.equal(runInit(true), "true");
+});
+
 test("scrolling a results table dismisses its open TOTP actions", function (t) {
     t.after(() => delete globalThis.CSS);
     globalThis.CSS = {supports: selector => selector === "selector(:popover-open)"};

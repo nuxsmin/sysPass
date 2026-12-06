@@ -1,0 +1,113 @@
+<?php
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
+ * This file is part of sysPass.
+ *
+ * sysPass is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * sysPass is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+declare(strict_types=1);
+
+namespace SP\Tests\Modules\Web\Controllers\ConfigManager;
+
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Modules\Web\Html\Assets\FontIcon;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
+use SP\Modules\Web\UI\ThemeIcons;
+use SpConfigKit;
+
+#[Group('unitary')]
+final class ConfigKitTest extends TestCase
+{
+    #[Test]
+    #[RunInSeparateProcess]
+    public function labelDoesNotDoubleTranslateAlreadyTranslatedStrings(): void
+    {
+        if (setlocale(LC_ALL, 'es_ES.UTF-8', 'es_ES.utf8') === false) {
+            self::markTestSkipped('Spanish locale is not installed');
+        }
+        putenv('LANGUAGE=es_ES');
+        bindtextdomain('messages', dirname(__DIR__, 6) . '/app/locales');
+        bind_textdomain_codeset('messages', 'UTF-8');
+        textdomain('messages');
+
+        /** @var SpConfigKit $ui */
+        $ui = require dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/config-kit.inc';
+
+        // "Server" is an English msgid ("Servidor" in es_ES); if passed as an already-translated value
+        // for a different source key, label() must not re-run gettext on it.
+        self::assertSame('Server', $ui->label('Server', 'Legacy'));
+    }
+
+    #[Test]
+    #[RunInSeparateProcess]
+    public function accountsTemplateFallsBackToLegacyCardsLabelWhenSentenceKeyIsUntranslated(): void
+    {
+        if (setlocale(LC_ALL, 'fr_FR.UTF-8', 'fr_FR.utf8') === false) {
+            self::markTestSkipped('French locale is not installed');
+        }
+        putenv('LANGUAGE=fr_FR');
+        bindtextdomain('messages', dirname(__DIR__, 6) . '/app/locales');
+        bind_textdomain_codeset('messages', 'UTF-8');
+        textdomain('messages');
+
+        $html = $this->renderAccounts();
+
+        self::assertStringContainsString('Résultats sous forme de cartes', $html);
+    }
+
+    private function renderAccounts(): string
+    {
+        $values = [
+            'showAccounts' => true,
+            'showWiki' => false,
+            'gdIsAvailable' => true,
+            'mimeTypes' => [],
+        ];
+        $_getvar = static fn(string $name): mixed => $values[$name] ?? null;
+        $configData = $this->createStub(ConfigDataInterface::class);
+        $configData->method('getAccountCount')->willReturn(10);
+        $configData->method('getAccountExpireTime')->willReturn(0);
+        $configData->method('getPublinksMaxTime')->willReturn(600);
+        $configData->method('getPublinksMaxViews')->willReturn(3);
+        $configData->method('getFilesAllowedSize')->willReturn(1024);
+        $icons = new ThemeIcons();
+        $icons->addIcon('back', new FontIcon('arrow_back', 'icon'));
+        $view = $this->createStub(TemplateInterface::class);
+
+        $render = function () use ($_getvar, $configData, $icons, $view): string {
+            $thisRef = $view;
+            unset($thisRef);
+            ob_start();
+            try {
+                include dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/accounts.inc';
+
+                return ob_get_contents();
+            } finally {
+                ob_end_clean();
+            }
+        };
+
+        return $render->bindTo($view, TemplateInterface::class)();
+    }
+}

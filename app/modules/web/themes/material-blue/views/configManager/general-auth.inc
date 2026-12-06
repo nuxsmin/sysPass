@@ -23,18 +23,19 @@
  */
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Core\UI\ThemeIconsInterface;
-use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
 
 /**
- * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
+
+/** @var SpConfigKit $ui */
+$ui = require __DIR__ . '/config-kit.inc';
+
 $isAdminApp = (bool)$_getvar('isAdminApp');
 $totpPolicyHttps = (bool)$_getvar('totpPolicyHttps');
 $totpMandatory = (bool)$_getvar('totpMandatory');
@@ -49,250 +50,108 @@ $totpPolicySubtitle = !$isAdminApp
                 ? __('Activate or set up your own authenticator in User preferences → Security before changing this policy.')
                 : __('Set up your own authenticator in User preferences → Security before enabling this policy. Enabling signs out all active web sessions.'))
             : __('Require every web user to confirm a TOTP authenticator. Enabling signs out all active web sessions.')));
-?>
 
-<div id="title" class="titleNormal">
-    <i class="material-icons">verified_user</i>
-    <?php
-    echo __('Authentication'); ?>
-</div>
+$ui->sectionStart('general-auth', __('Authentication'), null, 'verified_user');
 
-<table id="tblAuth" class="data tblConfig">
-    <tr>
-        <td class="descField"></td>
-        <td class="valField">
-            <ul class="config-auth-list-action mdl-list">
-                <li class="mdl-list__item mdl-list__item--two-line">
-                    <div class="mdl-switch__box">
-                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                               for="authbasic_enabled">
-                            <input type="checkbox" id="authbasic_enabled"
-                                   class="mdl-switch__input"
-                                   name="authbasic_enabled" <?php
-                            echo $configData->isAuthBasicEnabled() ? 'checked' : ''; ?>/>
-                        </label>
-                    </div>
+$ui->groupStart('general-auth-totp', __('Two-factor authentication'));
+$ui->toggle([
+    'id' => 'totp_mandatory_enabled',
+    'name' => 'totp_mandatory_enabled',
+    'label' => __('Require two-factor authentication for all users'),
+    'labelId' => 'totp_mandatory_label',
+    'descId' => 'totp_mandatory_guidance',
+    'description' => $totpPolicySubtitle,
+    'checked' => $totpMandatory,
+    'disabled' => !$canManageTotpPolicy,
+    'prefix' => $canManageTotpPolicy ? '<input type="hidden" name="totp_policy_present" value="1"/>' : '',
+]);
+$ui->groupEnd();
 
-                    <span class="mdl-list__item-primary-content">
-                        <span><?php
-                            echo __('Use Auth Basic'); ?></span>
-                        <span class="mdl-list__item-sub-title"><?php
-                            echo __('Use Auth Basic for authorizing accesses to the application'); ?></span>
-                    </span>
-                </li>
+$ui->groupStart('general-auth-basic', __('HTTP Auth Basic and SSO'));
+$ui->toggle([
+    'id' => 'authbasic_enabled',
+    'label' => __('Use Auth Basic'),
+    'description' => __('Use Auth Basic for authorizing accesses to the application'),
+    'checked' => $configData->isAuthBasicEnabled(),
+]);
 
-                <li class="mdl-list__item mdl-list__item--two-line">
-                    <div class="mdl-switch__box">
-                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                               for="authbasicautologin_enabled">
-                            <input type="checkbox"
-                                   id="authbasicautologin_enabled"
-                                   class="mdl-switch__input"
-                                   name="authbasicautologin_enabled" <?php
-                            echo $configData->isAuthBasicAutoLoginEnabled() ? 'checked' : ''; ?>/>
-                        </label>
-                    </div>
+$ui->dependentsStart('authbasic_enabled', __('Use Auth Basic'));
+$ui->toggle([
+    'id' => 'authbasicautologin_enabled',
+    'label' => __('Use Auth Basic SSO'),
+    'description' => __('Use auto-login through Auth Basic'),
+    'checked' => $configData->isAuthBasicAutoLoginEnabled(),
+]);
 
-                    <span class="mdl-list__item-primary-content">
-                        <span><?php
-                            echo __('Use Auth Basic SSO'); ?></span>
-                        <span class="mdl-list__item-sub-title"><?php
-                            echo __('Use auto-login through Auth Basic'); ?></span>
-                    </span>
-                </li>
+$ui->field([
+    'id' => 'authbasic_domain',
+    'name' => 'authbasic_domain',
+    'type' => 'text',
+    'width' => 'md',
+    'mono' => true,
+    'label' => __('Domain'),
+    'value' => $configData->getAuthBasicDomain() ?? '',
+    'help' => __('The domain will be added to sysPass user name for checking against the Auth Basic one.'),
+    'attrs' => [
+        'maxlength' => 128,
+    ],
+]);
 
-                <li class="mdl-list__item mdl-list__item--two-line">
-                    <div class="mdl-switch__box">
-                        <?php if ($canManageTotpPolicy): ?>
-                            <input type="hidden" name="totp_policy_present" value="1"/>
-                        <?php endif; ?>
-                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                               for="totp_mandatory_enabled">
-                            <input type="checkbox"
-                                   id="totp_mandatory_enabled"
-                                   class="mdl-switch__input"
-                                   name="totp_mandatory_enabled"
-                                   aria-labelledby="totp_mandatory_label"
-                                   aria-describedby="totp_mandatory_guidance"
-                                <?php echo $totpMandatory ? 'checked' : ''; ?>
-                                <?php echo !$canManageTotpPolicy ? 'disabled' : ''; ?>/>
-                        </label>
-                    </div>
+$ui->select([
+    'id' => 'sso_defaultgroup',
+    'name' => 'sso_defaultgroup',
+    'label' => $ui->label(__('Default group'), 'Default Group'),
+    'placeholder' => __('Select Group'),
+    'items' => $_getvar('userGroups'),
+    'selected' => [$configData->getSsoDefaultGroup()],
+    'class' => 'sel-chosen-usergroup',
+    'width' => 'md',
+    'help' => __('Sets the default users group for newly created SSO users'),
+]);
 
-                    <span class="mdl-list__item-primary-content">
-                        <span id="totp_mandatory_label"><?php
-                            echo __('Require two-factor authentication for all users'); ?></span>
-                        <span id="totp_mandatory_guidance" class="mdl-list__item-sub-title"><?php
-                            echo htmlspecialchars($totpPolicySubtitle, ENT_QUOTES); ?></span>
-                    </span>
-                </li>
-            </ul>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Domain'); ?>
-            <div id="help-domain"
-                 class="icon material-icons <?php
-                 echo $icons->help()->getClass(); ?>"><?php
-                echo $icons->help()->getIcon(); ?></div>
-            <div class="mdl-tooltip mdl-tooltip--large" for="help-domain">
-                <p>
-                    <?php
-                    echo __(
-                        'The domain will be added to sysPass user name for checking against the Auth Basic one.'
-                    ); ?>
-                </p>
-            </div>
-        </td>
-        <td class="valField">
-            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                <input id="authbasic_domain" name="authbasic_domain" type="text"
-                       class="mdl-textfield__input mdl-color-text--indigo-400"
-                       maxlength="128"
-                       value="<?php
-                       echo htmlspecialchars($configData->getAuthBasicDomain(), ENT_QUOTES); ?>">
-                <label class="mdl-textfield__label"
-                       for="authbasic_domain"><?php
-                    echo __('Domain name'); ?></label>
-            </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Default Group'); ?>
-            <div id="help-sso_defaultgroup"
-                 class="icon material-icons <?php
-                 echo $icons->help()->getClass(); ?>"><?php
-                echo $icons->help()->getIcon(); ?></div>
-            <div class="mdl-tooltip mdl-tooltip--large"
-                 for="help-sso_defaultgroup">
-                <p>
-                    <?php
-                    echo __('Sets the default users group for newly created SSO users'); ?>
-                </p>
-            </div>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Default Group'); ?></div>
+$ui->select([
+    'id' => 'sso_defaultprofile',
+    'name' => 'sso_defaultprofile',
+    'label' => $ui->label(__('Default profile'), 'Default Profile'),
+    'placeholder' => __('Select Profile'),
+    'items' => $_getvar('userProfiles'),
+    'selected' => [$configData->getSsoDefaultProfile()],
+    'class' => 'sel-chosen-profile',
+    'width' => 'md',
+    'help' => __('Sets the default profile for the newly created SSO users.'),
+]);
+$ui->dependentsEnd();
+$ui->groupEnd();
 
-            <select id="sso_defaultgroup" name="sso_defaultgroup"
-                    class="select-box sel-chosen-usergroup">
-                <option value=""><?php
-                    echo __('Select Group'); ?></option>
-                <?php
-                /** @var SelectItem $userGroup */
-                foreach ($_getvar('userGroups') as $userGroup): ?>
-                    <option
-                            value="<?php
-                            echo $userGroup->getId(); ?>" <?php
-                    echo $userGroup->getId() === $configData->getSsoDefaultGroup() ? 'selected' : ''; ?>><?php
-                        echo htmlspecialchars($userGroup->getName(), ENT_QUOTES); ?></option>
-                <?php
-                endforeach; ?>
-            </select>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Default Profile'); ?>
-            <div id="help-sso_defaultprofile"
-                 class="icon material-icons <?php
-                 echo $icons->help()->getClass(); ?>"><?php
-                echo $icons->help()->getIcon(); ?></div>
-            <div class="mdl-tooltip mdl-tooltip--large"
-                 for="help-sso_defaultprofile">
-                <p>
-                    <?php
-                    echo __('Sets the default profile for the newly created SSO users.'); ?>
-                </p>
-            </div>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Default Profile'); ?></div>
+$ui->groupStart('general-auth-tokens', __('API tokens'));
+$ui->field([
+    'id' => 'auth_token_default_time',
+    'name' => 'auth_token_default_time',
+    'type' => 'number',
+    'width' => 'xs',
+    'unit' => __('days'),
+    'label' => __('Default token lifetime'),
+    'value' => (int)ceil($configData->getAuthTokenDefaultTime() / 86400),
+    'help' => __('Default lifetime in days for newly created API authorizations.'),
+    'attrs' => [
+        'min' => 1,
+    ],
+]);
 
-            <select id="sso_defaultprofile" name="sso_defaultprofile"
-                    class="select-box sel-chosen-profile">
-                <option value=""><?php
-                    echo __('Select User'); ?></option>
-                <?php
-                /** @var SelectItem $userProfile */
-                foreach ($_getvar('userProfiles') as $userProfile): ?>
-                    <option
-                            value="<?php
-                            echo $userProfile->getId(); ?>" <?php
-                    echo ($userProfile->getId() === $configData->getSsoDefaultProfile()) ? 'selected' : ''; ?>><?php
-                        echo htmlspecialchars($userProfile->getName(), ENT_QUOTES); ?></option>
-                <?php
-                endforeach; ?>
-            </select>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Default token lifetime (days)'); ?>
-            <div id="help-auth_token_default_time"
-                 class="icon material-icons <?php
-                 echo $icons->help()->getClass(); ?>"><?php
-                echo $icons->help()->getIcon(); ?></div>
-            <div class="mdl-tooltip mdl-tooltip--large"
-                 for="help-auth_token_default_time">
-                <p>
-                    <?php
-                    echo __('Default lifetime in days for newly created API authorizations.'); ?>
-                </p>
-            </div>
-        </td>
-        <td class="valField">
-            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                <input id="auth_token_default_time" name="auth_token_default_time"
-                       type="number"
-                       min="1"
-                       class="mdl-textfield__input mdl-color-text--indigo-400"
-                       value="<?php
-                       echo (int)ceil($configData->getAuthTokenDefaultTime() / 86400); ?>"/>
-                <label class="mdl-textfield__label"
-                       for="auth_token_default_time"><?php
-                    echo __('Default token lifetime (days)'); ?></label>
-            </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Maximum token lifetime (days)'); ?>
-            <div id="help-auth_token_max_time"
-                 class="icon material-icons <?php
-                 echo $icons->help()->getClass(); ?>"><?php
-                echo $icons->help()->getIcon(); ?></div>
-            <div class="mdl-tooltip mdl-tooltip--large"
-                 for="help-auth_token_max_time">
-                <p>
-                    <?php
-                    echo __('Maximum lifetime in days allowed for newly created or updated API authorizations.'); ?>
-                </p>
-            </div>
-        </td>
-        <td class="valField">
-            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                <input id="auth_token_max_time" name="auth_token_max_time"
-                       type="number"
-                       min="1"
-                       class="mdl-textfield__input mdl-color-text--indigo-400"
-                       value="<?php
-                       echo (int)ceil($configData->getAuthTokenMaxTime() / 86400); ?>"
-                    <?php
-                    echo !$_getvar('isAdminApp') ? 'disabled' : ''; ?>/>
-                <label class="mdl-textfield__label"
-                       for="auth_token_max_time"><?php
-                    echo __('Maximum token lifetime (days)'); ?></label>
-            </div>
-        </td>
-    </tr>
-</table>
+$ui->field([
+    'id' => 'auth_token_max_time',
+    'name' => 'auth_token_max_time',
+    'type' => 'number',
+    'width' => 'xs',
+    'unit' => __('days'),
+    'label' => __('Maximum token lifetime'),
+    'value' => (int)ceil($configData->getAuthTokenMaxTime() / 86400),
+    'disabled' => !$isAdminApp,
+    'help' => __('Maximum lifetime in days allowed for newly created or updated API authorizations.'),
+    'attrs' => [
+        'min' => 1,
+    ],
+]);
+$ui->groupEnd();
+
+$ui->sectionEnd();

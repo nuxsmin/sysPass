@@ -3,15 +3,18 @@
 
 use function SP\__;
 
-$backLabel = $escape(__('Back'));
+$backEscape = isset($escape) && is_callable($escape)
+    ? $escape
+    : static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$backLabel = $backEscape(__('Back'));
 ?>
 <div class="tab-actions">
     <ul>
         <li>
             <button type="button" class="btn-back mdl-button sp-btn-secondary sp-config-secondary-action"
-                    <?php if (isset($backId)): ?>id="<?= $escape($backId) ?>"<?php endif; ?>
+                    <?php if (isset($backId)): ?>id="<?= $backEscape($backId) ?>"<?php endif; ?>
                     aria-label="<?= $backLabel ?>">
-                <i class="material-icons md-18" aria-hidden="true"><?= $escape($icons->back()->getIcon()) ?></i>
+                <i class="material-icons md-18" aria-hidden="true"><?= $backEscape($icons->back()->getIcon()) ?></i>
                 <?= $backLabel ?>
             </button>
         </li>

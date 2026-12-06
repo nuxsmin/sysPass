@@ -1053,4 +1053,36 @@ test("setupDatePicker binds accessible .sp-datepicker-trigger button to dateIcon
     assert.equal(iconClicks, 1);
 });
 
+test("passwordDetect resolves required error element when aria-describedby lists multiple IDs", function () {
+    const {dom, theme} = setupThemeEnv({uniqueId: "u5"});
+    const form = new dom.FakeElement("form", {id: "frmMultiDescribedBy"});
+
+    const passWrap = new dom.FakeElement("div", {class: "mdl-textfield"});
+    const passInput = new dom.FakeElement("input", {
+        id: "password",
+        name: "password",
+        type: "password",
+        required: "required",
+        "aria-describedby": "password-help password-hint password-error",
+        class: "mdl-textfield__input passwordfield__input",
+        value: ""
+    });
+    const passError = new dom.FakeElement("div", {
+        id: "password-error",
+        class: "sp-field-error sp-password-required-error",
+        "data-required-msg": "Required",
+        hidden: "hidden"
+    });
+    passWrap.appendChild(passInput);
+    form.appendChild(passWrap);
+    form.appendChild(passError);
+    dom.root.appendChild(form);
+
+    theme.passwordDetect(dom.$fn(form));
+    dom.$fn(passInput).trigger("blur");
+
+    assert.equal(passWrap.classes.has("is-invalid"), true);
+    assert.equal(passError.textContent, "Required");
+    assert.equal(passError.getAttribute("hidden"), undefined);
+});
 

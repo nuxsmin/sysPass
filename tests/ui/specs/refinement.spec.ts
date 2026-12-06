@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import path from 'node:path';
 
 import { test, expect } from '../src/session';
@@ -185,7 +186,7 @@ test('configuration tabs and settings remain usable at supported widths', async 
     expect(await debug.isChecked()).toBe(!initiallyChecked);
     await debug.press('Space');
     expect(await debug.isChecked()).toBe(initiallyChecked);
-    const rows = config.locator('#tblSite > tbody > tr');
+    const rows = config.locator('#frmConfig .sp-cfg-row');
     const rowBounds = await rows.evaluateAll((elements) => elements.map((element) => {
       const rect = element.getBoundingClientRect();
       return { top: rect.top, bottom: rect.bottom };
@@ -196,7 +197,7 @@ test('configuration tabs and settings remain usable at supported widths', async 
       if (!previous) throw new Error('Missing previous configuration row');
       expect(row.top).toBeGreaterThanOrEqual(previous.bottom - 1);
     }
-    await expect(config.locator('#frmConfig #title').first()).not.toHaveCSS('background-color', 'rgb(57, 73, 171)');
+    await expect(config.locator('#frmConfig .sp-cfg-section__title').first()).not.toHaveCSS('background-color', 'rgb(57, 73, 171)');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await expect(tabs).toHaveCSS('flex-wrap', 'nowrap');
     const unlabeledSwitches = await config.locator('.mdl-switch__input').evaluateAll((elements) =>

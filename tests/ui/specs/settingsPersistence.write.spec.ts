@@ -11,9 +11,22 @@ test('configuration and preference saves preserve settings and layout', async ({
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.configManager);
     await page.setViewportSize({ width: 375, height: 900 });
     const configTabs = page.locator('#content [data-tab-set]');
-    const configRow = page.locator('#tblSite > tbody > tr').first();
+    const configRow = configTabs.locator('#frmConfig .sp-cfg-row').first();
     const originalTabsId = await configTabs.evaluate(element => element.id);
-    await expect(configRow).toHaveCSS('display', 'block');
+    const assertStackedRow = async (): Promise<void> => {
+      const box = await configRow.evaluate(row => {
+        const label = row.querySelector('.sp-cfg-label')?.getBoundingClientRect();
+        const control = row.querySelector('.sp-cfg-control')?.getBoundingClientRect();
+        return {
+          display: getComputedStyle(row).display,
+          labelBottom: label?.bottom ?? 0,
+          controlTop: control?.top ?? 0,
+        };
+      });
+      expect(box.display).toBe('grid');
+      expect(box.labelBottom).toBeLessThanOrEqual(box.controlTop + 1);
+    };
+    await assertStackedRow();
     const theme = page.locator('#sel-sitetheme');
     const themeValue = await theme.inputValue();
     const debug = page.getByRole('checkbox', { name: 'Enable debug' });
@@ -30,7 +43,7 @@ test('configuration and preference saves preserve settings and layout', async ({
     await expect(configTabs).not.toHaveAttribute('id', originalTabsId);
     await expect(configTabs.getByRole('tab', { selected: true })).toHaveCount(1);
     await expect(configTabs.locator('#frmConfig')).toBeVisible();
-    await expect(configRow).toHaveCSS('display', 'block');
+    await assertStackedRow();
     await expect(debug).toBeChecked({ checked: !originalDebug });
     expect(await page.locator('#sel-sitetheme').inputValue()).toBe(themeValue);
 

@@ -170,10 +170,12 @@ final readonly class ConfigManagerPresenter
         return new DataTab(__('General'), $template);
     }
 
-    public function getAccounts(): DataTab
+    public function getAccounts(bool $showAccounts = true, bool $showWiki = true): DataTab
     {
         $template = clone $this->view;
         $template->addTemplate('accounts');
+        $template->assign('showAccounts', $showAccounts);
+        $template->assign('showWiki', $showWiki);
         $template->assign('gdIsAvailable', $this->extensionChecker->checkGd());
 
         $mimeTypesAvailable = array_map(
@@ -194,19 +196,6 @@ final readonly class ConfigManagerPresenter
         );
 
         return new DataTab(__('Accounts'), $template);
-    }
-
-    public function getWiki(): DataTab
-    {
-        $template = clone $this->view;
-        $template->addTemplate('wiki');
-
-        $template->assign(
-            'curlIsAvailable',
-            $this->extensionChecker->checkCurl()
-        );
-
-        return new DataTab(__('Wiki'), $template);
     }
 
     public function getLdap(): DataTab
@@ -448,5 +437,4 @@ final readonly class ConfigManagerPresenter
 
         return new DataTab(__('Information'), $template);
     }
-
 }

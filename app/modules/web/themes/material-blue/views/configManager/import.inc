@@ -36,7 +36,7 @@ $fieldLabel = static function (string $translated, string $legacyKey): string {
     return strcasecmp($translated, $legacyKey) === 0 && $legacy !== $legacyKey ? $legacy : $translated;
 };
 $helpIcon = $icons->help()->getIcon();
-$backId = 'btnBack';
+$backId = 'btnBack-import';
 $assignments = [
     ['import_defaultuser', $fieldLabel(__('Default user'), 'Default User'), __('Select User'), 'sel-chosen-user', 'users',
         __('Sets the default user for the accounts imported.')],
@@ -156,11 +156,7 @@ $fieldHelp = static function (string $id, string $label, string $text) use ($esc
         <p id="import-file-hint"><?= $escape(__('Choose or drop up to five CSV or XML files.')) ?></p>
         <button id="drop-import-files" type="button" class="sp-import-picker"
                 aria-describedby="import-file-hint" data-action-route="configImport/import">
-            <!-- Bootstrap Icons upload; see docs/licenses/bootstrap-icons-MIT.txt. -->
-            <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
-                <path d="M.5 9.9a.5.5 0 0 1 .5.5v3a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 1 1 0v3a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.4v-3a.5.5 0 0 1 .5-.5z"/>
-                <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
-            </svg>
+            <i class="material-icons" aria-hidden="true">file_upload</i>
             <span data-import-picker-label data-browse="<?= $escape(__('Browse files')) ?>"
                   data-replace="<?= $escape(__('Replace files')) ?>"><?= $escape(__('Browse files')) ?></span>
         </button>

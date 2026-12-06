@@ -5149,6 +5149,606 @@ body.upgrade #wrap > footer #project {
     width: 100%;
   }
 }
+.sp-cfg {
+  --sp-cfg-control-height: 2.5rem;
+  --sp-cfg-label-width: 13rem;
+  --sp-cfg-border: var(--sp-muted);
+  width: 100%;
+  max-width: 54rem;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--sp-space-1) var(--sp-space-2) var(--sp-space-6);
+  color: var(--sp-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sp-cfg--narrow {
+  max-width: 44rem;
+}
+.sp-cfg--wide {
+  max-width: 66rem;
+}
+.sp-cfg p {
+  margin: 0;
+}
+.sp-cfg code, .sp-cfg pre {
+  font-family: var(--sp-font-mono);
+}
+.sp-cfg .sp-cfg-section {
+  padding: var(--sp-space-3) 0 var(--sp-space-4);
+  border-bottom: 1px solid var(--sp-border);
+}
+.sp-cfg .sp-cfg-section:last-of-type {
+  border-bottom: 0;
+}
+.sp-cfg .sp-cfg-section__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-space-2);
+  margin: 0 0 var(--sp-space-2);
+  color: var(--sp-text);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-transform: none;
+}
+.sp-cfg .sp-cfg-section__title .sp-cfg-icon {
+  color: var(--sp-accent);
+  font-size: 20px;
+}
+.sp-cfg .sp-cfg-section__intro {
+  margin: 0 0 var(--sp-space-2);
+  color: var(--sp-muted);
+  font-size: 0.875rem;
+}
+.sp-cfg .sp-cfg-group {
+  margin-top: var(--sp-space-3);
+  padding-top: var(--sp-space-2);
+  border-top: 1px solid var(--sp-border);
+}
+.sp-cfg .sp-cfg-group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.sp-cfg .sp-cfg-group__title {
+  margin: 0 0 var(--sp-space-1);
+  color: var(--sp-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sp-cfg .sp-cfg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-space-1) var(--sp-space-4);
+  align-items: start;
+  padding: var(--sp-space-1) 0;
+}
+.sp-cfg .sp-cfg-label {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  min-height: var(--sp-cfg-control-height);
+}
+.sp-cfg .sp-cfg-label label {
+  color: var(--sp-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.sp-cfg .sp-cfg-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-space-1) var(--sp-space-2);
+  min-width: 0;
+}
+@media screen and (min-width: 40em) {
+  .sp-cfg .sp-cfg-row {
+    grid-template-columns: minmax(8rem, var(--sp-cfg-label-width)) minmax(0, 1fr);
+  }
+  .sp-cfg .sp-cfg-row--multi > .sp-cfg-label {
+    min-height: 0;
+    padding-top: var(--sp-space-2);
+  }
+}
+.sp-cfg .sp-cfg-input {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-w-xs {
+  width: 7rem;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-w-sm {
+  width: 10rem;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-w-md {
+  width: 18rem;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-w-lg {
+  width: 26rem;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-w-xl {
+  width: 36rem;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-w-full {
+  flex: 1 1 18rem;
+  width: 100%;
+}
+.sp-cfg .sp-cfg-control:has(> .sp-cfg-help) > .sp-cfg-input {
+  max-width: calc(100% - 2.5rem);
+}
+.sp-cfg .sp-cfg-control:has(> .sp-cfg-unit + .sp-cfg-help) > .sp-cfg-input {
+  max-width: calc(100% - 6.5rem);
+}
+.sp-cfg .sp-cfg-textfield {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+}
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--sp-cfg-control-height);
+  padding: 0 var(--sp-space-3);
+  border: 1px solid var(--sp-cfg-border);
+  border-radius: var(--sp-radius-sm);
+  background-color: var(--sp-background);
+  color: var(--sp-text);
+  font-family: var(--sp-font-sans);
+  font-size: 1rem;
+  line-height: 1.4;
+  box-shadow: none;
+}
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input:focus, .sp-cfg .sp-cfg-textfield .mdl-textfield__input:focus-visible,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show:focus,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show:focus-visible,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input:focus,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input:focus-visible {
+  border-color: var(--sp-focus);
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input[readonly],
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show[readonly],
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input[readonly] {
+  background-color: var(--sp-surface);
+}
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input:disabled,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show:disabled,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input:disabled {
+  background-color: var(--sp-surface);
+  color: var(--sp-muted);
+  cursor: not-allowed;
+}
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input[aria-invalid=true],
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show[aria-invalid=true],
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input[aria-invalid=true] {
+  border-color: var(--sp-error);
+}
+.sp-cfg .sp-cfg-textfield.is-invalid .mdl-textfield__input {
+  border-color: var(--sp-error);
+}
+.sp-cfg .sp-cfg-textfield .mdl-textfield__error {
+  display: none;
+}
+.sp-cfg .sp-cfg-textfield .sp-cfg-mono,
+.sp-cfg .sp-cfg-textfield .mdl-textfield__input.sp-cfg-mono {
+  font-family: var(--sp-font-mono);
+  font-size: 0.9375rem;
+}
+.sp-cfg .sp-cfg-unit {
+  color: var(--sp-muted);
+  font-size: 0.875rem;
+}
+.sp-cfg .sp-cfg-hint {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--sp-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.sp-cfg .sp-cfg-password {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.sp-cfg .sp-cfg-password .mdl-textfield__input {
+  padding-inline-end: 5.5rem;
+}
+.sp-cfg .sp-cfg-password .password-actions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--sp-space-1);
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding: 0;
+  gap: 0;
+}
+.sp-cfg .sp-cfg-password .password-actions > span, .sp-cfg .sp-cfg-password .password-actions i, .sp-cfg .sp-cfg-password .password-actions button {
+  margin: 0;
+}
+.sp-cfg .sp-cfg-password .password-actions .mdl-button--icon,
+.sp-cfg .sp-cfg-password .password-actions .sp-password-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--sp-radius-sm);
+  background: transparent;
+  color: var(--sp-muted);
+  cursor: pointer;
+}
+.sp-cfg .sp-cfg-password .password-actions .mdl-button--icon .material-icons,
+.sp-cfg .sp-cfg-password .password-actions .sp-password-toggle .material-icons {
+  font-size: 20px;
+}
+.sp-cfg .sp-cfg-password .password-actions .mdl-button--icon:hover, .sp-cfg .sp-cfg-password .password-actions .mdl-button--icon:focus-visible,
+.sp-cfg .sp-cfg-password .password-actions .sp-password-toggle:hover,
+.sp-cfg .sp-cfg-password .password-actions .sp-password-toggle:focus-visible {
+  color: var(--sp-accent);
+  background-color: var(--sp-surface-alt);
+}
+.sp-cfg .sp-cfg-password .password-actions .mdl-menu__container:not(.is-visible) {
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none;
+}
+.sp-cfg .sp-cfg-password:has(.passwordfield__input-show) .mdl-textfield__input {
+  padding-inline-end: 2.75rem;
+}
+.sp-cfg .sp-cfg-password .sp-password-toggle.showpass {
+  margin-inline: 0;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-password > .sp-password-toggle {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: 0.25rem;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+}
+.sp-cfg .sp-cfg-input.sp-cfg-password > .sp-password-toggle + .sp-password-toggle {
+  inset-inline-end: 2.5rem;
+}
+.sp-cfg .selectize-control {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+.sp-cfg .selectize-control.single.sp-selectize-bordered .selectize-input {
+  min-height: var(--sp-cfg-control-height);
+  padding: var(--sp-space-2) var(--sp-space-8) var(--sp-space-2) var(--sp-space-3);
+  border-color: var(--sp-cfg-border);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.sp-cfg .selectize-control.multi .selectize-input {
+  min-height: var(--sp-cfg-control-height);
+  padding: var(--sp-space-1) var(--sp-space-2);
+  border: 1px solid var(--sp-cfg-border);
+  border-radius: var(--sp-radius-sm);
+  background: var(--sp-background);
+  box-shadow: none;
+  font-size: 1rem;
+}
+.sp-cfg .selectize-control.multi .selectize-input.focus {
+  border-color: var(--sp-focus);
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+.sp-cfg .selectize-control.multi .selectize-input > div, .sp-cfg .selectize-control.multi .selectize-input > .item {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--sp-text);
+  background: var(--sp-surface-alt);
+  border-radius: var(--sp-radius-sm);
+}
+.sp-cfg .selectize-dropdown {
+  color: var(--sp-text);
+  background: var(--sp-background);
+}
+.sp-cfg .sp-cfg-help {
+  flex: 0 0 auto;
+}
+.sp-cfg .sp-cfg-help[open] {
+  flex: 1 1 100%;
+}
+.sp-cfg .sp-cfg-help > summary {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--sp-accent);
+  cursor: pointer;
+  list-style: none;
+}
+.sp-cfg .sp-cfg-help > summary::-webkit-details-marker {
+  display: none;
+}
+.sp-cfg .sp-cfg-help > summary:hover {
+  background-color: var(--sp-surface-alt);
+}
+.sp-cfg .sp-cfg-help > summary .sp-cfg-icon {
+  font-size: 20px;
+}
+.sp-cfg .sp-cfg-help[open] > summary {
+  background-color: var(--sp-surface-alt);
+}
+.sp-cfg .sp-cfg-help__body {
+  margin: var(--sp-space-1) 0 var(--sp-space-2);
+  padding: var(--sp-space-2) var(--sp-space-3);
+  border-inline-start: 3px solid var(--sp-accent);
+  background: var(--sp-surface);
+  color: var(--sp-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.sp-cfg .sp-cfg-help__body p + p,
+.sp-cfg .sp-cfg-help__body p + ul,
+.sp-cfg .sp-cfg-help__body ul + p {
+  margin-top: var(--sp-space-2);
+}
+.sp-cfg .sp-cfg-help__body ul {
+  margin: var(--sp-space-1) 0 0;
+  padding-inline-start: 1.25rem;
+}
+.sp-cfg .sp-cfg-help__body li + li {
+  margin-top: var(--sp-space-1);
+}
+.sp-cfg .sp-cfg-help__body code {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.sp-cfg .sp-cfg-switch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-space-3);
+  align-items: start;
+  padding: var(--sp-space-2) 0;
+}
+.sp-cfg .sp-cfg-switch:not(:has(.sp-cfg-switch__desc)) {
+  align-items: center;
+}
+.sp-cfg .sp-cfg-switch:not(:has(.sp-cfg-switch__desc)) .sp-cfg-switch__control {
+  margin-top: 0;
+}
+.sp-cfg .sp-cfg-switch + .sp-cfg-switch {
+  border-top: 1px solid var(--sp-border);
+}
+.sp-cfg .sp-cfg-switch__control {
+  display: inline-flex;
+  align-items: center;
+  width: 2.75rem;
+  min-height: 1.75rem;
+  height: 1.75rem;
+  margin-top: 0.125rem;
+  padding: 0;
+}
+.sp-cfg .sp-cfg-switch__control .mdl-switch__input:focus-visible ~ .mdl-switch__track,
+.sp-cfg .sp-cfg-switch__control .mdl-switch__input:focus-visible ~ .mdl-switch__thumb {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+.sp-cfg .sp-cfg-switch__label {
+  color: var(--sp-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+.sp-cfg .sp-cfg-switch__desc {
+  color: var(--sp-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.sp-cfg .sp-cfg-switch__desc p + p {
+  margin-top: var(--sp-space-1);
+}
+.sp-cfg .sp-cfg-switch .sp-status-badge {
+  margin-inline-start: var(--sp-space-2);
+}
+.sp-cfg .sp-cfg-dependents {
+  margin: 0 0 var(--sp-space-2) 1.375rem;
+  padding: var(--sp-space-1) 0 var(--sp-space-1) var(--sp-space-3);
+  border-inline-start: 2px solid var(--sp-border);
+}
+.sp-cfg .sp-cfg-info {
+  margin: 0;
+}
+.sp-cfg .sp-cfg-info .sp-cfg-info__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--sp-space-4);
+  padding: var(--sp-space-1) 0;
+}
+.sp-cfg .sp-cfg-info dt {
+  color: var(--sp-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.sp-cfg .sp-cfg-info dd {
+  min-width: 0;
+  margin: 0;
+}
+.sp-cfg .sp-cfg-info code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 0.9375rem;
+}
+.sp-cfg .sp-cfg-info .sp-cfg-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-space-2);
+}
+@media screen and (min-width: 40em) {
+  .sp-cfg .sp-cfg-info .sp-cfg-info__row {
+    grid-template-columns: minmax(8rem, var(--sp-cfg-label-width)) minmax(0, 1fr);
+  }
+}
+.sp-cfg .sp-cfg-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-space-2);
+  margin: var(--sp-space-2) 0;
+  padding: var(--sp-space-2) var(--sp-space-3);
+  border: 1px solid var(--sp-border);
+  border-inline-start-width: 4px;
+  border-radius: var(--sp-radius-sm);
+  background: var(--sp-surface);
+  font-size: 0.9375rem;
+}
+.sp-cfg .sp-cfg-notice[hidden] {
+  display: none;
+}
+.sp-cfg .sp-cfg-notice .sp-cfg-icon {
+  flex: none;
+  margin-top: 2px;
+  font-size: 20px;
+}
+.sp-cfg .sp-cfg-notice .sp-cfg-notice__body {
+  min-width: 0;
+}
+.sp-cfg .sp-cfg-notice .sp-cfg-notice__title {
+  display: block;
+}
+.sp-cfg .sp-cfg-notice p + p {
+  margin-top: var(--sp-space-1);
+}
+.sp-cfg .sp-cfg-notice--success {
+  border-color: var(--sp-success);
+  background: var(--sp-success-bg);
+}
+.sp-cfg .sp-cfg-notice--success .sp-cfg-icon {
+  color: var(--sp-success);
+}
+.sp-cfg .sp-cfg-notice--info {
+  border-color: var(--sp-info);
+  background: var(--sp-info-bg);
+}
+.sp-cfg .sp-cfg-notice--info .sp-cfg-icon {
+  color: var(--sp-info);
+}
+.sp-cfg .sp-cfg-notice--warning {
+  border-color: var(--sp-warning);
+  background: var(--sp-warning-bg);
+}
+.sp-cfg .sp-cfg-notice--warning .sp-cfg-icon {
+  color: var(--sp-warning);
+}
+.sp-cfg .sp-cfg-notice--error {
+  border-color: var(--sp-error);
+  background: var(--sp-error-bg);
+}
+.sp-cfg .sp-cfg-notice--error .sp-cfg-icon {
+  color: var(--sp-error);
+}
+.sp-cfg .sp-cfg-code {
+  display: block;
+  max-width: 100%;
+  margin: var(--sp-space-1) 0;
+  padding: var(--sp-space-2) var(--sp-space-3);
+  overflow-x: auto;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-sm);
+  background: var(--sp-surface);
+  color: var(--sp-text);
+  font-size: 0.9375rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sp-cfg .sp-cfg-code code {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.sp-cfg .sp-cfg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-space-2) var(--sp-space-3);
+  margin: var(--sp-space-3) 0 0;
+}
+.sp-cfg .sp-cfg-actions .sp-cfg-actions__note {
+  flex: 1 1 100%;
+  color: var(--sp-muted);
+  font-size: 0.875rem;
+}
+.sp-cfg .sp-cfg-btn.mdl-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-space-2);
+  box-sizing: border-box;
+  height: auto;
+  min-height: var(--sp-cfg-control-height);
+  max-width: 100%;
+  padding: var(--sp-space-1) var(--sp-space-4);
+  font-family: var(--sp-font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  white-space: normal;
+}
+.sp-cfg .sp-cfg-btn.mdl-button .sp-cfg-icon {
+  flex: none;
+  font-size: 18px;
+}
+.sp-cfg .sp-cfg-btn.mdl-button.sp-btn-secondary {
+  border: 1px solid var(--sp-cfg-border);
+}
+.sp-cfg .sp-cfg-btn.mdl-button.sp-btn-destructive {
+  background-color: var(--sp-error) !important;
+  color: var(--sp-on-accent) !important;
+  border-radius: var(--sp-radius-md);
+}
+.sp-cfg .sp-cfg-btn.mdl-button:focus-visible {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 3px;
+}
+.sp-cfg .sp-cfg-btn.mdl-button:disabled, .sp-cfg .sp-cfg-btn.mdl-button[aria-disabled=true] {
+  background-color: var(--sp-surface-alt) !important;
+  color: var(--sp-muted) !important;
+  cursor: not-allowed;
+}
+.sp-cfg .tab-actions {
+  margin-top: var(--sp-space-4);
+}
+
+.sp-cfg-form + .sp-cfg-form {
+  margin-top: var(--sp-space-4);
+}
+
+@media (forced-colors: active) {
+  .sp-cfg .sp-cfg-notice {
+    border: 1px solid CanvasText;
+    border-inline-start-width: 4px;
+  }
+}
 .sp-management-tabs .tab-actions > ul > .sp-management-menu {
   position: relative;
 }

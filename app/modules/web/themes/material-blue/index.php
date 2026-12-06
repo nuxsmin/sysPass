@@ -25,7 +25,7 @@
 return [
     'name' => 'Material Blue',
     'creator' => 'nuxsmin',
-    'version' => '3.0.2',
+    'version' => '3.0.3',
     'targetversion' => '3.0.0',
     'js' => [
         'bootstrap-material-datetimepicker.min.js',

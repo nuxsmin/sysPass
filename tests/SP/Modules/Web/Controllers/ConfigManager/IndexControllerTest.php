@@ -165,10 +165,12 @@ class IndexControllerTest extends IntegrationTestCase
         textdomain('messages');
         $container = $this->buildContainer(self::buildRequest('get', 'index.php', ['r' => 'configManager/index']));
         $html = $container->get(ConfigManagerPresenter::class)->getEncryption()->render();
+        $crawler = new Crawler($html);
         self::assertSame(
             'Copie ahora esta contraseña temporal. No se mostrará de nuevo.',
-            (new Crawler($html))->filterXPath('//*[@id="frmTempMasterPass"]')->attr('data-key-hint')
+            $crawler->filterXPath('//*[@id="frmTempMasterPass"]')->attr('data-key-hint')
         );
+        self::assertStringContainsString('Generar clave temporal', $crawler->filterXPath('//button[@form="frmTempMasterPass"]')->text());
     }
 
     /**
@@ -235,6 +237,159 @@ class IndexControllerTest extends IntegrationTestCase
     }
 
     #[Test]
+    public function accountsTabMergesWikiAndRespectsIndependentAccessRights(): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'])
+        );
+        $presenter = $container->get(ConfigManagerPresenter::class);
+
+        $both = new Crawler($presenter->getAccounts(true, true)->render());
+        self::assertCount(1, $both->filterXPath('//form[@id="frmAccounts"]'));
+        self::assertCount(1, $both->filterXPath('//form[@id="frmWiki"]'));
+        self::assertCount(1, $both->filterXPath('//button[@type="submit"][@form="frmAccounts"]'));
+        self::assertCount(1, $both->filterXPath('//button[@type="submit"][@form="frmWiki"]'));
+
+        $accountsOnly = new Crawler($presenter->getAccounts(true, false)->render());
+        self::assertCount(1, $accountsOnly->filterXPath('//form[@id="frmAccounts"]'));
+        self::assertCount(0, $accountsOnly->filterXPath('//form[@id="frmWiki"]'));
+
+        $wikiOnly = new Crawler($presenter->getAccounts(false, true)->render());
+        self::assertCount(0, $wikiOnly->filterXPath('//form[@id="frmAccounts"]'));
+        self::assertCount(1, $wikiOnly->filterXPath('//form[@id="frmWiki"]'));
+
+        $wikiAclOnly = self::createStub(\SP\Domain\Core\Acl\AclInterface::class);
+        $wikiAclOnly->method('checkUserAccess')->willReturnCallback(
+            static fn (int $actionId): bool => $actionId === \SP\Domain\Core\Acl\AclActionsInterface::CONFIG_WIKI
+        );
+        $wikiAclOnly->method('getRouteFor')->willReturnCallback(static fn (int $actionId): string => (string)$actionId);
+
+        $wikiIndexContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [\SP\Domain\Core\Acl\AclInterface::class => $wikiAclOnly]
+        );
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($wikiIndexContainer);
+            $wikiIndexHtml = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        $wikiIndexCrawler = new Crawler($wikiIndexHtml);
+        self::assertCount(1, $wikiIndexCrawler->filterXPath('//div[@data-tab-set]/div[@role="tabpanel"]'));
+        self::assertSame(['frmWiki'], $wikiIndexCrawler->filterXPath('//div[@role="tabpanel"]//form')->extract(['id']));
+    }
+
+    #[Test]
+    public function encryptionTabDisplaysExplicitTemporaryPasswordStates(): void
+    {
+        $renderEncryption = function (int $createdAt, int $validUntil, int $attempts): Crawler {
+            $configService = self::createStub(\SP\Domain\Config\Ports\ConfigService::class);
+            $configService->method('getByParam')->willReturnCallback(
+                static fn (string $param, mixed $default = null): string => match ($param) {
+                    'lastupdatempass' => '1700000000',
+                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_TIME => (string)$createdAt,
+                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_MAX_TIME => (string)$validUntil,
+                    \SP\Domain\Crypt\Ports\TemporaryMasterPassService::PARAM_ATTEMPTS => (string)$attempts,
+                    default => (string)$default,
+                }
+            );
+
+            $container = $this->buildContainer(
+                self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+                [\SP\Domain\Config\Ports\ConfigService::class => $configService]
+            );
+
+            return new Crawler($container->get(ConfigManagerPresenter::class)->getEncryption()->render());
+        };
+
+        $uncreated = $renderEncryption(0, 0, 0);
+        self::assertStringNotContainsString('1970', $uncreated->text());
+        self::assertGreaterThanOrEqual(
+            1,
+            $uncreated->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Not generated")]')->count()
+        );
+
+        $active = $renderEncryption(time() - 60, time() + 3600, 1);
+        self::assertCount(
+            1,
+            $active->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Active")]')
+        );
+
+        $expired = $renderEncryption(time() - 7200, time() - 3600, 0);
+        self::assertCount(
+            1,
+            $expired->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Expired")]')
+        );
+
+        $exhausted = $renderEncryption(
+            time() - 60,
+            time() + 3600,
+            \SP\Domain\Crypt\Ports\TemporaryMasterPassService::MAX_ATTEMPTS
+        );
+        self::assertCount(
+            1,
+            $exhausted->filterXPath(
+                '//span[contains(@class,"sp-status-badge")][contains(.,"Expired (maximum attempts reached)")]'
+            )
+        );
+    }
+
+    #[Test]
+    public function backupTabSeparatesAvailabilityFromEmptyStateAndShowsDownloadsWhenPresent(): void
+    {
+        $missingFactory = self::createStub(\SP\Domain\File\Ports\FileHandlerFactoryInterface::class);
+        $missingFactory->method('create')->willThrowException(
+            new \SP\Domain\Core\Exceptions\FileException('Not found')
+        );
+
+        $emptyContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [\SP\Domain\File\Ports\FileHandlerFactoryInterface::class => $missingFactory]
+        );
+        $emptyCrawler = new Crawler($emptyContainer->get(ConfigManagerPresenter::class)->getBackup()->render());
+        self::assertCount(
+            2,
+            $emptyCrawler->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Not created")]')
+        );
+        self::assertCount(0, $emptyCrawler->filterXPath('//a[contains(@class,"download")]'));
+
+        $existingFile = self::createStub(\SP\Domain\File\Ports\FileHandlerInterface::class);
+        $existingFile->method('getFileTime')->willReturn(1700000000);
+        $existingFactory = self::createStub(\SP\Domain\File\Ports\FileHandlerFactoryInterface::class);
+        $existingFactory->method('create')->willReturn($existingFile);
+
+        $adminContext = self::createStub(\SP\Domain\Core\Context\SessionContext::class);
+        $adminContext->method('isLoggedIn')->willReturn(true);
+        $adminContext->method('getAuthCompleted')->willReturn(true);
+        $adminContext->method('getUserData')->willReturn(
+            $this->getUserDataDto()->mutate(['id' => 1, 'isAdminApp' => true])
+        );
+        $adminContext->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $presentContainer = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [
+                \SP\Domain\File\Ports\FileHandlerFactoryInterface::class => $existingFactory,
+                \SP\Domain\Core\Context\Context::class => $adminContext,
+            ]
+        );
+        ob_start();
+        try {
+            IntegrationTestCase::runApp($presentContainer);
+            $presentHtml = ob_get_contents();
+        } finally {
+            ob_end_clean();
+        }
+        $presentCrawler = new Crawler($presentHtml);
+        self::assertCount(
+            2,
+            $presentCrawler->filterXPath('//div[@id="config-backup"]//span[contains(@class,"sp-status-badge")][contains(.,"Available")]')
+        );
+        self::assertCount(3, $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]'));
+    }
+
+    #[Test]
     #[TestWith(['active', true])]
     #[TestWith(['reset-pending', false])]
     #[TestWith(['unreadable', false])]
@@ -293,9 +448,12 @@ class IndexControllerTest extends IntegrationTestCase
     {
         $crawler = new Crawler($output);
 
+        $tabLinks = $crawler->filterXPath('//div[@data-tab-set]/div[contains(@class,"mdl-tabs__tab-bar")]/a');
         $tabs = $crawler->filterXPath('//div[@data-tab-set]/div[@role="tabpanel"]');
 
-        self::assertCount(9, $tabs);
+        self::assertCount(8, $tabLinks);
+        self::assertCount(8, $tabs);
+        self::assertNotContains('Wiki', array_map('trim', $tabLinks->each(static fn (Crawler $n): string => $n->text())));
 
         $forms = $tabs->filterXPath('.//form')->extract(['id']);
 
@@ -307,5 +465,8 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertNotContains('frmCrypt', $forms);
         self::assertStringNotContainsString('configEncryption/save"', $output);
         self::assertStringContainsString('sp:crypt:update-master-password', $output);
+
+        $ids = $crawler->filterXPath('//*[@id]')->extract(['id']);
+        self::assertSame($ids, array_values(array_unique($ids)), 'Duplicate element IDs found in configManager/index');
     }
 }

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -23,285 +23,208 @@
  */
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
 
 /**
- * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
  * @var callable $_getvar
  * @var callable $_getRoute
  * @var TemplateInterface $this
  */
+
+/** @var SpConfigKit $ui */
+$ui = require __DIR__ . '/config-kit.inc';
+$backId = 'btnBack-backup';
+
+$hasBackup = (bool)$_getvar('hasBackup');
+$hasExport = (bool)$_getvar('hasExport');
+$isAdminApp = (bool)$_getvar('ctx_userIsAdminApp');
+$canDownloadExport = $isAdminApp || (bool)$_getvar('isDemo');
+
+$ui->rootStart('config-backup');
+
+if ($_getvar('pharIsAvailable') !== true) {
+    $ui->notice('warning', [
+        sprintf(__('The \'%s\' extension is unavailable'), 'phar'),
+        __('This extension is needed to build the application\'s backup files'),
+    ]);
+}
+
+$ui->sectionStart(
+    'backup-application',
+    __('Backup'),
+    __('Create compressed archives of the database and application files, including configuration.'),
+    'backup'
+);
+
+$backupRows = [
+    $hasBackup
+        ? [
+            'label' => __('Available backup'),
+            'value' => (string)$_getvar('lastBackupTime'),
+            'status' => ['text' => __('Available'), 'tone' => 'success'],
+        ]
+        : [
+            'label' => __('Available backup'),
+            'value' => '',
+            'status' => ['text' => __('Not created'), 'tone' => 'muted'],
+        ],
+];
+
+if ($hasBackup && $isAdminApp) {
+    $backupRows[] = [
+        'label' => __('Download'),
+        'html' => '<div class="sp-cfg-inline-actions">'
+            . $ui->linkButton([
+                'href' => $_getRoute('configBackup/downloadBackupDb'),
+                'class' => 'download',
+                'icon' => 'file_download',
+                'label' => __('Download DB backup'),
+                'attrs' => ['target' => '_blank', 'rel' => 'noopener'],
+            ])
+            . $ui->linkButton([
+                'href' => $_getRoute('configBackup/downloadBackupApp'),
+                'class' => 'download',
+                'icon' => 'file_download',
+                'label' => __('Download sysPass backup'),
+                'attrs' => ['target' => '_blank', 'rel' => 'noopener'],
+            ])
+            . '</div>',
+    ];
+}
+
+$ui->info($backupRows);
+
+$ui->actions(
+    [
+        $ui->button([
+            'type' => 'button',
+            'variant' => 'primary',
+            'class' => 'btn-action',
+            'icon' => 'backup',
+            'label' => __('Create backup'),
+            'attrs' => [
+                'data-onclick' => 'config/backup',
+                'data-action-route' => 'configBackup/fileBackup',
+            ],
+        ]),
+        $ui->help(
+            'backup-application',
+            __('Backup'),
+            [
+                __('The backup allows you to save and download sysPass database and application files including its configuration.'),
+                __('With this method it\'s possible to either save all sysPass data in another place or use it to make the application portable.'),
+            ],
+            false
+        ),
+    ],
+    [
+        'note' => __('Creating a new backup replaces previous backup files after completion. Existing files remain available if creation fails.'),
+    ]
+);
+
+$ui->sectionEnd();
+
+$ui->sectionStart(
+    'backup-export',
+    $ui->label(__('Export accounts'), 'Export Accounts'),
+    __('Export accounts, clients, categories and tags into a compressed XML file for another sysPass instance.'),
+    'import_export'
+);
+
+$exportRows = [
+    $hasExport
+        ? [
+            'label' => __('Available export'),
+            'value' => (string)$_getvar('lastExportTime'),
+            'status' => ['text' => __('Available'), 'tone' => 'success'],
+        ]
+        : [
+            'label' => __('Available export'),
+            'value' => '',
+            'status' => ['text' => __('Not created'), 'tone' => 'muted'],
+        ],
+];
+
+if ($hasExport && $canDownloadExport) {
+    $exportRows[] = [
+        'label' => __('Download'),
+        'html' => '<div class="sp-cfg-inline-actions">'
+            . $ui->linkButton([
+                'href' => $_getRoute('configBackup/downloadExport'),
+                'class' => 'download',
+                'icon' => 'file_download',
+                'label' => sprintf(__('Download XML (%s)'), $_getvar('siteName')),
+                'attrs' => ['target' => '_blank', 'rel' => 'noopener'],
+            ])
+            . '</div>',
+    ];
+}
+
+$ui->info($exportRows);
 ?>
 
-<?php
-if ($_getvar('pharIsAvailable') !== true): ?>
-    <div class="msg-option-unvailable">
-        <?php
-        printf(__('The \'%s\' extension is unavailable'), 'phar'); ?>
-        <i id="help-phar"
-           class="material-icons"><?php
-            echo $icons->help()->getIcon(); ?></i>
-        <div class="mdl-tooltip mdl-tooltip--large" for="help-phar">
-            <p>
-                <?php
-                echo __('This extension is needed to build the application\'s backup files'); ?>
-            </p>
-        </div>
-    </div>
-<?php
-endif; ?>
-
-<div id="title" class="titleNormal">
-    <i class="material-icons">backup</i>
-    <?php
-    echo __('Backup'); ?>
-</div>
-
-<table class="data">
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Result'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Result'); ?></div>
-
-            <?php
-            echo $_getvar('lastBackupTime'); ?>
-        </td>
-    </tr>
-    <?php
-    if ($_getvar('ctx_userIsAdminApp')): ?>
-        <tr>
-            <td class="descField">
-                <?php
-                echo __('Download Current'); ?>
-            </td>
-            <td class="valField">
-                <div class="lowres-title"><?php
-                    echo __('Download Current'); ?></div>
-
-                <?php
-                if ($_getvar('hasBackup')): ?>
-                    <a href="<?php
-                    echo $_getRoute('configBackup/downloadBackupDb'); ?>"
-                       class="download" target="_blank">
-
-                        <button type="button" class="mdl-button mdl-js-button">
-                            <?php
-                            echo __('DB Backup'); ?>
-                        </button>
-                    </a>
-
-                    <a href="<?php
-                    echo $_getRoute('configBackup/downloadBackupApp'); ?>"
-                       class="download" target="_blank">
-                        <button type="button" class="mdl-button mdl-js-button">
-                            <?php
-                            echo __('sysPass Backup'); ?>
-                        </button>
-                    </a>
-                <?php
-                else: echo __('There aren\'t any backups available'); ?>
-                <?php
-                endif; ?>
-            </td>
-        </tr>
-    <?php
-    endif; ?>
-</table>
-
-<div class="tab-actions">
-    <ul>
-        <li>
-            <button id="help_backup_button" type="button"
-                    class="btn-help mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored"
-                    title="<?php
-                    echo $icons->help()->getTitle(); ?>"
-                    data-help="help-backup">
-                <i class="material-icons"><?php
-                    echo $icons->help()->getIcon(); ?></i>
-            </button>
-
-            <div for="help-backup" class="help-box"
-                 title="<?php
-                 echo __('Backup') ?>">
-                <div class="help-container">
-                    <p class="help-text"><?php
-                        echo __(
-                            'The backup allows you to save and download sysPass database and application files including its configuration.'
-                        ); ?></p>
-
-                    <p class="help-text"><?php
-                        echo __(
-                            'With this method it\'s possible to either save all sysPass data in another place or use it to make the application portable.'
-                        ); ?></p>
-                </div>
-            </div>
-        </li>
-        <li>
-
-            <button type="button"
-                    class="btn-action mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->play()->getClassButton(); ?>"
-                    data-onclick="config/backup"
-                    data-action-route="configBackup/fileBackup"
-                    title="<?php
-                    echo $icons->play()->getTitle(); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->play()->getIcon(); ?></i>
-            </button>
-        </li>
-    </ul>
-</div>
-
-<div id="title" class="titleNormal">
-    <i class="material-icons">import_export</i>
-    <?php
-    echo __('Export Accounts'); ?>
-</div>
-
-<form method="post" name="frmExport" id="frmExport" class="form-action"
+<form method="post" name="frmExport" id="frmExport" class="form-action sp-cfg-form"
       data-onsubmit="config/export"
       data-action-route="configBackup/xmlExport">
-    <table class="data">
-        <tr>
-            <td class="descField">
-                <?php
-                echo __('Result'); ?>
-            </td>
-            <td class="valField">
-                <div class="lowres-title"><?php
-                    echo __('Result'); ?></div>
+    <?php
+    $ui->field([
+        'id' => 'export-password',
+        'name' => 'exportPwd',
+        'password' => 'full',
+        'width' => 'md',
+        'label' => $ui->label(__('Export password'), 'Export Password'),
+        'help' => __('It\'s possible to set an export password to save all the encrypted data in the XML file.'),
+        'attrs' => [
+            'maxlength' => 255,
+            'autocomplete' => 'new-password',
+        ],
+    ]);
 
-                <?php
-                echo $_getvar('lastExportTime'); ?>
-            </td>
-        </tr>
-        <?php
-        if ($_getvar('ctx_userIsAdminApp') || $_getvar('isDemo')): ?>
-            <tr>
-                <td class="descField">
-                    <?php
-                    echo __('Download Current'); ?>
-                </td>
-                <td class="valField">
-                    <div class="lowres-title"><?php
-                        echo __('Download Current'); ?></div>
+    $ui->field([
+        'id' => 'export-password_repeat',
+        'name' => 'exportPwdR',
+        'type' => 'password',
+        'width' => 'md',
+        'label' => $ui->label(__('Export password (repeat)'), 'Export Password (repeat)'),
+        'attrs' => [
+            'maxlength' => 255,
+            'autocomplete' => 'new-password',
+        ],
+    ]);
 
-                    <?php
-                    if ($_getvar('hasExport')): ?>
-                        <a href="<?php
-                        echo $_getRoute('configBackup/downloadExport'); ?>"
-                           class="download" target="_blank">
-                            <button type="button"
-                                    class="mdl-button mdl-js-button">
-                                XML <?php
-                                echo $_getvar('siteName'); ?>
-                            </button>
-                        </a>
-                    <?php
-                    else: echo __('No export file found'); ?>
-                    <?php
-                    endif; ?>
-                </td>
-            </tr>
-        <?php
-        endif; ?>
-        <tr>
-            <td class="descField">
-                <?php
-                echo __('Export Password'); ?>
-            </td>
-            <td class="valField">
-                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                    <input id="export-password" name="exportPwd" type="password"
-                           class="mdl-textfield__input mdl-color-text--indigo-400 passwordfield__input"
-                           maxlength="255"/>
-                    <label class="mdl-textfield__label"
-                           for="exportPwd"><?php
-                        echo __('Export Password'); ?></label>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td class="descField">
-                <?php
-                echo __('Export Password (repeat)'); ?>
-            </td>
-            <td class="valField">
-                <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                    <input id="export-password_repeat" name="exportPwdR"
-                           type="password"
-                           class="mdl-textfield__input mdl-color-text--indigo-400"
-                           maxlength="255"/>
-                    <label class="mdl-textfield__label"
-                           for="exportPwdR"><?php
-                        echo __('Export Password (repeat)'); ?></label>
-                </div>
-            </td>
-        </tr>
-    </table>
+    $ui->actions(
+        [
+            $ui->button([
+                'type' => 'submit',
+                'form' => 'frmExport',
+                'variant' => 'primary',
+                'icon' => 'import_export',
+                'label' => __('Export accounts'),
+            ]),
+            $ui->help(
+                'backup-export',
+                $ui->label(__('Export accounts'), 'Export Accounts'),
+                [
+                    __('The accounts export allows you to save the accounts and their data in XML format to be imported in another sysPass instance.'),
+                    __('Exported items are accounts, clients, categories and tags.'),
+                    __('Accounts\' password are exported in an encrypted way for better security.'),
+                    __('It\'s possible to set an export password to save all the encrypted data in the XML file.'),
+                ],
+                false
+            ),
+        ],
+        [
+            'note' => __('Exporting replaces the previous export file once validation succeeds.'),
+        ]
+    );
+    ?>
 </form>
 
-<div class="tab-actions">
-    <ul>
-        <li>
-            <button id="btnBack" type="button"
-                    class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->back()->getClassButton(); ?>"
-                    title="<?php
-                    echo __('Back'); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->back()->getIcon(); ?></i>
-            </button>
-        </li>
-        <li>
-            <button id="help_export_button" type="button"
-                    class="btn-help mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored"
-                    title="<?php
-                    echo $icons->help()->getTitle(); ?>"
-                    data-help="help-export">
-                <i class="material-icons"><?php
-                    echo $icons->help()->getIcon(); ?></i>
-            </button>
+<?php
+$ui->sectionEnd();
 
-            <div for="help-export" class="help-box"
-                 title="<?php
-                 echo __('Export Accounts'); ?>">
-                <div class="help-container">
-                    <p class="help-text"><?php
-                        echo __(
-                            'The accounts export allows you to save the accounts and their data in XML format to be imported in another sysPass instance.'
-                        ); ?></p>
-
-                    <p class="help-text"><?php
-                        echo __('Exported items are accounts, clients, categories and tags.'); ?></p>
-
-                    <p class="help-text"><?php
-                        echo __('Accounts\' password are exported in an encrypted way for better security.'); ?></p>
-
-                    <p class="help-text"><?php
-                        echo __(
-                            'It\'s possible to set an export password to save all the encrypted data in the XML file.'
-                        ); ?></p>
-                </div>
-            </div>
-        </li>
-        <li>
-            <button form="frmExport"
-                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->play()->getClassButton(); ?>"
-                    title="<?php
-                    echo $icons->play()->getTitle(); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->play()->getIcon(); ?></i>
-            </button>
-        </li>
-    </ul>
-</div>
+require __DIR__ . '/back-action.inc';
+$ui->rootEnd();

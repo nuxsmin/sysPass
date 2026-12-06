@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -23,54 +23,45 @@
  */
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
 
 /**
- * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
+
+/** @var SpConfigKit $ui */
+$ui = require __DIR__ . '/config-kit.inc';
+$backId = 'btnBack-general';
+
+$ui->rootStart('config-general');
 ?>
-<form method="post" name="frmConfig" id="frmConfig" class="form-action"
+<form method="post" name="frmConfig" id="frmConfig" class="form-action sp-cfg-form"
       data-onsubmit="config/save"
       data-action-route="configGeneral/save"
       data-hash="">
 
     <?php
-    include $this->includeTemplate('general-site'); ?>
-    <?php
-    include $this->includeTemplate('general-events'); ?>
-    <?php
-    include $this->includeTemplate('general-proxy'); ?>
-    <?php
-    include $this->includeTemplate('general-auth'); ?>
+    include $this->includeTemplate('general-site');
+    include $this->includeTemplate('general-events');
+    include $this->includeTemplate('general-proxy');
+    include $this->includeTemplate('general-auth');
+
+    $ui->actions([
+        $ui->button([
+            'type' => 'submit',
+            'form' => 'frmConfig',
+            'variant' => 'primary',
+            'icon' => 'save',
+            'label' => __('Save settings'),
+        ]),
+    ]);
+    ?>
 </form>
 
-<div class="tab-actions">
-    <ul>
-        <li>
-            <button id="btnBack" type="button"
-                    class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->back()->getClassButton(); ?>"
-                    title="<?php
-                    echo __('Back'); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->back()->getIcon(); ?></i>
-            </button>
-        </li>
-        <li>
-            <button form="frmConfig"
-                    class="mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->save()->getClassButton(); ?>"
-                    title="<?php
-                    echo $icons->save()->getTitle(); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->save()->getIcon(); ?></i>
-            </button>
-        </li>
-    </ul>
-</div>
+<?php
+require __DIR__ . '/back-action.inc';
+$ui->rootEnd();

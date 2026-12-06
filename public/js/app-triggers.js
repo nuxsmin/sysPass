@@ -44,7 +44,16 @@ sysPass.Triggers = function (log) {
         input.setAttribute("aria-autocomplete", "list");
         input.setAttribute("aria-controls", list.id);
         input.setAttribute("aria-expanded", "false");
-        input.setAttribute("aria-required", "true");
+        const isRequired = Boolean(
+            selectize.isRequired
+            || selectize.$input?.[0]?.hasAttribute?.("required")
+            || selectize.$input?.[0]?.required
+        );
+        if (isRequired) {
+            input.setAttribute("aria-required", "true");
+        } else {
+            input.removeAttribute("aria-required");
+        }
 
         const helpId = input.getAttribute("aria-describedby");
         const syncDescription = function () {

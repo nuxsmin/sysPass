@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -23,149 +23,78 @@
  */
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
-use SP\Domain\Core\UI\ThemeIconsInterface;
-use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
 
 /**
- * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
-?>
 
-<div id="title" class="titleNormal">
-    <i class="material-icons">view_headline</i>
-    <?php
-    echo __('Events'); ?>
-</div>
+/** @var SpConfigKit $ui */
+$ui = require __DIR__ . '/config-kit.inc';
 
-<table id="tblEvents" class="data tblConfig">
-    <tr>
-        <td class="descField"></td>
-        <td class="valField">
-            <ul class="config-events-list-action mdl-list">
-                <li class="mdl-list__item mdl-list__item--two-line">
-                    <div class="mdl-switch__box">
-                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                               for="log_enabled">
-                            <input type="checkbox" id="log_enabled"
-                                   class="mdl-switch__input"
-                                   name="log_enabled" <?php
-                            echo $configData->isLogEnabled() ? 'checked' : ''; ?>/>
-                        </label>
-                    </div>
+$ui->sectionStart('general-events', __('Events'), null, 'view_headline');
 
-                    <span class="mdl-list__item-primary-content">
-                        <span><?php
-                            echo __('Enable event log'); ?></span>
-                        <span class="mdl-list__item-sub-title"><?php
-                            echo __('Saves the actions done by the application.'); ?></span>
-                    </span>
-                </li>
+$ui->toggle([
+    'id' => 'log_enabled',
+    'label' => __('Enable event log'),
+    'description' => __('Saves the actions done by the application.'),
+    'checked' => $configData->isLogEnabled(),
+]);
 
-                <li class="mdl-list__item mdl-list__item--two-line">
-                    <div class="mdl-switch__box">
-                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                               for="syslog_enabled">
-                            <input type="checkbox" id="syslog_enabled"
-                                   class="mdl-switch__input"
-                                   name="syslog_enabled" <?php
-                            echo $configData->isSyslogEnabled() ? 'checked' : ''; ?>/>
-                        </label>
-                    </div>
+$ui->dependentsStart('log_enabled', __('Enable event log'));
+$ui->select([
+    'id' => 'log_events',
+    'name' => 'log_events[]',
+    'label' => __('Events'),
+    'items' => $_getvar('logEvents'),
+    'useNameAsValue' => true,
+    'multiple' => true,
+    'width' => 'xl',
+    'data' => ['create' => 'true'],
+]);
+$ui->dependentsEnd();
 
-                    <span class="mdl-list__item-primary-content">
-                        <span><?php
-                            echo __('Enable Syslog'); ?></span>
-                        <span class="mdl-list__item-sub-title"></span>
-                    </span>
-                </li>
+$ui->toggle([
+    'id' => 'syslog_enabled',
+    'label' => $ui->label(__('Enable syslog'), 'Enable Syslog'),
+    'checked' => $configData->isSyslogEnabled(),
+]);
 
-                <li class="mdl-list__item mdl-list__item--two-line">
-                    <div class="mdl-switch__box">
-                        <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
-                               for="remotesyslog_enabled">
-                            <input type="checkbox" id="remotesyslog_enabled"
-                                   class="mdl-switch__input"
-                                   name="remotesyslog_enabled" <?php
-                            echo $configData->isSyslogRemoteEnabled() ? 'checked' : ''; ?>/>
-                        </label>
-                    </div>
+$ui->toggle([
+    'id' => 'remotesyslog_enabled',
+    'label' => $ui->label(__('Enable remote syslog'), 'Enable Remote Syslog'),
+    'checked' => $configData->isSyslogRemoteEnabled(),
+]);
 
-                    <span class="mdl-list__item-primary-content">
-                        <span><?php
-                            echo __('Enable Remote Syslog'); ?></span>
-                        <span class="mdl-list__item-sub-title"></span>
-                    </span>
-                </li>
+$ui->dependentsStart('remotesyslog_enabled', $ui->label(__('Enable remote syslog'), 'Enable Remote Syslog'));
+$ui->field([
+    'id' => 'remotesyslog_server',
+    'name' => 'remotesyslog_server',
+    'type' => 'text',
+    'width' => 'lg',
+    'mono' => true,
+    'label' => __('Server'),
+    'hint' => __('Hostname or IP address'),
+    'value' => $configData->getSyslogServer() ?? '',
+]);
 
-            </ul>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Server'); ?>
-        </td>
-        <td class="valField">
-            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                <input id="remotesyslog_server" name="remotesyslog_server"
-                       type="text"
-                       class="mdl-textfield__input mdl-color-text--indigo-400"
-                       value="<?php
-                       echo htmlspecialchars($configData->getSyslogServer(), ENT_QUOTES); ?>"/>
-                <label class="mdl-textfield__label"
-                       for="remotesyslog_server"><?php
-                    echo __('Hostname or IP address'); ?></label>
-            </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Port'); ?>
-        </td>
-        <td class="valField">
-            <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                <input id="remotesyslog_port" name="remotesyslog_port"
-                       type="number"
-                       pattern="[0-9]{1-5}" step="1" max="65535"
-                       class="mdl-textfield__input mdl-color-text--indigo-400"
-                       value="<?php
-                       echo $configData->getSyslogPort(); ?>"/>
-                <label class="mdl-textfield__label"
-                       for="remotesyslog_port"><?php
-                    echo __('Port'); ?></label>
-            </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Events'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Events'); ?></div>
+$ui->field([
+    'id' => 'remotesyslog_port',
+    'name' => 'remotesyslog_port',
+    'type' => 'number',
+    'width' => 'xs',
+    'label' => __('Port'),
+    'value' => $configData->getSyslogPort(),
+    'attrs' => [
+        'max' => 65535,
+        'step' => 1,
+        'pattern' => '[0-9]{1,5}',
+    ],
+]);
+$ui->dependentsEnd();
 
-            <select id="log_events" name="log_events[]" multiple="multiple"
-                    class="select-box" data-create="true">
-                <?php
-                /** @var SelectItem $logEvent */
-                foreach ($_getvar('logEvents') as $logEvent): ?>
-                    <option
-                            value="<?php
-                            echo $logEvent->getName(); ?>"
-                        <?php
-                        echo $logEvent->isSelected() ? 'selected' : '' ?>><?php
-                        echo $logEvent->getName(); ?></option>
-                <?php
-                endforeach; ?>
-            </select>
-        </td>
-    </tr>
-</table>
+$ui->sectionEnd();

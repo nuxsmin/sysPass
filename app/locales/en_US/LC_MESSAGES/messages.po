@@ -7406,3 +7406,343 @@ msgstr "Master password"
 #: app/modules/web/themes/material-blue/views/configManager/import.inc
 msgid "Replace files"
 msgstr "Replace files"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "API tokens"
+msgstr "API tokens"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Activate or set up your own authenticator in User preferences → Security before changing this policy."
+msgstr "Activate or set up your own authenticator in User preferences → Security before changing this policy."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Active"
+msgstr "Active"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Advanced settings"
+msgstr "Advanced settings"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "All active users with email"
+msgstr "All active users with email"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Available"
+msgstr "Available"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Available backup"
+msgstr "Available backup"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Available export"
+msgstr "Available export"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Bind password"
+msgstr "Bind password"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Bind user"
+msgstr "Bind user"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Create backup"
+msgstr "Create backup"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Create compressed archives of the database and application files, including configuration."
+msgstr "Create compressed archives of the database and application files, including configuration."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Creating a new backup replaces previous backup files after completion. Existing files remain available if creation fails."
+msgstr "Creating a new backup replaces previous backup files after completion. Existing files remain available if creation fails."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Current status"
+msgstr "Current status"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Default lifetime in days for newly created API authorizations."
+msgstr "Default lifetime in days for newly created API authorizations."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Default profile"
+msgstr "Default profile"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Default token lifetime"
+msgstr "Default token lifetime"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Directory connection"
+msgstr "Directory connection"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Directory import actions"
+msgstr "Directory import actions"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Download DB backup"
+msgstr "Download DB backup"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Download XML (%s)"
+msgstr "Download XML (%s)"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Download sysPass backup"
+msgstr "Download sysPass backup"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Email delivery is unavailable while email notifications are disabled in Mail settings."
+msgstr "Email delivery is unavailable while email notifications are disabled in Mail settings."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable authentication"
+msgstr "Enable authentication"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable public links"
+msgstr "Enable public links"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable remote syslog"
+msgstr "Enable remote syslog"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable syslog"
+msgstr "Enable syslog"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enables sending application notifications and access requests by email."
+msgstr "Enables sending application notifications and access requests by email."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Encrypt session"
+msgstr "Encrypt session"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Expired"
+msgstr "Expired"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Expired (maximum attempts reached)"
+msgstr "Expired (maximum attempts reached)"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export accounts"
+msgstr "Export accounts"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export accounts, clients, categories and tags into a compressed XML file for another sysPass instance."
+msgstr "Export accounts, clients, categories and tags into a compressed XML file for another sysPass instance."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export password"
+msgstr "Export password"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export password (repeat)"
+msgstr "Export password (repeat)"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Exporting replaces the previous export file once validation succeeds."
+msgstr "Exporting replaces the previous export file once validation succeeds."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Generation settings"
+msgstr "Generation settings"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Group attributes"
+msgstr "Group attributes"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Group filter"
+msgstr "Group filter"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Group name attribute"
+msgstr "Group name attribute"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "HTTP Auth Basic and SSO"
+msgstr "HTTP Auth Basic and SSO"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "HTTPS is required to change the mandatory authenticator policy."
+msgstr "HTTPS is required to change the mandatory authenticator policy."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Import directory users"
+msgstr "Import directory users"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Import groups"
+msgstr "Import groups"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "LDAP configuration actions"
+msgstr "LDAP configuration actions"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Lifetime"
+msgstr "Lifetime"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Links accounts whose names match a configured prefix to entries in an external Wiki."
+msgstr "Links accounts whose names match a configured prefix to entries in an external Wiki."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Login attribute"
+msgstr "Login attribute"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Mail configuration actions"
+msgstr "Mail configuration actions"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Maximum lifetime in days allowed for newly created or updated API authorizations."
+msgstr "Maximum lifetime in days allowed for newly created or updated API authorizations."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Maximum token lifetime"
+msgstr "Maximum token lifetime"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Name attribute"
+msgstr "Name attribute"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Not created"
+msgstr "Not created"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Only application administrators can change the mandatory authenticator policy."
+msgstr "Only application administrators can change the mandatory authenticator policy."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Preview matching directory objects or import users and groups using the connection settings above."
+msgstr "Preview matching directory objects or import users and groups using the connection settings above."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Preview objects"
+msgstr "Preview objects"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Public links"
+msgstr "Public links"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Require every web user to confirm a TOTP authenticator. Enabling signs out all active web sessions."
+msgstr "Require every web user to confirm a TOTP authenticator. Enabling signs out all active web sessions."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Require two-factor authentication for all users"
+msgstr "Require two-factor authentication for all users"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Results as cards"
+msgstr "Results as cards"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "SMTP server"
+msgstr "SMTP server"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Save Wiki settings"
+msgstr "Save Wiki settings"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Save account settings"
+msgstr "Save account settings"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Save settings"
+msgstr "Save settings"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Secondary groups access"
+msgstr "Secondary groups access"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Send test email"
+msgstr "Send test email"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Sends an email to all active users with an email address, or only to those in the selected group."
+msgstr "Sends an email to all active users with an email address, or only to those in the selected group."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Server type"
+msgstr "Server type"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Session timeout"
+msgstr "Session timeout"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Set up your own authenticator in User preferences → Security before enabling this policy. Enabling signs out all active web sessions."
+msgstr "Set up your own authenticator in User preferences → Security before enabling this policy. Enabling signs out all active web sessions."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Site options"
+msgstr "Site options"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Temporary password"
+msgstr "Temporary password"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Test connection"
+msgstr "Test connection"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Test connection checks the last saved LDAP configuration."
+msgstr "Test connection checks the last saved LDAP configuration."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "The first recipient address is used when sending a test email."
+msgstr "The first recipient address is used when sending a test email."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "To change the master password, enable maintenance mode and run the CLI command sp:crypt:update-master-password."
+msgstr "To change the master password, enable maintenance mode and run the CLI command sp:crypt:update-master-password."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Use proxy"
+msgstr "Use proxy"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "User attributes"
+msgstr "User attributes"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "User filter"
+msgstr "User filter"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Visual theme"
+msgstr "Visual theme"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Wiki URLs and prefixes are saved only while Wiki links are enabled."
+msgstr "Wiki URLs and prefixes are saved only while Wiki links are enabled."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "days"
+msgstr "days"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "minutes"
+msgstr "minutes"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "seconds"
+msgstr "seconds"

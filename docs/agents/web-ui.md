@@ -132,13 +132,25 @@ addressable view.
 
 ## Verify affected interactions
 
+Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
+Backup, Import accounts and Information share the configuration tab container,
+explicit section headings, native contextual help disclosures (`<details>`),
+semantic status badges, operation-specific labeled buttons, Material Icons
+font glyphs (`aria-hidden="true"`), and the shared visible secondary Back action.
+Configuration forms built with [the shared configuration kit](../../app/modules/web/themes/material-blue/views/configManager/config-kit.inc)
+use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow
+viewports), switch rows (`.sp-cfg-switch` with indented `.sp-cfg-dependents` rules),
+and bordered inputs with content-appropriate width variants (`xs`..`xl`, `full`).
+Accounts and Wiki share the **Accounts** tab as two sibling forms (`#frmAccounts`
+and `#frmWiki`) with independent save boundaries and ACL gates.
+
 Configuration → Information uses the shared configuration tab width, definition
 lists for diagnostic rows, and native disclosures for database statistics,
 PHP extensions, OPcache, and contextual help. The diagnostic disclosures start
 collapsed. Keep PDO server statistics as text because the driver supplies one
-formatted string. Information and Import accounts use the same compact
-secondary Back button with the theme's Material back icon, a visible label, and
-the shell request history.
+formatted string. Configuration tabs share the compact secondary Back button
+with the theme's Material back icon, a visible label, and the shell request
+history.
 Both Information download links use the theme's Material download icon and
 retain the existing visibility gate, which
 requires a readable log, application administrator privileges and a non-demo

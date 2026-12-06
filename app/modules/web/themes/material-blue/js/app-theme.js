@@ -325,9 +325,18 @@ sysPass.Theme = function (log) {
             };
 
             const describedBy = $this.attr("aria-describedby");
-            const $requiredError = describedBy
-                ? $form.find("#" + describedBy + ".sp-password-required-error")
-                : $this.closest(".sp-flow-field").find(".sp-password-required-error");
+            const describedIds = describedBy ? describedBy.trim().split(/\s+/).filter(Boolean) : [];
+            let $requiredError = $();
+            if (describedIds.length > 0) {
+                $form.find(".sp-password-required-error").each(function () {
+                    if (describedIds.includes($(this).attr("id"))) {
+                        $requiredError = $(this);
+                        return false;
+                    }
+                });
+            } else {
+                $requiredError = $this.closest(".sp-flow-field").find(".sp-password-required-error");
+            }
 
             const syncPrimaryRequiredState = function (showRequired) {
                 const rawVal = $this.val() || "";

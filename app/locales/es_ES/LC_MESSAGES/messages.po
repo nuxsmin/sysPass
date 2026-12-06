@@ -7947,14 +7947,8 @@ msgstr "Tu sesión ha terminado. Vuelve a iniciar sesión para continuar."
 #~ msgid "Error while retrieving the accounts' passwords"
 #~ msgstr "Error al obtener las claves de las cuentas"
 
-#~ msgid "Enables authentication against an LDAP server."
-#~ msgstr "Habilita de autentificación mediante servidor LDAP."
 
-#~ msgid "This method will use MySQL as fallback."
-#~ msgstr "Este método utilizará MySQL en caso de fallo."
 
-#~ msgid "Enables the connection over TLS"
-#~ msgstr "Habilita la conexión mediante TLS."
 
 #~ msgid "\"/config\" directory does not exist."
 #~ msgstr "El directorio \"/config\" no existe"
@@ -8296,3 +8290,355 @@ msgstr "Clave maestra"
 #: app/modules/web/themes/material-blue/views/configManager/import.inc
 msgid "Replace files"
 msgstr "Reemplazar archivos"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "API tokens"
+msgstr "Tokens de API"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Activate or set up your own authenticator in User preferences → Security before changing this policy."
+msgstr "Active o configure su propio autenticador en Preferencias de usuario → Seguridad antes de cambiar esta política."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Active"
+msgstr "Activa"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Advanced settings"
+msgstr "Opciones avanzadas"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "All active users with email"
+msgstr "Todos los usuarios activos con email"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Available"
+msgstr "Disponible"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Available backup"
+msgstr "Copia de seguridad disponible"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Available export"
+msgstr "Exportación disponible"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Bind password"
+msgstr "Clave de enlace"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Bind user"
+msgstr "Usuario de enlace"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Create backup"
+msgstr "Crear copia de seguridad"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Create compressed archives of the database and application files, including configuration."
+msgstr "Crea archivos comprimidos de la base de datos y los archivos de la aplicación, incluida la configuración."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Creating a new backup replaces previous backup files after completion. Existing files remain available if creation fails."
+msgstr "Al crear una nueva copia de seguridad se reemplazan los archivos anteriores al completarse. Los archivos existentes siguen disponibles si la creación falla."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Current status"
+msgstr "Estado actual"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Default lifetime in days for newly created API authorizations."
+msgstr "Duración predeterminada en días para las nuevas autorizaciones de API."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Default profile"
+msgstr "Perfil por defecto"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Default token lifetime"
+msgstr "Duración predeterminada del token"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Directory connection"
+msgstr "Conexión al directorio"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Directory import actions"
+msgstr "Acciones de importación del directorio"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Download DB backup"
+msgstr "Descargar copia BBDD"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Download XML (%s)"
+msgstr "Descargar XML (%s)"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Download sysPass backup"
+msgstr "Descargar copia sysPass"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Email delivery is unavailable while email notifications are disabled in Mail settings."
+msgstr "El envío por email no está disponible mientras las notificaciones por email estén deshabilitadas en Correo."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable authentication"
+msgstr "Habilitar autentificación"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable public links"
+msgstr "Habilitar enlaces públicos"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable remote syslog"
+msgstr "Habilitar syslog remoto"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enable syslog"
+msgstr "Habilitar syslog"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enables authentication against an LDAP server."
+msgstr "Habilita la autentificación con un servidor LDAP."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enables sending application notifications and access requests by email."
+msgstr "Habilita el envío de notificaciones de la aplicación y solicitudes de acceso por email."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Enables the connection over TLS"
+msgstr "Habilita la conexión sobre TLS"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Encrypt session"
+msgstr "Encriptar sesión"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Expired"
+msgstr "Caducada"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Expired (maximum attempts reached)"
+msgstr "Caducada (máximo de intentos alcanzado)"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export accounts"
+msgstr "Exportar cuentas"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export accounts, clients, categories and tags into a compressed XML file for another sysPass instance."
+msgstr "Exporta cuentas, clientes, categorías y etiquetas a un archivo XML comprimido para otra instancia de sysPass."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export password"
+msgstr "Clave de exportación"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Export password (repeat)"
+msgstr "Clave de exportación (repetir)"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Exporting replaces the previous export file once validation succeeds."
+msgstr "Al exportar se reemplaza el archivo de exportación anterior cuando la validación tiene éxito."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Generation settings"
+msgstr "Opciones de generación"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Group attributes"
+msgstr "Atributos de grupo"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Group filter"
+msgstr "Filtro de grupo"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Group name attribute"
+msgstr "Atributo nombre de grupo"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "HTTP Auth Basic and SSO"
+msgstr "HTTP Auth Basic y SSO"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "HTTPS is required to change the mandatory authenticator policy."
+msgstr "Se requiere HTTPS para cambiar la política de autenticador obligatorio."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Import directory users"
+msgstr "Importar usuarios del directorio"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Import groups"
+msgstr "Importar grupos"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "LDAP configuration actions"
+msgstr "Acciones de configuración LDAP"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Lifetime"
+msgstr "Duración"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Links accounts whose names match a configured prefix to entries in an external Wiki."
+msgstr "Vincula las cuentas cuyos nombres coincidan con un prefijo configurado con entradas de una Wiki externa."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Login attribute"
+msgstr "Atributo login"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Mail configuration actions"
+msgstr "Acciones de configuración de correo"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Maximum lifetime in days allowed for newly created or updated API authorizations."
+msgstr "Duración máxima en días permitida para autorizaciones de API nuevas o actualizadas."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Maximum token lifetime"
+msgstr "Duración máxima del token"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Name attribute"
+msgstr "Atributo nombre"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Not created"
+msgstr "No creada"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Only application administrators can change the mandatory authenticator policy."
+msgstr "Solo los administradores de la aplicación pueden cambiar la política de autenticador obligatorio."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Preview matching directory objects or import users and groups using the connection settings above."
+msgstr "Previsualice los objetos de directorio coincidentes o importe usuarios y grupos usando la configuración de conexión anterior."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Preview objects"
+msgstr "Previsualizar objetos"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Public links"
+msgstr "Enlaces públicos"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Require every web user to confirm a TOTP authenticator. Enabling signs out all active web sessions."
+msgstr "Requiere que todos los usuarios web confirmen un autenticador TOTP. Habilitarlo cierra todas las sesiones web activas."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Require two-factor authentication for all users"
+msgstr "Requerir autentificación de dos factores para todos los usuarios"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Results as cards"
+msgstr "Resultados como tarjetas"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "SMTP server"
+msgstr "Servidor SMTP"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Save Wiki settings"
+msgstr "Guardar configuración Wiki"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Save account settings"
+msgstr "Guardar configuración de cuentas"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Save settings"
+msgstr "Guardar configuración"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Secondary groups access"
+msgstr "Acceso grupos secundarios"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Send test email"
+msgstr "Enviar email de prueba"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Sends an email to all active users with an email address, or only to those in the selected group."
+msgstr "Envía un email a todos los usuarios activos con dirección de correo o solo a los del grupo seleccionado."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Server type"
+msgstr "Tipo de servidor"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Session timeout"
+msgstr "Caducidad de sesión"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Set up your own authenticator in User preferences → Security before enabling this policy. Enabling signs out all active web sessions."
+msgstr "Configure su propio autenticador en Preferencias de usuario → Seguridad antes de habilitar esta política. Habilitarlo cierra todas las sesiones web activas."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Site options"
+msgstr "Opciones del sitio"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Temporary password"
+msgstr "Clave temporal"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Test connection"
+msgstr "Probar conexión"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Test connection checks the last saved LDAP configuration."
+msgstr "Probar conexión comprueba la última configuración LDAP guardada."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "The first recipient address is used when sending a test email."
+msgstr "Se usa la primera dirección de destinatario al enviar un email de prueba."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "This method will use MySQL as fallback."
+msgstr "Este método usará MySQL como respaldo."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "To change the master password, enable maintenance mode and run the CLI command sp:crypt:update-master-password."
+msgstr "Para cambiar la clave maestra, habilite el modo de mantenimiento y ejecute el comando CLI sp:crypt:update-master-password."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Two-factor authentication"
+msgstr "Autentificación de dos factores"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Use proxy"
+msgstr "Usar proxy"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "User attributes"
+msgstr "Atributos de usuario"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "User filter"
+msgstr "Filtro de usuario"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Visual theme"
+msgstr "Tema visual"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "Wiki URLs and prefixes are saved only while Wiki links are enabled."
+msgstr "Las URLs y prefijos de la Wiki solo se guardan mientras los enlaces Wiki están habilitados."
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "days"
+msgstr "días"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "minutes"
+msgstr "minutos"
+
+#: app/modules/web/themes/material-blue/views/configManager/
+msgid "seconds"
+msgstr "segundos"
