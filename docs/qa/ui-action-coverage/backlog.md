@@ -2168,19 +2168,6 @@ GET itemPreset/create accepts an optional type. The view selects a type-specific
 - Blockers — —
 - Acceptance — GET itemPreset/create accepts an optional type. The view selects a type-specific template only for the four supported types. A missing or unsupported type skips that selection, and the authorized controller still follows its JSON OK form-rendering path. The invalid-type validation belongs to POST itemPreset/saveCreate. Establish whether the GET should render a generic form or reject these inputs, with an explicit status and response envelope if rejection is intended. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ITEMPRESET-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for itemPreset/edit
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT
-- Traceability — REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ItemPreset/EditController.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-rows.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for notification/check
 
 Resolve the exact missing evidence described for this scenario.

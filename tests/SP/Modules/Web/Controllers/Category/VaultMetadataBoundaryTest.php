@@ -61,6 +61,7 @@ use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\ItemPreset\Models\ItemPreset;
 use SP\Domain\ItemPreset\Models\Password;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
+use SP\Domain\ItemPreset\Ports\ItemPresetRepository;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Tag\Models\Tag;
@@ -1495,5 +1496,29 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertCount(1, $popup->filterXPath(
             './/button[@form="frmItemPreset" and not(@disabled) and (not(@type) or @type="submit")]'
         ));
+    }
+
+    #[Test]
+    public function itemPresetEditReturnsValueNotFoundForMissingPreset(): void
+    {
+        $this->sessionProfile = (new ProfileData())->setMgmItemsPreset(true);
+
+        $id = 900001;
+        $repository = $this->createMock(ItemPresetRepository::class);
+        $repository->expects(self::once())->method('getById')->with($id)->willReturn(new QueryResult([]));
+
+        $response = $this->dispatchWeb(
+            'get',
+            'itemPreset/edit/' . $id,
+            overrides: [ItemPresetRepository::class => $repository],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $response['code']);
+        self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Value not found', 'data' => null],
+            json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
     }
 }

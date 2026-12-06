@@ -17986,7 +17986,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-EDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized GET itemPreset/edit/{id} for an absent preset returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Value not found, and data null. The request makes one lookup for the requested ID.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -35851,19 +35851,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ITEMPRESET-EDIT-REJECTION-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP-5",
+        "EV-ITEMPRESET-EDIT-HTTP-REJECTION",
+        "EV-ITEMPRESET-EDIT-HTTP-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP",
@@ -65608,7 +65611,7 @@
       "id": "TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-        "line": 1446
+        "line": 1447
       },
       "case": "itemPresetEditRequiresCompleteSessionAndPresetPermissionBeforeLookup",
       "layer": "php_http",
@@ -65620,6 +65623,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-EDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMPRESET-EDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-EDIT-REJECTION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1502
+      },
+      "case": "itemPresetEditReturnsValueNotFoundForMissingPreset",
+      "layer": "php_http",
+      "assertions": "An authorized GET itemPreset/edit/{id} for an absent preset returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Value not found, and data null. The request makes one lookup for the requested ID.",
+      "mocking": "Synthetic manager session and an ItemPresetRepository mock returning an empty QueryResult. The Web bootstrap, ACL, use case, service and controller are real.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit Web integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -137344,6 +137364,38 @@
       "run_id": "RUN-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS",
       "detail": "All four session cases passed in the focused Web boundary run and in the related regression run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-EDIT-HTTP-REJECTION",
+      "type": "source_inspection",
+      "commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e",
+      "test_id": "TEST-ITEMPRESET-EDIT-REJECTION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1502
+      },
+      "run_id": null,
+      "assertion_status": "reviewed",
+      "detail": "The existing service test testGetByIdWithNoRows verifies the exception from an empty repository result. The edit controller maps that exception to the JSON error response. The cited route tests exercise successful lookups. The new HTTP test asserts the complete missing-preset contract. An authorized GET itemPreset/edit/{id} for an absent preset returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Value not found, and data null. The request makes one lookup for the requested ID."
+    },
+    {
+      "id": "EV-ITEMPRESET-EDIT-HTTP-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e",
+      "test_id": "TEST-ITEMPRESET-EDIT-REJECTION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1502
+      },
+      "run_id": "RUN-ITEMPRESET-EDIT-REJECTION-HTTP",
+      "assertion_status": null,
+      "detail": "The focused missing-preset HTTP case passed with five assertions. Both related Web integration classes passed with 129 tests and 837 assertions."
     }
   ],
   "gaps": [
@@ -138854,16 +138906,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "GET itemPreset/create accepts an optional type. The view selects a type-specific template only for the four supported types. A missing or unsupported type skips that selection, and the authorized controller still follows its JSON OK form-rendering path. The invalid-type validation belongs to POST itemPreset/saveCreate. Establish whether the GET should render a generic form or reject these inputs, with an explicit status and response envelope if rejection is intended.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
     },
@@ -152443,6 +152485,66 @@
       "artifact": null,
       "commit": "db99a8a1b645783338ce66eeb7faa27d56a81634",
       "notes": "Both HTTP integration classes passed with 832 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-ITEMPRESET-EDIT-REJECTION-HTTP",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter itemPresetEditReturnsValueNotFoundForMissingPreset tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e",
+      "notes": "Passed with five assertions. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-ITEMPRESET-EDIT-REJECTION-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 129,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e",
+      "notes": "Both related Web integration classes passed with 837 assertions."
+    },
+    {
+      "id": "RUN-ITEMPRESET-EDIT-REJECTION-HTTP-COMBINED",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php tests/SP/Domain/ItemPreset/Services/ItemPresetTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 141,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e",
+      "notes": "Completed with 886 assertions, no failures or skips, and 12 PHPUnit notices from the existing domain service cases."
+    },
+    {
+      "id": "RUN-ITEMPRESET-EDIT-REJECTION-HTTP-SERVICE",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --display-phpunit-notices --filter testGetByIdWithNoRows tests/SP/Domain/ItemPreset/Services/ItemPresetTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fcfe85d1dcb3cb0b8cf47ae5190cb083dc941f2e",
+      "notes": "The existing missing-row service case completed with five assertions and a PHPUnit notice about the ConfigFileService mock having no expectations."
     }
   ],
   "unmapped_routes": [
