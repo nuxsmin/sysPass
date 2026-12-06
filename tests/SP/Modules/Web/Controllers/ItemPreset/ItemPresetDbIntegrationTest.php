@@ -102,17 +102,7 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         $secondBatchId = $this->seedItemPreset(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, 2, null, null, 8, $password);
         $mixedId = $this->seedItemPreset(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, 2, null, null, 9, $password);
 
-        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
-            'isLogEnabled' => true,
-            'getLogEvents' => ['delete.itemPreset', 'delete.itemPreset.selection'],
-        ]));
-        $configFile = $this->createStub(ConfigFileService::class);
-        $configFile->method('getConfigData')->willReturn($config);
-        $overrides = [
-            ConfigDataInterface::class => $config,
-            ConfigFileService::class => $configFile,
-            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
-        ];
+        $overrides = $this->eventLogOverrides('delete.itemPreset', 'delete.itemPreset.selection');
         $unprivileged = self::createConfiguredStub(SessionContext::class, [
             'isLoggedIn' => true,
             'getAuthCompleted' => true,
@@ -200,6 +190,36 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue(json_decode($result['body'], true) === $expected, 'GET deletion must return the expected response envelope');
     }
 
+    private function eventLogOverrides(string ...$actions): array
+    {
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => $actions,
+        ]));
+        $configFile = $this->createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+
+        return [
+            ConfigDataInterface::class => $config,
+            ConfigFileService::class => $configFile,
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+        ];
+    }
+
+    private function readPresetRows(): array
+    {
+        return getDbHandler()->getConnection()->query('SELECT * FROM ItemPreset ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    private function assertOnlyPresetAdded(array $before): array
+    {
+        $after = $this->readPresetRows();
+        self::assertCount(count($before) + 1, $after);
+        self::assertSame($before, array_slice($after, 0, count($before)));
+
+        return $after[count($before)];
+    }
+
     /**
      * @throws ContainerExceptionInterface
      * @throws Exception
@@ -247,37 +267,34 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function passwordCreatePersistsDataAndHash(): void
     {
-        $result = $this->dispatch(
-            'post',
-            'itemPreset/saveCreate',
-            [],
-            [
-                'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD,
-                'user_id' => '1',
-                'priority' => '5',
-                'length' => '16',
-                'use_numbers_enabled' => '1',
-                'use_letters_enabled' => '1',
-                'use_symbols_enabled' => '1',
-                'expire_time' => '10',
-            ]
-        );
+        $route = 'itemPreset/saveCreate';
+        $overrides = $this->eventLogOverrides('create.itemPreset');
+        $fields = [
+            'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD,
+            'user_id' => '1',
+            'priority' => '5',
+            'length' => '16',
+            'use_numbers_enabled' => '1',
+            'use_letters_enabled' => '1',
+            'use_symbols_enabled' => '1',
+            'expire_time' => '10',
+        ];
+        $pdo = getDbHandler()->getConnection();
+        $readAudit = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.itemPreset' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $presetsBefore = $this->readPresetRows();
+        $auditBefore = $readAudit();
 
+        $result = $this->dispatch('post', $route, [], $fields, $overrides);
         $this->assertJsonOk($result, 'Value created');
 
-        $hash = sha1('account.password'.'1'.'0'.'0'.'5');
-
-        self::assertSame(
-            $hash,
-            $this->fetchValue(
-                'SELECT hash FROM ItemPreset WHERE type = \'account.password\' AND userId = 1 AND priority = 5'
-            )
-        );
-
-        $id = (int)$this->fetchValue(
-            'SELECT id FROM ItemPreset WHERE type = \'account.password\' AND userId = 1 AND priority = 5'
-        );
-
+        $row = $this->assertOnlyPresetAdded($presetsBefore);
+        self::assertSame(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, $row['type']);
+        self::assertSame(1, (int)$row['userId']);
+        self::assertSame(5, (int)$row['priority']);
+        self::assertSame(sha1('account.password'.'1'.'0'.'0'.'5'), $row['hash']);
+        $id = (int)$row['id'];
         $password = $this->getItemPresetModel($id)->hydrate(Password::class);
 
         self::assertInstanceOf(Password::class, $password);
@@ -285,6 +302,24 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue($password->isUseNumbers());
         self::assertTrue($password->isUseLetters());
         self::assertTrue($password->isUseSymbols());
+        self::assertSame(10 * Password::EXPIRE_TIME_MULTIPLIER, $password->getExpireTime());
+
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame('create.itemPreset', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Value created' . PHP_EOL . 'Type: account.password' . PHP_EOL . 'ID: ' . $id, $event['description']);
+
+        $presetsAfter = [...$presetsBefore, $row];
+        $duplicate = $this->dispatch('post', $route, [], ['length' => '24'] + $fields, $overrides);
+        self::assertSame(200, $duplicate['code']);
+        $this->assertJsonDenied($duplicate, 'Integrity constraint');
+        self::assertSame($presetsAfter, $this->readPresetRows());
+        self::assertSame($auditAfter, $readAudit());
     }
 
     /**
@@ -296,6 +331,7 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
     #[Test]
     public function permissionCreatePersistsDataAndHash(): void
     {
+        $presetsBefore = $this->readPresetRows();
         $result = $this->dispatch(
             'post',
             'itemPreset/saveCreate',
@@ -313,20 +349,12 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
 
         $this->assertJsonOk($result, 'Value created');
 
-        $hash = sha1('account.permission'.'1'.'0'.'0'.'6');
-
-        self::assertSame(
-            $hash,
-            $this->fetchValue(
-                'SELECT hash FROM ItemPreset WHERE type = \'account.permission\' AND userId = 1 AND priority = 6'
-            )
-        );
-
-        $id = (int)$this->fetchValue(
-            'SELECT id FROM ItemPreset WHERE type = \'account.permission\' AND userId = 1 AND priority = 6'
-        );
-
-        $permission = $this->getItemPresetModel($id)->hydrate(AccountPermission::class);
+        $row = $this->assertOnlyPresetAdded($presetsBefore);
+        self::assertSame(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PERMISSION, $row['type']);
+        self::assertSame(1, (int)$row['userId']);
+        self::assertSame(6, (int)$row['priority']);
+        self::assertSame(sha1('account.permission'.'1'.'0'.'0'.'6'), $row['hash']);
+        $permission = $this->getItemPresetModel((int)$row['id'])->hydrate(AccountPermission::class);
 
         self::assertInstanceOf(AccountPermission::class, $permission);
         self::assertSame([2], $permission->getUsersView());

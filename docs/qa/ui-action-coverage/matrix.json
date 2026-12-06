@@ -17966,7 +17966,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVECREATE",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "Each accepted POST for the password and permission preset fixtures adds exactly one row. Independent reads check type, user scope, priority, hash and hydrated payload. Every pre-existing ItemPreset row is unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17976,7 +17976,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVECREATE",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "Reposting the same password preset scope and priority with a different length returns HTTP 200 JSON ERROR Integrity constraint. Independent reads show all ItemPreset rows and create.itemPreset audit rows are identical to the snapshots before the retry.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17986,9 +17986,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVECREATE",
       "category": "audit",
-      "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for create.itemPreset.",
+      "expected_outcome": "With event logging enabled, successful password preset creation appends exactly one create.itemPreset INFO entry, with user 1 and login admin, containing Value created and the persisted type and ID. Prior matching log entries are unchanged.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "CreateItemPresetUseCase emits the scoped audit event after the preset is stored."
     },
     {
       "id": "SCN-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS",
@@ -35875,7 +35875,7 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
@@ -35885,11 +35885,14 @@
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH-CURRENT",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH-CURRENT",
+        "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PERSISTENCE",
+        "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PERSISTENCE-RUN",
+        "EV-ITEMPRESET-SAVECREATE-DB-PERMISSION-PERSISTENCE",
+        "EV-ITEMPRESET-SAVECREATE-DB-PERMISSION-PERSISTENCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB",
@@ -35897,19 +35900,22 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB-5",
+        "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PRESERVATION",
+        "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB",
@@ -35917,9 +35923,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB-2",
@@ -35927,11 +35935,12 @@
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB-7",
+        "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-AUDIT",
+        "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-AUDIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -55136,18 +55145,20 @@
       "id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
-        "line": 127
+        "line": 268
       },
       "case": "passwordCreatePersistsDataAndHash",
       "layer": "php_http",
-      "assertions": "Checks success, queries persisted preset and hydrates values to verify the requested password fields.",
-      "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
+      "assertions": "Each accepted POST for the password and permission preset fixtures adds exactly one row. Independent reads check type, user scope, priority, hash and hydrated payload. Every pre-existing ItemPreset row is unchanged. Reposting the same password preset scope and priority with a different length returns HTTP 200 JSON ERROR Integrity constraint. Independent reads show all ItemPreset rows and create.itemPreset audit rows are identical to the snapshots before the retry. With event logging enabled, successful password preset creation appends exactly one create.itemPreset INFO entry, with user 1 and login admin, containing Value created and the persisted type and ID. Prior matching log entries are unchanged.",
+      "mocking": "Synthetic database fixtures and application session. The tests dispatch the Web route and use the real ItemPreset persistence adapter on disposable MariaDB with independent SQL reads. The password case uses the real ACL and EventLog with the create event enabled via a test config override.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-ITEMPRESET-SAVECREATE-SUCCESS-PHP-HTTP",
-        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB"
       ]
     },
     {
@@ -55172,12 +55183,12 @@
       "id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
-        "line": 176
+        "line": 332
       },
       "case": "permissionCreatePersistsDataAndHash",
       "layer": "php_http",
-      "assertions": "Checks success, queries persisted preset and hydrates values to verify the requested permission fields.",
-      "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
+      "assertions": "Each accepted POST for the password and permission preset fixtures adds exactly one row. Independent reads check type, user scope, priority, hash and hydrated payload. Every pre-existing ItemPreset row is unchanged.",
+      "mocking": "Synthetic database fixtures and application session. The tests dispatch the Web route and use the real ItemPreset persistence adapter on disposable MariaDB with independent SQL reads.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
@@ -136189,6 +136200,134 @@
       "case_titles": [
         "Custom Fields search submits the rendered form and displays matching rows"
       ]
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PERSISTENCE",
+      "type": "source_inspection",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 294
+      },
+      "run_id": null,
+      "detail": "The password create case finds one new row by independent SQL and compares all prior rows with their snapshot. It asserts the persisted type, user, priority, hash and decoded preset fields.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 294
+      },
+      "run_id": "RUN-ITEMPRESET-SAVECREATE-DB",
+      "detail": "passwordCreatePersistsDataAndHash passed in the two-case focused run on disposable MariaDB. The complete ItemPreset DB integration class passed in the related regression run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PRESERVATION",
+      "type": "source_inspection",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 317
+      },
+      "run_id": null,
+      "detail": "Reposting the same password preset scope and priority with a different length returns HTTP 200 JSON ERROR Integrity constraint. Independent reads show all ItemPreset rows and create.itemPreset audit rows are identical to the snapshots before the retry.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 317
+      },
+      "run_id": "RUN-ITEMPRESET-SAVECREATE-DB",
+      "detail": "passwordCreatePersistsDataAndHash passed in the two-case focused run on disposable MariaDB. The complete ItemPreset DB integration class passed in the related regression run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-AUDIT",
+      "type": "source_inspection",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 307
+      },
+      "run_id": null,
+      "detail": "With event logging enabled, successful password preset creation appends exactly one create.itemPreset INFO entry, with user 1 and login admin, containing Value created and the persisted type and ID. Prior matching log entries are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PASSWORD-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 307
+      },
+      "run_id": "RUN-ITEMPRESET-SAVECREATE-DB",
+      "detail": "passwordCreatePersistsDataAndHash passed in the two-case focused run on disposable MariaDB. The complete ItemPreset DB integration class passed in the related regression run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PERMISSION-PERSISTENCE",
+      "type": "source_inspection",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 350
+      },
+      "run_id": null,
+      "detail": "The permission create case finds one new row by independent SQL and compares all prior rows with their snapshot. It asserts the persisted type, user, priority, hash and decoded preset fields.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVECREATE-DB-PERMISSION-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "test_id": "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+        "line": 350
+      },
+      "run_id": "RUN-ITEMPRESET-SAVECREATE-DB",
+      "detail": "permissionCreatePersistsDataAndHash passed in the two-case focused run on disposable MariaDB. The complete ItemPreset DB integration class passed in the related regression run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -137779,36 +137918,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for itemPreset/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.itemPreset. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -151169,6 +151278,36 @@
       "artifact_sha256": "e8beda9b8fb53bc7dd5cdcb5a52da9f2623ded5b682dd34d8cb14096ced7655e",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.6ezHVI-20261206T094619Z/junit.xml",
       "case_artifact_sha256": "76be6db0e9adce8405e2efcbc6dc32811f0e004fdc5e6b866ac64b495ff18928"
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVECREATE-DB",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'passwordCreatePersistsDataAndHash|permissionCreatePersistsDataAndHash' tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "notes": "Both focused create cases passed with 48 assertions. PHP syntax check also passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php. The commands used PHP 8.3.12 and PHPUnit 12.5.43 with a disposable MariaDB 10.3 database initialized from schemas/dbstructure.sql and synthetic PHPUnit fixtures. Verified container removal after both runs."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVECREATE-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/ItemPreset tests/SP/Infrastructure/ItemPreset/Repositories/ItemPresetDbTest.php tests/SP/Domain/ItemPreset/UseCases/ItemPresetUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "2230866cd2c05344ed709dc4c78a1507a0c0d41a",
+      "notes": "The related Web, repository and use-case cases completed with 256 assertions, 10 PHPUnit notices, and exit 0. The commands used PHP 8.3.12 and PHPUnit 12.5.43 with a disposable MariaDB 10.3 database initialized from schemas/dbstructure.sql and synthetic PHPUnit fixtures. Verified container removal after both runs."
     }
   ],
   "unmapped_routes": [
