@@ -20832,7 +20832,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMS-NOTIFICATIONS",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "Valid AJAX GETs by an ordinary user and administrator return HTTP 200, application/json; charset=utf-8 and an exact OK envelope with an empty description, both badge messages, the integer count, newest-first notification strings and the SHA-1 of the concatenated strings. The ordinary user receives their own unread notification with markup stripped and the shared sticky notification. The administrator receives their own unread notification plus the seeded eligible shared, unassigned and admin-only sticky notifications. Checked and other recipients’ non-sticky rows are absent from both result lists. The stubbed empty notification result produces the exact OK envelope with an empty description, both badge messages, zero count, an empty notifications array and the SHA-1 of an empty string.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -20852,7 +20852,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMS-NOTIFICATIONS",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete non-AJAX GETs to items/notifications return HTTP 302 and an empty body. With a matching token, JSON AJAX GETs for either session state return HTTP 200, application/json; charset=utf-8 and exactly status 10, Session not started or timed out, and empty data and messages arrays. Completed sessions with a missing or invalid AJAX token get HTTP 500, application/json; charset=utf-8 and the exact ERROR envelope with Invalid request token and null data. Completed ordinary and administrator sessions receive the appropriate unread notifications for their role. Expired sessions are rejected before reading notifications, and polling does not extend an active session.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -41632,18 +41632,22 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMSTEST-PHP-NOTIFICATIONS"
+        "TEST-ITEMSTEST-PHP-NOTIFICATIONS",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ITEMSTEST-PHP-NOTIFICATIONS",
-        "EV-AUDITED-TEST-ITEMSTEST-PHP-NOTIFICATIONS-RUN"
+        "EV-AUDITED-TEST-ITEMSTEST-PHP-NOTIFICATIONS-RUN",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-ROLE-PAYLOAD-ASSERTIONS",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-ROLE-PAYLOAD-RUN",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EMPTY-PAYLOAD-ASSERTIONS",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EMPTY-PAYLOAD-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
     },
     {
       "id": "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP",
@@ -41670,18 +41674,31 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS"
+        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
+        "TEST-INITSESSIONEXPIRATIONTEST-PHP-EXPIREDSESSIONISINVALIDATEDONNOSESSIONACTIVITYENDPOINT",
+        "TEST-INITSESSIONEXPIRATIONTEST-PHP-ACTIVESESSIONONNOSESSIONACTIVITYENDPOINTDOESNOTEXTENDLASTACTIVITY"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS-RUN"
+        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS-RUN",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-SESSION-TOKEN-ASSERTIONS",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-SESSION-TOKEN-RUN",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-ROLE-PAYLOAD-ASSERTIONS",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-ROLE-PAYLOAD-RUN",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-REDIRECT-ASSERTIONS",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-REDIRECT-RUN",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-AJAX-ASSERTIONS",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-AJAX-RUN",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-NO-ACTIVITY-EXTENSION-ASSERTIONS",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-NO-ACTIVITY-EXTENSION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
     },
     {
       "id": "REQ-ACT-GET-USERPASSRESET-INDEX-SUCCESS-PHP-HTTP",
@@ -60315,17 +60332,19 @@
       "id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
-        "line": 367
+        "line": 806
       },
       "case": "searchAndPollingExposeAsymmetricVisibilityAcrossAdminOnlyNullUserAndStickyNotifications",
       "layer": "php_http",
-      "assertions": "Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result.",
+      "assertions": "Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Valid AJAX GETs by an ordinary user and administrator return HTTP 200, application/json; charset=utf-8 and an exact OK envelope with an empty description, both badge messages, the integer count, newest-first notification strings and the SHA-1 of the concatenated strings. The ordinary user receives their own unread notification with markup stripped and the shared sticky notification. The administrator receives their own unread notification plus the seeded eligible shared, unassigned and admin-only sticky notifications. Checked and other recipients’ non-sticky rows are absent from both result lists.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -60410,7 +60429,7 @@
       },
       "case": "anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes",
       "layer": "php_http",
-      "assertions": "The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Anonymous and incomplete JSON requests with a matching CSRF header return HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases still require an empty response. Anonymous and incomplete sessions making an AJAX GET notification/create with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions making an AJAX GET notification/edit/{id} with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions get an empty body on the plain GET notification/search request. The AJAX GET with a valid token returns HTTP 200, application/json; charset=utf-8, and exactly the session error envelope with status 10, Session not started or timed out, and empty data and messages arrays. A signed-in user making the AJAX GET notification/search with a missing or invalid token receives HTTP 500, application/json; charset=utf-8, and exactly the ERROR envelope with Invalid request token and null data. Plain GET notification/index returns an empty body to anonymous and incomplete sessions. With a matching token, the JSON AJAX request returns HTTP 200 and application/json; charset=utf-8 with exactly status 10, Session not started or timed out, and empty data and messages arrays. The HTML AJAX request with a matching token returns HTTP 200, text/html; charset=utf-8 and exactly the logout script. An authenticated HTML AJAX request with a missing or invalid token returns HTTP 500 with exactly the plain Invalid request token body.",
+      "assertions": "The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Anonymous and incomplete JSON requests with a matching CSRF header return HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases still require an empty response. Anonymous and incomplete sessions making an AJAX GET notification/create with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions making an AJAX GET notification/edit/{id} with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions get an empty body on the plain GET notification/search request. The AJAX GET with a valid token returns HTTP 200, application/json; charset=utf-8, and exactly the session error envelope with status 10, Session not started or timed out, and empty data and messages arrays. A signed-in user making the AJAX GET notification/search with a missing or invalid token receives HTTP 500, application/json; charset=utf-8, and exactly the ERROR envelope with Invalid request token and null data. Plain GET notification/index returns an empty body to anonymous and incomplete sessions. With a matching token, the JSON AJAX request returns HTTP 200 and application/json; charset=utf-8 with exactly status 10, Session not started or timed out, and empty data and messages arrays. The HTML AJAX request with a matching token returns HTTP 200, text/html; charset=utf-8 and exactly the logout script. An authenticated HTML AJAX request with a missing or invalid token returns HTTP 500 with exactly the plain Invalid request token body. Anonymous and incomplete non-AJAX GETs to items/notifications return HTTP 302 and an empty body. With a matching token, JSON AJAX GETs for either session state return HTTP 200, application/json; charset=utf-8 and exactly status 10, Session not started or timed out, and empty data and messages arrays. Completed sessions with a missing or invalid AJAX token get HTTP 500, application/json; charset=utf-8 and the exact ERROR envelope with Invalid request token and null data.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": false,
@@ -60421,7 +60440,8 @@
         "REQ-ACT-GET-NOTIFICATION-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-EDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -61033,7 +61053,7 @@
       },
       "case": "notifications",
       "layer": "php_http",
-      "assertions": "GET request through the test route helper; its delegated body checker verifies OK envelope with count and notifications array for the substituted fixture.",
+      "assertions": "The stubbed empty notification result produces the exact OK envelope with an empty description, both badge messages, zero count, an empty notifications array and the SHA-1 of an empty string.",
       "mocking": "Substituted dependencies or fixture setup as described.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -61340,11 +61360,11 @@
       "id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
-        "line": 398
+        "line": 609
       },
       "case": "itemsEndpointsLackAclChecksOnActiveSessionAndRejectExpiredSessions",
       "layer": "php_http",
-      "assertions": "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session.",
+      "assertions": "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. For this exact GET, a completed ordinary session with an empty profile reaches the notification service and gets HTTP 200. An expired session receives HTTP 302 and an empty body, with no notification-service read.",
       "mocking": "Substituted dependencies or fixture setup as described.",
       "real_persistence": false,
       "independent_read_back": false,
@@ -66184,6 +66204,40 @@
       "selection": "B",
       "requirement_ids": [
         "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-INITSESSIONEXPIRATIONTEST-PHP-EXPIREDSESSIONISINVALIDATEDONNOSESSIONACTIVITYENDPOINT",
+      "case": "expiredSessionIsInvalidatedOnNoSessionActivityEndpoint",
+      "locator": {
+        "path": "tests/SP/Modules/Web/InitSessionExpirationTest.php",
+        "line": 228
+      },
+      "layer": "php_http",
+      "assertions": "The expired persisted Web session is invalidated on AJAX GET items/notifications despite the no-session-activity policy. The response is HTTP 200 with status 10 and the subsequent login view displays the inactivity warning.",
+      "mocking": "Persisted synthetic session with an injected notification service fixture.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-INITSESSIONEXPIRATIONTEST-PHP-ACTIVESESSIONONNOSESSIONACTIVITYENDPOINTDOESNOTEXTENDLASTACTIVITY",
+      "case": "activeSessionOnNoSessionActivityEndpointDoesNotExtendLastActivity",
+      "locator": {
+        "path": "tests/SP/Modules/Web/InitSessionExpirationTest.php",
+        "line": 451
+      },
+      "layer": "php_http",
+      "assertions": "A valid AJAX GET items/notifications returns HTTP 200 and OK while keeping the existing Web session last-activity timestamp.",
+      "mocking": "Persisted synthetic session with an injected notification service fixture.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -141011,6 +141065,224 @@
       "run_id": null,
       "detail": "The two existing browser cases exercise the rendered header and drawer controls and assert HTTP 200 and a displayed grid. They are success evidence only.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-SESSION-TOKEN-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "run_id": null,
+      "detail": "Anonymous and incomplete non-AJAX GETs to items/notifications return HTTP 302 and an empty body. With a matching token, JSON AJAX GETs for either session state return HTTP 200, application/json; charset=utf-8 and exactly status 10, Session not started or timed out, and empty data and messages arrays. Completed sessions with a missing or invalid AJAX token get HTTP 500, application/json; charset=utf-8 and the exact ERROR envelope with Invalid request token and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-SESSION-TOKEN-RUN",
+      "type": "local_test_execution",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "run_id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FOCUSED",
+      "detail": "The exact anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes case passed in the corrected focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes"
+      ]
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-ROLE-PAYLOAD-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 806
+      },
+      "run_id": null,
+      "detail": "Valid AJAX GETs by an ordinary user and administrator return HTTP 200, application/json; charset=utf-8 and an exact OK envelope with an empty description, both badge messages, the integer count, newest-first notification strings and the SHA-1 of the concatenated strings. The ordinary user receives their own unread notification with markup stripped and the shared sticky notification. The administrator receives their own unread notification plus the seeded eligible shared, unassigned and admin-only sticky notifications. Checked and other recipients’ non-sticky rows are absent from both result lists.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-ROLE-PAYLOAD-RUN",
+      "type": "local_test_execution",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 806
+      },
+      "run_id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FOCUSED",
+      "detail": "The exact searchAndPollingExposeAsymmetricVisibilityAcrossAdminOnlyNullUserAndStickyNotifications case passed in the corrected focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "searchAndPollingExposeAsymmetricVisibilityAcrossAdminOnlyNullUserAndStickyNotifications"
+      ]
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EMPTY-PAYLOAD-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-ITEMSTEST-PHP-NOTIFICATIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Items/ItemsTest.php",
+        "line": 44
+      },
+      "run_id": null,
+      "detail": "The stubbed empty notification result produces the exact OK envelope with an empty description, both badge messages, zero count, an empty notifications array and the SHA-1 of an empty string.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EMPTY-PAYLOAD-RUN",
+      "type": "local_test_execution",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-ITEMSTEST-PHP-NOTIFICATIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Items/ItemsTest.php",
+        "line": 44
+      },
+      "run_id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FOCUSED",
+      "detail": "The exact notifications case passed in the corrected focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notifications"
+      ]
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-REDIRECT-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 609
+      },
+      "run_id": null,
+      "detail": "For this exact GET, a completed ordinary session with an empty profile reaches the notification service and gets HTTP 200. An expired session receives HTTP 302 and an empty body, with no notification-service read.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-REDIRECT-RUN",
+      "type": "local_test_execution",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 609
+      },
+      "run_id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FOCUSED",
+      "detail": "The exact itemsEndpointsLackAclChecksOnActiveSessionAndRejectExpiredSessions case passed in the corrected focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "itemsEndpointsLackAclChecksOnActiveSessionAndRejectExpiredSessions"
+      ]
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-AJAX-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-INITSESSIONEXPIRATIONTEST-PHP-EXPIREDSESSIONISINVALIDATEDONNOSESSIONACTIVITYENDPOINT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/InitSessionExpirationTest.php",
+        "line": 228
+      },
+      "run_id": null,
+      "detail": "The expired persisted Web session is invalidated on AJAX GET items/notifications despite the no-session-activity policy. The response is HTTP 200 with status 10 and the subsequent login view displays the inactivity warning.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-EXPIRED-AJAX-RUN",
+      "type": "local_test_execution",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-INITSESSIONEXPIRATIONTEST-PHP-EXPIREDSESSIONISINVALIDATEDONNOSESSIONACTIVITYENDPOINT",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/InitSessionExpirationTest.php",
+        "line": 228
+      },
+      "run_id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FOCUSED",
+      "detail": "The exact expiredSessionIsInvalidatedOnNoSessionActivityEndpoint case passed in the corrected focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "expiredSessionIsInvalidatedOnNoSessionActivityEndpoint"
+      ]
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-NO-ACTIVITY-EXTENSION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-INITSESSIONEXPIRATIONTEST-PHP-ACTIVESESSIONONNOSESSIONACTIVITYENDPOINTDOESNOTEXTENDLASTACTIVITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/InitSessionExpirationTest.php",
+        "line": 451
+      },
+      "run_id": null,
+      "detail": "A valid AJAX GET items/notifications returns HTTP 200 and OK while keeping the existing Web session last-activity timestamp.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-NO-ACTIVITY-EXTENSION-RUN",
+      "type": "local_test_execution",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6",
+      "test_id": "TEST-INITSESSIONEXPIRATIONTEST-PHP-ACTIVESESSIONONNOSESSIONACTIVITYENDPOINTDOESNOTEXTENDLASTACTIVITY",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/InitSessionExpirationTest.php",
+        "line": 451
+      },
+      "run_id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FOCUSED",
+      "detail": "The exact activeSessionOnNoSessionActivityEndpointDoesNotExtendLastActivity case passed in the corrected focused run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "activeSessionOnNoSessionActivityEndpointDoesNotExtendLastActivity"
+      ]
     }
   ],
   "gaps": [
@@ -144185,16 +144457,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "GET request through the test route helper; its delegated body checker verifies OK envelope with count and notifications array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
@@ -144203,16 +144465,6 @@
       "description": "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-USERPASSRESET-INDEX-SUCCESS-PHP-HTTP",
@@ -156934,6 +157186,84 @@
       "notes": "The shared request-handler test file passed. This run exercises unit assertions including marked HTML denial and session expiry. The two rendered Notifications rejection requirements have no browser run.",
       "artifact": null,
       "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4"
+    },
+    {
+      "id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FIXTURE-FAILURE",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes|searchAndPollingExposeAsymmetricVisibilityAcrossAdminOnlyNullUserAndStickyNotifications|ItemsTest::notifications|itemsEndpointsLackAclChecksOnActiveSessionAndRejectExpiredSessions|expiredSessionIsInvalidatedOnNoSessionActivityEndpoint|activeSessionOnNoSessionActivityEndpointDoesNotExtendLastActivity' --log-junit tests/_output/items-notifications-http-focused.xml tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Items/ItemsTest.php tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/InitSessionExpirationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 5,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The administrator fixture description shared a prefix with the ordinary user description. The prior search assertion stopped the combined case before the polling checks. The descriptions were made distinct before rerunning. The saved JUnit was copied from the command’s output path before rerunning. 6 tests and 167 assertions. The Docker PHP 8.3.12 wrapper used disposable MariaDB 10.3. Removal of the disposable containers was verified.",
+      "artifact": "tests/_output/items-notifications-http-fixture-failure.xml",
+      "artifact_sha256": "4dfab4b9ac7e56bdb5569cc15061ee75d6aaf4503c111315a6bb672dc88a9139",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
+    },
+    {
+      "id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes|searchAndPollingExposeAsymmetricVisibilityAcrossAdminOnlyNullUserAndStickyNotifications|ItemsTest::notifications|itemsEndpointsLackAclChecksOnActiveSessionAndRejectExpiredSessions|expiredSessionIsInvalidatedOnNoSessionActivityEndpoint|activeSessionOnNoSessionActivityEndpointDoesNotExtendLastActivity' --log-junit tests/_output/items-notifications-http-focused.xml tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Items/ItemsTest.php tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php tests/SP/Modules/Web/InitSessionExpirationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The exact polling session, token, active-role, and empty-payload cases passed, as did the existing expired-session and last-activity assertions. 6 tests and 175 assertions. The Docker PHP 8.3.12 wrapper used disposable MariaDB 10.3. Removal of the disposable containers was verified.",
+      "artifact": "tests/_output/items-notifications-http-focused.xml",
+      "artifact_sha256": "43e0e7c9178cfca2daa398dbef03f61b958fe6f19b8408b85507e4e248e72424",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
+    },
+    {
+      "id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/items-notifications-http-regression.xml tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Items/ItemsTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The complete Notification DB integration and Items integration classes passed. 16 tests and 633 assertions. The Docker PHP 8.3.12 wrapper used disposable MariaDB 10.3. Removal of the disposable containers was verified.",
+      "artifact": "tests/_output/items-notifications-http-regression.xml",
+      "artifact_sha256": "cb215f52e2021ed0e5982b41ae72a87d1e71a4fca756fe4b7698edea4850fe9f",
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
+    },
+    {
+      "id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-DB-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "PHP lint reported no syntax errors.",
+      "artifact": null,
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
+    },
+    {
+      "id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-ITEMS-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Items/ItemsTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "PHP lint reported no syntax errors.",
+      "artifact": null,
+      "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
     }
   ],
   "unmapped_routes": [

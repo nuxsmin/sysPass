@@ -138,6 +138,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 ['get', 'notification/create', []],
                 ['get', 'notification/edit/' . $seedId, []],
                 ['get', 'notification/search', []],
+                ['get', 'items/notifications', []],
                 ['post', 'notification/saveCreate', $createParams],
                 ['post', 'notification/saveEdit/' . $seedId, $createParams],
             ] as [$method, $route, $post]) {
@@ -184,44 +185,31 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 $actor,
                 $actorProfile
             );
+            self::assertSame(302, $pollHtmlRes['code'], "$label items/notifications html");
             self::assertSame('', $pollHtmlRes['body'], "$label items/notifications html");
-
-            $pollJsonRes = $this->dispatchSessionState(
-                'get',
-                'items/notifications',
-                $loggedIn,
-                $authCompleted,
-                $actor,
-                $actorProfile,
-                [],
-                [],
-                [],
-                ['HTTP_ACCEPT' => 'application/json']
-            );
-            $pollJson = $this->decodeJson($pollJsonRes['body']);
-            self::assertSame(10, $pollJson['status'] ?? null, "$label items/notifications json");
-            self::assertStringNotContainsString('Sensitive gate target description', $pollJsonRes['body']);
         }
 
         foreach ([
             'missing token' => [],
             'invalid token' => ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'],
         ] as $label => $tokenHeaders) {
-            $denied = $this->dispatchAsUser(
-                'get',
-                'notification/search',
-                $victim,
-                $emptyProfile,
-                server: $ajaxHeaders + $tokenHeaders,
-                sessionCsrf: $token
-            );
-            self::assertSame(500, $denied['code'], $label);
-            self::assertSame('application/json; charset=utf-8', $denied['contentType'], $label);
-            self::assertSame(
-                ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null],
-                $this->decodeJson($denied['body']),
-                $label
-            );
+            foreach (['notification/search', 'items/notifications'] as $route) {
+                $denied = $this->dispatchAsUser(
+                    'get',
+                    $route,
+                    $victim,
+                    $emptyProfile,
+                    server: $ajaxHeaders + $tokenHeaders,
+                    sessionCsrf: $token
+                );
+                self::assertSame(500, $denied['code'], "$label $route");
+                self::assertSame('application/json; charset=utf-8', $denied['contentType'], "$label $route");
+                self::assertSame(
+                    ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null],
+                    $this->decodeJson($denied['body']),
+                    "$label $route"
+                );
+            }
 
             $indexDenied = $this->dispatchAsUser(
                 'get',
@@ -825,12 +813,22 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $userB = $this->seedUser($pdo, 'notif_vis_b', 6, $emptyProfile);
         $admin = $this->seedUser($pdo, 'notif_vis_admin', 1, $emptyProfile, true);
 
-        $this->seedNotification($pdo, 'OwnA', 'Accounts', 'DESC_OWN_A', $userA->id, 0, 0, 0);
+        $this->seedNotification($pdo, 'OwnA', 'Accounts', '<b>DESC_OWN_A</b>', $userA->id, 0, 0, 0);
         $this->seedNotification($pdo, 'OwnB', 'Accounts', 'DESC_OWN_B', $userB->id, 0, 0, 0);
         $this->seedNotification($pdo, 'AdmSticky', 'System', 'DESC_ADMIN_STICKY', null, 1, 1, 0);
         $this->seedNotification($pdo, 'AdmUserB', 'System', 'DESC_ADMIN_USER_B', $userB->id, 0, 1, 0);
         $this->seedNotification($pdo, 'NullNonSticky', 'System', 'DESC_NULL_NONSTICKY', null, 0, 0, 0);
         $this->seedNotification($pdo, 'GlobalSticky', 'General', 'DESC_GLOBAL_STICKY', null, 1, 0, 0);
+        $this->seedNotification($pdo, 'Checked', 'General', 'DESC_CHECKED_STICKY', null, 1, 0, 1);
+        $this->seedNotification($pdo, 'OwnAdmin', 'Accounts', 'DESC_ADMIN_PERSONAL', $admin->id, 0, 0, 0);
+        // Give the synthetic rows distinct timestamps for the newest-first response.
+        $pdo->exec('UPDATE Notification SET date = id');
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $headers = [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            'HTTP_X_CSRF' => $token,
+        ];
 
         // 1. Non-admin search (searchForUserId): leaks onlyAdmin=1 sticky=1 due to bare "OR sticky = 1",
         //    includes (userId IS NULL AND onlyAdmin = 0), excludes OwnB & AdmUserB
@@ -844,18 +842,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         self::assertStringNotContainsString('DESC_OWN_B', $userHtml);
         self::assertStringNotContainsString('DESC_ADMIN_USER_B', $userHtml);
 
-        // 2. Non-admin polling (getAllActiveForUserId): returns OwnA and GlobalSticky,
-        //    excludes AdmSticky (onlyAdmin=0) and NullNonSticky (userId IS NULL omitted!)
-        $userPoll = $this->dispatchAsUser('get', 'items/notifications', $userA, $emptyProfile);
-        $userPollJson = $this->assertJsonOk($userPoll);
-        self::assertSame(2, $userPollJson['data']['count'] ?? null);
-        $userPollItems = implode(' | ', $userPollJson['data']['notifications'] ?? []);
-        self::assertStringContainsString('DESC_OWN_A', $userPollItems);
-        self::assertStringContainsString('DESC_GLOBAL_STICKY', $userPollItems);
-        self::assertStringNotContainsString('DESC_ADMIN_STICKY', $userPollItems);
-        self::assertStringNotContainsString('DESC_NULL_NONSTICKY', $userPollItems);
-
-        // 3. Admin search (searchForAdmin): omits NullNonSticky (userId IS NULL, onlyAdmin=0, sticky=0), includes AdmUserB
+        // 2. Admin search (searchForAdmin): omits NullNonSticky (userId IS NULL, onlyAdmin=0, sticky=0), includes AdmUserB
         $adminSearch = $this->dispatchAsUser('get', 'notification/search', $admin, $emptyProfile);
         $adminSearchJson = $this->assertJsonOk($adminSearch);
         $adminHtml = (string)($adminSearchJson['data']['html'] ?? '');
@@ -865,16 +852,37 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         self::assertStringNotContainsString('DESC_NULL_NONSTICKY', $adminHtml);
         self::assertStringNotContainsString('DESC_OWN_A', $adminHtml);
 
-        // 4. Admin polling (getAllActiveForAdmin): includes NullNonSticky (userId IS NULL),
-        //    omits AdmUserB (userId = B->id, onlyAdmin = 1, sticky = 0)!
-        $adminPoll = $this->dispatchAsUser('get', 'items/notifications', $admin, $emptyProfile);
-        $adminPollJson = $this->assertJsonOk($adminPoll);
-        self::assertSame(3, $adminPollJson['data']['count'] ?? null);
-        $adminPollItems = implode(' | ', $adminPollJson['data']['notifications'] ?? []);
-        self::assertStringContainsString('DESC_ADMIN_STICKY', $adminPollItems);
-        self::assertStringContainsString('DESC_NULL_NONSTICKY', $adminPollItems);
-        self::assertStringContainsString('DESC_GLOBAL_STICKY', $adminPollItems);
-        self::assertStringNotContainsString('DESC_ADMIN_USER_B', $adminPollItems);
+        foreach ([
+            'ordinary user' => [$userA, ['(General) - DESC_GLOBAL_STICKY', '(Accounts) - DESC_OWN_A']],
+            'administrator' => [$admin, [
+                '(Accounts) - DESC_ADMIN_PERSONAL',
+                '(General) - DESC_GLOBAL_STICKY',
+                '(System) - DESC_NULL_NONSTICKY',
+                '(System) - DESC_ADMIN_STICKY',
+            ]],
+        ] as $label => [$actor, $notifications]) {
+            $result = $this->dispatchAsUser(
+                'get',
+                'items/notifications',
+                $actor,
+                $emptyProfile,
+                server: $headers,
+                sessionCsrf: $token
+            );
+            self::assertSame(200, $result['code'], $label);
+            self::assertSame('application/json; charset=utf-8', $result['contentType'], $label);
+            self::assertSame([
+                'status' => 'OK',
+                'description' => '',
+                'data' => [
+                    'message' => "There aren't any pending notifications",
+                    'message_has' => 'There are pending notifications: ' . count($notifications),
+                    'count' => count($notifications),
+                    'notifications' => $notifications,
+                    'hash' => sha1(implode('', $notifications)),
+                ],
+            ], $this->decodeJson($result['body']), $label);
+        }
     }
 
     #[Test]

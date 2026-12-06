@@ -76,11 +76,17 @@ final class ItemsTest extends IntegrationTestCase
 
     public function checkNotifications(string $output): void
     {
-        $response = $this->decode($output);
-
-        self::assertSame('OK', $response['status']);
-        self::assertSame(0, $response['data']['count']);
-        self::assertSame([], $response['data']['notifications']);
+        self::assertSame([
+            'status' => 'OK',
+            'description' => '',
+            'data' => [
+                'message' => "There aren't any pending notifications",
+                'message_has' => 'There are pending notifications: 0',
+                'count' => 0,
+                'notifications' => [],
+                'hash' => sha1(''),
+            ],
+        ], $this->decode($output));
     }
 
     public function checkAccountsUser(string $output): void

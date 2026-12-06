@@ -20301,66 +20301,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-ITEMS-NOTIFICATIONS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for items/notifications",
-    "description": "GET request through the test route helper; its delegated body checker verifies OK envelope with count and notifications array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": null,
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-NEW-NOTIFICATION-BADGE"
-    ],
-    "binding_ids": [
-      "UI-NEW-NOTIFICATION-BADGE-B-ITEMS-NOTIFICATIONS"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-ITEMS-NOTIFICATIONS"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION",
-      "SCN-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION",
-      "SCN-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP",
-      "REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP",
-      "GAP-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP",
-      "GAP-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-ITEMSTEST-PHP-NOTIFICATIONS",
-      "EV-AUDITED-TEST-ITEMSTEST-PHP-NOTIFICATIONS-RUN",
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
-      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS-RUN"
-    ],
-    "missing": "GET request through the test route helper; its delegated body checker verifies OK envelope with count and notifications array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "shared",
-    "production_files": [
-      "app/modules/web/Controllers/Items/NotificationsController.php",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Items/ItemsTest.php",
-      "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "GET request through the test route helper; its delegated body checker verifies OK envelope with count and notifications array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short.",
-      "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-ITEMS-TAGS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, rejection, success for items/tags",
@@ -22678,6 +22618,56 @@
     "blockers": [],
     "acceptance_criteria": [
       "The reviewed action and tests do not establish the specific non-authorization failure trigger and expected response for this broad rejection row.",
+      "Record inspectable assertion evidence against each requirement ID."
+    ],
+    "verification_commands": [],
+    "status": "open"
+  },
+  {
+    "id": "TASK-ACT-GET-ITEMS-NOTIFICATIONS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
+    "category": "extend_php_integration_assertions",
+    "title": "Rejection for items/notifications",
+    "description": "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
+    "priority": null,
+    "remediation_priority": "functional",
+    "interaction_ids": [
+      "UI-NEW-NOTIFICATION-BADGE"
+    ],
+    "binding_ids": [
+      "UI-NEW-NOTIFICATION-BADGE-B-ITEMS-NOTIFICATIONS"
+    ],
+    "backend_action_ids": [
+      "ACT-GET-ITEMS-NOTIFICATIONS"
+    ],
+    "scenario_ids": [
+      "SCN-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION"
+    ],
+    "requirement_ids": [
+      "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+    ],
+    "gap_ids": [
+      "GAP-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+    ],
+    "existing_evidence": [
+      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
+      "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS-RUN"
+    ],
+    "missing": "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
+    "approach": "Resolve the exact missing evidence described for this scenario.",
+    "testing_layer": "php_http",
+    "module": "shared",
+    "production_files": [
+      "app/modules/web/Controllers/Items/NotificationsController.php",
+      "public/js/app-triggers.js"
+    ],
+    "existing_test_files": [
+      "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php"
+    ],
+    "fixtures": [],
+    "dependencies": [],
+    "blockers": [],
+    "acceptance_criteria": [
+      "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

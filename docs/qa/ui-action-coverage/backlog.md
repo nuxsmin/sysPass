@@ -5015,19 +5015,6 @@ GET request through the test route helper; its delegated body checker verifies e
 - Blockers — —
 - Acceptance — GET request through the test route helper; its delegated body checker verifies exact decoded array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ITEMS-NOTIFICATIONS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for items/notifications
-
-Resolve the exact missing evidence described for this scenario.
-
-GET request through the test route helper; its delegated body checker verifies OK envelope with count and notifications array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-NEW-NOTIFICATION-BADGE-B-ITEMS-NOTIFICATIONS
-- Traceability — REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP, REQ-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMS-NOTIFICATIONS-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Items/NotificationsController.php, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Items/ItemsTest.php, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php
-- Blockers — —
-- Acceptance — GET request through the test route helper; its delegated body checker verifies OK envelope with count and notifications array for the substituted fixture. Extend the remaining requirement only where the cited assertions fall short. Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-ITEMS-TAGS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for items/tags
 
 Resolve the exact missing evidence described for this scenario.
@@ -5647,6 +5634,19 @@ The reviewed action and tests do not establish the specific non-authorization fa
 - Sources — app/modules/web/Controllers/Bootstrap/GetEnvironmentController.php, public/js/app-main.js
 - Blockers — —
 - Acceptance — The reviewed action and tests do not establish the specific non-authorization failure trigger and expected response for this broad rejection row. Record inspectable assertion evidence against each requirement ID.
+
+### TASK-ACT-GET-ITEMS-NOTIFICATIONS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for items/notifications
+
+Resolve the exact missing evidence described for this scenario.
+
+Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.
+
+- Category and status — `extend_php_integration_assertions`, `open`
+- Scope — UI-NEW-NOTIFICATION-BADGE-B-ITEMS-NOTIFICATIONS
+- Traceability — REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Items/NotificationsController.php, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php
+- Blockers — —
+- Acceptance — Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-USER-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for user/view
 
