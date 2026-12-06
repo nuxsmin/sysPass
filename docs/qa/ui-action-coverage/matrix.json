@@ -24192,7 +24192,7 @@
       "binding_id": "UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE",
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "The rendered Save button posts the selected user and action to authToken/saveCreate. HTTP 200 OK closes the form, shows the success toast and one-time token dialog, and refreshes the active API Authorizations tab.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24212,7 +24212,7 @@
       "binding_id": "UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE",
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "Fresh authorized search and view requests verify the unique new authorization, submitted recipient and action, and masked token.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -47958,16 +47958,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-SUCCESS",
+        "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -47993,16 +47996,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-READ-BACK",
+        "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-READ-BACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -66342,6 +66348,24 @@
       "requirement_ids": [
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 9
+      },
+      "case": "New Authorization Save creates an API token and reads back the authorization",
+      "layer": "browser_write",
+      "assertions": "The earlier AuthToken delete spec calls saveCreate directly for fixture setup. The new case opens New Authorization from the rendered API Authorizations tab, checks the HTTP 200 create GET and actual frmTokens appMgmt/save binding, selects a synthetic recipient and key-independent Account Search, and clicks the rendered Save button. It observes exactly one POST to /index.php?r=authToken/saveCreate with the selected user and action, empty password, CSRF header, isAjax and session key. The live HTTP 200 OK response produces the matching success toast, closes the form, opens the one-time token dialog with the returned value and refreshes the same tab index. The assertion keeps the bearer out of recorded values and the harness masks the display in failure screenshots. An independent authorized authToken/search for the synthetic recipient finds zero matching rows before the rendered submit and exactly one after, checking both recipient login and action from the returned HTML. The refreshed grid contains the same row ID. A separate authorized authToken/view for that ID returns HTTP 200 OK and the exact submitted recipient and action. The view shows a masked token, and neither response contains the generated bearer. The exact synthetic row is then removed via an authorized cleanup request.",
+      "mocking": "Real browser and server requests on a disposable seeded instance with a synthetic recipient, key-independent scope and no password.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE, reporting-only",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -142187,6 +142211,78 @@
         "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"short actor login\"",
         "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"maximum-width actor login\""
       ]
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 73
+      },
+      "run_id": null,
+      "detail": "The earlier AuthToken delete spec calls saveCreate directly for fixture setup. The new case opens New Authorization from the rendered API Authorizations tab, checks the HTTP 200 create GET and actual frmTokens appMgmt/save binding, selects a synthetic recipient and key-independent Account Search, and clicks the rendered Save button. It observes exactly one POST to /index.php?r=authToken/saveCreate with the selected user and action, empty password, CSRF header, isAjax and session key. The live HTTP 200 OK response produces the matching success toast, closes the form, opens the one-time token dialog with the returned value and refreshes the same tab index. The assertion keeps the bearer out of recorded values and the harness masks the display in failure screenshots.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 73
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-VERIFIED",
+      "detail": "The exact creation case and all nine AuthToken delete regressions passed in the final reporting-only Chromium selection on their first attempts.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Authorization Save creates an API token and reads back the authorization"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-READ-BACK",
+      "type": "source_inspection",
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 114
+      },
+      "run_id": null,
+      "detail": "An independent authorized authToken/search for the synthetic recipient finds zero matching rows before the rendered submit and exactly one after, checking both recipient login and action from the returned HTML. The refreshed grid contains the same row ID. A separate authorized authToken/view for that ID returns HTTP 200 OK and the exact submitted recipient and action. The view shows a masked token, and neither response contains the generated bearer. The exact synthetic row is then removed via an authorized cleanup request.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-READ-BACK-RUN",
+      "type": "local_test_execution",
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 114
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-VERIFIED",
+      "detail": "The exact creation case and all nine AuthToken delete regressions passed in the final reporting-only Chromium selection on their first attempts.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Authorization Save creates an API token and reads back the authorization"
+      ]
     }
   ],
   "gaps": [
@@ -146821,32 +146917,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for authToken/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
       "blocking_ids": [],
       "security": false
     },
@@ -158424,6 +158500,108 @@
       "notes": "The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "d404c05902500781ab573d129b53ec1cda050936"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-FIRST-FOCUSED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The first focused Chromium draft passed on its first attempt in /tmp/syspass-auth-create.DogaGm/repo. This predates the TypeScript correction and final fixture cleanup. The reporting-only subset used an isolated checkout with the edited specs and harness. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.GaQ1uN-20261206T215721Z/run-summary.json",
+      "artifact_sha256": "1459af7c6ca988a4c9ea593844e515d37a75132d5be702d98abc234ad4f0ed09",
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c",
+      "external_run_id": "sp-ui-smoke.GaQ1uN-20261206T215721Z",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.GaQ1uN-20261206T215721Z/junit.xml",
+      "case_artifact_sha256": "b243f165170152b6503b383c4137ec7d3a85e4fe0bf844bbc2407757f9151aff"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-FIRST-COMBINED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts,authTokenDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 5,
+        "failed": 5,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The new creation case passed in /tmp/syspass-auth-create.pkP21H/repo. The first deletion case selected two rows because both fixtures used Account Search, and four later delete cases received HTTP 400 during duplicate fixture creation. The existing delete teardown lacked the required CSRF header. The next run verifies both fixture cleanup changes. The reporting-only subset used an isolated checkout with the edited specs and harness. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.FckfUL-20261206T215848Z/run-summary.json",
+      "artifact_sha256": "02ff1afee7e08a9b39a89f412717818db140ca5b208d9792926e002bfdce9aff",
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c",
+      "external_run_id": "sp-ui-smoke.FckfUL-20261206T215848Z",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.FckfUL-20261206T215848Z/junit.xml",
+      "case_artifact_sha256": "4b2332b7621adc27fd526f6e2a4e32c9cee218e3fb17d21bc2781517f81ad3ef"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-VERIFIED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts,authTokenDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The final creation case and all nine AuthToken delete cases passed on their first Chromium attempts in /tmp/syspass-auth-create.gxuxaP/repo. The creation case confirmed successful removal of the exact newly created synthetic row after independent readback. The reporting-only subset used an isolated checkout with the edited specs and harness. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LMFSYA-20261206T220124Z/run-summary.json",
+      "artifact_sha256": "488dd032080398ded3fde717d8512d568ab5844e1e07bbecaf369ac71b60f9db",
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c",
+      "external_run_id": "sp-ui-smoke.LMFSYA-20261206T220124Z",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.LMFSYA-20261206T220124Z/junit.xml",
+      "case_artifact_sha256": "eaf63addf2e69e25566efb888ffaac0b84f0553b7d6fcdeb6fc524e202bf9897"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-FIRST-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "failed",
+      "exit_code": 2,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript rejected destructuring a NodeList because the project lacks DOM.Iterable. The spec now converts the collection with Array.from.",
+      "artifact": null,
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript passed on the final specs and harness.",
+      "artifact": null,
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-HARNESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- node --test tests/ui/src/sanitize.test.mjs tests/ui/src/playwright-config.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "All 16 focused harness checks passed, including failure screenshot masking and the reporting-only WRITE tier selection.",
+      "artifact": null,
+      "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c"
     }
   ],
   "unmapped_routes": [

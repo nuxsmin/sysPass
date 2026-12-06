@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -115,6 +116,7 @@ test('maskedScreenshotOptions masks form fields and explicitly sensitive regions
   assert.ok(SCREENSHOT_MASK_SELECTORS.includes('input'));
   assert.ok(SCREENSHOT_MASK_SELECTORS.includes('textarea'));
   assert.ok(SCREENSHOT_MASK_SELECTORS.includes('[data-sensitive]'));
+  assert.ok(SCREENSHOT_MASK_SELECTORS.includes('.dialog-token-text'));
 
   assert.deepEqual(maskedScreenshotOptions(), {
     mask: SCREENSHOT_MASK_SELECTORS,

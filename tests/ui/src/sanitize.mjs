@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import path from 'node:path';
 
 export const REDACTED = '[REDACTED]';
@@ -13,6 +14,7 @@ export const SCREENSHOT_MASK_SELECTORS = [
   '#pass',
   '#user',
   '.selectize-input',
+  '.dialog-token-text',
 ];
 
 const SENSITIVE_KEY =

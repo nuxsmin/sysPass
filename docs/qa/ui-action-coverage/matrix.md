@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 679 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 680 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 632 | 1194 | 52.9% | 632 | 221 | 2 | 231 | 108 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 630 | 1194 | 52.8% | 632 | 221 | 2 | 231 | 108 | 0 | 79 | 88 | 0 |
+| All requirements | 634 | 1194 | 53.1% | 634 | 221 | 2 | 229 | 108 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 632 | 1194 | 52.9% | 634 | 221 | 2 | 229 | 108 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 409 | 681 | 60.1% | 409 | 93 | 0 | 149 | 30 | 0 | 37 | 61 | 0 |
+| module / administration | 411 | 681 | 60.4% | 411 | 93 | 0 | 147 | 30 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,11 +48,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 12 | 79 | 15.2% | 12 | 21 | 2 | 16 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 494 | 687 | 71.9% | 494 | 59 | 2 | 99 | 33 | 0 | 0 | 54 | 0 |
+| priority / P1 | 496 | 687 | 72.2% | 496 | 59 | 2 | 97 | 33 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 221 | 29.0% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 240 | 423 | 56.7% | 240 | 16 | 2 | 108 | 57 | 0 | 62 | 31 | 0 |
-| testing_layer / browser_write | 51 | 72 | 70.8% | 51 | 2 | 0 | 19 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 241 | 423 | 57.0% | 241 | 16 | 2 | 107 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_write | 52 | 72 | 72.2% | 52 | 2 | 0 | 18 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 148 | 218 | 67.9% | 148 | 20 | 0 | 46 | 4 | 0 | 0 | 19 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 47 | 70 | 67.1% | 47 | 13 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 47 | 70 | 67.1% | 47 | 7 | 0 | 16 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 51 | 72 | 70.8% | 51 | 2 | 0 | 19 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / read_back | 52 | 72 | 72.2% | 52 | 2 | 0 | 18 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 136 | 329 | 41.3% | 136 | 35 | 0 | 62 | 96 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,14 +88,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 159 | 343 | 46.4% | 159 | 103 | 2 | 72 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 160 | 343 | 46.6% | 160 | 103 | 2 | 71 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 69 | 155 | 44.5% | 69 | 83 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 53 | 152 | 34.9% | 53 | 33 | 0 | 20 | 46 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 89 | 178 | 50.0% | 89 | 14 | 2 | 66 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 90 | 178 | 50.6% | 90 | 14 | 2 | 65 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 83 | 177 | 46.9% | 83 | 2 | 0 | 42 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -104,8 +104,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 255 | 0 | 0 | 0 | 261 | 0 |
-| browser_write | 49 | 0 | 0 | 0 | 44 | 0 |
+| browser_wiring | 256 | 0 | 0 | 0 | 260 | 0 |
+| browser_write | 50 | 0 | 0 | 0 | 43 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 173 | 0 | 0 | 0 | 64 | 0 |
@@ -236,7 +236,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ITEMS-DELETE | administration | UI-ADM-ITEMS-DELETE-B-CUSTOMFIELD-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-CUSTOMFIELD-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-GET-AUTHTOKEN-CREATE | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-GET-AUTHTOKEN-EDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING |
-| UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVECREATE | covered | covered | missing | missing | partial | P1 | GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE |
+| UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVECREATE | covered | covered | covered | missing | partial | P1 | GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING |
 | UI-ADM-AUTHTOKEN-SAVE | administration | UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT · `#data-table-tblTokens [data-onclick="appMgmt/show"]`; form `#frmTokens` | ACT-POST-AUTHTOKEN-SAVEEDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-READ-BACK-BROWSER-WRITE |
 | UI-ADM-AUTHTOKEN-DELETE | administration | UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-ROW · `#data-table-tblTokens [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AuthTokenGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php), rendered in `accessManager/index`) [row context] | ACT-GET-AUTHTOKEN-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-AUTHTOKEN-DELETE | administration | UI-ADM-AUTHTOKEN-DELETE-B-AUTHTOKEN-DELETE-SELECTION · `#data-table-tblTokens [data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` in [AuthTokenGrid.php](../../app/modules/web/Presenters/Helpers/Grid/AuthTokenGrid.php), rendered in `accessManager/index`) [selection context] | ACT-GET-AUTHTOKEN-DELETE | covered | covered | covered | covered | covered | P1 |  |
@@ -1042,6 +1042,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:962](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L962) | PHPUnit modules integration | After an authorized POST for a different synthetic recipient, independent MariaDB queries find one token for the submitted recipient and action, with the administrator as creator, start and expire timestamps, the matching generated bearer and no vault or hash for the key-independent action. The submitted custom field value is saved under the new token ID and correct module and definition. A real duplicate-scope POST with a changed custom-field draft returns HTTP 400 and the exact ERROR envelope with null data. Independent before/after digests of AuthToken and CustomFieldData are equal, and the create audit rows are unchanged. With logging enabled, a successful POST by the tested administrator independently reads back one new INFO create.authToken row from EventLog with the administrator ID and login and a null description. Previous create events are unchanged and the duplicate-scope rejection adds no event. The independently persisted token, custom field, exact create audit actor login and duplicate rejection are checked for 21- and 50-character actor logins. |
 | TEST-TOTPENROLLMENTMARIADBTEST-PHP-EVENTLOG-LOGIN-SCHEMA-UPGRADE | [tests/SP/Infrastructure/Totp/TotpEnrollmentMariaDbTest.php:1455](../../../tests/SP/Infrastructure/Totp/TotpEnrollmentMariaDbTest.php#L1455) | PHPUnit targeted migration regression | Legacy upgrade through the registered application handler widens EventLog.login and preserves a synthetic existing login and a NULL login. An independent database read verifies a 50-character login can be written and returned in full after the upgrade. The test retries the upgrade after database progress was recorded. |
 | TEST-AUTHTOKEN-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:871](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L871) | PHPUnit modules integration | Existing routed cross-user denial asserts the permission message with the fixture ACL. The new routed case uses the real ACL, real CSRF and synthetic session contexts. Anonymous, incomplete and expired JSON POST requests return HTTP 200 with the exact session-timeout envelope. Missing or invalid CSRF returns HTTP 500 and the exact invalid-token error. A complete actor with the target action but without AUTHTOKEN_CREATE receives HTTP 200 and the exact permission error. A token manager attempting another recipient or an ungranted action receives HTTP 400 and the exact permission error. Non-admin no-expiry receives HTTP 403 with the administrator-contact hint. Independent digests show no token or custom-field writes for each denial. A complete non-admin with create and action permission can create for self. Existing DB tests verify HTTP success and distinct generated bearers for multiple scopes, and independently match an administrator-created bearer to the persisted row for a separate recipient. The new authorized own-scope POST with valid CSRF asserts HTTP 200, Content-Type application/json; charset=utf-8, strict equality to the exact OK/Authorization added envelope, and data containing only a 64-character lowercase hexadecimal bearer. |
+| TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE | [tests/ui/specs/authTokenCreate.write.spec.ts:9](../../../tests/ui/specs/authTokenCreate.write.spec.ts#L9) | WRITE, reporting-only | The earlier AuthToken delete spec calls saveCreate directly for fixture setup. The new case opens New Authorization from the rendered API Authorizations tab, checks the HTTP 200 create GET and actual frmTokens appMgmt/save binding, selects a synthetic recipient and key-independent Account Search, and clicks the rendered Save button. It observes exactly one POST to /index.php?r=authToken/saveCreate with the selected user and action, empty password, CSRF header, isAjax and session key. The live HTTP 200 OK response produces the matching success toast, closes the form, opens the one-time token dialog with the returned value and refreshes the same tab index. The assertion keeps the bearer out of recorded values and the harness masks the display in failure screenshots. An independent authorized authToken/search for the synthetic recipient finds zero matching rows before the rendered submit and exactly one after, checking both recipient login and action from the returned HTML. The refreshed grid contains the same row ID. A separate authorized authToken/view for that ID returns HTTP 200 OK and the exact submitted recipient and action. The view shows a masked token, and neither response contains the generated bearer. The exact synthetic row is then removed via an authorized cleanup request. |
 
 ## Execution
 
@@ -1548,6 +1549,12 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-FOCUSED | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'saveCreateEnforcesAuthorizationAndReturnsExactSuccessResponse&#124;createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation' --log-junit tests/_output/auth-token-create-http-contract-verified.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/auth-token-create-http-contract-verified.xml | The exact authorization denials and successful ordinary-user contract passed. Both existing administrator creation and readback data sets also passed. 3 tests and 96 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container. |
 | RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/auth-token-create-http-contract-regression.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php` | passed | 0 | {'passed': 31, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/auth-token-create-http-contract-regression.xml | Both full AuthToken controller classes passed. PHPUnit reported one notice. 31 tests and 381 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container. |
 | RUN-AUTHTOKEN-SAVECREATE-HTTP-CONTRACT-LINT | `.ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper. |
+| sp-ui-smoke.GaQ1uN-20261206T215721Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.GaQ1uN-20261206T215721Z/run-summary.json | The first focused Chromium draft passed on its first attempt in /tmp/syspass-auth-create.DogaGm/repo. This predates the TypeScript correction and final fixture cleanup. The reporting-only subset used an isolated checkout with the edited specs and harness. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network. |
+| sp-ui-smoke.FckfUL-20261206T215848Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts,authTokenDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 5, 'failed': 5, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.FckfUL-20261206T215848Z/run-summary.json | The new creation case passed in /tmp/syspass-auth-create.pkP21H/repo. The first deletion case selected two rows because both fixtures used Account Search, and four later delete cases received HTTP 400 during duplicate fixture creation. The existing delete teardown lacked the required CSRF header. The next run verifies both fixture cleanup changes. The reporting-only subset used an isolated checkout with the edited specs and harness. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network. |
+| sp-ui-smoke.LMFSYA-20261206T220124Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts,authTokenDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 10, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.LMFSYA-20261206T220124Z/run-summary.json | The final creation case and all nine AuthToken delete cases passed on their first Chromium attempts in /tmp/syspass-auth-create.gxuxaP/repo. The creation case confirmed successful removal of the exact newly created synthetic row after independent readback. The reporting-only subset used an isolated checkout with the edited specs and harness. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network. |
+| RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-FIRST-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | failed | 2 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'checks'} | — | TypeScript rejected destructuring a NodeList because the project lacks DOM.Iterable. The spec now converts the collection with Array.from. |
+| RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript passed on the final specs and harness. |
+| RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-HARNESS-REGRESSION | `.ai-cli/bin/ai-run -- node --test tests/ui/src/sanitize.test.mjs tests/ui/src/playwright-config.test.mjs` | passed | 0 | {'passed': 16, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | All 16 focused harness checks passed, including failure screenshot masking and the reporting-only WRITE tier selection. |
 
 ## Blockers and limits
 

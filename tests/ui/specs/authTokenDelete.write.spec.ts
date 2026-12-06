@@ -62,6 +62,19 @@ async function createSyntheticToken(
   expect(createdJson.status).toBe('OK');
 }
 
+async function deleteSyntheticToken(
+  page: Page,
+  security: { sk: string; csrf: string },
+  id: string,
+): Promise<void> {
+  const deleted = await page.request.get('/index.php', {
+    headers: { 'X-CSRF': security.csrf },
+    params: { r: `authToken/delete/${id}`, sk: security.sk, isAjax: '1' },
+  });
+  expect(deleted.status()).toBe(200);
+  expect((await deleted.json()).status).toBe('OK');
+}
+
 for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'] as const).entries()) {
   test(`AuthToken delete reconciles the ${outcome} outcome`, async ({
     sessionPage: { page, context, session },
@@ -278,9 +291,7 @@ for (const [index, outcome] of (['OK', 'ERROR', 'WARNING', 'transport', 'cancel'
       page.off('request', onRequest);
       await page.unroute('**/index.php?**');
       if (createdId && security) {
-        await page.request.get(
-          `/index.php?r=authToken/delete/${createdId}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
-        );
+        await deleteSyntheticToken(page, security, createdId);
       }
       tracker.dispose();
     }
@@ -452,9 +463,7 @@ test(outcome === 'cancel' ? 'bulk AuthToken delete cancellation preserves select
     await page.unroute('**/index.php?**');
     if (security) {
       for (const id of createdIds) {
-        await page.request.get(
-          `/index.php?r=authToken/delete/${id}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
-        );
+        await deleteSyntheticToken(page, security, id);
       }
     }
     tracker.dispose();

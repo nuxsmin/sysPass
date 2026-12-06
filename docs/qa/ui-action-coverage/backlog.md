@@ -1075,19 +1075,6 @@ Reviewed WIRING/WRITE and other committed browser specs for authToken/saveCreate
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for authToken/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for authToken/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE
-- Traceability — REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AuthToken/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for authToken/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
@@ -1509,19 +1496,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for track/unlock in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for authToken/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE
-- Traceability — REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/AuthToken/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for authToken/saveEdit
 
