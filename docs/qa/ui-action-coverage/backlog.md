@@ -428,19 +428,6 @@ Assert the response contract and action-specific observable result. Explicit sec
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-NOTIFICATION-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for notification/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT
-- Traceability — REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for track/clear
 
 Resolve the exact missing evidence described for this scenario.

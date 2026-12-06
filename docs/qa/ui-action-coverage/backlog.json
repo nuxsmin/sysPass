@@ -1810,64 +1810,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-NOTIFICATION-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for notification/saveEdit",
-    "description": "Assert the response contract and action-specific observable result. Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-NOTIFICATION-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION",
-      "SCN-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
-      "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN",
-      "EV-TEST-NOTIFICATIONTEST-PHP-SAVEEDIT",
-      "EV-TEST-NOTIFICATIONTEST-PHP-SAVEEDIT-CURRENT",
-      "EV-TEST-NOTIFICATIONTEST-PHP-SAVEEDIT-RUN"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
-      "tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for track/clear",

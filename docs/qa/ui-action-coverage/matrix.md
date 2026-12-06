@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 603 | 1194 | 50.5% | 603 | 238 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 601 | 1194 | 50.3% | 603 | 238 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
+| All requirements | 605 | 1194 | 50.7% | 605 | 236 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 603 | 1194 | 50.5% | 605 | 236 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 385 | 681 | 56.5% | 385 | 105 | 0 | 160 | 31 | 0 | 37 | 61 | 0 |
+| module / administration | 387 | 681 | 56.8% | 387 | 103 | 0 | 160 | 31 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 475 | 687 | 69.1% | 475 | 70 | 2 | 106 | 34 | 0 | 0 | 54 | 0 |
+| priority / P1 | 477 | 687 | 69.4% | 477 | 68 | 2 | 106 | 34 | 0 | 0 | 54 | 0 |
 | priority / P2 | 56 | 221 | 25.3% | 56 | 56 | 0 | 61 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 230 | 423 | 54.4% | 230 | 19 | 2 | 115 | 57 | 0 | 62 | 31 | 0 |
@@ -56,12 +56,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 142 | 218 | 65.1% | 142 | 23 | 0 | 49 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 174 | 464 | 37.5% | 174 | 187 | 0 | 56 | 47 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 176 | 464 | 37.9% | 176 | 185 | 0 | 56 | 47 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 43 | 69 | 62.3% | 43 | 0 | 0 | 22 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 59 | 155 | 38.1% | 59 | 63 | 0 | 33 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 60 | 155 | 38.7% | 60 | 62 | 0 | 33 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,12 +88,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 147 | 343 | 42.9% | 147 | 111 | 2 | 76 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 148 | 343 | 43.1% | 148 | 110 | 2 | 76 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 63 | 155 | 40.6% | 63 | 89 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 64 | 155 | 41.3% | 64 | 88 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 51 | 152 | 33.6% | 51 | 35 | 0 | 20 | 46 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 83 | 178 | 46.6% | 83 | 16 | 2 | 70 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 79 | 177 | 44.6% | 79 | 3 | 0 | 45 | 50 | 0 | 31 | 10 | 0 |
@@ -256,7 +256,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-GET-NOTIFICATION-CREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-GET-NOTIFICATION-EDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-POST-NOTIFICATION-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-POST-NOTIFICATION-SAVEEDIT | partial | partial | partial | partial | partial | P1 | GAP-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK-BROWSER-WRITE |
+| UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-POST-NOTIFICATION-SAVEEDIT | covered | covered | partial | partial | partial | P1 | GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK-BROWSER-WRITE |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [row context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [selection context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-CHECK | administration | UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK · `#data-table-tblNotifications [data-onclick="notification/check"]` | ACT-GET-NOTIFICATION-CHECK | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB GAP-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB GAP-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE |
@@ -1473,6 +1473,8 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php tests/SP/Domain/Notification/UseCases/NotificationUseCasesTest.php` | passed | 0 | {'passed': 36, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The related notification controller, repository and use-case checks completed with 610 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable MariaDB 10.3 container. |
 | RUN-NOTIFICATION-SAVEEDIT-HTTP-REJECTION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The focused routed case passed with 154 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both PHPUnit runs. |
 | RUN-NOTIFICATION-SAVEEDIT-HTTP-REJECTION-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification` | passed | 0 | {'passed': 19, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The notification controller regression suite passed with 517 assertions. Verified removal of the disposable MariaDB 10.3 container. |
+| RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes&#124;createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState' tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Both focused cases passed with 220 assertions against disposable MariaDB 10.3, using PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both PHPUnit runs. |
+| RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification` | passed | 0 | {'passed': 19, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | All 19 notification controller tests passed with 534 assertions. Verified removal of the disposable MariaDB 10.3 container. |
 
 ## Blockers and limits
 

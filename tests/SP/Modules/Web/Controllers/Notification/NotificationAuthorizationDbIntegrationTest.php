@@ -135,6 +135,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 ['get', 'notification/create', []],
                 ['get', 'notification/edit/' . $seedId, []],
                 ['post', 'notification/saveCreate', $createParams],
+                ['post', 'notification/saveEdit/' . $seedId, $createParams],
             ] as [$method, $route, $post]) {
                 $jsonResponse = $this->dispatchSessionState(
                     $method,
@@ -930,12 +931,17 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $saveEditRoute = 'notification/saveEdit/' . $existingCheckedId;
 
         foreach ([
-            'non-admin' => [$nonAdmin, [], "You don't have permission to do this operation"],
-            'empty recipient' => [$admin, ['notification_user' => ''], 'A target  is needed'],
-            'invalid recipient' => [
-                $admin, ['notification_user' => '0', 'notification_sticky' => 'on'], 'Integrity constraint',
+            'non-admin' => [$nonAdmin, $validHeaders, [], 200, "You don't have permission to do this operation"],
+            'missing token' => [$admin, $ajaxHeaders, [], 500, 'Invalid request token'],
+            'invalid token' => [
+                $admin, $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'], [], 500, 'Invalid request token',
             ],
-        ] as $label => [$actor, $overrides, $message]) {
+            'empty recipient' => [$admin, $validHeaders, ['notification_user' => ''], 200, 'A target  is needed'],
+            'invalid recipient' => [
+                $admin, $validHeaders, ['notification_user' => '0', 'notification_sticky' => 'on'],
+                200, 'Integrity constraint',
+            ],
+        ] as $label => [$actor, $headers, $overrides, $code, $message]) {
             $rejected = $this->dispatchAsUser(
                 'post',
                 $saveEditRoute,
@@ -943,10 +949,10 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 $emptyProfile,
                 paramsPost: array_replace($editParams, $overrides),
                 configOverrides: $editConfig,
-                server: $validHeaders,
+                server: $headers,
                 sessionCsrf: $token
             );
-            self::assertSame(200, $rejected['code'], $label);
+            self::assertSame($code, $rejected['code'], $label);
             self::assertSame('application/json; charset=utf-8', $rejected['contentType'], $label);
             self::assertSame(
                 ['status' => 'ERROR', 'description' => $message, 'data' => null],
@@ -968,7 +974,12 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             server: $validHeaders,
             sessionCsrf: $token
         );
-        $this->assertJsonOk($editRes, 'Notification updated');
+        self::assertSame(200, $editRes['code']);
+        self::assertSame('application/json; charset=utf-8', $editRes['contentType']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Notification updated', 'data' => null],
+            $this->decodeJson($editRes['body'])
+        );
 
         $afterEdit = $readRows();
         self::assertCount(count($after), $afterEdit);

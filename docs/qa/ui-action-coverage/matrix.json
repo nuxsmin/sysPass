@@ -18582,7 +18582,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authenticated administrator with a valid request token receives HTTP 200, application/json; charset=utf-8, and the exact JSON body with status OK, description Notification updated and null data. Independent SQL verifies the updated notification and preserved unrelated row.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18602,7 +18602,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVEEDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete sessions with AJAX headers receive HTTP 200 with the exact session-error JSON body for POST notification/saveEdit/{id}, including status 10, Session not started or timed out, and empty data and messages arrays. The existing plain-request cases verify empty bodies. Submitting valid edit fields for an existing row as its non-admin owner with a valid token returns HTTP 200 with the ACL denial. An administrator with a missing or invalid token receives HTTP 500 and Invalid request token. The test checks the JSON content type, exact ERROR envelopes with null data, and unchanged Notification and EventLog rows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -37051,19 +37051,21 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONTEST-PHP-SAVEEDIT"
+        "TEST-NOTIFICATIONTEST-PHP-SAVEEDIT",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE"
       ],
       "evidence_ids": [
         "EV-TEST-NOTIFICATIONTEST-PHP-SAVEEDIT",
         "EV-TEST-NOTIFICATIONTEST-PHP-SAVEEDIT-RUN",
-        "EV-TEST-NOTIFICATIONTEST-PHP-SAVEEDIT-CURRENT"
+        "EV-TEST-NOTIFICATIONTEST-PHP-SAVEEDIT-CURRENT",
+        "EV-NOTIFICATION-SAVEEDIT-HTTP-SUCCESS",
+        "EV-NOTIFICATION-SAVEEDIT-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9"
     },
     {
       "id": "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -37092,18 +37094,22 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE"
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
-        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN",
+        "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SESSION",
+        "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SESSION-RUN",
+        "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-ROLE-TOKEN",
+        "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-ROLE-TOKEN-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9"
     },
     {
       "id": "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -58678,7 +58684,8 @@
         "REQ-ACT-GET-NOTIFICATION-EDIT-SUCCESS-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-EDIT-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUDIT-PHP-DB"
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUDIT-PHP-DB",
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -60298,7 +60305,8 @@
         "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-CREATE-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-NOTIFICATION-EDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-NOTIFICATION-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -139235,6 +139243,102 @@
       "run_id": "RUN-NOTIFICATION-SAVEEDIT-HTTP-REJECTION-REGRESSION",
       "detail": "The notification controller regression suite passed with 517 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SESSION",
+      "type": "source_inspection",
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 134
+      },
+      "run_id": null,
+      "detail": "Anonymous and incomplete sessions with AJAX headers receive HTTP 200 with the exact session-error JSON body for POST notification/saveEdit/{id}, including status 10, Session not started or timed out, and empty data and messages arrays. The existing plain-request cases verify empty bodies.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 134
+      },
+      "run_id": "RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "The routed case passed in the focused run of two tests with 220 assertions and in the notification controller regression run of 19 tests with 534 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-ROLE-TOKEN",
+      "type": "source_inspection",
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 933
+      },
+      "run_id": null,
+      "detail": "Submitting valid edit fields for an existing row as its non-admin owner with a valid token returns HTTP 200 with the ACL denial. An administrator with a missing or invalid token receives HTTP 500 and Invalid request token. The test checks the JSON content type, exact ERROR envelopes with null data, and unchanged Notification and EventLog rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-ROLE-TOKEN-RUN",
+      "type": "local_test_execution",
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 933
+      },
+      "run_id": "RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "The routed case passed in the focused run of two tests with 220 assertions and in the notification controller regression run of 19 tests with 534 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 967
+      },
+      "run_id": null,
+      "detail": "An authenticated administrator with a valid request token receives HTTP 200, application/json; charset=utf-8, and the exact JSON body with status OK, description Notification updated and null data. Independent SQL verifies the updated notification and preserved unrelated row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 967
+      },
+      "run_id": "RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "The routed case passed in the focused run of two tests with 220 assertions and in the notification controller regression run of 19 tests with 534 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -140757,26 +140861,6 @@
       "description": "GET notification/create takes no action parameters. An authorized request renders a new notification and its recipient options without a route-specific validation or business rejection. Form validation, including a missing target, runs on POST notification/saveCreate. Failures while fetching recipient options or rendering reach shared Web exception handling. To cover this GET requirement, define a route-specific non-authorization failure condition and its expected HTTP status and JSON envelope.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP",
@@ -154767,6 +154851,36 @@
       "artifact": null,
       "commit": "e79653f7079e68aae8ca38bab2d252c8879e1e7a",
       "notes": "The notification controller regression suite passed with 517 assertions. Verified removal of the disposable MariaDB 10.3 container."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes|createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState' tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "notes": "Both focused cases passed with 220 assertions against disposable MariaDB 10.3, using PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both PHPUnit runs."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "e3a415c08d79356f35921ad0b7041ab606a05fb9",
+      "notes": "All 19 notification controller tests passed with 534 assertions. Verified removal of the disposable MariaDB 10.3 container."
     }
   ],
   "unmapped_routes": [
