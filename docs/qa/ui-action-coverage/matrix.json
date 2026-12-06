@@ -17914,7 +17914,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "No non-authorization rejection behavior is defined for a missing or unsupported type on the form-opening GET."
     },
     {
       "id": "SCN-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION",
@@ -35747,7 +35747,10 @@
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP-5",
+        "EV-ITEMPRESET-CREATE-GET-REJECTION-AUDIT-CONTROLLER",
+        "EV-ITEMPRESET-CREATE-GET-REJECTION-AUDIT-VIEW",
+        "EV-ITEMPRESET-CREATE-GET-REJECTION-AUDIT-SAVE-VALIDATION"
       ],
       "gap_ids": [
         "GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP"
@@ -136795,6 +136798,54 @@
       "run_id": "RUN-ITEMPRESET-CREATE-HTTP-AUTHORIZATION-SUCCESS",
       "detail": "Four session cases covering all four preset types passed in the focused Web boundary run and in the related regression run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-CREATE-GET-REJECTION-AUDIT-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "2806ae908805ffaced5ec2d6d25b58b73242dc82",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/ItemPreset/CreateController.php",
+        "line": 42
+      },
+      "detail": "The action accepts a nullable type, checks ITEMPRESET_CREATE, passes the type into form rendering, and returns ActionResponse::ok. It has no type-related error branch.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-CREATE-GET-REJECTION-AUDIT-VIEW",
+      "type": "source_inspection",
+      "commit": "2806ae908805ffaced5ec2d6d25b58b73242dc82",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/ItemPreset/ItemPresetViewBase.php",
+        "line": 83
+      },
+      "detail": "The item preset model accepts a nullable string type. The view switch selects a specialized template for the four supported types and has no default rejection. The shared form includes the type-specific template only when it is set.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-CREATE-GET-REJECTION-AUDIT-SAVE-VALIDATION",
+      "type": "source_inspection",
+      "commit": "2806ae908805ffaced5ec2d6d25b58b73242dc82",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Forms/ItemsPresetForm.php",
+        "line": 106
+      },
+      "detail": "The Value type not set or incorrect validation applies to the submitted save form. It is not executed by the form-opening GET. Reviewed editor fixtures and the shared HTTP boundary cases exercise supported types and authorization denials.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -138304,7 +138355,7 @@
         "REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "description": "GET itemPreset/create accepts an optional type. The view selects a type-specific template only for the four supported types. A missing or unsupported type skips that selection, and the authorized controller still follows its JSON OK form-rendering path. The invalid-type validation belongs to POST itemPreset/saveCreate. Establish whether the GET should render a generic form or reject these inputs, with an explicit status and response envelope if rejection is intended.",
       "blocking_ids": [],
       "security": false
     },
@@ -151873,6 +151924,21 @@
       "artifact": null,
       "commit": "d0e10955c403941e4a4153092b8e40d2165f21aa",
       "notes": "The two related HTTP integration classes passed with 808 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-ITEMPRESET-CREATE-GET-REJECTION-AUDIT-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter itemPresetCreateRequiresCompleteSessionAndPresetPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "2806ae908805ffaced5ec2d6d25b58b73242dc82",
+      "notes": "The existing four HTTP session cases covering the four supported types passed with 72 assertions on PHP 8.3.12 and PHPUnit 12.5.43. These regression cases exercise the supported-type response and authorization; missing and unsupported types were assessed by source inspection only."
     }
   ],
   "unmapped_routes": [
