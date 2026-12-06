@@ -737,6 +737,22 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $editXpath->query($formPath . "//input[@name='notification_checkout'][@type='checkbox'][@checked]")->length
         );
 
+        $missingId = 999999;
+        $missingEditForm = $this->dispatchAsUser(
+            'get',
+            'notification/edit/' . $missingId,
+            $admin,
+            $emptyProfile,
+            server: $validHeaders,
+            sessionCsrf: $token
+        );
+        self::assertSame(500, $missingEditForm['code']);
+        self::assertSame('application/json; charset=utf-8', $missingEditForm['contentType']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Notification not found', 'data' => null],
+            $this->decodeJson($missingEditForm['body'])
+        );
+
         $createForm = $this->dispatchAsUser(
             'get',
             'notification/create',
@@ -925,7 +941,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         // 6. Editing non-existent ID returns OK "Notification updated" with 0 affected rows
         $editMissingRes = $this->dispatchAsUser(
             'post',
-            'notification/saveEdit/999999',
+            'notification/saveEdit/' . $missingId,
             $admin,
             $emptyProfile,
             [],

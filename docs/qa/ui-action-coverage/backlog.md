@@ -2025,19 +2025,6 @@ GET notification/create takes no action parameters. An authorized request render
 - Blockers — —
 - Acceptance — GET notification/create takes no action parameters. An authorized request renders a new notification and its recipient options without a route-specific validation or business rejection. Form validation, including a missing target, runs on POST notification/saveCreate. Failures while fetching recipient options or rendering reach shared Web exception handling. To cover this GET requirement, define a route-specific non-authorization failure condition and its expected HTTP status and JSON envelope. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/edit
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT
-- Traceability — REQ-ACT-GET-NOTIFICATION-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-EDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for tag/edit
 
 Resolve the exact missing evidence described for this scenario.
