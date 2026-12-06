@@ -2221,67 +2221,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-ITEMPRESET-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for itemPreset/saveCreate",
-    "description": "Assert the response contract and action-specific observable result. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMPRESET-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ITEMPRESET-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ITEMPRESET-SAVECREATE-AUTHORIZATION",
-      "SCN-ACT-POST-ITEMPRESET-SAVECREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-ITEMPRESET-SAVECREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ITEMPRESET-SAVECREATE-SUCCESS-PHP-HTTP",
-      "GAP-ACT-POST-ITEMPRESET-SAVECREATE-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC",
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-UNPRIVILEGEDUSERISDENIEDMETADATAROUTESUNDERREALACLWHILECUSTOMFIELDVIEWPASSIGNORESADMINACC-RUN",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDCREATEPERSISTSDATAANDHASH-CURRENT",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONCREATEPERSISTSDATAANDHASH-CURRENT",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVECREATEISDENIEDWITHOUTPRESETCREATEACCESSANDDOESNOTMUTATEDATA",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVECREATEISDENIEDWITHOUTPRESETCREATEACCESSANDDOESNOTMUTATEDATA-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/ItemPreset/SaveCreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Runs each listed POST through the real ACL for a blank profile and asserts the application ERROR and denial description. Physical preservation is outside the assertion. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-ITEMPRESET-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for itemPreset/saveEdit",

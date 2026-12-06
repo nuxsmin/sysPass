@@ -58,6 +58,9 @@ use SP\Domain\CustomField\Ports\CustomFieldDefinitionRepository;
 use SP\Domain\CustomField\Ports\CustomFieldDefinitionService;
 use SP\Domain\CustomField\Ports\CustomFieldTypeService;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\ItemPreset\Models\ItemPreset;
+use SP\Domain\ItemPreset\Models\Password;
+use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\Notification\Ports\NotificationService;
 use SP\Domain\Tag\Models\Tag;
@@ -89,6 +92,7 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
     private const CATEGORY_WRITE_CSRF = 'v2.synthetic-category-write-token';
     private const TAG_WRITE_CSRF = 'v2.synthetic-tag-write-token';
     private const CUSTOM_FIELD_WRITE_CSRF = 'v2.synthetic-custom-field-write-token';
+    private const ITEM_PRESET_WRITE_CSRF = 'v2.synthetic-item-preset-write-token';
 
     private bool $sessionLoggedIn = true;
     private bool $sessionAuthCompleted = true;
@@ -953,6 +957,69 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertSame($expectedCode, $response['code']);
         self::assertSame(
             $expectedError ?? ['status' => 'OK', 'description' => 'Field added', 'data' => null],
+            json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        if ($expectedError === null) {
+            self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        }
+    }
+
+    #[Test]
+    #[DataProvider('metadataWriteAuthorizationCases')]
+    public function itemPresetSaveCreateRequiresCompleteSessionPermissionAndToken(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageItemPresets,
+        ?array $expectedError,
+        ?string $token = self::ITEM_PRESET_WRITE_CSRF,
+        int $expectedCode = 200
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmItemsPreset($manageItemPresets);
+
+        $presetService = $this->createMock(ItemPresetService::class);
+        if ($expectedError === null) {
+            $presetService->expects(self::once())->method('create')->willReturnCallback(
+                static function (ItemPreset $preset): int {
+                    self::assertNull($preset->getId());
+                    self::assertSame(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, $preset->getType());
+                    self::assertSame(2, $preset->getUserId());
+                    self::assertSame(5, $preset->getPriority());
+                    $password = $preset->hydrate(Password::class);
+                    self::assertInstanceOf(Password::class, $password);
+                    self::assertSame(16, $password->getLength());
+                    self::assertTrue($password->isUseNumbers());
+
+                    return 42;
+                }
+            );
+        } else {
+            $presetService->expects(self::never())->method('create');
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $response = $this->dispatchWeb(
+            'post',
+            'itemPreset/saveCreate',
+            [
+                'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD,
+                'user_id' => '2',
+                'priority' => '5',
+                'length' => '16',
+                'use_numbers_enabled' => '1',
+            ],
+            [ItemPresetService::class => $presetService],
+            $server,
+            self::ITEM_PRESET_WRITE_CSRF
+        );
+
+        self::assertSame($expectedCode, $response['code']);
+        self::assertSame(
+            $expectedError ?? ['status' => 'OK', 'description' => 'Value created', 'data' => null],
             json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
         );
         if ($expectedError === null) {
