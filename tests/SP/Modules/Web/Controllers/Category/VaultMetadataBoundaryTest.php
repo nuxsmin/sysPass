@@ -1521,4 +1521,68 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
         );
     }
+
+    #[Test]
+    #[DataProvider('metadataWriteAuthorizationCases')]
+    public function itemPresetSaveEditRequiresCompleteSessionPermissionAndToken(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageItemPresets,
+        ?array $expectedError,
+        ?string $token = self::ITEM_PRESET_WRITE_CSRF,
+        int $expectedCode = 200
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmItemsPreset($manageItemPresets);
+
+        $id = 42;
+        $presetService = $this->createMock(ItemPresetService::class);
+        if ($expectedError === null) {
+            $presetService->expects(self::once())->method('update')->willReturnCallback(
+                static function (ItemPreset $preset) use ($id): int {
+                    self::assertSame($id, $preset->getId());
+                    self::assertSame(ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD, $preset->getType());
+                    self::assertSame(2, $preset->getUserId());
+                    self::assertSame(5, $preset->getPriority());
+                    $password = $preset->hydrate(Password::class);
+                    self::assertInstanceOf(Password::class, $password);
+                    self::assertSame(16, $password->getLength());
+                    self::assertTrue($password->isUseNumbers());
+
+                    return 1;
+                }
+            );
+        } else {
+            $presetService->expects(self::never())->method('update');
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $response = $this->dispatchWeb(
+            'post',
+            'itemPreset/saveEdit/' . $id,
+            [
+                'type' => ItemPresetInterface::ITEM_TYPE_ACCOUNT_PASSWORD,
+                'user_id' => '2',
+                'priority' => '5',
+                'length' => '16',
+                'use_numbers_enabled' => '1',
+            ],
+            [ItemPresetService::class => $presetService],
+            $server,
+            self::ITEM_PRESET_WRITE_CSRF
+        );
+
+        self::assertSame($expectedCode, $response['code']);
+        self::assertSame(
+            $expectedError ?? ['status' => 'OK', 'description' => 'Value updated', 'data' => null],
+            json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        if ($expectedError === null) {
+            self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        }
+    }
 }

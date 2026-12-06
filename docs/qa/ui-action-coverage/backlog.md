@@ -480,19 +480,6 @@ Assert the response contract and action-specific observable result. Explicit sec
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Explicit securityRoutesProvider cases at line 84 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-ITEMPRESET-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for itemPreset/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT
-- Traceability — REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ItemPreset/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-NOTIFICATION-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for notification/saveCreate
 
 Resolve the exact missing evidence described for this scenario.

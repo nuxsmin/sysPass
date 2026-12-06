@@ -2028,64 +2028,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-ITEMPRESET-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for itemPreset/saveEdit",
-    "description": "Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMPRESET-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ITEMPRESET-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION",
-      "SCN-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH-CURRENT",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH-CURRENT",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA",
-      "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/ItemPreset/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Assert required session, ACL and resource constraints at the request boundary.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-NOTIFICATION-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, rejection, success for notification/saveCreate",

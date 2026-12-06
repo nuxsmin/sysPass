@@ -18066,7 +18066,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized POST itemPreset/saveEdit/{id} returns HTTP 200 and application/json; charset=utf-8 with exactly status OK, description Value updated and data null. The update receives the URL preset ID, submitted type, user scope, priority and hydrated password length and number option.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18086,7 +18086,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVEEDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete sessions return HTTP 200 with the full session-required JSON envelope. A complete non-admin session without preset-management permission returns HTTP 200 with the exact ACL denial. Missing and invalid CSRF tokens return HTTP 500 and the exact Invalid request token envelope. No rejected case calls the update service. A complete non-admin manager session with a valid token calls update exactly once.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -36039,21 +36039,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
-        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH"
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH",
+        "TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH",
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PASSWORDEDITPERSISTSDATAANDHASH-CURRENT",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-PERMISSIONEDITPERSISTSDATAANDHASH-CURRENT",
+        "EV-ITEMPRESET-SAVEEDIT-HTTP-SUCCESS",
+        "EV-ITEMPRESET-SAVEEDIT-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -36084,18 +36086,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA"
+        "TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA",
+        "TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA",
-        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA-CURRENT"
+        "EV-TEST-ITEMPRESETDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTPRESETEDITACCESSANDDOESNOTMUTATEDATA-CURRENT",
+        "EV-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION",
+        "EV-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef"
     },
     {
       "id": "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -65656,6 +65660,24 @@
       "selection": "PHPUnit Web integration",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-EDIT-REJECTION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1527
+      },
+      "case": "itemPresetSaveEditRequiresCompleteSessionPermissionAndToken",
+      "layer": "php_http",
+      "assertions": "Anonymous and incomplete sessions return HTTP 200 with the full session-required JSON envelope. A complete non-admin session without preset-management permission returns HTTP 200 with the exact ACL denial. Missing and invalid CSRF tokens return HTTP 500 and the exact Invalid request token envelope. No rejected case calls the update service. A complete non-admin manager session with a valid token calls update exactly once. An authorized POST itemPreset/saveEdit/{id} returns HTTP 200 and application/json; charset=utf-8 with exactly status OK, description Value updated and data null. The update receives the URL preset ID, submitted type, user scope, priority and hydrated password length and number option.",
+      "mocking": "Synthetic sessions, profiles and CSRF tokens, with real Web bootstrap and ACL and an ItemPresetService mock for the update boundary.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit Web integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -137588,6 +137610,70 @@
       "run_id": "RUN-ITEMPRESET-SAVEEDIT-HTTP-REJECTION",
       "assertion_status": null,
       "detail": "The focused duplicate edit case passed with 36 assertions. The same case passed in the full DB integration class run."
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef",
+      "test_id": "TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1527
+      },
+      "run_id": null,
+      "detail": "The cited DB case injects an ACL denial and checks the stored password length. The new cases exercise the real session, ACL and CSRF gates. Anonymous and incomplete sessions return HTTP 200 with the full session-required JSON envelope. A complete non-admin session without preset-management permission returns HTTP 200 with the exact ACL denial. Missing and invalid CSRF tokens return HTTP 500 and the exact Invalid request token envelope. No rejected case calls the update service. A complete non-admin manager session with a valid token calls update exactly once.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef",
+      "test_id": "TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1527
+      },
+      "run_id": "RUN-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "All six cases passed in the focused HTTP boundary run and in the related HTTP regression run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef",
+      "test_id": "TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1527
+      },
+      "run_id": null,
+      "detail": "The cited DB cases check the success status and description and independently verify the stored edits. The new case verifies the HTTP status, content type, full JSON and update arguments. An authorized POST itemPreset/saveEdit/{id} returns HTTP 200 and application/json; charset=utf-8 with exactly status OK, description Value updated and data null. The update receives the URL preset ID, submitted type, user scope, priority and hydrated password length and number option.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SAVEEDIT-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef",
+      "test_id": "TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1527
+      },
+      "run_id": "RUN-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "All six cases passed in the focused HTTP boundary run and in the related HTTP regression run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -139100,26 +139186,6 @@
       "description": "GET itemPreset/create accepts an optional type. The view selects a type-specific template only for the four supported types. A missing or unsupported type skips that selection, and the authorized controller still follows its JSON OK form-rendering path. The invalid-type validation belongs to POST itemPreset/saveCreate. Establish whether the GET should render a generic form or reject these inputs, with an explicit status and response envelope if rejection is intended.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP",
@@ -152787,6 +152853,36 @@
       "artifact": null,
       "commit": "8c5c5d502a92e9cafd06c10f97d751faf1928db5",
       "notes": "The complete DB integration class finished with 206 assertions, four PHPUnit notices, and no failures or skips. The same disposable MariaDB instance was removed after both runs."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter itemPresetSaveEditRequiresCompleteSessionPermissionAndToken tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef",
+      "notes": "Six cases passed with 26 assertions. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 135,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fc51322bc5c27db995f5f9f646656a7c7cedaaef",
+      "notes": "Both HTTP integration classes passed with 863 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
     }
   ],
   "unmapped_routes": [
