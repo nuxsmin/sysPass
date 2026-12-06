@@ -17772,7 +17772,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-AUTHTOKEN-EDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "For authorized requests the route returns HTTP 200 with application/json; charset=utf-8 and exactly status OK, an empty description, and data containing only the rendered HTML. The edit form identifies the requested token in its POST route and prefills the stored recipient, action and expiry state without exposing either fixture bearer.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17792,7 +17792,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-AUTHTOKEN-EDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous, incomplete and expired AJAX sessions receive HTTP 200 and the exact timeout envelope. Anonymous and incomplete non-AJAX sessions redirect to login with HTTP 302. A completed session without API token management permission receives HTTP 200 with a permission-error envelope. A permitted non-admin is denied access to another owner’s token with HTTP 403 and the exact permission error and administrator hint. Missing or invalid AJAX CSRF receives HTTP 500 and the invalid-token envelope. A permitted owner and an application administrator can open the form for their authorized resources. A non-AJAX owner GET also succeeds without a CSRF header.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -35381,18 +35381,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENTEST-PHP-EDIT"
+        "TEST-AUTHTOKENTEST-PHP-EDIT",
+        "TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-EDIT",
-        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-EDIT-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-EDIT-RUN",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-SUCCESS",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "47c58ff29b87b15d9731a996cf37caa24c985c88"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP",
@@ -35418,18 +35420,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
+        "TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT"
+        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "47c58ff29b87b15d9731a996cf37caa24c985c88"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -66409,6 +66413,24 @@
       "requirement_ids": [
         "REQ-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1141
+      },
+      "case": "editGetEnforcesAuthorizationAndReturnsExactEditForm",
+      "layer": "php_http",
+      "assertions": "Anonymous, incomplete and expired AJAX sessions receive HTTP 200 and the exact timeout envelope. Anonymous and incomplete non-AJAX sessions redirect to login with HTTP 302. A completed session without API token management permission receives HTTP 200 with a permission-error envelope. A permitted non-admin is denied access to another owner’s token with HTTP 403 and the exact permission error and administrator hint. Missing or invalid AJAX CSRF receives HTTP 500 and the invalid-token envelope. A permitted owner and an application administrator can open the form for their authorized resources. A non-AJAX owner GET also succeeds without a CSRF header. For authorized requests the route returns HTTP 200 with application/json; charset=utf-8 and exactly status OK, an empty description, and data containing only the rendered HTML. The edit form identifies the requested token in its POST route and prefills the stored recipient, action and expiry state without exposing either fixture bearer.",
+      "mocking": "Synthetic session and master-key fixture with real Web routing, ACL, CSRF, HTTP response and MariaDB-backed authorization records.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -142622,6 +142644,78 @@
       },
       "detail": "The browser case intercepts the initial GET and supplies a synthetic HTTP 200 ERROR to exercise feedback and a closed dialog. It does not observe an application rejection. The live retry supplies successful routing and rendering evidence.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88",
+      "test_id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1182
+      },
+      "run_id": null,
+      "detail": "The cited cross-owner case already checks HTTP 403. The new case dispatches a real ID-scoped GET with synthetic session contexts and real Web routing, ACL, CSRF, and MariaDB ownership. It adds exact denial envelopes across session, ACL, ownership and CSRF cases, plain login redirects and positive owner and administrator requests.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88",
+      "test_id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1182
+      },
+      "run_id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-FOCUSED",
+      "detail": "The exact route case passed with 81 assertions in the focused disposable MariaDB run and again in the 33-case AuthToken controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "editGetEnforcesAuthorizationAndReturnsExactEditForm"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88",
+      "test_id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1207
+      },
+      "run_id": null,
+      "detail": "The cited AuthTokenTest::edit dispatches through Web Bootstrap with a substituted lookup and counts input fields and OK status. The new case checks the full envelope and an ID-specific frmTokens binding to appMgmt/save and authToken/saveEdit/{id}, required enabled selectors with the stored selections, blank password, date and initial expiry values for dated and never-expiring tokens, admin-only checked no-expiry, unchecked refresh, the hidden isAjax field and an enabled submit. Both synthetic bearers are absent from each response.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88",
+      "test_id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-AUTHORIZATION-AND-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1207
+      },
+      "run_id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-FOCUSED",
+      "detail": "The exact route case passed with 81 assertions in the focused disposable MariaDB run and again in the 33-case AuthToken controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "editGetEnforcesAuthorizationAndReturnsExactEditForm"
+      ]
     }
   ],
   "gaps": [
@@ -143946,16 +144040,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to authToken/edit through the in-process bootstrap. outputCheckerEdit at line 658 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
@@ -143964,16 +144048,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -159118,6 +159192,69 @@
       "notes": "The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "5f79cc8a878797d018c02cef307de2a87dfb3d02"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-FIRST-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter editGetEnforcesAuthorizationAndReturnsExactEditForm --log-junit tests/_output/auth-token-edit-get-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The authorization responses passed. The administrator success case failed on a checkbox XPath scoped to the selected node. The test selector was corrected to query the checked checkbox directly from the form. 1 test(s) and 59 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-edit-get-focused.xml",
+      "artifact_sha256": "d62d97ab278c360a8263d9f9fad7185e15156477492405858c046b0a0dd99de4",
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter editGetEnforcesAuthorizationAndReturnsExactEditForm --log-junit tests/_output/auth-token-edit-get-verified.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All session, ACL, ownership, CSRF and exact success-response assertions passed on the corrected selector. 1 test(s) and 81 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-edit-get-verified.xml",
+      "artifact_sha256": "c1c3986d48074a879fce259d6372bbee6067e21e9cfc79ff938ac17fd0ed5b19",
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --log-junit tests/_output/auth-token-edit-get-regression.xml tests/SP/Modules/Web/Controllers/AuthToken",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 33,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The full AuthToken controller directory passed, including the previous edit form field-count and cross-owner tests. PHPUnit reported one existing mock-without-expectations notice in AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied. 33 test(s) and 529 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-edit-get-regression.xml",
+      "artifact_sha256": "22073fab5826847e24123ef0000e7a9d5d4cad4b19c3291251585633de1e148e",
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper.",
+      "artifact": null,
+      "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88"
     }
   ],
   "unmapped_routes": [

@@ -207,19 +207,6 @@ No adequate applicable authorization assertion was identified for the exact POST
 
 ## P1 / security_review / php_http / administration
 
-### TASK-ACT-GET-AUTHTOKEN-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to authToken/edit through the in-process bootstrap. outputCheckerEdit at line 658 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT
-- Traceability — REQ-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to authToken/edit through the in-process bootstrap. outputCheckerEdit at line 658 uses assertCount, assertEquals on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for client/edit
 
 Resolve the exact missing evidence described for this scenario.

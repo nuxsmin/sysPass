@@ -1137,6 +1137,142 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         }
     }
 
+    #[Test]
+    public function editGetEnforcesAuthorizationAndReturnsExactEditForm(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $actor = $this->seedUser($pdo, 'synthetic_edit_form_actor', false);
+        $other = $this->seedUser($pdo, 'synthetic_edit_form_other', false);
+        $admin = $this->seedUser($pdo, 'synthetic_edit_form_admin', true);
+        $ownBearer = bin2hex(random_bytes(32));
+        $otherBearer = bin2hex(random_bytes(32));
+        $expiry = strtotime('2035-09-17 12:00:00 UTC');
+        $ownId = $this->insertAuthTokenRow(
+            $pdo, $actor->id, $ownBearer, AclActionsInterface::ACCOUNT_SEARCH, $actor->id, expireDate: $expiry
+        );
+        $otherId = $this->insertAuthTokenRow($pdo, $other->id, $otherBearer, AclActionsInterface::TAG_SEARCH, $other->id);
+
+        $csrf = 'v2.' . bin2hex(random_bytes(32));
+        $profile = (new ProfileData())->setMgmApiTokens(true);
+        $manager = $this->buildSessionContext($actor, $profile, csrf: $csrf);
+        $incomplete = $this->buildSessionContext($actor, $profile, authCompleted: false, csrf: $csrf);
+        $expired = $this->buildExpiredSessionContext($actor, $profile);
+        $withoutPermission = $this->buildSessionContext($actor, csrf: $csrf);
+        $administrator = $this->buildSessionContext($admin, csrf: $csrf);
+        $anonymous = self::createStub(SessionContext::class);
+        $anonymous->method('getUserData')->willReturn(new UserDto());
+
+        $overrides = [
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+            MasterKeyStore::class => $this->buildMasterKeyStore(),
+        ];
+        $ajax = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $validHeaders = $ajax + ['HTTP_X_CSRF' => $csrf];
+        $timeout = ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []];
+        $denied = ['status' => 'ERROR', 'description' => "You don't have permission to do this operation", 'data' => null];
+        $ownershipDenied = [
+            'status' => 'ERROR',
+            'description' => "You don't have permission to do this operation",
+            'data' => 'Please contact to the administrator',
+        ];
+        $invalidCsrf = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
+        $route = 'authToken/edit/';
+
+        foreach ([
+            'anonymous' => [$ownId, $anonymous, $validHeaders, 200, $timeout],
+            'incomplete authentication' => [$ownId, $incomplete, $validHeaders, 200, $timeout],
+            'expired session' => [$ownId, $expired, $validHeaders, 200, $timeout],
+            'missing management permission' => [$ownId, $withoutPermission, $validHeaders, 200, $denied],
+            'other owner' => [$otherId, $manager, $validHeaders, 403, $ownershipDenied],
+            'missing CSRF' => [$ownId, $manager, $ajax, 500, $invalidCsrf],
+            'invalid CSRF' => [$ownId, $manager, $ajax + ['HTTP_X_CSRF' => 'v2.synthetic-invalid'], 500, $invalidCsrf],
+        ] as $case => [$id, $context, $headers, $code, $expected]) {
+            $result = $this->dispatch('get', $route . $id, [], [], $overrides + [Context::class => $context], $headers);
+            self::assertSame($code, $result['code'], $case);
+            self::assertTrue($expected === json_decode($result['body'], true), "Unexpected denial response for $case");
+        }
+
+        foreach ([$anonymous, $incomplete] as $context) {
+            $response = new Response();
+            $result = $this->dispatch(
+                'get', $route . $ownId, [], [], $overrides + [Context::class => $context, Response::class => $response]
+            );
+            self::assertSame(302, $result['code']);
+            parse_str((string)parse_url((string)$response->headers()->get('Location'), PHP_URL_QUERY), $query);
+            self::assertSame('login', $query['r'] ?? null);
+            self::assertFalse(str_contains($result['body'], 'frmTokens'));
+        }
+
+        foreach ([
+            'manager editing own token' => [
+                $manager, $validHeaders, $ownId, $actor->id, AclActionsInterface::ACCOUNT_SEARCH, '2035-09-17',
+            ],
+            'administrator editing another user token' => [
+                $administrator, $validHeaders, $otherId, $other->id, AclActionsInterface::TAG_SEARCH, '',
+            ],
+            'manager without AJAX header' => [
+                $manager, ['HTTP_ACCEPT' => 'application/json'],
+                $ownId, $actor->id, AclActionsInterface::ACCOUNT_SEARCH, '2035-09-17',
+            ],
+        ] as $case => [$context, $headers, $id, $userId, $actionId, $date]) {
+            $response = new Response();
+            $result = $this->dispatch(
+                'get', $route . $id, [], [], $overrides + [Context::class => $context, Response::class => $response], $headers
+            );
+            self::assertSame(200, $result['code'], $case);
+            self::assertSame('application/json; charset=utf-8', $response->headers()->get('Content-Type'), $case);
+            self::assertFalse(str_contains($result['body'], $ownBearer) || str_contains($result['body'], $otherBearer), $case);
+            $json = $this->decodeJson($result['body']);
+            $html = $json['data']['html'] ?? null;
+            self::assertIsString($html, $case);
+            self::assertTrue(
+                ['status' => 'OK', 'description' => '', 'data' => ['html' => $html]] === $json,
+                "Unexpected edit form envelope for $case"
+            );
+
+            $popup = (new Crawler($html))->filterXPath('//div[@id="box-popup"]');
+            self::assertCount(1, $popup, $case);
+            $form = $popup->filterXPath(
+                './/form[@id="frmTokens" and @method="post" and @data-onsubmit="appMgmt/save"'
+                . ' and @data-action-route="authToken/saveEdit/' . $id . '"]'
+            );
+            self::assertCount(1, $form, $case);
+            foreach (['users' => $userId, 'actions' => $actionId] as $name => $value) {
+                $selected = $form->filterXPath(
+                    './/select[@name="' . $name . '" and @required and not(@disabled)]/option[@selected]'
+                );
+                self::assertCount(1, $selected, $case);
+                self::assertSame((string)$value, $selected->attr('value'), $case);
+            }
+
+            $initialDate = $date === '' ? 'never' : $date;
+            self::assertCount(1, $form->filterXPath('.//input[@name="pass" and @type="password" and not(@value)]'), $case);
+            self::assertCount(1, $form->filterXPath(
+                './/input[@name="expire_date" and @type="date" and @value="' . $date . '"]'
+            ), $case);
+            self::assertCount(1, $form->filterXPath(
+                './/input[@name="expire_date_initial" and @type="hidden" and @value="' . $initialDate . '"]'
+            ), $case);
+            self::assertCount(1, $form->filterXPath('.//input[@name="refreshtoken" and @type="checkbox" and not(@checked)]'), $case);
+            self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'), $case);
+            self::assertCount(
+                $context->getUserData()->isAdminApp ? 1 : 0,
+                $form->filterXPath('.//input[@name="no_expiry"]'),
+                $case
+            );
+            self::assertCount(
+                $date === '' ? 1 : 0,
+                $form->filterXPath('.//input[@name="no_expiry" and @type="checkbox" and @checked]'),
+                $case
+            );
+            self::assertCount(
+                1, $popup->filterXPath('.//button[@form="frmTokens" and not(@disabled) and (not(@type) or @type="submit")]'),
+                $case
+            );
+        }
+    }
+
     private function seedUser(PDO $pdo, string $login, bool $isAdminApp): UserDto
     {
         $stmt = $pdo->prepare(
