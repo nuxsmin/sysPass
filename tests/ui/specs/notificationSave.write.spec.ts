@@ -720,3 +720,96 @@ test('notification edit GET shows an error and stays closed when the row is gone
     tracker.dispose();
   }
 });
+
+test('notification edit shows the live missing-recipient rejection and preserves the draft', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = shortId();
+  const original = {
+    type: 'Notice',
+    component: `Original component ${suffix}`,
+    description: `Original description ${suffix}`,
+    checked: true,
+  };
+  const draft = {
+    notification_type: 'Warning',
+    notification_component: `Rejected component ${suffix}`,
+    notification_description: `Rejected description ${suffix}`,
+  };
+  let security: SecurityTokens | null = null;
+  let createdId: string | null = null;
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+    security = await getSecurityTokens(page);
+    await createSyntheticNotification(page, security, original);
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+
+    const row = page.locator('#data-table-tblNotifications tr[data-item-id]')
+      .filter({ hasText: original.description });
+    const edit = row.locator('[data-onclick="notification/show"][data-action-route="notification/edit"]');
+    await expect(edit).toBeVisible();
+    const id = (await row.getAttribute('data-item-id')) ?? '';
+    expect(id).toMatch(/^[1-9]\d*$/);
+    createdId = id;
+    await edit.click();
+
+    const route = `notification/saveEdit/${id}`;
+    const form = page.locator('#box-popup #frmNotices');
+    const save = page.locator('#box-popup button[form="frmNotices"]');
+    const recipient = form.locator('#notification_user');
+    const recipientControl = form.locator('#notification_user + .selectize-control');
+    await expect(form).toHaveAttribute('data-onsubmit', 'notification/save');
+    await expect(form).toHaveAttribute('data-route', route);
+    await expect(recipient).toHaveValue(String(FIXTURE.ids.users.admin));
+    for (const [field, value] of Object.entries(draft)) {
+      await form.locator(`[name="${field}"]`).fill(value);
+    }
+    await recipientControl.locator('.selectize-input').click();
+    await recipientControl.locator('.selectize-dropdown-header').click();
+    await expect(recipient).toHaveValue('');
+    await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+
+    const attemptedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'POST' && new URL(response.url()).searchParams.get('r') === route,
+      ),
+      save.click(),
+    ]);
+    const params = new URLSearchParams(rejected.request().postData() ?? '');
+    for (const [field, value] of Object.entries(draft)) {
+      expect(params.get(field)).toBe(value);
+    }
+    expect(params.get('notification_user') ?? '').toBe('');
+    const error = { status: 'ERROR', description: 'A target  is needed', data: null };
+    expect(rejected.status()).toBe(200);
+    expect(await rejected.json()).toEqual(error);
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+
+    await tracker.waitForQuiet(attemptedAt);
+    expect(tracker.actionCount('notification/saveEdit', attemptedAt)).toBe(1);
+    expect(tracker.actionCount('notification/index', attemptedAt)).toBe(0);
+    expect(tracker.actionCount('items/notifications', attemptedAt)).toBe(0);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(form).toHaveAttribute('data-route', route);
+    for (const [field, value] of Object.entries(draft)) {
+      await expect(form.locator(`[name="${field}"]`)).toHaveValue(value);
+    }
+    await expect(recipient).toHaveValue('');
+    await expect(save).toBeEnabled();
+
+    const viewHtml = await readNotificationView(page, security, id);
+    expect(viewHtml).toContain(original.component);
+    expect(viewHtml).toContain(original.description);
+    expect(viewHtml).not.toContain(draft.notification_component);
+    expect(viewHtml).not.toContain(draft.notification_description);
+  } finally {
+    if (createdId && security) {
+      await deleteNotificationById(page, security, createdId);
+    }
+    tracker.dispose();
+  }
+});

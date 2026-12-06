@@ -1309,19 +1309,6 @@ Reviewed WIRING/WRITE and other committed browser specs for notification/check i
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for notification/check in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for notification/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT
-- Traceability — REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Notification/SaveEditController.php, public/js/app-actions.js, tests/ui/specs/notificationSave.write.spec.ts
-- Blockers — —
-- Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userSettingsGeneral/save
 
 Resolve the exact missing evidence described for this scenario.

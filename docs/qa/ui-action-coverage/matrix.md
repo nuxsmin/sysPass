@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 666 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 667 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 607 | 1194 | 50.8% | 607 | 234 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 605 | 1194 | 50.7% | 607 | 234 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
+| All requirements | 608 | 1194 | 50.9% | 608 | 233 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 606 | 1194 | 50.8% | 608 | 233 | 2 | 243 | 108 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 389 | 681 | 57.1% | 389 | 101 | 0 | 160 | 31 | 0 | 37 | 61 | 0 |
+| module / administration | 390 | 681 | 57.3% | 390 | 100 | 0 | 160 | 31 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,10 +48,10 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 479 | 687 | 69.7% | 479 | 66 | 2 | 106 | 34 | 0 | 0 | 54 | 0 |
+| priority / P1 | 480 | 687 | 69.9% | 480 | 65 | 2 | 106 | 34 | 0 | 0 | 54 | 0 |
 | priority / P2 | 56 | 221 | 25.3% | 56 | 56 | 0 | 61 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 231 | 423 | 54.6% | 231 | 18 | 2 | 115 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 232 | 423 | 54.8% | 232 | 17 | 2 | 115 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 50 | 72 | 69.4% | 50 | 2 | 0 | 20 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -76,7 +76,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 45 | 70 | 64.3% | 45 | 15 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 45 | 70 | 64.3% | 45 | 8 | 0 | 17 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 50 | 72 | 69.4% | 50 | 2 | 0 | 20 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 130 | 329 | 39.5% | 130 | 38 | 0 | 65 | 96 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 131 | 329 | 39.8% | 131 | 37 | 0 | 65 | 96 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -96,7 +96,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | php_http / success | 64 | 155 | 41.3% | 64 | 88 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 51 | 152 | 33.6% | 51 | 35 | 0 | 20 | 46 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 84 | 178 | 47.2% | 84 | 15 | 2 | 70 | 7 | 0 | 31 | 8 | 0 |
-| browser_wiring / rejection | 79 | 177 | 44.6% | 79 | 3 | 0 | 45 | 50 | 0 | 31 | 10 | 0 |
+| browser_wiring / rejection | 80 | 177 | 45.2% | 80 | 2 | 0 | 45 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
 
@@ -118,7 +118,7 @@ A case result establishes execution of the mapped test. Structural status record
 | New static entries | 43 | — | Total discoverable actions is unknown |
 | Runtime observation | 54 | 227 | Catalogued non-background bindings conservatively matched by runtime selectors |
 | Controller traceability | 223 | 223 | Catalogued bindings assigned a candidate backend action |
-| Full contract | 70 | 233 | Catalogued bindings including excluded/background scope |
+| Full contract | 71 | 233 | Catalogued bindings including excluded/background scope |
 
 ## Interaction matrix
 
@@ -256,7 +256,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-GET-NOTIFICATION-CREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-GET-NOTIFICATION-EDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-POST-NOTIFICATION-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-POST-NOTIFICATION-SAVEEDIT | covered | covered | covered | partial | partial | P1 | GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING |
+| UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-POST-NOTIFICATION-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [row context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [selection context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-CHECK | administration | UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK · `#data-table-tblNotifications [data-onclick="notification/check"]` | ACT-GET-NOTIFICATION-CHECK | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB GAP-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB GAP-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE |
@@ -1029,6 +1029,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-MISSING-RECIPIENT | [tests/ui/specs/notificationSave.write.spec.ts:236](../../../tests/ui/specs/notificationSave.write.spec.ts#L236) | WRITE | Clicking the rendered Save button associated with #frmNotices sends one POST notification/saveCreate with the draft type, component and description and no recipient. The live server returns HTTP 200 with JSON status ERROR, description A target  is needed, and data null. The error toast displays the returned message. The dialog stays open with the draft and empty recipient intact and Save enabled. No success toast, list refresh, or badge refresh occurs. A separate authorized notification/search request confirms that the unique draft values are absent from the returned grid. |
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-GET-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:607](../../../tests/ui/specs/notificationSave.write.spec.ts#L607) | WRITE | Clicking the rendered New Notification control dispatches one GET notification/create. The scoped Playwright route returns the controller's HTTP 200 JSON ERROR envelope for denied create permission. The browser displays the response description in an error toast, leaves the dialog closed, keeps the index URL and grid contents unchanged, and leaves New Notification enabled. No success toast, save request or index refresh occurs. |
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:657](../../../tests/ui/specs/notificationSave.write.spec.ts#L657) | WRITE | The test creates a synthetic notification, renders its Edit control, deletes the row through a separate authenticated request and verifies its absence in an independent search result. Clicking the still-rendered control sends one GET notification/edit/{id} for that same ID. The live server returns HTTP 500 and the exact ERROR envelope with Notification not found and null data. The error toast contains the server message. The dialog stays closed and the index URL and stale row remain present. No success toast, save request or index refresh follows. |
+| TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-LIVE-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:724](../../../tests/ui/specs/notificationSave.write.spec.ts#L724) | WRITE | The browser opens Edit for a synthetic notification, changes its type, component and description, and clears the recipient through the rendered control. Clicking Save sends one live POST to notification/saveEdit/{id} with the edited fields and empty recipient. HTTP 200 returns the exact ERROR envelope with A target  is needed and null data. The error message appears in the toast. The dialog remains open with the draft and empty recipient preserved, Save stays enabled, and there is no success toast or list or badge refresh. A separate authenticated notification/view/{id} request returns the original component and description and omits the draft values. |
 
 ## Execution
 
@@ -1476,6 +1477,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes&#124;createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState' tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Both focused cases passed with 220 assertions against disposable MariaDB 10.3, using PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both PHPUnit runs. |
 | RUN-NOTIFICATION-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification` | passed | 0 | {'passed': 19, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | All 19 notification controller tests passed with 534 assertions. Verified removal of the disposable MariaDB 10.3 container. |
 | sp-ui-smoke.TC5S1u-20261206T152255Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 8, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.TC5S1u-20261206T152255Z/run-summary.json | The reporting-only WRITE subset ran in /tmp/syspass-notification-edit-save.lYfRPa/repo at the recorded commit with the edited spec and installed dependencies. All eight Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
+| sp-ui-smoke.zAQbUw-20261206T153024Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 9, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.zAQbUw-20261206T153024Z/run-summary.json | The reporting-only WRITE subset ran in /tmp/syspass-notification-edit-rejection.x8XY3W/repo at the recorded commit with the edited spec and installed dependencies. All nine Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
 
 ## Blockers and limits
 

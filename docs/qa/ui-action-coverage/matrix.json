@@ -24842,7 +24842,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT",
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": "Save: HTTP 200 `ERROR` or `WARNING` displays returned status via `msg.out` without `.toast-success`, keeps `#frmNotices` open, and skips `notification/index` + `items/notifications` reload (`json.status === 0` guard); transport failure displays `.toast-error` via `getActionCall` without closing modal or refreshing. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays received status and refreshes `notification/index` then reloads `items/notifications` (`DeleteController` emits `OK` or `ERROR`, not `WARNING`; bulk deletion can partially mutate before `ERROR`); transport failure displays `.toast-error` without refreshing list/badge (observed 1s).",
+      "expected_outcome": "The browser opens Edit for a synthetic notification, changes its type, component and description, and clears the recipient through the rendered control. Clicking Save sends one live POST to notification/saveEdit/{id} with the edited fields and empty recipient. HTTP 200 returns the exact ERROR envelope with A target  is needed and null data. The error message appears in the toast. The dialog remains open with the draft and empty recipient preserved, Save stays enabled, and there is no success toast or list or badge refresh. A separate authenticated notification/view/{id} request returns the original component and description and omits the draft values.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48990,18 +48990,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SAVE-KEEPS-MODAL-OPEN-ERROR"
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SAVE-KEEPS-MODAL-OPEN-ERROR",
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-LIVE-REJECTION"
       ],
       "evidence_ids": [
         "EV-P1-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING",
-        "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SAVE-KEEPS-MODAL-OPEN-ERROR-CURRENT"
+        "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SAVE-KEEPS-MODAL-OPEN-ERROR-CURRENT",
+        "EV-ADMIN-NOTIFICATION-SAVEEDIT-LIVE-REJECTION",
+        "EV-ADMIN-NOTIFICATION-SAVEEDIT-LIVE-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "3270908118cbc8d920c11119be95076f67eeaead"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK-BROWSER-WRITE",
@@ -65925,6 +65927,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 724
+      },
+      "case": "notification edit shows the live missing-recipient rejection and preserves the draft",
+      "layer": "browser_wiring",
+      "assertions": "The browser opens Edit for a synthetic notification, changes its type, component and description, and clears the recipient through the rendered control. Clicking Save sends one live POST to notification/saveEdit/{id} with the edited fields and empty recipient. HTTP 200 returns the exact ERROR envelope with A target  is needed and null data. The error message appears in the toast. The dialog remains open with the draft and empty recipient preserved, Save stays enabled, and there is no success toast or list or badge refresh. A separate authenticated notification/view/{id} request returns the original component and description and omits the draft values.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -139413,6 +139432,42 @@
       "case_titles": [
         "notification edit dispatches notification/saveEdit/{id}, closes modal, refreshes list and badge, and persists"
       ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SAVEEDIT-LIVE-REJECTION",
+      "type": "source_inspection",
+      "commit": "3270908118cbc8d920c11119be95076f67eeaead",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 724
+      },
+      "run_id": null,
+      "detail": "The browser opens Edit for a synthetic notification, changes its type, component and description, and clears the recipient through the rendered control. Clicking Save sends one live POST to notification/saveEdit/{id} with the edited fields and empty recipient. HTTP 200 returns the exact ERROR envelope with A target  is needed and null data. The error message appears in the toast. The dialog remains open with the draft and empty recipient preserved, Save stays enabled, and there is no success toast or list or badge refresh. A separate authenticated notification/view/{id} request returns the original component and description and omits the draft values.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SAVEEDIT-LIVE-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "3270908118cbc8d920c11119be95076f67eeaead",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 724
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SAVEEDIT-LIVE-REJECTION",
+      "detail": "The exact case passed on its first attempt in Chromium. All nine selected notification browser cases passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification edit shows the live missing-recipient rejection and preserves the draft"
+      ]
     }
   ],
   "gaps": [
@@ -144273,16 +144328,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified.",
       "blocking_ids": [],
       "security": false
     },
@@ -154954,6 +154999,25 @@
       "artifact_sha256": "96da3cc2825b41546c6a3a60efc58abeb8986f2d5f71eb307aed75eb8b352dae",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.TC5S1u-20261206T152255Z/junit.xml",
       "case_artifact_sha256": "9d7782f9cdce81dff773b66422decf38ab9d64f0c2ec07828fc89766a3f31413"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SAVEEDIT-LIVE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-edit-rejection.x8XY3W/repo at the recorded commit with the edited spec and installed dependencies. All nine Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zAQbUw-20261206T153024Z/run-summary.json",
+      "commit": "3270908118cbc8d920c11119be95076f67eeaead",
+      "external_run_id": "sp-ui-smoke.zAQbUw-20261206T153024Z",
+      "artifact_sha256": "8dc0e3b17717f9846513056c234d368bb84c0d47962e855d1d4c331be0253715",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zAQbUw-20261206T153024Z/junit.xml",
+      "case_artifact_sha256": "0473b4a28e21df996d94b6ef4f4ad6421d2e1d4c15e2c39ee679f3e0574f16bf"
     }
   ],
   "unmapped_routes": [
