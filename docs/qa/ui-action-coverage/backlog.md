@@ -259,18 +259,18 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for notification/check
+### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for notification/check
 
 Resolve the exact missing evidence described for this scenario.
 
-Assert the response contract and action-specific observable result. The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.
+The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
+- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/edit
 
@@ -1656,19 +1656,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / php_db / administration
-
-### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for notification/check
-
-Resolve the exact missing evidence described for this scenario.
-
-Checks repository checked update and reads back the checked flag. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB, GAP-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php
-- Blockers — —
-- Acceptance — Checks repository checked update and reads back the checked flag. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for track/unlock
 

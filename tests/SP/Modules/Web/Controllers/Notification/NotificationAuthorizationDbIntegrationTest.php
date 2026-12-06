@@ -374,7 +374,21 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             server: $validHeaders,
             sessionCsrf: $token
         );
-        $this->assertJsonOk($checked, 'Notification read');
+        self::assertSame(200, $checked['code']);
+        self::assertSame('application/json; charset=utf-8', $checked['contentType']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Notification read', 'data' => null],
+            $this->decodeJson($checked['body'])
+        );
+
+        $after = $readRows();
+        self::assertCount(count($before), $after);
+        self::assertSame($targetId, (int)$before[0]['id']);
+        self::assertSame('0', (string)$before[0]['checked']);
+        self::assertSame('1', (string)$after[0]['checked']);
+        $expectedAfter = $before;
+        $expectedAfter[0]['checked'] = $after[0]['checked'];
+        self::assertSame($expectedAfter, $after);
 
         $auditAfter = $readAudit();
         self::assertCount(count($auditBefore) + 1, $auditAfter);
