@@ -2338,14 +2338,14 @@ Assert the response contract and action-specific observable result. Explicit GET
 
 Resolve the exact missing evidence described for this scenario.
 
-Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.
+The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH
 - Traceability — REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Notification/SearchController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for tag/search
 

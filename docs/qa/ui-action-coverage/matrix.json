@@ -19562,9 +19562,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-SEARCH",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete sessions get an empty body on the plain GET notification/search request. The AJAX GET with a valid token returns HTTP 200, application/json; charset=utf-8, and exactly the session error envelope with status 10, Session not started or timed out, and empty data and messages arrays. A signed-in user making the AJAX GET notification/search with a missing or invalid token receives HTTP 500, application/json; charset=utf-8, and exactly the ERROR envelope with Invalid request token and null data.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test."
     },
     {
       "id": "SCN-ACT-GET-PLUGIN-SEARCH-SUCCESS",
@@ -39139,15 +39139,24 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS"
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
-        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS-RUN",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-SESSION",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-TOKEN",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-VISIBILITY",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-SCOPE",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-RUN",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-VISIBILITY-RUN",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-REGRESSION"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f"
     },
     {
       "id": "REQ-ACT-GET-PLUGIN-SEARCH-SUCCESS-PHP-HTTP",
@@ -60340,7 +60349,7 @@
       },
       "case": "anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes",
       "layer": "php_http",
-      "assertions": "The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Anonymous and incomplete JSON requests with a matching CSRF header return HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases still require an empty response. Anonymous and incomplete sessions making an AJAX GET notification/create with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions making an AJAX GET notification/edit/{id} with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route.",
+      "assertions": "The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Anonymous and incomplete JSON requests with a matching CSRF header return HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases still require an empty response. Anonymous and incomplete sessions making an AJAX GET notification/create with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions making an AJAX GET notification/edit/{id} with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions get an empty body on the plain GET notification/search request. The AJAX GET with a valid token returns HTTP 200, application/json; charset=utf-8, and exactly the session error envelope with status 10, Session not started or timed out, and empty data and messages arrays. A signed-in user making the AJAX GET notification/search with a missing or invalid token receives HTTP 500, application/json; charset=utf-8, and exactly the ERROR envelope with Invalid request token and null data.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": false,
@@ -60350,7 +60359,8 @@
         "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-EDIT-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -140098,6 +140108,118 @@
       "run_id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS-REGRESSION",
       "detail": "All 20 notification controller tests passed with 584 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-SESSION",
+      "type": "source_inspection",
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 98
+      },
+      "run_id": null,
+      "detail": "Anonymous and incomplete sessions get an empty body on the plain GET notification/search request. The AJAX GET with a valid token returns HTTP 200, application/json; charset=utf-8, and exactly the session error envelope with status 10, Session not started or timed out, and empty data and messages arrays.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-TOKEN",
+      "type": "source_inspection",
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 190
+      },
+      "run_id": null,
+      "detail": "A signed-in user making the AJAX GET notification/search with a missing or invalid token receives HTTP 500, application/json; charset=utf-8, and exactly the ERROR envelope with Invalid request token and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-VISIBILITY",
+      "type": "source_inspection",
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 739
+      },
+      "run_id": null,
+      "detail": "The existing live GET search and polling case characterizes result visibility for ordinary and administrator sessions. That case supplies regression evidence of current results while recipient scoping remains open.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-SCOPE",
+      "type": "source_inspection",
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "docs/agents/use-case-inventory.md",
+        "line": 160
+      },
+      "run_id": null,
+      "detail": "The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "run_id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION",
+      "detail": "Both focused cases passed with 116 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-VISIBILITY-RUN",
+      "type": "local_test_execution",
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 739
+      },
+      "run_id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION",
+      "detail": "Both focused cases passed with 116 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "run_id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-REGRESSION",
+      "detail": "All 20 notification controller tests passed with 608 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -142097,7 +142219,7 @@
         "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
-      "description": "Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.",
+      "description": "The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test.",
       "blocking_ids": [],
       "security": true
     },
@@ -155795,6 +155917,36 @@
       "artifact": null,
       "commit": "fea071b3f5496f8ed2879d131e215bb35753d021",
       "notes": "All 20 notification controller tests passed with 584 assertions. Verified removal of the disposable MariaDB container."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes|searchAndPollingExposeAsymmetricVisibilityAcrossAdminOnlyNullUserAndStickyNotifications' tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "notes": "Both focused cases passed with 116 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
+      "notes": "All 20 notification controller tests passed with 608 assertions. Verified removal of the disposable MariaDB container."
     }
   ],
   "unmapped_routes": [

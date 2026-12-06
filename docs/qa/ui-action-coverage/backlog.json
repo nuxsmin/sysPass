@@ -9255,7 +9255,7 @@
     "id": "TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization for notification/search",
-    "description": "Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.",
+    "description": "The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test.",
     "priority": "P2",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -9279,9 +9279,16 @@
     ],
     "existing_evidence": [
       "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS",
-      "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS-RUN"
+      "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-SEARCHANDPOLLINGEXPOSEASYMMETRICVISIBILITYACROSSADMINONLYNULLUSERANDSTICKYNOTIFICATIONS-RUN",
+      "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-REGRESSION",
+      "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-RUN",
+      "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-SCOPE",
+      "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-SESSION",
+      "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-TOKEN",
+      "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-VISIBILITY",
+      "EV-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-VISIBILITY-RUN"
     ],
-    "missing": "Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.",
+    "missing": "The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -9296,7 +9303,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.",
+      "The session and AJAX CSRF rejection assertions pass. The documented UC-NOTIF-SEARCH recipient-scoping gap remains open. Current results for administrator-only sticky notifications still need a reviewed visibility implementation and a denied-result test.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

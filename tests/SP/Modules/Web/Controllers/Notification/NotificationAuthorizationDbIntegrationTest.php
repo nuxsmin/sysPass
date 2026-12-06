@@ -70,7 +70,8 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $pdo = getDbHandler()->getConnection();
         self::truncateTable('Notification');
 
-        $victim = $this->seedUser($pdo, 'notif_gate_victim', 5, new ProfileData());
+        $emptyProfile = new ProfileData();
+        $victim = $this->seedUser($pdo, 'notif_gate_victim', 5, $emptyProfile);
         $seedId = $this->seedNotification(
             $pdo,
             'Alert',
@@ -82,9 +83,9 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             0
         );
 
-        $emptyProfile = new ProfileData();
         $incompleteUser = $this->seedUser($pdo, 'notif_gate_incomplete', 5, $emptyProfile);
         $token = 'v2.' . bin2hex(random_bytes(32));
+        $ajaxHeaders = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
         $createParams = [
             'notification_type' => 'Test',
             'notification_component' => 'Accounts',
@@ -134,6 +135,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             foreach ([
                 ['get', 'notification/create', []],
                 ['get', 'notification/edit/' . $seedId, []],
+                ['get', 'notification/search', []],
                 ['post', 'notification/saveCreate', $createParams],
                 ['post', 'notification/saveEdit/' . $seedId, $createParams],
             ] as [$method, $route, $post]) {
@@ -145,14 +147,11 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                     $actor,
                     $actorProfile,
                     paramsPost: $post,
-                    server: [
-                        'HTTP_ACCEPT' => 'application/json',
-                        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
-                        'HTTP_X_CSRF' => $token,
-                    ],
+                    server: $ajaxHeaders + ['HTTP_X_CSRF' => $token],
                     sessionCsrf: $token
                 );
                 self::assertSame(200, $jsonResponse['code'], "$label $route");
+                self::assertSame('application/json; charset=utf-8', $jsonResponse['contentType'], "$label $route");
                 self::assertSame(
                     ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
                     $this->decodeJson($jsonResponse['body']),
@@ -186,6 +185,27 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $pollJson = $this->decodeJson($pollJsonRes['body']);
             self::assertSame(10, $pollJson['status'] ?? null, "$label items/notifications json");
             self::assertStringNotContainsString('Sensitive gate target description', $pollJsonRes['body']);
+        }
+
+        foreach ([
+            'missing token' => $ajaxHeaders,
+            'invalid token' => $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'],
+        ] as $label => $headers) {
+            $denied = $this->dispatchAsUser(
+                'get',
+                'notification/search',
+                $victim,
+                $emptyProfile,
+                server: $headers,
+                sessionCsrf: $token
+            );
+            self::assertSame(500, $denied['code'], $label);
+            self::assertSame('application/json; charset=utf-8', $denied['contentType'], $label);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null],
+                $this->decodeJson($denied['body']),
+                $label
+            );
         }
 
         // Verify victim notification was neither marked read nor modified/deleted
