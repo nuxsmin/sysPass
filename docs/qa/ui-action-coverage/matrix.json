@@ -24962,7 +24962,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK",
       "backend_action_id": "ACT-GET-NOTIFICATION-CHECK",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: no badge reload or navigation",
+      "expected_outcome": "After a separate authenticated request deletes a synthetic unread notification, the rendered stale row's check button still sends one GET notification/check/{id} for its original ID. The live server returns HTTP 200 and the exact ERROR envelope with Notification not found and null data. The error toast displays that message. The grid stays in place with the original control enabled and no Read icon. There is no success toast, index reload or badge poll, and the badge count stays unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -49284,16 +49284,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION",
+        "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-HANDLER",
+        "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-TRUNCATED-FIXTURE-RUN",
+        "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-RED-RUN",
+        "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "6d14874bb68f733ea96befd744327f1316a0abe2"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE",
@@ -66015,6 +66021,23 @@
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 901
+      },
+      "case": "marking a removed notification as read shows the live rejection without refreshing the grid or badge",
+      "layer": "browser_wiring",
+      "assertions": "After a separate authenticated request deletes a synthetic unread notification, the rendered stale row's check button still sends one GET notification/check/{id} for its original ID. The live server returns HTTP 200 and the exact ERROR envelope with Notification not found and null data. The error toast displays that message. The grid stays in place with the original control enabled and no Read icon. There is no success toast, index reload or badge poll, and the badge count stays unchanged.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -139915,6 +139938,98 @@
       "case_titles": [
         "marking a notification as read dispatches the rendered GET and persists the read state"
       ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "type": "source_inspection",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 901
+      },
+      "run_id": null,
+      "detail": "After a separate authenticated request deletes a synthetic unread notification, the rendered stale row's check button still sends one GET notification/check/{id} for its original ID. The live server returns HTTP 200 and the exact ERROR envelope with Notification not found and null data. The error toast displays that message. The grid stays in place with the original control enabled and no Read icon. There is no success toast, index reload or badge poll, and the badge count stays unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-HANDLER",
+      "type": "source_inspection",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2331
+      },
+      "run_id": null,
+      "detail": "The check handler displays the application error description as escaped text and returns before either refresh. The existing session-expiry handling and success refreshes are preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-TRUNCATED-FIXTURE-RUN",
+      "type": "local_test_execution",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 901
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-TRUNCATED-FIXTURE",
+      "detail": "The first run stopped before dispatch because the test matched the full description against the grid's truncated text. Ten existing cases passed and one case failed. The fixture description was shortened before the next run. The JSON summary records the outcome because ANSI escapes make the failed-run JUnit XML invalid.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "marking a removed notification as read shows the live rejection without refreshing the grid or badge"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-RED-RUN",
+      "type": "local_test_execution",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 901
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-RED",
+      "detail": "Before the handler change, the exact live ERROR response arrived, but the browser polled the badge once, changed its count from 1 to 0 and showed no error toast. Ten existing cases passed and the new case failed. The JSON summary records the outcome because ANSI escapes make the failed-run JUnit XML invalid.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "marking a removed notification as read shows the live rejection without refreshing the grid or badge"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 901
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "detail": "With the handler fix and rebuilt app-actions.min.js, all eleven Chromium cases passed on their first attempts, including the live error toast and unchanged grid and badge assertions. All 358 harness checks passed. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. The partial entry in JUnit records the focused selection.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "marking a removed notification as read shows the live rejection without refreshing the grid or badge"
+      ]
     }
   ],
   "gaps": [
@@ -144725,16 +144840,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/check in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -155534,6 +155639,74 @@
       "artifact_sha256": "854e39e23ede0263db3323ba169a80d65f14daed8f900fca6d31da93e7083044",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.R8cyUE-20261206T155954Z/junit.xml",
       "case_artifact_sha256": "436dc19ef320553dcaef890c54b79043468b5eebdaa885b79065040eb251b780"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-TRUNCATED-FIXTURE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-check-reject.DeLflx/repo at the recorded commit with the edited spec and installed dependencies. The first run stopped before dispatch because the test matched the full description against the grid's truncated text. Ten existing cases passed and one case failed. The fixture description was shortened before the next run. The JSON summary records the outcome because ANSI escapes make the failed-run JUnit XML invalid. Verified removal of the temporary checkout, run root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Sx65F2-20261206T160410Z/run-summary.json",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "external_run_id": "sp-ui-smoke.Sx65F2-20261206T160410Z",
+      "artifact_sha256": "83fa06600afd9f58dd289c2c8a67fb40e3d9426d6113d47c946c815e59bb4443"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-RED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-check-reject.QF6YGL/repo at the recorded commit with the edited spec and installed dependencies. Before the handler change, the exact live ERROR response arrived, but the browser polled the badge once, changed its count from 1 to 0 and showed no error toast. Ten existing cases passed and the new case failed. The JSON summary records the outcome because ANSI escapes make the failed-run JUnit XML invalid. Verified removal of the temporary checkout, run root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zot2sv-20261206T160640Z/run-summary.json",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "external_run_id": "sp-ui-smoke.zot2sv-20261206T160640Z",
+      "artifact_sha256": "6679977541a45617b208757dc852002a6a85e2e6ea5201744e5b060bc4d65c63"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-check-reject.rzpvt7/repo at the recorded commit with the edited spec and installed dependencies. With the handler fix and rebuilt app-actions.min.js, all eleven Chromium cases passed on their first attempts, including the live error toast and unchanged grid and badge assertions. All 358 harness checks passed. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Y6D29R-20261206T160850Z/run-summary.json",
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "external_run_id": "sp-ui-smoke.Y6D29R-20261206T160850Z",
+      "artifact_sha256": "2f3f6fd2358f6bc45b098a901f760979d91ac14d7f750f51371c6b87fe8d108b",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Y6D29R-20261206T160850Z/junit.xml",
+      "case_artifact_sha256": "391926e28715d3ad7be65d2cb10fb88f8d084c733d6015b526713c49313f273d"
+    },
+    {
+      "id": "RUN-ADMIN-NOTIFICATION-CHECK-LIVE-REJECTION-JS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- npm run test:js",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "artifact": null,
+      "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
+      "notes": "All eight JavaScript test files passed, including the notification.check session-expiry regression."
     }
   ],
   "unmapped_routes": [

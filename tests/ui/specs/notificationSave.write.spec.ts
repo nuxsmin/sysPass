@@ -897,3 +897,70 @@ test('marking a notification as read dispatches the rendered GET and persists th
     tracker.dispose();
   }
 });
+
+test('marking a removed notification as read shows the live rejection without refreshing the grid or badge', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const description = `Missing unread ${shortId()}`;
+  let security: SecurityTokens | null = null;
+  let createdId: string | null = null;
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+    security = await getSecurityTokens(page);
+    await createSyntheticNotification(page, security, { type: 'Notice', component: 'Mark as read', description });
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+
+    const row = page.locator('#data-table-tblNotifications tr[data-item-id]').filter({ hasText: description });
+    const control = row.locator('button[data-onclick="notification/check"]');
+    await expect(control).toBeVisible();
+    const id = (await row.getAttribute('data-item-id')) ?? '';
+    expect(id).toMatch(/^[1-9]\d*$/);
+    createdId = id;
+    await expect(control).toHaveAttribute('data-item-id', id);
+
+    await deleteNotificationById(page, security, id);
+    const html = await readNotificationSearch(page, security);
+    expect(html).toContain('id="data-rows-tblNotifications"');
+    expect(html).not.toContain(description);
+    createdId = null;
+    await expect(control).toBeVisible();
+
+    const indexUrl = page.url();
+    const badge = page.locator('.notifications-badge').first();
+    await expect(badge).toHaveAttribute('data-badge', /^\d+$/);
+    const badgeCount = (await badge.getAttribute('data-badge'))!;
+    await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+
+    const attemptedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' &&
+        new URL(response.url()).searchParams.get('r') === `notification/check/${id}`,
+      ),
+      control.click(),
+    ]);
+    const error = { status: 'ERROR', description: 'Notification not found', data: null };
+    expect(rejected.status()).toBe(200);
+    expect(await rejected.json()).toEqual(error);
+
+    await tracker.waitForQuiet(attemptedAt);
+    expect(tracker.actionCount('notification/check', attemptedAt)).toBe(1);
+    expect(tracker.actionCount('notification/index', attemptedAt)).toBe(0);
+    expect.soft(tracker.actionCount('items/notifications', attemptedAt), 'badge refresh requests').toBe(0);
+    await expect.soft(badge).toHaveAttribute('data-badge', badgeCount, { timeout: 1000 });
+    await expect.soft(page.locator('#toast-container .toast-error .toast-message')).toHaveText(
+      error.description, { timeout: 1000 },
+    );
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(page).toHaveURL(indexUrl);
+    await expect(control).toBeEnabled();
+    await expect(row.locator('i[title="Read"]')).toHaveCount(0);
+  } finally {
+    if (createdId && security) {
+      await deleteNotificationById(page, security, createdId);
+    }
+    tracker.dispose();
+  }
+});

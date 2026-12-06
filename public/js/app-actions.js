@@ -2334,10 +2334,12 @@ sysPass.Actions = function (log) {
                     return;
                 }
 
-                if (json.status === 0) {
-                    getContent({r: $obj.data("action-next")});
+                if (json.status !== 0) {
+                    sysPassApp.msg.error(json.description, {escapeHtml: true});
+                    return;
                 }
 
+                getContent({r: $obj.data("action-next")});
                 notification.getActive();
             });
         },
