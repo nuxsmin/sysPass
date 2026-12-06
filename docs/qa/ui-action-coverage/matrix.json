@@ -35597,18 +35597,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENTEST-PHP-SAVEEDIT"
+        "TEST-AUTHTOKENTEST-PHP-SAVEEDIT",
+        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENTEST-PHP-SAVEEDIT",
-        "EV-TEST-AUTHTOKENTEST-PHP-SAVEEDIT-CURRENT"
+        "EV-TEST-AUTHTOKENTEST-PHP-SAVEEDIT-CURRENT",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -35616,18 +35618,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENTEST-PHP-SAVEEDITSCOPECHANGETOKEYDEPENDENTACTIONWITHBLANKPASSISDENIED"
+        "TEST-AUTHTOKENTEST-PHP-SAVEEDITSCOPECHANGETOKEYDEPENDENTACTIONWITHBLANKPASSISDENIED",
+        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVEEDITSCOPECHANGETOKEYDEPENDENTACTIONWITHBLANKPASSISDENIED",
-        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVEEDITSCOPECHANGETOKEYDEPENDENTACTIONWITHBLANKPASSISDENIED-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVEEDITSCOPECHANGETOKEYDEPENDENTACTIONWITHBLANKPASSISDENIED-RUN",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -35635,21 +35639,23 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
-        "TEST-AUTHTOKENTEST-PHP-SAVEEDITFORANOTHERUSERISDENIED"
+        "TEST-AUTHTOKENTEST-PHP-SAVEEDITFORANOTHERUSERISDENIED",
+        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB",
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB-CURRENT",
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVEEDITFORANOTHERUSERISDENIED",
-        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVEEDITFORANOTHERUSERISDENIED-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-SAVEEDITFORANOTHERUSERISDENIED-RUN",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -35657,18 +35663,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB",
+        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB",
-        "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB-RUN",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB",
+        "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -66496,18 +66504,166 @@
       },
       "case": "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit",
       "layer": "php_db",
-      "assertions": "The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event. The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit.",
+      "assertions": "The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event. The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit. Real routed POST checks exact AJAX envelopes and HTTP status for anonymous and incomplete authentication, missing management permission, and missing or invalid CSRF. SQL state digests verify no writes after each denial. The same run also exercised existing cross-user denial with SQL row preservation. The route rejects an over-limit expiry with HTTP 400 and exact JSON ERROR, the lifetime validation description and null data. Independent SQL snapshots confirm token, custom field and audit rows are preserved. An authorized administrator POST changes the synthetic recipient authorization expiry and custom field, returning HTTP 200, application/json; charset=utf-8 and exactly OK, Authorization updated and null data. Null data verifies that a metadata edit issues no bearer. After an authorized metadata edit, separate SQL reads confirm the targeted expiry and custom field, unchanged recipient and scope, and unchanged bearer via a boolean comparison. Existing SQL rotation, unaffected peer and legacy-expiry cases passed in the same run.",
       "mocking": "Synthetic session and master-key fixture with controlled expiry and audit configuration. Real Web routing, ACL, CSRF, token write, event handling and MariaDB readback.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB",
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP",
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB"
       ]
     }
   ],
   "evidence": [
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "Real routed POST checks exact AJAX envelopes and HTTP status for anonymous and incomplete authentication, missing management permission, and missing or invalid CSRF. SQL state digests verify no writes after each denial. The same run also exercised existing cross-user denial with SQL row preservation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-AUTHTOKEN-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "The focused MariaDB suite ran the exact extended route case and three directly related regressions. All four passed with 175 assertions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "The route rejects an over-limit expiry with HTTP 400 and exact JSON ERROR, the lifetime validation description and null data. Independent SQL snapshots confirm token, custom field and audit rows are preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-AUTHTOKEN-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "The focused MariaDB suite ran the exact extended route case and three directly related regressions. All four passed with 175 assertions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "An authorized administrator POST changes the synthetic recipient authorization expiry and custom field, returning HTTP 200, application/json; charset=utf-8 and exactly OK, Authorization updated and null data. Null data verifies that a metadata edit issues no bearer.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-AUTHTOKEN-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "The focused MariaDB suite ran the exact extended route case and three directly related regressions. All four passed with 175 assertions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "After an authorized metadata edit, separate SQL reads confirm the targeted expiry and custom field, unchanged recipient and scope, and unchanged bearer via a boolean comparison. Existing SQL rotation, unaffected peer and legacy-expiry cases passed in the same run.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-DB-AUTHTOKEN-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1332
+      },
+      "detail": "The focused MariaDB suite ran the exact extended route case and three directly related regressions. All four passed with 175 assertions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
+      ]
+    },
     {
       "id": "EV-AUTHTOKEN-SAVEEDIT-SUCCESS-BROWSER-WIRING",
       "type": "source_inspection",
@@ -144549,46 +144705,6 @@
       "security": false
     },
     {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Verifies an application error when a required credential is missing during scope change. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP"
@@ -151067,6 +151183,36 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-PHP-DB-AUTHTOKEN-SAVEEDIT-CONTRACT-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'saveEditPreservesRejectedStateAndAuditsSuccessfulEdit|nonAdminIsScopedAndDeniedCrossUserAccessWhileAdminCanManageAnyTokenInMariaDb|refreshAndScopeChangeRotateOnlyTargetTokenWhileMetadataEditPreservesItInMariaDb|expiryDefaultsCapsAdminNoExpiryAndScopeValidationInMariaDb' tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "notes": "Ran with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1 and DB_PORT=3306 against an approved, freshly provisioned MariaDB 10.3 fixture seeded from schemas/dbstructure.sql. Four tests and 175 assertions passed with the extended test in the working tree. The runner removed its disposable container.",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca"
+    },
+    {
+      "id": "RUN-PHP-HTTP-AUTHTOKEN-SAVEEDIT-REGRESSIONS-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'saveEdit' tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "notes": "Four HTTP integration regression cases passed with eight assertions using the repository PHP wrapper.",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "e0a37fd90110792d5043ec7fc83ec64514b202ca"
+    },
     {
       "id": "RUN-JS-APPMGMT-SAVE-REGRESSIONS-20261207",
       "command": "node --test-name-pattern='appMgmt.save' tests/js/app-actions.test.mjs",

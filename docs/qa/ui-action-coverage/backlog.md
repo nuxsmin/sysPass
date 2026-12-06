@@ -324,19 +324,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route userProfile/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-AUTHTOKEN-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for authToken/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Verifies an application error when a required credential is missing during scope change. Extend the remaining requirement only where the cited assertions fall short. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT
-- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP, REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Verifies an application error when a required credential is missing during scope change. Extend the remaining requirement only where the cited assertions fall short. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for eventlog/clear
 
 Resolve the exact missing evidence described for this scenario.
@@ -1435,19 +1422,6 @@ POST reaches the same unlock action. An independent SQL query verifies the unloc
 - Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
 - Blockers — —
 - Acceptance — POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-AUTHTOKEN-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for authToken/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT
-- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/AuthToken/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for eventlog/clear
 

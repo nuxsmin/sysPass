@@ -1336,8 +1336,9 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         $recipient = $this->seedUser($pdo, 'synthetic_edit_audit_recipient', false);
         $action = AclActionsInterface::ACCOUNT_SEARCH;
         $now = time();
+        $bearer = bin2hex(random_bytes(32));
         $id = $this->insertAuthTokenRow(
-            $pdo, $recipient->id, bin2hex(random_bytes(32)), $action, $admin->id, expireDate: $now + 5 * 86400
+            $pdo, $recipient->id, $bearer, $action, $admin->id, expireDate: $now + 5 * 86400
         );
         $this->insertAuthTokenRow(
             $pdo, $recipient->id, bin2hex(random_bytes(32)), AclActionsInterface::TAG_SEARCH, $admin->id
@@ -1362,14 +1363,14 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         $configFile->method('getConfigData')->willReturn($config);
         $csrf = 'v2.' . bin2hex(random_bytes(32));
         $overrides = [
-            Context::class => $this->buildSessionContext($admin, csrf: $csrf),
             MasterKeyStore::class => $this->buildMasterKeyStore(),
             AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
             CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
             ConfigDataInterface::class => $config,
             ConfigFileService::class => $configFile,
         ];
-        $headers = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest', 'HTTP_X_CSRF' => $csrf];
+        $ajax = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $headers = $ajax + ['HTTP_X_CSRF' => $csrf];
         $route = 'authToken/saveEdit/' . $id;
         $readEvents = static fn(): array => $pdo->query(
             "SELECT id, action, userId, login, level, description FROM EventLog
@@ -1378,14 +1379,39 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         $eventsBefore = $readEvents();
         $stateBefore = $this->tokenStateDigest($pdo);
 
+        $updatedExpiry = $now + 10 * 86400;
         $fields = [
             'users' => $recipient->id,
             'actions' => $action,
             'pass' => '',
+            'expire_date_unix' => (string)$updatedExpiry,
+            'customfield' => [$definitionId => 'Synthetic accepted edit value'],
+        ];
+        $administrator = $this->buildSessionContext($admin, csrf: $csrf);
+        $anonymous = self::createStub(SessionContext::class);
+        $anonymous->method('getUserData')->willReturn(new UserDto());
+        $sessionError = ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []];
+        $csrfError = ['status' => 'ERROR', 'description' => 'Invalid request token', 'data' => null];
+        $denied = ['status' => 'ERROR', 'description' => "You don't have permission to do this operation", 'data' => null];
+        foreach ([
+            'anonymous' => [$anonymous, $headers, 200, $sessionError],
+            'incomplete authentication' => [$this->buildSessionContext($admin, authCompleted: false, csrf: $csrf), $headers, 200, $sessionError],
+            'missing management permission' => [$this->buildSessionContext($recipient, csrf: $csrf), $headers, 200, $denied],
+            'missing CSRF' => [$administrator, $ajax, 500, $csrfError],
+            'invalid CSRF' => [$administrator, $ajax + ['HTTP_X_CSRF' => 'v2.synthetic-invalid'], 500, $csrfError],
+        ] as $case => [$context, $requestHeaders, $status, $expected]) {
+            $result = $this->dispatch('post', $route, [], $fields, $overrides + [Context::class => $context], $requestHeaders);
+            self::assertSame($status, $result['code'], $case);
+            self::assertTrue($expected === $this->decodeJson($result['body']), "Unexpected denial response for $case");
+            self::assertTrue(hash_equals($stateBefore, $this->tokenStateDigest($pdo)), "Unexpected token state change for $case");
+        }
+
+        $overrides[Context::class] = $administrator;
+        $rejectedFields = array_replace($fields, [
             'expire_date_unix' => (string)($now + 45 * 86400),
             'customfield' => [$definitionId => 'Synthetic rejected edit value'],
-        ];
-        $rejected = $this->dispatch('post', $route, [], $fields, $overrides, $headers);
+        ]);
+        $rejected = $this->dispatch('post', $route, [], $rejectedFields, $overrides, $headers);
         self::assertSame(400, $rejected['code']);
         self::assertTrue(
             ['status' => 'ERROR', 'description' => 'Expiration date exceeds the maximum allowed lifetime', 'data' => null]
@@ -1395,11 +1421,26 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertTrue(hash_equals($stateBefore, $this->tokenStateDigest($pdo)), 'Rejection must preserve tokens and custom fields');
         self::assertTrue($eventsBefore === $readEvents(), 'Rejection must preserve edit and refresh audit rows');
 
-        $fields['expire_date_unix'] = (string)($now + 10 * 86400);
-        $fields['customfield'][$definitionId] = 'Synthetic accepted edit value';
-        $edited = $this->dispatch('post', $route, [], $fields, $overrides, $headers);
+        $response = new Response();
+        $edited = $this->dispatch('post', $route, [], $fields, $overrides + [Response::class => $response], $headers);
         self::assertSame(200, $edited['code']);
-        $this->assertJsonOk($edited, 'Authorization updated');
+        self::assertSame('application/json; charset=utf-8', $response->headers()->get('Content-Type'));
+        self::assertTrue(
+            ['status' => 'OK', 'description' => 'Authorization updated', 'data' => null] === $this->decodeJson($edited['body']),
+            'Metadata edit must return the success envelope without a bearer'
+        );
+
+        $readToken = $pdo->prepare('SELECT userId, actionId, expireDate, token FROM AuthToken WHERE id = ?');
+        $readToken->execute([$id]);
+        $token = $readToken->fetch(PDO::FETCH_ASSOC);
+        self::assertIsArray($token);
+        self::assertSame($recipient->id, (int)$token['userId']);
+        self::assertSame($action, (int)$token['actionId']);
+        self::assertSame($updatedExpiry, (int)$token['expireDate']);
+        self::assertTrue(hash_equals($bearer, (string)$token['token']), 'Metadata edit must preserve the bearer');
+        $readField = $pdo->prepare('SELECT data FROM CustomFieldData WHERE moduleId = ? AND itemId = ? AND definitionId = ?');
+        $readField->execute([AclActionsInterface::AUTHTOKEN, $id, $definitionId]);
+        self::assertSame('Synthetic accepted edit value', $readField->fetchColumn());
 
         $eventsAfter = $readEvents();
         self::assertCount(count($eventsBefore) + 1, $eventsAfter);
