@@ -51,6 +51,7 @@ use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\CustomField\Models\CustomFieldDefinition;
+use SP\Domain\CustomField\Models\CustomFieldDefinitionSearchResult;
 use SP\Domain\CustomField\Models\CustomFieldType;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\CustomField\Ports\CustomFieldDefinitionRepository;
@@ -1163,6 +1164,66 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             ['status' => 'ERROR', 'description' => 'Field not found', 'data' => null],
             json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
         );
+    }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function customFieldSearchRequiresCompleteSessionAndCustomFieldPermissionBeforeSearch(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCustomFields,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCustomFields($manageCustomFields);
+
+        $definitionService = $this->createMock(CustomFieldDefinitionService::class);
+        if ($expectedError === null) {
+            $field = new CustomFieldDefinitionSearchResult([
+                'id' => 11,
+                'name' => 'Synthetic field',
+                'moduleId' => AclActionsInterface::CATEGORY,
+                'typeName' => 'Text',
+            ]);
+            $definitionService->expects(self::once())->method('search')
+                ->with(self::callback(static fn(ItemSearchDto $search): bool =>
+                    $search->getSeachString() === 'Synthetic'
+                    && $search->getLimitStart() === 2
+                    && $search->getLimitCount() === 2
+                ))
+                ->willReturn(QueryResult::withTotalNumRows([$field], 3));
+        } else {
+            $definitionService->expects(self::never())->method('search');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'customField/search',
+            overrides: [CustomFieldDefinitionService::class => $definitionService],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'Synthetic', 'start' => '2', 'count' => '2']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $grid = $this->assertHtmlSuccessResponse($response['contentType'], $json);
+        $rows = $grid->filterXPath('//tbody[@id="data-rows-tblCustomFields"]//tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('11', $rows->attr('data-item-id'));
+        self::assertSame(
+            ['Synthetic field', 'Categories', 'Text'],
+            $rows->filterXPath('.//td[@class="cell-data"]')->each(static fn(Crawler $cell): string => $cell->text())
+        );
+        self::assertCount(1, $grid->filterXPath(
+            '//*[@id="btn-pager-prev" and @data-action-form="frmSearchCustomField"'
+            . ' and @data-onclick="appMgmt/nav" and @data-start="0" and @data-count="2"]'
+        ));
     }
 
     protected function getConfigData(): array

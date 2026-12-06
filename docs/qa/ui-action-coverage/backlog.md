@@ -2984,19 +2984,6 @@ Literal GET request reaches client/search through the Web bootstrap. outputCheck
 - Blockers — —
 - Acceptance — Literal GET request reaches client/search through the Web bootstrap. outputCheckerSearch (line 251) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CUSTOMFIELD-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for customField/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches customField/search through the Web bootstrap. outputCheckerSearch (line 265) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-CUSTOMFIELD-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches customField/search through the Web bootstrap. outputCheckerSearch (line 265) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-EVENTLOG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, rejection, success for eventlog/search
 
 Resolve the exact missing evidence described for this scenario.
