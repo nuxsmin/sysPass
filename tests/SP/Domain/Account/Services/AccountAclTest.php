@@ -34,6 +34,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use SP\Core\Acl\Acl;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Dtos\AccountAclDto;
+use SP\Domain\Account\Dtos\AccountCacheDto;
+use SP\Domain\Account\Models\AccountSearchView;
 use SP\Domain\Account\Services\AccountAcl;
 use SP\Domain\Common\Models\Item;
 use SP\Domain\Common\Models\Simple;
@@ -975,6 +977,40 @@ class AccountAclTest extends UnitaryTestCase
         $allowed = $accountAcl->getAcl(AclActionsInterface::ACCOUNT_EDIT, $dto);
         self::assertTrue($allowed->isResultView());
         self::assertTrue($allowed->isResultEdit());
+    }
+
+    #[Test]
+    public function searchCompilesEachAccountsGrantsAndReadsMembershipOnce(): void
+    {
+        $this->context->setUserData(UserDto::fromModel(new User(['id' => 200, 'userGroupId' => 5])));
+        $groups = $this->createMock(UserToUserGroupService::class);
+        $groups->expects(self::once())->method('getGroupsForUser')->with(200)
+            ->willReturn([new Simple(['userGroupId' => 6])]);
+        $service = new AccountAcl(
+            $this->config,
+            $this->eventDispatcherStub,
+            $this->context,
+            $this->acl,
+            $groups,
+            $this->appPaths,
+            $this->fileSystem
+        );
+
+        $accounts = [
+            new AccountSearchView(['id' => 12, 'userId' => 1, 'userGroupId' => 9]),
+            new AccountSearchView(['id' => 19, 'userId' => 1, 'userGroupId' => 9]),
+        ];
+        $grants = [
+            19 => new AccountCacheDto(19, [], []),
+            12 => new AccountCacheDto(12, [new Item(['id' => 200, 'isEdit' => 0])], []),
+        ];
+
+        $permissions = $service->getForSearch($accounts, $grants);
+
+        self::assertSame([12, 19], array_keys($permissions));
+        self::assertTrue($permissions[12]->isResultView());
+        self::assertFalse($permissions[12]->isResultEdit());
+        self::assertFalse($permissions[19]->isResultView());
     }
 
     #[Test]

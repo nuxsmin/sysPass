@@ -40,9 +40,11 @@ use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Crypt\Dtos\UpdateMasterPassRequest;
+use SP\Domain\Crypt\Exceptions\MasterPasswordChangeCommittedException;
 use SP\Domain\Crypt\Ports\MasterPasswordStorageGuard;
 use SP\Domain\Crypt\Services\MasterPass;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
+use SP\Domain\Database\Exceptions\TransactionCommittedException;
 use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Tests\UnitaryTestCase;
 
@@ -233,6 +235,41 @@ class MasterPassTest extends UnitaryTestCase
         self::assertSame('', $saved['tempmaster_passkey'] ?? null);
         self::assertSame('', $saved['tempmaster_passhash'] ?? null);
         self::assertSame('0', $saved['tempmaster_maxtime'] ?? null);
+    }
+
+    #[Test]
+    public function changeReportsThatThePasswordWasCommittedWhenTransactionNotificationFails(): void
+    {
+        $failure = new TransactionCommittedException('Observer failed after commit');
+        $this->repository->expects(self::once())->method('transactionAware')->willThrowException($failure);
+
+        try {
+            $this->masterPass->changeMasterPassword(new UpdateMasterPassRequest('old', 'new', 'hash'));
+            self::fail('Expected the committed change to be reported');
+        } catch (MasterPasswordChangeCommittedException $error) {
+            self::assertSame($failure, $error->getPrevious());
+        }
+    }
+
+    #[Test]
+    public function changeReportsThatThePasswordWasCommittedWhenCompletionAuditFails(): void
+    {
+        $failure = new \RuntimeException('Completion audit failed');
+        $this->repository->expects(self::once())->method('transactionAware');
+        $this->eventDispatcherStub->method('notify')->willReturnCallback(
+            static function (string $event) use ($failure): void {
+                if ($event === 'update.masterPassword.end') {
+                    throw $failure;
+                }
+            }
+        );
+
+        try {
+            $this->masterPass->changeMasterPassword(new UpdateMasterPassRequest('old', 'new', 'hash'));
+            self::fail('Expected the committed change to be reported');
+        } catch (MasterPasswordChangeCommittedException $error) {
+            self::assertSame($failure, $error->getPrevious());
+        }
     }
 
     #[Test]

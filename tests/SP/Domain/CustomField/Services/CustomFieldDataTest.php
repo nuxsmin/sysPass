@@ -830,6 +830,29 @@ class CustomFieldDataTest extends UnitaryTestCase
         $this->customFieldData->deleteByDefinition(15, 1, 9);
     }
 
+    #[Test]
+    public function savingValuesCreatesMissingFieldsAndDeletesClearedFields(): void
+    {
+        $this->customFieldDataRepository->expects(self::once())
+            ->method('checkExists')->with(15, 1, 9)->willReturn(false);
+        $this->customFieldDefinitionRepository->expects(self::once())
+            ->method('getById')->with(9)
+            ->willReturn(new QueryResult([new CustomFieldDefinitionModel(['isEncrypted' => 0])]));
+        $this->customFieldDataRepository->expects(self::once())
+            ->method('create')->with(new CustomFieldDataModel([
+                'itemId' => 15,
+                'moduleId' => 1,
+                'definitionId' => 9,
+                'data' => 'Operations',
+            ]))->willReturn(new QueryResult(null, 1));
+        $this->customFieldDataRepository->expects(self::once())
+            ->method('deleteByDefinition')->with(15, 1, 10)
+            ->willReturn(new QueryResult(null, 1));
+        $this->customFieldDataRepository->expects(self::never())->method('update');
+
+        $this->customFieldData->saveValuesForItem(15, 1, [9 => 'Operations', 10 => '']);
+    }
+
     /**
      * @throws ServiceException
      */
