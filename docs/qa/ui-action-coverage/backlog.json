@@ -1509,8 +1509,8 @@
   {
     "id": "TASK-ACT-POST-AUTHTOKEN-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
-    "title": "Authorization, rejection, success for authToken/saveCreate",
-    "description": "Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.",
+    "title": "Authorization, success for authToken/saveCreate",
+    "description": "Assert the response contract and action-specific observable result. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -1524,17 +1524,14 @@
     ],
     "scenario_ids": [
       "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION",
-      "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION",
       "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS"
     ],
     "requirement_ids": [
       "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP",
       "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP"
     ],
     "gap_ids": [
       "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-SUCCESS-PHP-HTTP",
-      "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP",
       "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP"
     ],
     "existing_evidence": [
@@ -1543,7 +1540,7 @@
       "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
       "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT"
     ],
-    "missing": "Assert the response contract and action-specific observable result. Assert the applicable validation or business rejection and its response shape. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.",
+    "missing": "Assert the response contract and action-specific observable result. Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -1560,7 +1557,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Assert the response contract and action-specific observable result.",
-      "Assert the applicable validation or business rejection and its response shape.",
       "Routed test asserts a denied response for cross-user token administration with fixture data substitutions. It does not prove physical preservation. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],

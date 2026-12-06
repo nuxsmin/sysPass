@@ -17812,9 +17812,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized duplicate recipient/action scope POST returns HTTP 400 with exactly the JSON fields status ERROR, description Authorization already exist in the fixture locale, and data null.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The frmTokens POST binding uses appMgmt/save and its create dialog sets authToken/saveCreate. The JSON SaveCreateController calls the real token repository, which rejects a duplicate scope with DuplicatedItemException. Web Bootstrap maps that exception to HTTP 400 and the three-field ActionResponse error envelope."
     },
     {
       "id": "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION",
@@ -35444,18 +35444,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
-        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT"
+        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-DUPLICATE-SCOPE",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-DUPLICATE-SCOPE-RUN",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-EXACT-ENVELOPE",
+        "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-EXACT-ENVELOPE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUTHORIZATION-PHP-HTTP",
@@ -56287,7 +56291,7 @@
       "id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
-        "line": 242
+        "line": 433
       },
       "case": "multiActionTokenCreationGeneratesIndependentSecretsAndRejectsDuplicateScope",
       "layer": "php_http",
@@ -66289,7 +66293,8 @@
       "requirement_ids": [
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB",
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
       ]
     },
     {
@@ -141933,6 +141938,79 @@
       "case_titles": [
         "schemaUpgradeRejectsWrongShapeAndRetriesWithoutReplayingCompletedDdl"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-DUPLICATE-SCOPE",
+      "type": "source_inspection",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 527
+      },
+      "run_id": null,
+      "detail": "The ordinary actor creates TAG_SEARCH and submits the same user/action again through the real POST. Existing assertions check HTTP 400, JSON ERROR, the duplicate diagnostic, null data, and absence of stored bearers. This case checks the fields individually. The independent DB creation/audit case supplies the exact envelope assertion.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-DUPLICATE-SCOPE-RUN",
+      "type": "local_test_execution",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 527
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-FOCUSED",
+      "detail": "The listed unchanged case(s) passed in the focused disposable MariaDB run and in the full AuthToken controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "multiActionTokenCreationGeneratesIndependentSecretsAndRejectsDuplicateScope"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-EXACT-ENVELOPE",
+      "type": "source_inspection",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 947
+      },
+      "run_id": null,
+      "detail": "The existing DB test issues a second routed POST for the same recipient/action with a different custom-field draft. It asserts HTTP 400 and strict equality of the decoded object to exactly status ERROR, description Authorization already exist, and data null. The case uses a synthetic administrator for a separate recipient and exercises both 21- and 50-character actor logins.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-EXACT-ENVELOPE-RUN",
+      "type": "local_test_execution",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 947
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-FOCUSED",
+      "detail": "The listed unchanged case(s) passed in the focused disposable MariaDB run and in the full AuthToken controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"short actor login\"",
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation with data set \"maximum-width actor login\""
+      ]
     }
   ],
   "gaps": [
@@ -143313,16 +143391,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-REJECTION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the applicable validation or business rejection and its response shape.",
       "blocking_ids": [],
       "security": false
     },
@@ -158058,6 +158126,85 @@
       "notes": "All five changed PHP files passed lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "32443b2a51b8b50a552946a93f8bc69285485c30"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-PRELIMINARY-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The temporary test assertion edit passed PHP lint before the audit identified equivalent existing evidence. The edit was reverted.",
+      "artifact": null,
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-PRELIMINARY-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter multiActionTokenCreationGeneratesIndependentSecretsAndRejectsDuplicateScope --log-junit tests/_output/auth-token-create-http-rejection-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The duplicate-scope test passed with the temporary exact-envelope assertion. The edit was reverted after identifying the existing exact-envelope assertion in the DB test. 1 tests and 37 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-http-rejection-focused.xml",
+      "artifact_sha256": "f076a914df4259c53fa97b9c02f521b7119d2cb1808b92f754f138610d3b417d",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-PRELIMINARY-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/auth-token-create-http-rejection-regression.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The AuthToken controller classes passed with the temporary assertion edit and one PHPUnit notice. The edit was reverted and the classes were rerun. 30 tests and 347 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-http-rejection-regression.xml",
+      "artifact_sha256": "87d4e0bf9325486bc379dcfd7bca8d6de9f67687318ff85a1e532b32263a8216",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'multiActionTokenCreationGeneratesIndependentSecretsAndRejectsDuplicateScope|createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation' --log-junit tests/_output/auth-token-create-http-rejection-audit.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The unchanged ordinary-user duplicate-scope case and both administrator actor-login data sets passed. 3 tests and 103 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-http-rejection-audit.xml",
+      "artifact_sha256": "76ca03d840a726a8c694e78c536d18d18923c974031fd93266f171f383012c5c",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-HTTP-REJECTION-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/auth-token-create-http-rejection-audit-regression.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both unchanged AuthToken controller classes passed. PHPUnit reported one notice. 30 tests and 349 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-http-rejection-audit-regression.xml",
+      "artifact_sha256": "388def7877dab29262e681c76b0e28aac22b5b8cd358400fe5033e08aae3360b",
+      "commit": "0fed411290920abe4007b2ab1d638c0d8e264f4c"
     }
   ],
   "unmapped_routes": [
