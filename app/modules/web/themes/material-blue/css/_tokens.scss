@@ -248,7 +248,25 @@
 }
 
 .sp-app[data-theme="dark"] {
-  --sp-accent-hover: var(--sp-focus);
+  --sp-background: #131B2B;
+  --sp-surface: #1C2940;
+  --sp-surface-alt: #283453;
+  --sp-text: #F5F7FC;
+  --sp-muted: #C0CCDE;
+  --sp-border: #475875;
+  --sp-accent: #AEBBFF;
+  --sp-accent-hover: #C7D1FF;
+  --sp-on-accent: #131B2B;
+  --sp-focus: #B8C3FF;
+
+  --sp-success: #81C995;
+  --sp-success-bg: #183024;
+  --sp-error: #FF9494;
+  --sp-error-bg: #361B22;
+  --sp-warning: #FFD27A;
+  --sp-warning-bg: #332712;
+  --sp-info: #84CFFF;
+  --sp-info-bg: #172B3F;
 }
 
 .sp-btn-primary,
@@ -418,6 +436,6 @@
 }
 
 #actions-bar.is-fixed {
-  background-color: rgba(255, 255, 255, 0.92) !important;
+  background-color: var(--sp-background) !important;
   border-bottom: 1px solid var(--sp-border) !important;
 }

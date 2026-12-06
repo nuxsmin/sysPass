@@ -78,11 +78,10 @@ if ($lastUpdateMPass > 0) {
     ]);
 }
 
-$ui->notice(
-    'info',
-    __('To change the master password, enable maintenance mode and run the CLI command sp:crypt:update-master-password.'),
-    ['html' => $ui->code('crypt-update-command', 'sp:crypt:update-master-password')]
-);
+echo '<p class="sp-cfg-section__intro">' . $ui->esc(
+    __('To change the master password, enable maintenance mode and run this CLI command:')
+) . '</p>';
+echo $ui->code('crypt-update-command', 'sp:crypt:update-master-password');
 
 $ui->sectionEnd();
 
@@ -137,14 +136,13 @@ $ui->groupStart('encryption-temporary-generate', __('Generation settings'));
         ],
     ]);
 
-    if (!$mailEnabled) {
-        $ui->notice('info', __('Email delivery is unavailable while email notifications are disabled in Mail settings.'));
-    }
-
     $ui->toggle([
         'id' => 'temporary_masterpass_email',
         'label' => __('Send email'),
         'description' => __('Sends an email to all active users with an email address, or only to those in the selected group.'),
+        'note' => !$mailEnabled
+            ? __('Email delivery is unavailable while email notifications are disabled in Mail settings.')
+            : null,
         'disabled' => !$mailEnabled,
     ]);
 
@@ -166,7 +164,6 @@ $ui->groupStart('encryption-temporary-generate', __('Generation settings'));
             'type' => 'submit',
             'form' => 'frmTempMasterPass',
             'variant' => 'primary',
-            'icon' => 'vpn_key',
             'label' => __('Generate temporary password'),
         ]),
     ]);

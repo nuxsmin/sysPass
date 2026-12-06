@@ -305,21 +305,43 @@ class IndexControllerTest extends IntegrationTestCase
 
         $uncreated = $renderEncryption(0, 0, 0);
         self::assertStringNotContainsString('1970', $uncreated->text());
+        self::assertCount(0, $uncreated->filterXPath('//*[contains(@class,"sp-status-badge")]'));
         self::assertGreaterThanOrEqual(
             1,
-            $uncreated->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Not generated")]')->count()
+            $uncreated->filterXPath('//span[contains(@class,"sp-cfg-status--muted")][contains(.,"Not generated")]')->count()
         );
+        self::assertSame(
+            1,
+            substr_count($uncreated->html(), 'sp:crypt:update-master-password'),
+            'CLI command should appear once without duplicate prose/notice presentation'
+        );
+        self::assertCount(0, $uncreated->filterXPath('//*[@id="encryption-master"]//*[contains(@class,"sp-cfg-notice")]'));
+        self::assertCount(0, $uncreated->filterXPath('//*[@id="encryption-temporary"]//*[contains(@class,"sp-cfg-notice--info")]'));
+
+        $emailSwitch = $uncreated->filterXPath('//input[@id="temporary_masterpass_email"]');
+        self::assertNotNull($emailSwitch->attr('disabled'));
+        $emailDescIds = preg_split('/\s+/', trim((string)$emailSwitch->attr('aria-describedby')));
+        $emailContextText = implode(
+            ' ',
+            array_map(
+                static fn (string $id): string => $uncreated->filterXPath("//*[@id='$id']")->text(),
+                array_filter($emailDescIds)
+            )
+        );
+        self::assertStringContainsString('Mail settings', $emailContextText);
+        self::assertNotNull($uncreated->filterXPath('//select[@id="temporary_masterpass_group"]')->attr('disabled'));
+        self::assertNull($uncreated->filterXPath('//button[@form="frmTempMasterPass"]')->attr('disabled'));
 
         $active = $renderEncryption(time() - 60, time() + 3600, 1);
         self::assertCount(
             1,
-            $active->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Active")]')
+            $active->filterXPath('//span[contains(@class,"sp-cfg-status--success")][contains(.,"Active")]')
         );
 
         $expired = $renderEncryption(time() - 7200, time() - 3600, 0);
         self::assertCount(
             1,
-            $expired->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Expired")]')
+            $expired->filterXPath('//span[contains(@class,"sp-cfg-status--error")][contains(.,"Expired")]')
         );
 
         $exhausted = $renderEncryption(
@@ -330,7 +352,7 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertCount(
             1,
             $exhausted->filterXPath(
-                '//span[contains(@class,"sp-status-badge")][contains(.,"Expired (maximum attempts reached)")]'
+                '//span[contains(@class,"sp-cfg-status--error")][contains(.,"Expired (maximum attempts reached)")]'
             )
         );
     }
@@ -348,11 +370,12 @@ class IndexControllerTest extends IntegrationTestCase
             [\SP\Domain\File\Ports\FileHandlerFactoryInterface::class => $missingFactory]
         );
         $emptyCrawler = new Crawler($emptyContainer->get(ConfigManagerPresenter::class)->getBackup()->render());
-        self::assertCount(
-            2,
-            $emptyCrawler->filterXPath('//span[contains(@class,"sp-status-badge")][contains(.,"Not created")]')
-        );
+        self::assertCount(0, $emptyCrawler->filterXPath('//*[contains(@class,"sp-status-badge")]'));
+        self::assertStringContainsString("There aren't any backups available", $emptyCrawler->text());
+        self::assertStringContainsString('No export file found', $emptyCrawler->text());
         self::assertCount(0, $emptyCrawler->filterXPath('//a[contains(@class,"download")]'));
+        self::assertCount(1, $emptyCrawler->filterXPath('//input[@id="export-password"][contains(@class,"passwordfield__input")]'));
+        self::assertCount(1, $emptyCrawler->filterXPath('//input[@id="export-password_repeat"][@type="password"]'));
 
         $existingFile = self::createStub(\SP\Domain\File\Ports\FileHandlerInterface::class);
         $existingFile->method('getFileTime')->willReturn(1700000000);
@@ -382,11 +405,48 @@ class IndexControllerTest extends IntegrationTestCase
             ob_end_clean();
         }
         $presentCrawler = new Crawler($presentHtml);
-        self::assertCount(
-            2,
-            $presentCrawler->filterXPath('//div[@id="config-backup"]//span[contains(@class,"sp-status-badge")][contains(.,"Available")]')
-        );
+        self::assertCount(0, $presentCrawler->filterXPath('//div[@id="config-backup"]//*[contains(@class,"sp-status-badge")]'));
         self::assertCount(3, $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]'));
+        self::assertCount(
+            3,
+            $presentCrawler->filterXPath('//div[@id="config-backup"]//a[contains(@class,"download")]//i[normalize-space()="file_download"]')
+        );
+        self::assertCount(
+            1,
+            $presentCrawler->filterXPath('//div[@id="config-backup"]//input[@id="export-password"][contains(@class,"passwordfield__input")]')
+        );
+        self::assertCount(
+            1,
+            $presentCrawler->filterXPath('//div[@id="config-backup"]//input[@id="export-password_repeat"][@type="password"]')
+        );
+    }
+
+    #[Test]
+    public function singleWorkflowTabsShareActionRegionWithBackAndAlignSelectors(): void
+    {
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index'])
+        );
+        $presenter = $container->get(ConfigManagerPresenter::class);
+
+        $general = new Crawler($presenter->getGeneral()->render());
+        self::assertCount(
+            1,
+            $general->filterXPath('//div[contains(@class,"sp-cfg-actions")][.//button[@form="frmConfig"] and .//button[contains(@class,"btn-back")]]')
+        );
+        self::assertCount(0, $general->filterXPath('//button[@form="frmConfig"]/i[contains(@class,"material-icons")]'));
+        self::assertCount(0, $general->filterXPath('//select[contains(@class,"sp-selectize-bordered")]'));
+
+        $mail = new Crawler($presenter->getMail()->render());
+        self::assertCount(
+            1,
+            $mail->filterXPath('//div[contains(@class,"sp-cfg-actions")][.//button[@form="frmMail"] and .//button[@data-onclick="config/mailCheck"] and .//button[contains(@class,"btn-back")]]')
+        );
+        self::assertCount(0, $mail->filterXPath('//button[@form="frmMail"]/i[contains(@class,"material-icons")]'));
+        self::assertCount(0, $mail->filterXPath('//button[@data-onclick="config/mailCheck"]/i[contains(@class,"material-icons")]'));
+
+        $import = new Crawler($presenter->getImport()->render());
+        self::assertCount(0, $import->filterXPath('//select[contains(@class,"sp-selectize-bordered")]'));
     }
 
     #[Test]
@@ -464,7 +524,7 @@ class IndexControllerTest extends IntegrationTestCase
         }
         self::assertNotContains('frmCrypt', $forms);
         self::assertStringNotContainsString('configEncryption/save"', $output);
-        self::assertStringContainsString('sp:crypt:update-master-password', $output);
+        self::assertSame(1, substr_count($output, 'sp:crypt:update-master-password'));
 
         $ids = $crawler->filterXPath('//*[@id]')->extract(['id']);
         self::assertSame($ids, array_values(array_unique($ids)), 'Duplicate element IDs found in configManager/index');

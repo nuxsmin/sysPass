@@ -55,13 +55,12 @@ $ui->rootStart('config-general');
             'type' => 'submit',
             'form' => 'frmConfig',
             'variant' => 'primary',
-            'icon' => 'save',
             'label' => __('Save settings'),
         ]),
+        $ui->backButton($backId),
     ]);
     ?>
 </form>
 
 <?php
-require __DIR__ . '/back-action.inc';
 $ui->rootEnd();

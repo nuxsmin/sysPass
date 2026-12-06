@@ -100,7 +100,7 @@ function makeNode(tag, attrs = {}) {
             return this.parentNode || makeNode("div");
         },
         closest(sel) {
-            return this.closestMap[sel] || makeNode("div");
+            return this.closestMap[sel] || Object.assign(makeNode("div"), {length: 0});
         },
         siblings() {
             return {length: 0};
@@ -300,6 +300,64 @@ test("makeAssignmentSelectorAccessible sets aria-required only when select is re
 
     assert.equal(runInit(false), null);
     assert.equal(runInit(true), "true");
+});
+
+test("selectDetect initializes accessible selector hooks inside configuration containers without sp-selectize-bordered", function (t) {
+    const prevObserver = globalThis.MutationObserver;
+    globalThis.MutationObserver = class {
+        observe() {}
+        disconnect() {}
+    };
+    t.after(() => {
+        if (prevObserver) globalThis.MutationObserver = prevObserver;
+        else delete globalThis.MutationObserver;
+    });
+
+    const select = makeNode("select", {id: "sel-cfg-theme"});
+    select.addClass("select-box");
+    select.hasAttribute = () => false;
+    select.closest = (selector) => (selector === ".sp-cfg, .sp-config-import" ? {length: 1} : {length: 0});
+
+    const emptySet = {each: () => emptySet, selectize: () => emptySet};
+    const container = {
+        find(sel) {
+            return sel === ".select-box" ? select : emptySet;
+        }
+    };
+
+    globalThis.$ = (sel) => (typeof sel === "object" && sel !== null ? sel : makeNode("div"));
+    globalThis.$.extend = Object.assign;
+    globalThis.sysPassApp = {config: {LANG: {51: "Clear"}}};
+
+    const triggers = globalThis.sysPass.Triggers({info: () => {}, debug: () => {}});
+    triggers.selectDetect(container);
+
+    const inputAttrs = new Map();
+    const controlInput = {
+        id: "sel-cfg-theme-selectized",
+        labels: [{id: ""}],
+        setAttribute: (k, v) => inputAttrs.set(k, String(v)),
+        getAttribute: (k) => inputAttrs.get(k) ?? null,
+        removeAttribute: (k) => inputAttrs.delete(k)
+    };
+    const listEl = {
+        id: "",
+        setAttribute() {},
+        removeAttribute() {},
+        querySelectorAll: () => []
+    };
+    select.selectizeConfig.onInitialize.call({
+        isRequired: false,
+        isOpen: false,
+        $wrapper: [makeNode("div")],
+        $input: [select],
+        $control: [{querySelector: () => null}],
+        $control_input: [controlInput],
+        $dropdown_content: [listEl],
+        on() {}
+    });
+
+    assert.equal(inputAttrs.get("role"), "combobox");
 });
 
 test("scrolling a results table dismisses its open TOTP actions", function (t) {

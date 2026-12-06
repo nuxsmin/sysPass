@@ -271,7 +271,7 @@ if (!class_exists('SpConfigKit', false)) {
          * class (extra classes on the select, e.g. `select-box-deselect`), data (data-* attributes),
          * attrs, selected (array of values for `options`).
          *
-         * Single selectors use the shared bordered selectize presentation and accessibility hooks.
+         * Single selectors align with the shared underlined selectize presentation and accessibility hooks.
          *
          * @param array<string, mixed> $o
          */
@@ -288,7 +288,7 @@ if (!class_exists('SpConfigKit', false)) {
             if (!empty($o['hint'])) {
                 $describedBy[] = $id . '-hint';
             }
-            $class = 'select-box ' . ($multiple ? 'sp-selectize-multi' : 'sp-selectize-bordered') . ' ' . ($o['class'] ?? '');
+            $class = 'select-box ' . ($multiple ? 'sp-selectize-multi ' : '') . ($o['class'] ?? '');
             $attrs = [
                 'id' => $id,
                 'name' => $o['name'] ?? ($multiple ? $id . '[]' : $id),
@@ -380,10 +380,10 @@ if (!class_exists('SpConfigKit', false)) {
         /**
          * Settings row with a switch, a persistent label and explanatory text.
          *
-         * Options: id, name, label, description (string|list<string>), checked, disabled, value,
-         * attrs (extra input attributes), dependents (html rendered under the row, visually related
-         * to the switch), class, status (html shown next to the label, e.g. a text status),
-         * labelId, descId, prefix (trusted html such as hidden inputs).
+         * Options: id, name, label, description (string|list<string>), note (contextual plain text),
+         * checked, disabled, value, attrs (extra input attributes), dependents (html rendered under the
+         * row, visually related to the switch), class, status (html shown next to the label, e.g. a
+         * text status), labelId, descId, noteId, prefix (trusted html such as hidden inputs).
          *
          * @param array<string, mixed> $o
          */
@@ -393,7 +393,16 @@ if (!class_exists('SpConfigKit', false)) {
             $label = (string)$o['label'];
             $labelId = (string)($o['labelId'] ?? ($id . '-label'));
             $descId = (string)($o['descId'] ?? ($id . '-desc'));
+            $noteId = (string)($o['noteId'] ?? ($id . '-note'));
             $description = (array)($o['description'] ?? []);
+            $note = $o['note'] ?? null;
+            $describedBy = [];
+            if ($description) {
+                $describedBy[] = $descId;
+            }
+            if ($note !== null && $note !== '') {
+                $describedBy[] = $noteId;
+            }
             $attrs = [
                 'type' => 'checkbox',
                 'id' => $id,
@@ -403,7 +412,7 @@ if (!class_exists('SpConfigKit', false)) {
                 'checked' => !empty($o['checked']),
                 'disabled' => !empty($o['disabled']),
                 'aria-labelledby' => $labelId,
-                'aria-describedby' => $description ? $descId : null,
+                'aria-describedby' => $describedBy ? implode(' ', $describedBy) : null,
             ];
             $attrs = array_merge($attrs, $o['attrs'] ?? []);
 
@@ -415,6 +424,9 @@ if (!class_exists('SpConfigKit', false)) {
             if ($description) {
                 echo '<div class="sp-cfg-switch__desc" id="' . $this->esc($descId) . '">'
                     . implode('', array_map(fn(string $p): string => '<p>' . $this->esc($p) . '</p>', $description)) . '</div>';
+            }
+            if ($note !== null && $note !== '') {
+                echo '<div class="sp-cfg-switch__note" id="' . $this->esc($noteId) . '">' . $this->esc((string)$note) . '</div>';
             }
             echo $o['prefix'] ?? '';
             echo '</div></div>';
@@ -442,9 +454,9 @@ if (!class_exists('SpConfigKit', false)) {
         /**
          * Read-only information and status rows.
          *
-         * Each row: ['label' => string, 'value' => string, 'mono' => bool, 'status' => ?array,
-         * 'html' => ?string] where `html` (trusted) replaces `value`, and `status` is
-         * ['text' => string, 'tone' => success|info|warning|error|muted, 'icon' => ?string].
+         * Each row: ['label' => string, 'value' => string, 'mono' => bool, 'muted' => bool,
+         * 'status' => ?array, 'html' => ?string] where `html` (trusted) replaces `value`, and `status`
+         * is ['text' => string, 'tone' => success|info|warning|error|muted, 'icon' => ?string].
          *
          * @param list<array<string, mixed>> $rows
          */
@@ -458,8 +470,12 @@ if (!class_exists('SpConfigKit', false)) {
                 } else {
                     $value = (string)($row['value'] ?? '');
                     if ($value !== '') {
-                        echo !empty($row['mono']) ? '<code>' . $this->esc($value) . '</code>'
-                            : '<span class="sp-tabular">' . $this->esc($value) . '</span>';
+                        if (!empty($row['mono'])) {
+                            echo '<code>' . $this->esc($value) . '</code>';
+                        } else {
+                            $valueClass = !empty($row['muted']) ? 'sp-cfg-info__muted sp-tabular' : 'sp-tabular';
+                            echo '<span class="' . $valueClass . '">' . $this->esc($value) . '</span>';
+                        }
                     }
                 }
                 if (!empty($row['status'])) {
@@ -472,13 +488,13 @@ if (!class_exists('SpConfigKit', false)) {
         }
 
         /**
-         * Text status label (never colour alone) built on the shared status badge tokens.
+         * Lightweight semantic status label (icon + text, never colour alone, without boxed badge chrome).
          */
         public function status(string $text, string $tone = 'muted', ?string $icon = null): string
         {
             $tone = isset(self::TONE_ICONS[$tone]) ? $tone : 'muted';
 
-            return '<span class="sp-status-badge sp-status-badge--' . $tone . '">'
+            return '<span class="sp-cfg-status sp-cfg-status--' . $tone . '">'
                 . $this->icon($icon ?? self::TONE_ICONS[$tone]) . '<span>' . $this->esc($text) . '</span></span>';
         }
 
@@ -528,6 +544,26 @@ if (!class_exists('SpConfigKit', false)) {
 
             return '<button' . $this->attrs($attrs) . '>' . (!empty($o['icon']) ? $this->icon($o['icon']) : '')
                 . '<span class="sp-cfg-btn__label">' . $this->esc($o['label']) . '</span></button>';
+        }
+
+        /**
+         * Shared neutral navigation Back button for placement inside an actions region.
+         */
+        public function backButton(string $id, string $class = '', string $icon = 'arrow_back'): string
+        {
+            $label = __('Back');
+
+            return $this->button([
+                'type' => 'button',
+                'id' => $id,
+                'variant' => 'secondary',
+                'class' => trim('btn-back sp-config-secondary-action ' . $class),
+                'icon' => $icon,
+                'label' => $label,
+                'attrs' => [
+                    'aria-label' => $label,
+                ],
+            ]);
         }
 
         /**

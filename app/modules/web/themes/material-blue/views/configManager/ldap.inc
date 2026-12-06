@@ -273,14 +273,12 @@ if (!$_getvar('ldapIsAvailable')) {
                 'type' => 'submit',
                 'form' => 'frmLdap',
                 'variant' => 'primary',
-                'icon' => 'save',
                 'label' => __('Save settings'),
             ]),
             $ui->button([
                 'type' => 'button',
                 'variant' => 'secondary',
                 'class' => 'btn-action',
-                'icon' => 'check_circle',
                 'label' => __('Test connection'),
                 'attrs' => [
                     'data-onclick' => 'ldap/check',
@@ -373,7 +371,6 @@ if (!$_getvar('ldapIsAvailable')) {
                 'type' => 'button',
                 'variant' => 'primary',
                 'class' => 'btn-action',
-                'icon' => 'get_app',
                 'label' => __('Import directory users'),
                 'attrs' => [
                     'data-onclick' => 'ldap/import',
@@ -385,7 +382,6 @@ if (!$_getvar('ldapIsAvailable')) {
                 'type' => 'button',
                 'variant' => 'secondary',
                 'class' => 'btn-action',
-                'icon' => 'search',
                 'label' => __('Preview objects'),
                 'attrs' => [
                     'data-onclick' => 'ldap/check',

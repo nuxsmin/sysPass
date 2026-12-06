@@ -51,7 +51,6 @@ $ui = require __DIR__ . '/config-kit.inc';
     $ui->toggle([
         'id' => 'wiki_enabled',
         'label' => __('Enable Wiki links'),
-        'description' => __('Enables the option to add a link to search for results in an external Wiki.'),
         'checked' => $configData->isWikiEnabled(),
     ]);
 
@@ -113,7 +112,6 @@ $ui = require __DIR__ . '/config-kit.inc';
                 'type' => 'submit',
                 'form' => 'frmWiki',
                 'variant' => 'primary',
-                'icon' => 'save',
                 'label' => __('Save Wiki settings'),
             ]),
         ],

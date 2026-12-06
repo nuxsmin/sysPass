@@ -4,9 +4,8 @@
 // Only semantic theme tokens are used so light and future dark themes share it.
 
 .sp-cfg {
-  --sp-cfg-control-height: 2.5rem;
+  --sp-cfg-control-height: 2.25rem;
   --sp-cfg-label-width: 13rem;
-  --sp-cfg-border: var(--sp-muted);
 
   width: 100%;
   max-width: 54rem;
@@ -53,11 +52,10 @@
   }
 
   .sp-cfg-group {
-    margin-top: var(--sp-space-3);
-    padding-top: var(--sp-space-2);
-    border-top: 1px solid var(--sp-border);
+    margin-top: var(--sp-space-4);
+    padding-top: var(--sp-space-1);
 
-    &:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+    &:first-child { margin-top: 0; padding-top: 0; }
   }
 
   .sp-cfg-group__title {
@@ -116,12 +114,12 @@
     max-width: 100%;
     flex: 0 1 auto;
 
-    &.sp-cfg-w-xs { width: 7rem; }
-    &.sp-cfg-w-sm { width: 10rem; }
-    &.sp-cfg-w-md { width: 18rem; }
-    &.sp-cfg-w-lg { width: 26rem; }
-    &.sp-cfg-w-xl { width: 36rem; }
-    &.sp-cfg-w-full { flex: 1 1 18rem; width: 100%; }
+    &.sp-cfg-w-xs { --sp-cfg-field-width: 7rem; width: 7rem; }
+    &.sp-cfg-w-sm { --sp-cfg-field-width: 10rem; width: 10rem; }
+    &.sp-cfg-w-md { --sp-cfg-field-width: 18rem; width: 18rem; }
+    &.sp-cfg-w-lg { --sp-cfg-field-width: 26rem; width: 26rem; }
+    &.sp-cfg-w-xl { --sp-cfg-field-width: 36rem; width: 36rem; }
+    &.sp-cfg-w-full { --sp-cfg-field-width: 100%; flex: 1 1 18rem; width: 100%; }
   }
 
   .sp-cfg-control:has(> .sp-cfg-help) > .sp-cfg-input {
@@ -132,7 +130,7 @@
     max-width: calc(100% - 6.5rem);
   }
 
-  // ---- Text-like controls (shared bordered presentation) ---------------
+  // ---- Text-like controls (Account details underlined presentation) -----
 
   .sp-cfg-textfield {
     display: block;
@@ -146,38 +144,58 @@
       box-sizing: border-box;
       width: 100%;
       min-height: var(--sp-cfg-control-height);
-      padding: 0 var(--sp-space-3);
-      border: 1px solid var(--sp-cfg-border);
-      border-radius: var(--sp-radius-sm);
-      background-color: var(--sp-background);
+      padding: var(--sp-space-1) 0;
+      border: 0;
+      border-bottom: 1px solid var(--sp-border);
+      border-radius: 0;
+      background-color: transparent;
       color: var(--sp-text);
       font-family: var(--sp-font-sans);
-      font-size: 1rem;
-      line-height: 1.4;
+      font-size: 0.9375rem;
+      line-height: 1.45;
       box-shadow: none;
+      transition: border-color var(--sp-motion-quick) ease, box-shadow var(--sp-motion-quick) ease;
 
       &:focus,
       &:focus-visible {
-        border-color: var(--sp-focus);
-        outline: 3px solid var(--sp-focus);
+        border-bottom-color: var(--sp-accent);
+        box-shadow: inset 0 -1px 0 var(--sp-accent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--sp-focus);
         outline-offset: 2px;
       }
 
-      &[readonly] { background-color: var(--sp-surface); }
+      &[readonly] {
+        border-bottom-style: dotted;
+        color: var(--sp-text);
+      }
 
       &:disabled {
+        padding-inline: var(--sp-space-2);
+        border-bottom-color: var(--sp-border);
+        border-bottom-style: dashed;
         background-color: var(--sp-surface);
         color: var(--sp-muted);
         cursor: not-allowed;
       }
 
-      &[aria-invalid="true"] { border-color: var(--sp-error); }
+      &[aria-invalid="true"] {
+        border-bottom-color: var(--sp-error);
+        box-shadow: inset 0 -1px 0 var(--sp-error);
+      }
     }
 
-    &.is-invalid .mdl-textfield__input { border-color: var(--sp-error); }
+    &.is-invalid .mdl-textfield__input {
+      border-bottom-color: var(--sp-error);
+      box-shadow: inset 0 -1px 0 var(--sp-error);
+    }
+
     .mdl-textfield__error { display: none; }
+
     .sp-cfg-mono,
-    .mdl-textfield__input.sp-cfg-mono { font-family: var(--sp-font-mono); font-size: 0.9375rem; }
+    .mdl-textfield__input.sp-cfg-mono { font-family: var(--sp-font-mono); font-size: 0.875rem; }
   }
 
   .sp-cfg-unit {
@@ -193,21 +211,27 @@
     line-height: 1.45;
   }
 
-  // ---- Password controls: existing actions sit inside the input boundary ----
+  // ---- Password controls: inline actions matching Account details -------
 
-  .sp-cfg-password {
-    position: relative;
+  .sp-cfg-input.sp-cfg-password {
     display: flex;
     align-items: center;
+    gap: var(--sp-space-1);
+    width: auto;
+    max-width: 100%;
 
-    .mdl-textfield__input { padding-inline-end: 5.5rem; }
+    > .sp-cfg-textfield {
+      flex: 1 1 auto;
+      width: var(--sp-cfg-field-width, 18rem);
+      min-width: 8rem;
+      max-width: 100%;
+    }
 
     .password-actions {
-      position: absolute;
-      inset-block: 0;
-      inset-inline-end: var(--sp-space-1);
+      position: relative;
       display: inline-flex;
       align-items: center;
+      flex: 0 0 auto;
       width: auto;
       padding: 0;
       gap: 0;
@@ -247,25 +271,31 @@
       }
     }
 
-    // Show-only variant renders its single toggle without a menu.
-    &:has(.passwordfield__input-show) .mdl-textfield__input { padding-inline-end: 2.75rem; }
-    .sp-password-toggle.showpass { margin-inline: 0; }
+    > .sp-password-toggle {
+      position: static;
+      flex: 0 0 auto;
+      width: 2rem;
+      height: 2rem;
+      min-width: 2rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--sp-radius-sm);
+      background: transparent;
+      color: var(--sp-muted);
+      cursor: pointer;
+
+      .material-icons { font-size: 20px; }
+
+      &:hover,
+      &:focus-visible {
+        color: var(--sp-accent);
+        background-color: var(--sp-surface-alt);
+      }
+    }
   }
 
-  // The password toggle/menu siblings are inserted by the shared password component
-  // directly after the mdl-textfield wrapper; they stay absolutely positioned within it.
-  .sp-cfg-input.sp-cfg-password > .sp-password-toggle {
-    position: absolute;
-    inset-block-start: 0.25rem;
-    inset-inline-end: 0.25rem;
-    width: 2rem;
-    height: 2rem;
-    margin: 0;
-  }
-
-  .sp-cfg-input.sp-cfg-password > .sp-password-toggle + .sp-password-toggle { inset-inline-end: 2.5rem; }
-
-  // ---- Selectors (single + multiple) ----------------------------------
+  // ---- Selectors (single + multiple, aligned with Account details) -----
 
   .selectize-control {
     width: 100%;
@@ -273,40 +303,103 @@
     padding: 0;
   }
 
-  .selectize-control.single.sp-selectize-bordered .selectize-input {
+  .selectize-control.single .selectize-input {
+    display: block;
+    width: 100%;
     min-height: var(--sp-cfg-control-height);
-    padding: var(--sp-space-2) var(--sp-space-8) var(--sp-space-2) var(--sp-space-3);
-    border-color: var(--sp-cfg-border);
-    font-size: 1rem;
-    line-height: 1.4;
+    padding: var(--sp-space-1) var(--sp-space-6) var(--sp-space-1) 0;
+    border: 0;
+    border-bottom: 1px solid var(--sp-border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--sp-text);
+    font-family: inherit;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    box-shadow: none;
+    overflow-wrap: anywhere;
+
+    &.has-items {
+      color: var(--sp-text);
+      font-size: 0.9375rem;
+    }
+
+    input { color: inherit; font: inherit; }
+    &::after { right: 8px; border-top-color: var(--sp-muted); }
+    &.dropdown-active::after { border-top-color: transparent; border-bottom-color: var(--sp-muted); }
+
+    &.focus {
+      border-bottom-color: var(--sp-accent);
+      box-shadow: inset 0 -1px 0 var(--sp-accent);
+      outline: 2px solid var(--sp-focus);
+      outline-offset: 2px;
+    }
+
+    &.disabled,
+    &.disabled.full,
+    &.disabled.not-full {
+      padding-inline: var(--sp-space-2);
+      border-bottom: 1px dashed var(--sp-border);
+      background-color: var(--sp-surface);
+      color: var(--sp-muted);
+      cursor: not-allowed !important;
+
+      &::after {
+        border-top-color: var(--sp-muted);
+        opacity: 0.45;
+      }
+    }
   }
 
   .selectize-control.multi .selectize-input {
+    width: 100%;
     min-height: var(--sp-cfg-control-height);
-    padding: var(--sp-space-1) var(--sp-space-2);
-    border: 1px solid var(--sp-cfg-border);
-    border-radius: var(--sp-radius-sm);
-    background: var(--sp-background);
+    padding: var(--sp-space-1) 0;
+    border: 0;
+    border-bottom: 1px solid var(--sp-border);
+    border-radius: 0;
+    background: transparent;
     box-shadow: none;
-    font-size: 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+
+    &.has-items {
+      color: var(--sp-text);
+      font-size: 0.9375rem;
+    }
 
     &.focus {
-      border-color: var(--sp-focus);
-      outline: 3px solid var(--sp-focus);
+      border-bottom-color: var(--sp-accent);
+      box-shadow: inset 0 -1px 0 var(--sp-accent);
+      outline: 2px solid var(--sp-focus);
       outline-offset: 2px;
     }
 
     > div, > .item {
       max-width: 100%;
+      margin: 2px 4px 2px 0;
+      padding: 2px 6px;
       overflow-wrap: anywhere;
       white-space: normal;
       color: var(--sp-text);
       background: var(--sp-surface-alt);
+      border: 1px solid var(--sp-border);
       border-radius: var(--sp-radius-sm);
+      font-size: 0.875rem;
+
+      &.active {
+        background: var(--sp-accent);
+        border-color: var(--sp-accent);
+        color: var(--sp-on-accent);
+      }
     }
   }
 
-  .selectize-dropdown { color: var(--sp-text); background: var(--sp-background); }
+  .selectize-dropdown {
+    color: var(--sp-text);
+    background: var(--sp-background);
+    border-color: var(--sp-border);
+  }
 
   // ---- Contextual help --------------------------------------------------
 
@@ -368,13 +461,11 @@
     align-items: start;
     padding: var(--sp-space-2) 0;
 
-    &:not(:has(.sp-cfg-switch__desc)) {
+    &:not(:has(.sp-cfg-switch__desc, .sp-cfg-switch__note)) {
       align-items: center;
 
       .sp-cfg-switch__control { margin-top: 0; }
     }
-
-    + .sp-cfg-switch { border-top: 1px solid var(--sp-border); }
   }
 
   .sp-cfg-switch__control {
@@ -409,19 +500,40 @@
     p + p { margin-top: var(--sp-space-1); }
   }
 
-  .sp-cfg-switch .sp-status-badge { margin-inline-start: var(--sp-space-2); }
-
-  // Fields that depend on a feature switch stay editable; the rule only shows the relationship.
-  .sp-cfg-dependents {
-    margin: 0 0 var(--sp-space-2) 1.375rem;
-    padding: var(--sp-space-1) 0 var(--sp-space-1) var(--sp-space-3);
-    border-inline-start: 2px solid var(--sp-border);
+  .sp-cfg-switch__note {
+    margin-top: var(--sp-space-1);
+    color: var(--sp-muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
   }
 
-  // ---- Read-only information rows ----------------------------------------
+  .sp-cfg-switch .sp-cfg-status { margin-inline-start: var(--sp-space-2); }
+
+  // Fields that depend on a feature switch use proximity and modest indentation without decorative borders.
+  .sp-cfg-dependents {
+    margin: var(--sp-space-1) 0 var(--sp-space-2) var(--sp-space-6);
+    padding: 0;
+
+    &:has(> .sp-cfg-group) {
+      margin-inline-start: 0;
+    }
+
+    @media screen and (max-width: 39.99em) {
+      margin-inline-start: var(--sp-space-3);
+
+      &:has(> .sp-cfg-group) {
+        margin-inline-start: 0;
+      }
+    }
+  }
+
+  // ---- Read-only information rows and lightweight semantic statuses -----
 
   .sp-cfg-info {
     margin: 0;
+
+    & + .sp-cfg-section__intro,
+    & + .sp-cfg-form { margin-top: var(--sp-space-2); }
 
     .sp-cfg-info__row {
       display: grid;
@@ -432,7 +544,8 @@
 
     dt { color: var(--sp-muted); font-size: 0.875rem; font-weight: 600; }
     dd { min-width: 0; margin: 0; }
-    code { padding: 0; background: transparent; color: inherit; font-size: 0.9375rem; }
+    code { padding: 0; background: transparent; border: 0; color: inherit; font-size: 0.9375rem; }
+    .sp-cfg-info__muted { color: var(--sp-muted); }
 
     .sp-cfg-inline-actions {
       display: flex;
@@ -446,6 +559,24 @@
     .sp-cfg-info .sp-cfg-info__row {
       grid-template-columns: minmax(8rem, var(--sp-cfg-label-width)) minmax(0, 1fr);
     }
+  }
+
+  .sp-cfg-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-space-1);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: middle;
+
+    .sp-cfg-icon { font-size: 18px; }
+
+    &--success { color: var(--sp-success); }
+    &--error { color: var(--sp-error); }
+    &--warning { color: var(--sp-warning); }
+    &--info { color: var(--sp-info); }
+    &--muted { color: var(--sp-muted); }
   }
 
   // ---- Feedback and technical values -----------------------------------
@@ -476,19 +607,20 @@
 
   .sp-cfg-code {
     display: block;
+    width: fit-content;
     max-width: 100%;
-    margin: var(--sp-space-1) 0;
+    margin: var(--sp-space-2) 0 0;
     padding: var(--sp-space-2) var(--sp-space-3);
     overflow-x: auto;
     border: 1px solid var(--sp-border);
     border-radius: var(--sp-radius-sm);
     background: var(--sp-surface);
     color: var(--sp-text);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 
-    code { padding: 0; background: transparent; color: inherit; font: inherit; }
+    code { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; }
   }
 
   // ---- Actions --------------------------------------------------------
@@ -498,7 +630,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--sp-space-2) var(--sp-space-3);
-    margin: var(--sp-space-3) 0 0;
+    margin: var(--sp-space-4) 0 0;
 
     .sp-cfg-actions__note { flex: 1 1 100%; color: var(--sp-muted); font-size: 0.875rem; }
   }
@@ -512,9 +644,11 @@
     height: auto;
     min-height: var(--sp-cfg-control-height);
     max-width: 100%;
-    padding: var(--sp-space-1) var(--sp-space-4);
+    margin: 0;
+    padding: var(--sp-space-1) var(--sp-space-3);
+    border-radius: var(--sp-radius-sm);
     font-family: var(--sp-font-sans);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1.4;
     letter-spacing: normal;
@@ -525,17 +659,17 @@
 
     .sp-cfg-icon { flex: none; font-size: 18px; }
 
-    &.sp-btn-secondary { border: 1px solid var(--sp-cfg-border); }
+    &.sp-btn-secondary { border: 1px solid var(--sp-border); }
 
     &.sp-btn-destructive {
       background-color: var(--sp-error) !important;
       color: var(--sp-on-accent) !important;
-      border-radius: var(--sp-radius-md);
+      border-radius: var(--sp-radius-sm);
     }
 
     &:focus-visible {
       outline: 3px solid var(--sp-focus);
-      outline-offset: 3px;
+      outline-offset: 2px;
     }
 
     &:disabled,

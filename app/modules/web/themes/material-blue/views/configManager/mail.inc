@@ -188,14 +188,12 @@ $ui->rootStart('config-mail');
                 'type' => 'submit',
                 'form' => 'frmMail',
                 'variant' => 'primary',
-                'icon' => 'save',
                 'label' => __('Save settings'),
             ]),
             $ui->button([
                 'type' => 'button',
                 'variant' => 'secondary',
                 'class' => 'btn-action',
-                'icon' => 'send',
                 'label' => __('Send test email'),
                 'attrs' => [
                     'data-onclick' => 'config/mailCheck',
@@ -203,6 +201,7 @@ $ui->rootStart('config-mail');
                     'data-src' => '#frmMail',
                 ],
             ]),
+            $ui->backButton($backId),
         ],
         [
             'label' => __('Mail configuration actions'),
@@ -212,5 +211,4 @@ $ui->rootStart('config-mail');
 </form>
 
 <?php
-require __DIR__ . '/back-action.inc';
 $ui->rootEnd();

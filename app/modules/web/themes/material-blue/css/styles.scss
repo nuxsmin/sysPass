@@ -2977,25 +2977,35 @@ h5.datagrid-header-title {
   }
 }
 
-.selectize-control.single.sp-selectize-bordered .selectize-input {
+.selectize-control.single.sp-selectize-bordered .selectize-input,
+#content .sp-config-import .selectize-control.single .selectize-input {
   display: block;
   width: 100%;
   min-height: 36px;
-  padding: var(--sp-space-1) var(--sp-space-8) var(--sp-space-1) var(--sp-space-2);
-  border: 1px solid var(--sp-muted);
-  border-radius: var(--sp-radius-sm);
-  background: var(--sp-background);
+  padding: var(--sp-space-1) var(--sp-space-6) var(--sp-space-1) 0;
+  border: 0;
+  border-bottom: 1px solid var(--sp-border);
+  border-radius: 0;
+  background: transparent;
   color: var(--sp-text);
   font: inherit;
+  box-shadow: none;
   overflow-wrap: anywhere;
 
+  &.has-items {
+    color: var(--sp-text);
+    font-size: inherit;
+  }
+
   input { color: inherit; font: inherit; }
-  &::after { border-top-color: var(--sp-muted); }
+  &::after { right: 8px; border-top-color: var(--sp-muted); }
   &.dropdown-active::after { border-top-color: transparent; border-bottom-color: var(--sp-muted); }
 
   &.focus {
-    outline: 3px solid var(--sp-focus);
-    outline-offset: 3px;
+    border-bottom-color: var(--sp-accent);
+    box-shadow: inset 0 -1px 0 var(--sp-accent);
+    outline: 2px solid var(--sp-focus);
+    outline-offset: 2px;
   }
 }
 
@@ -3008,7 +3018,8 @@ h5.datagrid-header-title {
   min-height: 36px;
   max-width: 100%;
   padding: var(--sp-space-1) var(--sp-space-3);
-  border-color: var(--sp-muted);
+  border-color: var(--sp-border);
+  border-radius: var(--sp-radius-sm);
   font-family: inherit;
   line-height: 1.4;
   text-decoration: none;
@@ -3044,7 +3055,7 @@ h5.datagrid-header-title {
     font-weight: 600;
   }
 
-  h4 { color: var(--sp-muted); }
+  h4 { color: var(--sp-muted); margin-top: var(--sp-space-2); }
   p { margin: 0 0 var(--sp-space-2); }
   p:empty, ul:empty { margin: 0; }
 
@@ -3067,10 +3078,29 @@ h5.datagrid-header-title {
     .mdl-textfield__input {
       box-sizing: border-box;
       min-height: 36px;
-      padding: var(--sp-space-1) var(--sp-space-2);
-      border: 1px solid var(--sp-muted);
-      border-radius: var(--sp-radius-sm);
+      padding: var(--sp-space-1) 0;
+      border: 0;
+      border-bottom: 1px solid var(--sp-border);
+      border-radius: 0;
+      background-color: transparent;
       color: var(--sp-text);
+      box-shadow: none;
+
+      &:focus,
+      &:focus-visible {
+        border-bottom-color: var(--sp-accent);
+        box-shadow: inset 0 -1px 0 var(--sp-accent);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--sp-focus);
+        outline-offset: 2px;
+      }
+
+      &[aria-invalid="true"] {
+        border-bottom-color: var(--sp-error);
+        box-shadow: inset 0 -1px 0 var(--sp-error);
+      }
     }
 
     .sp-import-delimiter { max-width: 6ch; }
@@ -3094,15 +3124,19 @@ h5.datagrid-header-title {
   }
 
   .sp-import-password {
-    position: relative;
-    max-width: 18rem;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-space-1);
+    max-width: 20.5rem;
 
-    .mdl-textfield__input { padding-inline-end: 40px; }
+    .mdl-textfield {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
 
     .sp-password-toggle {
-      position: absolute;
-      inset-block-start: 2px;
-      inset-inline-end: 2px;
+      position: static;
+      flex: 0 0 auto;
       width: 32px;
       height: 32px;
       margin: 0;
@@ -3119,8 +3153,8 @@ h5.datagrid-header-title {
     min-height: 44px;
     margin-bottom: var(--sp-space-2);
     padding: var(--sp-space-2) var(--sp-space-3);
-    border: 1px dashed var(--sp-muted);
-    border-radius: var(--sp-radius-md);
+    border: 1px dashed var(--sp-border);
+    border-radius: var(--sp-radius-sm);
     background: var(--sp-surface);
     color: var(--sp-accent);
     font: inherit;
@@ -3145,6 +3179,7 @@ h5.datagrid-header-title {
     height: auto;
     min-height: 36px;
     margin-inline: 0;
+    border-radius: var(--sp-radius-sm);
     white-space: normal;
     text-transform: none;
 

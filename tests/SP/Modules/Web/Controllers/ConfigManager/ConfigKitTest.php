@@ -110,4 +110,45 @@ final class ConfigKitTest extends TestCase
 
         return $render->bindTo($view, TemplateInterface::class)();
     }
+
+    #[Test]
+    public function configKitRendersLightweightStatusAlignedSelectorsAndContextualToggleNotes(): void
+    {
+        /** @var SpConfigKit $ui */
+        $ui = require dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/config-kit.inc';
+
+        $statusHtml = $ui->status('Active', 'success');
+        self::assertStringContainsString('sp-cfg-status sp-cfg-status--success', $statusHtml);
+        self::assertStringNotContainsString('sp-status-badge', $statusHtml);
+        self::assertStringContainsString('check_circle', $statusHtml);
+        self::assertStringContainsString('Active', $statusHtml);
+
+        $btnHtml = $ui->button(['label' => 'Save settings', 'variant' => 'primary']);
+        self::assertStringNotContainsString('material-icons', $btnHtml);
+        self::assertStringContainsString('sp-btn-primary', $btnHtml);
+
+        ob_start();
+        $ui->select([
+            'id' => 'sel-test',
+            'label' => 'Test selector',
+            'options' => ['a' => 'Alpha'],
+            'selected' => ['a'],
+        ]);
+        $selectHtml = (string)ob_get_clean();
+        self::assertStringContainsString('class="select-box"', $selectHtml);
+        self::assertStringNotContainsString('sp-selectize-bordered', $selectHtml);
+
+        ob_start();
+        $ui->toggle([
+            'id' => 'tog-test',
+            'label' => 'Send email',
+            'description' => 'Primary description.',
+            'note' => 'Email delivery is unavailable.',
+            'disabled' => true,
+        ]);
+        $toggleHtml = (string)ob_get_clean();
+        self::assertStringContainsString('aria-describedby="tog-test-desc tog-test-note"', $toggleHtml);
+        self::assertStringContainsString('id="tog-test-note"', $toggleHtml);
+        self::assertStringContainsString('Email delivery is unavailable.', $toggleHtml);
+    }
 }

@@ -118,7 +118,6 @@ if ($showAccounts):
         $ui->toggle([
             'id' => 'account_expire_enabled',
             'label' => __('Accounts password expiry'),
-            'description' => __('Enables the accounts password expiry date.'),
             'checked' => $configData->isAccountExpireEnabled(),
         ]);
 
@@ -157,7 +156,6 @@ if ($showAccounts):
         $ui->toggle([
             'id' => 'publiclinks_image_enabled',
             'label' => __('Use an image for password'),
-            'description' => __('The account password is shown as image.'),
             'checked' => $configData->isPublinksImageEnabled(),
         ]);
 
@@ -245,7 +243,6 @@ if ($showAccounts):
                 'type' => 'submit',
                 'form' => 'frmAccounts',
                 'variant' => 'primary',
-                'icon' => 'save',
                 'label' => __('Save account settings'),
             ]),
         ]);

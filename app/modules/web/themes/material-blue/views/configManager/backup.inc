@@ -60,17 +60,11 @@ $ui->sectionStart(
 );
 
 $backupRows = [
-    $hasBackup
-        ? [
-            'label' => __('Available backup'),
-            'value' => (string)$_getvar('lastBackupTime'),
-            'status' => ['text' => __('Available'), 'tone' => 'success'],
-        ]
-        : [
-            'label' => __('Available backup'),
-            'value' => '',
-            'status' => ['text' => __('Not created'), 'tone' => 'muted'],
-        ],
+    [
+        'label' => __('Available backup'),
+        'value' => (string)$_getvar('lastBackupTime'),
+        'muted' => !$hasBackup,
+    ],
 ];
 
 if ($hasBackup && $isAdminApp) {
@@ -103,7 +97,6 @@ $ui->actions(
             'type' => 'button',
             'variant' => 'primary',
             'class' => 'btn-action',
-            'icon' => 'backup',
             'label' => __('Create backup'),
             'attrs' => [
                 'data-onclick' => 'config/backup',
@@ -135,17 +128,11 @@ $ui->sectionStart(
 );
 
 $exportRows = [
-    $hasExport
-        ? [
-            'label' => __('Available export'),
-            'value' => (string)$_getvar('lastExportTime'),
-            'status' => ['text' => __('Available'), 'tone' => 'success'],
-        ]
-        : [
-            'label' => __('Available export'),
-            'value' => '',
-            'status' => ['text' => __('Not created'), 'tone' => 'muted'],
-        ],
+    [
+        'label' => __('Available export'),
+        'value' => (string)$_getvar('lastExportTime'),
+        'muted' => !$hasExport,
+    ],
 ];
 
 if ($hasExport && $canDownloadExport) {
@@ -201,7 +188,6 @@ $ui->info($exportRows);
                 'type' => 'submit',
                 'form' => 'frmExport',
                 'variant' => 'primary',
-                'icon' => 'import_export',
                 'label' => __('Export accounts'),
             ]),
             $ui->help(

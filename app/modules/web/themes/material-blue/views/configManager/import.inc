@@ -95,7 +95,7 @@ $fieldHelp = static function (string $id, string $label, string $text) use ($esc
                     </td>
                     <td class="valField">
                         <select id="<?= $escape($id) ?>" name="<?= $escape($id) ?>"
-                                class="select-box sp-selectize-bordered <?= $escape($class) ?>" aria-describedby="<?= $escape($id) ?>-help" required>
+                                class="select-box <?= $escape($class) ?>" aria-describedby="<?= $escape($id) ?>-help" required>
                             <option value=""><?= $escape($placeholder) ?></option>
                             <?php /** @var SelectItem $item */ ?>
                             <?php foreach ($_getvar($source) as $item): ?>

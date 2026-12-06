@@ -29,6 +29,12 @@ sysPass.Triggers = function (log) {
     };
 
     const makeAssignmentSelectorAccessible = function (selectize) {
+        if (!selectize.$control_input || !selectize.$control_input[0]
+            || !selectize.$dropdown_content || !selectize.$dropdown_content[0]
+            || !selectize.$control || !selectize.$control[0]
+        ) {
+            return;
+        }
         const input = selectize.$control_input[0];
         const list = selectize.$dropdown_content[0];
         list.id = input.id + "-options";
@@ -121,7 +127,7 @@ sysPass.Triggers = function (log) {
                 if ($selectBoxAddIcon.length === 1) {
                     $wrapper.append($selectBoxAddIcon);
                 }
-                if ($input.hasClass("sp-selectize-bordered")) {
+                if ($input.hasClass("sp-selectize-bordered") || $input.closest(".sp-cfg, .sp-config-import").length > 0) {
                     makeAssignmentSelectorAccessible(this);
                 }
             }

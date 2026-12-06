@@ -79,7 +79,6 @@ $ui->dependentsStart('authbasic_enabled', __('Use Auth Basic'));
 $ui->toggle([
     'id' => 'authbasicautologin_enabled',
     'label' => __('Use Auth Basic SSO'),
-    'description' => __('Use auto-login through Auth Basic'),
     'checked' => $configData->isAuthBasicAutoLoginEnabled(),
 ]);
 
