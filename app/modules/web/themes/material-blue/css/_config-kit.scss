@@ -155,6 +155,11 @@
     width: 100%;
     max-width: 100%;
     padding: 0;
+    @include textfield-focus-underline;
+
+    &.is-invalid {
+      --sp-textfield-indicator: var(--sp-error);
+    }
 
     .mdl-textfield__input,
     .mdl-textfield__input.passwordfield__input-show,
@@ -172,18 +177,6 @@
       font-size: 0.9375rem;
       line-height: 1.45;
       box-shadow: none;
-      transition: border-color var(--sp-motion-quick) ease, box-shadow var(--sp-motion-quick) ease;
-
-      &:focus,
-      &:focus-visible {
-        border-bottom-color: var(--sp-accent);
-        box-shadow: inset 0 -1px 0 var(--sp-accent);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--sp-focus);
-        outline-offset: 2px;
-      }
 
       &[readonly] {
         border-bottom-style: dotted;
@@ -201,13 +194,11 @@
 
       &[aria-invalid="true"] {
         border-bottom-color: var(--sp-error);
-        box-shadow: inset 0 -1px 0 var(--sp-error);
       }
     }
 
     &.is-invalid .mdl-textfield__input {
       border-bottom-color: var(--sp-error);
-      box-shadow: inset 0 -1px 0 var(--sp-error);
     }
 
     .mdl-textfield__error { display: none; }

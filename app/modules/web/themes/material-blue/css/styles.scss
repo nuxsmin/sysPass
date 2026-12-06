@@ -2,6 +2,7 @@
 @import "material-custom";
 @import "base";
 @import "tokens";
+@import "textfield-focus";
 @import "contextual-help";
 @import "elements";
 @import "noheader";
@@ -926,6 +927,7 @@
       width: 100%;
       max-width: 100%;
       padding: 0;
+      @include textfield-focus-underline;
     }
 
     .sp-account-editpass__field--repeat .mdl-textfield {
@@ -958,26 +960,25 @@
       height: 44px;
       min-height: 44px;
       padding: 0 var(--sp-space-3);
-      border: 1px solid #7C8B9E;
-      border-radius: var(--sp-radius-sm);
+      border: 0;
+      border-bottom: 1px solid var(--sp-muted);
+      border-radius: 0;
       background-color: var(--sp-background);
       color: var(--sp-text) !important;
       font-family: var(--sp-font-sans);
       font-size: 16px;
       line-height: 1.5;
       box-sizing: border-box;
-
-      &:focus,
-      &:focus-visible {
-        border-color: var(--sp-focus);
-        outline: 3px solid var(--sp-focus);
-        outline-offset: 2px;
-      }
     }
 
     .mdl-textfield.is-touched.is-invalid .mdl-textfield__label,
     form.sp-form-validated .mdl-textfield.is-invalid .mdl-textfield__label {
       color: var(--sp-error) !important;
+    }
+
+    .mdl-textfield.is-touched.is-invalid,
+    form.sp-form-validated .mdl-textfield.is-invalid {
+      --sp-textfield-indicator: var(--sp-error);
     }
 
     .mdl-textfield.is-touched.is-invalid .mdl-textfield__input,
@@ -1822,12 +1823,7 @@
       min-width: 0;
       position: relative;
       border-bottom: 1px solid var(--sp-border);
-      transition: border-color var(--sp-motion-quick) ease;
-
-      &:focus-within {
-        border-bottom-color: var(--sp-accent);
-        box-shadow: inset 0 -1px 0 var(--sp-accent);
-      }
+      @include textfield-focus-underline(".sp-searchbox__input", -1px);
 
       .sp-searchbox__icon {
         flex: 0 0 auto;
@@ -1842,7 +1838,6 @@
         height: 38px;
         padding: 6px 4px;
         border: 0;
-        border-radius: var(--sp-radius-sm);
         background: transparent;
         color: var(--sp-text);
         font-family: inherit;
@@ -1853,11 +1848,6 @@
         &::placeholder {
           color: var(--sp-muted);
           opacity: 0.9;
-        }
-
-        &:focus,
-        &:focus-visible {
-          outline: 2px solid transparent;
         }
       }
     }
@@ -2707,10 +2697,6 @@
       resize: none;
     }
 
-    .mdl-textfield__label::after {
-      display: none !important;
-    }
-
     .selectize-input.disabled,
     .selectize-control.single .selectize-input.disabled {
       opacity: 1 !important;
@@ -3480,6 +3466,8 @@ h5.datagrid-header-title {
     .mdl-textfield {
       padding: 0;
       min-width: 0;
+
+      @include textfield-focus-underline;
     }
 
     .mdl-textfield__input {
@@ -3493,20 +3481,8 @@ h5.datagrid-header-title {
       color: var(--sp-text);
       box-shadow: none;
 
-      &:focus,
-      &:focus-visible {
-        border-bottom-color: var(--sp-accent);
-        box-shadow: inset 0 -1px 0 var(--sp-accent);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--sp-focus);
-        outline-offset: 2px;
-      }
-
       &[aria-invalid="true"] {
         border-bottom-color: var(--sp-error);
-        box-shadow: inset 0 -1px 0 var(--sp-error);
       }
     }
 

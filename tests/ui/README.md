@@ -42,6 +42,24 @@ The authoritative JS-to-backend wiring inventory is [docs/agents/ui-interaction-
 
 Detailed readiness contracts, isolation rules and artifact handling are in `docs/agents/ui-smoke-suite.md`.
 
+## Text-field focus component checks
+
+Run the focus regression against the built Material Blue stylesheet and MDL
+runtime using the pinned Chromium. The fixtures use synthetic markup and run
+without a sysPass instance or database.
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH="$PWD/tests/ui/.browsers" \
+  node tests/ui/src/text-field-focus.browser.mjs
+```
+
+Set `SP_UI_FOCUS_CAPTURE_DIR` to capture the four component fixtures. Use the
+isolated UI smoke runner for application navigation and server-rendered forms.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_SPECS=text-field-focus.spec.ts ./scripts/ui-smoke.sh
+```
+
 ## Contextual help regression
 
 Run the reporting selection on the disposable synthetic instance.

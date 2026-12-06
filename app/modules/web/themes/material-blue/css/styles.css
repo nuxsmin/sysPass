@@ -197,10 +197,6 @@ label.mdl-switch {
   color: var(--sp-accent, #3949AB);
 }
 
-.mdl-textfield__label:after {
-  background-color: var(--sp-accent, #3949AB);
-}
-
 .mdl-checkbox.is-checked .mdl-checkbox__box-outline {
   border-color: var(--sp-accent, #3949AB);
 }
@@ -289,7 +285,7 @@ label.mdl-switch {
   outline: 3px solid var(--sp-focus);
   outline-offset: 3px;
 }
-.sp-app .mdl-textfield:has(.mdl-textfield__label) .mdl-textfield__input:focus-visible {
+.sp-app .mdl-textfield .mdl-textfield__input:focus-visible:has(~ .mdl-textfield__label) {
   outline: none;
 }
 
@@ -702,6 +698,38 @@ label.mdl-switch {
 #actions-bar.is-fixed {
   background-color: var(--sp-background) !important;
   border-bottom: 1px solid var(--sp-border) !important;
+}
+
+.mdl-textfield .mdl-textfield__input:focus ~ .mdl-textfield__label::after {
+  left: 0;
+  visibility: visible;
+  width: 100%;
+}
+@media (forced-colors: active) {
+  .mdl-textfield .mdl-textfield__input:focus ~ .mdl-textfield__label::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
+
+.mdl-textfield:where(:not(.is-invalid)) .mdl-textfield__label::after {
+  background-color: var(--sp-accent);
+}
+
+.mdl-textfield.is-invalid .mdl-textfield__label::after,
+.mdl-textfield__input[aria-invalid=true] ~ .mdl-textfield__label::after {
+  background-color: var(--sp-error);
+}
+@media (forced-colors: active) {
+  .mdl-textfield.is-invalid .mdl-textfield__label::after,
+  .mdl-textfield__input[aria-invalid=true] ~ .mdl-textfield__label::after {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
+
+.mdl-textfield__input[readonly]:not(:disabled) {
+  border-bottom-style: dotted;
 }
 
 .sp-help {
@@ -1864,6 +1892,34 @@ body.userpassreset footer a:visited {
   max-width: 100%;
   padding: 0;
 }
+@supports selector(:has(> input:focus)) {
+  #content .sp-account-page.sp-account-editpass-page .mdl-textfield::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    #content .sp-account-page.sp-account-editpass-page .mdl-textfield::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  #content .sp-account-page.sp-account-editpass-page .mdl-textfield:has(> .mdl-textfield__input:focus)::after {
+    transform: scaleX(1);
+  }
+  #content .sp-account-page.sp-account-editpass-page .mdl-textfield:has(> .mdl-textfield__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  #content .sp-account-page.sp-account-editpass-page .mdl-textfield > .mdl-textfield__input:focus {
+    outline: none;
+  }
+}
 #content .sp-account-page.sp-account-editpass-page .sp-account-editpass__field--repeat .mdl-textfield {
   width: calc(100% - 100px);
 }
@@ -1891,8 +1947,9 @@ body.userpassreset footer a:visited {
   height: 44px;
   min-height: 44px;
   padding: 0 var(--sp-space-3);
-  border: 1px solid #7C8B9E;
-  border-radius: var(--sp-radius-sm);
+  border: 0;
+  border-bottom: 1px solid var(--sp-muted);
+  border-radius: 0;
   background-color: var(--sp-background);
   color: var(--sp-text) !important;
   font-family: var(--sp-font-sans);
@@ -1900,14 +1957,13 @@ body.userpassreset footer a:visited {
   line-height: 1.5;
   box-sizing: border-box;
 }
-#content .sp-account-page.sp-account-editpass-page .mdl-textfield__input:focus, #content .sp-account-page.sp-account-editpass-page .mdl-textfield__input:focus-visible {
-  border-color: var(--sp-focus);
-  outline: 3px solid var(--sp-focus);
-  outline-offset: 2px;
-}
 #content .sp-account-page.sp-account-editpass-page .mdl-textfield.is-touched.is-invalid .mdl-textfield__label,
 #content .sp-account-page.sp-account-editpass-page form.sp-form-validated .mdl-textfield.is-invalid .mdl-textfield__label {
   color: var(--sp-error) !important;
+}
+#content .sp-account-page.sp-account-editpass-page .mdl-textfield.is-touched.is-invalid,
+#content .sp-account-page.sp-account-editpass-page form.sp-form-validated .mdl-textfield.is-invalid {
+  --sp-textfield-indicator: var(--sp-error);
 }
 #content .sp-account-page.sp-account-editpass-page .mdl-textfield.is-touched.is-invalid .mdl-textfield__input,
 #content .sp-account-page.sp-account-editpass-page form.sp-form-validated .mdl-textfield.is-invalid .mdl-textfield__input,
@@ -2610,11 +2666,34 @@ body.userpassreset footer a:visited {
   min-width: 0;
   position: relative;
   border-bottom: 1px solid var(--sp-border);
-  transition: border-color var(--sp-motion-quick) ease;
 }
-#content #searchbox .search-text:focus-within {
-  border-bottom-color: var(--sp-accent);
-  box-shadow: inset 0 -1px 0 var(--sp-accent);
+@supports selector(:has(> input:focus)) {
+  #content #searchbox .search-text::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    #content #searchbox .search-text::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  #content #searchbox .search-text:has(> .sp-searchbox__input:focus)::after {
+    transform: scaleX(1);
+  }
+  #content #searchbox .search-text:has(> .sp-searchbox__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  #content #searchbox .search-text > .sp-searchbox__input:focus {
+    outline: none;
+  }
 }
 #content #searchbox .search-text .sp-searchbox__icon {
   flex: 0 0 auto;
@@ -2628,7 +2707,6 @@ body.userpassreset footer a:visited {
   height: 38px;
   padding: 6px 4px;
   border: 0;
-  border-radius: var(--sp-radius-sm);
   background: transparent;
   color: var(--sp-text);
   font-family: inherit;
@@ -2639,9 +2717,6 @@ body.userpassreset footer a:visited {
 #content #searchbox .search-text .sp-searchbox__input::placeholder {
   color: var(--sp-muted);
   opacity: 0.9;
-}
-#content #searchbox .search-text .sp-searchbox__input:focus, #content #searchbox .search-text .sp-searchbox__input:focus-visible {
-  outline: 2px solid transparent;
 }
 #content #searchbox .search-filters--selects {
   display: flex;
@@ -3384,9 +3459,6 @@ body.userpassreset footer a:visited {
   cursor: default;
   resize: none;
 }
-#box-popup.sp-dialog--view .mdl-textfield__label::after {
-  display: none !important;
-}
 #box-popup.sp-dialog--view .selectize-input.disabled,
 #box-popup.sp-dialog--view .selectize-control.single .selectize-input.disabled {
   opacity: 1 !important;
@@ -4121,6 +4193,34 @@ h5.datagrid-header-title {
   padding: 0;
   min-width: 0;
 }
+@supports selector(:has(> input:focus)) {
+  #content .sp-config-import .tblConfig .mdl-textfield::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    #content .sp-config-import .tblConfig .mdl-textfield::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  #content .sp-config-import .tblConfig .mdl-textfield:has(> .mdl-textfield__input:focus)::after {
+    transform: scaleX(1);
+  }
+  #content .sp-config-import .tblConfig .mdl-textfield:has(> .mdl-textfield__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  #content .sp-config-import .tblConfig .mdl-textfield > .mdl-textfield__input:focus {
+    outline: none;
+  }
+}
 #content .sp-config-import .tblConfig .mdl-textfield__input {
   box-sizing: border-box;
   min-height: 36px;
@@ -4132,17 +4232,8 @@ h5.datagrid-header-title {
   color: var(--sp-text);
   box-shadow: none;
 }
-#content .sp-config-import .tblConfig .mdl-textfield__input:focus, #content .sp-config-import .tblConfig .mdl-textfield__input:focus-visible {
-  border-bottom-color: var(--sp-accent);
-  box-shadow: inset 0 -1px 0 var(--sp-accent);
-}
-#content .sp-config-import .tblConfig .mdl-textfield__input:focus-visible {
-  outline: 2px solid var(--sp-focus);
-  outline-offset: 2px;
-}
 #content .sp-config-import .tblConfig .mdl-textfield__input[aria-invalid=true] {
   border-bottom-color: var(--sp-error);
-  box-shadow: inset 0 -1px 0 var(--sp-error);
 }
 #content .sp-config-import .tblConfig .sp-import-delimiter {
   max-width: 6ch;
@@ -4630,6 +4721,34 @@ body.login #box-pub-noheader .sp-auth-logo {
   width: 100%;
   padding: 0;
 }
+@supports selector(:has(> input:focus)) {
+  #box-pub-noheader #box-login .mdl-textfield::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    #box-pub-noheader #box-login .mdl-textfield::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  #box-pub-noheader #box-login .mdl-textfield:has(> .mdl-textfield__input:focus)::after {
+    transform: scaleX(1);
+  }
+  #box-pub-noheader #box-login .mdl-textfield:has(> .mdl-textfield__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  #box-pub-noheader #box-login .mdl-textfield > .mdl-textfield__input:focus {
+    outline: none;
+  }
+}
 #box-pub-noheader #box-login .mdl-textfield__label {
   position: static;
   display: block;
@@ -4649,6 +4768,7 @@ body.login #box-pub-noheader .sp-auth-logo {
   width: 100%;
   height: 44px;
   padding: 0 var(--sp-space-3);
+  box-sizing: border-box;
   border: 1px solid var(--sp-border);
   border-radius: var(--sp-radius-sm);
   background-color: var(--sp-background);
@@ -4656,7 +4776,12 @@ body.login #box-pub-noheader .sp-auth-logo {
   font-family: var(--sp-font-sans);
   font-size: 16px;
 }
-#box-pub-noheader #box-login .mdl-textfield__input:focus {
+#box-pub-noheader #box-login .mdl-textfield__input:is(input) {
+  border: 0;
+  border-bottom: 1px solid var(--sp-muted);
+  border-radius: 0;
+}
+#box-pub-noheader #box-login .mdl-textfield__input:is(select):focus {
   outline: 3px solid var(--sp-focus);
   outline-offset: 2px;
 }
@@ -5405,6 +5530,34 @@ body.upgrade #wrap > footer #project {
   max-width: 100%;
   padding: 0;
 }
+@supports selector(:has(> input:focus)) {
+  #actions.sp-flow-page .mdl-textfield::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    #actions.sp-flow-page .mdl-textfield::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  #actions.sp-flow-page .mdl-textfield:has(> .mdl-textfield__input:focus)::after {
+    transform: scaleX(1);
+  }
+  #actions.sp-flow-page .mdl-textfield:has(> .mdl-textfield__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  #actions.sp-flow-page .mdl-textfield > .mdl-textfield__input:focus {
+    outline: none;
+  }
+}
 #actions.sp-flow-page .mdl-textfield__label {
   order: -1;
   position: static;
@@ -5439,8 +5592,9 @@ body.upgrade #wrap > footer #project {
   height: 44px;
   min-height: 44px;
   padding: 0 var(--sp-space-3);
-  border: 1px solid #7C8B9E;
-  border-radius: var(--sp-radius-sm);
+  border: 0;
+  border-bottom: 1px solid var(--sp-muted);
+  border-radius: 0;
   background-color: var(--sp-background);
   color: var(--sp-text) !important;
   font-family: var(--sp-font-sans);
@@ -5448,10 +5602,8 @@ body.upgrade #wrap > footer #project {
   line-height: 1.5;
   box-sizing: border-box;
 }
-#actions.sp-flow-page .mdl-textfield__input:focus, #actions.sp-flow-page .mdl-textfield__input:focus-visible {
-  border-color: var(--sp-focus);
-  outline: 3px solid var(--sp-focus);
-  outline-offset: 2px;
+#actions.sp-flow-page .mdl-textfield.is-invalid {
+  --sp-textfield-indicator: var(--sp-error);
 }
 #actions.sp-flow-page .mdl-textfield.is-invalid .mdl-textfield__input {
   border-color: var(--sp-error);
@@ -5875,6 +6027,37 @@ body.upgrade #wrap > footer #project {
   max-width: 100%;
   padding: 0;
 }
+@supports selector(:has(> input:focus)) {
+  .sp-cfg .sp-cfg-textfield::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--sp-textfield-indicator, var(--sp-accent));
+    pointer-events: none;
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @media (forced-colors: active) {
+    .sp-cfg .sp-cfg-textfield::after {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+  }
+  .sp-cfg .sp-cfg-textfield:has(> .mdl-textfield__input:focus)::after {
+    transform: scaleX(1);
+  }
+  .sp-cfg .sp-cfg-textfield:has(> .mdl-textfield__input[aria-invalid=true]) {
+    --sp-textfield-indicator: var(--sp-error);
+  }
+  .sp-cfg .sp-cfg-textfield > .mdl-textfield__input:focus {
+    outline: none;
+  }
+}
+.sp-cfg .sp-cfg-textfield.is-invalid {
+  --sp-textfield-indicator: var(--sp-error);
+}
 .sp-cfg .sp-cfg-textfield .mdl-textfield__input,
 .sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show,
 .sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input {
@@ -5891,21 +6074,6 @@ body.upgrade #wrap > footer #project {
   font-size: 0.9375rem;
   line-height: 1.45;
   box-shadow: none;
-  transition: border-color var(--sp-motion-quick) ease, box-shadow var(--sp-motion-quick) ease;
-}
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input:focus, .sp-cfg .sp-cfg-textfield .mdl-textfield__input:focus-visible,
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show:focus,
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show:focus-visible,
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input:focus,
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input:focus-visible {
-  border-bottom-color: var(--sp-accent);
-  box-shadow: inset 0 -1px 0 var(--sp-accent);
-}
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input:focus-visible,
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show:focus-visible,
-.sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input:focus-visible {
-  outline: 2px solid var(--sp-focus);
-  outline-offset: 2px;
 }
 .sp-cfg .sp-cfg-textfield .mdl-textfield__input[readonly],
 .sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show[readonly],
@@ -5927,11 +6095,9 @@ body.upgrade #wrap > footer #project {
 .sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input-show[aria-invalid=true],
 .sp-cfg .sp-cfg-textfield .mdl-textfield__input.passwordfield__input[aria-invalid=true] {
   border-bottom-color: var(--sp-error);
-  box-shadow: inset 0 -1px 0 var(--sp-error);
 }
 .sp-cfg .sp-cfg-textfield.is-invalid .mdl-textfield__input {
   border-bottom-color: var(--sp-error);
-  box-shadow: inset 0 -1px 0 var(--sp-error);
 }
 .sp-cfg .sp-cfg-textfield .mdl-textfield__error {
   display: none;

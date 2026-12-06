@@ -251,11 +251,10 @@ test('configuration design-system alignment matches account details across theme
     await config.locator('#frmConfig button[form="frmConfig"]').scrollIntoViewIfNeeded();
     await config.locator('#session_timeout').scrollIntoViewIfNeeded();
     await config.locator('#session_timeout').focus();
-    const timeoutFocus = await config.locator('#session_timeout').evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth };
-    });
-    expect(timeoutFocus.outlineStyle).not.toBe('none');
+    await expect.poll(() => config.locator('#session_timeout').evaluate((element) => {
+      const underline = getComputedStyle(element.parentElement!, '::after');
+      return [getComputedStyle(element).outlineStyle, underline.height, underline.transform];
+    })).toEqual(['none', '2px', 'matrix(1, 0, 0, 1, 0, 0)']);
     await captureViewport(page, 'cfg-general-focus');
 
     await config.locator('#frmConfig .sp-cfg-actions').scrollIntoViewIfNeeded();

@@ -204,7 +204,10 @@ test('login controls remain labeled and vertically aligned at supported widths',
   await page.locator('#user').fill('synthetic');
   await expect(page.locator('label[for="user"]')).toBeVisible();
   await page.locator('#user').focus();
-  expect(await page.locator('#user').evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe('none');
+  await expect.poll(() => page.locator('#user').evaluate((element) => {
+    const underline = getComputedStyle(element.parentElement!, '::after');
+    return [getComputedStyle(element).outlineStyle, underline.height, underline.transform];
+  })).toEqual(['none', '2px', 'matrix(1, 0, 0, 1, 0, 0)']);
 
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 812 });

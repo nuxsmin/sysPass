@@ -1,0 +1,59 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
+@mixin textfield-forced-color {
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}
+
+// Use the MDL underline on existing wrappers whose label is external or static.
+@mixin textfield-focus-underline($input: ".mdl-textfield__input", $bottom: 0) {
+  @supports selector(:has(> input:focus)) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: $bottom;
+      height: 2px;
+      background-color: var(--sp-textfield-indicator, var(--sp-accent));
+      pointer-events: none;
+      transform: scaleX(0);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      @include textfield-forced-color;
+    }
+
+    &:has(> #{$input}:focus)::after {
+      transform: scaleX(1);
+    }
+
+    &:has(> #{$input}[aria-invalid="true"]) {
+      --sp-textfield-indicator: var(--sp-error);
+    }
+
+    > #{$input}:focus {
+      outline: none;
+    }
+  }
+}
+
+.mdl-textfield .mdl-textfield__input:focus ~ .mdl-textfield__label::after {
+  left: 0;
+  visibility: visible;
+  width: 100%;
+  @include textfield-forced-color;
+}
+
+.mdl-textfield:where(:not(.is-invalid)) .mdl-textfield__label::after {
+  background-color: var(--sp-accent);
+}
+
+.mdl-textfield.is-invalid .mdl-textfield__label::after,
+.mdl-textfield__input[aria-invalid="true"] ~ .mdl-textfield__label::after {
+  background-color: var(--sp-error);
+  @include textfield-forced-color;
+}
+
+.mdl-textfield__input[readonly]:not(:disabled) {
+  border-bottom-style: dotted;
+}

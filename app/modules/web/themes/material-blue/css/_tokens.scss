@@ -59,7 +59,8 @@
     outline-offset: 3px;
   }
 
-  .mdl-textfield:has(.mdl-textfield__label) .mdl-textfield__input:focus-visible {
+  // Standard MDL fields render their focus indicator through the label.
+  .mdl-textfield .mdl-textfield__input:focus-visible:has(~ .mdl-textfield__label) {
     outline: none;
   }
 }

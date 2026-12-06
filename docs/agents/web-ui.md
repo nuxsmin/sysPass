@@ -62,6 +62,12 @@ also retain a visible keyboard focus indicator appropriate to their geometry.
 Verify focus and validation states at narrow widths and zoom, including after
 asynchronous replacement.
 
+The Material Blue theme uses the MDL label pseudo-element for standard fields.
+For fields with an external or static label, use the shared
+`textfield-focus-underline` mixin on the existing field wrapper. Both use the
+theme accent and a system highlight in forced colors. Keep composite dropdown
+and native select focus indicators on the control users operate.
+
 ## Choose the scope of each update
 
 | User interaction | Expected behavior |
