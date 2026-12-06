@@ -242,6 +242,18 @@ const presetOpeningCases = [
       }
     },
   },
+  {
+    type: 'account.private',
+    name: 'Private Account Preset',
+    assertFields: async (form: Locator) => {
+      for (const id of ['private_user_enabled', 'private_group_enabled']) {
+        const toggle = form.locator(`input[type="checkbox"]#${id}[name="${id}"]`);
+        await expect(form.locator(`label[for="${id}"]`)).toBeVisible();
+        await expect(toggle).toBeEnabled();
+        await expect(toggle).not.toBeChecked();
+      }
+    },
+  },
 ];
 
 for (const { type, name, assertFields } of presetOpeningCases) {

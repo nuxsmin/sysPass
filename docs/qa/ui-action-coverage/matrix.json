@@ -6433,24 +6433,34 @@
     {
       "id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE",
       "interaction_id": "UI-ADM-ITEMPRESET-SAVE",
-      "trigger": "`#data-table-tblItemPreset [data-onclick=\"appMgmt/show\"]`; form `#frmItemPreset` [private]",
+      "trigger": "Preset Values > More Actions > Private Account Preset",
       "event": "click",
-      "context": "Create or edit an item preset",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296`",
+      "context": "Open the Private Account Preset create dialog from the admin Preset Values tab",
+      "handler": "appMgmt.show requests JSON and opens the returned dialog on success or displays the error toast",
       "backend_action_ids": [
         "ACT-GET-ITEMPRESET-CREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php",
+          "line": 175
+        },
+        {
+          "path": "app/modules/web/Controllers/ItemPreset/CreateController.php",
+          "line": 42
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2032
         }
       ],
       "observed_at_runtime": true,
-      "preconditions": "`ITEMPRESET_*` 1801-1806",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`",
+      "preconditions": "Complete admin session with ITEMPRESET_CREATE and the Preset Values tab open",
+      "request_sequence": [
+        "GET itemPreset/create/account.private"
+      ],
+      "success": "Selecting Private Account Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Private Account Preset type, blank user scope, and visible, enabled private-user and private-group switches that are unchecked by default. Save is enabled and bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
+      "failure": "Selecting Private Account Preset from the rendered menu sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -24292,7 +24302,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE",
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Selecting Private Account Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Private Account Preset type, blank user scope, and visible, enabled private-user and private-group switches that are unchecked by default. Save is enabled and bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24302,7 +24312,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE",
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`",
+      "expected_outcome": "Selecting Private Account Preset from the rendered menu sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -47966,16 +47976,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-SUCCESS",
+        "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d8dc46e9e4d06f1d6934d35283aa564905b0ecc9"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING",
@@ -47983,16 +47996,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-REJECTION",
+        "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "d8dc46e9e4d06f1d6934d35283aa564905b0ecc9"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING",
@@ -65512,7 +65528,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 248
+        "line": 260
       },
       "case": "Account Password Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -65530,7 +65546,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-PERMISSION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 248
+        "line": 260
       },
       "case": "Permission Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -65542,6 +65558,24 @@
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 260
+      },
+      "case": "Private Account Preset opening reports rejection and opens the live form on retry",
+      "layer": "browser_wiring",
+      "assertions": "Selecting Private Account Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Private Account Preset type, blank user scope, and visible, enabled private-user and private-group switches that are unchecked by default. Save is enabled and bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. Selecting Private Account Preset from the rendered menu sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
+      "mocking": "Synthetic administrator and disposable instance. Playwright fulfills only the targeted initial Private Account Preset GET with an ERROR envelope. The retry uses the live server and renders the real form.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -137058,6 +137092,78 @@
       "case_titles": [
         "Permission Preset opening reports rejection and opens the live form on retry"
       ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "d8dc46e9e4d06f1d6934d35283aa564905b0ecc9",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 299
+      },
+      "run_id": null,
+      "detail": "Selecting Private Account Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Private Account Preset type, blank user scope, and visible, enabled private-user and private-group switches that are unchecked by default. Save is enabled and bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. The account.private case at line 246 asserts both privacy switches.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "d8dc46e9e4d06f1d6934d35283aa564905b0ecc9",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 299
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the Private Account Preset GET success step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Private Account Preset opening reports rejection and opens the live form on retry"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "d8dc46e9e4d06f1d6934d35283aa564905b0ecc9",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 277
+      },
+      "run_id": null,
+      "detail": "Selecting Private Account Preset from the rendered menu sends exactly one GET itemPreset/create/account.private with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows. Playwright supplies the envelope for this specific GET. The non-authorization HTTP rejection contract remains undefined.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "d8dc46e9e4d06f1d6934d35283aa564905b0ecc9",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 277
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the Private Account Preset GET rejection step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Private Account Preset opening reports rejection and opens the live form on retry"
+      ]
     }
   ],
   "gaps": [
@@ -142198,26 +142304,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -152149,6 +152235,25 @@
       "artifact_sha256": "0cf180809b201f7fc9a41a8118088ae6e62f3bddc9bdc0cde890657fddf90cd4",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.6vF22f-20261206T104522Z/junit.xml",
       "case_artifact_sha256": "f62959846babf92d2f76b7a1f04fb6eb291c7134761eb53d493c59613acc04d6"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed all four Chromium cases on their first attempts, including the Private Account Preset GET error and live retry, the Account Password and Permission Preset opening cases, and the Session Timeout Preset regression. All 358 harness checks passed. The partial entry in JUnit records the focused selection. Disposable root, containers and network removal verified. TypeScript also passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4y9oX5-20261206T104853Z/run-summary.json",
+      "commit": "d8dc46e9e4d06f1d6934d35283aa564905b0ecc9",
+      "external_run_id": "sp-ui-smoke.4y9oX5-20261206T104853Z",
+      "artifact_sha256": "63461dbead4f0ad07ef5060364d23ace3a6c94a1da4d35454824e711df17620f",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4y9oX5-20261206T104853Z/junit.xml",
+      "case_artifact_sha256": "cd4a6b7c31f5cfd5d4bfac3d7e39eefa8329d7152a864945c8128ca860bb111a"
     }
   ],
   "unmapped_routes": [
