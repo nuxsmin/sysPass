@@ -25742,9 +25742,9 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-NOTIFICATION-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "After a live form submission restores the second filtered page, entering a new filter and pressing Enter in frmSearchNotification sends exactly one GET notification/search with the new term. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The shared grid handler defines the browser response to an application ERROR. The focused browser scenario uses a scoped intercepted response."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-SUCCESS",
@@ -25762,9 +25762,9 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER",
       "backend_action_id": "ACT-GET-NOTIFICATION-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET notification/search with the current filter and the next offset. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The shared grid handler defines the browser response to an application ERROR. The focused browser scenario uses a scoped intercepted response."
     },
     {
       "id": "SCN-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS",
@@ -50814,19 +50814,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-5",
+        "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-SEARCH-ASSERTIONS",
+        "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-SEARCH-RUN",
+        "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-SHARED-HANDLER"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "73efd7047b71e0da616fccab6941d483e2582615"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
@@ -50857,19 +50861,23 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING-5",
+        "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-PAGER-ASSERTIONS",
+        "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-PAGER-RUN",
+        "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-SHARED-HANDLER"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "73efd7047b71e0da616fccab6941d483e2582615"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -66094,14 +66102,16 @@
       },
       "case": "Notifications search form dispatches GET and displays the filtered grid",
       "layer": "browser_wiring",
-      "assertions": "The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the two matching synthetic rows and the unrelated synthetic row. Expanding the rendered search field and pressing Enter with the component filter sends exactly one GET to /index.php with r=notification/search, the submitted filter, start=0, the rendered page size and isAjax=1. The HTTP 200 OK JSON HTML and the visible grid contain exactly the two matching rows, newest first. The search term stays in the field and the browser does not reload notification/index. With a one-row page size, the live filtered search displays the newer matching notification on the first page. The rendered Next control binds appMgmt/nav to frmSearchNotification and exposes data-start=1 and data-count=1. Clicking it sends exactly one GET notification/search with the same component filter, start=1, count=1 and isAjax=1. The HTTP 200 OK JSON HTML and visible grid contain only the older matching row. The filter stays in the field, Next disappears on the last page, and the browser does not reload notification/index.",
-      "mocking": null,
+      "assertions": "The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the two matching synthetic rows and the unrelated synthetic row. Expanding the rendered search field and pressing Enter with the component filter sends exactly one GET to /index.php with r=notification/search, the submitted filter, start=0, the rendered page size and isAjax=1. The HTTP 200 OK JSON HTML and the visible grid contain exactly the two matching rows, newest first. The search term stays in the field and the browser does not reload notification/index. With a one-row page size, the live filtered search displays the newer matching notification on the first page. The rendered Next control binds appMgmt/nav to frmSearchNotification and exposes data-start=1 and data-count=1. Clicking it sends exactly one GET notification/search with the same component filter, start=1, count=1 and isAjax=1. The HTTP 200 OK JSON HTML and visible grid contain only the older matching row. The filter stays in the field, Next disappears on the last page, and the browser does not reload notification/index. After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET notification/search with the current filter and the next offset. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested. After a live form submission restores the second filtered page, entering a new filter and pressing Enter in frmSearchNotification sends exactly one GET notification/search with the new term. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested.",
+      "mocking": "Synthetic administrator-owned notifications are created on the disposable instance. Playwright fulfills only the two targeted rejection GETs with distinct HTTP 200 JSON ERROR descriptions. Search, pagination and recovery use the live server.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -140474,6 +140484,95 @@
       "case_titles": [
         "Notifications search form dispatches GET and displays the filtered grid"
       ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-PAGER-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "73efd7047b71e0da616fccab6941d483e2582615",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 1089
+      },
+      "run_id": null,
+      "detail": "After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET notification/search with the current filter and the next offset. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-PAGER-RUN",
+      "type": "local_test_execution",
+      "commit": "73efd7047b71e0da616fccab6941d483e2582615",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 1089
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-REJECTIONS",
+      "detail": "The awaited Notifications Next renders rejection feedback step passed on the first attempt with the scoped intercepted response.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Notifications search form dispatches GET and displays the filtered grid"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-SEARCH-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "73efd7047b71e0da616fccab6941d483e2582615",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 1095
+      },
+      "run_id": null,
+      "detail": "After a live form submission restores the second filtered page, entering a new filter and pressing Enter in frmSearchNotification sends exactly one GET notification/search with the new term. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-SEARCH-RUN",
+      "type": "local_test_execution",
+      "commit": "73efd7047b71e0da616fccab6941d483e2582615",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 1095
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-REJECTIONS",
+      "detail": "The awaited Notifications search form renders rejection feedback step passed on the first attempt with the scoped intercepted response.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Notifications search form dispatches GET and displays the filtered grid"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-SHARED-HANDLER",
+      "type": "source_inspection",
+      "commit": "73efd7047b71e0da616fccab6941d483e2582615",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2507
+      },
+      "run_id": null,
+      "detail": "The notification/search submit binding and the appMgmt/nav pager converge on grid.search. For an application ERROR envelope, grid.search renders the description in the target grid. The rendered search form is outside that target and remains available.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -145631,26 +145730,6 @@
       "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
@@ -156283,6 +156362,40 @@
       "notes": "TypeScript passed with the filtered pager step.",
       "artifact": null,
       "commit": "317a892a3a5f73dcb3e2fcb8c7f2871cd2dd8e4a"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-REJECTIONS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-search-rejection.kH9TMS/repo at the recorded commit with the edited spec and installed dependencies. All twelve Chromium cases passed on their first attempts, including the Notifications search case with the awaited form and Next rejection steps and their live success regressions. All 358 harness checks passed. Verified removal of the temporary checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lkW0TC-20261206T163819Z/run-summary.json",
+      "commit": "73efd7047b71e0da616fccab6941d483e2582615",
+      "external_run_id": "sp-ui-smoke.lkW0TC-20261206T163819Z",
+      "artifact_sha256": "d895a2070e090328e55eb9ac859289a59c747cbec3213e562f7c6b73242fb6d5",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lkW0TC-20261206T163819Z/junit.xml",
+      "case_artifact_sha256": "39e7db0505050d9127ea1a79d92538fee1651bd2be20936740646bbe8df315da"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-REJECTIONS-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript passed with both Notifications rejection steps.",
+      "artifact": null,
+      "commit": "73efd7047b71e0da616fccab6941d483e2582615"
     }
   ],
   "unmapped_routes": [
