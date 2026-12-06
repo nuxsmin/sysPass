@@ -352,9 +352,10 @@ test('admin user password save changes a disposable user password and closes the
       throw new Error(`Previous-password recovery: HTTP ${loginResponse.status()}, status ${await outcome}, route ${safeRoute}`);
     }
 
-    const cleanupResponse = await page.request.get(
-      `/index.php?r=user/delete/${createdId}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
-    );
+    const cleanupResponse = await page.request.get('/index.php', {
+      headers: { 'X-CSRF': security.csrf },
+      params: { r: `user/delete/${createdId}`, sk: security.sk, isAjax: '1' },
+    });
     expect(cleanupResponse.status()).toBe(200);
     const cleanupBody = (await cleanupResponse.json()) as { status?: string };
     expect(cleanupBody.status).toBe('OK');
@@ -367,9 +368,10 @@ test('admin user password save changes a disposable user password and closes the
     expect(await verifyDeleted.text()).not.toContain(disposableLogin);
   } finally {
     if (createdId && security) {
-      await page.request.get(
-        `/index.php?r=user/delete/${createdId}&sk=${encodeURIComponent(security.sk)}&isAjax=1`,
-      );
+      await page.request.get('/index.php', {
+        headers: { 'X-CSRF': security.csrf },
+        params: { r: `user/delete/${createdId}`, sk: security.sk, isAjax: '1' },
+      });
     }
     tracker.dispose();
   }

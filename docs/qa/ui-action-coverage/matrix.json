@@ -44678,17 +44678,18 @@
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
       "assessment_status": "covered",
-      "execution_status": "not_run",
+      "execution_status": "passed",
       "test_ids": [
         "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
         "EV-PASSWORD-READBACK-ACCOUNT-REVIEWED",
-        "EV-PASSWORD-READBACK-ACCOUNT-RUN"
+        "EV-PASSWORD-READBACK-ACCOUNT-RUN",
+        "EV-PASSWORD-READBACK-ACCOUNT-FIRST-20261207"
       ],
       "gap_ids": [],
-      "assessment_commit": "1e9e2d3bcd22d2bc9780b88edf9c947f7ddb2344"
+      "assessment_commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551"
     },
     {
       "id": "REQ-UI-ACC-HISTORY-RESTORE-B-ACCOUNT-SAVEEDITRESTORE-SUCCESS-BROWSER-WIRING",
@@ -46485,7 +46486,7 @@
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
       "assessment_status": "covered",
-      "execution_status": "not_run",
+      "execution_status": "passed",
       "test_ids": [
         "TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES"
       ],
@@ -46493,10 +46494,12 @@
         "EV-TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES",
         "EV-TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES-CURRENT",
         "EV-PASSWORD-READBACK-USER-REVIEWED",
-        "EV-PASSWORD-READBACK-USER-RUN"
+        "EV-PASSWORD-READBACK-USER-RUN",
+        "EV-PASSWORD-READBACK-USER-FIRST-20261207",
+        "EV-PASSWORD-READBACK-USER-USER-RERUN-20261207"
       ],
       "gap_ids": [],
-      "assessment_commit": "1e9e2d3bcd22d2bc9780b88edf9c947f7ddb2344"
+      "assessment_commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CLIENT-CREATE-SUCCESS-BROWSER-WIRING",
@@ -66493,6 +66496,66 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-PASSWORD-READBACK-ACCOUNT-FIRST-20261207",
+      "type": "local_test_execution",
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551",
+      "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
+      "requirement_ids": [
+        "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-PASSWORD-READBACK-FIRST-20261207",
+      "locator": {
+        "path": "tests/ui/specs/accountEditPass.write.spec.ts",
+        "line": 126
+      },
+      "detail": "The Account case passed on its first attempt, including the independent credential and history reads. The subset exited with status 1 due to a separate User fixture cleanup failure.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "edit account password captures, responsive layout, accessibility, and regression verification"
+      ]
+    },
+    {
+      "id": "EV-PASSWORD-READBACK-USER-FIRST-20261207",
+      "type": "local_test_execution",
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551",
+      "test_id": "TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-PASSWORD-READBACK-FIRST-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userEditPass.write.spec.ts",
+        "line": 81
+      },
+      "detail": "The User case reached fixture cleanup after its authentication assertions. The cleanup returned HTTP 403 and the case failed.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "admin user password save changes a disposable user password and closes the popup"
+      ]
+    },
+    {
+      "id": "EV-PASSWORD-READBACK-USER-USER-RERUN-20261207",
+      "type": "local_test_execution",
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551",
+      "test_id": "TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES",
+      "requirement_ids": [
+        "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
+      ],
+      "run_id": "RUN-UI-WRITE-PASSWORD-READBACK-USER-RERUN-20261207",
+      "locator": {
+        "path": "tests/ui/specs/userEditPass.write.spec.ts",
+        "line": 81
+      },
+      "detail": "The User case passed on its first attempt, including the independent authentication checks and fixture cleanup.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "admin user password save changes a disposable user password and closes the popup"
+      ]
+    },
     {
       "id": "EV-HIST-SP-UI-SMOKE-5LPYBS-20261122T163218Z",
       "type": "historical_reference",
@@ -127027,7 +127090,7 @@
     {
       "id": "EV-PASSWORD-READBACK-ACCOUNT-REVIEWED",
       "type": "source_inspection",
-      "commit": "1e9e2d3bcd22d2bc9780b88edf9c947f7ddb2344",
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551",
       "test_id": "TEST-ACCOUNTEDITPASS-WRITE-SPEC-TS-EDIT-ACCOUNT-PASSWORD-CAPTURES-RESPONSIVE-LAYOUT-ACCESSIBILITY-AND-REGRESSION-VERIFICATION",
       "requirement_ids": [
         "REQ-UI-ACC-EDIT-PASS-B-ACCOUNT-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
@@ -127037,7 +127100,7 @@
         "path": "tests/ui/specs/accountEditPass.write.spec.ts",
         "line": 545
       },
-      "detail": "The rendered account edit-password control opens #frmEditPass. Clicking its Save submits the account-specific POST and returns HTTP 200 OK. A separate authorized account/viewPass GET for the same synthetic account returns HTTP 200 OK with the changed credential. An independent account history search finds one matching Modified row.",
+      "detail": "The rendered #frmEditPass uses account/save and the account ID to POST account/saveEditPass/{id}. After the successful Save and matching account view, a separate authorized account/viewPass request for the same synthetic account returns HTTP 200 OK. The test compares the disclosed credential with the new synthetic value using a boolean assertion and separately finds one matching Modified history row.",
       "assertion_status": "reviewed"
     },
     {
@@ -127053,7 +127116,7 @@
         "path": "tests/ui/specs/accountEditPass.write.spec.ts",
         "line": 126
       },
-      "detail": "Retained JUnit reports the exact case passed on its first attempt. The spec is unchanged between the recorded run commit and the audited checkout.",
+      "detail": "The retained summary and JUnit hashes match, and the exact case passed on its first attempt. The current spec uses a different history tab selector. The password write and independent credential assertions are unchanged.",
       "assertion_status": null,
       "case_execution_status": "passed",
       "case_titles": [
@@ -127063,7 +127126,7 @@
     {
       "id": "EV-PASSWORD-READBACK-USER-REVIEWED",
       "type": "source_inspection",
-      "commit": "1e9e2d3bcd22d2bc9780b88edf9c947f7ddb2344",
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551",
       "test_id": "TEST-USEREDITPASS-WRITE-SPEC-TS-ADMIN-USER-PASSWORD-SAVE-CHANGES",
       "requirement_ids": [
         "REQ-UI-ADM-USER-EDITPASS-B-USER-SAVEEDITPASS-READ-BACK-BROWSER-WRITE"
@@ -127073,7 +127136,7 @@
         "path": "tests/ui/specs/userEditPass.write.spec.ts",
         "line": 199
       },
-      "detail": "Clicking Save in #frmUpdUsrPass opened from the synthetic user’s administrator row submits the user-specific POST and returns HTTP 200 OK. A separate browser context submits login/login for that user: the old credential receives Wrong login, the new credential reaches the Master Password prompt, and the new credential with a fixture-generated Temporary Master Password opens the authenticated shell.",
+      "detail": "The rendered administrator row opens #frmUpdUsrPass, which uses user/savePassword to POST user/saveEditPass/{id}. After HTTP 200 OK and popup dismissal, a separate browser context verifies that login/login rejects the old synthetic credential and advances the new credential to the Master Password prompt. The new credential with a fixture-generated Temporary Master Password opens the authenticated shell.",
       "assertion_status": "reviewed"
     },
     {
@@ -127089,7 +127152,7 @@
         "path": "tests/ui/specs/userEditPass.write.spec.ts",
         "line": 81
       },
-      "detail": "Retained JUnit reports the exact case passed on its first attempt. The spec is unchanged between the recorded run commit and the audited checkout.",
+      "detail": "The retained summary and JUnit hashes match, and the exact case passed on its first attempt. The current spec uses a different administrator tab selector. The password write and independent authentication assertions are unchanged.",
       "assertion_status": null,
       "case_execution_status": "passed",
       "case_titles": [
@@ -150914,6 +150977,67 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-UI-WRITE-PASSWORD-READBACK-FIRST-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='accountEditPass.write.spec.ts,userEditPass.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 6,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only two-spec subset. Account readback passed. The User case reached fixture cleanup, where user/delete returned HTTP 403 because the test request omitted its CSRF header. Counts and case results are from the sanitized summary. The retained JUnit could not be parsed as XML. All 358 harness tests passed.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.58gJcE-20261206T233029Z/run-summary.json",
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551",
+      "external_run_id": "sp-ui-smoke.58gJcE-20261206T233029Z",
+      "artifact_sha256": "b4bb5edffa41d9f55047944629316815fcb386cebd95fc870ac0148edeb4435b"
+    },
+    {
+      "id": "RUN-UI-WRITE-PASSWORD-READBACK-USER-RERUN-20261207",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userEditPass.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Reporting-only User spec subset on the same recorded revision with a working-tree change to send the CSRF header in fixture cleanup. All five browser cases passed on their first attempt, as did all 358 harness tests.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.eGU53b-20261206T233255Z/run-summary.json",
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551",
+      "external_run_id": "sp-ui-smoke.eGU53b-20261206T233255Z",
+      "artifact_sha256": "145182580ed1857ed13c5f460695745916f5a14c3ae33f0c8d4eb0ee4e757636",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.eGU53b-20261206T233255Z/junit.xml",
+      "case_artifact_sha256": "bc5289483109d05e4db5b9c7361df0b9b7e46b48c5cea2f17ef76889585604ab"
+    },
+    {
+      "id": "RUN-UI-PASSWORD-SPECS-LIST-20261207",
+      "command": "cd tests/ui && SP_UI_TIER=WRITE SP_UI_SPECS='accountEditPass.write.spec.ts,userEditPass.write.spec.ts' ./node_modules/.bin/playwright test --list --reporter=list",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "Playwright stopped at configuration because the run-owned smoke context was missing. No cases were discovered or executed. Live browser verification requires approval to create and remove the disposable Docker resources used by scripts/ui-smoke.sh.",
+      "artifact": null,
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551"
+    },
+    {
+      "id": "RUN-JS-PASSWORD-SAVE-REGRESSIONS-20261207",
+      "command": "node --test-name-pattern='savePassword|prevents duplicate concurrent submissions' tests/js/app-actions.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 51,
+        "unit": "cases"
+      },
+      "notes": "Focused JavaScript regression check for the Account and User Save handlers. The name filter skipped 51 cases. This run does not exercise rendered browser bindings or independent readback.",
+      "artifact": null,
+      "commit": "12a6e82584c0d5138cf1df69aa7fa3c459187551"
+    },
     {
       "id": "RUN-JS",
       "command": "npm run test:js",

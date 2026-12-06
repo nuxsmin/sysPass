@@ -35,7 +35,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | All requirements | 646 | 1194 | 54.1% | 646 | 217 | 2 | 222 | 107 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 644 | 1194 | 53.9% | 646 | 217 | 2 | 222 | 107 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 646 | 1194 | 54.1% | 646 | 217 | 2 | 222 | 107 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -105,7 +105,7 @@ A case result establishes execution of the mapped test. Structural status record
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
 | browser_wiring | 261 | 0 | 0 | 0 | 255 | 0 |
-| browser_write | 50 | 0 | 0 | 0 | 43 | 0 |
+| browser_write | 52 | 0 | 0 | 0 | 41 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 174 | 0 | 0 | 0 | 63 | 0 |
@@ -1052,6 +1052,10 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Run | Command | Status | Exit | Counts | Retained artifact | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
+| sp-ui-smoke.58gJcE-20261206T233029Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='accountEditPass.write.spec.ts,userEditPass.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | failed | 1 | {'passed': 6, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.58gJcE-20261206T233029Z/run-summary.json | Reporting-only two-spec subset. Account readback passed. The User case reached fixture cleanup, where user/delete returned HTTP 403 because the test request omitted its CSRF header. Counts and case results are from the sanitized summary. The retained JUnit could not be parsed as XML. All 358 harness tests passed. |
+| sp-ui-smoke.eGU53b-20261206T233255Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS='userEditPass.write.spec.ts' .ai-cli/bin/ai-run --timeout 1800 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.eGU53b-20261206T233255Z/run-summary.json | Reporting-only User spec subset on the same recorded revision with a working-tree change to send the CSRF header in fixture cleanup. All five browser cases passed on their first attempt, as did all 358 harness tests. |
+| RUN-UI-PASSWORD-SPECS-LIST-20261207 | `cd tests/ui && SP_UI_TIER=WRITE SP_UI_SPECS='accountEditPass.write.spec.ts,userEditPass.write.spec.ts' ./node_modules/.bin/playwright test --list --reporter=list` | failed | 1 | — | — | Playwright stopped at configuration because the run-owned smoke context was missing. No cases were discovered or executed. Live browser verification requires approval to create and remove the disposable Docker resources used by scripts/ui-smoke.sh. |
+| RUN-JS-PASSWORD-SAVE-REGRESSIONS-20261207 | `node --test-name-pattern='savePassword&#124;prevents duplicate concurrent submissions' tests/js/app-actions.test.mjs` | passed | 0 | {'passed': 5, 'failed': 0, 'skipped': 51, 'unit': 'cases'} | — | Focused JavaScript regression check for the Account and User Save handlers. The name filter skipped 51 cases. This run does not exercise rendered browser bindings or independent readback. |
 | RUN-JS | `npm run test:js` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'reported test files'} | — | Local Node TAP reports one result per file. |
 | RUN-HARNESS | `npm --prefix tests/ui run test:unit` | failed | 1 | {'passed': 32, 'failed': 9, 'skipped': 0, 'unit': 'reported test files'} | — | Failed files: artifact-canary, ci-report, finalize-run, install-layout, install-lifecycle, install-selection, runner-report, switch and wait-for-http. |
 | RUN-PHP-STUB | `env -u DB_SERVER -u DB_PORT -u DB_NAME -u DB_USER -u DB_PASS -u DB_SOCKET .ai-cli/bin/ai-run --timeout 300 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --group integration --no-coverage tests/SP/Modules/Web/Controllers/Account/AccountTest.php tests/SP/Modules/Web/Controllers/Login/LoginTest.php tests/SP/Modules/Web/Controllers/ConfigWiki/ConfigWikiTest.php tests/SP/Modules/Web/Controllers/AccountFavorite/AccountFavoriteTest.php tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php tests/SP/Modules/Web/Controllers/Status/StatusTest.php` | passed | 0 | {'passed': 111, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | .ai-cli/logs/20261130T083151Z-php-vendor-bin-phpunit-.log | 111 tests, 510 assertions, 111 PHPUnit notices and 3 PHPUnit deprecations. Session and service substitutions vary by case. |
