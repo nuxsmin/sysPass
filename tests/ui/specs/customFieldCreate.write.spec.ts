@@ -15,12 +15,16 @@ test('New Field Save creates a custom field definition and reads it back', async
   const saveRoute = 'customField/saveCreate';
   const isSave = (request: PlaywrightRequest) =>
     request.method() === 'POST' && parseActionRoute(request.url()) === saveRoute;
+  const isEdit = (request: PlaywrightRequest) =>
+    request.method() === 'POST' && parseActionRoute(request.url()) === 'customField/saveEdit';
   const isRefresh = (request: PlaywrightRequest) =>
     request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index';
   let saves = 0;
+  let edits = 0;
   let refreshes = 0;
   const onRequest = (request: PlaywrightRequest) => {
     if (isSave(request)) saves++;
+    if (isEdit(request)) edits++;
     if (isRefresh(request)) refreshes++;
   };
 
@@ -129,30 +133,92 @@ test('New Field Save creates a custom field definition and reads it back', async
     const id = await row.getAttribute('data-item-id') ?? '';
     expect(id).toMatch(/^[1-9]\d*$/);
 
-    const read = await page.request.get('/index.php', {
-      params: { r: `customField/edit/${id}`, sk, isAjax: '1' },
-    });
-    expect(read.status()).toBe(200);
-    const readback = await read.json();
-    expect(readback).toMatchObject({ status: 'OK', data: { html: expect.any(String) } });
-    const definition = await page.evaluate((html: string) => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const form = doc.querySelector('#frmCustomFields');
-      return {
-        route: form?.getAttribute('data-action-route'),
-        name: form?.querySelector<HTMLInputElement>('[name="name"]')?.value,
-        help: form?.querySelector<HTMLInputElement>('[name="help"]')?.value,
-        module: form?.querySelector<HTMLSelectElement>('[name="module"]')?.value,
-        type: form?.querySelector<HTMLSelectElement>('[name="type"]')?.value,
-        required: form?.querySelector<HTMLInputElement>('[name="required"]')?.checked,
-        encrypted: form?.querySelector<HTMLInputElement>('[name="encrypted"]')?.checked,
-      };
-    }, readback.data.html);
-    expect(definition).toEqual({
-      route: `customField/saveEdit/${id}`, name, help, module: moduleId, type: typeId, required: true, encrypted: true,
+    const editRoute = `customField/saveEdit/${id}`;
+    const readDefinition = async () => {
+      const read = await page.request.get('/index.php', {
+        params: { r: `customField/edit/${id}`, sk, isAjax: '1' },
+      });
+      expect(read.status()).toBe(200);
+      const readback = await read.json();
+      expect(readback).toMatchObject({ status: 'OK', data: { html: expect.any(String) } });
+      return page.evaluate((html: string) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const form = doc.querySelector('#frmCustomFields');
+        return {
+          route: form?.getAttribute('data-action-route'),
+          name: form?.querySelector<HTMLInputElement>('[name="name"]')?.value,
+          help: form?.querySelector<HTMLInputElement>('[name="help"]')?.value,
+          module: form?.querySelector<HTMLSelectElement>('[name="module"]')?.value,
+          type: form?.querySelector<HTMLSelectElement>('[name="type"]')?.value,
+          required: form?.querySelector<HTMLInputElement>('[name="required"]')?.checked,
+          encrypted: form?.querySelector<HTMLInputElement>('[name="encrypted"]')?.checked,
+        };
+      }, readback.data.html);
+    };
+    expect(await readDefinition()).toEqual({
+      route: editRoute, name, help, module: moduleId, type: typeId, required: true, encrypted: true,
     });
     expect(saves).toBe(2);
     expect(refreshes).toBe(1);
+
+    await test.step('Edit Field Save updates the existing definition and reads it back', async () => {
+      const editedName = name.replace('CREATE', 'EDIT');
+      const editedHelp = `Edited ${help}`;
+      const existingRow = grid.locator(`tr[data-item-id="${id}"]`);
+      const edit = existingRow.locator('[data-onclick="appMgmt/show"][data-action-route="customField/edit"]');
+      await edit.click();
+      await expect(form).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', editRoute);
+      await expect(nameInput).toHaveValue(name);
+      await nameInput.fill(editedName);
+      await form.locator('[name="help"]').fill(editedHelp);
+      await expect(form.locator('[name="required"]')).toBeChecked();
+      await expect(form.locator('[name="encrypted"]')).toBeChecked();
+      await form.locator('label[for="required"]').click();
+      await form.locator('label[for="encrypted"]').click();
+
+      const submittedAt = Date.now();
+      const [updated, reloaded] = await Promise.all([
+        page.waitForResponse(response => isEdit(response.request())),
+        page.waitForResponse(response => isRefresh(response.request())),
+        save.click(),
+      ]);
+      const request = updated.request();
+      const url = new URL(request.url());
+      expect(url.pathname).toBe('/index.php');
+      expect(url.searchParams.getAll('r')).toEqual([editRoute]);
+      expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
+      expect(Boolean(request.headers()['x-csrf'])).toBe(true);
+      const payload = new URLSearchParams(request.postData() ?? '');
+      for (const [key, value] of Object.entries({
+        name: editedName, help: editedHelp, module: moduleId, type: typeId, isAjax: '1',
+      })) {
+        expect(payload.getAll(key)).toEqual([value]);
+      }
+      expect(Boolean(payload.get('sk'))).toBe(true);
+      expect(payload.has('required')).toBe(false);
+      expect(payload.has('encrypted')).toBe(false);
+      expect(updated.status()).toBe(200);
+      const savedEdit = await updated.json();
+      expect(savedEdit).toEqual({ status: 'OK', description: 'Field updated', data: null });
+      await expect(page.locator('#toast-container .toast-success .toast-message')
+        .filter({ hasText: savedEdit.description })).toHaveText(savedEdit.description);
+      await expect(form).toBeHidden();
+      expect(reloaded.status()).toBe(200);
+      expect(new URL(reloaded.url()).searchParams.get('tabIndex')).toBe(tabIndex);
+      await expect(existingRow.locator('td.cell-data').first()).toHaveText(editedName);
+      await expect(row).toHaveCount(0);
+      await tracker.waitForQuiet(submittedAt);
+      expect(edits).toBe(1);
+      expect(saves).toBe(2);
+      expect(refreshes).toBe(2);
+
+      expect(await readDefinition()).toEqual({
+        route: editRoute, name: editedName, help: editedHelp, module: moduleId, type: typeId,
+        required: false, encrypted: false,
+      });
+    });
   } finally {
     page.off('request', onRequest);
     tracker.dispose();

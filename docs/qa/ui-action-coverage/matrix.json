@@ -6023,23 +6023,38 @@
     {
       "id": "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT",
       "interaction_id": "UI-ADM-ITEMS-SAVE",
-      "trigger": "`#data-table-tblClients [data-onclick=\"appMgmt/show\"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields`",
+      "trigger": "Save button for the admin #frmCustomFields edit form with data-onsubmit=\"appMgmt/save\" and data-action-route=\"customField/saveEdit/{id}\"",
       "event": "submit",
-      "context": "Create or edit a client, category, tag or custom field",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Save the existing Custom Field opened from a row in the admin Custom Fields tab",
+      "handler": "appMgmt.save delegates to tabs.save",
       "backend_action_ids": [
         "ACT-POST-CUSTOMFIELD-SAVEEDIT"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Controllers/CustomField/EditController.php",
+          "line": 52
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/custom_field.inc",
+          "line": 49
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2147
+        },
+        {
+          "path": "public/js/app-actions.js",
+          "line": 1962
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
+      "preconditions": "CUSTOMFIELD_EDIT and an existing Custom Field definition",
+      "request_sequence": [
+        "POST customField/saveEdit/{id}",
+        "After OK, GET itemManager/index for the active tab"
+      ],
+      "success": "Save in the rendered admin Edit Field form dispatches exactly one form-encoded POST customField/saveEdit/{id} for the selected row, with the edited name and help, original module and type, Ajax marker and request tokens. Unchecked required and encrypted flags are omitted. HTTP 200 JSON OK with Field updated and null data shows the success toast, closes the form and refreshes the same Custom Fields tab once. The existing row renders the new name.",
       "failure": "JSON `ERROR` via `msg.out`; form stays open",
       "cancellation": null
     },
@@ -23651,7 +23666,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT",
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Save in the rendered admin Edit Field form dispatches exactly one form-encoded POST customField/saveEdit/{id} for the selected row, with the edited name and help, original module and type, Ajax marker and request tokens. Unchecked required and encrypted flags are omitted. HTTP 200 JSON OK with Field updated and null data shows the success toast, closes the form and refreshes the same Custom Fields tab once. The existing row renders the new name.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23671,7 +23686,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT",
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVEEDIT",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "After a successful rendered same-module update, an independent authorized GET customField/edit/{id} for the original row ID returns HTTP 200 JSON OK with HTML. Its form targets that same ID and contains the persisted edited name and help, the original module and type, and cleared required and encrypted flags.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -46757,16 +46772,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-SUCCESS",
+        "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "936ca3057a63148c473f72d4649620a56e6dfafc"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING",
@@ -46791,16 +46809,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE-2",
+        "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-READ-BACK",
+        "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-READ-BACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "936ca3057a63148c473f72d4649620a56e6dfafc"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW-SUCCESS-BROWSER-WIRING",
@@ -65097,22 +65118,24 @@
       },
       "case": "New Field Save creates a custom field definition and reads it back",
       "layer": "browser_write",
-      "assertions": "Save in the rendered admin New Field form sends one form-encoded POST customField/saveCreate with the name, help, module, type, required and encrypted flags, Ajax marker, and request tokens. HTTP 200 JSON OK with Field added shows the corresponding success toast, closes the form and refreshes the Custom Fields tab to render the new row. A separate authorized GET customField/edit/{id} using the new row ID returns HTTP 200 JSON OK. The returned edit form targets the same ID and contains the persisted name, help, module, type, required and encrypted flags. Save in the rendered New Field dialog submits a single form-encoded POST customField/saveCreate with a whitespace-only name and otherwise valid values. The live server returns HTTP 200 and JSON ERROR with Field name not set and null data. The error toast displays the description. The form stays open with the original name, help, module, type and checkbox values, and Save is enabled. No success toast or manager refresh follows. A separate authorized search by unique help text finds no definition, and correcting the name in place permits a successful save.",
-      "mocking": "Seeded administrator and uniquely named synthetic Custom Field on the disposable instance. The browser clicks the rendered form controls, and both submissions and independent reads use the live Web server.",
+      "assertions": "Save in the rendered admin New Field form sends one form-encoded POST customField/saveCreate with the name, help, module, type, required and encrypted flags, Ajax marker, and request tokens. HTTP 200 JSON OK with Field added shows the corresponding success toast, closes the form and refreshes the Custom Fields tab to render the new row. A separate authorized GET customField/edit/{id} using the new row ID returns HTTP 200 JSON OK. The returned edit form targets the same ID and contains the persisted name, help, module, type, required and encrypted flags. Save in the rendered New Field dialog submits a single form-encoded POST customField/saveCreate with a whitespace-only name and otherwise valid values. The live server returns HTTP 200 and JSON ERROR with Field name not set and null data. The error toast displays the description. The form stays open with the original name, help, module, type and checkbox values, and Save is enabled. No success toast or manager refresh follows. A separate authorized search by unique help text finds no definition, and correcting the name in place permits a successful save. Save in the rendered admin Edit Field form dispatches exactly one form-encoded POST customField/saveEdit/{id} for the selected row, with the edited name and help, original module and type, Ajax marker and request tokens. Unchecked required and encrypted flags are omitted. HTTP 200 JSON OK with Field updated and null data shows the success toast, closes the form and refreshes the same Custom Fields tab once. The existing row renders the new name. After a successful rendered same-module update, an independent authorized GET customField/edit/{id} for the original row ID returns HTTP 200 JSON OK with HTML. Its form targets that same ID and contains the persisted edited name and help, the original module and type, and cleared required and encrypted flags.",
+      "mocking": "Seeded administrator and uniquely named synthetic Custom Field created and then edited through the rendered forms on a disposable instance. The submissions and independent reads reach the live Web server.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "Reporting-only WRITE, customFieldCreate.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-READ-BACK-BROWSER-WRITE",
-        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE"
       ]
     },
     {
       "id": "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
-        "line": 162
+        "line": 228
       },
       "case": "New Field open renders rejection feedback and opens the form on retry",
       "layer": "browser_wiring",
@@ -135421,6 +135444,78 @@
       "run_id": "RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP",
       "detail": "The focused integration run passed all six provider cases with 21 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "936ca3057a63148c473f72d4649620a56e6dfafc",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 164
+      },
+      "run_id": null,
+      "detail": "Save in the rendered admin Edit Field form dispatches exactly one form-encoded POST customField/saveEdit/{id} for the selected row, with the edited name and help, original module and type, Ajax marker and request tokens. Unchecked required and encrypted flags are omitted. HTTP 200 JSON OK with Field updated and null data shows the success toast, closes the form and refreshes the same Custom Fields tab once. The existing row renders the new name.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "936ca3057a63148c473f72d4649620a56e6dfafc",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 164
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SAVEEDIT",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the step Edit Field Save updates the existing definition and reads it back.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Field Save creates a custom field definition and reads it back"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-READ-BACK",
+      "type": "source_inspection",
+      "commit": "936ca3057a63148c473f72d4649620a56e6dfafc",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 217
+      },
+      "run_id": null,
+      "detail": "After a successful rendered same-module update, an independent authorized GET customField/edit/{id} for the original row ID returns HTTP 200 JSON OK with HTML. Its form targets that same ID and contains the persisted edited name and help, the original module and type, and cleared required and encrypted flags.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SAVEEDIT-BROWSER-READ-BACK-RUN",
+      "type": "local_test_execution",
+      "commit": "936ca3057a63148c473f72d4649620a56e6dfafc",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 217
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SAVEEDIT",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the step Edit Field Save updates the existing definition and reads it back.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Field Save creates a custom field definition and reads it back"
+      ]
     }
   ],
   "gaps": [
@@ -140615,32 +140710,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/saveEdit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for customField/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -150275,6 +150350,25 @@
       "artifact": null,
       "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
       "notes": "7 tests and 25 assertions ran with zero failures. Three existing notices came from createStoresTheFieldAndEmitsTheEvent, getReturnsTheField and searchReturnsTheResult. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SAVEEDIT",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=customFieldCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed both Chromium cases on their first attempts and all 356 harness tests. The main case includes the named Edit Field Save step and its independent authorized readback. The partial-selection entry in JUnit records the focused selection. Verified removal of the disposable root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.BWuDK5-20261206T080129Z/run-summary.json",
+      "commit": "936ca3057a63148c473f72d4649620a56e6dfafc",
+      "external_run_id": "sp-ui-smoke.BWuDK5-20261206T080129Z",
+      "artifact_sha256": "636a24e947218fcf4c2d04a15b0e2c6a79eaad1225839bbb94bce7d650970f9c",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.BWuDK5-20261206T080129Z/junit.xml",
+      "case_artifact_sha256": "7dc8607ff4d5e6bf8cc8661e932c830edd0e541592aca66a1d5dd185eebf40e2"
     }
   ],
   "unmapped_routes": [
