@@ -3462,6 +3462,126 @@ h5.datagrid-header-title {
   padding: 20px;
 }
 
+#content .sp-config-info {
+  color: var(--sp-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#content .sp-config-info .sp-info-section {
+  padding: var(--sp-space-3) 0;
+  border-bottom: 1px solid var(--sp-border);
+}
+#content .sp-config-info .sp-info-section h3 {
+  margin: 0 0 var(--sp-space-2);
+  color: var(--sp-text);
+  font: inherit;
+  font-weight: 600;
+}
+#content .sp-config-info p,
+#content .sp-config-info dl,
+#content .sp-config-info .tab-actions ul {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+#content .sp-config-info code,
+#content .sp-config-info pre {
+  font: inherit;
+  font-family: var(--sp-font-mono);
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+#content .sp-config-info pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+#content .sp-config-info .sp-info-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  column-gap: var(--sp-space-4);
+  padding: var(--sp-space-1) 0;
+}
+#content .sp-config-info dt {
+  color: var(--sp-muted);
+  font-weight: 600;
+}
+#content .sp-config-info dd {
+  min-width: 0;
+  margin: 0;
+}
+#content .sp-config-info summary:focus,
+#content .sp-config-info .mdl-button.sp-info-action:focus {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 3px;
+}
+#content .sp-config-info .sp-info-disclosure {
+  border-top: 1px solid var(--sp-border);
+}
+#content .sp-config-info .sp-info-disclosure > summary {
+  padding: var(--sp-space-2) var(--sp-space-1);
+  color: var(--sp-text);
+  cursor: pointer;
+  font-weight: 600;
+}
+#content .sp-config-info .sp-info-disclosure > summary::marker {
+  color: var(--sp-accent);
+}
+#content .sp-config-info .sp-info-disclosure > :not(summary) {
+  margin: 0 0 var(--sp-space-2);
+}
+#content .sp-config-info .sp-info-value-help,
+#content .sp-config-info .sp-info-file {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sp-space-1) var(--sp-space-2);
+}
+#content .sp-config-info .sp-info-help {
+  max-width: 100%;
+}
+#content .sp-config-info .sp-info-help summary {
+  display: list-item;
+  width: fit-content;
+  padding: 0 var(--sp-space-1);
+  color: var(--sp-accent);
+  cursor: pointer;
+  line-height: 1.5rem;
+}
+#content .sp-config-info .sp-info-help .material-icons {
+  font-size: 1rem;
+  vertical-align: middle;
+}
+#content .sp-config-info .sp-info-help p {
+  margin: var(--sp-space-1) 0;
+}
+#content .sp-config-info .mdl-button.sp-info-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-space-2);
+  height: auto;
+  min-height: 36px;
+  max-width: 100%;
+  padding: var(--sp-space-1) var(--sp-space-3);
+  border-color: var(--sp-muted);
+  font-family: inherit;
+  line-height: 1.4;
+  text-decoration: none;
+  text-transform: none;
+  white-space: normal;
+}
+#content .sp-config-info .mdl-button.sp-info-action.download .material-icons {
+  flex: none;
+  font-size: 1rem;
+}
+@media screen and (max-width: 600px) {
+  #content .sp-config-info .sp-info-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .custom-field-help {
   display: inline-block;
   max-width: 100%;

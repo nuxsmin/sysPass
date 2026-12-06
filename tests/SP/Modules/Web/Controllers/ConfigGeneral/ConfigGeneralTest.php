@@ -31,8 +31,12 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Bootstrap\Path;
+use SP\Core\Bootstrap\PathsContext;
 use SP\Tests\InjectConfigParam;
 use SP\Tests\IntegrationTestCase;
+
+use function DI\decorate;
 
 /**
  * Class ConfigGeneralTest
@@ -68,13 +72,31 @@ class ConfigGeneralTest extends IntegrationTestCase
     #[Test]
     public function downloadLog()
     {
-        $container = $this->buildContainer(
-            IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configGeneral/downloadLog'])
-        );
+        $log = tmpfile();
+        self::assertIsResource($log);
+        $entry = '[2026-12-04 10:15:00] Synthetic sysPass test log';
+        fwrite($log, $entry . PHP_EOL);
+        fflush($log);
+        $logPath = stream_get_meta_data($log)['uri'];
 
-        $this->expectOutputRegex('/^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\].*/mi');
+        try {
+            $container = $this->buildContainer(
+                IntegrationTestCase::buildRequest('get', 'index.php', ['r' => 'configGeneral/downloadLog']),
+                [
+                    PathsContext::class => decorate(static function (PathsContext $paths) use ($logPath): PathsContext {
+                        unset($paths[Path::LOG_FILE]);
+                        $paths[Path::LOG_FILE] = $logPath;
 
-        IntegrationTestCase::runApp($container);
+                        return $paths;
+                    }),
+                ]
+            );
+
+            $this->expectOutputRegex('/^' . preg_quote($entry, '/') . '$/m');
+            IntegrationTestCase::runApp($container);
+        } finally {
+            fclose($log);
+        }
     }
 
     /**

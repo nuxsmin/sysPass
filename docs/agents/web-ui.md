@@ -132,6 +132,17 @@ addressable view.
 
 ## Verify affected interactions
 
+Configuration → Information uses the shared configuration tab width, definition
+lists for diagnostic rows, and native disclosures for database statistics,
+PHP extensions, OPcache, and contextual help. The diagnostic disclosures start
+collapsed. Keep PDO server statistics as text because the driver supplies one
+formatted string. The icon-only Back button matches the other Configuration
+tabs and uses the shell request history.
+Both Information download links use the theme's Material download icon and
+retain the existing visibility gate, which
+requires a readable log, application administrator privileges and a non-demo
+instance.
+
 Use [Testing](testing.md) for regression coverage and record the actual outcome
 of each applicable check in the handoff.
 

@@ -13,7 +13,7 @@
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * sysPass is distributed in the hope that it will be useful,
+ * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -22,296 +22,220 @@
  * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+use SP\Domain\Common\Providers\Version;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\UI\ThemeIconsInterface;
+use SP\Domain\Install\Services\Installer;
+
+use function SP\__;
+
 /**
  * @var ThemeIconsInterface $icons
  * @var ConfigDataInterface $configData
  * @var callable $_getvar
- * @var TemplateInterface $this
+ * @var callable $_getRoute
  */
+$escape = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$demo = $_getvar('isDemo');
+$dbInfo = $_getvar('dbInfo');
+$dbLabels = [
+    'SERVER_VERSION' => __('Server version'),
+    'CLIENT_VERSION' => __('Client version'),
+    'CONNECTION_STATUS' => __('Connection status'),
+];
+// Both downloads have historically been gated by the log availability flag.
+$downloadLog = $_getvar('downloadLog');
+$backIcon = $icons->getIconByName('back');
+$backLabel = $escape(__('Back'));
+$downloadIcon = $icons->getIconByName('download');
+$helpIcon = $icons->getIconByName('help');
 ?>
+<section class="sp-config-info" aria-labelledby="config-info-title">
+    <h2 id="config-info-title" class="sp-settings-heading">
+        <i class="material-icons" aria-hidden="true">info</i>
+        <?= $escape(__('Application Information')) ?>
+    </h2>
 
-<div id="title" class="titleNormal">
-    <i class="material-icons">info</i>
-    <?php
-
-    use SP\Domain\Common\Providers\Version;
-    use SP\Domain\Config\Ports\ConfigDataInterface;
-    use SP\Domain\Core\UI\ThemeIconsInterface;
-    use SP\Domain\Install\Services\Installer;
-    use SP\Domain\Plugin\Ports\Plugin;
-    use SP\Modules\Web\Mvc\View\TemplateInterface;
-
-    use function SP\__;
-
-    echo __('Application Information'); ?>
-</div>
-
-<table class="data">
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('sysPass version'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('sysPass version'); ?></div>
-
-            <?php
-            printf(
-                '%s (<b>%s</b>)',
-                Installer::VERSION_TEXT,
-                Version::getVersionStringNormalized()
-            ); ?>
-            <br>
-            <?php
-            printf('Config: %s', $configData->getConfigVersion()); ?>
-            <br>
-            <?php
-            printf('App: %s', $configData->getAppVersion()); ?>
-            <br>
-            <?php
-            printf('DB: %s', $configData->getDatabaseVersion()); ?>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Database'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Database'); ?></div>
-
-            <?php
-            foreach ($_getvar('dbInfo') as $infoattr => $infoval): ?>
-                <?php
-                printf('<b>%s</b> : %s', $infoattr, $infoval); ?>
-                <br>
-            <?php
-            endforeach; ?>
-            <?php
-            printf('<b>%s</b>: %s', __('Name'), (!$_getvar('isDemo')) ? $_getvar('dbName') : '***'); ?>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('PHP'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('PHP'); ?></div>
-
-            <?php
-            printf('<b>%s</b>: %s', __('Version'), PHP_VERSION); ?>
-            <br>
-            <?php
-            printf('<b>%s</b>: %s', __('Extensions'), implode(', ', get_loaded_extensions())); ?>
-            <br>
-            <?php
-            if (!empty($_getvar('missingExtensions'))) {
-                printf(
-                    '<b>%s</b>: %s',
-                    __('Unavailable extensions'),
-                    implode(', ', $_getvar('missingExtensions'))
-                );
-                echo '<br>';
-            }
-            ?>
-            <?php
-            printf('<b>%s</b>: %d KB', __('Used Memory'), (memory_get_usage(true) / 1024)); ?>
-            <br>
-            <?php
-            printf('<b>%s</b>: %s', __('User'), (!$_getvar('isDemo')) ? get_current_user() : '***'); ?>
-            <br>
-            <?php
-            printf('<b>%s</b>: %d MB/s', __('Download rate'), $_getvar('downloadRate')); ?>
-            <?php
-            $opcacheStatus = function_exists('opcache_get_status') ? opcache_get_status(false) : false;
-
-            if (is_array($opcacheStatus) && isset($opcacheStatus['opcache_statistics']) && PHP_VERSION_ID >= 50600): ?>
-                <br>
-                <?php
-                printf('<b>%s</b>', __('OP Cache'));
-                foreach ($opcacheStatus['opcache_statistics'] as $key => $value):
-                    printf('<br/>%s : %s', $key, $value);
-                endforeach;
-                ?>
-            <?php
-            endif; ?>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Server'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Server'); ?>
+    <section class="sp-info-section">
+        <h3><?= $escape(__('Application')) ?></h3>
+        <dl class="sp-info-list">
+            <div>
+                <dt><?= $escape(__('sysPass version')) ?></dt>
+                <dd><code><?= $escape(Installer::VERSION_TEXT) ?> (<?= $escape(Version::getVersionStringNormalized()) ?>)</code></dd>
             </div>
-            <?php
-            printf('<b>%s</b>', !$_getvar('isDemo') ? $_SERVER['SERVER_SOFTWARE'] : '***');
-            ?>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Configuration Backup'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Configuration Backup'); ?></div>
+            <div>
+                <dt><?= $escape(__('Configuration version')) ?></dt>
+                <dd><code><?= $escape($configData->getConfigVersion()) ?></code></dd>
+            </div>
+            <div>
+                <dt><?= $escape(__('Application version')) ?></dt>
+                <dd><code><?= $escape($configData->getAppVersion()) ?></code></dd>
+            </div>
+            <div>
+                <dt><?= $escape(__('Database schema version')) ?></dt>
+                <dd><code><?= $escape($configData->getDatabaseVersion()) ?></code></dd>
+            </div>
+        </dl>
+    </section>
 
-            <?php
-            echo $_getvar('configBackupDate'); ?>
-
-            <?php
-            if ($_getvar('downloadLog')): ?>
+    <section class="sp-info-section">
+        <h3><?= $escape(__('Database')) ?></h3>
+        <dl class="sp-info-list">
+            <?php foreach ($dbInfo as $key => $value): ?>
+                <?php if ($key === 'SERVER_INFO') {
+                    continue;
+                } ?>
                 <div>
-                    <a href="<?php
-                    echo $_getRoute('configGeneral/downloadConfigBackup/json'); ?>"
-                       class="download" target="_blank">
-
-                        <button type="button" class="mdl-button mdl-js-button">
-                            <?php
-                            printf(__('Download %s'), 'JSON'); ?>
-                        </button>
-                    </a>
+                    <dt><?= $escape($dbLabels[$key] ?? $key) ?></dt>
+                    <dd><code><?= $escape($value) ?></code></dd>
                 </div>
-            <?php
-            endif; ?>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Language'); ?>
-            <div id="help-infolang"
-                 class="icon material-icons <?php
-                 echo $icons->help()->getClass(); ?>"><?php
-                echo $icons->help()->getIcon(); ?></div>
-            <div class="mdl-tooltip mdl-tooltip--large" for="help-infolang">
-                <p>
-                    <?php
-                    echo __('Tells whether the language is available or not.'); ?>
-                </p>
-
-                <p>
-                    <?php
-                    echo __(
-                        'If it is not installed, you would need install the right operating system locales. More info at Wiki.'
-                    ); ?>
-                </p>
+            <?php endforeach; ?>
+            <div>
+                <dt><?= $escape(__('Name')) ?></dt>
+                <dd><code><?= $escape($demo ? '***' : $_getvar('dbName')) ?></code></dd>
             </div>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Language'); ?></div>
+        </dl>
+        <?php if (array_key_exists('SERVER_INFO', $dbInfo)): ?>
+            <details id="info-db-statistics" class="sp-info-disclosure">
+                <summary><?= $escape(__('Database runtime statistics')) ?></summary>
+                <pre><code><?= $escape($dbInfo['SERVER_INFO']) ?></code></pre>
+            </details>
+        <?php endif; ?>
+    </section>
 
-            <?php
-            echo $_getvar('locale'); ?>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Encrypted Session'); ?>
-            <div id="help-infosession"
-                 class="icon material-icons <?php
-                 echo $icons->help()->getClass(); ?>"><?php
-                echo $icons->help()->getIcon(); ?></div>
-            <div class="mdl-tooltip mdl-tooltip--large" for="help-infosession">
-                <p>
-                    <?php
-                    echo __('Tells whether the session data are encrypted in the server side or not'); ?>
-                </p>
+    <section class="sp-info-section">
+        <h3><?= $escape(__('PHP and server')) ?></h3>
+        <dl class="sp-info-list">
+            <div>
+                <dt><?= $escape(__('PHP version')) ?></dt>
+                <dd><code><?= $escape(PHP_VERSION) ?></code></dd>
             </div>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Encrypted Session'); ?></div>
+            <div>
+                <dt><?= $escape(__('Server software')) ?></dt>
+                <dd><code><?= $escape($demo ? '***' : ($_SERVER['SERVER_SOFTWARE'] ?? '')) ?></code></dd>
+            </div>
+            <div>
+                <dt><?= $escape(__('Used Memory')) ?></dt>
+                <dd class="sp-tabular"><?= sprintf('%d KB', memory_get_usage(true) / 1024) ?></dd>
+            </div>
+            <div>
+                <dt><?= $escape(__('User')) ?></dt>
+                <dd><code><?= $escape($demo ? '***' : get_current_user()) ?></code></dd>
+            </div>
+            <div>
+                <dt><?= $escape(__('Download rate')) ?></dt>
+                <dd class="sp-tabular"><?= sprintf('%d MB/s', $_getvar('downloadRate')) ?></dd>
+            </div>
+        </dl>
+        <details id="info-extensions" class="sp-info-disclosure">
+            <summary><?= $escape(__('PHP extensions')) ?></summary>
+            <p><code><?= $escape(implode(', ', get_loaded_extensions())) ?></code></p>
+            <?php if ($_getvar('missingExtensions')): ?>
+                <dl class="sp-info-list">
+                    <div>
+                        <dt><?= $escape(__('Unavailable extensions')) ?></dt>
+                        <dd><code><?= $escape(implode(', ', $_getvar('missingExtensions'))) ?></code></dd>
+                    </div>
+                </dl>
+            <?php endif; ?>
+        </details>
 
-            <?php
-            echo $_getvar('securedSession') ? __('Yes') : __('No'); ?>
-        </td>
-    </tr>
-    <tr>
-        <td class="descField">
-            <?php
-            echo __('Loaded Plugins'); ?>
-        </td>
-        <td class="valField">
-            <div class="lowres-title"><?php
-                echo __('Loaded Plugins'); ?></div>
+        <?php $opcacheStatus = function_exists('opcache_get_status') ? opcache_get_status(false) : false; ?>
+        <?php if (is_array($opcacheStatus) && isset($opcacheStatus['opcache_statistics']) && PHP_VERSION_ID >= 50600): ?>
+            <details id="info-opcache" class="sp-info-disclosure">
+                <summary><?= $escape(__('OPcache statistics')) ?></summary>
+                <dl class="sp-info-list sp-tabular">
+                    <?php foreach ($opcacheStatus['opcache_statistics'] as $key => $value): ?>
+                        <div>
+                            <dt><code><?= $escape($key) ?></code></dt>
+                            <dd><code><?= $escape($value) ?></code></dd>
+                        </div>
+                    <?php endforeach; ?>
+                </dl>
+            </details>
+        <?php endif; ?>
+    </section>
 
-            <ul class="mdl-list">
-                <?php
-                /** @var Plugin $plugin */
-                foreach ($_getvar('plugins') as $name => $plugin): ?>
-                    <li class="mdl-list__item">
-                                <span class="mdl-list__item-primary-content">
-                                <i class="material-icons mdl-list__item-icon">extension</i>
-                                    <?php
-                                    echo $name; ?>
-                                    <br>
-                                    <?php
-                                    if ($plugin->getVersionLevel() !== null): ?>
-                                        <br>
-                                        <?php
-                                        printf('Version: %s', htmlspecialchars(
-                                            $plugin->getVersionLevel(),
-                                            ENT_QUOTES | ENT_SUBSTITUTE,
-                                            'UTF-8'
-                                        )); ?>
-                                    <?php
-                                    endif; ?>
-                                </span>
-                    </li>
-                <?php
-                endforeach; ?>
-            </ul>
-        </td>
-    </tr>
+    <section class="sp-info-section">
+        <h3><?= $escape(__('Configuration and security')) ?></h3>
+        <dl class="sp-info-list">
+            <div>
+                <dt><?= $escape(__('Language')) ?></dt>
+                <dd>
+                    <div class="sp-info-value-help">
+                        <code><?= $escape($_getvar('locale')) ?></code>
+                        <details class="sp-info-help">
+                            <summary aria-label="<?= $escape(sprintf(__('%s help'), __('Language'))) ?>">
+                                <i class="material-icons" aria-hidden="true"><?= $escape($helpIcon->getIcon()) ?></i>
+                            </summary>
+                            <p><?= $escape(__('Tells whether the language is available or not.')) ?></p>
+                            <p><?= $escape(__(
+                                'If it is not installed, you would need install the right operating system locales. More info at Wiki.'
+                            )) ?></p>
+                        </details>
+                    </div>
+                </dd>
+            </div>
+            <div>
+                <dt><?= $escape(__('Encrypted Session')) ?></dt>
+                <dd>
+                    <div class="sp-info-value-help">
+                        <span><?= $escape($_getvar('securedSession')
+                            ? __('Encrypted on the server')
+                            : __('Unencrypted on the server')) ?></span>
+                        <details class="sp-info-help">
+                            <summary aria-label="<?= $escape(sprintf(__('%s help'), __('Encrypted Session'))) ?>">
+                                <i class="material-icons" aria-hidden="true"><?= $escape($helpIcon->getIcon()) ?></i>
+                            </summary>
+                            <p><?= $escape(__('Tells whether the session data are encrypted in the server side or not')) ?></p>
+                        </details>
+                    </div>
+                </dd>
+            </div>
+            <div>
+                <dt><?= $escape(__('Configuration Backup')) ?></dt>
+                <dd class="sp-info-file">
+                    <span class="sp-tabular"><?= $escape($_getvar('configBackupDate')) ?></span>
+                    <?php if ($downloadLog): ?>
+                        <a href="<?= $escape($_getRoute('configGeneral/downloadConfigBackup/json')) ?>"
+                           class="download mdl-button sp-btn-secondary sp-info-action" target="_blank" rel="noopener">
+                            <i class="material-icons" aria-hidden="true"><?= $escape($downloadIcon->getIcon()) ?></i>
+                            <?= $escape(sprintf(__('Download %s'), 'JSON')) ?>
+                        </a>
+                    <?php endif; ?>
+                </dd>
+            </div>
+        </dl>
+    </section>
 
-    <?php
-    if ($_getvar('downloadLog')): ?>
-        <tr>
-            <td class="descField">
-                <?php
-                echo __('Log file'); ?>
-            </td>
-            <td class="valField">
-                <div class="lowres-title"><?php
-                    echo __('Log file'); ?></div>
+    <?php if ($downloadLog): ?>
+        <section class="sp-info-section">
+            <h3><?= $escape(__('Diagnostics')) ?></h3>
+            <dl class="sp-info-list">
+                <div>
+                    <dt><?= $escape(__('Log file')) ?></dt>
+                    <dd class="sp-info-file">
+                        <code><?= $escape(basename(LOG_FILE)) ?></code>
+                        <a href="<?= $escape($_getRoute('configGeneral/downloadLog')) ?>"
+                           class="download mdl-button sp-btn-secondary sp-info-action" target="_blank" rel="noopener">
+                            <i class="material-icons" aria-hidden="true"><?= $escape($downloadIcon->getIcon()) ?></i>
+                            <?= $escape(__('Download log')) ?>
+                        </a>
+                    </dd>
+                </div>
+            </dl>
+        </section>
+    <?php endif; ?>
 
-                <a href="<?php
-                echo $_getRoute('configGeneral/downloadLog'); ?>"
-                   class="download" target="_blank">
-
-                    <button type="button" class="mdl-button mdl-js-button">
-                        <?php
-                        printf(__('Download %s'), basename(LOG_FILE)); ?>
-                    </button>
-                </a>
-            </td>
-        </tr>
-    <?php
-    endif; ?>
-</table>
-
-<div class="tab-actions">
-    <ul>
-        <li>
-            <button id="btnBack" type="button"
-                    class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?php
-                    echo $icons->back()->getClassButton(); ?>"
-                    title="<?php
-                    echo __('Back'); ?>">
-                <i class="material-icons"><?php
-                    echo $icons->back()->getIcon(); ?></i>
-            </button>
-        </li>
-    </ul>
-</div>
+    <div class="tab-actions">
+        <ul>
+            <li>
+                <button type="button"
+                        class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?= $escape($backIcon->getClassButton()) ?>"
+                        aria-label="<?= $backLabel ?>" title="<?= $backLabel ?>">
+                    <i class="material-icons" aria-hidden="true"><?= $escape($backIcon->getIcon()) ?></i>
+                </button>
+            </li>
+        </ul>
+    </div>
+</section>

@@ -8144,3 +8144,79 @@ msgstr "No se pudieron copiar los códigos de recuperación. Selecciónalos y c�
 #: app/modules/web/themes/material-blue/views/login/recovery.inc
 msgid "Continue to sysPass"
 msgstr "Continuar a sysPass"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Application"
+msgstr "Aplicación"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Configuration version"
+msgstr "Versión de la configuración"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Application version"
+msgstr "Versión de la aplicación"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Database schema version"
+msgstr "Versión del esquema de la base de datos"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Server version"
+msgstr "Versión del servidor"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Client version"
+msgstr "Versión del cliente"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Connection status"
+msgstr "Estado de la conexión"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Database runtime statistics"
+msgstr "Estadísticas de ejecución de la base de datos"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "PHP and server"
+msgstr "PHP y servidor"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "PHP version"
+msgstr "Versión de PHP"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Server software"
+msgstr "Software del servidor"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "PHP extensions"
+msgstr "Extensiones de PHP"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "OPcache statistics"
+msgstr "Estadísticas de OPcache"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Configuration and security"
+msgstr "Configuración y seguridad"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "%s help"
+msgstr "Ayuda sobre %s"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Encrypted on the server"
+msgstr "Cifrada en el servidor"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Unencrypted on the server"
+msgstr "Sin cifrar en el servidor"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Diagnostics"
+msgstr "Diagnóstico"
+
+#: app/modules/web/themes/material-blue/views/configManager/info.inc
+msgid "Download log"
+msgstr "Descargar registro"

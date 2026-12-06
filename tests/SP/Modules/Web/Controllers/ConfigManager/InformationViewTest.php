@@ -1,0 +1,116 @@
+<?php
+declare(strict_types=1);
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
+
+namespace SP\Tests\Modules\Web\Controllers\ConfigManager;
+
+use DOMDocument;
+use DOMXPath;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\TestCase;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Install\Services\Installer;
+use SP\Modules\Web\Html\Assets\FontIcon;
+use SP\Modules\Web\UI\ThemeIcons;
+
+#[Group('unitary')]
+final class InformationViewTest extends TestCase
+{
+    public function testInformationOmitsRetiredPluginsSection(): void
+    {
+        self::assertStringNotContainsString('Enabled plugins', $this->render());
+    }
+
+    public function testDiagnosticsAndDownloadsPreserveTheirDisplayConditions(): void
+    {
+        $html = $this->render();
+        $document = new DOMDocument();
+        $document->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($document);
+
+        self::assertSame(2.0, $xpath->evaluate(
+            'count(//details[(@id="info-db-statistics" or @id="info-extensions") and not(@open)]/summary)'
+        ));
+        self::assertStringContainsString('Uptime: 42 &lt;raw&gt;', $html);
+        foreach ([
+            Installer::VERSION_TEXT, 'fixture-config-version', 'fixture-app-version', 'fixture-schema-version',
+            '10.11.6-MariaDB', 'mysqlnd 8.3.12', 'fixture.invalid via TCP/IP', 'fixture_db@fixture.invalid',
+            PHP_VERSION, 'Fixture HTTP server', ' KB', '2 MB/s', 'sample_extension', 'en_US.UTF-8',
+            'Unencrypted on the server', 'Fri, 04 Dec 2026 10:15:00 +0000', basename(LOG_FILE),
+        ] as $value) {
+            self::assertStringContainsString($value, $html);
+        }
+        self::assertStringContainsString(implode(', ', get_loaded_extensions()), $html);
+
+        $opcache = function_exists('opcache_get_status') ? opcache_get_status(false) : false;
+        if (isset($opcache['opcache_statistics'])) {
+            self::assertSame(1.0, $xpath->evaluate('count(//details[@id="info-opcache"][not(@open)])'));
+            foreach (array_keys($opcache['opcache_statistics']) as $key) {
+                self::assertStringContainsString('<code>' . $key . '</code>', $html);
+            }
+        }
+        self::assertSame(2.0, $xpath->evaluate('count(//a[contains(@class, "download")][@target="_blank"])'));
+        self::assertSame(2.0, $xpath->evaluate(
+            'count(//a[contains(@class, "download")]/i[@class="material-icons"]'
+            . '[@aria-hidden="true"][normalize-space()="file_download"])'
+        ));
+        self::assertStringContainsString('configGeneral/downloadConfigBackup/json', $html);
+        self::assertStringContainsString('configGeneral/downloadLog', $html);
+        self::assertSame(1.0, $xpath->evaluate(
+            'count(//button[contains(@class, "btn-back")][@aria-label="Back"]'
+            . '[normalize-space()="arrow_back"]/i[@aria-hidden="true"])'
+        ));
+
+        $restricted = $this->render(['downloadLog' => false, 'isDemo' => true]);
+        self::assertStringNotContainsString('fixture_db@fixture.invalid', $restricted);
+        self::assertStringNotContainsString('Fixture HTTP server', $restricted);
+        self::assertStringNotContainsString('configGeneral/download', $restricted);
+        self::assertStringContainsString('>Encrypted on the server<', $this->render(['securedSession' => true]));
+    }
+
+    private function render(array $overrides = []): string
+    {
+        $values = $overrides + [
+            'dbInfo' => [
+                'SERVER_VERSION' => '10.11.6-MariaDB',
+                'CLIENT_VERSION' => 'mysqlnd 8.3.12',
+                'SERVER_INFO' => 'Uptime: 42 <raw>',
+                'CONNECTION_STATUS' => 'fixture.invalid via TCP/IP',
+            ],
+            'dbName' => 'fixture_db@fixture.invalid',
+            'configBackupDate' => 'Fri, 04 Dec 2026 10:15:00 +0000',
+            'locale' => 'en_US.UTF-8',
+            'securedSession' => false,
+            'missingExtensions' => ['sample_extension'],
+            'downloadRate' => 2,
+            'downloadLog' => true,
+            'isDemo' => false,
+        ];
+        $_getvar = static fn(string $name): mixed => $values[$name];
+        $_getRoute = static fn(string $route): string => '/index.php?r=' . $route;
+        $configData = $this->createStub(ConfigDataInterface::class);
+        $configData->method('getConfigVersion')->willReturn('fixture-config-version');
+        $configData->method('getAppVersion')->willReturn('fixture-app-version');
+        $configData->method('getDatabaseVersion')->willReturn('fixture-schema-version');
+        $icons = new ThemeIcons();
+        $icons->addIcon('help', new FontIcon('help_outline', 'icon'));
+        $icons->addIcon('back', new FontIcon('arrow_back', 'icon'));
+        $icons->addIcon('download', new FontIcon('file_download', 'icon'));
+        $serverSoftware = $_SERVER['SERVER_SOFTWARE'] ?? null;
+        $_SERVER['SERVER_SOFTWARE'] = 'Fixture HTTP server';
+
+        ob_start();
+        try {
+            include dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/info.inc';
+
+            return ob_get_contents();
+        } finally {
+            ob_end_clean();
+            if ($serverSoftware === null) {
+                unset($_SERVER['SERVER_SOFTWARE']);
+            } else {
+                $_SERVER['SERVER_SOFTWARE'] = $serverSoftware;
+            }
+        }
+    }
+}

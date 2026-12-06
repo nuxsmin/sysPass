@@ -54,7 +54,6 @@ use SP\Domain\File\Ports\FileHandlerFactoryInterface;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Log\Providers\LogInterface;
 use SP\Domain\Notification\Ports\MailService;
-use SP\Domain\Plugin\Ports\PluginManagerService;
 use SP\Domain\Totp\Ports\TotpPolicyRepository;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\UserGroup;
@@ -89,7 +88,6 @@ final readonly class ConfigManagerPresenter
         private BackupFiles              $backupFiles,
         private PathsContext             $pathsContext,
         private FileHandlerFactoryInterface $fileHandlerFactory,
-        private PluginManagerService        $pluginManagerService,
         private TotpPolicyRepository        $totpPolicy,
         private TotpRecoveryService         $totpRecovery,
         private RequestService              $request,
@@ -421,7 +419,6 @@ final readonly class ConfigManagerPresenter
         $userDto = clone $this->context->getUserData();
 
         $template->assign('dbInfo', $this->databaseUtil->getDBinfo());
-        $template->assign('plugins', $this->pluginManagerService->getEnabled());
         $template->assign('dbName', $this->configData->getDbName() . '@' . $this->configData->getDbHost());
         $template->assign(
             'configBackupDate',
