@@ -32222,18 +32222,19 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES"
       ],
       "evidence_ids": [
         "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
-        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES-CURRENT"
+        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES-CURRENT",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "979e6b887e56fa2757186677739810f9a9e8f868"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -32241,19 +32242,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-3",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-4",
-        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-5"
+        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-5",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "979e6b887e56fa2757186677739810f9a9e8f868"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -32261,18 +32265,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA"
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA",
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES"
       ],
       "evidence_ids": [
         "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA",
-        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA-CURRENT"
+        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA-CURRENT",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "979e6b887e56fa2757186677739810f9a9e8f868"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -32280,18 +32286,19 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES"
       ],
       "evidence_ids": [
         "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
-        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES-CURRENT"
+        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES-CURRENT",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "979e6b887e56fa2757186677739810f9a9e8f868"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -32299,18 +32306,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA"
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA",
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES"
       ],
       "evidence_ids": [
         "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA",
-        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA-CURRENT"
+        "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA-CURRENT",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-PRESERVATION-PHP-DB",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-PRESERVATION-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "979e6b887e56fa2757186677739810f9a9e8f868"
     },
     {
       "id": "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB",
@@ -32318,9 +32327,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-2",
@@ -32328,11 +32339,12 @@
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-7",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-AUDIT-PHP-DB",
+        "EV-USERGROUP-SAVEEDIT-CONTRACT-AUDIT-PHP-DB-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "979e6b887e56fa2757186677739810f9a9e8f868"
     },
     {
       "id": "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP",
@@ -55646,18 +55658,22 @@
       "id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
-        "line": 91
+        "line": 107
       },
       "case": "saveEditPersistsGroupChanges",
       "layer": "php_http",
-      "assertions": "Through HTTP dispatch checks the OK result and independently verifies updated fixture rows after the save.",
-      "mocking": "Fixture DB; session/ACL and cryptographic dependencies vary by case.",
+      "assertions": "The routed POST exercises production ACL and CSRF handlers with synthetic session contexts. Exact responses cover anonymous and incomplete sessions, a non-administrator profile lacking GROUP_EDIT, and missing or invalid CSRF. Each rejected request preserves the SQL snapshot. An authenticated POST with a blank name and otherwise changed description, users, and custom field returns HTTP 200 with exactly ERROR, A group name is needed and null data. An authorized POST returns HTTP 200, application/json; charset=utf-8 and exactly OK, Group updated and null data. Independent SQL reads confirm the edited group name and description, replacement of the secondary membership and update of the group custom field. Peer groups and memberships are unchanged. Independent SQL snapshots before and after each authorization, CSRF and live blank-name validation rejection confirm unchanged group rows, memberships, group custom fields and edit audit rows. With edit.userGroup logging enabled, an independent EventLog read confirms exactly one new INFO event with the admin actor and the edited group name. The prior edit events are preserved and rejected requests create no edit event.",
+      "mocking": "Disposable MariaDB with real Web routing, ACL, CSRF, group services, persistence and audit logging. Session identities and configuration use synthetic stubs.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP",
-        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP",
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB"
       ]
     },
     {
@@ -66520,6 +66536,222 @@
     }
   ],
   "evidence": [
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "The routed POST exercises production ACL and CSRF handlers with synthetic session contexts. Exact responses cover anonymous and incomplete sessions, a non-administrator profile lacking GROUP_EDIT, and missing or invalid CSRF. Each rejected request preserves the SQL snapshot.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "The extended route case passed as part of the six-case User Group MariaDB suite with 72 assertions. The three PHPUnit notices came from other existing cases using ACL mocks without expectations.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsGroupChanges"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "An authenticated POST with a blank name and otherwise changed description, users, and custom field returns HTTP 200 with exactly ERROR, A group name is needed and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-REJECTION-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "The extended route case passed as part of the six-case User Group MariaDB suite with 72 assertions. The three PHPUnit notices came from other existing cases using ACL mocks without expectations.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsGroupChanges"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP",
+      "type": "source_inspection",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "An authorized POST returns HTTP 200, application/json; charset=utf-8 and exactly OK, Group updated and null data.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-SUCCESS-PHP-HTTP-RUN",
+      "type": "local_test_execution",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "run_id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "The extended route case passed as part of the six-case User Group MariaDB suite with 72 assertions. The three PHPUnit notices came from other existing cases using ACL mocks without expectations.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsGroupChanges"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB",
+      "type": "source_inspection",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "Independent SQL reads confirm the edited group name and description, replacement of the secondary membership and update of the group custom field. Peer groups and memberships are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-PERSISTENCE-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "The extended route case passed as part of the six-case User Group MariaDB suite with 72 assertions. The three PHPUnit notices came from other existing cases using ACL mocks without expectations.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsGroupChanges"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-PRESERVATION-PHP-DB",
+      "type": "source_inspection",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "Independent SQL snapshots before and after each authorization, CSRF and live blank-name validation rejection confirm unchanged group rows, memberships, group custom fields and edit audit rows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-PRESERVATION-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "The extended route case passed as part of the six-case User Group MariaDB suite with 72 assertions. The three PHPUnit notices came from other existing cases using ACL mocks without expectations.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsGroupChanges"
+      ]
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-AUDIT-PHP-DB",
+      "type": "source_inspection",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "With edit.userGroup logging enabled, an independent EventLog read confirms exactly one new INFO event with the admin actor and the edited group name. The prior edit events are preserved and rejected requests create no edit event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-USERGROUP-SAVEEDIT-CONTRACT-AUDIT-PHP-DB-RUN",
+      "type": "local_test_execution",
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868",
+      "test_id": "TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
+      "requirement_ids": [
+        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+        "line": 107
+      },
+      "detail": "The extended route case passed as part of the six-case User Group MariaDB suite with 72 assertions. The three PHPUnit notices came from other existing cases using ACL mocks without expectations.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPersistsGroupChanges"
+      ]
+    },
     {
       "id": "EV-AUTHTOKEN-SAVEEDIT-CONTRACT-AUTHORIZATION-PHP-HTTP",
       "type": "source_inspection",
@@ -144315,66 +144547,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "Reviewed literal route calls, provider cases and asserted response helpers for userGroup/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert required session, ACL and resource constraints at the request boundary.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Compare independent state before and after server rejection, including unintended writes.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits edit.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-USERPROFILE-CREATE-SUCCESS-PHP-HTTP"
@@ -151183,6 +151355,51 @@
     }
   ],
   "runs": [
+    {
+      "id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-FIRST-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Six cases, 72 assertions and three PHPUnit notices on a disposable MariaDB 10.3 fixture. The extended test was present in the working tree. Runner-owned container removed.",
+      "artifact": null,
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868"
+    },
+    {
+      "id": "RUN-PHP-DB-USERGROUP-SAVEEDIT-CONTRACT-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Fresh disposable MariaDB 10.3 fixture with PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1 and DB_PORT=3306. Six cases and 72 assertions passed. The three notices identified existing mocked ACL tests for view, edit and saveEdit denial. The extended case emitted no notice. Runner-owned container removed.",
+      "artifact": null,
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868"
+    },
+    {
+      "id": "RUN-PHP-HTTP-USERGROUP-SAVEEDIT-REGRESSIONS-20261207",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --display-phpunit-notices tests/SP/Modules/Web/Controllers/UserGroup/UserGroupTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Eight existing HTTP integration regressions passed with 40 assertions.",
+      "artifact": null,
+      "commit": "979e6b887e56fa2757186677739810f9a9e8f868"
+    },
     {
       "id": "RUN-PHP-DB-AUTHTOKEN-SAVEEDIT-CONTRACT-20261207",
       "command": ".ai-cli/bin/ai-run --timeout 300 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --filter 'saveEditPreservesRejectedStateAndAuditsSuccessfulEdit|nonAdminIsScopedAndDeniedCrossUserAccessWhileAdminCanManageAnyTokenInMariaDb|refreshAndScopeChangeRotateOnlyTargetTokenWhileMetadataEditPreservesItInMariaDb|expiryDefaultsCapsAdminNoExpiryAndScopeValidationInMariaDb' tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",

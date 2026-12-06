@@ -45,19 +45,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required persistence for this action in the identified cases. Reviewed Web fixture integrations and the corresponding repository and event assertions for track/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for userGroup/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT
-- Traceability — REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB, REQ-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/UserGroup/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for userProfile/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
@@ -362,19 +349,6 @@ No adequate applicable authorization assertion was identified for the exact POST
 - Sources — app/modules/web/Controllers/UserGroup/SaveCreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact POST route userGroup/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for userGroup/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT
-- Traceability — REQ-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP, REQ-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization, rejection for userProfile/saveCreate
 
@@ -1790,19 +1764,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Sources — app/modules/web/Controllers/Track/ClearController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for userGroup/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for userGroup/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT
-- Traceability — REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/UserGroup/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for userGroup/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for userProfile/saveCreate
 

@@ -189,75 +189,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for userGroup/saveEdit",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-USERGROUP-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-USERGROUP-SAVEEDIT-AUDIT",
-      "SCN-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE",
-      "SCN-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB",
-      "REQ-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "REQ-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-USERGROUP-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "GAP-ACT-POST-USERGROUP-SAVEEDIT-PRESERVATION-PHP-DB",
-      "GAP-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-6",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-AUDIT-PHP-DB-7",
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA",
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA-CURRENT",
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES-CURRENT"
-    ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserGroup/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits edit.userGroup. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
     "title": "Audit, preservation for userProfile/saveCreate",
@@ -1495,62 +1426,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "No adequate applicable authorization assertion was identified for the exact POST route userGroup/saveCreate. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for userGroup/saveEdit",
-    "description": "Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-USERGROUP-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION",
-      "SCN-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-USERGROUP-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "GAP-ACT-POST-USERGROUP-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA",
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITISDENIEDWITHOUTGROUPEDITACCESSANDDOESNOTMUTATEDATA-CURRENT",
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES",
-      "EV-TEST-USERGROUPDBINTEGRATIONTEST-PHP-SAVEEDITPERSISTSGROUPCHANGES-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserGroup/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/UserGroup/UserGroupDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Assert required session, ACL and resource constraints at the request boundary.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -6983,57 +6858,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-POST-USERGROUP-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Rejection for userGroup/saveEdit",
-    "description": "Reviewed literal route calls, provider cases and asserted response helpers for userGroup/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ACCESS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ACCESS-SAVE-B-USERGROUP-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-USERGROUP-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-USERGROUP-SAVEEDIT-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-4",
-      "EV-AUDIT-REQ-ACT-POST-USERGROUP-SAVEEDIT-REJECTION-PHP-HTTP-5"
-    ],
-    "missing": "Reviewed literal route calls, provider cases and asserted response helpers for userGroup/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/UserGroup/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed literal route calls, provider cases and asserted response helpers for userGroup/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
