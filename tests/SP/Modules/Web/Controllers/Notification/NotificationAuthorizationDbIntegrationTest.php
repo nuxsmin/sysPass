@@ -131,23 +131,32 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 self::assertSame('', $res['body'], "$label $route");
             }
 
-            $createJsonRes = $this->dispatchSessionState(
-                'post',
-                'notification/saveCreate',
-                $loggedIn,
-                $authCompleted,
-                $actor,
-                $actorProfile,
-                paramsPost: $createParams,
-                server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $token],
-                sessionCsrf: $token
-            );
-            self::assertSame(200, $createJsonRes['code'], $label);
-            self::assertSame(
-                ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
-                $this->decodeJson($createJsonRes['body']),
-                $label
-            );
+            foreach ([
+                ['get', 'notification/create', []],
+                ['post', 'notification/saveCreate', $createParams],
+            ] as [$method, $route, $post]) {
+                $createJsonRes = $this->dispatchSessionState(
+                    $method,
+                    $route,
+                    $loggedIn,
+                    $authCompleted,
+                    $actor,
+                    $actorProfile,
+                    paramsPost: $post,
+                    server: [
+                        'HTTP_ACCEPT' => 'application/json',
+                        'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+                        'HTTP_X_CSRF' => $token,
+                    ],
+                    sessionCsrf: $token
+                );
+                self::assertSame(200, $createJsonRes['code'], "$label $route");
+                self::assertSame(
+                    ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
+                    $this->decodeJson($createJsonRes['body']),
+                    "$label $route"
+                );
+            }
 
             // SimpleControllerBase::checks() redirects on HTML GET and emits JSON status 10 for JSON Accept
             $pollHtmlRes = $this->dispatchSessionState(
@@ -655,9 +664,8 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             1
         );
 
-        // 1. Non-admin is denied create, edit, and saveEdit.
+        // 1. Non-admin is denied edit and saveEdit.
         foreach ([
-            ['get', 'notification/create', []],
             ['get', 'notification/edit/' . $existingCheckedId, []],
             [
                 'post',
@@ -674,6 +682,45 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $this->assertJsonDenied($res, "You don't have permission to do this operation");
         }
 
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $ajaxHeaders = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $validHeaders = $ajaxHeaders + ['HTTP_X_CSRF' => $token];
+
+        foreach ([
+            'non-admin' => [$nonAdmin, $validHeaders, 200, "You don't have permission to do this operation"],
+            'missing token' => [$admin, $ajaxHeaders, 500, 'Invalid request token'],
+            'invalid token' => [
+                $admin, $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'], 500, 'Invalid request token',
+            ],
+        ] as $label => [$actor, $headers, $code, $description]) {
+            $res = $this->dispatchAsUser(
+                'get',
+                'notification/create',
+                $actor,
+                $emptyProfile,
+                server: $headers,
+                sessionCsrf: $token
+            );
+            self::assertSame($code, $res['code'], $label);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($res['body']),
+                $label
+            );
+        }
+
+        $createForm = $this->dispatchAsUser(
+            'get',
+            'notification/create',
+            $admin,
+            $emptyProfile,
+            server: $validHeaders,
+            sessionCsrf: $token
+        );
+        self::assertSame(200, $createForm['code']);
+        $formJson = $this->assertJsonOk($createForm);
+        self::assertStringContainsString('id="frmNotices"', $formJson['data']['html'] ?? '');
+
         $config = [
             'isLogEnabled' => true,
             'getLogEvents' => ['create.notification'],
@@ -685,7 +732,6 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $before = $readRows();
         $auditBefore = $readAudit();
 
-        $token = 'v2.' . bin2hex(random_bytes(32));
         $createParams = [
             'notification_type' => 'Notice',
             'notification_component' => 'System',
