@@ -14295,7 +14295,7 @@
     "id": "TASK-UI-NAV-NOTIFICATIONS-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for notification/index",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "description": "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -14316,8 +14316,17 @@
     "gap_ids": [
       "GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
     ],
-    "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "existing_evidence": [
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-BROWSER-TEST",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-CONTROLLER",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-INVENTORY",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-NAVIGATION",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST-ERROR",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UI-GUIDANCE",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UNIT-TEST"
+    ],
+    "missing": "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "browser_wiring",
     "module": "shell",
@@ -14333,7 +14342,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -14343,7 +14352,7 @@
     "id": "TASK-UI-NAV-NOTIFICATIONS-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for notification/index",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "description": "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -14364,8 +14373,17 @@
     "gap_ids": [
       "GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING"
     ],
-    "existing_evidence": [],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+    "existing_evidence": [
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-BROWSER-TEST",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-CONTROLLER",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-INVENTORY",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-NAVIGATION",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST-ERROR",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UI-GUIDANCE",
+      "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UNIT-TEST"
+    ],
+    "missing": "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "browser_wiring",
     "module": "shell",
@@ -14381,7 +14399,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

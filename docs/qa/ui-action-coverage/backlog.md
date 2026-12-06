@@ -3607,27 +3607,27 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Use the rendered control and assert dispatch, resulting UI and user feedback.
+Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-NAV-NOTIFICATIONS-B-DRAWER
 - Traceability — REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
 - Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-NAV-NOTIFICATIONS-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/index
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Use the rendered control and assert dispatch, resulting UI and user feedback.
+Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-NAV-NOTIFICATIONS-B-HEADER
 - Traceability — REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING, GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING
 - Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
 - Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-NAV-USER-PREFS-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for userSettingsManager/index
 

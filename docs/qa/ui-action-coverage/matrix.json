@@ -21624,7 +21624,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "The interaction inventory leaves rejection undefined for both rendered Notifications menu controls. GET notification/index returns a plain HTML grid on success, including an empty grid when there are no results. Its controller supplies no non-authorization business rejection. Both controls use shared HTML navigation. Session expiry invokes logout, a marked HTML access denial renders the denial view, and the generic request-error path replaces shell content with an error and shows a toast. The intended non-authorization trigger and the expected feedback and resulting shell state for Notifications still require a maintainer decision."
     },
     {
       "id": "SCN-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS",
@@ -21644,7 +21644,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": "Expected outcome requires clarification."
+      "rationale": "The interaction inventory leaves rejection undefined for both rendered Notifications menu controls. GET notification/index returns a plain HTML grid on success, including an empty grid when there are no results. Its controller supplies no non-authorization business rejection. Both controls use shared HTML navigation. Session expiry invokes logout, a marked HTML access denial renders the denial view, and the generic request-error path replaces shell content with an error and shows a toast. The intended non-authorization trigger and the expected feedback and resulting shell state for Notifications still require a maintainer decision."
     },
     {
       "id": "SCN-UI-NAV-USER-PREFS-B-HEADER-SUCCESS",
@@ -43089,10 +43089,20 @@
       "assessment_status": "undefined",
       "execution_status": "not_run",
       "test_ids": [],
-      "evidence_ids": [],
+      "evidence_ids": [
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-INVENTORY",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-NAVIGATION",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-CONTROLLER",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST-ERROR",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UI-GUIDANCE",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UNIT-TEST",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-BROWSER-TEST"
+      ],
       "gap_ids": [
         "GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING"
-      ]
+      ],
+      "assessment_commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4"
     },
     {
       "id": "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING",
@@ -43126,10 +43136,20 @@
       "assessment_status": "undefined",
       "execution_status": "not_run",
       "test_ids": [],
-      "evidence_ids": [],
+      "evidence_ids": [
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-INVENTORY",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-NAVIGATION",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-CONTROLLER",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST-ERROR",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UI-GUIDANCE",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UNIT-TEST",
+        "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-BROWSER-TEST"
+      ],
       "gap_ids": [
         "GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
-      ]
+      ],
+      "assessment_commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4"
     },
     {
       "id": "REQ-UI-NAV-USER-PREFS-B-HEADER-SUCCESS-BROWSER-WIRING",
@@ -140855,6 +140875,142 @@
       "case_titles": [
         "notification/index loads its own notification grid in-shell"
       ]
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-INVENTORY",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "docs/agents/ui-interaction-inventory.md",
+        "line": 134
+      },
+      "run_id": null,
+      "detail": "The Notifications row covers the header and drawer bindings and explicitly marks expected rejection UNDEFINED.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-NAVIGATION",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "public/js/app-triggers.js",
+        "line": 1154
+      },
+      "run_id": null,
+      "detail": "Both rendered controls supply the same route and view attributes to getContent. The menu dispatch does not select a Notifications-specific rejection handler.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 41
+      },
+      "run_id": null,
+      "detail": "getContent sends an HTML AJAX GET and passes a success callback to the shared request handler without a feature-specific error callback.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Notification/IndexController.php",
+        "line": 60
+      },
+      "run_id": null,
+      "detail": "The controller checks login and ACL and otherwise returns the Notifications HTML grid. Its empty result is rendered as success.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-REQUEST-ERROR",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "public/js/app-requests.js",
+        "line": 252
+      },
+      "run_id": null,
+      "detail": "The shared HTML error handler handles session expiry and marked access denial separately. Its generic fallback renders error HTML in #content and shows an error toast. These branches do not specify which response models a Notifications business rejection.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UI-GUIDANCE",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "docs/agents/web-ui.md",
+        "line": 80
+      },
+      "run_id": null,
+      "detail": "The Web UI guideline calls for actionable feedback and keeping the user in context. The Notifications interaction does not say whether a rejected navigation should retain the previous view or use the shared error view.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-UNIT-TEST",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/js/app-requests.test.mjs",
+        "line": 8
+      },
+      "run_id": null,
+      "detail": "The request-handler unit suite covers marked HTML denial and shared session-expiry handling without exercising either rendered Notifications control.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-BROWSER-TEST",
+      "type": "source_inspection",
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 12
+      },
+      "run_id": null,
+      "detail": "The two existing browser cases exercise the rendered header and drawer controls and assert HTTP 200 and a displayed grid. They are success evidence only.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -144644,7 +144800,7 @@
         "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "description": "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -144654,7 +144810,7 @@
         "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
+      "description": "Define which non-authorization failure to exercise for GET notification/index and whether the browser should retain the previous view or show an error view, with the expected feedback. The inventory leaves this outcome undefined. The shared request handler has separate session-expiry, access-denial and generic error paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -156763,6 +156919,21 @@
       "notes": "TypeScript passed with the drawer and header browser cases.",
       "artifact": null,
       "commit": "710678517fc4b0388e5db3d069bd1f76e330b21a"
+    },
+    {
+      "id": "RUN-NOTIFICATION-INDEX-NAVIGATION-REJECTION-AUDIT-SHARED-REQUESTS",
+      "command": ".ai-cli/bin/ai-run -- node --test tests/js/app-requests.test.mjs",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "files"
+      },
+      "notes": "The shared request-handler test file passed. This run exercises unit assertions including marked HTML denial and session expiry. The two rendered Notifications rejection requirements have no browser run.",
+      "artifact": null,
+      "commit": "d430e7f796cba0b2c42bec7ace29c7a48a6fbee4"
     }
   ],
   "unmapped_routes": [
