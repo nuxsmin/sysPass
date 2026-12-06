@@ -7477,23 +7477,33 @@
     {
       "id": "UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH",
       "interaction_id": "UI-ADM-GRID-SEARCH-NAV",
-      "trigger": "#frmSearchCustomField",
+      "trigger": "#frmSearchCustomField[data-onsubmit=\"appMgmt/search\"][data-action-route=\"customField/search\"]",
       "event": "submit",
-      "context": "Search and page any admin grid",
-      "handler": "`grid.search` `public/js/app-actions.js:1604-1620`; `grid.nav` `1621-1635`",
+      "context": "Filter the grid in the admin Custom Fields tab",
+      "handler": "appMgmt.search delegates to grid.search",
       "backend_action_ids": [
         "ACT-GET-CUSTOMFIELD-SEARCH"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php",
+          "line": 151
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc",
+          "line": 79
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1604
+          "line": 2458
         }
       ],
       "observed_at_runtime": true,
-      "preconditions": "Corresponding `*_SEARCH` ACL action",
-      "request_sequence": null,
-      "success": "200 + JSON `data.html` into the grid target",
+      "preconditions": "CUSTOMFIELD_SEARCH",
+      "request_sequence": [
+        "GET customField/search"
+      ],
+      "success": "Submitting #frmSearchCustomField in the admin Custom Fields tab sends exactly one GET customField/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing only the matching fixture row ID. The rendered grid replaces the two previously visible synthetic rows with the matching row, retaining the search input and selected tab.",
       "failure": "JSON `ERROR`: render `msg.html.error` in the target",
       "cancellation": null,
       "runtime_observation": {
@@ -25406,7 +25416,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-CUSTOMFIELD-SEARCH",
       "category": "success",
-      "expected_outcome": "200 + JSON `data.html` into the grid target",
+      "expected_outcome": "Submitting #frmSearchCustomField in the admin Custom Fields tab sends exactly one GET customField/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing only the matching fixture row ID. The rendered grid replaces the two previously visible synthetic rows with the matching row, retaining the search input and selected tab.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -50009,17 +50019,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-3",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER-SUCCESS",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "e030c714b0cfde765d05adc16a4ac6110c1dc8fb"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
@@ -65295,6 +65308,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-CUSTOMFIELD-SEARCH-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-CUSTOMFIELD-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 408
+      },
+      "case": "Custom Fields search submits the rendered form and displays matching rows",
+      "layer": "browser_wiring",
+      "assertions": "Submitting #frmSearchCustomField in the admin Custom Fields tab sends exactly one GET customField/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing only the matching fixture row ID. The rendered grid replaces the two previously visible synthetic rows with the matching row, retaining the search input and selected tab.",
+      "mocking": "Seeded administrator and two uniquely named synthetic definitions created through the live Web server. The rendered search submits against the real server without a response override.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, customFieldCreate.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -135974,6 +136004,42 @@
       },
       "detail": "The search form submits its rendered GET action route. The pager updates the start and count fields and reuses the same search form. Neither control defines a server-side rejection trigger.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "e030c714b0cfde765d05adc16a4ac6110c1dc8fb",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 472
+      },
+      "run_id": null,
+      "detail": "Submitting #frmSearchCustomField in the admin Custom Fields tab sends exactly one GET customField/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing only the matching fixture row ID. The rendered grid replaces the two previously visible synthetic rows with the matching row, retaining the search input and selected tab.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "e030c714b0cfde765d05adc16a4ac6110c1dc8fb",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 472
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SEARCH-FORM",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Custom Fields search submits the rendered form and displays matching rows"
+      ]
     }
   ],
   "gaps": [
@@ -141784,16 +141850,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -150920,6 +150976,25 @@
       "artifact": null,
       "commit": "f6a52ae7d9052ccf90ca43ad996f6de4d05c3cb9",
       "notes": "114 tests and 710 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SEARCH-FORM",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=customFieldCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed the new search form case and both existing Custom Field cases on their first attempts, plus all 356 harness tests. The partial entry in JUnit records the focused selection. Verified removal of the disposable root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Rqn84i-20261206T082906Z/run-summary.json",
+      "commit": "e030c714b0cfde765d05adc16a4ac6110c1dc8fb",
+      "external_run_id": "sp-ui-smoke.Rqn84i-20261206T082906Z",
+      "artifact_sha256": "55b26819e61eb2eb5df32744f8d56f1e5f3f43af8a4c4ff5f3bcd806be9d061b",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Rqn84i-20261206T082906Z/junit.xml",
+      "case_artifact_sha256": "5d429e981e6a2512acb48b17053f677764c562c58b4f24f77e460d0738aad6ca"
     }
   ],
   "unmapped_routes": [

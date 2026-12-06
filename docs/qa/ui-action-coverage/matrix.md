@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 651 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 652 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 540 | 1194 | 45.2% | 540 | 260 | 2 | 282 | 110 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 538 | 1194 | 45.1% | 540 | 260 | 2 | 282 | 110 | 0 | 79 | 88 | 0 |
+| All requirements | 541 | 1194 | 45.3% | 541 | 260 | 2 | 281 | 110 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 539 | 1194 | 45.1% | 541 | 260 | 2 | 281 | 110 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 322 | 681 | 47.3% | 322 | 127 | 0 | 199 | 33 | 0 | 37 | 61 | 0 |
+| module / administration | 323 | 681 | 47.4% | 323 | 127 | 0 | 198 | 33 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,9 +49,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 422 | 687 | 61.4% | 422 | 90 | 2 | 137 | 36 | 0 | 0 | 54 | 0 |
-| priority / P2 | 46 | 221 | 20.8% | 46 | 58 | 0 | 69 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 47 | 221 | 21.3% | 47 | 58 | 0 | 68 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 204 | 423 | 48.2% | 204 | 20 | 2 | 140 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 205 | 423 | 48.5% | 205 | 20 | 2 | 139 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 46 | 72 | 63.9% | 46 | 4 | 0 | 22 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,14 +88,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 127 | 343 | 37.0% | 127 | 120 | 2 | 87 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 128 | 343 | 37.3% | 128 | 120 | 2 | 86 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 55 | 155 | 35.5% | 55 | 97 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 45 | 152 | 29.6% | 45 | 37 | 0 | 22 | 48 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 71 | 178 | 39.9% | 71 | 17 | 2 | 81 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 72 | 178 | 40.4% | 72 | 17 | 2 | 80 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 65 | 177 | 36.7% | 65 | 3 | 0 | 59 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -104,7 +104,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 223 | 0 | 0 | 0 | 293 | 0 |
+| browser_wiring | 224 | 0 | 0 | 0 | 292 | 0 |
 | browser_write | 46 | 0 | 0 | 0 | 47 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -281,7 +281,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CATEGORY-SEARCH-PAGER · #data-table-tblCategories .btn-action-pager[data-onclick="appMgmt/nav"][data-action-form="frmSearchCategory"] | ACT-GET-CATEGORY-SEARCH | covered | partial | covered | covered | partial | P2 | GAP-ACT-GET-CATEGORY-SEARCH-REJECTION-PHP-HTTP |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH · #frmSearchTag | ACT-GET-TAG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-TAG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-TAG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-TAG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH · #frmSearchCustomField | ACT-GET-CUSTOMFIELD-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH · #frmSearchCustomField[data-onsubmit="appMgmt/search"][data-action-route="customField/search"] | ACT-GET-CUSTOMFIELD-SEARCH | covered | partial | covered | missing | partial | P2 | GAP-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-CUSTOMFIELD-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH · #frmSearchToken | ACT-GET-AUTHTOKEN-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-AUTHTOKEN-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
@@ -1014,6 +1014,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1066](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1066) | PHPUnit modules integration | GET customField/edit/{id} requesting JSON runs through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with Custom Fields management permission. A signed-in user without that permission receives HTTP 200 and the exact permission-denied envelope with null data. No denied request looks up a field definition. A non-admin manager with the permission looks up the requested ID once and receives HTTP 200 JSON OK with a form targeting customField/saveEdit/{id}. An authorized GET customField/edit/{id} looks up the requested definition and returns HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveEdit/{id}, the stored editable name and help, selected type and module, the stored required and encrypted states, the hidden Ajax marker, and an enabled submit button associated with the form. |
 | TEST-CUSTOMFIELD-EDIT-REJECTION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1147](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1147) | PHPUnit modules integration | An authorized GET customField/edit/{id} for an absent definition returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Field not found, and data null. The request makes one lookup for the requested ID. |
 | TEST-CUSTOMFIELD-SEARCH-AUTHORIZATION-SUCCESS-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1171](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1171) | PHPUnit modules integration | GET customField/search requesting JSON runs through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with Custom Fields management permission. A complete session without that permission receives HTTP 200 and the exact permission-denied envelope with null data. Denied requests never invoke search. A non-admin manager with the permission can search. An authorized GET customField/search passes the search term, start and count to the definition search service. It returns HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description and string data.html. The HTML contains one fixture result in the Custom Fields grid with its ID, name, module and type. The previous-page control targets frmSearchCustomField via appMgmt/nav with the expected offset and page size. The admin search form and pager share this HTTP route. |
+| TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER | [tests/ui/specs/customFieldCreate.write.spec.ts:408](../../../tests/ui/specs/customFieldCreate.write.spec.ts#L408) | Reporting-only WRITE, customFieldCreate.write.spec.ts subset | Submitting #frmSearchCustomField in the admin Custom Fields tab sends exactly one GET customField/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing only the matching fixture row ID. The rendered grid replaces the two previously visible synthetic rows with the matching row, retaining the search input and selected tab. |
 
 ## Execution
 
@@ -1383,6 +1384,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-CUSTOMFIELD-EDIT-REJECTION-HTTP-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php` | passed | 0 | {'passed': 110, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 110 tests and 691 assertions passed without notices. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
 | RUN-CUSTOMFIELD-SEARCH-AUTHORIZATION-SUCCESS-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter customFieldSearchRequiresCompleteSessionAndCustomFieldPermissionBeforeSearch tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 4 tests and 19 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
 | RUN-CUSTOMFIELD-SEARCH-AUTHORIZATION-SUCCESS-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php` | passed | 0 | {'passed': 114, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 114 tests and 710 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test addition. |
+| sp-ui-smoke.Rqn84i-20261206T082906Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=customFieldCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 3, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.Rqn84i-20261206T082906Z/run-summary.json | The reporting-only WRITE subset passed the new search form case and both existing Custom Field cases on their first attempts, plus all 356 harness tests. The partial entry in JUnit records the focused selection. Verified removal of the disposable root, containers and network. |
 
 ## Blockers and limits
 
