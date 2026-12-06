@@ -1422,22 +1422,9 @@ Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveCreat
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE
 - Traceability — REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/SaveCreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/ItemPreset/SaveCreateController.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc, app/modules/web/themes/material-blue/views/itemshow/item_preset.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for itemPreset/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for itemPreset/saveEdit
 
@@ -1990,19 +1977,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Sources — app/modules/web/Controllers/AuthToken/SaveEditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for itemPreset/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/ItemPreset/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for itemPreset/saveEdit
 

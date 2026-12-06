@@ -6536,23 +6536,39 @@
     {
       "id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE",
       "interaction_id": "UI-ADM-ITEMPRESET-SAVE",
-      "trigger": "`#data-table-tblItemPreset [data-onclick=\"appMgmt/show\"]`; form `#frmItemPreset`",
+      "trigger": "Preset Values > More Actions > Session Timeout Preset; Save button bound to #frmItemPreset",
       "event": "submit",
-      "context": "Create or edit an item preset",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296`",
+      "context": "Create an Item Preset in the admin Preset Values tab; verified using the Session Timeout Preset variant",
+      "handler": "appMgmt.show opens the form; appMgmt.save delegates to tabs.save and refreshes the active tab on success",
       "backend_action_ids": [
         "ACT-POST-ITEMPRESET-SAVECREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php",
+          "line": 196
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc",
+          "line": 170
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/itemshow/item_preset.inc",
+          "line": 59
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2147
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`ITEMPRESET_*` 1801-1806",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
+      "preconditions": "Complete admin session with ITEMPRESET_CREATE and an available user scope",
+      "request_sequence": [
+        "GET itemPreset/create/session.timeout",
+        "POST itemPreset/saveCreate",
+        "GET itemManager/index (refresh the active tab)"
+      ],
+      "success": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row.",
       "failure": "JSON `ERROR` via `msg.out`",
       "cancellation": null
     },
@@ -24326,7 +24342,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE",
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVECREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24346,7 +24362,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE",
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVECREATE",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48043,16 +48059,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-SUCCESS",
+        "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -48078,16 +48097,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE-2",
+        "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-READ-BACK",
+        "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-READ-BACK-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-SUCCESS-BROWSER-WIRING",
@@ -65386,6 +65408,24 @@
       "requirement_ids": [
         "REQ-ACT-POST-ITEMPRESET-SAVECREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-ITEMPRESET-SAVECREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 9
+      },
+      "case": "New Session Timeout Preset Save creates a preset and reads it back",
+      "layer": "browser_write",
+      "assertions": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row. A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout.",
+      "mocking": "Synthetic administrator and demo-user fixtures, reserved priority and documentation-only IP address on a disposable instance. The form, create response, refresh and independent edit GET use the live Web server.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -136450,6 +136490,78 @@
       "run_id": "RUN-ITEMPRESET-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
       "detail": "All six cases passed in the focused Web boundary run and in the related regression run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 53
+      },
+      "run_id": null,
+      "detail": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 53
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "detail": "The retained summary and JUnit record the completed create and independent readback case as passed on the first attempt of the final reporting-only run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Session Timeout Preset Save creates a preset and reads it back"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-READ-BACK",
+      "type": "source_inspection",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 86
+      },
+      "run_id": null,
+      "detail": "A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-READ-BACK-RUN",
+      "type": "local_test_execution",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 86
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "detail": "The retained summary and JUnit record the completed create and independent readback case as passed on the first attempt of the final reporting-only run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Session Timeout Preset Save creates a preset and reads it back"
+      ]
     }
   ],
   "gaps": [
@@ -141714,32 +141826,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
       "blocking_ids": [],
       "security": false
     },
@@ -151460,6 +151552,76 @@
       "artifact": null,
       "commit": "e2a523a8d4843e6e61113bb18afa36460922ebb0",
       "notes": "The two related HTTP integration classes passed with 736 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 356 harness tests passed. The browser test timed out because it targeted a menu item before opening More Actions. No create was attempted. Disposable cleanup was verified.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Ns408x-20261206T101027Z/run-summary.json",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "external_run_id": "sp-ui-smoke.Ns408x-20261206T101027Z",
+      "artifact_sha256": "46dbf8888208d618aa59e5344bed6e2c764290d63983414c594d6ba88abbc0ee"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-SETUP",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The screenshot-masking canary worker exited with SIGSEGV. The harness recorded 355 passes and one failure. The browser spec and disposable provisioning did not start.",
+      "artifact": "tests/ui/summaries/tier-write/ui-smoke.setup-20261206T101158Z-557961/run-summary.json",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "external_run_id": "ui-smoke.setup-20261206T101158Z-557961",
+      "artifact_sha256": "d43dd78f6b142793fa77c5cf5f32d35fcd3a6004fd5227f9597642f491534370"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVECREATE-BROWSER-TAB-LOCATOR",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 356 harness tests passed. The browser case received the success response, displayed the toast and reached the active-tab refresh. The next assertion timed out because it targeted the pre-refresh tab ID. Independent GET was not reached. Disposable cleanup was verified.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.KUGldH-20261206T101316Z/run-summary.json",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "external_run_id": "sp-ui-smoke.KUGldH-20261206T101316Z",
+      "artifact_sha256": "eb65569f6205bb333ed758cade99eddf315bfddf57c2a5d570366b0b49467c02"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed the create and independent readback case on the first attempt of the final run. All 356 harness tests passed. The partial entry in JUnit records the focused selection. Disposable root, containers and network removal verified. TypeScript also passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.AaROcj-20261206T101506Z/run-summary.json",
+      "commit": "89cb1d7e24b01e788c82f972bb53086843d8e58b",
+      "external_run_id": "sp-ui-smoke.AaROcj-20261206T101506Z",
+      "artifact_sha256": "6d0ff2210622aac56e75530e17f28c95b340a0bac2e5cf80272b46a661613a8f",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.AaROcj-20261206T101506Z/junit.xml",
+      "case_artifact_sha256": "cc8e0b740e61576d5cf50294a3fda85f0aa769ca06caefd2e27052f56dbe73b2"
     }
   ],
   "unmapped_routes": [
