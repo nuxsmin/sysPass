@@ -1059,6 +1059,46 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         }
     }
 
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function customFieldEditRequiresCompleteSessionAndCustomFieldPermissionBeforeLookup(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCustomFields,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCustomFields($manageCustomFields);
+
+        $id = 11;
+        $definitionService = $this->createMock(CustomFieldDefinitionService::class);
+        if ($expectedError === null) {
+            $definitionService->expects(self::once())->method('getById')->with($id)->willReturn(
+                new CustomFieldDefinition(['id' => $id, 'name' => 'Synthetic field', 'moduleId' => AclActionsInterface::CATEGORY])
+            );
+        } else {
+            $definitionService->expects(self::never())->method('getById');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'customField/edit/' . $id,
+            overrides: [CustomFieldDefinitionService::class => $definitionService],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        self::assertSame('OK', $json['status']);
+        self::assertStringContainsString('data-action-route="customField/saveEdit/' . $id . '"', $json['data']['html']);
+    }
+
     protected function getConfigData(): array
     {
         return array_merge(parent::getConfigData(), $this->configOverrides);

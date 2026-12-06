@@ -17246,7 +17246,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CUSTOMFIELD-EDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "GET customField/edit/{id} requesting JSON runs through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with Custom Fields management permission. A signed-in user without that permission receives HTTP 200 and the exact permission-denied envelope with null data. No denied request looks up a field definition. A non-admin manager with the permission looks up the requested ID once and receives HTTP 200 JSON OK with a form targeting customField/saveEdit/{id}.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -34319,16 +34319,19 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP-2",
+        "EV-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP-REVIEWED",
+        "EV-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "b08edfff285cdc8712bd34ec3ba8a65c6a9e9d13"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVECREATE-SUCCESS-PHP-HTTP",
@@ -65223,6 +65226,23 @@
       "requirement_ids": [
         "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1064
+      },
+      "case": "customFieldEditRequiresCompleteSessionAndCustomFieldPermissionBeforeLookup",
+      "layer": "php_http",
+      "assertions": "GET customField/edit/{id} requesting JSON runs through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with Custom Fields management permission. A signed-in user without that permission receives HTTP 200 and the exact permission-denied envelope with null data. No denied request looks up a field definition. A non-admin manager with the permission looks up the requested ID once and receives HTTP 200 JSON OK with a form targeting customField/saveEdit/{id}.",
+      "mocking": "Synthetic sessions and profiles through the actual Web bootstrap and ACL with a definition-service fixture to observe the lookup.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -135646,6 +135666,38 @@
       "case_titles": [
         "New Field Save creates a custom field definition and reads it back"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "b08edfff285cdc8712bd34ec3ba8a65c6a9e9d13",
+      "test_id": "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1064
+      },
+      "run_id": null,
+      "detail": "GET customField/edit/{id} requesting JSON runs through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with Custom Fields management permission. A signed-in user without that permission receives HTTP 200 and the exact permission-denied envelope with null data. No denied request looks up a field definition. A non-admin manager with the permission looks up the requested ID once and receives HTTP 200 JSON OK with a form targeting customField/saveEdit/{id}.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "b08edfff285cdc8712bd34ec3ba8a65c6a9e9d13",
+      "test_id": "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1064
+      },
+      "run_id": "RUN-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
+      "detail": "All four provider cases passed with 14 assertions in the focused Docker PHP run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -136988,16 +137040,6 @@
       "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "No adequate applicable authorization assertion was identified for the exact GET route customField/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP",
@@ -150507,6 +150549,36 @@
       "artifact_sha256": "24b2c36e0e67bf39eaf4d03375af0a0357ef257e97a08fb92626ebdc27b461b9",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NJR5mF-20261206T080812Z/junit.xml",
       "case_artifact_sha256": "2e389106431ac84adeeaacb14132789810a4f7c16e5aafeb2edce0cc717218ba"
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter customFieldEditRequiresCompleteSessionAndCustomFieldPermissionBeforeLookup tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b08edfff285cdc8712bd34ec3ba8a65c6a9e9d13",
+      "notes": "4 tests and 14 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 109,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "b08edfff285cdc8712bd34ec3ba8a65c6a9e9d13",
+      "notes": "109 tests and 671 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test addition."
     }
   ],
   "unmapped_routes": [
