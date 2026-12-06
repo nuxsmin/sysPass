@@ -721,10 +721,21 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             server: $validHeaders,
             sessionCsrf: $token
         );
-        self::assertSame(200, $editForm['code']);
-        $editHtml = $this->assertJsonOk($editForm)['data']['html'] ?? '';
-        self::assertStringContainsString('data-route="notification/saveEdit/' . $existingCheckedId . '"', $editHtml);
-        self::assertStringContainsString('Already checked content', $editHtml);
+        $editXpath = $this->assertNotificationFormResponse($editForm, 'notification/saveEdit/' . $existingCheckedId);
+        $formPath = "//form[@id='frmNotices']";
+        $prefilled = [
+            "input[@name='notification_type']/@value" => 'Existing',
+            "input[@name='notification_component']/@value" => 'Accounts',
+            "textarea[@name='notification_description']" => 'Already checked content',
+            "select[@name='notification_user']/option[@selected]/@value" => (string)$nonAdmin->id,
+        ];
+        foreach ($prefilled as $field => $expected) {
+            self::assertSame($expected, $editXpath->evaluate("string($formPath//$field)"), $field);
+        }
+        self::assertSame(
+            1,
+            $editXpath->query($formPath . "//input[@name='notification_checkout'][@type='checkbox'][@checked]")->length
+        );
 
         $createForm = $this->dispatchAsUser(
             'get',
@@ -734,30 +745,15 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             server: $validHeaders,
             sessionCsrf: $token
         );
-        self::assertSame(200, $createForm['code']);
-        self::assertSame('application/json; charset=utf-8', $createForm['contentType']);
-        $formJson = $this->decodeJson($createForm['body']);
-        $html = $formJson['data']['html'] ?? null;
-        self::assertIsString($html);
-        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $formJson);
-
-        $document = new DOMDocument();
-        self::assertTrue($document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING));
-        $xpath = new DOMXPath($document);
-        $forms = $xpath->query(
-            "//form[@id='frmNotices'][@method='post'][@data-onsubmit='notification/save']"
-            . "[@data-route='notification/saveCreate'][@data-action-next='notification/index']"
-        );
-        self::assertSame(1, $forms->length);
+        $createXpath = $this->assertNotificationFormResponse($createForm, 'notification/saveCreate');
         foreach ([
             "input[@name='notification_type']",
             "input[@name='notification_component']",
             "textarea[@name='notification_description']",
             "select[@name='notification_user']",
         ] as $field) {
-            self::assertSame(1, $xpath->query('.//' . $field, $forms->item(0))->length, $field);
+            self::assertSame(1, $createXpath->query($formPath . '//' . $field)->length, $field);
         }
-        self::assertSame(1, $xpath->query("//button[@type='submit'][@form='frmNotices']")->length);
 
         $config = [
             'isLogEnabled' => true,
@@ -941,6 +937,30 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             ]
         );
         $this->assertJsonOk($editMissingRes, 'Notification updated');
+    }
+
+    /**
+     * @param array{body: string, code: int, contentType: ?string} $response
+     */
+    private function assertNotificationFormResponse(array $response, string $saveRoute): DOMXPath
+    {
+        self::assertSame(200, $response['code']);
+        self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        $json = $this->decodeJson($response['body']);
+        $html = $json['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
+
+        $document = new DOMDocument();
+        self::assertTrue($document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING));
+        $xpath = new DOMXPath($document);
+        self::assertSame(1, $xpath->query(
+            "//form[@id='frmNotices'][@method='post'][@data-onsubmit='notification/save']"
+            . "[@data-route='$saveRoute'][@data-action-next='notification/index']"
+        )->length);
+        self::assertSame(1, $xpath->query("//button[@type='submit'][@form='frmNotices']")->length);
+
+        return $xpath;
     }
 
     /**

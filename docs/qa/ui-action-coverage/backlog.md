@@ -2025,19 +2025,6 @@ GET notification/create takes no action parameters. An authorized request render
 - Blockers — —
 - Acceptance — GET notification/create takes no action parameters. An authorized request renders a new notification and its recipient options without a route-specific validation or business rejection. Form validation, including a missing target, runs on POST notification/saveCreate. Failures while fetching recipient options or rendering reach shared Web exception handling. To cover this GET requirement, define a route-specific non-authorization failure condition and its expected HTTP status and JSON envelope. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for notification/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches notification/edit through the Web bootstrap. checkEdit (line 154) and its asserted helpers check rendered result content. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT
-- Traceability — REQ-ACT-GET-NOTIFICATION-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-EDIT-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/EditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches notification/edit through the Web bootstrap. checkEdit (line 154) and its asserted helpers check rendered result content. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/edit
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
