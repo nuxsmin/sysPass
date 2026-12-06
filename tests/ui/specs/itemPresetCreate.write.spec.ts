@@ -10,6 +10,8 @@ const createAction = 'itemPreset/create';
 const saveRoute = 'itemPreset/saveCreate';
 const saveEditAction = 'itemPreset/saveEdit';
 
+type SessionTimeoutDraft = { priority: string; address: string; timeout: string };
+
 async function openPresetDialog(page: Page, panel: Locator, name: string, route: string) {
   const create = panel.getByRole('menuitem', { name, exact: true })
     .and(panel.locator(`[data-onclick="appMgmt/show"][data-action-route="${route}"]`));
@@ -73,13 +75,17 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     const matchesCreate = (url: URL) => url.pathname === '/index.php' && url.searchParams.get('r') === createRoute;
     const open = () => openPresetDialog(page, panel, 'Session Timeout Preset', createRoute);
 
-    const fillDraft = async (draftTimeout: string) => {
+    const fillPresetFields = async (draft: SessionTimeoutDraft) => {
+      await form.locator('[name="priority"]').fill(draft.priority);
+      await popup.getByRole('link', { name: 'Session Timeout Preset', exact: true }).click();
+      await form.locator('[name="ip_address"]').fill(draft.address);
+      await form.locator('[name="timeout"]').fill(draft.timeout);
+    };
+
+    const fillCreateDraft = async (draft: SessionTimeoutDraft) => {
       await form.locator('#selUser + .selectize-control input').click();
       await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${userId}"]`).click();
-      await form.locator('[name="priority"]').fill(priority);
-      await popup.locator('a[href="#presets-panel"]').click();
-      await form.locator('[name="ip_address"]').fill(address);
-      await form.locator('[name="timeout"]').fill(draftTimeout);
+      await fillPresetFields(draft);
     };
 
     const assertSaveRequest = (request: PlaywrightRequest, route: string, draft: Record<string, string>) => {
@@ -139,7 +145,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       await assertOnlyCreateGet(tracker, openedAt);
     });
 
-    await fillDraft(timeout);
+    await fillCreateDraft({ priority, address, timeout });
     const submittedAt = Date.now();
     const [saved, refreshed] = await Promise.all([
       page.waitForResponse(response => isSave(response.request())),
@@ -161,10 +167,10 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     expect(tracker.actionCount(saveRoute, submittedAt)).toBe(1);
     expect(tracker.actionCount('itemManager/index', submittedAt)).toBe(1);
 
-    const readPreset = async () => {
+    const readPreset = async (presetId = id) => {
       const sk = await page.evaluate(() => String((0, eval)('sysPassApp').sk.get()));
       const read = await page.request.get('/index.php', {
-        params: { r: `itemPreset/edit/${id}`, sk, isAjax: '1' },
+        params: { r: `itemPreset/edit/${presetId}`, sk, isAjax: '1' },
       });
       expect(read.status()).toBe(200);
       const readback = await read.json();
@@ -250,7 +256,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     await test.step('Duplicate preset Save shows the live rejection and preserves the draft', async () => {
       const rejectedTimeout = '389';
       expect(await open()).toMatchObject({ status: 'OK' });
-      await fillDraft(rejectedTimeout);
+      await fillCreateDraft({ priority, address, timeout: rejectedTimeout });
       await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
       const attemptedAt = Date.now();
       const [rejected] = await Promise.all([
@@ -281,18 +287,16 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       expect(await readPreset()).toEqual(original);
     });
 
+    const updated = { ...original, priority: '126', address: '192.0.2.85/255.255.255.255', timeout: '473' };
+    const updatedRow = grid.locator(`tr[data-item-id="${id}"]`);
     await test.step('Edit Value Save updates the existing preset and reads it back', async () => {
-      const updated = { ...original, priority: '126', address: '192.0.2.85/255.255.255.255', timeout: '473' };
       await popup.locator('.btn-popup-close').click();
       await expect(popup).toBeHidden();
       expect(await openPresetForm(page, edit, editAction, editRoute)).toMatchObject({ status: 'OK' });
       await expect(popup.getByRole('heading', { name: /Edit Value/ })).toBeVisible();
       await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
       await expect(form).toHaveAttribute('data-action-route', updated.route);
-      await form.locator('[name="priority"]').fill(updated.priority);
-      await popup.getByRole('link', { name: 'Session Timeout Preset', exact: true }).click();
-      await form.locator('[name="ip_address"]').fill(updated.address);
-      await form.locator('[name="timeout"]').fill(updated.timeout);
+      await fillPresetFields(updated);
       await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
 
       const editedAt = Date.now();
@@ -311,7 +315,6 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       expect(refreshedEdit.status()).toBe(200);
       expect(new URL(refreshedEdit.url()).searchParams.getAll('tabIndex')).toEqual([tabIndex]);
       await expect(tab).toHaveAttribute('aria-selected', 'true');
-      const updatedRow = grid.locator(`tr[data-item-id="${id}"]`);
       await expect(updatedRow).toBeVisible();
       await expect(updatedRow.locator('td.cell-data').filter({ hasText: new RegExp(`^${updated.priority}$`) })).toBeVisible();
       await expect(row).toHaveCount(0);
@@ -321,6 +324,73 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       expect(tracker.actionCount('itemManager/index', editedAt)).toBe(1);
 
       expect(await readPreset()).toEqual(updated);
+    });
+
+    await test.step('Duplicate Edit Value Save preserves the draft and both stored presets', async () => {
+      const competing = { type, userId, priority, address: '192.0.2.86/255.255.255.255', timeout: '511' };
+      expect(await open()).toMatchObject({ status: 'OK' });
+      await fillCreateDraft(competing);
+      const [created, refreshed] = await Promise.all([
+        page.waitForResponse(response => isSave(response.request())),
+        page.waitForResponse(response => isRefresh(response.request())),
+        save.click(),
+      ]);
+      expect(created.status()).toBe(200);
+      expect(await created.json()).toEqual({ status: 'OK', description: 'Value created', data: null });
+      expect(refreshed.status()).toBe(200);
+      await expect(popup).toBeHidden();
+      await expect(row).toBeVisible();
+      const competingId = await row.getAttribute('data-item-id') ?? '';
+      expect(competingId).toMatch(/^[1-9]\d*$/);
+      expect(competingId).not.toBe(id);
+      const storedCompeting = { ...competing, route: `${saveEditAction}/${competingId}` };
+      expect(await readPreset(competingId)).toEqual(storedCompeting);
+      expect(await readPreset()).toEqual(updated);
+
+      const managerUrl = page.url();
+      const editUpdated = updatedRow.getByRole('button', { name: 'Edit Value', exact: true });
+      expect(await openPresetForm(page, editUpdated, editAction, editRoute)).toMatchObject({ status: 'OK' });
+      await expect(popup.getByRole('heading', { name: /Edit Value/ })).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', updated.route);
+      const draft = { priority: competing.priority, address: '192.0.2.87/255.255.255.255', timeout: '587' };
+      await fillPresetFields(draft);
+      await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+
+      const attemptedAt = Date.now();
+      const [rejected] = await Promise.all([
+        page.waitForResponse(response => parseActionRoute(response.url()) === saveEditAction),
+        save.click(),
+      ]);
+      assertSaveRequest(rejected.request(), updated.route, {
+        priority: draft.priority, ip_address: draft.address, timeout: draft.timeout,
+      });
+      expect(rejected.status()).toBe(200);
+      expect(await rejected.json()).toEqual({
+        status: 'ERROR', description: 'Integrity constraint', data: expect.stringMatching(/\S/),
+      });
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText('Integrity constraint');
+      await tracker.waitForQuiet(attemptedAt);
+      expect(tracker.actionCount(saveEditAction, attemptedAt)).toBe(1);
+      expect(tracker.actionCount(saveRoute, attemptedAt)).toBe(0);
+      expect(tracker.actionCount('itemManager/index', attemptedAt)).toBe(0);
+      await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+      await expect(form).toBeVisible();
+      await expect(form).toHaveAttribute('data-action-route', updated.route);
+      await expect(form.locator('[name="type"]')).toHaveValue(type);
+      await expect(form.locator('[name="user_id"]')).toHaveValue(userId);
+      await expect(form.locator('[name="priority"]')).toHaveValue(draft.priority);
+      await expect(form.locator('[name="ip_address"]')).toHaveValue(draft.address);
+      await expect(form.locator('[name="timeout"]')).toBeVisible();
+      await expect(form.locator('[name="timeout"]')).toHaveValue(draft.timeout);
+      await expect(save).toBeVisible();
+      await expect(save).toBeEnabled();
+      await expect(page).toHaveURL(managerUrl);
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expect(updatedRow).toBeVisible();
+      await expect(row).toHaveAttribute('data-item-id', competingId);
+      expect(await readPreset()).toEqual(updated);
+      expect(await readPreset(competingId)).toEqual(storedCompeting);
     });
   } finally {
     tracker.dispose();

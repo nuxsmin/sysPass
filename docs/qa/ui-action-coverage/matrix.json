@@ -6662,7 +6662,7 @@
         "GET itemManager/index (refresh the active tab)"
       ],
       "success": "Saving from the rendered Edit Value form sends exactly one form-urlencoded POST to itemPreset/saveEdit/{id} with the row ID in the route, preset type, selected user, edited priority, address and timeout, Ajax marker, session key and CSRF header. The live HTTP 200 response contains JSON OK, Value updated and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected Preset Values tab and shows the original row ID with the changed priority. No create request is sent.",
-      "failure": "JSON `ERROR` via `msg.out`",
+      "failure": "After creating a competing Session Timeout Preset for the same user, the rendered Edit Value Save sends exactly one form-urlencoded POST itemPreset/saveEdit/{id} with the competing priority, distinct draft IP address and timeout, Ajax marker, session key and CSRF header. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic. The matching error toast appears and the dialog remains open with the original type and user, attempted priority, IP address and timeout, and visible enabled Save. There is no success toast, create request or manager refresh. The selected Preset Values tab and both grid rows remain visible. Separate authorized GET itemPreset/edit/{id} requests before and after the rejection return the same stored values for both preset IDs.",
       "cancellation": null
     },
     {
@@ -24452,7 +24452,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT",
       "backend_action_id": "ACT-POST-ITEMPRESET-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`",
+      "expected_outcome": "After creating a competing Session Timeout Preset for the same user, the rendered Edit Value Save sends exactly one form-urlencoded POST itemPreset/saveEdit/{id} with the competing priority, distinct draft IP address and timeout, Ajax marker, session key and CSRF header. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic. The matching error toast appears and the dialog remains open with the original type and user, attempted priority, IP address and timeout, and visible enabled Save. There is no success toast, create request or manager refresh. The selected Preset Values tab and both grid rows remain visible. Separate authorized GET itemPreset/edit/{id} requests before and after the rejection return the same stored values for both preset IDs.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48272,16 +48272,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-SAVEEDIT-BROWSER-REJECTION",
+        "EV-ADMIN-ITEMPRESET-SAVEEDIT-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "63d8e2491a17c2bd6efcc5df4f074bdb79a3d8d3"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-READ-BACK-BROWSER-WRITE",
@@ -65558,12 +65561,12 @@
       "id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 42
+        "line": 44
       },
       "case": "New Session Timeout Preset Save creates a preset and reads it back",
       "layer": "browser_write",
-      "assertions": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row. A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout. After creating a Session Timeout Preset, the rendered New Value form submits the same type, user and priority with a different timeout in exactly one POST itemPreset/saveCreate. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic string. The matching error toast appears and the same form retains its type, selected user, priority, IP address and attempted timeout, with Save visible and enabled. There is no success toast or manager refresh. The existing row retains its ID and a separate authorized GET itemPreset/edit/{id} returns the original values. Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows. Clicking Edit Value for the disposable Session Timeout Preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. The live HTTP 200 JSON OK response opens Edit Value with the stored type, user, priority, IP address and timeout, and enables Save bound to appMgmt/save and itemPreset/saveEdit/{id}. Opening the dialog sends no save or manager refresh. Clicking Edit Value for the selected preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. Upon an HTTP 200 JSON ERROR, the UI shows the description and preserves the manager URL, selected tab and visible row ID and contents. Edit remains enabled. No dialog, success toast, save request or manager refresh follows. Saving from the rendered Edit Value form sends exactly one form-urlencoded POST to itemPreset/saveEdit/{id} with the row ID in the route, preset type, selected user, edited priority, address and timeout, Ajax marker, session key and CSRF header. The live HTTP 200 response contains JSON OK, Value updated and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected Preset Values tab and shows the original row ID with the changed priority. No create request is sent. After the edit succeeds, a separate authorized GET itemPreset/edit/{id} returns HTTP 200 and JSON OK. The response HTML contains the form bound to the same preset ID, with the original type and user and the edited priority, address and timeout.",
-      "mocking": "Synthetic administrator and demo-user fixtures, reserved priority and documentation-only IP address on a disposable instance. The form, create response, refresh and independent edit GET use the live Web server. Playwright fulfills only the first targeted create form GET with a JSON ERROR envelope. The retry and state-changing requests and reads use the live Web server. Playwright fulfills only the targeted initial Edit Value GET for the new preset with an ERROR envelope. The retry reaches the live server and renders the real edit form.",
+      "assertions": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row. A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout. After creating a Session Timeout Preset, the rendered New Value form submits the same type, user and priority with a different timeout in exactly one POST itemPreset/saveCreate. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic string. The matching error toast appears and the same form retains its type, selected user, priority, IP address and attempted timeout, with Save visible and enabled. There is no success toast or manager refresh. The existing row retains its ID and a separate authorized GET itemPreset/edit/{id} returns the original values. Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows. Clicking Edit Value for the disposable Session Timeout Preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. The live HTTP 200 JSON OK response opens Edit Value with the stored type, user, priority, IP address and timeout, and enables Save bound to appMgmt/save and itemPreset/saveEdit/{id}. Opening the dialog sends no save or manager refresh. Clicking Edit Value for the selected preset sends exactly one GET itemPreset/edit/{id} with the selected row ID, session key and Ajax marker. Upon an HTTP 200 JSON ERROR, the UI shows the description and preserves the manager URL, selected tab and visible row ID and contents. Edit remains enabled. No dialog, success toast, save request or manager refresh follows. Saving from the rendered Edit Value form sends exactly one form-urlencoded POST to itemPreset/saveEdit/{id} with the row ID in the route, preset type, selected user, edited priority, address and timeout, Ajax marker, session key and CSRF header. The live HTTP 200 response contains JSON OK, Value updated and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected Preset Values tab and shows the original row ID with the changed priority. No create request is sent. After the edit succeeds, a separate authorized GET itemPreset/edit/{id} returns HTTP 200 and JSON OK. The response HTML contains the form bound to the same preset ID, with the original type and user and the edited priority, address and timeout. After creating a competing Session Timeout Preset for the same user, the rendered Edit Value Save sends exactly one form-urlencoded POST itemPreset/saveEdit/{id} with the competing priority, distinct draft IP address and timeout, Ajax marker, session key and CSRF header. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic. The matching error toast appears and the dialog remains open with the original type and user, attempted priority, IP address and timeout, and visible enabled Save. There is no success toast, create request or manager refresh. The selected Preset Values tab and both grid rows remain visible. Separate authorized GET itemPreset/edit/{id} requests before and after the rejection return the same stored values for both preset IDs.",
+      "mocking": "Synthetic administrator and demo-user fixtures, reserved priority and documentation-only IP address on a disposable instance. The form, create response, refresh and independent edit GET use the live Web server. Playwright fulfills only the first targeted create form GET with a JSON ERROR envelope. The retry and state-changing requests and reads use the live Web server. Playwright fulfills only the targeted initial Edit Value GET for the new preset with an ERROR envelope. The retry reaches the live server and renders the real edit form. The duplicate edit uses a second synthetic preset created through the browser and the live MariaDB unique constraint. Both independent reads use the live Web server.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
@@ -65576,7 +65579,8 @@
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -65601,7 +65605,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 370
+        "line": 440
       },
       "case": "Account Password Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -65619,7 +65623,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-PERMISSION-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 370
+        "line": 440
       },
       "case": "Permission Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -65637,7 +65641,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-CREATE-PRIVATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 370
+        "line": 440
       },
       "case": "Private Account Preset opening reports rejection and opens the live form on retry",
       "layer": "browser_wiring",
@@ -137762,6 +137766,38 @@
       "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVEEDIT-BROWSER",
       "detail": "The Session Timeout Preset browser case containing the new Edit Value Save step passed on its first attempt in Chromium.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SAVEEDIT-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "63d8e2491a17c2bd6efcc5df4f074bdb79a3d8d3",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 329
+      },
+      "run_id": null,
+      "detail": "After creating a competing Session Timeout Preset for the same user, the rendered Edit Value Save sends exactly one form-urlencoded POST itemPreset/saveEdit/{id} with the competing priority, distinct draft IP address and timeout, Ajax marker, session key and CSRF header. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic. The matching error toast appears and the dialog remains open with the original type and user, attempted priority, IP address and timeout, and visible enabled Save. There is no success toast, create request or manager refresh. The selected Preset Values tab and both grid rows remain visible. Separate authorized GET itemPreset/edit/{id} requests before and after the rejection return the same stored values for both preset IDs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SAVEEDIT-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "63d8e2491a17c2bd6efcc5df4f074bdb79a3d8d3",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 329
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER",
+      "detail": "The Session Timeout Preset browser case containing the duplicate Edit Value Save step passed on its first attempt in Chromium.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -142812,16 +142848,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -152970,6 +152996,25 @@
       "artifact_sha256": "987e711177f5c765385c3143edac717fc313c4cb8f5bd5e101a7b39a58c8f333",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.IcWEeS-20261206T112141Z/junit.xml",
       "case_artifact_sha256": "ac9220243b9f29b46a059a42366267b0c0de131788bf80c363e2d78d204b425f"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed all four Chromium cases on their first attempts, including the live duplicate Edit Value Save and independent readback of both unchanged presets. All 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the disposable root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.TXSjPc-20261206T112911Z/run-summary.json",
+      "commit": "63d8e2491a17c2bd6efcc5df4f074bdb79a3d8d3",
+      "external_run_id": "sp-ui-smoke.TXSjPc-20261206T112911Z",
+      "artifact_sha256": "337c593a96e396cabdc7b94163cd5db039ed8ce75039b4c56ffbef7d90fa81fb",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.TXSjPc-20261206T112911Z/junit.xml",
+      "case_artifact_sha256": "a3a60e6cf44af3ef08726e6c4a2ab0506e6cc33f308482349896c78524ef1f55"
     }
   ],
   "unmapped_routes": [
