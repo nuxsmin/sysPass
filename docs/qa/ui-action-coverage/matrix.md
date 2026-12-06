@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 618 | 1194 | 51.8% | 618 | 231 | 2 | 236 | 107 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 616 | 1194 | 51.6% | 618 | 231 | 2 | 236 | 107 | 0 | 79 | 88 | 0 |
+| All requirements | 619 | 1194 | 51.8% | 619 | 231 | 2 | 235 | 107 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 617 | 1194 | 51.7% | 619 | 231 | 2 | 235 | 107 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 400 | 681 | 58.7% | 400 | 98 | 0 | 153 | 30 | 0 | 37 | 61 | 0 |
+| module / administration | 401 | 681 | 58.9% | 401 | 98 | 0 | 152 | 30 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,9 +49,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 488 | 687 | 71.0% | 488 | 64 | 2 | 100 | 33 | 0 | 0 | 54 | 0 |
-| priority / P2 | 58 | 221 | 26.2% | 58 | 55 | 0 | 60 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 59 | 221 | 26.7% | 59 | 55 | 0 | 59 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 235 | 423 | 55.6% | 235 | 17 | 2 | 112 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 236 | 423 | 55.8% | 236 | 17 | 2 | 111 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 51 | 72 | 70.8% | 51 | 2 | 0 | 19 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,14 +88,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 153 | 343 | 44.6% | 153 | 107 | 2 | 74 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 154 | 343 | 44.9% | 154 | 107 | 2 | 73 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 66 | 155 | 42.6% | 66 | 86 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 52 | 152 | 34.2% | 52 | 35 | 0 | 20 | 45 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 86 | 178 | 48.3% | 86 | 15 | 2 | 68 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 87 | 178 | 48.9% | 87 | 15 | 2 | 67 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 81 | 177 | 45.8% | 81 | 2 | 0 | 44 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -104,7 +104,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 251 | 0 | 0 | 0 | 265 | 0 |
+| browser_wiring | 252 | 0 | 0 | 0 | 264 | 0 |
 | browser_write | 49 | 0 | 0 | 0 | 44 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -292,7 +292,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH · #frmSearchAccountHistory[data-onsubmit="appMgmt/search"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-PAGER · #data-table-tblAccountsHistory .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH · #frmSearchNotification | ACT-GET-NOTIFICATION-SEARCH | covered | partial | covered | missing | partial | P2 | GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-NOTIFICATION-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-NOTIFICATION-SEARCH | covered | partial | covered | missing | partial | P2 | GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-SEARCH · #frmSearchPlugin | ACT-GET-PLUGIN-SEARCH | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-PLUGIN-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-PLUGIN-SEARCH | not_applicable | not_applicable | not_applicable | not_applicable | not_applicable | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH · #frmSearchEvent | ACT-GET-EVENTLOG-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-EVENTLOG-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-EVENTLOG-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-EVENTLOG-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
@@ -1034,7 +1034,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK | [tests/ui/specs/notificationSave.write.spec.ts:817](../../../tests/ui/specs/notificationSave.write.spec.ts#L817) | WRITE | The administrator clicks the rendered notification/check button on their synthetic unread row, sending exactly one GET notification/check/{id} with that row's ID. The live response is HTTP 200 with the exact OK envelope and Notification read description. The browser reloads notification/index and items/notifications, displays the returned badge count, and shows the Read icon with the check button removed. After the rendered write, a separate authenticated GET notification/search renders the same notification ID and description. Parsing the fresh response shows the Read icon and confirms the check button is absent. |
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK-LIVE-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:901](../../../tests/ui/specs/notificationSave.write.spec.ts#L901) | WRITE | After a separate authenticated request deletes a synthetic unread notification, the rendered stale row's check button still sends one GET notification/check/{id} for its original ID. The live server returns HTTP 200 and the exact ERROR envelope with Notification not found and null data. The error toast displays that message. The grid stays in place with the original control enabled and no Read icon. There is no success toast, index reload or badge poll, and the badge count stays unchanged. |
 | TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONGRIDOFFERSDELETIONONLYFORELIGIBLEROWS | [tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php:405](../../../tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php#L405) | PHPUnit modules integration | Authenticated owner and administrator AJAX requests with valid session tokens to GET notification/search return HTTP 200 and application/json; charset=utf-8. The exact JSON envelope contains status OK, an empty description, and data containing only the HTML fragment. Parsing the fragment finds one data-rows-tblNotifications table body with the expected synthetic row IDs and their row-specific delete controls and selection state. |
-| TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS | [tests/ui/specs/notificationSave.write.spec.ts:968](../../../tests/ui/specs/notificationSave.write.spec.ts#L968) | WRITE | The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the matching and nonmatching synthetic rows. Expanding the rendered search field, entering the matching component and pressing Enter sends exactly one GET to /index.php with r=notification/search, the submitted search term, start=0 and isAjax=1. The live HTTP 200 OK JSON contains only the matching row ID in the HTML fragment. The displayed grid shows that same row and description, preserves the search term and issues no notification/index reload. |
+| TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS | [tests/ui/specs/notificationSave.write.spec.ts:968](../../../tests/ui/specs/notificationSave.write.spec.ts#L968) | WRITE | The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the two matching synthetic rows and the unrelated synthetic row. Expanding the rendered search field and pressing Enter with the component filter sends exactly one GET to /index.php with r=notification/search, the submitted filter, start=0, the rendered page size and isAjax=1. The HTTP 200 OK JSON HTML and the visible grid contain exactly the two matching rows, newest first. The search term stays in the field and the browser does not reload notification/index. With a one-row page size, the live filtered search displays the newer matching notification on the first page. The rendered Next control binds appMgmt/nav to frmSearchNotification and exposes data-start=1 and data-count=1. Clicking it sends exactly one GET notification/search with the same component filter, start=1, count=1 and isAjax=1. The HTTP 200 OK JSON HTML and visible grid contain only the older matching row. The filter stays in the field, Next disappears on the last page, and the browser does not reload notification/index. |
 
 ## Execution
 
@@ -1504,6 +1504,8 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.NnpbZi-20261206T162854Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 12, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.NnpbZi-20261206T162854Z/run-summary.json | The reporting-only WRITE subset ran in /tmp/syspass-notification-search.rWJCy3/repo at the recorded commit with the edited spec and installed dependencies. The final type-checked spec passed all twelve Chromium cases on their first attempts, including the rendered search test. All 358 harness checks passed. Verified removal of the temporary checkout, runner root, containers and network. |
 | RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-DRAFT-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | failed | 2 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'checks'} | — | The draft indexed fixture arrays in the locator assertions without accounting for possibly undefined values. TypeScript reported TS2769 and TS2532. |
 | RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript passed after using a named matching description and comparing the displayed row IDs to the verified response IDs. Also passed against the final spec in its isolated test checkout. |
+| sp-ui-smoke.gRTk6g-20261206T163412Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 12, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.gRTk6g-20261206T163412Z/run-summary.json | The reporting-only WRITE subset ran in /tmp/syspass-notification-pager.VbYaQZ/repo at the recorded commit with the edited spec and installed dependencies. All twelve Chromium cases passed on their first attempts, including the Notifications search case with the awaited rendered Next step. All 358 harness checks passed. Verified removal of the temporary checkout, runner root, containers and network. |
+| RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-PAGER-SUCCESS-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript passed with the filtered pager step. |
 
 ## Blockers and limits
 

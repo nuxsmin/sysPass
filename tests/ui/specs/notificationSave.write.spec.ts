@@ -971,26 +971,27 @@ test('Notifications search form dispatches GET and displays the filtered grid', 
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const searchRoute = 'notification/search';
   const query = `NSearch-${shortId()}`;
-  const matchingDescription = `Match ${shortId()}`;
-  const fixtures = [
-    { type: 'Notice', component: query, description: matchingDescription },
-    { type: 'Notice', component: 'Other component', description: `Other ${shortId()}` },
-  ];
+  const older = { type: 'Notice', component: `${query}-old`, description: `Older ${shortId()}` };
+  const newer = { type: 'Notice', component: `${query}-new`, description: `Newer ${shortId()}` };
+  const unrelated = { type: 'Notice', component: 'Other component', description: `Other ${shortId()}` };
   let security: SecurityTokens | null = null;
   const fixtureIds: string[] = [];
 
   try {
     await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
     security = await getSecurityTokens(page);
-    for (const fixture of fixtures) {
-      await createSyntheticNotification(page, security, fixture);
-    }
+    await createSyntheticNotification(page, security, older);
+    const olderCreatedSecond = Math.floor(Date.now() / 1000);
+    await createSyntheticNotification(page, security, unrelated);
+    // Notification search sorts by a timestamp stored in whole seconds.
+    await expect.poll(() => Math.floor(Date.now() / 1000)).toBeGreaterThan(olderCreatedSecond);
+    await createSyntheticNotification(page, security, newer);
     await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
 
     const gridSelector = '#data-table-tblNotifications';
     const grid = page.locator(gridSelector);
     const rows = grid.locator('#data-rows-tblNotifications tr[data-item-id]');
-    for (const { description } of fixtures) {
+    for (const { description } of [newer, older, unrelated]) {
       const row = rows.filter({ hasText: description });
       await expect(row).toBeVisible();
       const id = (await row.getAttribute('data-item-id')) ?? '';
@@ -1006,34 +1007,55 @@ test('Notifications search form dispatches GET and displays the filtered grid', 
     await form.locator('label[id^="btn-search-"]').click();
     await input.fill(query);
 
-    const submittedAt = Date.now();
-    const [searched] = await Promise.all([
-      page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
-      input.press('Enter'),
-    ]);
-    expect(searched.request().method()).toBe('GET');
-    const url = new URL(searched.url());
-    expect(url.pathname).toBe('/index.php');
-    for (const [key, value] of Object.entries({ r: searchRoute, search: query, start: '0', isAjax: '1' })) {
-      expect(url.searchParams.getAll(key)).toEqual([value]);
-    }
-    expect(searched.status()).toBe(200);
-    const result = await searched.json();
-    expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
-    const returnedIds = await page.evaluate((html: string) => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      return Array.from(doc.querySelectorAll('#data-rows-tblNotifications tr[data-item-id]'),
-        row => row.getAttribute('data-item-id'));
-    }, result.data.html);
-    expect(returnedIds).toEqual([fixtureIds[0]]);
+    const pageSize = form.locator('input[name="count"]');
+    const verifyPage = async (activate: () => Promise<void>, start: string, count: string, ids: string[]) => {
+      const submittedAt = Date.now();
+      const [searched] = await Promise.all([
+        page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
+        activate(),
+      ]);
+      expect(searched.request().method()).toBe('GET');
+      const url = new URL(searched.url());
+      expect(url.pathname).toBe('/index.php');
+      for (const [key, value] of Object.entries({ r: searchRoute, search: query, start, count, isAjax: '1' })) {
+        expect(url.searchParams.getAll(key)).toEqual([value]);
+      }
+      expect(searched.status()).toBe(200);
+      const result = await searched.json();
+      expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
+      const returnedIds = await page.evaluate((html: string) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        return Array.from(doc.querySelectorAll('#data-rows-tblNotifications tr[data-item-id]'),
+          row => row.getAttribute('data-item-id'));
+      }, result.data.html);
+      expect(returnedIds).toEqual(ids);
+      await expect.poll(() => rows.evaluateAll(items => items.map(row => row.getAttribute('data-item-id'))))
+        .toEqual(ids);
+      await expect(input).toHaveValue(query);
+      await tracker.waitForQuiet(submittedAt);
+      expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
+      expect(tracker.actionCount('notification/index', submittedAt)).toBe(0);
+    };
 
-    await expect.poll(() => rows.evaluateAll(items => items.map(row => row.getAttribute('data-item-id'))))
-      .toEqual(returnedIds);
-    await expect(rows.filter({ hasText: matchingDescription })).toBeVisible();
-    await expect(input).toHaveValue(query);
-    await tracker.waitForQuiet(submittedAt);
-    expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
-    expect(tracker.actionCount('notification/index', submittedAt)).toBe(0);
+    await verifyPage(() => input.press('Enter'), '0', await pageSize.inputValue(), fixtureIds.slice(0, 2));
+    await expect(rows.filter({ hasText: newer.description })).toBeVisible();
+    await expect(rows.filter({ hasText: older.description })).toBeVisible();
+
+    await test.step('Notifications Next requests and displays the next filtered page', async () => {
+      const count = '1';
+      await pageSize.evaluate((element: HTMLInputElement, value) => { element.value = value; }, count);
+      await verifyPage(() => input.press('Enter'), '0', count, fixtureIds.slice(0, 1));
+      await expect(rows.filter({ hasText: newer.description })).toBeVisible();
+
+      const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
+      await expect(next).toBeVisible();
+      await expect(next).toHaveAttribute('data-action-form', 'frmSearchNotification');
+      await expect(next).toHaveAttribute('data-start', '1');
+      await expect(next).toHaveAttribute('data-count', count);
+      await verifyPage(() => next.click(), '1', count, fixtureIds.slice(1, 2));
+      await expect(rows.filter({ hasText: older.description })).toBeVisible();
+      await expect(next).toHaveCount(0);
+    });
   } finally {
     if (security) {
       for (const id of fixtureIds) {
