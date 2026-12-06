@@ -19554,7 +19554,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "SearchController rejects failed ACL checks and otherwise returns OK with the rendered grid. It defines no validation or business-rejection branch for search terms or paging. Zero matching notifications produce an OK grid fragment. The fragment displays the empty-list message or the no-matches message according to whether the search filter is present. The Web bootstrap maps query exceptions and unexpected failures to shared HTTP 500 handling. A malformed paging input reaching that handler or an infrastructure failure does not establish the intended notification-search validation policy."
     },
     {
       "id": "SCN-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION",
@@ -39124,11 +39124,19 @@
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-3",
+        "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+        "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-INPUT",
+        "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+        "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+        "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-SHARED-FAILURES",
+        "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+        "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-EXISTING-ASSERTIONS"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "91fde653aaa7aadde3faf3387769664cb191a940"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -140220,6 +140228,118 @@
       "run_id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-AUTHORIZATION-REGRESSION",
       "detail": "All 20 notification controller tests passed with 608 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "91fde653aaa7aadde3faf3387769664cb191a940",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/Notification/SearchController.php",
+        "line": 58
+      },
+      "detail": "SearchController rejects failed ACL checks and otherwise returns OK with the rendered grid. It defines no validation or business-rejection branch for search terms or paging.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-INPUT",
+      "type": "source_inspection",
+      "commit": "91fde653aaa7aadde3faf3387769664cb191a940",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Mvc/Controller/ItemTrait.php",
+        "line": 153
+      },
+      "detail": "ItemTrait reads search, start and count through shared request filters, with paging defaults for omitted values. The DTO sanitizes search text. The notification repository uses a bound type/component filter and passes the paging values to the query builder without a route-specific rejection contract.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+      "type": "source_inspection",
+      "commit": "91fde653aaa7aadde3faf3387769664cb191a940",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Infrastructure/Notification/Repositories/Notification.php",
+        "line": 282
+      },
+      "detail": "ItemTrait reads search, start and count through shared request filters, with paging defaults for omitted values. The DTO sanitizes search text. The notification repository uses a bound type/component filter and passes the paging values to the query builder without a route-specific rejection contract.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+      "type": "source_inspection",
+      "commit": "91fde653aaa7aadde3faf3387769664cb191a940",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/themes/material-blue/views/grid/datagrid-table.inc",
+        "line": 38
+      },
+      "detail": "Zero matching notifications produce an OK grid fragment. The fragment displays the empty-list message or the no-matches message according to whether the search filter is present.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-SHARED-FAILURES",
+      "type": "source_inspection",
+      "commit": "91fde653aaa7aadde3faf3387769664cb191a940",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "detail": "The Web bootstrap maps query exceptions and unexpected failures to shared HTTP 500 handling. A malformed paging input reaching that handler or an infrastructure failure does not establish the intended notification-search validation policy.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+      "type": "source_inspection",
+      "commit": "91fde653aaa7aadde3faf3387769664cb191a940",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2503
+      },
+      "detail": "The notification search form and pager both use the shared grid search handler. The handler's generic error rendering supplies no server-side rejection trigger.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-EXISTING-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "91fde653aaa7aadde3faf3387769664cb191a940",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 426
+      },
+      "detail": "The routed integration tests assert the search success envelope and rendered rows or the session and AJAX CSRF denials. They supply no action-specific non-authorization rejection contract.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -142209,7 +142329,7 @@
         "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "description": "GET notification/search returns OK for empty results and defines no non-authorization validation or business rejection. Before adding a rejection test, specify which input or business condition should be rejected and the intended HTTP status and JSON envelope. Shared bootstrap failures and session, ACL and CSRF denials have separate contracts.",
       "blocking_ids": [],
       "security": false
     },

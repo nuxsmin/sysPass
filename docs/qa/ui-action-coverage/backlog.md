@@ -3845,14 +3845,14 @@ GET itemPreset/search defines no non-authorization validation or business reject
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.
+GET notification/search returns OK for empty results and defines no non-authorization validation or business rejection. Before adding a rejection test, specify which input or business condition should be rejected and the intended HTTP status and JSON envelope. Shared bootstrap failures and session, ACL and CSRF denials have separate contracts.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH
 - Traceability — REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Notification/SearchController.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — GET notification/search returns OK for empty results and defines no non-authorization validation or business rejection. Before adding a rejection test, specify which input or business condition should be rejected and the intended HTTP status and JSON envelope. Shared bootstrap failures and session, ACL and CSRF denials have separate contracts. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for tag/search
 

@@ -15258,7 +15258,7 @@
     "id": "TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for notification/search",
-    "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+    "description": "GET notification/search returns OK for empty results and defines no non-authorization validation or business rejection. Before adding a rejection test, specify which input or business condition should be rejected and the intended HTTP status and JSON envelope. Shared bootstrap failures and session, ACL and CSRF denials have separate contracts.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -15283,9 +15283,16 @@
     "existing_evidence": [
       "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-1",
       "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-3"
+      "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP-3",
+      "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+      "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+      "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+      "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-EXISTING-ASSERTIONS",
+      "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-INPUT",
+      "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+      "EV-NOTIFICATION-SEARCH-HTTP-REJECTION-AUDIT-SHARED-FAILURES"
     ],
-    "missing": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+    "missing": "GET notification/search returns OK for empty results and defines no non-authorization validation or business rejection. Before adding a rejection test, specify which input or business condition should be rejected and the intended HTTP status and JSON envelope. Shared bootstrap failures and session, ACL and CSRF denials have separate contracts.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -15298,7 +15305,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "GET notification/search returns OK for empty results and defines no non-authorization validation or business rejection. Before adding a rejection test, specify which input or business condition should be rejected and the intended HTTP status and JSON envelope. Shared bootstrap failures and session, ACL and CSRF denials have separate contracts.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
