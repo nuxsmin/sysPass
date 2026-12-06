@@ -51,8 +51,10 @@ use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\CustomField\Models\CustomFieldDefinition;
+use SP\Domain\CustomField\Models\CustomFieldType;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
 use SP\Domain\CustomField\Ports\CustomFieldDefinitionService;
+use SP\Domain\CustomField\Ports\CustomFieldTypeService;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\Notification\Ports\NotificationService;
@@ -1075,16 +1077,33 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         $definitionService = $this->createMock(CustomFieldDefinitionService::class);
         if ($expectedError === null) {
             $definitionService->expects(self::once())->method('getById')->with($id)->willReturn(
-                new CustomFieldDefinition(['id' => $id, 'name' => 'Synthetic field', 'moduleId' => AclActionsInterface::CATEGORY])
+                new CustomFieldDefinition([
+                    'id' => $id,
+                    'name' => 'Synthetic field',
+                    'help' => 'Synthetic field instructions',
+                    'moduleId' => AclActionsInterface::CATEGORY,
+                    'typeId' => 2,
+                    'required' => 1,
+                    'isEncrypted' => 0,
+                ])
             );
         } else {
             $definitionService->expects(self::never())->method('getById');
         }
+        $typeService = $this->createConfiguredStub(CustomFieldTypeService::class, [
+            'getAll' => [
+                new CustomFieldType(['id' => 1, 'name' => 'text', 'text' => 'Text']),
+                new CustomFieldType(['id' => 2, 'name' => 'password', 'text' => 'Password']),
+            ],
+        ]);
 
         $response = $this->dispatchWeb(
             'get',
             'customField/edit/' . $id,
-            overrides: [CustomFieldDefinitionService::class => $definitionService],
+            overrides: [
+                CustomFieldDefinitionService::class => $definitionService,
+                CustomFieldTypeService::class => $typeService,
+            ],
             server: ['HTTP_ACCEPT' => 'application/json']
         );
         self::assertSame(200, $response['code']);
@@ -1095,8 +1114,32 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $json['status']);
-        self::assertStringContainsString('data-action-route="customField/saveEdit/' . $id . '"', $json['data']['html']);
+        $popup = $this->assertHtmlSuccessResponse($response['contentType'], $json)
+            ->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $popup);
+
+        $form = $popup->filterXPath(
+            './/form[@id="frmCustomFields" and @method="post"'
+            . ' and @data-onsubmit="appMgmt/save" and @data-action-route="customField/saveEdit/' . $id . '"]'
+        );
+        self::assertCount(1, $form);
+        $name = $form->filterXPath('.//input[@name="name" and @type="text" and @required and not(@disabled or @readonly)]');
+        $help = $form->filterXPath('.//input[@name="help" and @type="text" and not(@disabled or @readonly)]');
+        self::assertCount(1, $name);
+        self::assertSame('Synthetic field', $name->attr('value'));
+        self::assertCount(1, $help);
+        self::assertSame('Synthetic field instructions', $help->attr('value'));
+        foreach (['type' => 2, 'module' => AclActionsInterface::CATEGORY] as $field => $value) {
+            $selected = $form->filterXPath('.//select[@name="' . $field . '" and not(@disabled)]/option[@selected]');
+            self::assertCount(1, $selected);
+            self::assertSame((string)$value, $selected->attr('value'));
+        }
+        self::assertCount(1, $form->filterXPath('.//input[@name="required" and @type="checkbox" and @checked]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="encrypted" and @type="checkbox" and not(@checked)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
+        self::assertCount(1, $popup->filterXPath(
+            './/button[@form="frmCustomFields" and not(@disabled) and (not(@type) or @type="submit")]'
+        ));
     }
 
     protected function getConfigData(): array

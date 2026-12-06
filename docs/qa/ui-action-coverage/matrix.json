@@ -17226,7 +17226,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CUSTOMFIELD-EDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized GET customField/edit/{id} looks up the requested definition and returns HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveEdit/{id}, the stored editable name and help, selected type and module, the stored required and encrypted states, the hidden Ajax marker, and an enabled submit button associated with the form.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -34283,18 +34283,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CUSTOMFIELDTEST-PHP-EDIT"
+        "TEST-CUSTOMFIELDTEST-PHP-EDIT",
+        "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CUSTOMFIELDTEST-PHP-EDIT",
-        "EV-AUDITED-TEST-CUSTOMFIELDTEST-PHP-EDIT-RUN"
+        "EV-AUDITED-TEST-CUSTOMFIELDTEST-PHP-EDIT-RUN",
+        "EV-CUSTOMFIELD-EDIT-SUCCESS-HTTP-REVIEWED",
+        "EV-CUSTOMFIELD-EDIT-SUCCESS-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ba6830a310d5e281e3139d793a856ef651e6a90d"
     },
     {
       "id": "REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP",
@@ -65232,17 +65234,18 @@
       "id": "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-        "line": 1064
+        "line": 1066
       },
       "case": "customFieldEditRequiresCompleteSessionAndCustomFieldPermissionBeforeLookup",
       "layer": "php_http",
-      "assertions": "GET customField/edit/{id} requesting JSON runs through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with Custom Fields management permission. A signed-in user without that permission receives HTTP 200 and the exact permission-denied envelope with null data. No denied request looks up a field definition. A non-admin manager with the permission looks up the requested ID once and receives HTTP 200 JSON OK with a form targeting customField/saveEdit/{id}.",
-      "mocking": "Synthetic sessions and profiles through the actual Web bootstrap and ACL with a definition-service fixture to observe the lookup.",
+      "assertions": "GET customField/edit/{id} requesting JSON runs through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with Custom Fields management permission. A signed-in user without that permission receives HTTP 200 and the exact permission-denied envelope with null data. No denied request looks up a field definition. A non-admin manager with the permission looks up the requested ID once and receives HTTP 200 JSON OK with a form targeting customField/saveEdit/{id}. An authorized GET customField/edit/{id} looks up the requested definition and returns HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveEdit/{id}, the stored editable name and help, selected type and module, the stored required and encrypted states, the hidden Ajax marker, and an enabled submit button associated with the form.",
+      "mocking": "Synthetic sessions and profiles through the actual Web bootstrap and ACL with definition and field-type fixtures.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -135698,6 +135701,38 @@
       "run_id": "RUN-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
       "detail": "All four provider cases passed with 14 assertions in the focused Docker PHP run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-EDIT-SUCCESS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "ba6830a310d5e281e3139d793a856ef651e6a90d",
+      "test_id": "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1117
+      },
+      "run_id": null,
+      "detail": "An authorized GET customField/edit/{id} looks up the requested definition and returns HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveEdit/{id}, the stored editable name and help, selected type and module, the stored required and encrypted states, the hidden Ajax marker, and an enabled submit button associated with the form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-EDIT-SUCCESS-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "ba6830a310d5e281e3139d793a856ef651e6a90d",
+      "test_id": "TEST-CUSTOMFIELD-EDIT-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1117
+      },
+      "run_id": "RUN-CUSTOMFIELD-EDIT-SUCCESS-HTTP",
+      "detail": "All four provider cases passed with 29 assertions, including the expanded authorized-manager response assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -137018,16 +137053,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to customField/edit through the in-process bootstrap. outputCheckerForm at line 235 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -150579,6 +150604,36 @@
       "artifact": null,
       "commit": "b08edfff285cdc8712bd34ec3ba8a65c6a9e9d13",
       "notes": "109 tests and 671 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-EDIT-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter customFieldEditRequiresCompleteSessionAndCustomFieldPermissionBeforeLookup tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "ba6830a310d5e281e3139d793a856ef651e6a90d",
+      "notes": "4 tests and 29 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test extension."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-EDIT-SUCCESS-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 109,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "ba6830a310d5e281e3139d793a856ef651e6a90d",
+      "notes": "109 tests and 686 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test extension."
     }
   ],
   "unmapped_routes": [

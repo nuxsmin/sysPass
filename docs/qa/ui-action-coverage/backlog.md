@@ -2376,19 +2376,6 @@ GET customField/create defines no non-authorization validation or business rejec
 - Blockers — —
 - Acceptance — GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CUSTOMFIELD-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for customField/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to customField/edit through the in-process bootstrap. outputCheckerForm at line 235 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/EditController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to customField/edit through the in-process bootstrap. outputCheckerForm at line 235 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CUSTOMFIELD-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for customField/edit
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
