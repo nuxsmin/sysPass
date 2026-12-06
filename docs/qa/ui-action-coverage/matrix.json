@@ -19278,7 +19278,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "GET customField/search defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no fields match. Unexpected query, input or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test."
     },
     {
       "id": "SCN-ACT-GET-CUSTOMFIELD-SEARCH-AUTHORIZATION",
@@ -38551,11 +38551,18 @@
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP-2",
+        "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+        "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-FILTER",
+        "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+        "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+        "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+        "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS"
       ],
       "gap_ids": [
         "GAP-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "969171a949909041789dbb005bd9cae85458f186"
     },
     {
       "id": "REQ-ACT-GET-CUSTOMFIELD-SEARCH-AUTHORIZATION-PHP-HTTP",
@@ -135871,6 +135878,102 @@
       "run_id": "RUN-CUSTOMFIELD-SEARCH-AUTHORIZATION-SUCCESS-HTTP",
       "detail": "All four provider cases passed with 19 assertions in the focused Docker PHP run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "969171a949909041789dbb005bd9cae85458f186",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/SearchGridControllerBase.php",
+        "line": 45
+      },
+      "detail": "The inherited JSON action has one explicit rejection, for permission denial. After the ACL check it renders the search grid with an OK envelope.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-FILTER",
+      "type": "source_inspection",
+      "commit": "969171a949909041789dbb005bd9cae85458f186",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/CustomField/SearchController.php",
+        "line": 52
+      },
+      "detail": "The Custom Field controller reads the search and paging DTO, executes the search use case, and updates the pager. The shared input analyzer supplies defaults for omitted paging values. These steps define no validation rejection.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-QUERY",
+      "type": "source_inspection",
+      "commit": "969171a949909041789dbb005bd9cae85458f186",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "lib/SP/Infrastructure/CustomField/Repositories/CustomFieldDefinition.php",
+        "line": 201
+      },
+      "detail": "The read query applies offset, limit and optional name or help text matching. An empty result follows the same return path as a populated result.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+      "type": "source_inspection",
+      "commit": "969171a949909041789dbb005bd9cae85458f186",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 108
+      },
+      "detail": "The existing independent search by unique help text asserts HTTP 200, JSON OK, and a Custom Fields grid with zero data rows. This distinguishes the defined no-match response from a rejection.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+      "type": "source_inspection",
+      "commit": "969171a949909041789dbb005bd9cae85458f186",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "detail": "Query exceptions and unexpected failures can reach shared HTTP 500 handling. The search action defines no separate validation or business-rejection response for an authorized request.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+      "type": "source_inspection",
+      "commit": "969171a949909041789dbb005bd9cae85458f186",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2458
+      },
+      "detail": "The search form submits its rendered GET action route. The pager updates the start and count fields and reuses the same search form. Neither control defines a server-side rejection trigger.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -138200,7 +138303,7 @@
         "REQ-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "description": "GET customField/search defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no fields match. Unexpected query, input or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
       "blocking_ids": [],
       "security": false
     },
