@@ -6453,24 +6453,34 @@
     {
       "id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT",
       "interaction_id": "UI-ADM-ITEMPRESET-SAVE",
-      "trigger": "`#data-table-tblItemPreset [data-onclick=\"appMgmt/show\"]`; form `#frmItemPreset` [session timeout]",
+      "trigger": "Preset Values > More Actions > Session Timeout Preset",
       "event": "click",
-      "context": "Create or edit an item preset",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296`",
+      "context": "Open the Session Timeout Preset create dialog from the admin Preset Values tab",
+      "handler": "appMgmt.show requests JSON and opens the returned dialog on success or displays the error toast",
       "backend_action_ids": [
         "ACT-GET-ITEMPRESET-CREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php",
+          "line": 196
+        },
+        {
+          "path": "app/modules/web/Controllers/ItemPreset/CreateController.php",
+          "line": 42
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2032
         }
       ],
       "observed_at_runtime": true,
-      "preconditions": "`ITEMPRESET_*` 1801-1806",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`",
+      "preconditions": "Complete admin session with ITEMPRESET_CREATE and the Preset Values tab open",
+      "request_sequence": [
+        "GET itemPreset/create/session.timeout"
+      ],
+      "success": "Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
+      "failure": "Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -24282,7 +24292,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT",
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24292,7 +24302,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT",
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`",
+      "expected_outcome": "Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -47957,16 +47967,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-SUCCESS",
+        "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a58103d46e9130d8b3fc89bbb88abbf158e3fd40"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING",
@@ -47974,16 +47987,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-REJECTION",
+        "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a58103d46e9130d8b3fc89bbb88abbf158e3fd40"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING",
@@ -65422,15 +65438,17 @@
       },
       "case": "New Session Timeout Preset Save creates a preset and reads it back",
       "layer": "browser_write",
-      "assertions": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row. A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout. After creating a Session Timeout Preset, the rendered New Value form submits the same type, user and priority with a different timeout in exactly one POST itemPreset/saveCreate. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic string. The matching error toast appears and the same form retains its type, selected user, priority, IP address and attempted timeout, with Save visible and enabled. There is no success toast or manager refresh. The existing row retains its ID and a separate authorized GET itemPreset/edit/{id} returns the original values.",
-      "mocking": "Synthetic administrator and demo-user fixtures, reserved priority and documentation-only IP address on a disposable instance. The form, create response, refresh and independent edit GET use the live Web server.",
+      "assertions": "More Actions in Preset Values opens the rendered New Session Timeout Preset form, whose Save sends exactly one form-urlencoded POST itemPreset/saveCreate with the preset type, selected user, priority, IP address, timeout, Ajax marker and request tokens. HTTP 200 returns JSON OK with Value created and null data. The matching toast appears, the dialog closes, and one itemManager/index GET refreshes the same selected tab and shows the new row. A separate authorized GET itemPreset/edit/{id} uses the freshly rendered row ID. It returns HTTP 200 and JSON OK with an edit form bound to itemPreset/saveEdit/{id}, containing the persisted session timeout preset type, selected user, priority, IP address and timeout. After creating a Session Timeout Preset, the rendered New Value form submits the same type, user and priority with a different timeout in exactly one POST itemPreset/saveCreate. The live server returns HTTP 200 JSON ERROR with Integrity constraint and a nonempty diagnostic string. The matching error toast appears and the same form retains its type, selected user, priority, IP address and attempted timeout, with Save visible and enabled. There is no success toast or manager refresh. The existing row retains its ID and a separate authorized GET itemPreset/edit/{id} returns the original values. Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
+      "mocking": "Synthetic administrator and demo-user fixtures, reserved priority and documentation-only IP address on a disposable instance. The form, create response, refresh and independent edit GET use the live Web server. Playwright fulfills only the first targeted create form GET with a JSON ERROR envelope. The retry and state-changing requests and reads use the live Web server.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-READ-BACK-BROWSER-WRITE",
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING"
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVECREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -136619,6 +136637,78 @@
       "case_titles": [
         "New Session Timeout Preset Save creates a preset and reads it back"
       ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "a58103d46e9130d8b3fc89bbb88abbf158e3fd40",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 117
+      },
+      "run_id": null,
+      "detail": "Selecting Session Timeout Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Session Timeout Preset type, blank user scope, default timeout of 3600, and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "a58103d46e9130d8b3fc89bbb88abbf158e3fd40",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 117
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the initial GET success step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Session Timeout Preset Save creates a preset and reads it back"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "a58103d46e9130d8b3fc89bbb88abbf158e3fd40",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 93
+      },
+      "run_id": null,
+      "detail": "Selecting Session Timeout Preset from the rendered menu sends exactly one GET itemPreset/create/session.timeout with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows. Playwright supplies the envelope for this specific GET; the route has no covered non-authorization rejection contract.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "a58103d46e9130d8b3fc89bbb88abbf158e3fd40",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 93
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the initial GET rejection step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Session Timeout Preset Save creates a preset and reads it back"
+      ]
     }
   ],
   "gaps": [
@@ -141816,26 +141906,6 @@
       "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
@@ -151688,6 +151758,25 @@
       "artifact_sha256": "ca60b29fe6f4d9d35fe66f2b6c478eda5961f39b3ff0f1a91727008eca23f28e",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.5BFJ82-20261206T102002Z/junit.xml",
       "case_artifact_sha256": "6bbf47dde68aab5cbd8f121db3d677f1bfd72e737249ad4563a080ccfc060b0e"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed the single Chromium case on its first attempt, including the initial GET rejection and live retry, existing create success and readback, and live duplicate POST regression. All 356 harness checks passed. The partial entry in JUnit records the focused selection. Disposable root, containers and network removal verified. TypeScript also passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.oO7XyI-20261206T102526Z/run-summary.json",
+      "commit": "a58103d46e9130d8b3fc89bbb88abbf158e3fd40",
+      "external_run_id": "sp-ui-smoke.oO7XyI-20261206T102526Z",
+      "artifact_sha256": "7a8f1fdc454089b4a6116fdfdc99219309eae9e5e2d70bddf174795f02c2f4d1",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.oO7XyI-20261206T102526Z/junit.xml",
+      "case_artifact_sha256": "ae4ce42b71a38090b3a43bb6010c4b5884f7d0ca29dc1378e3b36a5f8db61813"
     }
   ],
   "unmapped_routes": [

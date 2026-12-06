@@ -12,6 +12,8 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const saveRoute = 'itemPreset/saveCreate';
   const type = 'session.timeout';
+  const createAction = 'itemPreset/create';
+  const createRoute = `${createAction}/${type}`;
   const userId = String(FIXTURE.ids.users.demo);
   const priority = '127';
   const address = '192.0.2.84/255.255.255.255';
@@ -36,14 +38,27 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     const popup = page.locator('#box-popup');
     const form = popup.locator('#frmItemPreset');
     const save = popup.locator('button[form="frmItemPreset"]');
-    const openDraft = async (draftTimeout: string) => {
-      await panel.getByRole('button', { name: 'More Actions' }).click();
-      await panel.getByRole('menuitem', { name: 'Session Timeout Preset' })
-        .and(panel.locator(`[data-onclick="appMgmt/show"][data-action-route="itemPreset/create/${type}"]`)).click();
-      await expect(popup.getByRole('heading', { name: /New Value/ })).toBeVisible();
-      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
-      await expect(form).toHaveAttribute('data-action-route', saveRoute);
-      await expect(form.locator('[name="type"]')).toHaveValue(type);
+    const menu = panel.getByRole('button', { name: 'More Actions' });
+    const create = panel.getByRole('menuitem', { name: 'Session Timeout Preset' })
+      .and(panel.locator(`[data-onclick="appMgmt/show"][data-action-route="${createRoute}"]`));
+    const matchesCreate = (url: URL) => url.pathname === '/index.php' && url.searchParams.get('r') === createRoute;
+    const open = async () => {
+      await menu.click();
+      const [response] = await Promise.all([
+        page.waitForResponse(response => parseActionRoute(response.url()) === createAction),
+        create.click(),
+      ]);
+      const url = new URL(response.url());
+      expect(response.request().method()).toBe('GET');
+      expect(url.pathname).toBe('/index.php');
+      expect(url.searchParams.getAll('r')).toEqual([createRoute]);
+      expect(url.searchParams.getAll('isAjax')).toEqual(['1']);
+      expect(Boolean(url.searchParams.get('sk'))).toBe(true);
+      expect(response.status()).toBe(200);
+      return response.json();
+    };
+
+    const fillDraft = async (draftTimeout: string) => {
       await form.locator('#selUser + .selectize-control input').click();
       await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${userId}"]`).click();
       await form.locator('[name="priority"]').fill(priority);
@@ -68,7 +83,54 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     };
 
     await expect(row).toHaveCount(0);
-    await openDraft(timeout);
+    const assertOnlyCreateGet = async (openedAt: number) => {
+      await tracker.waitForQuiet(openedAt);
+      expect(tracker.actionCount(createAction, openedAt)).toBe(1);
+      expect(tracker.actionCount(saveRoute, openedAt)).toBe(0);
+      expect(tracker.actionCount('itemManager/index', openedAt)).toBe(0);
+    };
+
+    await test.step('Session Timeout Preset opening rejection keeps the manager open', async () => {
+      const managerUrl = page.url();
+      const initialGrid = await grid.innerText();
+      const error = { status: 'ERROR', description: 'Synthetic Session Timeout Preset open error', data: null };
+      await page.route(matchesCreate, route => route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, json: error })
+        : route.fallback());
+      try {
+        const openedAt = Date.now();
+        expect(await open()).toEqual(error);
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+        await assertOnlyCreateGet(openedAt);
+        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+        await expect(popup).toHaveCount(0);
+        await expect(page).toHaveURL(managerUrl);
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        await expect(grid).toBeVisible();
+        await expect.poll(() => grid.innerText()).toBe(initialGrid);
+        await expect(menu).toBeEnabled();
+      } finally {
+        await page.unroute(matchesCreate);
+      }
+    });
+
+    await test.step('The live create GET opens the Session Timeout Preset form', async () => {
+      const openedAt = Date.now();
+      expect(await open()).toEqual({
+        status: 'OK', description: '', data: { html: expect.stringContaining('id="frmItemPreset"') },
+      });
+      await expect(popup.getByRole('heading', { name: /New Value/ })).toBeVisible();
+      await expect(form).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', saveRoute);
+      await expect(form.locator('[name="type"]')).toHaveValue(type);
+      await expect(form.locator('[name="user_id"]')).toHaveValue('');
+      await expect(form.locator('[name="timeout"]')).toHaveValue('3600');
+      await expect(save).toBeEnabled();
+      await assertOnlyCreateGet(openedAt);
+    });
+
+    await fillDraft(timeout);
     const submittedAt = Date.now();
     const [saved, refreshed] = await Promise.all([
       page.waitForResponse(response => isSave(response.request())),
@@ -116,7 +178,8 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
 
     await test.step('Duplicate preset Save shows the live rejection and preserves the draft', async () => {
       const rejectedTimeout = '389';
-      await openDraft(rejectedTimeout);
+      expect(await open()).toMatchObject({ status: 'OK' });
+      await fillDraft(rejectedTimeout);
       await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
       const attemptedAt = Date.now();
       const [rejected] = await Promise.all([

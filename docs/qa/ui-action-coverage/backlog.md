@@ -320,7 +320,7 @@ Assert the response contract and action-specific observable result. Assert requi
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT
 - Traceability — REQ-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php
+- Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetDbIntegrationTest.php
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
@@ -1361,32 +1361,6 @@ Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for itemPreset/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT
-- Traceability — REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for itemPreset/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT
-- Traceability — REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for itemPreset/edit
 
 Resolve the exact missing evidence described for this scenario.
@@ -2320,7 +2294,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PERMISSION, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE, UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-SESSION-TIMEOUT
 - Traceability — REQ-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
