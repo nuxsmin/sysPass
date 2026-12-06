@@ -813,3 +813,87 @@ test('notification edit shows the live missing-recipient rejection and preserves
     tracker.dispose();
   }
 });
+
+test('marking a notification as read dispatches the rendered GET and persists the read state', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const description = `Unread notification ${shortId()}`;
+  let security: SecurityTokens | null = null;
+  let createdId: string | null = null;
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+    security = await getSecurityTokens(page);
+    await createSyntheticNotification(page, security, { type: 'Notice', component: 'Mark as read', description });
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+
+    const grid = page.locator('#data-table-tblNotifications');
+    const unreadRow = grid.locator('tbody tr[data-item-id]').filter({ hasText: description });
+    await expect(unreadRow).toHaveCount(1);
+    const id = (await unreadRow.getAttribute('data-item-id')) ?? '';
+    expect(id).toMatch(/^[1-9]\d*$/);
+    createdId = id;
+    const row = grid.locator(`tbody tr[data-item-id="${id}"]`);
+    const control = row.locator('button[data-onclick="notification/check"]');
+    const readIcon = 'i[title="Read"]';
+    await expect(control).toBeVisible();
+    await expect(control).toHaveAttribute('data-action-route', 'notification/check');
+    await expect(control).toHaveAttribute('data-item-id', id);
+    await expect(control).toHaveAttribute('data-action-next', 'notification/index');
+    await expect(row.locator(readIcon)).toHaveCount(0);
+
+    const badge = page.locator('.notifications-badge').first();
+    await expect(badge).toBeAttached();
+    await badge.evaluate(element => element.setAttribute('data-badge', 'stale'));
+
+    const attemptedAt = Date.now();
+    const [checked, refreshed, polled] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' &&
+        new URL(response.url()).searchParams.get('r') === `notification/check/${id}`,
+      ),
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' && parseActionRoute(response.url()) === 'notification/index',
+      ),
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' && parseActionRoute(response.url()) === 'items/notifications',
+      ),
+      control.click(),
+    ]);
+    expect(checked.status()).toBe(200);
+    expect(await checked.json()).toEqual({ status: 'OK', description: 'Notification read', data: null });
+    expect(refreshed.status()).toBe(200);
+    expect(polled.status()).toBe(200);
+    const active = await polled.json() as { status?: string; data?: { count?: number } };
+    expect(active.status).toBe('OK');
+    expect(active.data?.count).toEqual(expect.any(Number));
+    await expect(badge).toHaveAttribute('data-badge', String(active.data?.count));
+    await expect(row).toContainText(description);
+    await expect(row.locator(readIcon)).toBeVisible();
+    await expect(control).toHaveCount(0);
+    await tracker.waitForQuiet(attemptedAt);
+    expect(tracker.actionCount('notification/check', attemptedAt)).toBe(1);
+
+    const html = await readNotificationSearch(page, security);
+    const savedState = await page.evaluate(({ html, id, readIcon }) => {
+      const document = new DOMParser().parseFromString(html, 'text/html');
+      const storedRow = document.querySelector(`tr[data-item-id="${id}"]`);
+      return storedRow && {
+        description: storedRow.textContent,
+        read: storedRow.querySelector(readIcon) !== null,
+        checkAvailable: storedRow.querySelector('[data-onclick="notification/check"]') !== null,
+      };
+    }, { html, id, readIcon });
+    expect(savedState).toEqual({
+      description: expect.stringContaining(description),
+      read: true,
+      checkAvailable: false,
+    });
+  } finally {
+    if (createdId && security) {
+      await deleteNotificationById(page, security, createdId);
+    }
+    tracker.dispose();
+  }
+});

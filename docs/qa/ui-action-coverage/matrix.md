@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 668 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 669 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 613 | 1194 | 51.3% | 613 | 232 | 2 | 240 | 107 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 611 | 1194 | 51.2% | 613 | 232 | 2 | 240 | 107 | 0 | 79 | 88 | 0 |
+| All requirements | 615 | 1194 | 51.5% | 615 | 232 | 2 | 238 | 107 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 613 | 1194 | 51.3% | 615 | 232 | 2 | 238 | 107 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 395 | 681 | 58.0% | 395 | 99 | 0 | 157 | 30 | 0 | 37 | 61 | 0 |
+| module / administration | 397 | 681 | 58.3% | 397 | 99 | 0 | 155 | 30 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,11 +48,11 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 485 | 687 | 70.6% | 485 | 64 | 2 | 103 | 33 | 0 | 0 | 54 | 0 |
+| priority / P1 | 487 | 687 | 70.9% | 487 | 64 | 2 | 101 | 33 | 0 | 0 | 54 | 0 |
 | priority / P2 | 56 | 221 | 25.3% | 56 | 56 | 0 | 61 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 232 | 423 | 54.8% | 232 | 17 | 2 | 115 | 57 | 0 | 62 | 31 | 0 |
-| testing_layer / browser_write | 50 | 72 | 69.4% | 50 | 2 | 0 | 20 | 0 | 0 | 17 | 4 | 0 |
+| testing_layer / browser_wiring | 233 | 423 | 55.1% | 233 | 17 | 2 | 114 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_write | 51 | 72 | 70.8% | 51 | 2 | 0 | 19 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 145 | 218 | 66.5% | 145 | 22 | 0 | 47 | 4 | 0 | 0 | 19 | 0 |
@@ -75,7 +75,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / metadata_and_tags | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / persistence | 46 | 70 | 65.7% | 46 | 14 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 46 | 70 | 65.7% | 46 | 8 | 0 | 16 | 0 | 0 | 0 | 6 | 0 |
-| scenario_type / read_back | 50 | 72 | 69.4% | 50 | 2 | 0 | 20 | 0 | 0 | 17 | 4 | 0 |
+| scenario_type / read_back | 51 | 72 | 70.8% | 51 | 2 | 0 | 19 | 0 | 0 | 17 | 4 | 0 |
 | scenario_type / rejection | 132 | 329 | 40.1% | 132 | 37 | 0 | 65 | 95 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,14 +88,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 150 | 343 | 43.7% | 150 | 108 | 2 | 76 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 151 | 343 | 44.0% | 151 | 108 | 2 | 75 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 65 | 155 | 41.9% | 65 | 87 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 52 | 152 | 34.2% | 52 | 35 | 0 | 20 | 45 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 84 | 178 | 47.2% | 84 | 15 | 2 | 70 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 85 | 178 | 47.8% | 85 | 15 | 2 | 69 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 80 | 177 | 45.2% | 80 | 2 | 0 | 45 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -104,8 +104,8 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 248 | 0 | 0 | 0 | 268 | 0 |
-| browser_write | 48 | 0 | 0 | 0 | 45 | 0 |
+| browser_wiring | 249 | 0 | 0 | 0 | 267 | 0 |
+| browser_write | 49 | 0 | 0 | 0 | 44 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 172 | 0 | 0 | 0 | 65 | 0 |
@@ -259,7 +259,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` | ACT-POST-NOTIFICATION-SAVEEDIT | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-ROW · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [row context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-NOTIFICATION-SAVE-DELETE | administration | UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-DELETE-SELECTION · `#btn-add-1404` (`button[data-onclick="notification/show"][data-action-route="notification/create"]`), `#data-table-tblNotifications [data-onclick="notification/show"][data-action-route="notification/edit"]`, `[data-onclick="notification/delete"]` (row delete and selection `Delete Selected` for eligible notifications in [NotificationGrid.php](../../app/modules/web/Presenters/Helpers/Grid/NotificationGrid.php)); form `#frmNotices` [selection context] | ACT-GET-NOTIFICATION-DELETE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-NOTIFICATION-CHECK | administration | UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK · `#data-table-tblNotifications [data-onclick="notification/check"]` | ACT-GET-NOTIFICATION-CHECK | covered | partial | missing | missing | partial | P1 | GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE |
+| UI-ADM-NOTIFICATION-CHECK | administration | UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK · `#data-table-tblNotifications [data-onclick="notification/check"]` | ACT-GET-NOTIFICATION-CHECK | covered | partial | covered | missing | partial | P1 | GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT · Account Manager selection menu control `[data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]` scoped to `#data-table-tblAccounts` | ACT-GET-ACCOUNTMANAGER-BULKEDIT | covered | covered | covered | not_applicable | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-ROW · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) [row context] | ACT-GET-ACCOUNTMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ACCOUNT-HISTORY-MGR-STATE | administration | UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-DELETE-SELECTION · `#data-table-tblAccounts [data-onclick="appMgmt/show"][data-action-route="accountManager/bulkEdit"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccounts-menu-lower-right`); `#data-table-tblAccountsHistory [data-onclick="accountManager/restore"]`, `[data-onclick="appMgmt/delete"]` (row delete and selection `Delete Selected` via `#menu-tblAccountsHistory-menu-lower-right`) [selection context] | ACT-GET-ACCOUNTMANAGER-DELETE | covered | covered | covered | covered | covered | P1 |  |
@@ -1031,6 +1031,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:657](../../../tests/ui/specs/notificationSave.write.spec.ts#L657) | WRITE | The test creates a synthetic notification, renders its Edit control, deletes the row through a separate authenticated request and verifies its absence in an independent search result. Clicking the still-rendered control sends one GET notification/edit/{id} for that same ID. The live server returns HTTP 500 and the exact ERROR envelope with Notification not found and null data. The error toast contains the server message. The dialog stays closed and the index URL and stale row remain present. No success toast, save request or index refresh follows. |
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-LIVE-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:724](../../../tests/ui/specs/notificationSave.write.spec.ts#L724) | WRITE | The browser opens Edit for a synthetic notification, changes its type, component and description, and clears the recipient through the rendered control. Clicking Save sends one live POST to notification/saveEdit/{id} with the edited fields and empty recipient. HTTP 200 returns the exact ERROR envelope with A target  is needed and null data. The error message appears in the toast. The dialog remains open with the draft and empty recipient preserved, Save stays enabled, and there is no success toast or list or badge refresh. A separate authenticated notification/view/{id} request returns the original component and description and omits the draft values. |
 | TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS | [tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php:292](../../../tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php#L292) | PHPUnit modules integration | For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification. With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved. For the exact AJAX GET notification/check/{id}, anonymous and incomplete sessions receive HTTP 200 with JSON status 10, Session not started or timed out, and empty data and messages arrays. A signed-in owner with a missing or invalid token receives HTTP 500 and the exact ERROR envelope with Invalid request token and null data. All these responses have the JSON content type, and all notification rows and matching audit entries are unchanged. The owner with a valid token succeeds. A signed-in user with a valid AJAX request token gets HTTP 200 and application/json; charset=utf-8 from GET notification/check/{id} when the notification ID is absent. The exact JSON envelope has status ERROR, description Notification not found and null data. Independent SQL snapshots verify that notification rows and matching audit entries are unchanged. An authenticated notification owner with a valid AJAX request token gets HTTP 200, application/json; charset=utf-8, and exactly the JSON envelope with status OK, description Notification read and null data. An independent SQL read confirms the requested row was checked. Independent ordered SQL snapshots before and after the successful GET notification/check/{id} show that the target row's checked flag changes from 0 to 1. The target's other columns, the unrelated notification and the total row count are unchanged. |
+| TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK | [tests/ui/specs/notificationSave.write.spec.ts:817](../../../tests/ui/specs/notificationSave.write.spec.ts#L817) | WRITE | The administrator clicks the rendered notification/check button on their synthetic unread row, sending exactly one GET notification/check/{id} with that row's ID. The live response is HTTP 200 with the exact OK envelope and Notification read description. The browser reloads notification/index and items/notifications, displays the returned badge count, and shows the Read icon with the check button removed. After the rendered write, a separate authenticated GET notification/search renders the same notification ID and description. Parsing the fresh response shows the Read icon and confirms the check button is absent. |
 
 ## Execution
 
@@ -1487,6 +1488,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The existing focused routed test passed with 42 assertions, including the exact missing-notification response. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. Verified removal of the container after the run. No test code changes were needed. |
 | RUN-NOTIFICATION-CHECK-GET-SUCCESS-PERSISTENCE | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The focused routed case passed with 46 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. |
 | RUN-NOTIFICATION-CHECK-GET-SUCCESS-PERSISTENCE-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php tests/SP/Domain/Notification/UseCases/NotificationUseCasesTest.php` | passed | 0 | {'passed': 37, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The related notification controller, repository and use-case checks completed with 37 tests, 670 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable MariaDB container. |
+| sp-ui-smoke.R8cyUE-20261206T155954Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 10, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.R8cyUE-20261206T155954Z/run-summary.json | The reporting-only WRITE subset ran in /tmp/syspass-notification-check-browser.bFYya9/repo at the recorded commit with the edited spec and installed dependencies. All ten Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
 
 ## Blockers and limits
 

@@ -1283,19 +1283,6 @@ Reviewed WIRING/WRITE and other committed browser specs for notification/check i
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for notification/check in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for notification/check
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for notification/check in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for notification/check in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userSettingsGeneral/save
 
 Resolve the exact missing evidence described for this scenario.
@@ -1600,19 +1587,6 @@ Browser calls to this create route are fixture setup via page.request.post. The 
 - Sources — app/modules/web/Controllers/Tag/SaveCreateController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for notification/check
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed committed browser workflow specs and synthetic setup/cleanup calls for notification/check in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for notification/check in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userSettingsGeneral/save
 

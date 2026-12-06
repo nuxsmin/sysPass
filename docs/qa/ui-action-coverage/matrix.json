@@ -24952,7 +24952,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK",
       "backend_action_id": "ACT-GET-NOTIFICATION-CHECK",
       "category": "success",
-      "expected_outcome": "JSON `OK`; navigate to `data-action-next` and reload the badge",
+      "expected_outcome": "The administrator clicks the rendered notification/check button on their synthetic unread row, sending exactly one GET notification/check/{id} with that row's ID. The live response is HTTP 200 with the exact OK envelope and Notification read description. The browser reloads notification/index and items/notifications, displays the returned badge count, and shows the Read icon with the check button removed.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24972,7 +24972,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK",
       "backend_action_id": "ACT-GET-NOTIFICATION-CHECK",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "After the rendered write, a separate authenticated GET notification/search renders the same notification ID and description. Parsing the fresh response shows the Read icon and confirms the check button is absent.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -49264,16 +49264,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING",
+        "EV-ADMIN-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "51b09e3510e763fa8b0d57495e9980c202e1ce6e"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING",
@@ -49298,16 +49301,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE-1",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE-2"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE-2",
+        "EV-ADMIN-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE",
+        "EV-ADMIN-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "51b09e3510e763fa8b0d57495e9980c202e1ce6e"
     },
     {
       "id": "REQ-UI-ADM-ACCOUNT-HISTORY-MGR-STATE-B-ACCOUNTMANAGER-BULKEDIT-SUCCESS-BROWSER-WIRING",
@@ -65991,6 +65997,24 @@
         "REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-CHECK-PERSISTENCE-PHP-DB"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK",
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 817
+      },
+      "case": "marking a notification as read dispatches the rendered GET and persists the read state",
+      "layer": "browser_wiring",
+      "assertions": "The administrator clicks the rendered notification/check button on their synthetic unread row, sending exactly one GET notification/check/{id} with that row's ID. The live response is HTTP 200 with the exact OK envelope and Notification read description. The browser reloads notification/index and items/notifications, displays the returned badge count, and shows the Read icon with the check button removed. After the rendered write, a separate authenticated GET notification/search renders the same notification ID and description. Parsing the fresh response shows the Read icon and confirms the check button is absent.",
+      "mocking": null,
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE"
       ]
     }
   ],
@@ -139819,6 +139843,78 @@
       "run_id": "RUN-NOTIFICATION-CHECK-GET-SUCCESS-PERSISTENCE-REGRESSION",
       "detail": "The related notification controller, repository and use-case checks completed with 37 tests, 670 assertions, four PHPUnit notices and no failures or skips.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING",
+      "type": "source_inspection",
+      "commit": "51b09e3510e763fa8b0d57495e9980c202e1ce6e",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 817
+      },
+      "run_id": null,
+      "detail": "The administrator clicks the rendered notification/check button on their synthetic unread row, sending exactly one GET notification/check/{id} with that row's ID. The live response is HTTP 200 with the exact OK envelope and Notification read description. The browser reloads notification/index and items/notifications, displays the returned badge count, and shows the Read icon with the check button removed.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING-RUN",
+      "type": "local_test_execution",
+      "commit": "51b09e3510e763fa8b0d57495e9980c202e1ce6e",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 817
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-SUCCESS-READBACK",
+      "detail": "The exact case passed on its first attempt in Chromium. All ten selected notification browser cases passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "marking a notification as read dispatches the rendered GET and persists the read state"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE",
+      "type": "source_inspection",
+      "commit": "51b09e3510e763fa8b0d57495e9980c202e1ce6e",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 878
+      },
+      "run_id": null,
+      "detail": "After the rendered write, a separate authenticated GET notification/search renders the same notification ID and description. Parsing the fresh response shows the Read icon and confirms the check button is absent.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE-RUN",
+      "type": "local_test_execution",
+      "commit": "51b09e3510e763fa8b0d57495e9980c202e1ce6e",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CHECK",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 878
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-SUCCESS-READBACK",
+      "detail": "The exact case passed on its first attempt in Chromium. All ten selected notification browser cases passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "marking a notification as read dispatches the rendered GET and persists the read state"
+      ]
     }
   ],
   "gaps": [
@@ -144633,32 +144729,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/check in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/check in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for notification/check in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -155439,6 +155515,25 @@
       "artifact": null,
       "commit": "cf87d2e7ff76b8ea8f085844264c569ff8b84834",
       "notes": "The related notification controller, repository and use-case checks completed with 37 tests, 670 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable MariaDB container."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CHECK-SUCCESS-READBACK",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-check-browser.bFYya9/repo at the recorded commit with the edited spec and installed dependencies. All ten Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.R8cyUE-20261206T155954Z/run-summary.json",
+      "commit": "51b09e3510e763fa8b0d57495e9980c202e1ce6e",
+      "external_run_id": "sp-ui-smoke.R8cyUE-20261206T155954Z",
+      "artifact_sha256": "854e39e23ede0263db3323ba169a80d65f14daed8f900fca6d31da93e7083044",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.R8cyUE-20261206T155954Z/junit.xml",
+      "case_artifact_sha256": "436dc19ef320553dcaef890c54b79043468b5eebdaa885b79065040eb251b780"
     }
   ],
   "unmapped_routes": [
