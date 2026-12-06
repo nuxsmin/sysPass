@@ -24,6 +24,7 @@
 
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Crypt\Ports\TemporaryMasterPassService;
+use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
 use function SP\__;
@@ -34,8 +35,8 @@ use function SP\__;
  * @var TemplateInterface $this
  */
 
-/** @var SpConfigKit $ui */
-$ui = require __DIR__ . '/config-kit.inc';
+/** @var ConfigKit $ui */
+$ui = $_getvar('ui') ?? new ConfigKit();
 $backId = 'btnBack-encryption';
 
 $lastUpdateMPass = (int)$_getvar('lastUpdateMPass');

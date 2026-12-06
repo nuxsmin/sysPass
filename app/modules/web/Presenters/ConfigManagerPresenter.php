@@ -60,6 +60,7 @@ use SP\Domain\User\Models\UserGroup;
 use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
+use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\Components\DataTab;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\Components\SelectItemAdapter;
@@ -91,6 +92,7 @@ final readonly class ConfigManagerPresenter
         private TotpPolicyRepository        $totpPolicy,
         private TotpRecoveryService         $totpRecovery,
         private RequestService              $request,
+        private ConfigKit                   $configKit,
     ) {
     }
 
@@ -110,6 +112,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('general');
+        $template->assign('ui', $this->configKit);
 
         $userDto = clone $this->context->getUserData();
 
@@ -174,6 +177,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('accounts');
+        $template->assign('ui', $this->configKit);
         $template->assign('showAccounts', $showAccounts);
         $template->assign('showWiki', $showWiki);
         $template->assign('gdIsAvailable', $this->extensionChecker->checkGd());
@@ -202,6 +206,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('ldap');
+        $template->assign('ui', $this->configKit);
 
         $template->assign(
             'ldapIsAvailable',
@@ -260,6 +265,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('mail');
+        $template->assign('ui', $this->configKit);
 
         $template->assign('mailSecurity', ['SSL', 'TLS']);
         $template->assign(
@@ -293,6 +299,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('encryption');
+        $template->assign('ui', $this->configKit);
 
         $template->assign(
             'lastUpdateMPass',
@@ -328,6 +335,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('backup');
+        $template->assign('ui', $this->configKit);
         $template->assign(
             'pharIsAvailable',
             $this->extensionChecker->checkPhar()
@@ -383,6 +391,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('import');
+        $template->assign('ui', $this->configKit);
 
         $userDto = clone $this->context->getUserData();
 
@@ -404,6 +413,7 @@ final readonly class ConfigManagerPresenter
     {
         $template = clone $this->view;
         $template->addTemplate('info');
+        $template->assign('ui', $this->configKit);
 
         $userDto = clone $this->context->getUserData();
 

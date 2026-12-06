@@ -23,14 +23,15 @@
  */
 
 use SP\Domain\Core\UI\ThemeIconsInterface;
+use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 
 use function SP\__;
 
 /** @var ThemeIconsInterface $icons */
 /** @var callable $_getvar */
-/** @var SpConfigKit $ui */
-$ui = require __DIR__ . '/config-kit.inc';
+/** @var ConfigKit $ui */
+$ui = $_getvar('ui') ?? new ConfigKit();
 $escape = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $fieldLabel = static function (string $translated, string $legacyKey): string {
     // Keep existing translations in catalogs that have yet to adopt sentence case.

@@ -134,7 +134,7 @@ addressable view.
 
 Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
 Backup, Import accounts and Information share the configuration tab container,
-explicit section headings, anchored contextual help popovers (`SpConfigKit::help()`
+explicit section headings, anchored contextual help popovers (`ConfigKit::help()`
 non-submitting `<button type="button" class="sp-cfg-help__trigger">` triggers paired
 with `popover="auto"` `.sp-cfg-help__popover` panels managed via
 [`app-triggers.js`](../../public/js/app-triggers.js)),
@@ -142,7 +142,7 @@ lightweight semantic status labels (`.sp-cfg-status--*` with Material icon +
 text, reserving `.sp-status-badge` for operational result logs), operation-specific
 labeled buttons without redundant operation icons, Material Icons font glyphs
 (`aria-hidden="true"`), and the shared visible secondary Back action.
-Configuration forms built with [the shared configuration kit](../../app/modules/web/themes/material-blue/views/configManager/config-kit.inc)
+Configuration forms built with [the shared configuration kit](../../app/modules/web/Html/ConfigKit.php)
 use CSS Grid label/control rows (`.sp-cfg-row`, stacking automatically on narrow
 viewports), switch rows (`.sp-cfg-switch` with proximity/indentation `.sp-cfg-dependents`
 grouping without decorative vertical borders or per-row separators), underlined

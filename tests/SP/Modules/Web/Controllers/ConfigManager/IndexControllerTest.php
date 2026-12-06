@@ -37,6 +37,8 @@ use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Totp\Ports\TotpRecoveryService;
 use SP\Domain\User\Models\ProfileData;
+use SP\Modules\Web\Html\ConfigKit;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Modules\Web\Presenters\ConfigManagerPresenter;
 use SP\Tests\BodyChecker;
 use SP\Tests\IntegrationTestCase;
@@ -48,6 +50,41 @@ use Symfony\Component\DomCrawler\Crawler;
 #[Group('integration')]
 class IndexControllerTest extends IntegrationTestCase
 {
+    #[Test]
+    public function configurationTabsReceiveTheSameConfigKit(): void
+    {
+        $template = $this->createStub(TemplateInterface::class);
+        $tab = '';
+        $kits = [];
+        $template->method('addTemplate')->willReturnCallback(
+            static function (string $name) use (&$tab): void {
+                $tab = $name;
+            }
+        );
+        $template->method('assign')->willReturnCallback(
+            static function (string $name, mixed $value) use (&$tab, &$kits): void {
+                if ($name === 'ui') {
+                    $kits[$tab] = $value;
+                }
+            }
+        );
+        $container = $this->buildContainer(
+            self::buildRequest('get', 'index.php', ['r' => 'configManager/index']),
+            [TemplateInterface::class => $template]
+        );
+        $presenter = $container->get(ConfigManagerPresenter::class);
+        $tabs = ['general', 'accounts', 'ldap', 'mail', 'encryption', 'backup', 'import'];
+        foreach ($tabs as $name) {
+            $presenter->{'get' . ucfirst($name)}();
+        }
+
+        self::assertSame($tabs, array_keys($kits));
+        self::assertInstanceOf(ConfigKit::class, $kits['general']);
+        foreach ($kits as $kit) {
+            self::assertSame($kits['general'], $kit);
+        }
+    }
+
     #[Test]
     public function ldapFormRestoresSavedUserAndGroupFiltersAndAttributes(): void
     {

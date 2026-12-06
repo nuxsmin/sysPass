@@ -32,13 +32,39 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Modules\Web\Html\Assets\FontIcon;
+use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Modules\Web\UI\ThemeIcons;
-use SpConfigKit;
 
 #[Group('unitary')]
 final class ConfigKitTest extends TestCase
 {
+    #[Test]
+    public function configurationTemplatesHaveNoLegacyKitReferences(): void
+    {
+        $directory = dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager';
+        // Keep the repository-wide literal search from matching these test patterns.
+        $legacyFile = 'config-kit' . '.inc';
+        $legacyClass = 'Sp' . 'ConfigKit';
+
+        self::assertFileDoesNotExist($directory . '/' . $legacyFile);
+        $templates = glob($directory . '/*.inc');
+        self::assertNotEmpty($templates);
+
+        $references = [];
+        foreach ($templates as $template) {
+            $source = file_get_contents($template);
+            self::assertIsString($source, $template);
+            foreach ([$legacyFile, $legacyClass] as $legacyReference) {
+                if (str_contains($source, $legacyReference)) {
+                    $references[] = basename($template) . ' contains ' . $legacyReference;
+                }
+            }
+        }
+
+        self::assertSame([], $references);
+    }
+
     #[Test]
     #[RunInSeparateProcess]
     public function labelDoesNotDoubleTranslateAlreadyTranslatedStrings(): void
@@ -51,8 +77,7 @@ final class ConfigKitTest extends TestCase
         bind_textdomain_codeset('messages', 'UTF-8');
         textdomain('messages');
 
-        /** @var SpConfigKit $ui */
-        $ui = require dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/config-kit.inc';
+        $ui = new ConfigKit();
 
         // "Server" is an English msgid ("Servidor" in es_ES); if passed as an already-translated value
         // for a different source key, label() must not re-run gettext on it.
@@ -114,8 +139,7 @@ final class ConfigKitTest extends TestCase
     #[Test]
     public function configKitRendersLightweightStatusAlignedSelectorsAndContextualToggleNotes(): void
     {
-        /** @var SpConfigKit $ui */
-        $ui = require dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/config-kit.inc';
+        $ui = new ConfigKit();
 
         $statusHtml = $ui->status('Active', 'success');
         self::assertStringContainsString('sp-cfg-status sp-cfg-status--success', $statusHtml);
@@ -155,8 +179,7 @@ final class ConfigKitTest extends TestCase
     #[Test]
     public function sectionStartSupportsCustomHeadingTagAndAdjacentHelp(): void
     {
-        /** @var SpConfigKit $ui */
-        $ui = require dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/config-kit.inc';
+        $ui = new ConfigKit();
 
         ob_start();
         $ui->sectionStart('default-section', 'Default section', null, 'settings');
@@ -214,8 +237,7 @@ final class ConfigKitTest extends TestCase
     #[Test]
     public function helpRendersNonSubmittingPopoverDisclosureAndPreservesFieldDescribedBy(): void
     {
-        /** @var SpConfigKit $ui */
-        $ui = require dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/config-kit.inc';
+        $ui = new ConfigKit();
 
         ob_start();
         $ui->field([

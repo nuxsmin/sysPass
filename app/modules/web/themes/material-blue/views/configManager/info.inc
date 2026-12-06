@@ -26,6 +26,7 @@ use SP\Domain\Common\Providers\Version;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\UI\ThemeIconsInterface;
 use SP\Domain\Install\Services\Installer;
+use SP\Modules\Web\Html\ConfigKit;
 
 use function SP\__;
 
@@ -35,8 +36,8 @@ use function SP\__;
  * @var callable $_getvar
  * @var callable $_getRoute
  */
-/** @var SpConfigKit $ui */
-$ui = require __DIR__ . '/config-kit.inc';
+/** @var ConfigKit $ui */
+$ui = $_getvar('ui') ?? new ConfigKit();
 $escape = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $demo = $_getvar('isDemo');
 $dbInfo = $_getvar('dbInfo');
