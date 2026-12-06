@@ -17291,7 +17291,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVEEDIT",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized same-module POST customField/saveEdit/{id} returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with description Field updated and null data. The targeted definition is looked up by route ID and updated once with the submitted name, help, module, type, required and encrypted flags. The existing same-module DB case also checks the success envelope and reads back the persisted definition and its related values.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17311,7 +17311,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVEEDIT",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "POST customField/saveEdit/{id} through the Web bootstrap requires a complete session, Custom Fields management permission and a valid request token. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope. A complete unprivileged session gets HTTP 200 with the exact permission-denied envelope. Missing and invalid CSRF tokens in an otherwise authorized session return HTTP 500 and the exact Invalid request token envelope. Denied cases perform no definition lookup, update or module change. An authorized non-admin manager with the valid token reaches the update.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -34443,18 +34443,23 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA"
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
+        "TEST-CUSTOMFIELD-SAVEEDIT-HTTP",
+        "TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB"
       ],
       "evidence_ids": [
         "EV-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
-        "EV-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA-CURRENT"
+        "EV-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA-CURRENT",
+        "EV-CUSTOMFIELD-SAVEEDIT-HTTP-SUCCESS-REVIEWED",
+        "EV-CUSTOMFIELD-SAVEEDIT-HTTP-SUCCESS-REVIEWED-RUN",
+        "EV-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REVIEWED",
+        "EV-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP",
@@ -34485,18 +34490,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+        "TEST-CUSTOMFIELD-SAVEEDIT-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
+        "EV-CUSTOMFIELD-SAVEEDIT-HTTP-AUTHORIZATION-REVIEWED",
+        "EV-CUSTOMFIELD-SAVEEDIT-HTTP-AUTHORIZATION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB",
@@ -65151,7 +65158,26 @@
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-SAVEEDIT-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1003
+      },
+      "case": "customFieldSaveEditRequiresCompleteSessionPermissionAndToken",
+      "layer": "php_http",
+      "assertions": "POST customField/saveEdit/{id} through the Web bootstrap requires a complete session, Custom Fields management permission and a valid request token. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope. A complete unprivileged session gets HTTP 200 with the exact permission-denied envelope. Missing and invalid CSRF tokens in an otherwise authorized session return HTTP 500 and the exact Invalid request token envelope. Denied cases perform no definition lookup, update or module change. An authorized non-admin manager with the valid token reaches the update. An authorized same-module POST customField/saveEdit/{id} returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with description Field updated and null data. The targeted definition is looked up by route ID and updated once with the submitted name, help, module, type, required and encrypted flags. The existing same-module DB case also checks the success envelope and reads back the persisted definition and its related values.",
+      "mocking": "Synthetic sessions, profiles and request tokens use the actual Web bootstrap and ACL. A definition service fixture checks the target ID and mutation arguments.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -135284,7 +135310,8 @@
       "commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c",
       "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB",
       "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
@@ -135300,7 +135327,8 @@
       "commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c",
       "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB",
       "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
@@ -135329,6 +135357,70 @@
       },
       "detail": "The committed DB-backed case dispatches an authorized POST customField/saveEdit/2 with Accept application/json through the Web bootstrap. It asserts HTTP 200 and the complete blank-name error envelope. The corrected request succeeds using the same fixture and session. The rendered Edit Field form posts to the same route family through appMgmt/save. The prior focused MariaDB run exercised these response assertions.",
       "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVEEDIT-HTTP-AUTHORIZATION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1003
+      },
+      "run_id": null,
+      "detail": "POST customField/saveEdit/{id} through the Web bootstrap requires a complete session, Custom Fields management permission and a valid request token. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope. A complete unprivileged session gets HTTP 200 with the exact permission-denied envelope. Missing and invalid CSRF tokens in an otherwise authorized session return HTTP 500 and the exact Invalid request token envelope. Denied cases perform no definition lookup, update or module change. An authorized non-admin manager with the valid token reaches the update.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVEEDIT-HTTP-AUTHORIZATION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1003
+      },
+      "run_id": "RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "The focused integration run passed all six provider cases with 21 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVEEDIT-HTTP-SUCCESS-REVIEWED",
+      "type": "source_inspection",
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1052
+      },
+      "run_id": null,
+      "detail": "An authorized same-module POST customField/saveEdit/{id} returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with description Field updated and null data. The targeted definition is looked up by route ID and updated once with the submitted name, help, module, type, required and encrypted flags. The existing same-module DB case also checks the success envelope and reads back the persisted definition and its related values.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVEEDIT-HTTP-SUCCESS-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1052
+      },
+      "run_id": "RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP",
+      "detail": "The focused integration run passed all six provider cases with 21 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -136679,26 +136771,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact GET route customField/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
     },
@@ -150143,6 +150215,66 @@
       "artifact": null,
       "commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c",
       "notes": "35 test(s) and 447 assertions passed on PHP 8.3.12 with the working-tree test addition. Disposable MariaDB 10.3 used schemas/dbstructure.sql and synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed container removal."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter customFieldSaveEditRequiresCompleteSessionPermissionAndToken tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "notes": "6 tests and 21 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP-COMBINED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php tests/SP/Domain/CustomField/UseCases/CustomFieldUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 112,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "notes": "112 tests and 682 assertions ran with zero failures and three PHPUnit notices about unchanged use-case mocks without expectations. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 105,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "notes": "105 tests and 657 assertions passed without notices. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP-USE-CASE-NOTICE-CHECK",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices tests/SP/Domain/CustomField/UseCases/CustomFieldUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "56840d6da83d97ff345eaa5998f1e1c0dd97d3e0",
+      "notes": "7 tests and 25 assertions ran with zero failures. Three existing notices came from createStoresTheFieldAndEmitsTheEvent, getReturnsTheField and searchReturnsTheResult. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition."
     }
   ],
   "unmapped_routes": [

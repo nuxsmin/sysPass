@@ -998,6 +998,67 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         ));
     }
 
+    #[Test]
+    #[DataProvider('metadataWriteAuthorizationCases')]
+    public function customFieldSaveEditRequiresCompleteSessionPermissionAndToken(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCustomFields,
+        ?array $expectedError,
+        ?string $token = self::CUSTOM_FIELD_WRITE_CSRF,
+        int $expectedCode = 200
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCustomFields($manageCustomFields);
+
+        $id = 11;
+        $module = AclActionsInterface::CATEGORY;
+        $name = 'Synthetic edited field';
+        $help = 'Synthetic edited instructions';
+        $definitionService = $this->createMock(CustomFieldDefinitionService::class);
+        $definitionService->expects(self::never())->method('changeModule');
+        if ($expectedError === null) {
+            $definitionService->expects(self::once())->method('getById')->with($id)->willReturn(
+                new CustomFieldDefinition(['id' => $id, 'moduleId' => $module])
+            );
+            $definitionService->expects(self::once())->method('update')->with(self::callback(
+                static fn(CustomFieldDefinition $definition): bool => $definition->getId() === $id
+                    && $definition->getName() === $name
+                    && $definition->getHelp() === $help
+                    && $definition->getModuleId() === $module
+                    && $definition->getTypeId() === 1
+                    && $definition->getRequired() === 1
+                    && $definition->getIsEncrypted() === 1
+            ));
+        } else {
+            $definitionService->expects(self::never())->method('getById');
+            $definitionService->expects(self::never())->method('update');
+        }
+
+        $server = ['HTTP_ACCEPT' => 'application/json'];
+        if ($token !== null) {
+            $server['HTTP_X_CSRF'] = $token;
+        }
+        $response = $this->dispatchWeb(
+            'post',
+            'customField/saveEdit/' . $id,
+            ['name' => $name, 'help' => $help, 'module' => $module, 'type' => 1, 'required' => '1', 'encrypted' => '1'],
+            [CustomFieldDefinitionService::class => $definitionService],
+            $server,
+            self::CUSTOM_FIELD_WRITE_CSRF
+        );
+
+        self::assertSame($expectedCode, $response['code']);
+        self::assertSame(
+            $expectedError ?? ['status' => 'OK', 'description' => 'Field updated', 'data' => null],
+            json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
+        if ($expectedError === null) {
+            self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        }
+    }
+
     protected function getConfigData(): array
     {
         return array_merge(parent::getConfigData(), $this->configOverrides);

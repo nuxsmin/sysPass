@@ -2286,63 +2286,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-CUSTOMFIELD-SAVEEDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Authorization, success for customField/saveEdit",
-    "description": "Assert the response contract and action-specific observable result. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CUSTOMFIELD-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION",
-      "SCN-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-      "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP",
-      "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-      "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
-      "EV-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
-      "EV-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA-CURRENT"
-    ],
-    "missing": "Assert the response contract and action-specific observable result. Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/CustomField/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
-      "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Assert the response contract and action-specific observable result.",
-      "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Authorization, success for eventlog/clear",

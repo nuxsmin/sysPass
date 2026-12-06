@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 647 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 648 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 528 | 1194 | 44.2% | 528 | 265 | 2 | 288 | 111 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 526 | 1194 | 44.1% | 528 | 265 | 2 | 288 | 111 | 0 | 79 | 88 | 0 |
+| All requirements | 530 | 1194 | 44.4% | 530 | 263 | 2 | 288 | 111 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 528 | 1194 | 44.2% | 530 | 263 | 2 | 288 | 111 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 310 | 681 | 45.5% | 310 | 132 | 0 | 205 | 34 | 0 | 37 | 61 | 0 |
+| module / administration | 312 | 681 | 45.8% | 312 | 130 | 0 | 205 | 34 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 412 | 687 | 60.0% | 412 | 93 | 2 | 143 | 37 | 0 | 0 | 54 | 0 |
+| priority / P1 | 414 | 687 | 60.3% | 414 | 91 | 2 | 143 | 37 | 0 | 0 | 54 | 0 |
 | priority / P2 | 44 | 221 | 19.9% | 44 | 60 | 0 | 69 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 200 | 423 | 47.3% | 200 | 20 | 2 | 144 | 57 | 0 | 62 | 31 | 0 |
@@ -56,12 +56,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 130 | 218 | 59.6% | 130 | 27 | 0 | 57 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 145 | 464 | 31.2% | 145 | 208 | 0 | 61 | 50 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 147 | 464 | 31.7% | 147 | 206 | 0 | 61 | 50 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 39 | 69 | 56.5% | 39 | 0 | 0 | 26 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 48 | 155 | 31.0% | 48 | 71 | 0 | 36 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 49 | 155 | 31.6% | 49 | 70 | 0 | 36 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,12 +88,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 122 | 343 | 35.6% | 122 | 123 | 2 | 89 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 123 | 343 | 35.9% | 123 | 122 | 2 | 89 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 52 | 155 | 33.5% | 52 | 100 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 53 | 155 | 34.2% | 53 | 99 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 44 | 152 | 28.9% | 44 | 37 | 0 | 22 | 49 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 69 | 178 | 38.8% | 69 | 17 | 2 | 83 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 63 | 177 | 35.6% | 63 | 3 | 0 | 61 | 50 | 0 | 31 | 10 | 0 |
@@ -225,7 +225,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE · Custom Fields tab menubar New Field control [data-onclick="appMgmt/show"][data-action-route="customField/create"] | ACT-GET-CUSTOMFIELD-CREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CUSTOMFIELD-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE · #frmCustomFields[data-onsubmit="appMgmt/save"][data-action-route="customField/saveCreate"] via its Save button in the admin New Field dialog | ACT-POST-CUSTOMFIELD-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CUSTOMFIELD-SAVEEDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE |
+| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CUSTOMFIELD-SAVEEDIT | covered | covered | missing | missing | partial | P1 | GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE |
 | UI-ADM-ITEMS-DELETE | administration | UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-CLIENT-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-DELETE | administration | UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-CLIENT-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-DELETE | administration | UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-CATEGORY-DELETE | covered | covered | covered | covered | covered | P1 |  |
@@ -1010,6 +1010,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER | [tests/ui/specs/customFieldCreate.write.spec.ts:162](../../../tests/ui/specs/customFieldCreate.write.spec.ts#L162) | Reporting-only WRITE, customFieldCreate.write.spec.ts subset | Clicking New Field sends one GET customField/create with the Ajax marker and session key. Live HTTP 200 JSON OK with form HTML opens the visible New Field dialog with a blank name, an enabled Save button, and the appMgmt/save binding targeting customField/saveCreate. No save or manager refresh is dispatched. Clicking New Field sends one GET customField/create with the Ajax marker and session key. HTTP 200 JSON ERROR shows the response description as an error toast. The current URL, visible Custom Fields grid and rows are preserved, and New Field stays enabled. No popup, success toast, save or manager refresh follows. |
 | TEST-CUSTOMFIELD-CREATE-AUTHORIZATION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:961](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L961) | PHPUnit modules integration | Dispatches GET customField/create requesting JSON through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with the Custom Fields manager permission. An authenticated user without that permission returns HTTP 200 with the exact permission-denied envelope and null data. An authenticated non-admin with the permission receives HTTP 200, OK and the Custom Fields form. An authenticated Custom Fields manager dispatching GET customField/create receives HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveCreate, a required blank name, blank help text, enabled type and module selects, unchecked required and encrypted flags, the hidden Ajax marker, and an enabled submit button associated with the form. |
 | TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php:1002](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php#L1002) | PHPUnit modules integration | An authorized POST customField/saveEdit/{id} keeps the submitted module equal to the existing one and returns HTTP 200 with JSON OK and Field updated. An independent SQL read of all definitions verifies the new name, help, type and required flag on the original definition ID, with the module, remaining columns and other definitions unchanged. A second SQL read confirms every stored CustomFieldData row is unchanged, including the value linked to the edited definition. |
+| TEST-CUSTOMFIELD-SAVEEDIT-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1003](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1003) | PHPUnit modules integration | POST customField/saveEdit/{id} through the Web bootstrap requires a complete session, Custom Fields management permission and a valid request token. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope. A complete unprivileged session gets HTTP 200 with the exact permission-denied envelope. Missing and invalid CSRF tokens in an otherwise authorized session return HTTP 500 and the exact Invalid request token envelope. Denied cases perform no definition lookup, update or module change. An authorized non-admin manager with the valid token reaches the update. An authorized same-module POST customField/saveEdit/{id} returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with description Field updated and null data. The targeted definition is looked up by route ID and updated once with the submitted name, help, module, type, required and encrypted flags. The existing same-module DB case also checks the success envelope and reads back the persisted definition and its related values. |
 
 ## Execution
 
@@ -1363,6 +1364,10 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-CUSTOMFIELD-SAVEEDIT-PRESERVATION-AUDIT-DB-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDefinitionDbTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDataDbTest.php` | passed | 0 | {'passed': 34, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 34 test(s) and 442 assertions passed on PHP 8.3.12 with the working-tree test extension. Disposable MariaDB 10.3 used schemas/dbstructure.sql and synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed container removal. |
 | RUN-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter customFieldSameModuleEditUpdatesDefinitionAndPreservesStoredValues tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 1 test(s) and 5 assertions passed on PHP 8.3.12 with the working-tree test addition. Disposable MariaDB 10.3 used schemas/dbstructure.sql and synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed container removal. |
 | RUN-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDefinitionDbTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDataDbTest.php` | passed | 0 | {'passed': 35, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 35 test(s) and 447 assertions passed on PHP 8.3.12 with the working-tree test addition. Disposable MariaDB 10.3 used schemas/dbstructure.sql and synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed container removal. |
+| RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter customFieldSaveEditRequiresCompleteSessionPermissionAndToken tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php` | passed | 0 | {'passed': 6, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 6 tests and 21 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition. |
+| RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP-COMBINED | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php tests/SP/Domain/CustomField/UseCases/CustomFieldUseCasesTest.php` | passed | 0 | {'passed': 112, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 112 tests and 682 assertions ran with zero failures and three PHPUnit notices about unchanged use-case mocks without expectations. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition. |
+| RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php` | passed | 0 | {'passed': 105, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 105 tests and 657 assertions passed without notices. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition. |
+| RUN-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-SUCCESS-HTTP-USE-CASE-NOTICE-CHECK | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices tests/SP/Domain/CustomField/UseCases/CustomFieldUseCasesTest.php` | passed | 0 | {'passed': 7, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | 7 tests and 25 assertions ran with zero failures. Three existing notices came from createStoresTheFieldAndEmitsTheEvent, getReturnsTheField and searchReturnsTheResult. Executed via the ephemeral Docker PHP wrapper with the working-tree HTTP test addition. |
 
 ## Blockers and limits
 
