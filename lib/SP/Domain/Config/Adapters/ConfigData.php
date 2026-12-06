@@ -25,6 +25,10 @@ declare(strict_types=1);
 
 namespace SP\Domain\Config\Adapters;
 
+use ReflectionException;
+use ReflectionMethod;
+use ReflectionNamedType;
+use ReflectionObject;
 use SP\Domain\Common\Models\DataCollection;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Common\Providers\Version;
@@ -48,6 +52,48 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
     public const  DEFAULT_AUTH_TOKEN_TIME       = 7776000;
     public const  DEFAULT_AUTH_TOKEN_MAX_TIME   = 31536000;
     private const DEFAULT_PROXY_PORT            = 8080;
+
+    /**
+     * @param array<string, mixed> $items
+     * @throws ReflectionException
+     */
+    public static function fromStorage(array $items): self
+    {
+        // These filters are already in the storage encoding used by their setters.
+        $storedFilters = array_intersect_key($items, array_flip([
+            ConfigDataInterface::LDAP_FILTER_USER_OBJECT,
+            ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT,
+        ]));
+        $configData = new self($storedFilters);
+        $items = array_diff_key($items, $storedFilters);
+
+        $methods = array_filter(
+            (new ReflectionObject($configData))->getMethods(ReflectionMethod::IS_PUBLIC),
+            static fn(ReflectionMethod $method) => str_starts_with($method->getName(), 'set')
+        );
+
+        foreach ($methods as $method) {
+            $propertyName = lcfirst(substr($method->getName(), 3));
+
+            if (array_key_exists($propertyName, $items)) {
+                foreach ($method->getParameters() as $parameter) {
+                    $type = $parameter->getType();
+
+                    if ($type instanceof ReflectionNamedType && $type->isBuiltin()) {
+                        $value = match ($type->getName()) {
+                            'int' => (int)$items[$propertyName],
+                            'bool' => (bool)$items[$propertyName],
+                            'array' => (array)$items[$propertyName],
+                            default => (string)$items[$propertyName]
+                        };
+                        $method->invoke($configData, $value);
+                    }
+                }
+            }
+        }
+
+        return $configData;
+    }
 
     public function getAttributes(): array
     {
@@ -1174,31 +1220,41 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
 
     public function getLdapFilterUserObject(): ?string
     {
-        return $this->get(ConfigDataInterface::LDAP_FILTER_USER_OBJECT);
+        $filter = $this->get(ConfigDataInterface::LDAP_FILTER_USER_OBJECT);
+
+        return $filter === null ? null : htmlspecialchars_decode((string)$filter, ENT_NOQUOTES);
     }
 
     public function setLdapFilterUserObject(?string $filter): ConfigDataInterface
     {
-        $this->set(ConfigDataInterface::LDAP_FILTER_USER_OBJECT, $filter);
+        $this->set(ConfigDataInterface::LDAP_FILTER_USER_OBJECT, self::encodeLdapFilterForStorage($filter));
 
         return $this;
     }
 
     public function getLdapFilterGroupObject(): ?string
     {
-        return $this->get(ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT);
+        $filter = $this->get(ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT);
+
+        return $filter === null ? null : htmlspecialchars_decode((string)$filter, ENT_NOQUOTES);
     }
 
     public function setLdapFilterGroupObject(?string $filter): ConfigDataInterface
     {
-        $this->set(ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT, $filter);
+        $this->set(ConfigDataInterface::LDAP_FILTER_GROUP_OBJECT, self::encodeLdapFilterForStorage($filter));
 
         return $this;
     }
 
+    private static function encodeLdapFilterForStorage(?string $filter): ?string
+    {
+        // Preserve the encoding used by existing XML files and config caches.
+        return $filter === null ? null : htmlspecialchars($filter, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
     public function getLdapFilterUserAttributes(): array
     {
-        return $this->get(ConfigDataInterface::LDAP_FILTER_USER_ATTRIBUTES, []);
+        return $this->get(ConfigDataInterface::LDAP_FILTER_USER_ATTRIBUTES) ?? [];
     }
 
     public function setLdapFilterUserAttributes(?array $attributes): ConfigDataInterface
@@ -1210,7 +1266,7 @@ final class ConfigData extends DataCollection implements ConfigDataInterface
 
     public function getLdapFilterGroupAttributes(): array
     {
-        return $this->get(ConfigDataInterface::LDAP_FILTER_GROUP_ATTRIBUTES, []);
+        return $this->get(ConfigDataInterface::LDAP_FILTER_GROUP_ATTRIBUTES) ?? [];
     }
 
     public function setLdapFilterGroupAttributes(?array $attributes): ConfigDataInterface

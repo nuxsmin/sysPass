@@ -58,7 +58,7 @@ final class CheckImportController extends SimpleControllerBase
     #[Action(ResponseType::JSON)]
     public function checkImportAction(): ActionResponse
     {
-        $ldapParams = LdapParams::fromRequest($this->request);
+        $ldapParams = LdapParams::fromArray(LdapRequest::read($this->request));
 
         // Valores para la configuración de LDAP
         if (!($ldapParams->getServer()

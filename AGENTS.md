@@ -69,6 +69,7 @@ Prefer enabled MCP servers over CLI equivalents for operations they cover. Use t
 - Web UX: Before implementing or reviewing Web views or interactions, read [Web UI interaction guidelines](docs/agents/web-ui.md) for navigation, asynchronous updates and tabs.
 - Before changing behavior or fixing a bug, read [Testing](docs/agents/testing.md) and follow its red-green workflow. Read it before verification of refactors as well.
 - Before creating a commit, read [Commits](docs/agents/commits.md). Use Conventional Commits; create or amend commits only when explicitly requested.
+- Before pushing code, pass the [pre-push coverage gate](docs/agents/testing.md#pre-push-coverage-gate).
 
 Include scope, decisions, blockers and actual verification results in the completion report. Report unavailable prerequisites rather than claiming checks passed.
 

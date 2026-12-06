@@ -31,6 +31,7 @@ use SP\Core\Bootstrap\Path;
 use SP\Core\Bootstrap\PathsContext;
 use SP\Core\Crypt\CryptSessionHandler;
 use SP\Core\Language;
+use SP\Domain\Auth\Dtos\LdapParams;
 use SP\Domain\Auth\Enums\LdapTypeEnum;
 use SP\Domain\Auth\Providers\Ldap\LdapMsAds;
 use SP\Domain\Auth\Providers\Ldap\LdapStd;
@@ -61,6 +62,7 @@ use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
 use SP\Modules\Web\Mvc\View\Components\DataTab;
+use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\Components\SelectItemAdapter;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Util\Util;
@@ -238,31 +240,33 @@ final readonly class ConfigManagerPresenter
                              ->getItemsFromArraySelected([$this->configData->getLdapType()])
         );
 
-        $userAttributes = array_merge(
-            LdapStd::DEFAULT_FILTER_USER_ATTRIBUTES,
-            LdapMsAds::DEFAULT_FILTER_USER_ATTRIBUTES,
-            $this->configData->getLdapFilterUserAttributes()
-        );
-
         $template->assign(
             'userAttributes',
-            SelectItemAdapter::factory($userAttributes)
-                             ->getItemsFromArraySelected($this->configData->getLdapFilterUserAttributes())
+            self::getLdapAttributeOptions(
+                $this->configData->getLdapFilterUserAttributes(),
+                LdapStd::DEFAULT_FILTER_USER_ATTRIBUTES,
+                LdapMsAds::DEFAULT_FILTER_USER_ATTRIBUTES
+            )
         );
-
-        $groupAttributes = array_merge(
-            LdapStd::DEFAULT_FILTER_GROUP_ATTRIBUTES,
-            LdapMsAds::DEFAULT_FILTER_GROUP_ATTRIBUTES,
-            $this->configData->getLdapFilterGroupAttributes()
-        );
-
         $template->assign(
             'groupAttributes',
-            SelectItemAdapter::factory($groupAttributes)
-                             ->getItemsFromArraySelected($this->configData->getLdapFilterGroupAttributes())
+            self::getLdapAttributeOptions(
+                $this->configData->getLdapFilterGroupAttributes(),
+                LdapStd::DEFAULT_FILTER_GROUP_ATTRIBUTES,
+                LdapMsAds::DEFAULT_FILTER_GROUP_ATTRIBUTES
+            )
         );
 
         return new DataTab(__('LDAP'), $template);
+    }
+
+    /** @return SelectItem[] */
+    private static function getLdapAttributeOptions(array $selected, array $standard, array $activeDirectory): array
+    {
+        $selected = LdapParams::normalizeAttributes($selected);
+        $options = array_unique(array_merge($standard, $activeDirectory, $selected));
+
+        return SelectItemAdapter::factory($options)->getItemsFromArraySelected($selected, useValueAsKey: true);
     }
 
     public function getMail(): DataTab

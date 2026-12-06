@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -57,44 +57,67 @@ final class SaveController extends ConfigSaveControllerBase
         $configData = $this->config->getConfigData();
 
         $ldapEnabled = $this->request->analyzeBool('ldap_enabled', false);
+        $wasLdapEnabled = $configData->isLdapEnabled();
 
-        if ($ldapEnabled) {
-            $ldapParams = LdapParams::fromRequest($this->request);
-
+        // The server input is always submitted by the full settings form, even when it is empty.
+        if ($ldapEnabled || $this->request->hasParam('ldap_server')) {
+            $fields = LdapRequest::read($this->request);
             $ldapDefaultGroup = $this->request->analyzeInt('ldap_defaultgroup');
             $ldapDefaultProfile = $this->request->analyzeInt('ldap_defaultprofile');
 
-            $configData->setLdapEnabled(true);
-            $configData->setLdapType($ldapParams->getType()->value);
-            $configData->setLdapTlsEnabled($ldapParams->isTlsEnabled());
-            $configData->setLdapServer($this->request->analyzeString('ldap_server'));
-            $configData->setLdapBase($ldapParams->getSearchBase());
-            $configData->setLdapGroup($ldapParams->getGroup());
+            if ($ldapEnabled) {
+                if (empty($fields['type'])
+                    || ($this->request->hasParam('ldap_defaultgroup') && empty($ldapDefaultGroup))
+                    || ($this->request->hasParam('ldap_defaultprofile') && empty($ldapDefaultProfile))
+                ) {
+                    throw ValidationException::error(__u('Missing LDAP parameters'));
+                }
+
+                $fields['type'] = LdapParams::fromArray($fields)->getType()->value;
+            }
+
+            $configData->setLdapType($fields['type']);
+            $configData->setLdapTlsEnabled($fields['tlsEnabled']);
+            $configData->setLdapServer($fields['server']);
+            $configData->setLdapBase($fields['searchBase']);
+            $configData->setLdapGroup($fields['group']);
             $configData->setLdapDefaultGroup($ldapDefaultGroup);
             $configData->setLdapDefaultProfile($ldapDefaultProfile);
-            $configData->setLdapBindUser($ldapParams->getBindDn());
-            $configData->setLdapFilterUserObject($ldapParams->getFilterUserObject());
-            $configData->setLdapFilterGroupObject($ldapParams->getFilterGroupObject());
-            $configData->setLdapFilterUserAttributes($ldapParams->getFilterUserAttributes());
-            $configData->setLdapFilterGroupAttributes($ldapParams->getFilterGroupAttributes());
+            $configData->setLdapBindUser($fields['bindUser']);
+            $configData->setLdapFilterUserAttributes($fields['filterUserAttributes']);
+            $configData->setLdapFilterGroupAttributes($fields['filterGroupAttributes']);
 
-            $databaseEnabled = $this->request->analyzeBool('ldap_database_enabled', false);
-            $configData->setLdapDatabaseEnabled($databaseEnabled);
-
-            if ($ldapParams->getBindPass() !== '***') {
-                $configData->setLdapBindPass($ldapParams->getBindPass());
+            if ($this->request->hasParam('ldap_database_enabled')) {
+                $configData->setLdapDatabaseEnabled($this->request->analyzeBool('ldap_database_enabled'));
             }
 
-            if ($configData->isLdapEnabled() === false) {
-                $eventMessage->addDescription(__u('LDAP enabled'));
+            if ($fields['bindPass'] !== null && $fields['bindPass'] !== '***') {
+                $configData->setLdapBindPass($fields['bindPass']);
             }
-        } elseif ($configData->isLdapEnabled()) {
-            $configData->setLdapEnabled(false);
 
-            $eventMessage->addDescription(__u('LDAP disabled'));
+            $userFilter = $fields['filterUserObject'];
+            $groupFilter = $fields['filterGroupObject'];
         } else {
-            return ActionResponse::ok(__u('No changes'));
+            $savedUserFilter = $configData->getLdapFilterUserObject();
+            $savedGroupFilter = $configData->getLdapFilterGroupObject();
+            $userFilter = $this->request->analyzeUnsafeString('ldap_filter_user_object', $savedUserFilter);
+            $groupFilter = $this->request->analyzeUnsafeString('ldap_filter_group_object', $savedGroupFilter);
+
+            if (!$wasLdapEnabled
+                && ($userFilter ?? '') === ($savedUserFilter ?? '')
+                && ($groupFilter ?? '') === ($savedGroupFilter ?? '')
+            ) {
+                return ActionResponse::ok(__u('No changes'));
+            }
         }
+
+        if ($wasLdapEnabled && !$ldapEnabled) {
+            $eventMessage->addDescription(__u('LDAP disabled'));
+        }
+
+        $configData->setLdapEnabled($ldapEnabled);
+        $configData->setLdapFilterUserObject($userFilter);
+        $configData->setLdapFilterGroupObject($groupFilter);
 
         return $this->saveConfig(
             $configData,
