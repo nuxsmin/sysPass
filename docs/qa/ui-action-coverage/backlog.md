@@ -19,18 +19,18 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-AUTHTOKEN-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, persistence, preservation for authToken/saveCreate
+### TASK-ACT-POST-AUTHTOKEN-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit for authToken/saveCreate
 
 Resolve the exact missing evidence described for this scenario.
 
-Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
+The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression.
 
 - Category and status — `add_database_integration_test`, `open`
 - Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE
-- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB, REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB
+- Traceability — REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB, GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB
 - Sources — app/modules/web/Controllers/AuthToken/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-AUTHTOKEN-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for authToken/saveEdit
 

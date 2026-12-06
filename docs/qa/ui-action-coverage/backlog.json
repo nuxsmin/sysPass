@@ -64,8 +64,8 @@
   {
     "id": "TASK-ACT-POST-AUTHTOKEN-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
-    "title": "Audit, persistence, preservation for authToken/saveCreate",
-    "description": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "title": "Audit for authToken/saveCreate",
+    "description": "The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression.",
     "priority": "P1",
     "remediation_priority": "security_review",
     "interaction_ids": [
@@ -78,18 +78,12 @@
       "ACT-POST-AUTHTOKEN-SAVECREATE"
     ],
     "scenario_ids": [
-      "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT",
-      "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE",
-      "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION"
+      "SCN-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT"
     ],
     "requirement_ids": [
-      "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB",
-      "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB",
-      "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB"
+      "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
     ],
     "gap_ids": [
-      "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB",
-      "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB",
       "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
     ],
     "existing_evidence": [
@@ -100,10 +94,12 @@
       "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-5",
       "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-6",
       "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-7",
-      "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
-      "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT"
+      "EV-AUTHTOKEN-SAVECREATE-DB-AUDIT-ASSERTIONS",
+      "EV-AUTHTOKEN-SAVECREATE-DB-AUDIT-RUN",
+      "EV-AUTHTOKEN-SAVECREATE-DB-LOGIN-WIDTH-AUDIT",
+      "EV-AUTHTOKEN-SAVECREATE-DB-LONG-LOGIN-RUN"
     ],
-    "missing": "Read authoritative state independently after success; verify persistence and related state. Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits create.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+    "missing": "The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression.",
     "approach": "Resolve the exact missing evidence described for this scenario.",
     "testing_layer": "php_db",
     "module": "administration",
@@ -120,9 +116,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "Read authoritative state independently after success; verify persistence and related state.",
-      "Compare independent state before and after server rejection, including unintended writes.",
-      "The action or invoked use case emits create.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

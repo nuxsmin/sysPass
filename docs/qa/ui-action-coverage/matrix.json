@@ -17832,7 +17832,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "After an authorized POST for a different synthetic recipient, independent MariaDB queries find one token for the submitted recipient and action, with the administrator as creator, start and expire timestamps, the matching generated bearer and no vault or hash for the key-independent action. The submitted custom field value is saved under the new token ID and correct module and definition.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17842,7 +17842,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "A real duplicate-scope POST with a changed custom-field draft returns HTTP 400 and the exact ERROR envelope with null data. Independent before/after digests of AuthToken and CustomFieldData are equal, and the create audit rows are unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -17852,9 +17852,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "audit",
-      "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for create.authToken.",
+      "expected_outcome": "With logging enabled, a successful POST by the tested administrator independently reads back one new INFO create.authToken row from EventLog with the administrator ID and login and a null description. Previous create events are unchanged and the duplicate-scope rejection adds no event.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression."
     },
     {
       "id": "SCN-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS",
@@ -35482,18 +35482,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
-        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT"
+        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT",
+        "EV-AUTHTOKEN-SAVECREATE-DB-PERSISTENCE-ASSERTIONS",
+        "EV-AUTHTOKEN-SAVECREATE-DB-PERSISTENCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "99eb751e580735fa2fe98f0a962879519d0a96c1"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB",
@@ -35501,18 +35503,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE"
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION"
       ],
       "evidence_ids": [
         "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE",
-        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT"
+        "EV-TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE-CURRENT",
+        "EV-AUTHTOKEN-SAVECREATE-DB-PRESERVATION-ASSERTIONS",
+        "EV-AUTHTOKEN-SAVECREATE-DB-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "99eb751e580735fa2fe98f0a962879519d0a96c1"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB",
@@ -35520,9 +35524,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "partial",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-2",
@@ -35530,11 +35536,16 @@
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-5",
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-6",
-        "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-7"
+        "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB-7",
+        "EV-AUTHTOKEN-SAVECREATE-DB-AUDIT-ASSERTIONS",
+        "EV-AUTHTOKEN-SAVECREATE-DB-AUDIT-RUN",
+        "EV-AUTHTOKEN-SAVECREATE-DB-LONG-LOGIN-RUN",
+        "EV-AUTHTOKEN-SAVECREATE-DB-LOGIN-WIDTH-AUDIT"
       ],
       "gap_ids": [
         "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      ],
+      "assessment_commit": "99eb751e580735fa2fe98f0a962879519d0a96c1"
     },
     {
       "id": "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -66251,6 +66262,25 @@
       "selection": "integration",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "case": "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation",
+      "layer": "php_db",
+      "assertions": "After an authorized POST for a different synthetic recipient, independent MariaDB queries find one token for the submitted recipient and action, with the administrator as creator, start and expire timestamps, the matching generated bearer and no vault or hash for the key-independent action. The submitted custom field value is saved under the new token ID and correct module and definition. A real duplicate-scope POST with a changed custom-field draft returns HTTP 400 and the exact ERROR envelope with null data. Independent before/after digests of AuthToken and CustomFieldData are equal, and the create audit rows are unchanged. With logging enabled, a successful POST by the tested administrator independently reads back one new INFO create.authToken row from EventLog with the administrator ID and login and a null description. Previous create events are unchanged and the duplicate-scope rejection adds no event.",
+      "mocking": "Synthetic completed administrator session and configuration. Real Web routing, custom-field and token persistence, and EventLog writes.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -141550,6 +141580,150 @@
       "run_id": null,
       "detail": "Both the header and drawer cases verify the same successful GET, HTTP 200 and rendered Notifications grid. Their success assertions establish no non-authorization failure trigger.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-PERSISTENCE-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "run_id": null,
+      "detail": "After an authorized POST for a different synthetic recipient, independent MariaDB queries find one token for the submitted recipient and action, with the administrator as creator, start and expire timestamps, the matching generated bearer and no vault or hash for the key-independent action. The submitted custom field value is saved under the new token ID and correct module and definition.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-DB-FOCUSED",
+      "detail": "The exact creation case passed in the focused and regression runs with the shorter synthetic login.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-PRESERVATION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "run_id": null,
+      "detail": "A real duplicate-scope POST with a changed custom-field draft returns HTTP 400 and the exact ERROR envelope with null data. Independent before/after digests of AuthToken and CustomFieldData are equal, and the create audit rows are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-DB-FOCUSED",
+      "detail": "The exact creation case passed in the focused and regression runs with the shorter synthetic login.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-AUDIT-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "run_id": null,
+      "detail": "With logging enabled, a successful POST by the tested administrator independently reads back one new INFO create.authToken row from EventLog with the administrator ID and login and a null description. Previous create events are unchanged and the duplicate-scope rejection adds no event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-DB-FOCUSED",
+      "detail": "The exact creation case passed in the focused and regression runs with the shorter synthetic login.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-LONG-LOGIN-RUN",
+      "type": "local_test_execution",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-CREATEPERSISTSTOKENANDCUSTOMFIELDANDAUDITSONLYSUCCESSFULCREATION",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 867
+      },
+      "run_id": "RUN-AUTHTOKEN-SAVECREATE-DB-LONG-LOGIN",
+      "detail": "Token and related field readback passed, then the expected audit row was absent with the longer synthetic actor login.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-SAVECREATE-DB-LOGIN-WIDTH-AUDIT",
+      "type": "source_inspection",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "schemas/dbstructure.sql",
+        "line": 395
+      },
+      "run_id": null,
+      "detail": "The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -142954,32 +143128,12 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PERSISTENCE-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Read authoritative state independently after success; verify persistence and related state.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Compare independent state before and after server rejection, including unintended writes.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
       "id": "GAP-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB",
       "requirement_ids": [
         "REQ-ACT-POST-AUTHTOKEN-SAVECREATE-AUDIT-PHP-DB"
       ],
       "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
+      "description": "The persisted event passes for an actor login that fits EventLog.login. The first run saved the authorization and custom field for a longer actor login but found no create.authToken audit row. The schema allows 50 characters for User.login and 25 for EventLog.login. Complete audit coverage requires reviewed handling for the supported login lengths and a passing longer-login regression.",
       "blocking_ids": [],
       "security": true
     },
@@ -157547,6 +157701,69 @@
       "artifact": "tests/_output/items-notifications-rejection-bootstrap.xml",
       "artifact_sha256": "7b56a5dd724707588b82efdd8215bf6f27dc7eee4d93775d2e873c1192006959",
       "commit": "aa576cda1010741d143e934f79f588bd8bf25855"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-DB-LONG-LOGIN",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation|multiActionTokenCreationGeneratesIndependentSecretsAndRejectsDuplicateScope|expiryDefaultsCapsAdminNoExpiryAndScopeValidationInMariaDb' --log-junit tests/_output/auth-token-create-db-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The new case stopped at the persisted audit row count after token and custom-field assertions passed. The actor login exceeded the EventLog column width. The failed JUnit was copied from the original output path before rerunning with a shorter login. 3 tests and 97 assertions. Verified removal of the disposable MariaDB 10.3 container. PHP 8.3.12 ran through the Docker PHP wrapper.",
+      "artifact": "tests/_output/auth-token-create-db-long-login.xml",
+      "artifact_sha256": "3b6feeabd6eed52d37ceecff4326871ea6df0f752ad80c5b419f155af14df75e",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-DB-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation|multiActionTokenCreationGeneratesIndependentSecretsAndRejectsDuplicateScope|expiryDefaultsCapsAdminNoExpiryAndScopeValidationInMariaDb' --log-junit tests/_output/auth-token-create-db-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The new persistence, preservation and audit case passed with an actor login within the EventLog column width. The existing multi-action and expiry cases also passed. 3 tests and 108 assertions. Verified removal of the disposable MariaDB 10.3 container. PHP 8.3.12 ran through the Docker PHP wrapper.",
+      "artifact": "tests/_output/auth-token-create-db-focused.xml",
+      "artifact_sha256": "14f10dd13124f1b4a35dcf6119e0ae49f3a08fab764d1aed1634331671002a29",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/auth-token-create-db-regression.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 29,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both AuthToken test classes passed. PHPUnit reported one notice. 29 tests and 317 assertions. Verified removal of the disposable MariaDB 10.3 container. PHP 8.3.12 ran through the Docker PHP wrapper.",
+      "artifact": "tests/_output/auth-token-create-db-regression.xml",
+      "artifact_sha256": "cfeea1bbbd1d6743bdcd7f083de77b0a6c9c3616f4f71f41a5ae34b75f4147d0",
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-SAVECREATE-DB-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "PHP lint reported no syntax errors.",
+      "artifact": null,
+      "commit": "99eb751e580735fa2fe98f0a962879519d0a96c1"
     }
   ],
   "unmapped_routes": [

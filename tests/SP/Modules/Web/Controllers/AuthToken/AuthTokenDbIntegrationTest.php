@@ -863,6 +863,94 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertStringNotContainsString($expiredBearer, $searchHtml);
     }
 
+    #[Test]
+    public function createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $admin = $this->seedUser($pdo, 'synthetic_token_admin', true);
+        $recipient = $this->seedUser($pdo, 'synthetic_create_token_recipient', false);
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic token field', ?, 1, 0)"
+        );
+        $definition->execute([AclActionsInterface::AUTHTOKEN]);
+        $definitionId = (int)$pdo->lastInsertId();
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['create.authToken'],
+        ]));
+        $configFile = self::createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $overrides = [
+            Context::class => $this->buildSessionContext($admin),
+            MasterKeyStore::class => $this->buildMasterKeyStore(),
+            ConfigDataInterface::class => $config,
+            ConfigFileService::class => $configFile,
+        ];
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.authToken' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $eventsBefore = $readEvents();
+        $fields = [
+            'users' => $recipient->id,
+            'actions' => AclActionsInterface::ACCOUNT_SEARCH,
+            'pass' => '',
+            'customfield' => [$definitionId => 'Synthetic saved token field'],
+        ];
+
+        $before = time();
+        $created = $this->dispatch('post', 'authToken/saveCreate', [], $fields, $overrides);
+        $after = time();
+        self::assertSame(200, $created['code']);
+        $json = $this->assertJsonOk($created, 'Authorization added');
+        $bearer = $json['data']['token'] ?? null;
+        self::assertTrue(is_string($bearer) && preg_match('/^[0-9a-f]{64}$/', $bearer) === 1, 'Expected one generated bearer');
+
+        self::assertSame(1, (int)$pdo->query('SELECT COUNT(*) FROM AuthToken')->fetchColumn());
+        $readToken = $pdo->prepare('SELECT * FROM AuthToken WHERE userId = ? AND actionId = ?');
+        $readToken->execute([$recipient->id, AclActionsInterface::ACCOUNT_SEARCH]);
+        $stored = $readToken->fetch(PDO::FETCH_ASSOC);
+        self::assertIsArray($stored);
+        self::assertSame($recipient->id, (int)$stored['userId']);
+        self::assertSame(AclActionsInterface::ACCOUNT_SEARCH, (int)$stored['actionId']);
+        self::assertSame($admin->id, (int)$stored['createdBy']);
+        self::assertGreaterThanOrEqual($before, (int)$stored['startDate']);
+        self::assertLessThanOrEqual($after, (int)$stored['startDate']);
+        self::assertGreaterThan((int)$stored['startDate'], (int)$stored['expireDate']);
+        self::assertTrue(hash_equals($bearer, (string)$stored['token']), 'Stored bearer must match the generated bearer');
+        self::assertTrue($stored['vault'] === null && $stored['hash'] === null, 'Key-independent scope must omit vault data');
+
+        $readFields = $pdo->prepare('SELECT itemId, definitionId, data, `key` FROM CustomFieldData WHERE moduleId = ?');
+        $readFields->execute([AclActionsInterface::AUTHTOKEN]);
+        self::assertSame([[
+            'itemId' => (int)$stored['id'],
+            'definitionId' => $definitionId,
+            'data' => 'Synthetic saved token field',
+            'key' => null,
+        ]], $readFields->fetchAll(PDO::FETCH_ASSOC));
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertSame($eventsBefore, array_slice($eventsAfter, 0, count($eventsBefore)));
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('create.authToken', $event['action']);
+        self::assertSame($admin->id, (int)$event['userId']);
+        self::assertSame($admin->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue($event['description'] === null, 'Creation event has no description payload');
+
+        $storedState = $this->tokenStateDigest($pdo);
+        $fields['customfield'][$definitionId] = 'Synthetic rejected token field';
+        $duplicate = $this->dispatch('post', 'authToken/saveCreate', [], $fields, $overrides);
+        self::assertSame(400, $duplicate['code']);
+        self::assertTrue([
+            'status' => 'ERROR',
+            'description' => 'Authorization already exist',
+            'data' => null,
+        ] === $this->decodeJson($duplicate['body']), 'Duplicate scope must produce the expected error without a bearer');
+        self::assertTrue(hash_equals($storedState, $this->tokenStateDigest($pdo)), 'Rejected creation must preserve persisted tokens and custom fields');
+        self::assertTrue($eventsAfter === $readEvents(), 'Rejected creation must preserve the create audit events');
+    }
+
     private function seedUser(PDO $pdo, string $login, bool $isAdminApp): UserDto
     {
         $stmt = $pdo->prepare(
