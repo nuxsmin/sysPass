@@ -18474,7 +18474,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "GET notification/create takes no action parameters. An authorized request renders a new notification and its recipient options without a route-specific validation or business rejection. Form validation, including a missing target, runs on POST notification/saveCreate. Failures while fetching recipient options or rendering reach shared Web exception handling. To cover this GET requirement, define a route-specific non-authorization failure condition and its expected HTTP status and JSON envelope."
     },
     {
       "id": "SCN-ACT-GET-NOTIFICATION-CREATE-AUTHORIZATION",
@@ -36813,11 +36813,16 @@
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP-3",
+        "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-CONTROLLER",
+        "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-VIEW",
+        "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-SAVE-VALIDATION",
+        "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-BOOTSTRAP"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "1534d261d9a9a150885ce92f85dd241b459b0292"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CREATE-AUTHORIZATION-PHP-HTTP",
@@ -138753,6 +138758,70 @@
       "run_id": "RUN-NOTIFICATION-CREATE-GET-HTTP-SUCCESS",
       "detail": "The routed case passed with 97 assertions and also passed in the 19-test notification controller regression suite.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-CONTROLLER",
+      "type": "source_inspection",
+      "commit": "1534d261d9a9a150885ce92f85dd241b459b0292",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Notification/CreateController.php",
+        "line": 54
+      },
+      "run_id": null,
+      "detail": "CreateAction accepts no action parameters, checks create permission, sets the view up without an item ID, emits show.notification.create and returns JSON OK with HTML. Existing HTTP tests cover session and ACL denials and the authorized response. The intercepted browser rejection replays the ACL envelope.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-VIEW",
+      "type": "source_inspection",
+      "commit": "1534d261d9a9a150885ce92f85dd241b459b0292",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Notification/NotificationViewBase.php",
+        "line": 51
+      },
+      "run_id": null,
+      "detail": "Without a notification ID the view creates a new Notification; it does not fetch an existing notification. Recipient options come from UserService::getAll and are passed to the template with no empty-list rejection.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-SAVE-VALIDATION",
+      "type": "source_inspection",
+      "commit": "1534d261d9a9a150885ce92f85dd241b459b0292",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Notification/SaveCreateController.php",
+        "line": 57
+      },
+      "run_id": null,
+      "detail": "NotificationForm validates the component, type, description and target in the save action. The form-opening GET does not invoke that validation.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CREATE-GET-REJECTION-AUDIT-BOOTSTRAP",
+      "type": "source_inspection",
+      "commit": "1534d261d9a9a150885ce92f85dd241b459b0292",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "run_id": null,
+      "detail": "Failures during recipient lookup or rendering can reach the shared Web exception handlers. The 500 handling is a general failure path and supplies no route-specific validation or business rejection for the create GET.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -140272,7 +140341,7 @@
         "REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "description": "GET notification/create takes no action parameters. An authorized request renders a new notification and its recipient options without a route-specific validation or business rejection. Form validation, including a missing target, runs on POST notification/saveCreate. Failures while fetching recipient options or rendering reach shared Web exception handling. To cover this GET requirement, define a route-specific non-authorization failure condition and its expected HTTP status and JSON envelope.",
       "blocking_ids": [],
       "security": false
     },
