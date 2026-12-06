@@ -20844,7 +20844,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "GET items/notifications reads active notifications for the current user without accepting poll-specific input. Zero eligible notifications return OK with count zero and an empty array. Neither the controller nor its service defines a validation or business rejection. The prior cited session-expiry redirect covers authorization. Query and unexpected exceptions are handled by the shared Web bootstrap, which returns an internal server error. The shared exception test uses account/search and does not define a polling-specific rejection contract."
     },
     {
       "id": "SCN-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION",
@@ -41655,18 +41655,23 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "partial",
-      "execution_status": "passed",
-      "test_ids": [
-        "TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS"
-      ],
+      "assessment_status": "undefined",
+      "execution_status": "not_run",
+      "test_ids": [],
       "evidence_ids": [
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS",
-        "EV-AUDITED-TEST-USEROPERATIONSBOUNDARYTEST-PHP-ITEMSENDPOINTSLACKACLCHECKSONACTIVESESSIONANDREJECTEXPIREDSESSIONS-RUN"
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-ACTION",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-SERVICE",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-READ",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-SESSION-TEST",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-EMPTY-TEST",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP-TEST",
+        "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-POLL-BINDING"
       ],
       "gap_ids": [
         "GAP-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "aa576cda1010741d143e934f79f588bd8bf25855"
     },
     {
       "id": "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
@@ -61378,8 +61383,7 @@
         "REQ-ACT-GET-ITEMS-TAGS-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-ACCOUNTSUSER-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-ACCOUNTSUSER-REJECTION-PHP-HTTP",
-        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP"
       ]
     },
     {
@@ -113690,7 +113694,6 @@
         "REQ-ACT-GET-ITEMS-CLIENTS-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-CLIENTS-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-TAGS-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-TAGS-REJECTION-PHP-HTTP"
       ],
@@ -113715,7 +113718,6 @@
         "REQ-ACT-GET-ITEMS-CLIENTS-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-CLIENTS-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-NOTIFICATIONS-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-TAGS-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMS-TAGS-REJECTION-PHP-HTTP"
       ],
@@ -141283,6 +141285,134 @@
       "case_titles": [
         "activeSessionOnNoSessionActivityEndpointDoesNotExtendLastActivity"
       ]
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Items/NotificationsController.php",
+        "line": 60
+      },
+      "run_id": null,
+      "detail": "The action accepts no route-specific input and returns OK with badge messages, the active list, its count and hash. An empty list is successful.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-SERVICE",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "lib/SP/Domain/Notification/Services/Notification.php",
+        "line": 246
+      },
+      "run_id": null,
+      "detail": "The service selects the repository query based on the session user’s administrator role. There is no polling validation or business-error result.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-READ",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "lib/SP/Infrastructure/Notification/Repositories/Notification.php",
+        "line": 402
+      },
+      "run_id": null,
+      "detail": "The ordinary and administrator queries select eligible unread rows. No matching rows yield an empty result. Query failures propagate to the Web boundary.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 223
+      },
+      "run_id": null,
+      "detail": "The shared Web exception handler maps QueryException and unexpected errors to HTTP 500 and an Internal error action response. The polling action has no distinct response mapping for those failures.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-SESSION-TEST",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php",
+        "line": 609
+      },
+      "run_id": null,
+      "detail": "The cited request test asserts an expired-session redirect and no service read. This evidence remains credited to HTTP authorization.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-EMPTY-TEST",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Items/ItemsTest.php",
+        "line": 77
+      },
+      "run_id": null,
+      "detail": "The existing empty-poll test asserts the complete OK JSON envelope with zero count and an empty list. This evidence remains credited to HTTP success.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP-TEST",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Bootstrap/BootstrapTest.php",
+        "line": 357
+      },
+      "run_id": null,
+      "detail": "The existing Bootstrap case drives account/search with substituted exceptions and asserts shared response mapping and redaction. It does not exercise GET items/notifications.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-POLL-BINDING",
+      "type": "source_inspection",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2402
+      },
+      "run_id": null,
+      "detail": "The shell badge polls items/notifications via AJAX. Generic non-OK response handling exists, but the client binding defines no server-side validation or business trigger.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -144461,8 +144591,8 @@
       "requirement_ids": [
         "REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP"
       ],
-      "category": "extend_php_integration_assertions",
-      "description": "Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.",
+      "category": "resolve_undefined_contract",
+      "description": "GET items/notifications defines no non-authorization validation or business rejection. Before adding a route-specific test, specify the supported failure trigger and expected HTTP status and JSON envelope. The session-expiry evidence belongs to authorization, and empty eligible results return OK. Shared Bootstrap exception mapping is verified separately.",
       "blocking_ids": [],
       "security": false
     },
@@ -157264,6 +157394,22 @@
       "notes": "PHP lint reported no syntax errors.",
       "artifact": null,
       "commit": "34195af8e00fc899bfda3505aa96f9df22fd56b6"
+    },
+    {
+      "id": "RUN-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter exceptionEnvelopesRedactTracesAndMapClientVsInternalErrors --log-junit tests/_output/items-notifications-rejection-bootstrap.xml tests/SP/Modules/Web/Controllers/Bootstrap/BootstrapTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The shared Web Bootstrap exception mapping and redaction case passed with 75 assertions through the Docker PHP wrapper. It used stubbed service exceptions on account/search. The polling rejection requirement remains unexecuted.",
+      "artifact": "tests/_output/items-notifications-rejection-bootstrap.xml",
+      "artifact_sha256": "7b56a5dd724707588b82efdd8215bf6f27dc7eee4d93775d2e873c1192006959",
+      "commit": "aa576cda1010741d143e934f79f588bd8bf25855"
     }
   ],
   "unmapped_routes": [

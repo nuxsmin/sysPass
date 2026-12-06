@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 626 | 1194 | 52.4% | 626 | 227 | 2 | 232 | 107 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 624 | 1194 | 52.3% | 626 | 227 | 2 | 232 | 107 | 0 | 79 | 88 | 0 |
+| All requirements | 626 | 1194 | 52.4% | 626 | 226 | 2 | 232 | 108 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 624 | 1194 | 52.3% | 626 | 226 | 2 | 232 | 108 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -44,9 +44,9 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
-| module / shared | 22 | 83 | 26.5% | 22 | 33 | 0 | 15 | 13 | 0 | 15 | 15 | 0 |
+| module / shared | 22 | 83 | 26.5% | 22 | 32 | 0 | 15 | 14 | 0 | 15 | 15 | 0 |
 | module / shell | 12 | 79 | 15.2% | 12 | 21 | 2 | 16 | 28 | 0 | 0 | 8 | 0 |
-| priority / unassigned | 19 | 145 | 13.1% | 19 | 67 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
+| priority / unassigned | 19 | 145 | 13.1% | 19 | 66 | 0 | 35 | 25 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 488 | 687 | 71.0% | 488 | 64 | 2 | 100 | 33 | 0 | 0 | 54 | 0 |
 | priority / P2 | 64 | 221 | 29.0% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 0 |
@@ -56,7 +56,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 145 | 218 | 66.5% | 145 | 22 | 0 | 47 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 182 | 464 | 39.2% | 182 | 181 | 0 | 55 | 46 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 182 | 464 | 39.2% | 182 | 180 | 0 | 55 | 47 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -76,7 +76,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 46 | 70 | 65.7% | 46 | 14 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 46 | 70 | 65.7% | 46 | 8 | 0 | 16 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 51 | 72 | 70.8% | 51 | 2 | 0 | 19 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 135 | 329 | 41.0% | 135 | 37 | 0 | 62 | 95 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 135 | 329 | 41.0% | 135 | 36 | 0 | 62 | 96 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -94,7 +94,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 68 | 155 | 43.9% | 68 | 84 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 52 | 152 | 34.2% | 52 | 35 | 0 | 20 | 45 | 0 | 0 | 10 | 0 |
+| php_http / rejection | 52 | 152 | 34.2% | 52 | 34 | 0 | 20 | 46 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 89 | 178 | 50.0% | 89 | 14 | 2 | 66 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 83 | 177 | 46.9% | 83 | 2 | 0 | 42 | 50 | 0 | 31 | 10 | 0 |
 
@@ -109,7 +109,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 172 | 0 | 0 | 0 | 65 | 0 |
-| php_http | 370 | 0 | 0 | 0 | 118 | 0 |
+| php_http | 369 | 0 | 0 | 0 | 119 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -1525,6 +1525,7 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ITEMS-NOTIFICATIONS-GET-HTTP-REGRESSION | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/items-notifications-http-regression.xml tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Items/ItemsTest.php` | passed | 0 | {'passed': 16, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/items-notifications-http-regression.xml | The complete Notification DB integration and Items integration classes passed. 16 tests and 633 assertions. The Docker PHP 8.3.12 wrapper used disposable MariaDB 10.3. Removal of the disposable containers was verified. |
 | RUN-ITEMS-NOTIFICATIONS-GET-HTTP-DB-LINT | `.ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | PHP lint reported no syntax errors. |
 | RUN-ITEMS-NOTIFICATIONS-GET-HTTP-ITEMS-LINT | `.ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Items/ItemsTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | PHP lint reported no syntax errors. |
+| RUN-ITEMS-NOTIFICATIONS-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP | `.ai-cli/bin/ai-run --timeout 120 -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter exceptionEnvelopesRedactTracesAndMapClientVsInternalErrors --log-junit tests/_output/items-notifications-rejection-bootstrap.xml tests/SP/Modules/Web/Controllers/Bootstrap/BootstrapTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/_output/items-notifications-rejection-bootstrap.xml | The shared Web Bootstrap exception mapping and redaction case passed with 75 assertions through the Docker PHP wrapper. It used stubbed service exceptions on account/search. The polling rejection requirement remains unexecuted. |
 
 ## Blockers and limits
 

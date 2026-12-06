@@ -5635,18 +5635,18 @@ The reviewed action and tests do not establish the specific non-authorization fa
 - Blockers — —
 - Acceptance — The reviewed action and tests do not establish the specific non-authorization failure trigger and expected response for this broad rejection row. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ITEMS-NOTIFICATIONS-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Rejection for items/notifications
+### TASK-ACT-GET-ITEMS-NOTIFICATIONS-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for items/notifications
 
-Resolve the exact missing evidence described for this scenario.
+Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short.
+GET items/notifications defines no non-authorization validation or business rejection. Before adding a route-specific test, specify the supported failure trigger and expected HTTP status and JSON envelope. The session-expiry evidence belongs to authorization, and empty eligible results return OK. Shared Bootstrap exception mapping is verified separately.
 
-- Category and status — `extend_php_integration_assertions`, `open`
+- Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-NEW-NOTIFICATION-BADGE-B-ITEMS-NOTIFICATIONS
 - Traceability — REQ-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMS-NOTIFICATIONS-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Items/NotificationsController.php, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/User/UserOperationsBoundaryTest.php
+- Sources — app/modules/web/Controllers/Items/NotificationsController.php, public/js/app-triggers.js
 - Blockers — —
-- Acceptance — Explicit GET cases assert redirect and empty body after session expiry and use spies to rule out the corresponding read. The test also characterizes the listed routes for an active session. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — GET items/notifications defines no non-authorization validation or business rejection. Before adding a route-specific test, specify the supported failure trigger and expected HTTP status and JSON envelope. The session-expiry evidence belongs to authorization, and empty eligible results return OK. Shared Bootstrap exception mapping is verified separately. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-USER-VIEW-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for user/view
 
