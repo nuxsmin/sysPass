@@ -2766,19 +2766,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CUSTOMFIELD-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Rejection for customField/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed literal route calls, provider cases and asserted response helpers for customField/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT
-- Traceability — REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP, GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed literal route calls, provider cases and asserted response helpers for customField/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for eventlog/clear
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 527 | 1194 | 44.1% | 527 | 265 | 2 | 289 | 111 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 525 | 1194 | 44.0% | 527 | 265 | 2 | 289 | 111 | 0 | 79 | 88 | 0 |
+| All requirements | 528 | 1194 | 44.2% | 528 | 265 | 2 | 288 | 111 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 526 | 1194 | 44.1% | 528 | 265 | 2 | 288 | 111 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 309 | 681 | 45.4% | 309 | 132 | 0 | 206 | 34 | 0 | 37 | 61 | 0 |
+| module / administration | 310 | 681 | 45.5% | 310 | 132 | 0 | 205 | 34 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 411 | 687 | 59.8% | 411 | 93 | 2 | 144 | 37 | 0 | 0 | 54 | 0 |
+| priority / P1 | 412 | 687 | 60.0% | 412 | 93 | 2 | 143 | 37 | 0 | 0 | 54 | 0 |
 | priority / P2 | 44 | 221 | 19.9% | 44 | 60 | 0 | 69 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 200 | 423 | 47.3% | 200 | 20 | 2 | 144 | 57 | 0 | 62 | 31 | 0 |
@@ -56,7 +56,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 130 | 218 | 59.6% | 130 | 27 | 0 | 57 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 144 | 464 | 31.0% | 144 | 208 | 0 | 62 | 50 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 145 | 464 | 31.2% | 145 | 208 | 0 | 61 | 50 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -76,7 +76,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / persistence | 41 | 70 | 58.6% | 41 | 19 | 0 | 10 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / preservation | 41 | 70 | 58.6% | 41 | 8 | 0 | 21 | 0 | 0 | 0 | 6 | 0 |
 | scenario_type / read_back | 45 | 72 | 62.5% | 45 | 4 | 0 | 23 | 0 | 0 | 17 | 4 | 0 |
-| scenario_type / rejection | 106 | 329 | 32.2% | 106 | 40 | 0 | 84 | 99 | 0 | 31 | 30 | 0 |
+| scenario_type / rejection | 107 | 329 | 32.5% | 107 | 40 | 0 | 83 | 99 | 0 | 31 | 30 | 0 |
 | scenario_type / search_pagination | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_all | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / search_tags_any | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -94,7 +94,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 52 | 155 | 33.5% | 52 | 100 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
-| php_http / rejection | 43 | 152 | 28.3% | 43 | 37 | 0 | 23 | 49 | 0 | 0 | 10 | 0 |
+| php_http / rejection | 44 | 152 | 28.9% | 44 | 37 | 0 | 22 | 49 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 69 | 178 | 38.8% | 69 | 17 | 2 | 83 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 63 | 177 | 35.6% | 63 | 3 | 0 | 61 | 50 | 0 | 31 | 10 | 0 |
 
@@ -109,7 +109,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 162 | 0 | 0 | 0 | 75 | 0 |
-| php_http | 359 | 0 | 0 | 0 | 129 | 0 |
+| php_http | 360 | 0 | 0 | 0 | 128 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -225,7 +225,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE · Custom Fields tab menubar New Field control [data-onclick="appMgmt/show"][data-action-route="customField/create"] | ACT-GET-CUSTOMFIELD-CREATE | covered | partial | covered | covered | partial | P1 | GAP-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-GET-CUSTOMFIELD-EDIT | partial | missing / undefined | missing | missing | partial | P1 | GAP-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP GAP-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP GAP-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-REJECTION-BROWSER-WIRING |
 | UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE · #frmCustomFields[data-onsubmit="appMgmt/save"][data-action-route="customField/saveCreate"] via its Save button in the admin New Field dialog | ACT-POST-CUSTOMFIELD-SAVECREATE | covered | covered | covered | covered | covered | P1 |  |
-| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CUSTOMFIELD-SAVEEDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE |
+| UI-ADM-ITEMS-SAVE | administration | UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT · `#data-table-tblClients [data-onclick="appMgmt/show"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields` | ACT-POST-CUSTOMFIELD-SAVEEDIT | partial | partial | missing | missing | partial | P1 | GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-SUCCESS-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-READ-BACK-BROWSER-WRITE |
 | UI-ADM-ITEMS-DELETE | administration | UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-CLIENT-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-DELETE | administration | UI-ADM-ITEMS-DELETE-B-CLIENT-DELETE-SELECTION · grid `[data-onclick="appMgmt/delete"]` [selection context] | ACT-GET-CLIENT-DELETE | covered | covered | covered | covered | covered | P1 |  |
 | UI-ADM-ITEMS-DELETE | administration | UI-ADM-ITEMS-DELETE-B-CATEGORY-DELETE-ROW · grid `[data-onclick="appMgmt/delete"]` [row context] | ACT-GET-CATEGORY-DELETE | covered | covered | covered | covered | covered | P1 |  |

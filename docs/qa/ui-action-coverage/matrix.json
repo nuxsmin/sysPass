@@ -17301,9 +17301,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVEEDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized POST customField/saveEdit/{id} with a blank name and otherwise valid fields returns HTTP 200 and JSON with status ERROR, description Field name not set, and data null.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "CustomFieldDefForm raises a blank-name validation exception before the update use case runs. SaveEditController catches it and returns ActionResponse::error, which the Web bootstrap serializes as JSON."
     },
     {
       "id": "SCN-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION",
@@ -34462,18 +34462,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP-2",
         "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP-3",
-        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP-4"
+        "EV-AUDIT-REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP-4",
+        "EV-CUSTOMFIELD-SAVEEDIT-DB-PRESERVATION-REVIEWED",
+        "EV-CUSTOMFIELD-SAVEEDIT-DB-PRESERVATION-REVIEWED-RUN",
+        "EV-CUSTOMFIELD-SAVEEDIT-HTTP-REJECTION-REVIEWED"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "aba27caae6bcc67b9353c74818897029da4f2193"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
@@ -57811,7 +57815,8 @@
         "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-SUCCESS-PHP-HTTP",
         "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB",
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUDIT-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUDIT-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP"
       ]
     },
     {
@@ -135205,7 +135210,8 @@
       "commit": "aba27caae6bcc67b9353c74818897029da4f2193",
       "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
       "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
@@ -135221,7 +135227,8 @@
       "commit": "aba27caae6bcc67b9353c74818897029da4f2193",
       "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
       "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB"
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP"
       ],
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
@@ -135306,6 +135313,22 @@
       "case_titles": [
         "customFieldSameModuleEditUpdatesDefinitionAndPreservesStoredValues"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVEEDIT-HTTP-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "e410a513756ad2e03764b16ebd052af7b5986a29",
+      "test_id": "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 854
+      },
+      "detail": "The committed DB-backed case dispatches an authorized POST customField/saveEdit/2 with Accept application/json through the Web bootstrap. It asserts HTTP 200 and the complete blank-name error envelope. The corrected request succeeds using the same fixture and session. The rendered Edit Field form posts to the same route family through appMgmt/save. The prior focused MariaDB run exercised these response assertions.",
+      "assertion_status": "reviewed"
     }
   ],
   "gaps": [
@@ -136666,16 +136689,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "add_php_integration_test",
-      "description": "Reviewed literal route calls, provider cases and asserted response helpers for customField/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
       "blocking_ids": [],
       "security": false
     },
