@@ -24202,9 +24202,9 @@
       "binding_id": "UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE",
       "backend_action_id": "ACT-POST-AUTHTOKEN-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`",
+      "expected_outcome": "A live duplicate scope POST returns HTTP 400 JSON ERROR. The rendered error toast shows the server description, the original form and draft remain open, and separate authorized reads show the original authorization unchanged.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The real repository rejects duplicate recipient/action scope and Web Bootstrap returns the HTTP 400 envelope. The frmTokens appMgmt/save binding opts into the shared escaped error-description path for authToken/saveCreate."
     },
     {
       "id": "SCN-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK",
@@ -47978,17 +47978,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING-3",
+        "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-REJECTION",
+        "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-REJECTION-RED",
+        "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-REJECTION-GREEN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -66358,14 +66362,15 @@
       },
       "case": "New Authorization Save creates an API token and reads back the authorization",
       "layer": "browser_write",
-      "assertions": "The earlier AuthToken delete spec calls saveCreate directly for fixture setup. The new case opens New Authorization from the rendered API Authorizations tab, checks the HTTP 200 create GET and actual frmTokens appMgmt/save binding, selects a synthetic recipient and key-independent Account Search, and clicks the rendered Save button. It observes exactly one POST to /index.php?r=authToken/saveCreate with the selected user and action, empty password, CSRF header, isAjax and session key. The live HTTP 200 OK response produces the matching success toast, closes the form, opens the one-time token dialog with the returned value and refreshes the same tab index. The assertion keeps the bearer out of recorded values and the harness masks the display in failure screenshots. An independent authorized authToken/search for the synthetic recipient finds zero matching rows before the rendered submit and exactly one after, checking both recipient login and action from the returned HTML. The refreshed grid contains the same row ID. A separate authorized authToken/view for that ID returns HTTP 200 OK and the exact submitted recipient and action. The view shows a masked token, and neither response contains the generated bearer. The exact synthetic row is then removed via an authorized cleanup request.",
+      "assertions": "The earlier AuthToken delete spec calls saveCreate directly for fixture setup. The new case opens New Authorization from the rendered API Authorizations tab, checks the HTTP 200 create GET and actual frmTokens appMgmt/save binding, selects a synthetic recipient and key-independent Account Search, and clicks the rendered Save button. It observes exactly one POST to /index.php?r=authToken/saveCreate with the selected user and action, empty password, CSRF header, isAjax and session key. The live HTTP 200 OK response produces the matching success toast, closes the form, opens the one-time token dialog with the returned value and refreshes the same tab index. The assertion keeps the bearer out of recorded values and the harness masks the display in failure screenshots. An independent authorized authToken/search for the synthetic recipient finds zero matching rows before the rendered submit and exactly one after, checking both recipient login and action from the returned HTML. The refreshed grid contains the same row ID. A separate authorized authToken/view for that ID returns HTTP 200 OK and the exact submitted recipient and action. The view shows a masked token, and neither response contains the generated bearer. The exact synthetic row is then removed via an authorized cleanup request. After verified creation, the test reopens the rendered New Authorization dialog and submits the same synthetic recipient and action with a changed no-expiry draft. It checks the live HTTP 400 ERROR envelope with Authorization already exist and null data. The browser displays the exact server description in an error toast, retains the same form instance, selections and checkbox, and leaves Save enabled. There is no success toast, generated-token dialog or active-tab refresh. Independent authorized search still returns only the original row ID and a fresh masked view confirms the original recipient, action and expiration. The synthetic row is removed with a CSRF-authenticated cleanup request.",
       "mocking": "Real browser and server requests on a disposable seeded instance with a synthetic recipient, key-independent scope and no password.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "WRITE, reporting-only",
       "requirement_ids": [
         "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -142283,6 +142288,62 @@
       "case_titles": [
         "New Authorization Save creates an API token and reads back the authorization"
       ]
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 149
+      },
+      "run_id": null,
+      "detail": "After verified creation, the test reopens the rendered New Authorization dialog and submits the same synthetic recipient and action with a changed no-expiry draft. It checks the live HTTP 400 ERROR envelope with Authorization already exist and null data. The browser displays the exact server description in an error toast, retains the same form instance, selections and checkbox, and leaves Save enabled. There is no success toast, generated-token dialog or active-tab refresh. Independent authorized search still returns only the original row ID and a fresh masked view confirms the original recipient, action and expiration. The synthetic row is removed with a CSRF-authenticated cleanup request.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-REJECTION-RED",
+      "type": "local_test_execution",
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 149
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-DUPLICATE-RED",
+      "detail": "The live duplicate reached HTTP 400 and the exact error payload. The expected error toast assertion failed on the generic feedback with raw JSON.",
+      "assertion_status": null,
+      "case_execution_status": "failed",
+      "case_titles": [
+        "New Authorization Save creates an API token and reads back the authorization"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-CREATE-BROWSER-REJECTION-GREEN",
+      "type": "local_test_execution",
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 149
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-DUPLICATE-GREEN",
+      "detail": "The creation and live duplicate assertions passed in Chromium on the first attempt, as did the nine AuthToken delete regressions.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Authorization Save creates an API token and reads back the authorization"
+      ]
     }
   ],
   "gaps": [
@@ -146913,16 +146974,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for authToken/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for authToken/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -158602,6 +158653,89 @@
       "notes": "All 16 focused harness checks passed, including failure screenshot masking and the reporting-only WRITE tier selection.",
       "artifact": null,
       "commit": "48688a57f3e9004bca17aa22ad2c0c65a3a22b5c"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-DUPLICATE-RED",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The duplicate POST returned the exact HTTP 400 error, but the default toast included the generic error, Bad Request and the raw JSON. The browser case failed on the exact toast assertion before the frontend fix. The checkout was /tmp/syspass-auth-duplicate.g7BgBL/repo. The selection was reporting-only on disposable synthetic data. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lWM2Ql-20261206T220755Z/run-summary.json",
+      "artifact_sha256": "c06d86994e6f20339e0798fa6caf6a0f674ba53cb3a636e1077b37c559c09e4d",
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2",
+      "external_run_id": "sp-ui-smoke.lWM2Ql-20261206T220755Z",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.lWM2Ql-20261206T220755Z/junit.xml",
+      "case_artifact_sha256": "4a68c556aac9df57e2bcca74bd7ed2938da5b4918a7933db7c480b7e40d2ac62"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-DUPLICATE-GREEN",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts,authTokenDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The same browser case passed with escaped server feedback, a preserved draft and unchanged independent readback. The existing create success assertions and all nine AuthToken delete cases passed on their first attempts. The checkout was /tmp/syspass-auth-duplicate.G5Ky9j/repo. The selection was reporting-only on disposable synthetic data. All 358 harness checks passed. Verified cleanup of the checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.l0VGo7-20261206T220954Z/run-summary.json",
+      "artifact_sha256": "ccd4558a913e0f9d17132635d4ebc4564b66b4aef782ef6e1163f69273c2af9d",
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2",
+      "external_run_id": "sp-ui-smoke.l0VGo7-20261206T220954Z",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.l0VGo7-20261206T220954Z/junit.xml",
+      "case_artifact_sha256": "699a0d191e5f0cff2c01dbbfb6d8bb9a9fd1ff89480f13e8cdab37f22987ebe1"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-DUPLICATE-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The extended Browser WRITE test passed TypeScript checking.",
+      "artifact": null,
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-DUPLICATE-ASSET",
+      "command": ".ai-cli/bin/ai-run -- node node_modules/terser/bin/terser public/js/app-actions.js --compress --mangle --source-map \"filename='public/js/app-actions.min.js.map',url='app-actions.min.js.map'\" --output public/js/app-actions.min.js",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "Terser rebuilt the tracked app-actions asset using the shared build flags. Review found only the requested route condition in the minified diff.",
+      "artifact": null,
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-CREATE-DUPLICATE-JS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- npm run test:js",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "test files"
+      },
+      "notes": "All eight JavaScript test files passed, including the route's HTTP 400 description option assertion.",
+      "artifact": null,
+      "commit": "c55bb39b15a61b61ad78dd0528c5fcdc0e508cb2"
     }
   ],
   "unmapped_routes": [

@@ -583,6 +583,7 @@ test("appMgmt.save does not close the form or open a token modal on error status
     const $form = makeForm({"action-route": "authToken/saveCreate"});
 
     context.actions.appMgmt.save($form);
+    assert.equal(context.record.calls[0].opts.errorDescriptionStatus, 400);
     context.record.calls[0].callback({
         status: 1,
         description: "Validation error",

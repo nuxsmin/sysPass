@@ -1968,7 +1968,7 @@ sysPass.Actions = function (log) {
             const opts = sysPassApp.requests.getRequestOpts();
             opts.url = ajaxUrl.entrypoint + "?r=" + route;
             opts.method = $obj.data("action-method") || "post";
-            if ($obj.data("action-route") === "accountManager/saveBulkEdit") {
+            if (route === "accountManager/saveBulkEdit" || route === "authToken/saveCreate") {
                 opts.errorDescriptionStatus = 400;
             }
             opts.data = $obj.serialize();

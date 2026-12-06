@@ -30,21 +30,25 @@ test('New Authorization Save creates an API token and reads back the authorizati
     const tabIndex = await panel.getAttribute('data-tab-index');
     await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
-    const [opened] = await Promise.all([
-      page.waitForResponse((response) =>
-        response.request().method() === 'GET' && parseActionRoute(response.url()) === 'authToken/create',
-      ),
-      panel.locator('[data-onclick="appMgmt/show"][data-action-route="authToken/create"]').click(),
-    ]);
-    expect(opened.status()).toBe(200);
     const form = page.locator('#box-popup #frmTokens');
-    await expect(form).toHaveAttribute('method', 'post');
-    await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
-    await expect(form).toHaveAttribute('data-action-route', saveRoute);
-    for (const [select, value] of [['selUsers', recipient], ['selActions', action]]) {
-      await form.locator(`#${select} + .selectize-control input`).click();
-      await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${value}"]`).click();
-    }
+    const save = page.locator('button[form="frmTokens"]');
+    const openForm = async () => {
+      const [opened] = await Promise.all([
+        page.waitForResponse((response) =>
+          response.request().method() === 'GET' && parseActionRoute(response.url()) === 'authToken/create',
+        ),
+        panel.locator('[data-onclick="appMgmt/show"][data-action-route="authToken/create"]').click(),
+      ]);
+      expect(opened.status()).toBe(200);
+      await expect(form).toHaveAttribute('method', 'post');
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', saveRoute);
+      for (const [select, value] of [['selUsers', recipient], ['selActions', action]]) {
+        await form.locator(`#${select} + .selectize-control input`).click();
+        await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${value}"]`).click();
+      }
+    };
+    await openForm();
     const actionLabel = (await form.locator('#selActions option:checked').textContent())?.trim() ?? '';
     expect(actionLabel.length).toBeGreaterThan(0);
 
@@ -78,7 +82,7 @@ test('New Authorization Save creates an API token and reads back the authorizati
         && parseActionRoute(response.url()) === 'accessManager/index'
         && new URL(response.url()).searchParams.get('tabIndex') === tabIndex,
       ),
-      page.locator('button[form="frmTokens"]').click(),
+      save.click(),
     ]);
     expect(new URL(saved.url()).pathname).toBe('/index.php');
     expect(saved.request().headers()['content-type']).toContain('application/x-www-form-urlencoded');
@@ -117,33 +121,89 @@ test('New Authorization Save creates an API token and reads back the authorizati
     expect(id).toMatch(/^[1-9]\d*$/);
     await expect(grid.locator(`tr[data-item-id="${id}"]`)).toHaveCount(1);
 
-    const view = await page.request.get('/index.php', {
-      params: { r: `authToken/view/${id}`, sk, isAjax: '1' },
-    });
-    expect(view.status()).toBe(200);
-    const body = await view.json() as { status: string; data?: { html?: string } };
-    expect(body.status).toBe('OK');
-    const html = body.data?.html ?? '';
-    expect(html.includes(bearer), 'View response exposes the bearer').toBe(false);
-    const stored = await page.evaluate((html) => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      return {
-        recipient: doc.querySelector<HTMLSelectElement>('#selUsers')?.value,
-        action: doc.querySelector<HTMLSelectElement>('#selActions')?.value,
-        masked: Array.from(doc.querySelectorAll('#frmTokens td.valField')).some(
-          (field) => field.lastChild?.textContent?.trim() === '***',
-        ),
-      };
-    }, html);
-    expect(stored).toEqual({ recipient, action, masked: true });
+    const readAuthorization = async () => {
+      const view = await page.request.get('/index.php', {
+        params: { r: `authToken/view/${id}`, sk, isAjax: '1' },
+      });
+      expect(view.status()).toBe(200);
+      const body = await view.json() as { status: string; data?: { html?: string } };
+      expect(body.status).toBe('OK');
+      const html = body.data?.html ?? '';
+      expect(html.includes(bearer), 'View response exposes the bearer').toBe(false);
+      return page.evaluate((html) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const fields = Array.from(doc.querySelectorAll('#frmTokens td.valField'));
+        return {
+          recipient: doc.querySelector<HTMLSelectElement>('#selUsers')?.value,
+          action: doc.querySelector<HTMLSelectElement>('#selActions')?.value,
+          masked: fields.some((field) => field.lastChild?.textContent?.trim() === '***'),
+          expiration: fields.at(-1)?.lastChild?.textContent?.trim(),
+        };
+      }, html);
+    };
+    const stored = await readAuthorization();
+    expect(stored).toMatchObject({ recipient, action, masked: true });
+    expect(stored.expiration).toMatch(/^\d{4}-\d{2}-\d{2}/);
 
-    // Remove this fixture before the WRITE suite reuses the same action scope.
-    const cleanup = await page.request.get('/index.php', {
-      headers: { 'X-CSRF': csrf },
-      params: { r: `authToken/delete/${id}`, sk, isAjax: '1' },
-    });
-    expect(cleanup.status()).toBe(200);
-    expect((await cleanup.json()).status).toBe('OK');
+    try {
+      await test.step('Live duplicate-scope rejection preserves the draft and the original authorization', async () => {
+        await openForm();
+        await form.locator('label[for="no_expiry"]').click();
+        await expect(form.locator('[name="no_expiry"]')).toBeChecked();
+        await form.evaluate((element) => element.setAttribute('data-test-draft', 'duplicate'));
+        await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+
+        let duplicateRefreshes = 0;
+        const countRefresh = (request: PlaywrightRequest) => {
+          if (request.method() === 'GET' && parseActionRoute(request.url()) === 'accessManager/index') {
+            duplicateRefreshes++;
+          }
+        };
+        page.on('request', countRefresh);
+        try {
+          const submittedAt = Date.now();
+          const [rejected] = await Promise.all([
+            page.waitForResponse((response) => isSave(response.request())),
+            save.click(),
+          ]);
+          const duplicate = new URLSearchParams(rejected.request().postData() ?? '');
+          expect(duplicate.getAll('users')).toEqual([recipient]);
+          expect(duplicate.getAll('actions')).toEqual([action]);
+          expect(duplicate.getAll('no_expiry')).toEqual(['on']);
+          expect(rejected.status()).toBe(400);
+          const error = await rejected.json() as { status: string; description: string; data: unknown };
+          expect(error.status).toBe('ERROR');
+          expect(error.description).toBe('Authorization already exist');
+          expect(error.data === null).toBe(true);
+
+          await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+          await tracker.waitForQuiet(submittedAt);
+          await expect(form).toBeVisible();
+          await expect(form).toHaveAttribute('data-test-draft', 'duplicate');
+          await expect(form.locator('[name="users"]')).toHaveValue(recipient);
+          await expect(form.locator('[name="actions"]')).toHaveValue(action);
+          await expect(form.locator('[name="no_expiry"]')).toBeChecked();
+          await expect(save).toBeEnabled();
+          await expect(dialog.locator('.dialog-token-text')).toHaveCount(0);
+          await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+          expect(saves).toBe(2);
+          expect(duplicateRefreshes).toBe(0);
+
+          expect(await searchAuthorization(bearer)).toEqual([id]);
+          expect(await readAuthorization()).toEqual(stored);
+        } finally {
+          page.off('request', countRefresh);
+        }
+      });
+    } finally {
+      // Remove this fixture before the WRITE suite reuses the same action scope.
+      const cleanup = await page.request.get('/index.php', {
+        headers: { 'X-CSRF': csrf },
+        params: { r: `authToken/delete/${id}`, sk, isAjax: '1' },
+      });
+      expect(cleanup.status()).toBe(200);
+      expect((await cleanup.json()).status).toBe('OK');
+    }
   } finally {
     page.off('request', countSave);
     tracker.dispose();

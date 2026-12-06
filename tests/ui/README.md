@@ -102,8 +102,10 @@ the seeded tiers and retains evidence under `summaries/tier-write/`.
 The New Authorization spec submits the rendered Save button for a synthetic
 user and checks the success toast, one-time API token dialog and active-tab
 refresh. Separate authorized search and view requests verify the saved
-recipient and action and confirm that the view masks the token. Failure
-screenshots mask the token dialog. Set
+recipient and action and confirm that the view masks the token. A live duplicate
+submission shows the server's error, keeps the draft open, and leaves the
+original authorization unchanged in separate reads. Failure screenshots mask
+the token dialog. Set
 `SP_UI_SPECS=authTokenCreate.write.spec.ts` to run this spec alone.
 
 The Category spec checks the rendered New Category and Edit Category Save
