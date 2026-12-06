@@ -1582,19 +1582,6 @@ Reviewed WIRING/WRITE and other committed browser specs for customField/edit in 
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for customField/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for customField/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for customField/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/EditController.php, app/modules/web/Controllers/CustomField/SaveEditController.php, app/modules/web/themes/material-blue/views/itemshow/custom_field.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for customField/saveEdit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-SAVE-B-TAG-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for tag/create
 
 Resolve the exact missing evidence described for this scenario.

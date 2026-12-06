@@ -155,9 +155,10 @@ test('New Field Save creates a custom field definition and reads it back', async
         };
       }, readback.data.html);
     };
-    expect(await readDefinition()).toEqual({
+    const originalDefinition = {
       route: editRoute, name, help, module: moduleId, type: typeId, required: true, encrypted: true,
-    });
+    };
+    expect(await readDefinition()).toEqual(originalDefinition);
     expect(saves).toBe(2);
     expect(refreshes).toBe(1);
 
@@ -171,34 +172,69 @@ test('New Field Save creates a custom field definition and reads it back', async
       await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
       await expect(form).toHaveAttribute('data-action-route', editRoute);
       await expect(nameInput).toHaveValue(name);
-      await nameInput.fill(editedName);
       await form.locator('[name="help"]').fill(editedHelp);
       await expect(form.locator('[name="required"]')).toBeChecked();
       await expect(form.locator('[name="encrypted"]')).toBeChecked();
       await form.locator('label[for="required"]').click();
       await form.locator('label[for="encrypted"]').click();
 
+      const assertEditRequest = (request: PlaywrightRequest, submittedName: string) => {
+        const url = new URL(request.url());
+        expect(url.pathname).toBe('/index.php');
+        expect(url.searchParams.getAll('r')).toEqual([editRoute]);
+        expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
+        expect(Boolean(request.headers()['x-csrf'])).toBe(true);
+        const payload = new URLSearchParams(request.postData() ?? '');
+        for (const [key, value] of Object.entries({
+          name: submittedName, help: editedHelp, module: moduleId, type: typeId, isAjax: '1',
+        })) {
+          expect(payload.getAll(key)).toEqual([value]);
+        }
+        expect(Boolean(payload.get('sk'))).toBe(true);
+        expect(payload.has('required')).toBe(false);
+        expect(payload.has('encrypted')).toBe(false);
+      };
+
+      await test.step('Server rejection preserves the Edit Field form and stored definition', async () => {
+        await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+        const blankName = '   ';
+        await nameInput.fill(blankName);
+        const rejectedAt = Date.now();
+        const [rejected] = await Promise.all([
+          page.waitForResponse(response => isEdit(response.request())),
+          save.click(),
+        ]);
+        assertEditRequest(rejected.request(), blankName);
+        expect(rejected.status()).toBe(200);
+        const error = await rejected.json();
+        expect(error).toEqual({ status: 'ERROR', description: 'Field name not set', data: null });
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+        await tracker.waitForQuiet(rejectedAt);
+        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+        await expect(form).toBeVisible();
+        await expect(form).toHaveAttribute('data-action-route', editRoute);
+        await expect(nameInput).toHaveValue(blankName);
+        await expect(form.locator('[name="help"]')).toHaveValue(editedHelp);
+        await expect(form.locator('[name="module"]')).toHaveValue(moduleId);
+        await expect(form.locator('[name="type"]')).toHaveValue(typeId);
+        await expect(form.locator('[name="required"]')).toBeChecked({ checked: false });
+        await expect(form.locator('[name="encrypted"]')).toBeChecked({ checked: false });
+        await expect(save).toBeEnabled();
+        await expect(existingRow.locator('td.cell-data').first()).toHaveText(name);
+        expect(edits).toBe(1);
+        expect(saves).toBe(2);
+        expect(refreshes).toBe(1);
+        expect(await readDefinition()).toEqual(originalDefinition);
+      });
+
+      await nameInput.fill(editedName);
       const submittedAt = Date.now();
       const [updated, reloaded] = await Promise.all([
         page.waitForResponse(response => isEdit(response.request())),
         page.waitForResponse(response => isRefresh(response.request())),
         save.click(),
       ]);
-      const request = updated.request();
-      const url = new URL(request.url());
-      expect(url.pathname).toBe('/index.php');
-      expect(url.searchParams.getAll('r')).toEqual([editRoute]);
-      expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
-      expect(Boolean(request.headers()['x-csrf'])).toBe(true);
-      const payload = new URLSearchParams(request.postData() ?? '');
-      for (const [key, value] of Object.entries({
-        name: editedName, help: editedHelp, module: moduleId, type: typeId, isAjax: '1',
-      })) {
-        expect(payload.getAll(key)).toEqual([value]);
-      }
-      expect(Boolean(payload.get('sk'))).toBe(true);
-      expect(payload.has('required')).toBe(false);
-      expect(payload.has('encrypted')).toBe(false);
+      assertEditRequest(updated.request(), editedName);
       expect(updated.status()).toBe(200);
       const savedEdit = await updated.json();
       expect(savedEdit).toEqual({ status: 'OK', description: 'Field updated', data: null });
@@ -210,7 +246,7 @@ test('New Field Save creates a custom field definition and reads it back', async
       await expect(existingRow.locator('td.cell-data').first()).toHaveText(editedName);
       await expect(row).toHaveCount(0);
       await tracker.waitForQuiet(submittedAt);
-      expect(edits).toBe(1);
+      expect(edits).toBe(2);
       expect(saves).toBe(2);
       expect(refreshes).toBe(2);
 
