@@ -86,6 +86,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $incompleteUser = $this->seedUser($pdo, 'notif_gate_incomplete', 5, $emptyProfile);
         $token = 'v2.' . bin2hex(random_bytes(32));
         $ajaxHeaders = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $indexHeaders = ['HTTP_ACCEPT' => 'text/html', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
         $createParams = [
             'notification_type' => 'Test',
             'notification_component' => 'Accounts',
@@ -133,6 +134,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             }
 
             foreach ([
+                ['get', 'notification/index', []],
                 ['get', 'notification/create', []],
                 ['get', 'notification/edit/' . $seedId, []],
                 ['get', 'notification/search', []],
@@ -158,6 +160,20 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                     "$label $route"
                 );
             }
+
+            $indexResponse = $this->dispatchSessionState(
+                'get',
+                'notification/index',
+                $loggedIn,
+                $authCompleted,
+                $actor,
+                $actorProfile,
+                server: $indexHeaders + ['HTTP_X_CSRF' => $token],
+                sessionCsrf: $token
+            );
+            self::assertSame(200, $indexResponse['code'], $label);
+            self::assertSame('text/html; charset=utf-8', $indexResponse['contentType'], $label);
+            self::assertSame('<script>sysPassApp.actions.main.logout();</script>', $indexResponse['body'], $label);
 
             // SimpleControllerBase::checks() redirects on HTML GET and emits JSON status 10 for JSON Accept
             $pollHtmlRes = $this->dispatchSessionState(
@@ -188,15 +204,15 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         }
 
         foreach ([
-            'missing token' => $ajaxHeaders,
-            'invalid token' => $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'],
-        ] as $label => $headers) {
+            'missing token' => [],
+            'invalid token' => ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'],
+        ] as $label => $tokenHeaders) {
             $denied = $this->dispatchAsUser(
                 'get',
                 'notification/search',
                 $victim,
                 $emptyProfile,
-                server: $headers,
+                server: $ajaxHeaders + $tokenHeaders,
                 sessionCsrf: $token
             );
             self::assertSame(500, $denied['code'], $label);
@@ -206,6 +222,17 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 $this->decodeJson($denied['body']),
                 $label
             );
+
+            $indexDenied = $this->dispatchAsUser(
+                'get',
+                'notification/index',
+                $victim,
+                $emptyProfile,
+                server: $indexHeaders + $tokenHeaders,
+                sessionCsrf: $token
+            );
+            self::assertSame(500, $indexDenied['code'], $label);
+            self::assertSame('Invalid request token', $indexDenied['body'], $label);
         }
 
         // Verify victim notification was neither marked read nor modified/deleted
@@ -419,6 +446,58 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         self::assertSame($owner->login, $event['login']);
         self::assertSame('INFO', $event['level']);
         self::assertSame("Notification read\nNotification: $targetId", $event['description']);
+    }
+
+    #[Test]
+    public function notificationIndexReturnsHtmlGridForCompletedSessions(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        self::truncateTable('Notification');
+
+        $profile = new ProfileData();
+        $owner = $this->seedUser($pdo, 'notif_index_owner', 5, $profile);
+        $admin = $this->seedUser($pdo, 'notif_index_admin', 1, $profile, true);
+        $ownerId = $this->seedNotification($pdo, 'Info', 'Index', 'Owner notice', $owner->id, 0, 0, 0);
+        $adminId = $this->seedNotification($pdo, 'Info', 'Index', 'Admin notice', $admin->id, 0, 0, 0);
+        $sharedId = $this->seedNotification($pdo, 'Info', 'Index', 'Shared notice', null, 1, 0, 0);
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $headers = [
+            'HTTP_ACCEPT' => 'text/html',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            'HTTP_X_CSRF' => $token,
+        ];
+
+        foreach ([
+            [$owner, [$ownerId => 'Owner notice', $sharedId => 'Shared notice']],
+            [$admin, [$adminId => 'Admin notice', $sharedId => 'Shared notice']],
+        ] as [$actor, $expected]) {
+            $result = $this->dispatchAsUser(
+                'get',
+                'notification/index',
+                $actor,
+                $profile,
+                server: $headers,
+                sessionCsrf: $token
+            );
+            self::assertSame(200, $result['code']);
+            self::assertNull($result['contentType']);
+            $document = new DOMDocument();
+            self::assertTrue($document->loadHTML($result['body'], LIBXML_NOERROR | LIBXML_NOWARNING));
+            $xpath = new DOMXPath($document);
+            self::assertSame(1, $xpath->query(
+                "//form[@id='frmSearchNotification'][@data-onsubmit='notification/search']"
+                . "[@data-action-route='notification/search'][@data-target='#data-table-tblNotifications']"
+            )->length);
+            $tableBody = "//*[@id='data-table-tblNotifications']//tbody[@id='data-rows-tblNotifications']";
+            self::assertSame(1, $xpath->query($tableBody)->length);
+            $rows = $xpath->query($tableBody . '/tr[@data-item-id]');
+            self::assertSame(count($expected), $rows->length);
+            foreach ($expected as $id => $description) {
+                $row = $xpath->query($tableBody . "/tr[@data-item-id='$id']")->item(0);
+                self::assertNotNull($row);
+                self::assertStringContainsString($description, $row->textContent);
+            }
+        }
     }
 
     #[Test]

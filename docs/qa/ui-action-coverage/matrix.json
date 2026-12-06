@@ -14472,7 +14472,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-INDEX",
       "category": "success",
-      "expected_outcome": "PLAIN_TEXT",
+      "expected_outcome": "Authorized HTML AJAX GET notification/index returns HTTP 200 and raw HTML with no explicit Content-Type header at the in-process Web response boundary. The fragment contains one frmSearchNotification bound to notification/search and one Notifications table body. With completed sessions and valid tokens, the ordinary user and administrator each see their own synthetic notification and the shared sticky notification. The exact row count and IDs exclude the other actor’s ordinary notification.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -14492,9 +14492,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-INDEX",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Plain GET notification/index returns an empty body to anonymous and incomplete sessions. With a matching token, the JSON AJAX request returns HTTP 200 and application/json; charset=utf-8 with exactly status 10, Session not started or timed out, and empty data and messages arrays. The HTML AJAX request with a matching token returns HTTP 200, text/html; charset=utf-8 and exactly the logout script. An authenticated HTML AJAX request with a missing or invalid token returns HTTP 500 with exactly the plain Invalid request token body. With completed sessions and valid tokens, the ordinary user and administrator each see their own synthetic notification and the shared sticky notification. The exact row count and IDs exclude the other actor’s ordinary notification.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "Session and AJAX token checks are verified for GET notification/index. The route admits ordinary completed sessions and administrators. Recipient scoping remains partial because IndexController uses the same notification search use case as notification/search. A reviewed recipient policy change and denied-result test for admin-only sticky notifications are still needed."
     },
     {
       "id": "SCN-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS",
@@ -28261,18 +28261,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONTEST-PHP-INDEX"
+        "TEST-NOTIFICATIONTEST-PHP-INDEX",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONINDEXRETURNSHTMLGRIDFORCOMPLETEDSESSIONS"
       ],
       "evidence_ids": [
         "EV-TEST-NOTIFICATIONTEST-PHP-INDEX",
-        "EV-TEST-NOTIFICATIONTEST-PHP-INDEX-CURRENT"
+        "EV-TEST-NOTIFICATIONTEST-PHP-INDEX-CURRENT",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-GRID-ASSERTIONS",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-GRID-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "75d859c60b02ca7570248042551b9620c644ad8d"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP",
@@ -28301,15 +28303,24 @@
       "assessment_status": "partial",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES"
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONINDEXRETURNSHTMLGRIDFORCOMPLETEDSESSIONS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
-        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES-RUN",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-SESSION-TOKEN-ASSERTIONS",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-SESSION-TOKEN-RUN",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-GRID-ASSERTIONS",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-GRID-RUN",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-ACL-AUDIT",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-RECIPIENTS-AUDIT",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-BINDINGS-AUDIT"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "75d859c60b02ca7570248042551b9620c644ad8d"
     },
     {
       "id": "REQ-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP",
@@ -60373,7 +60384,7 @@
       },
       "case": "anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes",
       "layer": "php_http",
-      "assertions": "The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Anonymous and incomplete JSON requests with a matching CSRF header return HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases still require an empty response. Anonymous and incomplete sessions making an AJAX GET notification/create with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions making an AJAX GET notification/edit/{id} with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions get an empty body on the plain GET notification/search request. The AJAX GET with a valid token returns HTTP 200, application/json; charset=utf-8, and exactly the session error envelope with status 10, Session not started or timed out, and empty data and messages arrays. A signed-in user making the AJAX GET notification/search with a missing or invalid token receives HTTP 500, application/json; charset=utf-8, and exactly the ERROR envelope with Invalid request token and null data.",
+      "assertions": "The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Anonymous and incomplete JSON requests with a matching CSRF header return HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases still require an empty response. Anonymous and incomplete sessions making an AJAX GET notification/create with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions making an AJAX GET notification/edit/{id} with JSON Accept receive HTTP 200 and the complete session-timeout envelope with status 10, description Session not started or timed out, empty data and empty messages. The existing plain-request cases also assert session rejection on the exact route. Anonymous and incomplete sessions get an empty body on the plain GET notification/search request. The AJAX GET with a valid token returns HTTP 200, application/json; charset=utf-8, and exactly the session error envelope with status 10, Session not started or timed out, and empty data and messages arrays. A signed-in user making the AJAX GET notification/search with a missing or invalid token receives HTTP 500, application/json; charset=utf-8, and exactly the ERROR envelope with Invalid request token and null data. Plain GET notification/index returns an empty body to anonymous and incomplete sessions. With a matching token, the JSON AJAX request returns HTTP 200 and application/json; charset=utf-8 with exactly status 10, Session not started or timed out, and empty data and messages arrays. The HTML AJAX request with a matching token returns HTTP 200, text/html; charset=utf-8 and exactly the logout script. An authenticated HTML AJAX request with a missing or invalid token returns HTTP 500 with exactly the plain Invalid request token body.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": false,
@@ -66112,6 +66123,24 @@
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONINDEXRETURNSHTMLGRIDFORCOMPLETEDSESSIONS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 452
+      },
+      "case": "notificationIndexReturnsHtmlGridForCompletedSessions",
+      "layer": "php_http",
+      "assertions": "Authorized HTML AJAX GET notification/index returns HTTP 200 and raw HTML with no explicit Content-Type header at the in-process Web response boundary. The fragment contains one frmSearchNotification bound to notification/search and one Notifications table body. With completed sessions and valid tokens, the ordinary user and administrator each see their own synthetic notification and the shared sticky notification. The exact row count and IDs exclude the other actor’s ordinary notification.",
+      "mocking": "Synthetic completed sessions and configuration stubs. Real Web routing, ACL, CSRF, MariaDB and HTML rendering.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
       ]
     }
   ],
@@ -140573,6 +140602,128 @@
       "run_id": null,
       "detail": "The notification/search submit binding and the appMgmt/nav pager converge on grid.search. For an application ERROR envelope, grid.search renders the description in the target grid. The rendered search form is outside that target and remains available.",
       "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-SESSION-TOKEN-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "run_id": null,
+      "detail": "Plain GET notification/index returns an empty body to anonymous and incomplete sessions. With a matching token, the JSON AJAX request returns HTTP 200 and application/json; charset=utf-8 with exactly status 10, Session not started or timed out, and empty data and messages arrays. The HTML AJAX request with a matching token returns HTTP 200, text/html; charset=utf-8 and exactly the logout script. An authenticated HTML AJAX request with a missing or invalid token returns HTTP 500 with exactly the plain Invalid request token body.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-SESSION-TOKEN-RUN",
+      "type": "local_test_execution",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREREJECTEDACROSSNOTIFICATIONANDPOLLINGROUTES",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 68
+      },
+      "run_id": "RUN-NOTIFICATION-INDEX-GET-HTTP-FOCUSED",
+      "detail": "The exact anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes case passed in the focused disposable MariaDB run and the Notification controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes"
+      ]
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-GRID-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONINDEXRETURNSHTMLGRIDFORCOMPLETEDSESSIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 452
+      },
+      "run_id": null,
+      "detail": "Authorized HTML AJAX GET notification/index returns HTTP 200 and raw HTML with no explicit Content-Type header at the in-process Web response boundary. The fragment contains one frmSearchNotification bound to notification/search and one Notifications table body. With completed sessions and valid tokens, the ordinary user and administrator each see their own synthetic notification and the shared sticky notification. The exact row count and IDs exclude the other actor’s ordinary notification.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-GRID-RUN",
+      "type": "local_test_execution",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONINDEXRETURNSHTMLGRIDFORCOMPLETEDSESSIONS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 452
+      },
+      "run_id": "RUN-NOTIFICATION-INDEX-GET-HTTP-FOCUSED",
+      "detail": "The exact notificationIndexReturnsHtmlGridForCompletedSessions case passed in the focused disposable MariaDB run and the Notification controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notificationIndexReturnsHtmlGridForCompletedSessions"
+      ]
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-ACL-AUDIT",
+      "type": "source_inspection",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "lib/SP/Core/Acl/Acl.php",
+        "line": 284
+      },
+      "run_id": null,
+      "detail": "The notification action ACL permits a valid authenticated profile, including an ordinary user.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-RECIPIENTS-AUDIT",
+      "type": "source_inspection",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Notification/IndexController.php",
+        "line": 79
+      },
+      "run_id": null,
+      "detail": "Session and AJAX token checks are verified for GET notification/index. The route admits ordinary completed sessions and administrators. Recipient scoping remains partial because IndexController uses the same notification search use case as notification/search. A reviewed recipient policy change and denied-result test for admin-only sticky notifications are still needed.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-BINDINGS-AUDIT",
+      "type": "source_inspection",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
+        "line": 78
+      },
+      "run_id": null,
+      "detail": "The header button and drawer link declare the same notification/index route. This HTTP evidence applies to that shared backend action.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -140757,16 +140908,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
@@ -140782,7 +140923,7 @@
         "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
       ],
       "category": "extend_php_integration_assertions",
-      "description": "The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Extend the remaining requirement only where the cited assertions fall short.",
+      "description": "Session and AJAX token checks are verified for GET notification/index. The route admits ordinary completed sessions and administrators. Recipient scoping remains partial because IndexController uses the same notification search use case as notification/search. A reviewed recipient policy change and denied-result test for admin-only sticky notifications are still needed.",
       "blocking_ids": [],
       "security": true
     },
@@ -156396,6 +156537,53 @@
       "notes": "TypeScript passed with both Notifications rejection steps.",
       "artifact": null,
       "commit": "73efd7047b71e0da616fccab6941d483e2582615"
+    },
+    {
+      "id": "RUN-NOTIFICATION-INDEX-GET-HTTP-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter 'anonymousAndIncompleteSessionsAreRejectedAcrossNotificationAndPollingRoutes|notificationIndexReturnsHtmlGridForCompletedSessions' --log-junit tests/_output/notification-index-http-focused.xml tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The focused session/token and HTML-grid response cases passed. 2 tests and 117 assertions. Used a fresh schema in disposable mariadb:10.3 at 127.0.0.1:3306 and the Docker PHP 8.3.12 wrapper with PHP_DOCKER_NETWORK=host. Verified removal of the test container.",
+      "artifact": "tests/_output/notification-index-http-focused.xml",
+      "artifact_sha256": "f7f36257fb59c864a365bbc1fcf849213bcf15f1777fcedf87973c30fe97e0db",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d"
+    },
+    {
+      "id": "RUN-NOTIFICATION-INDEX-GET-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/notification-index-http-regression.xml tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both Notification controller test classes passed, including the stub-backed index test and the existing search and polling characterization. 21 tests and 646 assertions. Used a fresh schema in disposable mariadb:10.3 at 127.0.0.1:3306 and the Docker PHP 8.3.12 wrapper with PHP_DOCKER_NETWORK=host. Verified removal of the test container.",
+      "artifact": "tests/_output/notification-index-http-regression.xml",
+      "artifact_sha256": "e2d2c774c332918404b22a9203d8c2294fc1a413cca69206e21473aba6a5225e",
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d"
+    },
+    {
+      "id": "RUN-NOTIFICATION-INDEX-GET-HTTP-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "PHP lint reported no syntax errors.",
+      "artifact": null,
+      "commit": "75d859c60b02ca7570248042551b9620c644ad8d"
     }
   ],
   "unmapped_routes": [

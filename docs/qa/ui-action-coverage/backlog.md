@@ -2466,18 +2466,18 @@ Assert the response contract and action-specific observable result. The metadata
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for notification/index
+### TASK-ACT-GET-NOTIFICATION-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for notification/index
 
 Resolve the exact missing evidence described for this scenario.
 
-Assert the response contract and action-specific observable result. The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Extend the remaining requirement only where the cited assertions fall short.
+Session and AJAX token checks are verified for GET notification/index. The route admits ordinary completed sessions and administrators. Recipient scoping remains partial because IndexController uses the same notification search use case as notification/search. A reviewed recipient policy change and denied-result test for admin-only sticky notifications are still needed.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-NAV-NOTIFICATIONS-B-DRAWER, UI-NAV-NOTIFICATIONS-B-HEADER
-- Traceability — REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
+- Traceability — REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. The inline request table includes exact GET notification/index and asserts an empty rejected response in both anonymous and incomplete session contexts. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Session and AJAX token checks are verified for GET notification/index. The route admits ordinary completed sessions and administrators. Recipient scoping remains partial because IndexController uses the same notification search use case as notification/search. A reviewed recipient policy change and denied-result test for admin-only sticky notifications are still needed. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-SECURITYMANAGER-INDEX-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for securityManager/index
 
