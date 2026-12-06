@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 610 | 1194 | 51.1% | 610 | 233 | 2 | 241 | 108 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 608 | 1194 | 50.9% | 610 | 233 | 2 | 241 | 108 | 0 | 79 | 88 | 0 |
+| All requirements | 610 | 1194 | 51.1% | 610 | 234 | 2 | 240 | 108 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 608 | 1194 | 50.9% | 610 | 234 | 2 | 240 | 108 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 392 | 681 | 57.6% | 392 | 100 | 0 | 158 | 31 | 0 | 37 | 61 | 0 |
+| module / administration | 392 | 681 | 57.6% | 392 | 101 | 0 | 157 | 31 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -48,7 +48,7 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / shell | 9 | 79 | 11.4% | 9 | 23 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| priority / P1 | 482 | 687 | 70.2% | 482 | 65 | 2 | 104 | 34 | 0 | 0 | 54 | 0 |
+| priority / P1 | 482 | 687 | 70.2% | 482 | 66 | 2 | 103 | 34 | 0 | 0 | 54 | 0 |
 | priority / P2 | 56 | 221 | 25.3% | 56 | 56 | 0 | 61 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 232 | 423 | 54.8% | 232 | 17 | 2 | 115 | 57 | 0 | 62 | 31 | 0 |
@@ -56,12 +56,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 144 | 218 | 66.1% | 144 | 23 | 0 | 47 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 176 | 464 | 37.9% | 176 | 185 | 0 | 56 | 47 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 176 | 464 | 37.9% | 176 | 186 | 0 | 55 | 47 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 44 | 69 | 63.8% | 44 | 0 | 0 | 21 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 60 | 155 | 38.7% | 60 | 62 | 0 | 33 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 60 | 155 | 38.7% | 60 | 63 | 0 | 32 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -109,7 +109,7 @@ A case result establishes execution of the mapped test. Structural status record
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
 | php_db | 172 | 0 | 0 | 0 | 65 | 0 |
-| php_http | 368 | 0 | 0 | 0 | 120 | 0 |
+| php_http | 369 | 0 | 0 | 0 | 119 | 0 |
 | php_unit | 1 | 0 | 0 | 0 | 0 | 0 |
 
 | Discovery/traceability metric | Numerator | Denominator | Denominator definition |
@@ -1030,7 +1030,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-GET-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:607](../../../tests/ui/specs/notificationSave.write.spec.ts#L607) | WRITE | Clicking the rendered New Notification control dispatches one GET notification/create. The scoped Playwright route returns the controller's HTTP 200 JSON ERROR envelope for denied create permission. The browser displays the response description in an error toast, leaves the dialog closed, keeps the index URL and grid contents unchanged, and leaves New Notification enabled. No success toast, save request or index refresh occurs. |
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-GET-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:657](../../../tests/ui/specs/notificationSave.write.spec.ts#L657) | WRITE | The test creates a synthetic notification, renders its Edit control, deletes the row through a separate authenticated request and verifies its absence in an independent search result. Clicking the still-rendered control sends one GET notification/edit/{id} for that same ID. The live server returns HTTP 500 and the exact ERROR envelope with Notification not found and null data. The error toast contains the server message. The dialog stays closed and the index URL and stale row remain present. No success toast, save request or index refresh follows. |
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-LIVE-REJECTION | [tests/ui/specs/notificationSave.write.spec.ts:724](../../../tests/ui/specs/notificationSave.write.spec.ts#L724) | WRITE | The browser opens Edit for a synthetic notification, changes its type, component and description, and clears the recipient through the rendered control. Clicking Save sends one live POST to notification/saveEdit/{id} with the edited fields and empty recipient. HTTP 200 returns the exact ERROR envelope with A target  is needed and null data. The error message appears in the toast. The dialog remains open with the draft and empty recipient preserved, Save stays enabled, and there is no success toast or list or badge refresh. A separate authenticated notification/view/{id} request returns the original component and description and omits the draft values. |
-| TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS | [tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php:292](../../../tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php#L292) | PHPUnit modules integration | For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification. With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved. |
+| TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS | [tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php:292](../../../tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php#L292) | PHPUnit modules integration | For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification. With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved. For the exact AJAX GET notification/check/{id}, anonymous and incomplete sessions receive HTTP 200 with JSON status 10, Session not started or timed out, and empty data and messages arrays. A signed-in owner with a missing or invalid token receives HTTP 500 and the exact ERROR envelope with Invalid request token and null data. All these responses have the JSON content type, and all notification rows and matching audit entries are unchanged. The owner with a valid token succeeds. |
 
 ## Execution
 
@@ -1481,6 +1481,9 @@ A case result establishes execution of the mapped test. Structural status record
 | sp-ui-smoke.zAQbUw-20261206T153024Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 9, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.zAQbUw-20261206T153024Z/run-summary.json | The reporting-only WRITE subset ran in /tmp/syspass-notification-edit-rejection.x8XY3W/repo at the recorded commit with the edited spec and installed dependencies. All nine Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
 | RUN-NOTIFICATION-CHECK-GET-DB | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The focused routed case passed with 26 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. |
 | RUN-NOTIFICATION-CHECK-GET-DB-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php tests/SP/Domain/Notification/UseCases/NotificationUseCasesTest.php` | passed | 0 | {'passed': 37, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The related notification controller, repository and use-case checks completed with 37 tests, 650 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable MariaDB 10.3 container. |
+| RUN-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-MISSING-PROFILE-FIXTURE | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | failed | 1 | {'passed': 0, 'failed': 1, 'skipped': 0, 'unit': 'cases'} | — | The first focused run stopped after 13 assertions. A synthetic fully authenticated session without a profile returned HTTP 500 during controller setup instead of reaching the expected ACL denial. The case was removed from the fixture. The regression command did not run in that attempt. Verified disposable container removal. |
+| RUN-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | The focused routed case passed with 42 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. |
+| RUN-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification` | passed | 0 | {'passed': 20, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | All 20 notification controller tests passed with 576 assertions. Verified removal of the final disposable MariaDB container. |
 
 ## Blockers and limits
 

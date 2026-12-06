@@ -259,18 +259,18 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for notification/check
+### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for notification/check
 
 Resolve the exact missing evidence described for this scenario.
 
-No adequate applicable authorization assertion was identified for the exact GET route notification/check. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
+Assert the response contract and action-specific observable result. The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override.
 
-- Category and status — `add_php_integration_test`, `open`
+- Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js
+- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
 - Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route notification/check. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Assert the response contract and action-specific observable result. The AJAX session and CSRF rejection assertions pass. Resource-level authorization remains open. UC-NOTIF-CHECK identifies cross-user denial and authorized override as target behavior. CheckController uses the general NOTIFICATION_CHECK grant, and CheckNotificationUseCase receives only the notification ID. Complete coverage requires a reviewed implementation of the resource access rules and HTTP assertions for denied targets and authorized override. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/edit
 
@@ -1881,19 +1881,6 @@ GET itemPreset/create accepts an optional type. The view selects a type-specific
 - Sources — app/modules/web/Controllers/ItemPreset/CreateController.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — GET itemPreset/create accepts an optional type. The view selects a type-specific template only for the four supported types. A missing or unsupported type skips that selection, and the authorized controller still follows its JSON OK form-rendering path. The invalid-type validation belongs to POST itemPreset/saveCreate. Establish whether the GET should render a generic form or reject these inputs, with an explicit status and response envelope if rejection is intended. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for notification/check
-
-Resolve the exact missing evidence described for this scenario.
-
-Assert the response contract and action-specific observable result.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
-- Blockers — —
-- Acceptance — Assert the response contract and action-specific observable result. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/check
 

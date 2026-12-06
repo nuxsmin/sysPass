@@ -310,22 +310,36 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $before = $readRows();
         $auditBefore = $readAudit();
 
-        $anonymous = $this->dispatchSessionState(
-            'get',
-            $route,
-            false,
-            false,
-            null,
-            null,
-            configOverrides: $config,
-            server: $validHeaders,
-            sessionCsrf: $token
-        );
-        self::assertSame(10, $this->decodeJson($anonymous['body'])['status']);
-        self::assertSame($before, $readRows());
-        self::assertSame($auditBefore, $readAudit());
+        $sessionError = [
+            'status' => 10,
+            'description' => 'Session not started or timed out',
+            'data' => [],
+            'messages' => [],
+        ];
+        foreach ([
+            'anonymous' => [false, null, null],
+            'incomplete session' => [true, $owner, $profile],
+        ] as $label => [$loggedIn, $actor, $actorProfile]) {
+            $denied = $this->dispatchSessionState(
+                'get',
+                $route,
+                $loggedIn,
+                false,
+                $actor,
+                $actorProfile,
+                configOverrides: $config,
+                server: $validHeaders,
+                sessionCsrf: $token
+            );
+            self::assertSame(200, $denied['code'], $label);
+            self::assertSame('application/json; charset=utf-8', $denied['contentType'], $label);
+            self::assertSame($sessionError, $this->decodeJson($denied['body']), $label);
+            self::assertSame($before, $readRows(), $label);
+            self::assertSame($auditBefore, $readAudit(), $label);
+        }
 
         foreach ([
+            'missing token' => [$route, $ajaxHeaders, 500, 'Invalid request token'],
             'invalid token' => [
                 $route, $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'], 500, 'Invalid request token',
             ],
@@ -341,6 +355,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 sessionCsrf: $token
             );
             self::assertSame($code, $rejected['code'], $label);
+            self::assertSame('application/json; charset=utf-8', $rejected['contentType'], $label);
             self::assertSame(
                 ['status' => 'ERROR', 'description' => $description, 'data' => null],
                 $this->decodeJson($rejected['body']),
