@@ -2,70 +2,155 @@
 @import "search-shared";
 
 #content {
-  #data-search {
-    .account-info img,
-    .account-actions img {
-      width: 24px;
-      height: 24px;
-      margin: 0 0.5em;
+  --sp-search-cols: minmax(100px, 0.95fr) minmax(140px, 1.75fr) minmax(116px, 0.85fr) minmax(102px, 0.85fr) minmax(108px, 1.05fr) minmax(240px, 1.85fr);
+
+  .data-header-minimal ul {
+    display: grid;
+    grid-template-columns: var(--sp-search-cols);
+    column-gap: var(--sp-space-3);
+    align-items: center;
+    padding: var(--sp-space-2) var(--sp-space-3);
+    box-sizing: border-box;
+
+    > li {
+      min-width: 0;
+      padding: 0;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
+    > li.search-filter-spacer {
+      flex: none;
+      width: 100%;
+    }
+  }
+
+  #data-search {
     .account-label {
+      display: grid;
+      grid-template-columns: var(--sp-search-cols);
+      column-gap: var(--sp-space-3);
+      align-items: center;
       width: 100%;
       min-height: 0;
-      margin: 0 auto 0.5em;
+      margin: 0;
+      padding: 10px var(--sp-space-3);
+      box-sizing: border-box;
+      background-color: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--sp-border);
+      border-radius: 0;
 
-      .label-row-up,
-      .label-row-down,
+      &:hover,
+      &:focus-within {
+        background-color: var(--sp-surface);
+      }
+
+      .label-left,
+      .label-row-up {
+        display: contents;
+      }
+
       .label-field {
+        min-width: 0;
         min-height: 0;
       }
 
-      .label-right,
-      .label-right > div {
-        width: 18em;
+      .label-right {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px 8px;
+        width: 100%;
+      }
+
+      .account-info,
+      .account-actions {
+        width: auto;
+        min-height: 0;
+      }
+
+      .account-info {
+        justify-content: flex-end;
       }
 
       .field-name {
         display: none;
       }
     }
-
-    .account-info {
-      min-height: 0;
-    }
   }
 }
 
 @media screen and (max-width: 1000px) {
   #content {
+    .data-header-minimal ul {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 4px 14px;
+      padding: var(--sp-space-2);
+
+      > li {
+        min-width: auto;
+      }
+
+      > li.search-filter-spacer {
+        display: none;
+      }
+    }
+
     #data-search {
       .account-label {
-        flex-wrap: wrap;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--sp-space-2);
+        padding: var(--sp-space-3) var(--sp-space-2);
 
-        .label-row-up,
-        .label-row-down {
+        .label-left {
+          display: flex;
           flex-wrap: wrap;
           height: auto;
         }
 
+        .label-row-up {
+          display: flex;
+          flex-wrap: wrap;
+          gap: var(--sp-space-2) var(--sp-space-3);
+          height: auto;
+        }
+
         .label-field {
+          flex: 1 1 160px;
+
           .field-name {
             display: block;
             text-align: left;
             border-bottom: 1px solid var(--sp-border);
-            color: var(--sp-muted);
+            margin-bottom: 2px;
           }
         }
 
-        .label-left,
-        .label-right {
-          height: auto;
+        .field-account {
+          flex: 1 1 220px;
         }
 
-        .label-right,
-        .label-right > div {
+        .label-right {
           width: 100%;
+          justify-content: space-between;
+          padding-top: var(--sp-space-1);
+          border-top: 1px solid color-mix(in srgb, var(--sp-border) 60%, transparent);
+        }
+
+        .account-info {
+          justify-content: flex-start;
+        }
+
+        .account-actions {
+          margin-left: auto;
         }
       }
     }

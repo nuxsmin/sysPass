@@ -1,6 +1,6 @@
 #content #data-search {
-  text-align: center;
-  padding: 0.5em 0;
+  text-align: left;
+  padding: 0;
   width: 100%;
   margin: 0 auto;
 }
@@ -10,129 +10,355 @@
   height: auto;
   text-align: left;
   color: var(--sp-text);
-  background-color: var(--sp-surface);
+  background-color: var(--sp-background);
   border: 1px solid var(--sp-border);
   border-radius: var(--sp-radius-md);
-  padding: 0 0.5em;
+  padding: var(--sp-space-3);
+  transition: background-color var(--sp-motion-quick) ease;
 }
 #content #data-search .account-label .label-row-up,
 #content #data-search .account-label .label-row-down {
   display: flex;
   height: auto;
   width: 100%;
-  padding: 0.5em 0;
+  padding: 0;
 }
 #content #data-search .account-label .label-left {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   width: 100%;
+  min-width: 0;
   height: auto;
 }
 #content #data-search .account-label .label-right {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
   height: auto;
 }
 #content #data-search .account-label .label-field {
   width: 100%;
+  min-width: 0;
   height: auto;
-  padding: 0 0.3em;
+  padding: 0;
 }
 #content #data-search .account-label .field-text {
-  word-wrap: break-word;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--sp-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 #content #data-search .account-label .field-text a {
   color: var(--sp-accent);
+  text-decoration: none;
 }
-#content #data-search .account-label .field-customer {
-  flex-grow: 2;
+#content #data-search .account-label .field-text a:hover, #content #data-search .account-label .field-text a:focus-visible {
+  text-decoration: underline;
+}
+#content #data-search .account-label .field-account {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+#content #data-search .account-label .sp-account-name-wrap {
+  width: 100%;
+  min-width: 0;
+}
+#content #data-search .account-label .sp-account-title {
+  display: inline-block;
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--sp-text);
+  overflow-wrap: anywhere;
+}
+#content #data-search .account-label a.sp-account-title,
+#content #data-search .account-label button.sp-account-title {
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  color: var(--sp-text);
+  cursor: pointer;
+}
+#content #data-search .account-label a.sp-account-title:hover, #content #data-search .account-label a.sp-account-title:focus-visible,
+#content #data-search .account-label button.sp-account-title:hover,
+#content #data-search .account-label button.sp-account-title:focus-visible {
+  color: var(--sp-accent);
+  text-decoration: underline;
+}
+#content #data-search .account-label a.sp-account-title:focus-visible,
+#content #data-search .account-label button.sp-account-title:focus-visible {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+#content #data-search .account-label .sp-client-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+#content #data-search .account-label .sp-client-link:hover .sp-client-name, #content #data-search .account-label .sp-client-link:focus-visible .sp-client-name {
+  color: var(--sp-accent);
+  text-decoration: underline;
+}
+#content #data-search .account-label .sp-client-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-space-2);
+  max-width: 100%;
+  min-width: 0;
+}
+#content #data-search .account-label .sp-client-identity .mdl-chip__contact {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  margin-right: 0;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+}
+#content #data-search .account-label .sp-client-name {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--sp-text);
+  overflow-wrap: anywhere;
 }
 #content #data-search .account-label .field-name {
-  padding: 0.3em 0.2em;
+  padding: 0 0 2px 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--sp-muted);
 }
 #content #data-search .account-label .field-name-hidden {
   display: none;
 }
 #content #data-search .account-label .header .field-name {
-  color: white;
-  font-weight: bold;
-}
-#content #data-search .account-label .no-link,
-#content #data-search .account-label .no-link a {
-  color: white;
-  font-weight: bold;
+  color: var(--sp-on-accent);
+  font-weight: 600;
 }
 #content #data-search .account-info {
-  padding: 0.5em 0 0.5em 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 0;
   text-align: left;
-  opacity: 0.85;
+  color: var(--sp-muted);
+  font-size: 12px;
 }
-#content #data-search .account-info:hover {
-  opacity: 1;
+#content #data-search .account-info .sp-prop-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--sp-muted);
+  white-space: nowrap;
+}
+#content #data-search .account-info .sp-prop-item .material-icons {
+  font-size: 15px;
+  color: var(--sp-muted);
+}
+#content #data-search .account-info .sp-prop-item--info {
+  color: var(--sp-info);
+}
+#content #data-search .account-info .sp-prop-item--info .material-icons {
+  color: var(--sp-info);
+}
+#content #data-search .account-info .sp-prop-icon,
+#content #data-search .account-info .sp-prop-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--sp-muted);
+  text-decoration: none;
+}
+#content #data-search .account-info .sp-prop-icon .material-icons,
+#content #data-search .account-info .sp-prop-link .material-icons {
+  font-size: 17px;
+}
+#content #data-search .account-info .sp-prop-link {
+  padding: 4px;
+  border-radius: var(--sp-radius-sm);
+}
+#content #data-search .account-info .sp-prop-link:hover, #content #data-search .account-info .sp-prop-link:focus-visible {
+  color: var(--sp-accent);
+  background-color: var(--sp-surface-alt);
+}
+#content #data-search .account-info .sp-prop-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sp-text);
+}
+#content #data-search .account-info .sp-fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sp-radius-sm);
+  background: transparent;
+  color: var(--sp-muted);
+  cursor: pointer;
+  transition: background-color var(--sp-motion-quick) ease, color var(--sp-motion-quick) ease;
+}
+#content #data-search .account-info .sp-fav-btn .material-icons {
+  font-size: 18px;
+}
+#content #data-search .account-info .sp-fav-btn:hover, #content #data-search .account-info .sp-fav-btn:focus-visible {
+  background-color: var(--sp-surface-alt);
+  color: var(--sp-accent);
 }
 #content #data-search .account-actions {
-  align-self: baseline;
-  padding: 0.5em 0;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 0;
   text-align: right;
-  border-top: 1px solid var(--sp-border);
+  border-top: 0;
 }
-#content #data-search .account-spacer {
-  float: left;
-  clear: left;
-  height: 2em;
-  width: 20%;
+#content #data-search .account-actions .sp-row-action-btn,
+#content #data-search .account-actions .mdl-button--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sp-radius-sm);
+  background: transparent;
+  color: var(--sp-muted);
+  cursor: pointer;
+  transition: background-color var(--sp-motion-quick) ease, color var(--sp-motion-quick) ease;
+}
+#content #data-search .account-actions .sp-row-action-btn .material-icons,
+#content #data-search .account-actions .mdl-button--icon .material-icons {
+  font-size: 19px;
+}
+#content #data-search .account-actions .sp-row-action-btn:hover, #content #data-search .account-actions .sp-row-action-btn:focus-visible,
+#content #data-search .account-actions .mdl-button--icon:hover,
+#content #data-search .account-actions .mdl-button--icon:focus-visible {
+  background-color: var(--sp-surface-alt);
+  color: var(--sp-accent);
 }
 #content #data-search .tags-box {
-  display: inline-block;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
 }
-#content #data-search .tags-box span.tag {
+#content #data-search .tags-box .tag,
+#content #data-search .tags-box .sp-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--sp-border);
+  border-radius: 4px;
+  background: var(--sp-surface);
+  color: var(--sp-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.45;
   cursor: pointer;
-  opacity: 0.85;
+  transition: background-color var(--sp-motion-quick) ease, border-color var(--sp-motion-quick) ease, color var(--sp-motion-quick) ease;
 }
-#content #data-search .tags-box span.tag:hover {
-  opacity: 1;
+#content #data-search .tags-box .tag:hover, #content #data-search .tags-box .tag:focus-visible,
+#content #data-search .tags-box .sp-tag-chip:hover,
+#content #data-search .tags-box .sp-tag-chip:focus-visible {
+  background: var(--sp-surface-alt);
+  border-color: var(--sp-accent);
+  color: var(--sp-accent);
 }
 
-#content #data-search {
+#content .data-header-minimal ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
+  gap: 4px 16px;
+  padding: var(--sp-space-2);
+}
+#content .data-header-minimal ul > li {
+  min-width: auto;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#content .data-header-minimal ul > li.search-filter-spacer {
+  display: none;
+}
+#content #data-search {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--sp-space-3);
+  padding-top: var(--sp-space-2);
 }
 #content #data-search .account-label {
-  flex-wrap: wrap;
-  width: 25em;
-  min-height: 8em;
-  margin: 0.5em 0.5em;
-}
-#content #data-search .account-label .label-row-up,
-#content #data-search .account-label .label-row-down {
-  flex-wrap: wrap;
-  min-height: 3em;
-}
-#content #data-search .account-label .label-row-down {
-  height: 3em;
-}
-#content #data-search .account-label .label-right,
-#content #data-search .account-label .label-right > div {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-space-2);
   width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: var(--sp-space-3);
+  box-sizing: border-box;
+  background-color: var(--sp-background);
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-md);
 }
-#content #data-search .account-label .label-field {
-  min-height: 3em;
+#content #data-search .account-label:hover, #content #data-search .account-label:focus-within {
+  background-color: var(--sp-surface);
+  border-color: var(--sp-accent);
+}
+#content #data-search .account-label .label-row-up {
+  flex-wrap: wrap;
+  gap: var(--sp-space-2);
+}
+#content #data-search .account-label .label-right {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-space-2);
+  padding-top: var(--sp-space-2);
+  border-top: 1px solid var(--sp-border);
+}
+#content #data-search .account-label .account-info {
+  width: 100%;
+  min-height: 0;
+}
+#content #data-search .account-label .account-actions {
+  width: 100%;
+  justify-content: flex-end;
 }
 #content #data-search .account-label .field-name {
   text-align: left;
   border-bottom: 1px solid var(--sp-border);
-}
-#content #data-search .account-info {
-  min-height: 4em;
-}
-#content #data-search .account-actions i {
-  opacity: 0.85;
-}
-#content #data-search .account-actions i:hover {
-  opacity: 1;
+  margin-bottom: 2px;
 }
 
 /*# sourceMappingURL=search-card.css.map */

@@ -1,5 +1,6 @@
 <?php
 /**
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  * @var callable $_getvar
  * @var TemplateInterface $this
  */
@@ -21,11 +22,11 @@ use function SP\__;
 
                     if ($ctx_userType): ?>
                         <i id="user-type-footer"
-                           class="material-icons"><?php echo $ctx_userType->getIcon(); ?></i>
+                           class="material-icons" aria-hidden="true"><?php echo $ctx_userType->getIcon(); ?></i>
                         <span for="user-type-footer"
                               class="mdl-tooltip mdl-tooltip--top"><?php echo $ctx_userType->getTitle(); ?></span>
                     <?php else: ?>
-                        <i class="material-icons">face</i>
+                        <i class="material-icons" aria-hidden="true">face</i>
                     <?php endif; ?>
                     <span id="user-name-footer"><?php echo $_getvar('ctx_userName'); ?></span>
                     <span for="user-name-footer"
@@ -38,7 +39,7 @@ use function SP\__;
     <div id="footer-right" class="footer-parts">
         <div id="status">
             <?php if ($_getvar('httpsEnabled')): ?>
-                <span id="secure-info" class="status-info sp-status-badge sp-status-badge--success">
+                <span id="secure-info" class="status-info sp-status-inline">
                     <i class="material-icons sp-color-text--success" aria-hidden="true">https</i>
                     <span>HTTPS</span>
                 </span>
@@ -65,7 +66,7 @@ use function SP\__;
             <?php endif; ?>
 
             <?php if ($_getvar('isDemo')): ?>
-                <span class="status-info sp-status-badge sp-status-badge--info">
+                <span class="status-info sp-status-inline">
                     <i class="material-icons sp-color-text--info" aria-hidden="true"
                        title="<?php echo __('Demo'); ?>">play_circle_outline</i>
                     <span><?php echo __('Demo'); ?></span>
@@ -78,7 +79,8 @@ use function SP\__;
 
         <div id="project">
             <a id="app-info" href="<?php echo $_getvar('app_website_url'); ?>"
-               target="_blank">
+               target="_blank"
+               rel="noopener noreferrer">
                 <?php echo $_getvar('app_name'), ' ', $_getvar('app_version'); ?>
             </a>
             <span for="app-info"

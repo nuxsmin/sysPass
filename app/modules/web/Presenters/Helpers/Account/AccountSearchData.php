@@ -50,23 +50,18 @@ use function SP\processException;
 final class AccountSearchData
 {
     private const COLORS             = [
-        '2196F3',
-        '03A9F4',
-        '00BCD4',
-        '009688',
-        '4CAF50',
-        '8BC34A',
-        'CDDC39',
-        'FFC107',
-        '795548',
-        '607D8B',
-        '9E9E9E',
-        'FF5722',
-        'F44336',
-        'E91E63',
-        '9C27B0',
-        '673AB7',
-        '3F51B5',
+        '2E4A8F',
+        '3949AB',
+        '1D6472',
+        '1F6B54',
+        '2E6B3E',
+        '6B4423',
+        '9A3B26',
+        '6B3FA0',
+        '4E5D6C',
+        '8C2D4F',
+        '5D4037',
+        '455A64',
     ];
     private const TEXT_LENGTH_CARDS  = 40;
     private const TEXT_LENGTH_NORMAL = 60;
@@ -175,7 +170,10 @@ final class AccountSearchData
 
     private function pickAccountColor(int $id): string
     {
-        if ($this->accountColor !== null && isset($this->accountColor[$id])) {
+        if ($this->accountColor !== null
+            && isset($this->accountColor[$id])
+            && self::hasAccessibleWhiteContrast((string)$this->accountColor[$id])
+        ) {
             return $this->accountColor[$id];
         }
 
@@ -193,5 +191,26 @@ final class AccountSearchData
 
             return '';
         }
+    }
+
+    private static function hasAccessibleWhiteContrast(string $hex): bool
+    {
+        $normalized = ltrim(trim($hex), '#');
+
+        if (!preg_match('/^[0-9a-fA-F]{6}$/', $normalized)) {
+            return false;
+        }
+
+        $channels = array_map(
+            static function (string $pair): float {
+                $srgb = hexdec($pair) / 255;
+
+                return $srgb <= 0.03928 ? $srgb / 12.92 : (($srgb + 0.055) / 1.055) ** 2.4;
+            },
+            str_split($normalized, 2)
+        );
+        $luminance = 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+
+        return (1.05 / ($luminance + 0.05)) >= 4.5;
     }
 }

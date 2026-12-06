@@ -188,6 +188,8 @@ final class AccountSearchHelper extends HelperBase
             SelectItemAdapter::factory($this->tagService->getAll())
                              ->getItemsFromModelSelected($this->accountSearchFilter->getTagsId())
         );
+        $this->view->assign('canCreateAccount', $this->acl->checkUserAccess(AclActionsInterface::ACCOUNT_CREATE));
+        $this->view->assign('createAccountRoute', $this->acl->getRouteFor(AclActionsInterface::ACCOUNT_CREATE));
     }
 
     /**

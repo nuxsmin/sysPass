@@ -27,31 +27,154 @@ test('workspace and management tables remain usable at supported widths', async 
 
   try {
     await openSeededShell(page, tracker, session);
-    for (const [width, label] of [[1440, 'desktop'], [768, 'tablet'], [375, 'mobile']] as const) {
+    for (const [width, label] of [[1440, 'desktop'], [1024, 'narrow-desktop'], [768, 'tablet'], [375, 'mobile']] as const) {
       await page.setViewportSize({ width, height: 900 });
       await capture('phase1-workspace', label);
       await expect(page.locator('#search')).toBeVisible();
       await expect(page.locator('#client + .selectize-control')).toBeVisible();
       await expect(page.locator('#category + .selectize-control')).toBeVisible();
+      await expect(page.locator('#btn-search-create')).toBeVisible();
       await expect(page.locator('footer #secure-info')).toBeVisible();
       await expect(page.locator('footer #app-info')).toBeVisible();
+      await expect(page.locator('footer #app-info')).toHaveAttribute('rel', /noopener/);
       expect(await page.locator('footer').evaluate((footer) => {
         const bounds = footer.getBoundingClientRect();
         return bounds.bottom <= window.innerHeight + 1 && bounds.top > window.innerHeight / 2;
       })).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+      if (width >= 1024) {
+        const headerBoxes = await page.evaluate(() => {
+          const items = Array.from(document.querySelectorAll<HTMLElement>('#data-search-header li[role="columnheader"]'));
+          return items.map((li) => {
+            const rect = li.getBoundingClientRect();
+            const labelEl = li.querySelector<HTMLElement>('.sp-sort-label');
+            const arrowsEl = li.querySelector<HTMLElement>('.sp-sort-arrows');
+            const contentRight = Math.max(
+              labelEl ? labelEl.getBoundingClientRect().right : rect.right,
+              arrowsEl ? arrowsEl.getBoundingClientRect().right : rect.right,
+            );
+            return {
+              left: rect.left,
+              right: rect.right,
+              contentRight,
+            };
+          });
+        });
+        expect(headerBoxes.length).toBe(5);
+        for (let i = 0; i < headerBoxes.length - 1; i++) {
+          expect(headerBoxes[i]!.contentRight, `header ${i} at width ${width} overlaps next column`).toBeLessThanOrEqual(headerBoxes[i + 1]!.left + 1);
+        }
+      }
     }
 
     await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Flat row structure, client avatar without pill chrome, tags under name, and button actions
+    const firstRow = page.locator('#search-rows .account-label').first();
+    await expect(firstRow).toHaveCSS('box-shadow', 'none');
+    await expect(firstRow.locator('.field-customer .mdl-chip')).toHaveCount(0);
+    await expect(firstRow.locator('.field-customer .mdl-chip__contact')).toBeVisible();
+    await expect(firstRow.locator('.account-actions button.sp-row-action-btn').first()).toBeVisible();
+    await expect(firstRow.locator('.account-actions button.sp-row-action-btn.mdl-button')).toHaveCount(0);
+    await expect(firstRow.locator('.account-info button.icon-favorite')).toHaveAttribute('aria-pressed', /^(true|false)$/);
+
+    // Sort directional buttons satisfy WCAG 24x24 minimum target size
+    const sortArrowSizes = await page.locator('#data-search-header button.sort-down, #data-search-header button.sort-up').evaluateAll((els) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { width: r.width, height: r.height };
+      }),
+    );
+    expect(sortArrowSizes.length).toBeGreaterThan(0);
+    for (const box of sortArrowSizes) {
+      expect(box.width).toBeGreaterThanOrEqual(24);
+      expect(box.height).toBeGreaterThanOrEqual(24);
+    }
+
+    // Column heading left edges align 1:1 with data cell left edges on desktop
+    const colAlignment = await page.evaluate(() => {
+      const headers = Array.from(document.querySelectorAll<HTMLElement>('#data-search-header li[role="columnheader"]'));
+      const row = document.querySelector('#search-rows .account-label');
+      if (!row || headers.length < 5) return [];
+      const cells = [
+        row.querySelector<HTMLElement>('.field-customer'),
+        row.querySelector<HTMLElement>('.field-account'),
+        row.querySelector<HTMLElement>('.field-category'),
+        row.querySelector<HTMLElement>('.field-user'),
+        row.querySelector<HTMLElement>('.field-url'),
+      ];
+      return headers.slice(0, 5).map((header, idx) => {
+        const cell = cells[idx];
+        return {
+          idx,
+          headerLeft: Math.round(header.getBoundingClientRect().left),
+          cellLeft: cell ? Math.round(cell.getBoundingClientRect().left) : -1,
+        };
+      });
+    });
+    expect(colAlignment.length).toBe(5);
+    for (const pair of colAlignment) {
+      expect(Math.abs(pair.headerLeft - pair.cellLeft), `column ${pair.idx} alignment`).toBeLessThanOrEqual(2);
+    }
+
+    // Toolbar density readout, favorites filter state, tag drawer toggle, and sort heading button
+    await expect(page.locator('#txt-slider')).toHaveText(/^\d+$/);
+    const btnFilters = page.locator('button#btn-filters');
+    await expect(btnFilters).toHaveAttribute('aria-expanded', 'false');
+    await btnFilters.click();
+    await expect(btnFilters).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('#search-filters-tags')).toBeVisible();
+    await btnFilters.click();
+    await expect(btnFilters).toHaveAttribute('aria-expanded', 'false');
+
+    const favToggle = page.locator('#btn-favorite');
+    await expect(favToggle).toHaveAttribute('aria-pressed', 'false');
+    await favToggle.click();
+    await expect(favToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(favToggle).toHaveClass(/is-active/);
+    await favToggle.click();
+    await expect(favToggle).toHaveAttribute('aria-pressed', 'false');
+
     const sort = page.locator('#data-search-header button.sort-up').first();
     await expect(sort).toHaveAttribute('aria-label', /.+/);
     await sort.focus();
     await sort.press('Enter');
     await expect(page.locator('#data-search-header button.sort-up').first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#data-search-header li[role="columnheader"]').first()).toHaveAttribute('aria-sort', 'descending');
+
+    const sortNameBtn = page.locator('#data-search-header button#btn-order-1');
+    await sortNameBtn.focus();
+    await sortNameBtn.press('Enter');
+    await expect(page.locator('#data-search-header li[role="columnheader"]').nth(1)).toHaveAttribute('aria-sort', 'ascending');
+
     await page.locator('#search').fill(FIXTURE.names.childAccount);
     await page.locator('#search').press('Enter');
     await expect(page.locator('#search-rows .account-label', { hasText: FIXTURE.names.childAccount })).toBeVisible();
     await expect(page.locator('#search-rows .account-label', { hasText: FIXTURE.names.parentAccount })).toHaveCount(0);
+
+    // Empty search result & reset recovery
+    await page.locator('#search').fill('zzzz-nonexistent-query-9999');
+    await page.locator('#search').press('Enter');
+    await expect(page.locator('#search-rows .account-label')).toHaveCount(0);
+    await page.locator('#btn-reset').click();
+    await page.locator('#search').press('Enter');
+    await expect(page.locator('#search-rows .account-label').first()).toBeVisible();
+
+    // Dark mode and 200% zoom smoke checks on account listing
+    await page.evaluate(() => {
+      document.documentElement.querySelector('.sp-app')?.setAttribute('data-theme', 'dark');
+    });
+    await capture('phase1-workspace', 'dark');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.evaluate(() => {
+      document.documentElement.querySelector('.sp-app')?.setAttribute('data-theme', 'light');
+      document.body.style.zoom = '2';
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.evaluate(() => {
+      document.body.style.zoom = '';
+    });
 
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.accessManager);
     const table = page.locator('.mdl-tabs__panel.is-active .data-table').first();
@@ -99,8 +222,10 @@ test('account labels and actions remain usable in view, edit and create', async 
     const view = accountViewContract(options);
     tracker.setContract(view);
     let since = Date.now();
-    await page.locator('#search-rows .account-label', { hasText: FIXTURE.names.childAccount })
-      .locator('[data-onclick="account/view"]').first().click();
+    const childViewTrigger = page.locator('#search-rows .account-label', { hasText: FIXTURE.names.childAccount })
+      .locator('button[data-onclick="account/view"]').first();
+    await childViewTrigger.focus();
+    await childViewTrigger.press('Enter');
     await tracker.waitForReady(view, since);
 
     for (const [width, label] of [[1440, 'desktop'], [768, 'tablet'], [375, 'mobile']] as const) {

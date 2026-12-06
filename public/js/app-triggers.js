@@ -1337,6 +1337,12 @@ sysPass.Triggers = function (log) {
 
             $this.find("input:text, input:password, input:file, textarea").val("").parent("div").removeClass("is-dirty");
             $this.find("input:radio, input:checkbox").prop("checked", false).prop("selected", false);
+            $this.find("label.mdl-switch").each(function () {
+                if (this.MaterialSwitch && typeof this.MaterialSwitch.off === "function") {
+                    this.MaterialSwitch.off();
+                }
+                $(this).removeClass("is-checked");
+            });
             $this.find("input[name='start'], input[name='skey'], input[name='sorder']").val(0);
 
             $this.find("select").each(function () {
@@ -1458,6 +1464,7 @@ sysPass.Triggers = function (log) {
                     e.preventDefault();
 
                     $frmSearch.find("input[name=\"searchfav\"]").val(0);
+                    $frmSearch.find("input[name=\"gsearch\"]").val(0);
 
                     $frmSearch[0].reset();
                 });

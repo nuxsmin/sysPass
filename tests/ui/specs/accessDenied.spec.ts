@@ -6,6 +6,7 @@ import { loginThroughUi } from '../src/login';
 test('denied page remains usable at supported widths and zoom', async ({ isolatedPage }, testInfo) => {
   const page = isolatedPage.page;
   await loginThroughUi(page, RESTRICTED_CREDENTIALS);
+  await expect(page.locator('#btn-search-create')).toHaveCount(0);
   await page.waitForFunction('typeof sysPassApp !== "undefined" && sysPassApp.requests && sysPassApp.requests.history.length() > 0');
   const fragmentResponse = page.waitForResponse((response) =>
     response.url().includes('account/create') && response.status() === 403,

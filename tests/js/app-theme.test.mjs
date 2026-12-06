@@ -382,6 +382,7 @@ function createFakeDom() {
         show() {
             this.elements.forEach((el) => {
                 el.hidden = false;
+                el.style.display = "";
             });
             return this;
         }
@@ -389,8 +390,24 @@ function createFakeDom() {
         hide() {
             this.elements.forEach((el) => {
                 el.hidden = true;
+                el.style.display = "none";
             });
             return this;
+        }
+
+        is(selector) {
+            if (selector === ":hidden") {
+                return this.elements.some((el) => el.hidden || el.style.display === "none");
+            }
+            return this.elements.some((el) => el.matches(selector));
+        }
+
+        slideDown() {
+            return this.show();
+        }
+
+        slideUp() {
+            return this.hide();
         }
 
         height() {
@@ -1086,3 +1103,223 @@ test("passwordDetect resolves required error element when aria-describedby lists
     assert.equal(passError.getAttribute("hidden"), undefined);
 });
 
+test("viewsTriggers.search syncs #rpp readout, #btn-favorite state, button.show-filter aria-expanded, and button.icon-favorite", function () {
+    const contentCalls = [];
+    const sortCalls = [];
+    const {dom, theme} = setupThemeEnv({
+        actions: {
+            getContent: (opts, view) => contentCalls.push({opts, view}),
+            account: {
+                saveFavorite: ($el, cb) => cb(),
+                sort: ($el) => sortCalls.push($el)
+            }
+        }
+    });
+
+    const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
+    const searchFavBtn = new dom.FakeElement("button", {id: "btn-favorite", class: "icon-searchfav", "aria-pressed": "false"});
+    const searchFavIcon = new dom.FakeElement("i", {class: "material-icons"});
+    searchFavBtn.appendChild(searchFavIcon);
+    const searchFavInput = new dom.FakeElement("input", {name: "searchfav", value: "0"});
+    const clearBtn = new dom.FakeElement("button", {id: "btn-reset", class: "btn-clear"});
+    const txtSlider = new dom.FakeElement("span", {id: "txt-slider"});
+    const rppInput = new dom.FakeElement("input", {id: "rpp", type: "range", value: "12"});
+    const showFilterBtn = new dom.FakeElement("button", {
+        id: "btn-filters",
+        type: "button",
+        class: "show-filter",
+        "aria-expanded": "false",
+        "data-icon-down": "add",
+        "data-icon-up": "remove"
+    });
+    const showFilterIcon = new dom.FakeElement("i", {class: "material-icons"});
+    showFilterBtn.appendChild(showFilterIcon);
+    const showFilterLabel = new dom.FakeElement("span");
+    showFilterLabel.textContent = "Tags";
+    showFilterBtn.appendChild(showFilterLabel);
+
+    const createBtn = new dom.FakeElement("button", {
+        id: "btn-search-create",
+        type: "button",
+        class: "sp-search-create",
+        "data-route": "account/create",
+        "data-view": "account"
+    });
+
+    const addedTags = [];
+    const tagsSelect = new dom.FakeElement("select", {id: "tags"});
+    tagsSelect.selectedIndex = -1;
+    tagsSelect.selectize = {addItem: (id) => addedTags.push(id)};
+    const tagsBar = new dom.FakeElement("div", {class: "search-filters-tags"});
+    tagsBar.style.display = "none";
+
+    frmSearch.appendChild(searchFavBtn);
+    frmSearch.appendChild(searchFavInput);
+    frmSearch.appendChild(clearBtn);
+    frmSearch.appendChild(txtSlider);
+    frmSearch.appendChild(rppInput);
+    frmSearch.appendChild(showFilterBtn);
+    frmSearch.appendChild(createBtn);
+    frmSearch.appendChild(tagsSelect);
+    frmSearch.appendChild(tagsBar);
+
+    const resContent = new dom.FakeElement("div", {id: "res-content"});
+    const header = new dom.FakeElement("div", {id: "data-search-header"});
+    const sortLabel = new dom.FakeElement("button", {
+        type: "button",
+        id: "btn-order-1",
+        class: "sp-sort-label",
+        "data-start": "0",
+        "data-key": "1",
+        "data-dir": "0"
+    });
+    header.appendChild(sortLabel);
+    const searchRows = new dom.FakeElement("div", {id: "search-rows"});
+    const favRowBtn = new dom.FakeElement("button", {
+        type: "button",
+        id: "btn-favorite-7",
+        class: "icon-favorite",
+        "aria-pressed": "false",
+        "data-status": "on"
+    });
+    const favRowIcon = new dom.FakeElement("i", {class: "material-icons"});
+    favRowBtn.appendChild(favRowIcon);
+    const tagBtn = new dom.FakeElement("button", {type: "button", class: "tag", "data-tag-id": "42"});
+    searchRows.appendChild(favRowBtn);
+    searchRows.appendChild(tagBtn);
+    resContent.appendChild(header);
+    resContent.appendChild(searchRows);
+
+    dom.root.appendChild(frmSearch);
+    dom.root.appendChild(resContent);
+
+    theme.viewsTriggers.search();
+
+    rppInput.value = "24";
+    dom.$fn(rppInput).trigger("input");
+    assert.equal(txtSlider.textContent, "24");
+
+    dom.$fn(searchFavBtn).trigger("click");
+    assert.equal(searchFavBtn.classes.has("is-active"), true);
+    assert.equal(searchFavBtn.getAttribute("aria-pressed"), "true");
+
+    dom.$fn(clearBtn).trigger("click");
+    assert.equal(searchFavBtn.classes.has("is-active"), false);
+    assert.equal(searchFavBtn.getAttribute("aria-pressed"), "false");
+
+    dom.$fn(showFilterBtn).trigger("click");
+    assert.equal(showFilterBtn.getAttribute("aria-expanded"), "true");
+    assert.equal(showFilterIcon.textContent, "remove");
+    assert.equal(showFilterLabel.textContent, "Tags");
+
+    dom.$fn(resContent).triggerDelegated("click", favRowBtn);
+    assert.equal(favRowBtn.getAttribute("aria-pressed"), "true");
+    assert.equal(favRowIcon.classes.has("sp-color-text--warning"), true);
+    assert.equal(favRowIcon.textContent, "star");
+
+    dom.$fn(resContent).triggerDelegated("click", tagBtn);
+    assert.deepEqual(addedTags, ["42"]);
+
+    dom.$fn(resContent).triggerDelegated("click", sortLabel);
+    assert.equal(sortCalls.length, 1);
+
+    dom.$fn(createBtn).trigger("click");
+    assert.deepEqual(contentCalls, [{opts: {r: "account/create"}, view: "account"}]);
+});
+
+test("viewsTriggers.search ignores row tag clicks when #tags lacks selectize", function () {
+    const {dom, theme} = setupThemeEnv();
+
+    const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
+    const tagsSelect = new dom.FakeElement("select", {id: "tags"});
+    const tagsBar = new dom.FakeElement("div", {class: "search-filters-tags"});
+    tagsBar.style.display = "none";
+    const showFilterBtn = new dom.FakeElement("button", {id: "btn-filters", class: "show-filter"});
+
+    frmSearch.appendChild(tagsSelect);
+    frmSearch.appendChild(tagsBar);
+    frmSearch.appendChild(showFilterBtn);
+
+    const resContent = new dom.FakeElement("div", {id: "res-content"});
+    const searchRows = new dom.FakeElement("div", {id: "search-rows"});
+    const tagBtn = new dom.FakeElement("button", {type: "button", class: "tag", "data-tag-id": "42"});
+    searchRows.appendChild(tagBtn);
+    resContent.appendChild(searchRows);
+
+    dom.root.appendChild(frmSearch);
+    dom.root.appendChild(resContent);
+
+    theme.viewsTriggers.search();
+
+    assert.doesNotThrow(() => {
+        dom.$fn(resContent).triggerDelegated("click", tagBtn);
+    });
+});
+
+test("viewsTriggers.search avoids duplicate title attributes on tooltipped favorite controls and syncs MaterialSlider on clear", function () {
+    const {dom, theme} = setupThemeEnv({
+        actions: {
+            account: {
+                saveFavorite: ($el, cb) => cb()
+            }
+        }
+    });
+
+    const frmSearch = new dom.FakeElement("form", {id: "frmSearch"});
+    const searchFavBtn = new dom.FakeElement("button", {id: "btn-favorite", class: "icon-searchfav", "aria-pressed": "false"});
+    const searchFavIcon = new dom.FakeElement("i", {class: "material-icons", "aria-hidden": "true"});
+    searchFavBtn.appendChild(searchFavIcon);
+    const searchFavTooltip = new dom.FakeElement("span", {for: "btn-favorite", class: "mdl-tooltip"});
+    searchFavTooltip.textContent = "Show Favorites";
+    const searchFavInput = new dom.FakeElement("input", {name: "searchfav", value: "0"});
+    const clearBtn = new dom.FakeElement("button", {id: "btn-reset", class: "btn-clear"});
+    const txtSlider = new dom.FakeElement("span", {id: "txt-slider"});
+    const rppInput = new dom.FakeElement("input", {id: "rpp", type: "range", value: "12"});
+    const sliderChanges = [];
+    rppInput.MaterialSlider = {
+        change(val) {
+            sliderChanges.push(String(val));
+        }
+    };
+
+    frmSearch.appendChild(searchFavBtn);
+    frmSearch.appendChild(searchFavTooltip);
+    frmSearch.appendChild(searchFavInput);
+    frmSearch.appendChild(clearBtn);
+    frmSearch.appendChild(txtSlider);
+    frmSearch.appendChild(rppInput);
+
+    const resContent = new dom.FakeElement("div", {id: "res-content"});
+    const favRowBtn = new dom.FakeElement("button", {
+        type: "button",
+        id: "btn-favorite-7",
+        class: "icon-favorite",
+        "aria-pressed": "false",
+        "data-status": "on"
+    });
+    const favRowIcon = new dom.FakeElement("i", {class: "material-icons", "aria-hidden": "true"});
+    favRowBtn.appendChild(favRowIcon);
+    const favRowTooltip = new dom.FakeElement("span", {for: "btn-favorite-7", class: "mdl-tooltip"});
+    resContent.appendChild(favRowBtn);
+    resContent.appendChild(favRowTooltip);
+
+    dom.root.appendChild(frmSearch);
+    dom.root.appendChild(resContent);
+
+    theme.viewsTriggers.search();
+
+    dom.$fn(searchFavBtn).trigger("click");
+    assert.equal(searchFavBtn.getAttribute("title"), undefined);
+    assert.equal(searchFavIcon.getAttribute("title"), undefined);
+    assert.equal(searchFavTooltip.textContent, "Display All");
+
+    rppInput.value = "12";
+    dom.$fn(clearBtn).trigger("click");
+    assert.equal(searchFavBtn.getAttribute("title"), undefined);
+    assert.equal(searchFavTooltip.textContent, "Show Favorites");
+    assert.deepEqual(sliderChanges, ["12"]);
+
+    dom.$fn(resContent).triggerDelegated("click", favRowBtn);
+    assert.equal(favRowBtn.getAttribute("title"), undefined);
+    assert.equal(favRowTooltip.textContent, "Delete Favorite");
+});

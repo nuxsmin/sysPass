@@ -1,4 +1,4 @@
-// @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
 :root,
 .sp-app,
@@ -431,6 +431,33 @@
   &--muted {
     background-color: var(--sp-surface);
     border-color: var(--sp-border);
+    color: var(--sp-muted);
+  }
+}
+
+.sp-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.sp-status-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--sp-muted);
+
+  .material-icons {
+    font-size: 16px;
     color: var(--sp-muted);
   }
 }
