@@ -108,7 +108,11 @@ final class AccountSearchData
 
         $accountLinkEnabled = (null !== $userPreferencesData && $userPreferencesData->isAccountLink())
                               || $this->configData->isAccountLink();
-        $favorites = $this->accountToFavoriteService->getForUserId($this->context->getUserData()->id);
+        $favorites = array_column(
+            $this->accountToFavoriteService->getForUserId($this->context->getUserData()->id),
+            null,
+            'accountId'
+        );
         $items = $queryResult->getDataAsArray();
         $grants = $this->accountCacheService->getForAccounts(array_map(
             static fn(AccountSearchView $item): int => (int)$item->getId(),
@@ -132,7 +136,7 @@ final class AccountSearchData
                     ->getTagsByAccountId($accountSearchView->getId())
                     ->getDataAsArray();
 
-                $favorite = isset($favorites[$accountSearchView->getId()]);
+                $favorite = isset($favorites[$accountId]);
                 $users = !$accountSearchView->getIsPrivate() ? $cache->getUsers() : null;
                 $userGroups = !$accountSearchView->getIsPrivate() ? $cache->getUserGroups() : null;
 

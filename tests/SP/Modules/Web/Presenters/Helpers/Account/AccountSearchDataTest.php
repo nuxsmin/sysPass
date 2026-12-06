@@ -204,6 +204,29 @@ class AccountSearchDataTest extends UnitaryTestCase
     }
 
     #[Test]
+    public function testBuildFromMatchesFavoritesByAccountId(): void
+    {
+        $this->accountToFavoriteService->method('getForUserId')->willReturn([
+            (object)['accountId' => '42', 'userId' => $this->context->getUserData()->id],
+        ]);
+        $this->accountCacheService->method('getForAccounts')->willReturn([
+            7 => new AccountCacheDto(7, [], []),
+            42 => new AccountCacheDto(42, [], []),
+        ]);
+        $permission = (new AccountPermission(AclActionsInterface::ACCOUNT_SEARCH))->setResultView(true);
+        $this->accountAclService->method('getForSearch')->willReturn([7 => $permission, 42 => $permission]);
+        $this->accountToTagRepository->method('getTagsByAccountId')->willReturn(new QueryResult());
+
+        $rows = $this->accountSearchDataBuilder->buildFrom(new QueryResult([
+            new AccountSearchView(['id' => 7, 'clientId' => 1]),
+            new AccountSearchView(['id' => 42, 'clientId' => 1]),
+        ]))->getDataAsArray();
+
+        self::assertFalse($rows[0]->isFavorite());
+        self::assertTrue($rows[1]->isFavorite());
+    }
+
+    #[Test]
     public function testBuildFromRedactsDiscoveryRowsWhenResultViewIsFalse(): void
     {
         $raw = new AccountSearchView([
@@ -223,7 +246,9 @@ class AccountSearchDataTest extends UnitaryTestCase
             'userGroupName' => 'Hidden Group',
         ]);
 
-        $this->accountToFavoriteService->method('getForUserId')->willReturn([42 => 1]);
+        $this->accountToFavoriteService->method('getForUserId')->willReturn([
+            (object)['accountId' => 42, 'userId' => $this->context->getUserData()->id],
+        ]);
         $this->accountCacheService->method('getForAccounts')
             ->willReturn([42 => new AccountCacheDto(42, [new Item(['id' => 200])], [new Item(['id' => 300])])]);
         $this->accountAclService->method('getForSearch')
