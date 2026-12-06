@@ -24172,9 +24172,9 @@
       "binding_id": "UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT",
       "backend_action_id": "ACT-GET-AUTHTOKEN-EDIT",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Clicking Edit Authorization on the rendered grid row sends one AJAX GET authToken/edit/{id} with the current session key and CSRF header. Live HTTP 200 OK opens the prefilled form for that ID, with Save bound to POST authToken/saveEdit/{id}. Opening leaves the URL and grid intact.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "AuthTokenGrid binds the row action to appMgmt/show, which sends the ID-scoped GET and opens a floating box with the returned HTML. The separate save action has its own requirements."
     },
     {
       "id": "SCN-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION",
@@ -24182,9 +24182,9 @@
       "binding_id": "UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT",
       "backend_action_id": "ACT-GET-AUTHTOKEN-EDIT",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`",
+      "expected_outcome": "Clicking Edit Authorization on a stale row sends one AJAX GET authToken/edit/{id}. The live HTTP 500 ERROR response describes the missing token. The error appears in a toast while the dialog stays closed and the same grid and URL remain visible.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "After removing the test-owned authorization with a CSRF-authenticated request, an independent search confirms that it is absent. The render still contains its Edit control. Web Bootstrap returns the live missing-token error and the shared AJAX error handler includes its description in the error toast."
     },
     {
       "id": "SCN-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS",
@@ -47951,16 +47951,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-AUTHTOKEN-EDIT-GET-SUCCESS",
+        "EV-ADMIN-AUTHTOKEN-EDIT-GET-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING",
@@ -47968,16 +47971,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-AUTHTOKEN-EDIT-GET-REJECTION",
+        "EV-ADMIN-AUTHTOKEN-EDIT-GET-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3"
     },
     {
       "id": "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-SUCCESS-BROWSER-WIRING",
@@ -66389,7 +66395,7 @@
       },
       "case": "New Authorization Save creates an API token and reads back the authorization",
       "layer": "browser_write",
-      "assertions": "The earlier AuthToken delete spec calls saveCreate directly for fixture setup. The new case opens New Authorization from the rendered API Authorizations tab, checks the HTTP 200 create GET and actual frmTokens appMgmt/save binding, selects a synthetic recipient and key-independent Account Search, and clicks the rendered Save button. It observes exactly one POST to /index.php?r=authToken/saveCreate with the selected user and action, empty password, CSRF header, isAjax and session key. The live HTTP 200 OK response produces the matching success toast, closes the form, opens the one-time token dialog with the returned value and refreshes the same tab index. The assertion keeps the bearer out of recorded values and the harness masks the display in failure screenshots. An independent authorized authToken/search for the synthetic recipient finds zero matching rows before the rendered submit and exactly one after, checking both recipient login and action from the returned HTML. The refreshed grid contains the same row ID. A separate authorized authToken/view for that ID returns HTTP 200 OK and the exact submitted recipient and action. The view shows a masked token, and neither response contains the generated bearer. The exact synthetic row is then removed via an authorized cleanup request. After verified creation, the test reopens the rendered New Authorization dialog and submits the same synthetic recipient and action with a changed no-expiry draft. It checks the live HTTP 400 ERROR envelope with Authorization already exist and null data. The browser displays the exact server description in an error toast, retains the same form instance, selections and checkbox, and leaves Save enabled. There is no success toast, generated-token dialog or active-tab refresh. Independent authorized search still returns only the original row ID and a fresh masked view confirms the original recipient, action and expiration. The synthetic row is removed with a CSRF-authenticated cleanup request. The previous rendered save test already opened the create dialog, checked HTTP 200 and asserted the form binding. It now isolates the initial GET and verifies exactly one request from New Authorization to /index.php?r=authToken/create with isAjax=1 and a session key, live HTTP 200 with the exact OK envelope and HTML payload, and the resulting visible frmTokens with its POST save binding and enabled submit. No save request or Access Manager refresh occurs during the GET. The rendered New Authorization control sends one GET authToken/create and only that exact request is given a synthetic HTTP 200 ERROR with null data. The error toast displays the description. No popup, success toast, POST save or Access Manager refresh occurs. The original grid stays visible in the same shell and URL. Removing the interception allows the same control to open the form through the live route.",
+      "assertions": "The earlier AuthToken delete spec calls saveCreate directly for fixture setup. The new case opens New Authorization from the rendered API Authorizations tab, checks the HTTP 200 create GET and actual frmTokens appMgmt/save binding, selects a synthetic recipient and key-independent Account Search, and clicks the rendered Save button. It observes exactly one POST to /index.php?r=authToken/saveCreate with the selected user and action, empty password, CSRF header, isAjax and session key. The live HTTP 200 OK response produces the matching success toast, closes the form, opens the one-time token dialog with the returned value and refreshes the same tab index. The assertion keeps the bearer out of recorded values and the harness masks the display in failure screenshots. An independent authorized authToken/search for the synthetic recipient finds zero matching rows before the rendered submit and exactly one after, checking both recipient login and action from the returned HTML. The refreshed grid contains the same row ID. A separate authorized authToken/view for that ID returns HTTP 200 OK and the exact submitted recipient and action. The view shows a masked token, and neither response contains the generated bearer. The exact synthetic row is then removed via an authorized cleanup request. After verified creation, the test reopens the rendered New Authorization dialog and submits the same synthetic recipient and action with a changed no-expiry draft. It checks the live HTTP 400 ERROR envelope with Authorization already exist and null data. The browser displays the exact server description in an error toast, retains the same form instance, selections and checkbox, and leaves Save enabled. There is no success toast, generated-token dialog or active-tab refresh. Independent authorized search still returns only the original row ID and a fresh masked view confirms the original recipient, action and expiration. The synthetic row is removed with a CSRF-authenticated cleanup request. The previous rendered save test already opened the create dialog, checked HTTP 200 and asserted the form binding. It now isolates the initial GET and verifies exactly one request from New Authorization to /index.php?r=authToken/create with isAjax=1 and a session key, live HTTP 200 with the exact OK envelope and HTML payload, and the resulting visible frmTokens with its POST save binding and enabled submit. No save request or Access Manager refresh occurs during the GET. The rendered New Authorization control sends one GET authToken/create and only that exact request is given a synthetic HTTP 200 ERROR with null data. The error toast displays the description. No popup, success toast, POST save or Access Manager refresh occurs. The original grid stays visible in the same shell and URL. Removing the interception allows the same control to open the form through the live route. The test clicks the row’s rendered appMgmt/show Edit control and verifies the exact route and AJAX, session and CSRF inputs. It checks the HTTP 200 OK HTML envelope and the visible form with saved recipient, action and expiry, an empty password, no bearer in the response and an enabled Save button bound to the exact ID. A request count and grid marker verify no save or refresh from opening. After authorized cleanup and an independent search confirming deletion, the same rendered row control sends the exact GET and receives HTTP 500 with status ERROR, description Token not found and null data. The error toast contains the description, with no popup, success toast, POST save or grid refresh. The same row, grid and URL remain visible. No interception applies to the edit requests.",
       "mocking": "Real browser and server requests on a disposable seeded instance with a synthetic recipient, key-independent scope and no password. Only the targeted initial GET rejection response is intercepted.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -66399,7 +66405,9 @@
         "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-READ-BACK-BROWSER-WRITE",
         "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVECREATE-REJECTION-BROWSER-WIRING",
         "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-REJECTION-BROWSER-WIRING"
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING"
       ]
     },
     {
@@ -142806,6 +142814,78 @@
       "case_titles": [
         "editGetRejectsMissingTokenWithExactResponse"
       ]
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-EDIT-GET-SUCCESS",
+      "type": "source_inspection",
+      "commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 300
+      },
+      "run_id": null,
+      "detail": "The test clicks the row’s rendered appMgmt/show Edit control and verifies the exact route and AJAX, session and CSRF inputs. It checks the HTTP 200 OK HTML envelope and the visible form with saved recipient, action and expiry, an empty password, no bearer in the response and an enabled Save button bound to the exact ID. A request count and grid marker verify no save or refresh from opening.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-EDIT-GET-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 300
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-EDIT-GET",
+      "detail": "The existing authorization creation case passed both added live GET steps on the first Chromium attempt. All ten selected browser cases passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Authorization Save creates an API token and reads back the authorization"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-EDIT-GET-REJECTION",
+      "type": "source_inspection",
+      "commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 321
+      },
+      "run_id": null,
+      "detail": "After authorized cleanup and an independent search confirming deletion, the same rendered row control sends the exact GET and receives HTTP 500 with status ERROR, description Token not found and null data. The error toast contains the description, with no popup, success toast, POST save or grid refresh. The same row, grid and URL remain visible. No interception applies to the edit requests.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-AUTHTOKEN-EDIT-GET-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3",
+      "test_id": "TEST-AUTHTOKENCREATE-WRITE-SPEC-TS-NEW-AUTHORIZATION-SAVE",
+      "requirement_ids": [
+        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 321
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-EDIT-GET",
+      "detail": "The existing authorization creation case passed both added live GET steps on the first Chromium attempt. All ten selected browser cases passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Authorization Save creates an API token and reads back the authorization"
+      ]
     }
   ],
   "gaps": [
@@ -147346,26 +147426,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Browser calls to this create route are fixture setup via page.request.post. The reviewed forms and workflows do not click the real create submit and read the new record back independently.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for authToken/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for authToken/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -159382,6 +159442,40 @@
       "notes": "The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-EDIT-GET",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=authTokenCreate.write.spec.ts,authTokenDelete.write.spec.ts SP_UI_LOCAL_TRACE=0 SP_UI_DIAGNOSTIC_RETRY=0 SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-auth-edit.PGHkEP/repo with the changed browser spec. Both live Edit Authorization GET steps and the existing authorization create and delete regressions passed on the first Chromium attempt. All 358 harness checks passed. Verified cleanup of the checkout, runner root /tmp/sp-ui-smoke.pm5Glp, and Docker containers and network for sp_ui_8f3127fc2618.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.pm5Glp-20261206T230140Z/run-summary.json",
+      "artifact_sha256": "60d859e1e822322ff2673a5e4982e13c60a808e295506503fc98df8c51d8101f",
+      "commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3",
+      "external_run_id": "sp-ui-smoke.pm5Glp-20261206T230140Z",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.pm5Glp-20261206T230140Z/junit.xml",
+      "case_artifact_sha256": "e34110bb1d12021942cdb7b17553f1b4eb15b132024a648b612dd87b817e57b9"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-AUTHTOKEN-EDIT-GET-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript passed on the final browser assertions.",
+      "artifact": null,
+      "commit": "a5eac80ac37ff080fdca74f9a627b6b079e7c5b3"
     }
   ],
   "unmapped_routes": [

@@ -198,6 +198,17 @@ test('New Authorization Save creates an API token and reads back the authorizati
     expect(stored).toMatchObject({ recipient, action, masked: true });
     expect(stored.expiration).toMatch(/^\d{4}-\d{2}-\d{2}/);
 
+    let authorizationExists = true;
+    const removeAuthorization = async () => {
+      const deleted = await page.request.get('/index.php', {
+        headers: { 'X-CSRF': csrf },
+        params: { r: `authToken/delete/${id}`, sk, isAjax: '1' },
+      });
+      expect(deleted.status()).toBe(200);
+      expect((await deleted.json()).status).toBe('OK');
+      authorizationExists = false;
+    };
+
     try {
       await test.step('Live duplicate-scope rejection preserves the draft and the original authorization', async () => {
         await openForm();
@@ -248,14 +259,82 @@ test('New Authorization Save creates an API token and reads back the authorizati
           page.off('request', countRefresh);
         }
       });
+
+      await popup.locator('.btn-popup-close').click();
+      await expect(popup).toHaveCount(0);
+      await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
+
+      const row = grid.locator(`tr[data-item-id="${id}"]`);
+      const edit = row.locator('[data-onclick="appMgmt/show"][data-action-route="authToken/edit"]');
+      const editRoute = `authToken/edit/${id}`;
+      const saveEditRoute = `authToken/saveEdit/${id}`;
+      const managerUrl = page.url();
+      await expect(edit).toHaveAttribute('data-item-id', id!);
+      await grid.evaluate((element) => element.setAttribute('data-test-edit-grid', 'original'));
+      const openEditFromRow = async () => {
+        const [response] = await Promise.all([
+          page.waitForResponse((response) =>
+            response.request().method() === 'GET'
+            && new URL(response.url()).searchParams.get('r') === editRoute,
+          ),
+          edit.click(),
+        ]);
+        const url = new URL(response.url());
+        expect(url.pathname).toBe('/index.php');
+        expect(url.searchParams.getAll('isAjax')).toEqual(['1']);
+        expect(url.searchParams.get('sk') === sk, 'Edit GET must use the active session key').toBe(true);
+        expect(response.request().headers()['x-csrf'] === csrf, 'Edit GET must use the active CSRF token').toBe(true);
+        return response;
+      };
+      const expectGridPreserved = async (since: number) => {
+        await tracker.waitForQuiet(since);
+        expect(tracker.actionCount('authToken/edit', since)).toBe(1);
+        expect(tracker.actionCount('authToken/saveEdit', since)).toBe(0);
+        expect(tracker.actionCount('authToken/search', since)).toBe(0);
+        expect(tracker.actionCount('accessManager/index', since)).toBe(0);
+        await expect(page).toHaveURL(managerUrl);
+        await expect(grid).toHaveAttribute('data-test-edit-grid', 'original');
+        await expect(row).toBeVisible();
+      };
+
+      await test.step('Live Edit Authorization GET opens the existing authorization', async () => {
+        const openedAt = Date.now();
+        const opened = await openEditFromRow();
+        expect(opened.status()).toBe(200);
+        const body = await opened.text();
+        expect(body.includes(bearer), 'Edit response exposes the bearer').toBe(false);
+        expect(JSON.parse(body)).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
+        await expect(form).toBeVisible();
+        await expect(form).toHaveAttribute('method', 'post');
+        await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+        await expect(form).toHaveAttribute('data-action-route', saveEditRoute);
+        await expect(form.locator('[name="users"]')).toHaveValue(recipient);
+        await expect(form.locator('[name="actions"]')).toHaveValue(action);
+        await expect(form.locator('[name="expire_date"]')).toHaveValue(stored.expiration!.slice(0, 10));
+        await expect(form.locator('[name="pass"]')).toHaveValue('');
+        await expect(save).toBeEnabled();
+        await expectGridPreserved(openedAt);
+        await popup.locator('.btn-popup-close').click();
+        await expect(popup).toHaveCount(0);
+      });
+
+      await test.step('Live Edit Authorization GET rejects a removed row and keeps the dialog closed', async () => {
+        await removeAuthorization();
+        expect(await searchAuthorization(bearer)).toHaveLength(0);
+        await expect(edit).toBeVisible();
+
+        const openedAt = Date.now();
+        const rejected = await openEditFromRow();
+        expect(rejected.status()).toBe(500);
+        expect(await rejected.json()).toEqual({ status: 'ERROR', description: 'Token not found', data: null });
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText('Token not found');
+        await expect(popup).toHaveCount(0);
+        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+        await expectGridPreserved(openedAt);
+      });
     } finally {
       // Remove this fixture before the WRITE suite reuses the same action scope.
-      const cleanup = await page.request.get('/index.php', {
-        headers: { 'X-CSRF': csrf },
-        params: { r: `authToken/delete/${id}`, sk, isAjax: '1' },
-      });
-      expect(cleanup.status()).toBe(200);
-      expect((await cleanup.json()).status).toBe('OK');
+      if (authorizationExists) await removeAuthorization();
     }
   } finally {
     page.off('request', countSave);

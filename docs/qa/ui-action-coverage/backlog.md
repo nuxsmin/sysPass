@@ -984,32 +984,6 @@ Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for track/unlock in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for authToken/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for authToken/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT
-- Traceability — REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING, GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AuthToken/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for authToken/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for authToken/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for authToken/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT
-- Traceability — REQ-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/AuthToken/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for authToken/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for authToken/saveEdit
 
 Resolve the exact missing evidence described for this scenario.

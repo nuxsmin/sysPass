@@ -106,8 +106,11 @@ checks the success toast, one-time API token dialog and active-tab
 refresh. Separate authorized search and view requests verify the saved
 recipient and action and confirm that the view masks the token. A live duplicate
 submission shows the server's error, keeps the draft open, and leaves the
-original authorization unchanged in separate reads. Failure screenshots mask
-the token dialog. Set
+original authorization unchanged in separate reads. The rendered Edit
+Authorization control opens the prefilled form for the same row. After the
+fixture is deleted, the stale row's Edit control shows the live missing-token
+error and keeps the dialog closed and the grid in place. Failure screenshots
+mask the token dialog. Set
 `SP_UI_SPECS=authTokenCreate.write.spec.ts` to run this spec alone.
 
 The Category spec checks the rendered New Category and Edit Category Save
