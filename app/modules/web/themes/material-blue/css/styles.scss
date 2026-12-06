@@ -3034,19 +3034,12 @@ h5.datagrid-header-title {
   color: var(--sp-text);
   overflow-wrap: anywhere;
 
-  .sp-import-heading {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-space-2);
-    border-bottom: 1px solid var(--sp-border);
-
-    .sp-settings-heading { border: 0; }
-    .btn-help { flex: 0 0 auto; color: var(--sp-accent); }
-  }
-
   .sp-import-section {
     padding: var(--sp-space-3) 0;
     border-bottom: 1px solid var(--sp-border);
+
+    p { margin: 0 0 var(--sp-space-2); }
+    p:empty { margin: 0; }
   }
 
   h3, h4 {
@@ -3056,8 +3049,7 @@ h5.datagrid-header-title {
   }
 
   h4 { color: var(--sp-muted); margin-top: var(--sp-space-2); }
-  p { margin: 0 0 var(--sp-space-2); }
-  p:empty, ul:empty { margin: 0; }
+  ul:empty { margin: 0; }
 
   .tblConfig {
     width: 100%;

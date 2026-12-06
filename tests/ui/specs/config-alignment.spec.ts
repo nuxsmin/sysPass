@@ -220,6 +220,25 @@ test('configuration design-system alignment matches account details across theme
     expect(generalMetrics.pwInlineDeltaY).toBeLessThanOrEqual(8);
     expect(generalMetrics.pwRightOfInput).toBe(true);
 
+    const generalHeadingRef = await page.evaluate(() => {
+      const title = document.querySelector('#general-site-title') as HTMLElement;
+      const icon = title.querySelector('.sp-cfg-icon') as HTMLElement;
+      const ts = getComputedStyle(title);
+      const is = getComputedStyle(icon);
+      return {
+        fontSize: ts.fontSize,
+        fontWeight: ts.fontWeight,
+        lineHeight: ts.lineHeight,
+        color: ts.color,
+        backgroundColor: ts.backgroundColor,
+        borderBottomWidth: ts.borderBottomWidth,
+        textTransform: ts.textTransform,
+        left: Math.round(title.getBoundingClientRect().left),
+        iconFontSize: is.fontSize,
+        iconColor: is.color,
+      };
+    });
+
     // Coherent action region in General (Save + Back, no redundant save icon)
     const generalActions = config.locator('#frmConfig .sp-cfg-actions');
     await expect(generalActions.locator('button[form="frmConfig"]')).toBeVisible();
@@ -329,19 +348,113 @@ test('configuration design-system alignment matches account details across theme
     await config.locator('#backup-application').scrollIntoViewIfNeeded();
     await captureViewport(page, 'cfg-backup-light');
 
-    // 9. Import tab (no bordered selectize class, underlined controls, inline password)
+    // 9. Import tab (shared section heading, file_upload icon, adjacent Help disclosure, preserved section separators)
     await tabLinks.nth(6).click();
+    await page.evaluate(() => window.scrollTo(0, 0));
     await expect(config.locator('.sp-config-import')).toBeVisible();
     await expect(config.locator('.sp-config-import .sp-selectize-bordered')).toHaveCount(0);
-    await config.locator('.sp-config-import').scrollIntoViewIfNeeded();
+    await expect(config.locator('.sp-import-heading')).toHaveCount(0);
+    await expect(config.locator('#help_import_button')).toHaveCount(0);
+    await expect(config.locator('.help-box')).toHaveCount(0);
+
+    const importMetrics = await page.evaluate(() => {
+      const activeTab = document.querySelector('.sp-config-tabs .mdl-tabs__tab.is-active') as HTMLElement | null;
+      const activeUnderline = activeTab ? getComputedStyle(activeTab, '::after') : null;
+      const section = document.querySelector('#config-import-workflow') as HTMLElement;
+      const header = section.querySelector('.sp-cfg-section__header') as HTMLElement;
+      const title = document.querySelector('#config-import-title') as HTMLElement;
+      const icon = title.querySelector('.sp-cfg-icon') as HTMLElement;
+      const help = header.querySelector('.sp-cfg-help') as HTMLDetailsElement;
+      const summary = help.querySelector('summary') as HTMLElement;
+      const summaryIcon = summary.querySelector('.sp-cfg-icon') as HTMLElement;
+      const subSections = Array.from(section.querySelectorAll('.sp-import-section')) as HTMLElement[];
+
+      const ss = getComputedStyle(section);
+      const hs = getComputedStyle(header);
+      const ts = getComputedStyle(title);
+      const is = getComputedStyle(icon);
+      const tr = title.getBoundingClientRect();
+      const sr = summary.getBoundingClientRect();
+
+      return {
+        activeUnderlineHeight: activeUnderline?.height ?? '0px',
+        tagName: title.tagName,
+        heading: {
+          fontSize: ts.fontSize,
+          fontWeight: ts.fontWeight,
+          lineHeight: ts.lineHeight,
+          color: ts.color,
+          backgroundColor: ts.backgroundColor,
+          borderBottomWidth: ts.borderBottomWidth,
+          textTransform: ts.textTransform,
+          left: Math.round(tr.left),
+          iconFontSize: is.fontSize,
+          iconColor: is.color,
+        },
+        iconText: icon.textContent?.trim(),
+        iconAriaHidden: icon.getAttribute('aria-hidden'),
+        headerBorderBottom: hs.borderBottomWidth,
+        sectionBorderBottom: ss.borderBottomWidth,
+        helpOpenInitially: help.open,
+        summaryLabel: summary.getAttribute('aria-label'),
+        summaryIconText: summaryIcon.textContent?.trim(),
+        summaryIconAriaHidden: summaryIcon.getAttribute('aria-hidden'),
+        helpAdjacentDeltaX: sr.left - tr.right,
+        helpCenterDeltaY: Math.abs((sr.top + sr.height / 2) - (tr.top + tr.height / 2)),
+        subSectionBorders: subSections.map((el) => ({
+          width: getComputedStyle(el).borderBottomWidth,
+          style: getComputedStyle(el).borderBottomStyle,
+        })),
+      };
+    });
+
+    expect(importMetrics.activeUnderlineHeight).not.toBe('0px');
+    expect(importMetrics.tagName).toBe('H2');
+    expect(importMetrics.heading).toEqual(generalHeadingRef);
+    expect(importMetrics.iconText).toBe('file_upload');
+    expect(importMetrics.iconAriaHidden).toBe('true');
+    expect(importMetrics.headerBorderBottom).toBe('0px');
+    expect(importMetrics.sectionBorderBottom).toBe('0px');
+    expect(importMetrics.helpOpenInitially).toBe(false);
+    expect(importMetrics.summaryLabel).toBe('Help – Import accounts');
+    expect(importMetrics.summaryIconText).toBe('help_outline');
+    expect(importMetrics.summaryIconAriaHidden).toBe('true');
+    expect(importMetrics.helpAdjacentDeltaX).toBeGreaterThanOrEqual(4);
+    expect(importMetrics.helpAdjacentDeltaX).toBeLessThanOrEqual(24);
+    expect(importMetrics.helpCenterDeltaY).toBeLessThanOrEqual(4);
+    expect(importMetrics.subSectionBorders).toEqual([
+      { width: '1px', style: 'solid' },
+      { width: '1px', style: 'solid' },
+      { width: '1px', style: 'solid' },
+    ]);
+
+    const importLightContrast = await measureContrast(page, [
+      { selector: '#config-import-title', minRatio: 4.5 },
+      { selector: '#config-import-title .sp-cfg-icon', minRatio: 3.0 },
+      { selector: '#config-import-workflow .sp-cfg-help > summary', minRatio: 3.0 },
+    ]);
+    expect(importLightContrast).toEqual([]);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
     await captureViewport(page, 'cfg-import-light');
+
+    // Keyboard toggle for contextual Help disclosure
+    const importHelpSummary = config.locator('#config-import-workflow .sp-cfg-help > summary');
+    const importHelpBody = config.locator('#config-import-workflow .sp-cfg-help__body');
+    await importHelpSummary.focus();
+    await page.keyboard.press('Enter');
+    await expect(importHelpBody).toBeVisible();
+    await expect(importHelpBody).toContainText('"account_name";"client";"category";"url";"user";"password";"notes"');
+    await captureViewport(page, 'cfg-import-help-open');
+    await page.keyboard.press('Space');
+    await expect(importHelpBody).toBeHidden();
 
     // 10. Information tab reference
     await tabLinks.nth(7).click();
     await expect(config.locator('.sp-config-info')).toBeVisible();
     await captureViewport(page, 'cfg-info-light');
 
-    // 11. Dark theme check & contrast validation on General & Encryption
+    // 11. Dark theme check & contrast validation on General, Encryption & Import
     await page.evaluate(() => {
       document.querySelector('.sp-app')?.setAttribute('data-theme', 'dark');
     });
@@ -369,6 +482,22 @@ test('configuration design-system alignment matches account details across theme
     expect(encDarkContrast).toEqual([]);
     await captureViewport(page, 'cfg-encryption-dark');
 
+    await tabLinks.nth(6).click();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await importHelpSummary.click();
+    await expect(importHelpBody).toBeVisible();
+    const importDarkContrast = await measureContrast(page, [
+      { selector: '#config-import-title', minRatio: 4.5 },
+      { selector: '#config-import-title .sp-cfg-icon', minRatio: 3.0 },
+      { selector: '#config-import-workflow .sp-cfg-help > summary', minRatio: 3.0 },
+      { selector: '#config-import-workflow .sp-cfg-help__body', minRatio: 4.5 },
+      { selector: '#import-assignment-title', minRatio: 4.5 },
+    ]);
+    expect(importDarkContrast).toEqual([]);
+    await captureViewport(page, 'cfg-import-dark');
+    await importHelpSummary.click();
+    await expect(importHelpBody).toBeHidden();
+
     await page.evaluate(() => {
       document.querySelector('.sp-app')?.removeAttribute('data-theme');
     });
@@ -384,6 +513,25 @@ test('configuration design-system alignment matches account details across theme
       if (width === 375) {
         await captureViewport(page, 'cfg-mobile-375');
       }
+    }
+
+    await tabLinks.nth(6).click();
+    for (const width of [375, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const importMobile = await page.evaluate(() => {
+        const title = document.querySelector('#config-import-title') as HTMLElement;
+        const summary = document.querySelector('#config-import-workflow .sp-cfg-help > summary') as HTMLElement;
+        return {
+          noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          titleFits: title.getBoundingClientRect().right <= document.documentElement.clientWidth,
+          summaryFits: summary.getBoundingClientRect().right <= document.documentElement.clientWidth,
+        };
+      });
+      expect(importMobile, `import narrow layout at ${width}px`).toEqual({
+        noOverflow: true,
+        titleFits: true,
+        summaryFits: true,
+      });
     }
 
     await page.setViewportSize({ width: 1280, height: 800 });

@@ -29,6 +29,8 @@ use function SP\__;
 
 /** @var ThemeIconsInterface $icons */
 /** @var callable $_getvar */
+/** @var SpConfigKit $ui */
+$ui = require __DIR__ . '/config-kit.inc';
 $escape = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $fieldLabel = static function (string $translated, string $legacyKey): string {
     // Keep existing translations in catalogs that have yet to adopt sentence case.
@@ -57,32 +59,34 @@ $fieldHelp = static function (string $id, string $label, string $text) use ($esc
         <p id="<?= $escape($id) ?>-help"><?= $escape($text) ?></p>
     </details>
 <?php };
-?>
 
-<section class="sp-config-import" aria-labelledby="config-import-title">
-    <header class="sp-import-heading">
-        <h2 id="config-import-title" class="sp-settings-heading"><?= $escape(__('Import accounts')) ?></h2>
-        <button id="help_import_button" type="button" class="btn-help mdl-button mdl-js-button mdl-button--icon"
-                title="<?= $escape(__('Import help')) ?>" aria-label="<?= $escape(__('Import help')) ?>"
-                data-help="help-import">
-            <i class="material-icons" aria-hidden="true"><?= $escape($helpIcon) ?></i>
-        </button>
-    </header>
-    <div for="help-import" class="help-box" title="<?= $escape(__('Import accounts')) ?>">
-        <div class="help-container">
-            <p class="help-text"><?= $escape(__('Allows to import Accounts, Categories and Clients from XML or CSV files.')) ?></p>
-            <p class="help-text"><?= $escape(__('Supported XML file formats are: sysPass, KeePass and KeePassX')) ?></p>
-            <p class="help-text"><?= $escape(__('Configure the options, select your files, then choose Import accounts.')) ?></p>
-            <p class="help-text"><?= $escape(__(
+$ui->rootStart('config-import');
+
+$ui->sectionStart(
+    'config-import-workflow',
+    __('Import accounts'),
+    null,
+    'file_upload',
+    [
+        'tag' => 'h2',
+        'titleId' => 'config-import-title',
+        'sectionClass' => 'sp-config-import',
+        'help' => [
+            __('Allows to import Accounts, Categories and Clients from XML or CSV files.'),
+            __('Supported XML file formats are: sysPass, KeePass and KeePassX'),
+            __('Configure the options, select your files, then choose Import accounts.'),
+            __(
                 'For KeePass or KeePassX files, client name will be KeePass or KeePassX and category name like groups name.'
-            )) ?></p>
-            <p class="help-text"><?= $escape(__('The CSV import file requires the following format:')) ?></p>
-            <p class="help-text"><code><?= $escape(__('"account_name";"client";"category";"url";"user";"password";"notes"')) ?></code></p>
-            <p class="help-text"><?= $escape(__(
+            ),
+            __('The CSV import file requires the following format:'),
+            ['items' => [__('"account_name";"client";"category";"url";"user";"password";"notes"')]],
+            __(
                 'In all cases, if the client or category do not exist they will be created automatically.'
-            )) ?></p>
-        </div>
-    </div>
+            ),
+        ],
+    ]
+);
+?>
 
     <section class="sp-import-section" aria-labelledby="import-assignment-title">
         <h3 id="import-assignment-title"><?= $escape(__('Account assignment')) ?></h3>
@@ -176,5 +180,7 @@ $fieldHelp = static function (string $id, string $label, string $text) use ($esc
             data-unconfirmed="<?= $escape(__('The import result could not be confirmed. Check the event log before trying again.')) ?>"></ul>
     </section>
 
-    <?php require __DIR__ . '/back-action.inc'; ?>
-</section>
+    <?php
+    require __DIR__ . '/back-action.inc';
+    $ui->sectionEnd();
+    $ui->rootEnd();

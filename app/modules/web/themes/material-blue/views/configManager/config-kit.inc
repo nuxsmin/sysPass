@@ -108,12 +108,40 @@ if (!class_exists('SpConfigKit', false)) {
          * Opens a flat, headed section. `<h2>` is reserved for the tab title.
          *
          * @param string|null $intro Plain-text introduction rendered under the heading.
+         * @param array{
+         *     tag?: 'h2'|'h3',
+         *     titleId?: string,
+         *     sectionClass?: string,
+         *     ariaLabelledBy?: string,
+         *     help?: string|list<string|array{items: list<string>}>,
+         *     helpId?: string,
+         *     helpWithBodyId?: bool
+         * } $o
          */
-        public function sectionStart(string $id, string $title, ?string $intro = null, string $icon = ''): void
-        {
-            echo '<section class="sp-cfg-section" id="' . $this->esc($id) . '" aria-labelledby="'
-                . $this->esc($id) . '-title"><h3 id="' . $this->esc($id) . '-title" class="sp-cfg-section__title">'
-                . ($icon !== '' ? $this->icon($icon) : '') . $this->esc($title) . '</h3>';
+        public function sectionStart(
+            string $id,
+            string $title,
+            ?string $intro = null,
+            string $icon = '',
+            array $o = []
+        ): void {
+            $tag = in_array($o['tag'] ?? 'h3', ['h2', 'h3'], true) ? $o['tag'] ?? 'h3' : 'h3';
+            $titleId = (string)($o['titleId'] ?? ($id . '-title'));
+            $sectionClass = trim('sp-cfg-section ' . ($o['sectionClass'] ?? ''));
+            $ariaLabelledBy = (string)($o['ariaLabelledBy'] ?? $titleId);
+            $heading = '<' . $tag . ' id="' . $this->esc($titleId) . '" class="sp-cfg-section__title">'
+                . ($icon !== '' ? $this->icon($icon) : '') . $this->esc($title) . '</' . $tag . '>';
+
+            echo '<section class="' . $this->esc($sectionClass) . '" id="' . $this->esc($id) . '" aria-labelledby="'
+                . $this->esc($ariaLabelledBy) . '">';
+            if (!empty($o['help'])) {
+                $helpId = (string)($o['helpId'] ?? $id);
+                $helpWithBodyId = (bool)($o['helpWithBodyId'] ?? false);
+                echo '<div class="sp-cfg-section__header">' . $heading
+                    . $this->help($helpId, $title, $o['help'], $helpWithBodyId) . '</div>';
+            } else {
+                echo $heading;
+            }
             if ($intro !== null && $intro !== '') {
                 echo '<p class="sp-cfg-section__intro">' . $this->esc($intro) . '</p>';
             }

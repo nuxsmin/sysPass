@@ -151,4 +151,54 @@ final class ConfigKitTest extends TestCase
         self::assertStringContainsString('id="tog-test-note"', $toggleHtml);
         self::assertStringContainsString('Email delivery is unavailable.', $toggleHtml);
     }
+
+    #[Test]
+    public function sectionStartSupportsCustomHeadingTagAndAdjacentHelp(): void
+    {
+        /** @var SpConfigKit $ui */
+        $ui = require dirname(__DIR__, 6) . '/app/modules/web/themes/material-blue/views/configManager/config-kit.inc';
+
+        ob_start();
+        $ui->sectionStart('default-section', 'Default section', null, 'settings');
+        $ui->sectionEnd();
+        $defaultHtml = (string)ob_get_clean();
+
+        self::assertStringContainsString('<h3 id="default-section-title" class="sp-cfg-section__title">', $defaultHtml);
+        self::assertStringNotContainsString('sp-cfg-section__header', $defaultHtml);
+
+        ob_start();
+        $ui->sectionStart(
+            'config-import-workflow',
+            'Import accounts',
+            null,
+            'file_upload',
+            [
+                'tag' => 'h2',
+                'titleId' => 'config-import-title',
+                'sectionClass' => 'sp-config-import',
+                'help' => [
+                    'First help paragraph.',
+                    ['items' => ['"a";"b"']],
+                ],
+            ]
+        );
+        $ui->sectionEnd();
+        $customHtml = (string)ob_get_clean();
+
+        self::assertStringContainsString(
+            '<section class="sp-cfg-section sp-config-import" id="config-import-workflow"'
+            . ' aria-labelledby="config-import-title">',
+            $customHtml
+        );
+        self::assertStringContainsString('<div class="sp-cfg-section__header">', $customHtml);
+        self::assertStringContainsString(
+            '<h2 id="config-import-title" class="sp-cfg-section__title">'
+            . '<i class="material-icons sp-cfg-icon" aria-hidden="true">file_upload</i>Import accounts</h2>',
+            $customHtml
+        );
+        self::assertStringContainsString('<details class="sp-cfg-help">', $customHtml);
+        self::assertStringContainsString('aria-label="Help – Import accounts"', $customHtml);
+        self::assertStringContainsString('help_outline', $customHtml);
+        self::assertStringContainsString('<ul><li><code>&quot;a&quot;;&quot;b&quot;</code></li></ul>', $customHtml);
+    }
 }

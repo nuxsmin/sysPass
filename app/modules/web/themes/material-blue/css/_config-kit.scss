@@ -30,11 +30,24 @@
     &:last-of-type { border-bottom: 0; }
   }
 
-  .sp-cfg-section__title {
+  .sp-cfg-section__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-space-1) var(--sp-space-2);
+    margin: 0 0 var(--sp-space-2);
+  }
+
+  .sp-cfg-section__title,
+  #content & .sp-cfg-section__title {
     display: flex;
     align-items: center;
     gap: var(--sp-space-2);
+    width: auto;
+    height: auto;
     margin: 0 0 var(--sp-space-2);
+    padding: 0;
+    background: transparent;
     color: var(--sp-text);
     font: inherit;
     font-size: 1.0625rem;
@@ -42,7 +55,12 @@
     line-height: 1.4;
     text-transform: none;
 
-    .sp-cfg-icon { color: var(--sp-accent); font-size: 20px; }
+    .sp-cfg-icon { flex: none; color: var(--sp-accent); font-size: 20px; }
+  }
+
+  .sp-cfg-section__header > .sp-cfg-section__title,
+  #content & .sp-cfg-section__header > .sp-cfg-section__title {
+    margin: 0;
   }
 
   .sp-cfg-section__intro {

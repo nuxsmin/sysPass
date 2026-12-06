@@ -447,6 +447,64 @@ class IndexControllerTest extends IntegrationTestCase
 
         $import = new Crawler($presenter->getImport()->render());
         self::assertCount(0, $import->filterXPath('//select[contains(@class,"sp-selectize-bordered")]'));
+        self::assertCount(1, $import->filterXPath('//div[@id="config-import"][contains(@class,"sp-cfg")]'));
+        self::assertCount(
+            1,
+            $import->filterXPath('//section[contains(@class,"sp-cfg-section") and contains(@class,"sp-config-import")]')
+        );
+        self::assertCount(0, $import->filterXPath('//*[contains(@class,"sp-import-heading")]'));
+        self::assertCount(0, $import->filterXPath('//*[contains(@class,"sp-settings-heading")]'));
+        self::assertCount(0, $import->filterXPath('//*[@id="help_import_button"]'));
+        self::assertCount(0, $import->filterXPath('//*[contains(@class,"help-box")]'));
+
+        self::assertCount(1, $import->filterXPath('//div[contains(@class,"sp-cfg-section__header")]'));
+        $heading = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]'
+            . '/h2[@id="config-import-title"][contains(@class,"sp-cfg-section__title")]'
+        );
+        self::assertCount(1, $heading);
+        self::assertSame('file_uploadImport accounts', trim($heading->text()));
+        $headingIcon = $import->filterXPath(
+            '//h2[@id="config-import-title"]'
+            . '/i[contains(@class,"material-icons") and contains(@class,"sp-cfg-icon")][@aria-hidden="true"]'
+        );
+        self::assertCount(1, $headingIcon);
+        self::assertSame('file_upload', trim($headingIcon->text()));
+
+        $help = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]'
+        );
+        self::assertCount(1, $help);
+        $summary = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]/summary'
+        );
+        self::assertCount(1, $summary);
+        self::assertSame('Help – Import accounts', $summary->attr('aria-label'));
+        self::assertSame(
+            'help_outline',
+            trim(
+                $import->filterXPath(
+                    '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]'
+                    . '/summary/i[contains(@class,"material-icons") and contains(@class,"sp-cfg-icon")]'
+                    . '[@aria-hidden="true"]'
+                )->text()
+            )
+        );
+        $helpBody = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]'
+            . '/div[contains(@class,"sp-cfg-help__body")]'
+        );
+        self::assertCount(1, $helpBody);
+        self::assertStringContainsString('XML or CSV files', $helpBody->text());
+        self::assertStringContainsString(
+            '"account_name";"client";"category";"url";"user";"password";"notes"',
+            $helpBody->text()
+        );
+
+        self::assertCount(3, $import->filterXPath('//section[contains(@class,"sp-import-section")]'));
+        self::assertCount(1, $import->filterXPath('//button[@id="drop-import-files"]'));
+        self::assertCount(1, $import->filterXPath('//button[@id="start-import"]'));
+        self::assertCount(1, $import->filterXPath('//button[@id="btnBack-import"]'));
     }
 
     #[Test]

@@ -3549,22 +3549,15 @@ h5.datagrid-header-title {
   color: var(--sp-text);
   overflow-wrap: anywhere;
 }
-#content .sp-config-import .sp-import-heading {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-space-2);
-  border-bottom: 1px solid var(--sp-border);
-}
-#content .sp-config-import .sp-import-heading .sp-settings-heading {
-  border: 0;
-}
-#content .sp-config-import .sp-import-heading .btn-help {
-  flex: 0 0 auto;
-  color: var(--sp-accent);
-}
 #content .sp-config-import .sp-import-section {
   padding: var(--sp-space-3) 0;
   border-bottom: 1px solid var(--sp-border);
+}
+#content .sp-config-import .sp-import-section p {
+  margin: 0 0 var(--sp-space-2);
+}
+#content .sp-config-import .sp-import-section p:empty {
+  margin: 0;
 }
 #content .sp-config-import h3, #content .sp-config-import h4 {
   margin: 0 0 var(--sp-space-1);
@@ -3575,10 +3568,7 @@ h5.datagrid-header-title {
   color: var(--sp-muted);
   margin-top: var(--sp-space-2);
 }
-#content .sp-config-import p {
-  margin: 0 0 var(--sp-space-2);
-}
-#content .sp-config-import p:empty, #content .sp-config-import ul:empty {
+#content .sp-config-import ul:empty {
   margin: 0;
 }
 #content .sp-config-import .tblConfig {
@@ -5233,11 +5223,22 @@ body.upgrade #wrap > footer #project {
 .sp-cfg .sp-cfg-section:last-of-type {
   border-bottom: 0;
 }
-.sp-cfg .sp-cfg-section__title {
+.sp-cfg .sp-cfg-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-space-1) var(--sp-space-2);
+  margin: 0 0 var(--sp-space-2);
+}
+.sp-cfg .sp-cfg-section__title, #content .sp-cfg .sp-cfg-section__title {
   display: flex;
   align-items: center;
   gap: var(--sp-space-2);
+  width: auto;
+  height: auto;
   margin: 0 0 var(--sp-space-2);
+  padding: 0;
+  background: transparent;
   color: var(--sp-text);
   font: inherit;
   font-size: 1.0625rem;
@@ -5245,9 +5246,13 @@ body.upgrade #wrap > footer #project {
   line-height: 1.4;
   text-transform: none;
 }
-.sp-cfg .sp-cfg-section__title .sp-cfg-icon {
+.sp-cfg .sp-cfg-section__title .sp-cfg-icon, #content .sp-cfg .sp-cfg-section__title .sp-cfg-icon {
+  flex: none;
   color: var(--sp-accent);
   font-size: 20px;
+}
+.sp-cfg .sp-cfg-section__header > .sp-cfg-section__title, #content .sp-cfg .sp-cfg-section__header > .sp-cfg-section__title {
+  margin: 0;
 }
 .sp-cfg .sp-cfg-section__intro {
   margin: 0 0 var(--sp-space-2);
