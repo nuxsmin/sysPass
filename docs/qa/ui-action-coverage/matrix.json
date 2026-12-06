@@ -17782,9 +17782,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-AUTHTOKEN-EDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized AJAX GET for a positive token ID with no stored row returns HTTP 500 and application/json; charset=utf-8. The JSON object contains exactly status ERROR, description Token not found, and data null.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The resource lookup and Web exception mapping define the current missing-token rejection for this route."
     },
     {
       "id": "SCN-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION",
@@ -35402,17 +35402,22 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-AUTHTOKEN-EDIT-GET-HTTP-REJECTION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP-3",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-LOOKUP",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-RESPONSE",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-ASSERTIONS",
+        "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP",
@@ -66431,6 +66436,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-AUTHTOKEN-EDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-AUTHTOKEN-EDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-REJECTION",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1277
+      },
+      "case": "editGetRejectsMissingTokenWithExactResponse",
+      "layer": "php_http",
+      "assertions": "An authorized AJAX GET for a positive token ID with no stored row returns HTTP 500 and application/json; charset=utf-8. The JSON object contains exactly status ERROR, description Token not found, and data null. The focused case uses the existing empty AuthToken table fixture and sends GET authToken/edit/999999 with an application administrator session and valid AJAX CSRF. It asserts the exact HTTP status, content type and decoded JSON envelope, which contains no form fragment. The earlier edit success and denial cases do not exercise an absent row.",
+      "mocking": "Synthetic session and master-key fixture with real Web routing, ACL, CSRF, HTTP response and MariaDB-backed token lookup.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -142716,6 +142738,74 @@
       "case_titles": [
         "editGetEnforcesAuthorizationAndReturnsExactEditForm"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-LOOKUP",
+      "type": "source_inspection",
+      "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "lib/SP/Domain/Auth/Services/AuthToken.php",
+        "line": 108
+      },
+      "run_id": null,
+      "detail": "The Edit action loads the ID through AuthTokenViewBase. The service throws NoSuchItemException with Token not found on a zero-row repository result before proceeding to ownership or rendering.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-RESPONSE",
+      "type": "source_inspection",
+      "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "run_id": null,
+      "detail": "Web Bootstrap maps this SPException to HTTP 500, using the exception message as the description of the JSON ERROR response.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29",
+      "test_id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-REJECTION",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1277
+      },
+      "run_id": null,
+      "detail": "The focused case uses the existing empty AuthToken table fixture and sends GET authToken/edit/999999 with an application administrator session and valid AJAX CSRF. It asserts the exact HTTP status, content type and decoded JSON envelope, which contains no form fragment. The earlier edit success and denial cases do not exercise an absent row.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29",
+      "test_id": "TEST-AUTHTOKEN-EDIT-GET-HTTP-REJECTION",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1277
+      },
+      "run_id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-FOCUSED",
+      "detail": "The missing-token case passed all four assertions in the focused disposable MariaDB run and passed again in the 34-case AuthToken regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "editGetRejectsMissingTokenWithExactResponse"
+      ]
     }
   ],
   "gaps": [
@@ -144036,16 +144126,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "GET authToken/create accepts no resource ID or submitted fields. The create permission denial is already covered by the authorization requirement, and draft validation and duplicate scope are handled by POST authToken/saveCreate. Shared lookup and rendering failures follow Web Bootstrap's error handling. To add focused coverage, define an applicable non-authorization failure trigger and its intended HTTP status and JSON response for this GET.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
     },
@@ -159255,6 +159335,53 @@
       "notes": "The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "47c58ff29b87b15d9731a996cf37caa24c985c88"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter editGetRejectsMissingTokenWithExactResponse --log-junit tests/_output/auth-token-edit-missing-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The authorized GET for a missing token returned exactly HTTP 500 and the expected JSON content type and error envelope. 1 test(s) and 4 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-edit-missing-focused.xml",
+      "artifact_sha256": "b62cafc7f5628b5eb94127308c445d233f60a7f59e563a602bce601aee4b2cdc",
+      "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --log-junit tests/_output/auth-token-edit-missing-regression.xml tests/SP/Modules/Web/Controllers/AuthToken",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The full AuthToken controller directory passed, including the existing edit authorization and success cases. PHPUnit reported one existing mock-without-expectations notice in AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied. 34 test(s) and 533 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-edit-missing-regression.xml",
+      "artifact_sha256": "f1b093648e64cc8f469b2120c7686fb513f9a7a4fb26caf56bbbe36534472b79",
+      "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-EDIT-GET-HTTP-REJECTION-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper.",
+      "artifact": null,
+      "commit": "cc49cb4f6e5dd60f1dc5aca2c4efde2f78013d29"
     }
   ],
   "unmapped_routes": [

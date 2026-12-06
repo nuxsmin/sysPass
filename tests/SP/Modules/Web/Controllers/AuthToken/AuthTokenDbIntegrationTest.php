@@ -1273,6 +1273,33 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         }
     }
 
+    #[Test]
+    public function editGetRejectsMissingTokenWithExactResponse(): void
+    {
+        $admin = $this->seedUser(getDbHandler()->getConnection(), 'synthetic_missing_edit_token', true);
+        $csrf = 'v2.' . bin2hex(random_bytes(32));
+        $response = new Response();
+
+        $result = $this->dispatch('get', 'authToken/edit/999999', [], [], [
+            Context::class => $this->buildSessionContext($admin, csrf: $csrf),
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            CsrfHandler::class => autowire(Csrf::class)->constructorParameter('context', get(Context::class)),
+            MasterKeyStore::class => $this->buildMasterKeyStore(),
+            Response::class => $response,
+        ], [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            'HTTP_X_CSRF' => $csrf,
+        ]);
+
+        self::assertSame(500, $result['code']);
+        self::assertSame('application/json; charset=utf-8', $response->headers()->get('Content-Type'));
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Token not found', 'data' => null],
+            $this->decodeJson($result['body'])
+        );
+    }
+
     private function seedUser(PDO $pdo, string $login, bool $isAdminApp): UserDto
     {
         $stmt = $pdo->prepare(

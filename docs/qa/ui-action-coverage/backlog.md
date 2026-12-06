@@ -1635,19 +1635,6 @@ GET authToken/create accepts no resource ID or submitted fields. The create perm
 - Blockers — —
 - Acceptance — GET authToken/create accepts no resource ID or submitted fields. The create permission denial is already covered by the authorization requirement, and draft validation and duplicate scope are handled by POST authToken/saveCreate. Shared lookup and rendering failures follow Web Bootstrap's error handling. To add focused coverage, define an applicable non-authorization failure trigger and its intended HTTP status and JSON response for this GET. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-AUTHTOKEN-EDIT-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for authToken/edit
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-EDIT
-- Traceability — REQ-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-EDIT-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CLIENT-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for client/edit
 
 Resolve the exact missing evidence described for this scenario.
