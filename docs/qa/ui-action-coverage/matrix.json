@@ -7716,7 +7716,7 @@
         "GET itemPreset/search with the submitted filter and paging parameters"
       ],
       "success": "Submitting the rendered frmSearchItemPreset through its visible Search for Value input dispatches exactly one GET itemPreset/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing precisely the two matching fixture IDs in priority order. The Preset Values grid renders those IDs, excludes the unrelated fixture and retains the search text and selected tab without an itemManager refresh.",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "failure": "After a live search reload restores the second filtered page, submitting the rendered search form with an updated filter sends exactly one GET itemPreset/search with the new term. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -7756,7 +7756,7 @@
         "GET itemPreset/search with the current filter and next offset"
       ],
       "success": "After a filtered search at start=0 and count=1 renders the first matching preset, clicking the rendered Next control for frmSearchItemPreset sends exactly one GET itemPreset/search with the same filter, active tab and Ajax marker and with start=1 and count=1. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching preset. The grid replaces the first row with the second, excludes the unrelated preset and retains the search text and selected tab without an itemManager refresh.",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "failure": "After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET itemPreset/search with the current filter and next offset. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh.",
       "cancellation": null
     },
     {
@@ -25622,7 +25622,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-ITEMPRESET-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "After a live search reload restores the second filtered page, submitting the rendered search form with an updated filter sends exactly one GET itemPreset/search with the new term. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -25642,7 +25642,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER",
       "backend_action_id": "ACT-GET-ITEMPRESET-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET itemPreset/search with the current filter and next offset. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -50422,17 +50422,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3",
+        "EV-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER-REJECTION",
+        "EV-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a40d23231142865ae2965ff1dd5a2f44c8ad727d"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
@@ -50461,17 +50464,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3",
+        "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-REJECTION",
+        "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "a40d23231142865ae2965ff1dd5a2f44c8ad727d"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -65772,14 +65778,16 @@
       },
       "case": "Preset Values search submits the rendered form and displays matching presets",
       "layer": "browser_wiring",
-      "assertions": "Submitting the rendered frmSearchItemPreset through its visible Search for Value input dispatches exactly one GET itemPreset/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing precisely the two matching fixture IDs in priority order. The Preset Values grid renders those IDs, excludes the unrelated fixture and retains the search text and selected tab without an itemManager refresh. After a filtered search at start=0 and count=1 renders the first matching preset, clicking the rendered Next control for frmSearchItemPreset sends exactly one GET itemPreset/search with the same filter, active tab and Ajax marker and with start=1 and count=1. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching preset. The grid replaces the first row with the second, excludes the unrelated preset and retains the search text and selected tab without an itemManager refresh.",
-      "mocking": "Synthetic administrator and demo-user fixtures. Two matching password presets with distinct priorities and one unrelated private preset are created through the live Web server. The search uses the rendered default page size and a live response on the disposable instance. The pager step sets the test form page size to one and uses the live next-page response.",
+      "assertions": "Submitting the rendered frmSearchItemPreset through its visible Search for Value input dispatches exactly one GET itemPreset/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing precisely the two matching fixture IDs in priority order. The Preset Values grid renders those IDs, excludes the unrelated fixture and retains the search text and selected tab without an itemManager refresh. After a filtered search at start=0 and count=1 renders the first matching preset, clicking the rendered Next control for frmSearchItemPreset sends exactly one GET itemPreset/search with the same filter, active tab and Ajax marker and with start=1 and count=1. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching preset. The grid replaces the first row with the second, excludes the unrelated preset and retains the search text and selected tab without an itemManager refresh. After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET itemPreset/search with the current filter and next offset. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh. After a live search reload restores the second filtered page, submitting the rendered search form with an updated filter sends exactly one GET itemPreset/search with the new term. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh.",
+      "mocking": "Synthetic administrator and demo-user fixtures. Two matching password presets with distinct priorities and one unrelated private preset are created through the live Web server. The search uses the rendered default page size and a live response on the disposable instance. The pager step sets the test form page size to one and uses the live next-page response. Playwright fulfills only the two targeted rejection GETs with distinct HTTP 200 JSON ERROR descriptions. Search, pagination and recovery use the live server.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -138112,6 +138120,70 @@
       "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-PAGER",
       "detail": "The Preset Values browser case including the rendered Next step passed on its first attempt in Chromium in the isolated checkout run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "a40d23231142865ae2965ff1dd5a2f44c8ad727d",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 638
+      },
+      "run_id": null,
+      "detail": "After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET itemPreset/search with the current filter and next offset. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh. Both controls share the grid.search application-error handler in public/js/app-actions.js. Playwright fulfills only the targeted GET for each rejection step.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "a40d23231142865ae2965ff1dd5a2f44c8ad727d",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 638
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-REJECTIONS",
+      "detail": "The Preset Values browser case including both scoped rejection steps passed on its first attempt in Chromium.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "a40d23231142865ae2965ff1dd5a2f44c8ad727d",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 644
+      },
+      "run_id": null,
+      "detail": "After a live search reload restores the second filtered page, submitting the rendered search form with an updated filter sends exactly one GET itemPreset/search with the new term. The GET includes the active tab, start=1, count=1 and isAjax=1. The targeted HTTP 200 JSON ERROR response replaces the displayed rows with the returned description inside the Preset Values grid. The input retains the submitted filter and remains enabled, the Preset Values tab stays selected, and the manager URL stays the same without a manager refresh. Both controls share the grid.search application-error handler in public/js/app-actions.js. Playwright fulfills only the targeted GET for each rejection step.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "a40d23231142865ae2965ff1dd5a2f44c8ad727d",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 644
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-REJECTIONS",
+      "detail": "The Preset Values browser case including both scoped rejection steps passed on its first attempt in Chromium.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -143609,26 +143681,6 @@
       "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
@@ -153371,6 +153423,25 @@
       "artifact_sha256": "851d9df13a823b4a71fd66a674a8f7ee80cb9ad51ad158301fb838715ec1a7a4",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zGxS8g-20261206T115549Z/junit.xml",
       "case_artifact_sha256": "4df38ae7565f2e36822d56ea249f3326c3b776c59e65b9c770c61fd6a3b2e033"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-REJECTIONS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Ran in /tmp/syspass-preset-search-rejections.QF6BpH/repo, a disposable checkout of the recorded commit with the edited spec and installed dependencies. The reporting-only WRITE subset passed all five Chromium cases on their first attempts, including the two Preset Values rejection steps. All 358 harness checks passed. The partial entry in JUnit records the focused selection. The final isolation check passed and cleanup of the checkout, run root, containers and network was verified. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4YwH17-20261206T120042Z/run-summary.json",
+      "commit": "a40d23231142865ae2965ff1dd5a2f44c8ad727d",
+      "external_run_id": "sp-ui-smoke.4YwH17-20261206T120042Z",
+      "artifact_sha256": "303452d3a90429ea89046c32b32f5e17db0a4086fa7e4f317b8de6e36d1e4965",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4YwH17-20261206T120042Z/junit.xml",
+      "case_artifact_sha256": "07dd5abd310def662c466fdae30a110cdd49bda095cf568e61911ac47c57da8e"
     }
   ],
   "unmapped_routes": [

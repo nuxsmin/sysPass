@@ -556,7 +556,7 @@ test('Preset Values search submits the rendered form and displays matching prese
     await form.locator('label[id^="btn-search-"]').click();
     await input.fill(query);
 
-    const verifyPage = async (activate: () => Promise<void>, start: string, count: string, ids: string[]) => {
+    const dispatchSearch = async (activate: () => Promise<void>, term: string, start: string, count: string) => {
       const submittedAt = Date.now();
       const [searched] = await Promise.all([
         page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
@@ -566,12 +566,19 @@ test('Preset Values search submits the rendered form and displays matching prese
       const url = new URL(searched.url());
       expect(url.pathname).toBe('/index.php');
       for (const [key, value] of Object.entries({
-        r: searchRoute, search: query, activetab: activeTab, start, count, isAjax: '1',
+        r: searchRoute, search: term, activetab: activeTab, start, count, isAjax: '1',
       })) {
         expect(url.searchParams.getAll(key)).toEqual([value]);
       }
       expect(searched.status()).toBe(200);
-      const result = await searched.json();
+      await tracker.waitForQuiet(submittedAt);
+      expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
+      expect(tracker.actionCount('itemManager/index', submittedAt)).toBe(0);
+      return searched.json();
+    };
+
+    const verifyPage = async (activate: () => Promise<void>, start: string, count: string, ids: string[]) => {
+      const result = await dispatchSearch(activate, query, start, count);
       expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
       const returnedIds = await page.evaluate((html: string) => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -584,25 +591,61 @@ test('Preset Values search submits the rendered form and displays matching prese
       await expect(grid.locator(`tr[data-item-id="${unrelatedId}"]`)).toHaveCount(0);
       await expect(input).toHaveValue(query);
       await expect(tab).toHaveAttribute('aria-selected', 'true');
-      await tracker.waitForQuiet(submittedAt);
-      expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
-      expect(tracker.actionCount('itemManager/index', submittedAt)).toBe(0);
     };
 
     await verifyPage(() => input.press('Enter'), '0', await pageSize.inputValue(), [firstId, secondId]);
 
+    const count = '1';
+    const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
     await test.step('Preset Values Next requests and displays the next filtered page', async () => {
-      const count = '1';
       await pageSize.evaluate((element: HTMLInputElement, value) => { element.value = value; }, count);
       await verifyPage(() => input.press('Enter'), '0', count, [firstId]);
 
-      const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
       await expect(next).toBeVisible();
       await expect(next).toHaveAttribute('data-action-form', 'frmSearchItemPreset');
       await expect(next).toHaveAttribute('data-start', '1');
       await expect(next).toHaveAttribute('data-count', count);
       await verifyPage(() => next.click(), '1', count, [secondId]);
       await expect(grid.locator(`tr[data-item-id="${firstId}"]`)).toHaveCount(0);
+    });
+
+    const verifyRejection = async (activate: () => Promise<void>, term: string, message: string) => {
+      const matchesSearch = (url: URL) => url.pathname === '/index.php'
+        && url.searchParams.get('r') === searchRoute
+        && url.searchParams.get('search') === term
+        && url.searchParams.get('start') === '1'
+        && url.searchParams.get('count') === count;
+      const error = { status: 'ERROR', description: message, data: null };
+      const managerUrl = page.url();
+      await page.route(matchesSearch, route => route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, json: error })
+        : route.fallback());
+      try {
+        expect(await dispatchSearch(activate, term, '1', count)).toEqual(error);
+        const feedback = grid.locator('p.error.round');
+        await expect(feedback).toBeVisible();
+        await expect(feedback).toContainText(message);
+        await expect(rows).toHaveCount(0);
+        await expect(input).toHaveValue(term);
+        await expect(input).toBeEnabled();
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        await expect(page).toHaveURL(managerUrl);
+      } finally {
+        await page.unroute(matchesSearch);
+      }
+    };
+
+    await test.step('Preset Values Next renders rejection feedback', async () => {
+      const previous = grid.locator('#btn-pager-prev[data-onclick="appMgmt/nav"]');
+      await verifyPage(() => previous.click(), '0', count, [firstId]);
+      await verifyRejection(() => next.click(), query, 'Synthetic Preset Values pager rejection');
+    });
+
+    await test.step('Preset Values search form renders rejection feedback', async () => {
+      await verifyPage(() => input.press('Enter'), '1', count, [secondId]);
+      const rejectedQuery = 'account.private';
+      await input.fill(rejectedQuery);
+      await verifyRejection(() => input.press('Enter'), rejectedQuery, 'Synthetic Preset Values form rejection');
     });
   } finally {
     tracker.dispose();
