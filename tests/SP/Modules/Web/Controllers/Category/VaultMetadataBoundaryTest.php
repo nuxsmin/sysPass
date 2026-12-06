@@ -956,6 +956,31 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         }
     }
 
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function customFieldCreateRequiresCompleteSessionAndCustomFieldPermission(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageCustomFields,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmCustomFields($manageCustomFields);
+
+        $response = $this->dispatchWeb('get', 'customField/create', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        self::assertSame('OK', $json['status']);
+        self::assertStringContainsString('id="frmCustomFields"', $json['data']['html']);
+    }
+
     protected function getConfigData(): array
     {
         return array_merge(parent::getConfigData(), $this->configOverrides);

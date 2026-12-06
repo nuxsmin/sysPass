@@ -337,19 +337,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route client/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CUSTOMFIELD-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for customField/create
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route customField/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route customField/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CUSTOMFIELD-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for customField/edit
 
 Resolve the exact missing evidence described for this scenario.
