@@ -17183,7 +17183,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test."
     },
     {
       "id": "SCN-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION",
@@ -34220,11 +34220,17 @@
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP-2",
+        "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-ACTION",
+        "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-FORM-DATA",
+        "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+        "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-SAVE-VALIDATION",
+        "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-BROWSER"
       ],
       "gap_ids": [
         "GAP-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "c55fad30a22a41ec9bfe9bdf5c52f515b885e5f5"
     },
     {
       "id": "REQ-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP",
@@ -135085,6 +135091,86 @@
       "run_id": "RUN-CUSTOMFIELD-CREATE-SUCCESS-HTTP",
       "detail": "The four provider cases passed with 20 assertions, including the expanded authorized-manager response assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "c55fad30a22a41ec9bfe9bdf5c52f515b885e5f5",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/CustomField/CreateController.php",
+        "line": 42
+      },
+      "detail": "The zero-argument action has one explicit error response, for CUSTOMFIELD_CREATE denial. The authorized path loads view data, emits show.customField.create and returns JSON OK with HTML.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-FORM-DATA",
+      "type": "source_inspection",
+      "commit": "c55fad30a22a41ec9bfe9bdf5c52f515b885e5f5",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/CustomField/CustomFieldViewBase.php",
+        "line": 76
+      },
+      "detail": "The no-ID call builds an empty CustomFieldDefinition, reads available field types and supplies module choices. Existing-field lookup is conditional on a field ID.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+      "type": "source_inspection",
+      "commit": "c55fad30a22a41ec9bfe9bdf5c52f515b885e5f5",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "detail": "The shared Web exception handler maps QueryException and unexpected rendering failures to HTTP 500 with an Internal error envelope. The form-opening action supplies no validation or business-rejection mapping for those conditions.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-SAVE-VALIDATION",
+      "type": "source_inspection",
+      "commit": "c55fad30a22a41ec9bfe9bdf5c52f515b885e5f5",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/CustomField/SaveCreateController.php",
+        "line": 57
+      },
+      "detail": "Custom Field definition input is validated in POST customField/saveCreate, which has its own HTTP rejection requirement.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-BROWSER",
+      "type": "source_inspection",
+      "commit": "c55fad30a22a41ec9bfe9bdf5c52f515b885e5f5",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 202
+      },
+      "detail": "The rendered New Field control sends the GET and the browser test injects an ERROR envelope to verify the appMgmt.show toast and grid preservation. This fixture establishes client feedback and supplies no server-side rejection trigger.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -136404,7 +136490,7 @@
         "REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "description": "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.",
       "blocking_ids": [],
       "security": false
     },

@@ -9873,7 +9873,7 @@
     "id": "TASK-ACT-GET-CUSTOMFIELD-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for customField/create",
-    "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+    "description": "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.",
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -9896,9 +9896,14 @@
     ],
     "existing_evidence": [
       "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP-2"
+      "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP-2",
+      "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-ACTION",
+      "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-BROWSER",
+      "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+      "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-FORM-DATA",
+      "EV-CUSTOMFIELD-CREATE-HTTP-REJECTION-AUDIT-SAVE-VALIDATION"
     ],
-    "missing": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+    "missing": "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -9912,7 +9917,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

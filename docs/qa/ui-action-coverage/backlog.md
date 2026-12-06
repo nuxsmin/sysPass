@@ -2484,14 +2484,14 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
+GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
 - Traceability — REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/CustomField/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-CUSTOMFIELD-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for customField/edit
 
