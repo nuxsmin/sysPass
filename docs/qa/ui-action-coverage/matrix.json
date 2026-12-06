@@ -17171,7 +17171,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CUSTOMFIELD-CREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authenticated Custom Fields manager dispatching GET customField/create receives HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveCreate, a required blank name, blank help text, enabled type and module selects, unchecked required and encrypted flags, the hidden Ajax marker, and an enabled submit button associated with the form.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -34194,18 +34194,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-CUSTOMFIELDTEST-PHP-CREATE"
+        "TEST-CUSTOMFIELDTEST-PHP-CREATE",
+        "TEST-CUSTOMFIELD-CREATE-AUTHORIZATION-HTTP"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-CUSTOMFIELDTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-CUSTOMFIELDTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-CUSTOMFIELDTEST-PHP-CREATE-RUN",
+        "EV-CUSTOMFIELD-CREATE-SUCCESS-HTTP-REVIEWED",
+        "EV-CUSTOMFIELD-CREATE-SUCCESS-HTTP-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f03796d4478617d49829ee2c18fe970bc7620bd5"
     },
     {
       "id": "REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP",
@@ -65104,13 +65106,14 @@
       },
       "case": "customFieldCreateRequiresCompleteSessionAndCustomFieldPermission",
       "layer": "php_http",
-      "assertions": "Dispatches GET customField/create requesting JSON through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with the Custom Fields manager permission. An authenticated user without that permission returns HTTP 200 with the exact permission-denied envelope and null data. An authenticated non-admin with the permission receives HTTP 200, OK and the Custom Fields form.",
+      "assertions": "Dispatches GET customField/create requesting JSON through the Web bootstrap with the real ACL. Anonymous and incomplete sessions return HTTP 200 with the exact session-timeout envelope even with the Custom Fields manager permission. An authenticated user without that permission returns HTTP 200 with the exact permission-denied envelope and null data. An authenticated non-admin with the permission receives HTTP 200, OK and the Custom Fields form. An authenticated Custom Fields manager dispatching GET customField/create receives HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveCreate, a required blank name, blank help text, enabled type and module selects, unchecked required and encrypted flags, the hidden Ajax marker, and an enabled submit button associated with the form.",
       "mocking": "Synthetic sessions and profiles through the actual Web bootstrap and ACL with fixture view dependencies.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -135050,6 +135053,38 @@
       "run_id": "RUN-CUSTOMFIELD-CREATE-AUTHORIZATION-HTTP",
       "detail": "All four provider cases passed with nine assertions in the focused Docker PHP run.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-CREATE-SUCCESS-HTTP-REVIEWED",
+      "type": "source_inspection",
+      "commit": "f03796d4478617d49829ee2c18fe970bc7620bd5",
+      "test_id": "TEST-CUSTOMFIELD-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 980
+      },
+      "run_id": null,
+      "detail": "An authenticated Custom Fields manager dispatching GET customField/create receives HTTP 200 and application/json; charset=utf-8 with exactly the OK envelope, an empty description, and string data.html. The HTML contains one dialog and one POST form bound to appMgmt/save and customField/saveCreate, a required blank name, blank help text, enabled type and module selects, unchecked required and encrypted flags, the hidden Ajax marker, and an enabled submit button associated with the form.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-CREATE-SUCCESS-HTTP-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "f03796d4478617d49829ee2c18fe970bc7620bd5",
+      "test_id": "TEST-CUSTOMFIELD-CREATE-AUTHORIZATION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 980
+      },
+      "run_id": "RUN-CUSTOMFIELD-CREATE-SUCCESS-HTTP",
+      "detail": "The four provider cases passed with 20 assertions, including the expanded authorized-manager response assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -136362,16 +136397,6 @@
       "description": "No adequate applicable authorization assertion was identified for the exact GET route tag/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to customField/create through the in-process bootstrap. outputCheckerForm at line 235 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP",
@@ -149793,7 +149818,7 @@
       },
       "artifact": null,
       "commit": "6745acae0ccb46fb13e2a1412724cd70e4d251d2",
-      "notes": "The Web metadata boundary class passed 99 tests and 625 assertions. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+      "notes": "The combined Web metadata boundary and Custom Field characterization classes passed 99 tests and 625 assertions. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
     },
     {
       "id": "RUN-CUSTOMFIELD-CREATE-AUTHORIZATION-HTTP-CUSTOMFIELD-REGRESSION",
@@ -149809,6 +149834,51 @@
       "artifact": null,
       "commit": "6745acae0ccb46fb13e2a1412724cd70e4d251d2",
       "notes": "The separately selected Custom Field characterization class passed 8 tests and 40 assertions. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-CREATE-SUCCESS-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter customFieldCreateRequiresCompleteSessionAndCustomFieldPermission tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "f03796d4478617d49829ee2c18fe970bc7620bd5",
+      "notes": "4 tests and 20 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test extension."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-CREATE-SUCCESS-HTTP-BOUNDARY-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 91,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "f03796d4478617d49829ee2c18fe970bc7620bd5",
+      "notes": "91 tests and 596 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test extension."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-CREATE-SUCCESS-HTTP-CUSTOMFIELD-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "f03796d4478617d49829ee2c18fe970bc7620bd5",
+      "notes": "8 tests and 40 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test extension."
     }
   ],
   "unmapped_routes": [

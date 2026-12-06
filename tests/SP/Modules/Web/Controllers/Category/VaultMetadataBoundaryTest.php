@@ -977,8 +977,25 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             return;
         }
 
-        self::assertSame('OK', $json['status']);
-        self::assertStringContainsString('id="frmCustomFields"', $json['data']['html']);
+        $popup = $this->assertHtmlSuccessResponse($response['contentType'], $json)
+            ->filterXPath('//div[@id="box-popup"]');
+        self::assertCount(1, $popup);
+
+        $form = $popup->filterXPath(
+            './/form[@id="frmCustomFields" and @method="post"'
+            . ' and @data-onsubmit="appMgmt/save" and @data-action-route="customField/saveCreate"]'
+        );
+        self::assertCount(1, $form);
+        self::assertCount(1, $form->filterXPath('.//input[@name="name" and @type="text" and @required and @value=""]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="help" and @type="text" and @value=""]'));
+        self::assertCount(1, $form->filterXPath('.//select[@name="type" and not(@disabled)]'));
+        self::assertCount(1, $form->filterXPath('.//select[@name="module" and not(@disabled)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="required" and @type="checkbox" and not(@checked)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="encrypted" and @type="checkbox" and not(@checked)]'));
+        self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'));
+        self::assertCount(1, $popup->filterXPath(
+            './/button[@form="frmCustomFields" and not(@disabled) and (not(@type) or @type="submit")]'
+        ));
     }
 
     protected function getConfigData(): array

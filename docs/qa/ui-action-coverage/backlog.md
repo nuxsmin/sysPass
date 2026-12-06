@@ -2480,19 +2480,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-CUSTOMFIELD-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for customField/create
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to customField/create through the in-process bootstrap. outputCheckerForm at line 235 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
-- Traceability — REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to customField/create through the in-process bootstrap. outputCheckerForm at line 235 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-CUSTOMFIELD-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for customField/create
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
