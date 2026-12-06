@@ -946,7 +946,13 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 server: $validHeaders,
                 sessionCsrf: $token
             );
-            $this->assertJsonDenied($rejected, $message);
+            self::assertSame(200, $rejected['code'], $label);
+            self::assertSame('application/json; charset=utf-8', $rejected['contentType'], $label);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $message, 'data' => null],
+                $this->decodeJson($rejected['body']),
+                $label
+            );
             self::assertSame($after, $readRows(), $label);
             self::assertSame($editAuditBefore, $readEditAudit(), $label);
         }
