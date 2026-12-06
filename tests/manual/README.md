@@ -38,3 +38,20 @@ scenario with a successful download of a minimal synthetic JSON backup.
 For local captures, set `SP_UI_INFORMATION_SCREENSHOTS` to a directory for
 the PNG files and enable the synthetic backup. This captures the authenticated
 shell and applies the reference dark palette for a separate preview.
+
+Run the Import Accounts regression on a fresh synthetic instance:
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_MANUAL_CHECKS=1 \
+  SP_UI_SPECS=importLive.manual.spec.ts ./scripts/ui-smoke.sh
+```
+
+The check verifies the signed-in administrator's default user and group, then
+exercises keyboard assignment selection, live CSV and KeePass XML
+imports, partial and malformed files, result feedback and focus, account
+search, and upload temporary-file cleanup. With this single-spec selection,
+the runner also reads the disposable database to verify persisted owner and
+group IDs, account metadata, and the absence of rejected or rolled-back rows.
+A readback failure returns a nonzero runner status and retains the browser report.
+Set `SP_UI_IMPORT_SCREENSHOTS` to a local directory to capture the synthetic
+import states.

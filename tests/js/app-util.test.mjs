@@ -1,6 +1,7 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 
 import assert from "node:assert/strict";
+import { File } from "node:buffer";
 import { createRequire } from "node:module";
 import test from "node:test";
 
@@ -102,7 +103,7 @@ test("buildRoute rejects a malformed route", function () {
     }, /malformed route/i);
 });
 
-function setupFileUploadTest() {
+function setupFileUploadTest(staged = false) {
     const calls = [];
     const okMessages = [];
     const errorMessages = [];
@@ -291,7 +292,7 @@ function setupFileUploadTest() {
         }
     };
 
-    const upload = util.fileUpload(dropEl);
+    const upload = util.fileUpload(dropEl, staged);
     upload.url = "/index.php?r=accountFile/upload/42";
     upload.allowedMime = ["text/plain"];
     upload.requestDoneAction = function () {
@@ -305,6 +306,7 @@ function setupFileUploadTest() {
     };
 
     return {
+        upload,
         handlers,
         dropClasses,
         dropAttrs,
@@ -322,6 +324,52 @@ function setupFileUploadTest() {
     };
 }
 
+test("staged fileUpload sends only on explicit execution and consumes the selection", function () {
+    const ctx = setupFileUploadTest(true);
+    let selected;
+    ctx.upload.selectionAction = files => { selected = files; };
+    ctx.upload.beforeSendAction = () => ctx.upload.setRequestData({ csvDelimiter: "|" });
+
+    ctx.triggerUpload();
+    assert.equal(ctx.calls.length, 0);
+    assert.deepEqual(selected.map(file => file.name), ["note.txt"]);
+
+    ctx.upload.start();
+    ctx.upload.start();
+    assert.equal(ctx.calls.length, 1);
+    assert.equal(ctx.calls[0].opts.data.get("csvDelimiter"), "|");
+    ctx.calls[0].always();
+    ctx.upload.start();
+    assert.equal(ctx.calls.length, 1);
+    assert.deepEqual(selected, []);
+});
+
+test("staged fileUpload preserves valid files in a mixed selection and honors configuration gating", function () {
+    const ctx = setupFileUploadTest(true);
+    const rejected = [];
+    let configured = false;
+    ctx.upload.validationErrorAction = (file, message) => rejected.push([file.name, message]);
+    ctx.upload.beforeSendAction = () => configured;
+
+    ctx.handlers["input:change"].call({ files: [
+        new File(["sample"], "accounts.csv", { type: "text/plain" }),
+        { name: "large.csv", size: 1000001, type: "text/plain" },
+        { name: "<image>.png", size: 12, type: "image/png" },
+        new File(["<sample/>"], "detected-on-server.xml")
+    ] });
+    ctx.handlers["input:change"].call({ files: [] });
+    ctx.upload.start();
+    assert.equal(ctx.calls.length, 0);
+    assert.deepEqual(rejected.map(([name]) => name), ["large.csv", "<image>.png"]);
+
+    configured = true;
+    ctx.upload.start();
+    assert.equal(ctx.calls.length, 2);
+    assert.equal(ctx.calls[0].opts.data.get("inFile").name, "accounts.csv");
+    assert.equal(ctx.calls[1].opts.data.get("inFile").name, "detected-on-server.xml");
+    ctx.calls.forEach(call => call.always());
+});
+
 test("fileUpload sendFile handles OK by reloading and displaying ok message", function () {
     const ctx = setupFileUploadTest();
     ctx.triggerUpload();
@@ -332,6 +380,25 @@ test("fileUpload sendFile handles OK by reloading and displaying ok message", fu
     assert.deepEqual(ctx.okMessages, ["File saved"]);
     assert.deepEqual(ctx.errorMessages, []);
     assert.deepEqual(ctx.warnMessages, []);
+});
+
+test("staged fileUpload forwards a structured rejection and keeps a missing response indeterminate", function () {
+    const ctx = setupFileUploadTest(true);
+    const results = [];
+    ctx.upload.resultAction = (file, response) => results.push([file.name, response]);
+    const rejection = { status: 1, description: "Invalid file", data: "Check the selected format" };
+
+    ctx.triggerUpload();
+    ctx.upload.start();
+    assert.equal(ctx.calls[0].opts.useStructuredErrors, true);
+    ctx.calls[0].callbackError(rejection);
+    ctx.calls[0].always();
+    ctx.triggerUpload();
+    ctx.upload.start();
+    ctx.calls[1].callbackError();
+    ctx.calls[1].always();
+
+    assert.deepEqual(results, [["note.txt", rejection], ["note.txt", undefined]]);
 });
 
 test("fileUpload sendFile handles ERROR without running requestDoneAction", function () {

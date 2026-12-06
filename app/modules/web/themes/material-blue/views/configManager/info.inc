@@ -45,8 +45,6 @@ $dbLabels = [
 ];
 // Both downloads have historically been gated by the log availability flag.
 $downloadLog = $_getvar('downloadLog');
-$backIcon = $icons->getIconByName('back');
-$backLabel = $escape(__('Back'));
 $downloadIcon = $icons->getIconByName('download');
 $helpIcon = $icons->getIconByName('help');
 ?>
@@ -227,15 +225,5 @@ $helpIcon = $icons->getIconByName('help');
         </section>
     <?php endif; ?>
 
-    <div class="tab-actions">
-        <ul>
-            <li>
-                <button type="button"
-                        class="btn-back mdl-button mdl-js-button mdl-button--fab mdl-button--mini-fab mdl-button--colored <?= $escape($backIcon->getClassButton()) ?>"
-                        aria-label="<?= $backLabel ?>" title="<?= $backLabel ?>">
-                    <i class="material-icons" aria-hidden="true"><?= $escape($backIcon->getIcon()) ?></i>
-                </button>
-            </li>
-        </ul>
-    </div>
+    <?php require __DIR__ . '/back-action.inc'; ?>
 </section>

@@ -27,7 +27,9 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\ConfigImport;
 
 use Klein\Response;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerInterface;
 use SP\Core\Acl\Acl;
@@ -36,6 +38,7 @@ use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Domain\Core\LanguageInterface;
 use SP\Domain\Import\Dtos\ImportParamsDto;
 use SP\Domain\Import\Ports\ImportService;
 use SP\Domain\Import\Ports\ItemsImportService;
@@ -150,9 +153,38 @@ final class ImportOperationsBoundaryTest extends IntegrationTestCase
         self::assertSame('File successfully uploaded', $json['description']);
     }
 
-    #[Test]
-    public function zeroImportedAccountsReturnsWarningWhilePositiveCountReturnsOk(): void
+    public static function importResultMessages(): array
     {
+        return [
+            'English' => ['en_US', 'No accounts were imported', 'Import finished',
+                'Please check out the event log for more details'],
+            'Spanish' => ['es_ES', 'No se importaron cuentas', 'Importación finalizada',
+                'Revise el registro de eventos para más detalles'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('importResultMessages')]
+    #[RunInSeparateProcess]
+    public function zeroImportedAccountsReturnsWarningWhilePositiveCountReturnsOk(
+        string $locale,
+        string $warning,
+        string $success,
+        string $eventLogGuidance
+    ): void
+    {
+        $overrides = [];
+        if ($locale === 'es_ES') {
+            if (setlocale(LC_ALL, 'es_ES.UTF-8', 'es_ES.utf8') === false) {
+                self::markTestSkipped('Spanish locale is not installed');
+            }
+            putenv('LANGUAGE=es_ES');
+            bindtextdomain('messages', dirname(__DIR__, 6) . '/app/locales');
+            bind_textdomain_codeset('messages', 'UTF-8');
+            textdomain('messages');
+            $overrides[LanguageInterface::class] = $this->createStub(LanguageInterface::class);
+        }
+
         $tmpCsv = $this->tempDir . DIRECTORY_SEPARATOR . 'import.csv';
         file_put_contents($tmpCsv, "acc;cli;cat;https://x;u;p;n\n");
 
@@ -177,12 +209,12 @@ final class ImportOperationsBoundaryTest extends IntegrationTestCase
         $zeroResult = $this->dispatchImport(
             ['csvDelimiter' => '|'],
             $files,
-            [ImportService::class => $importServiceZero]
+            $overrides + [ImportService::class => $importServiceZero]
         );
         $zeroJson = json_decode($zeroResult['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('WARNING', $zeroJson['status']);
-        self::assertSame('No accounts were imported', $zeroJson['description']);
-        self::assertSame('Please check out the event log for more details', $zeroJson['data']);
+        self::assertSame($warning, $zeroJson['description']);
+        self::assertSame($eventLogGuidance, $zeroJson['data']);
 
         $itemsImportTwo = $this->createStub(ItemsImportService::class);
         $itemsImportTwo->method('getCounter')->willReturn(2);
@@ -193,11 +225,12 @@ final class ImportOperationsBoundaryTest extends IntegrationTestCase
         $okResult = $this->dispatchImport(
             ['csvDelimiter' => ';'],
             $files,
-            [ImportService::class => $importServiceTwo]
+            $overrides + [ImportService::class => $importServiceTwo]
         );
         $okJson = json_decode($okResult['body'], true, 512, JSON_THROW_ON_ERROR);
         self::assertSame('OK', $okJson['status']);
-        self::assertSame('Import finished', $okJson['description']);
+        self::assertSame($success, $okJson['description']);
+        self::assertSame($eventLogGuidance, $okJson['data']);
     }
 
     /**

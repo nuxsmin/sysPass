@@ -28,6 +28,68 @@ sysPass.Triggers = function (log) {
         email: "^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$"
     };
 
+    const makeAssignmentSelectorAccessible = function (selectize) {
+        const input = selectize.$control_input[0];
+        const list = selectize.$dropdown_content[0];
+        list.id = input.id + "-options";
+        list.setAttribute("role", "listbox");
+        list.setAttribute("aria-labelledby", input.id + "-label");
+        const label = input.labels[0];
+        if (label) {
+            label.id = input.id + "-label";
+        } else {
+            list.removeAttribute("aria-labelledby");
+        }
+        input.setAttribute("role", "combobox");
+        input.setAttribute("aria-autocomplete", "list");
+        input.setAttribute("aria-controls", list.id);
+        input.setAttribute("aria-expanded", "false");
+        input.setAttribute("aria-required", "true");
+
+        const helpId = input.getAttribute("aria-describedby");
+        const syncDescription = function () {
+            const ids = helpId ? [helpId] : [];
+            const selected = selectize.$control[0].querySelector("[data-value]");
+            if (!selectize.isOpen && selected) {
+                selected.id = input.id + "-selection";
+                ids.push(selected.id);
+            }
+            if (ids.length > 0) {
+                input.setAttribute("aria-describedby", ids.join(" "));
+            } else {
+                input.removeAttribute("aria-describedby");
+            }
+        };
+
+        const syncOptions = function () {
+            input.removeAttribute("aria-activedescendant");
+            list.querySelectorAll("[data-selectable]").forEach((option, index) => {
+                const active = option.classList.contains("active");
+                option.id = list.id + "-" + index;
+                option.setAttribute("role", "option");
+                option.setAttribute("aria-selected", String(active));
+                if (active) {
+                    input.setAttribute("aria-activedescendant", option.id);
+                }
+            });
+        };
+        const observer = new MutationObserver(syncOptions);
+        selectize.on("dropdown_open", function () {
+            input.setAttribute("aria-expanded", "true");
+            syncDescription();
+            syncOptions();
+            observer.observe(list, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+        });
+        selectize.on("dropdown_close", function () {
+            observer.disconnect();
+            input.setAttribute("aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+            syncDescription();
+        });
+        selectize.on("change", syncDescription);
+        syncDescription();
+    };
+
     // Detectar los campos select y añadir funciones
     const selectDetect = function ($container) {
         const options = {
@@ -49,6 +111,9 @@ sysPass.Triggers = function (log) {
 
                 if ($selectBoxAddIcon.length === 1) {
                     $wrapper.append($selectBoxAddIcon);
+                }
+                if ($input.hasClass("sp-selectize-bordered")) {
+                    makeAssignmentSelectorAccessible(this);
                 }
             }
         };
@@ -1302,8 +1367,89 @@ sysPass.Triggers = function (log) {
 
             const $dropFiles = $("#drop-import-files");
 
-            if ($dropFiles.length > 0) {
-                const upload = sysPassApp.util.fileUpload($dropFiles);
+            if ($dropFiles.length > 0 && !$dropFiles.data("import-bound")) {
+                $dropFiles.data("import-bound", true);
+                const upload = sysPassApp.util.fileUpload($dropFiles, true);
+                const $workflow = $dropFiles.closest(".sp-config-import");
+                const $user = $workflow.find("#import_defaultuser");
+                const $group = $workflow.find("#import_defaultgroup");
+                const $start = $workflow.find("#start-import");
+                const $pickerLabel = $dropFiles.find("[data-import-picker-label]");
+                const $selection = $workflow.find("#import-selection");
+                const $results = $workflow.find("#import-results");
+                const $progress = $workflow.find("#import-progress");
+                let hasFiles = false;
+                let busy = false;
+                let batchHasError = false;
+
+                const isConfigured = () => Boolean($user.val() && $group.val());
+                const updateAction = () => {
+                    $start.prop("disabled", busy || !hasFiles || !isConfigured());
+                    $workflow.find("#import-assignment-required").prop("hidden", !hasFiles || isConfigured());
+                };
+                const addResult = (file, status, description, details = []) => {
+                    const variant = {0: "success", 2: "warning"}[status] || "error";
+                    const $result = $("<li>").addClass("sp-status-badge sp-status-badge--" + variant);
+                    if (file) {
+                        $("<strong>").text(file.name).appendTo($result);
+                    }
+                    $("<span>").text(description).appendTo($result);
+                    details.filter(detail => typeof detail === "string")
+                        .forEach(detail => $("<span>").text(detail).appendTo($result));
+                    $results.append($result);
+                };
+
+                upload.clearFeedbackAction = () => $results.empty();
+                upload.validationErrorAction = (file, message) => addResult(file, 1, message);
+                upload.resultAction = (file, response) => {
+                    const {status, description, data, messages} = response || {};
+                    const confirmed = [0, 1, 2].includes(status)
+                        && typeof description === "string" && description.trim() !== "";
+                    const details = Array.isArray(messages) ? [...messages] : [];
+                    if (typeof data === "string" && data.trim() !== "") {
+                        details.push(data);
+                    }
+                    batchHasError ||= !confirmed || status === 1;
+                    addResult(file, confirmed ? status : 1, confirmed ? description : $results.attr("data-unconfirmed"),
+                        confirmed ? details : []);
+                };
+                upload.busyAction = function (pending) {
+                    if (pending !== busy) {
+                        busy = pending;
+                        $progress.text(busy ? $progress.attr("data-pending") : "");
+                        $dropFiles.prop("disabled", busy);
+                        $start.toggleClass("is-loading", busy);
+                        if (busy) {
+                            batchHasError = false;
+                            $start.attr("aria-busy", "true");
+                        } else {
+                            $start.removeAttr("aria-busy");
+                        }
+                        updateAction();
+                        if (!busy && document.activeElement === $progress[0]) {
+                            (batchHasError ? $results[0] : $dropFiles[0]).focus();
+                        }
+                    }
+                };
+                upload.selectionAction = function (files) {
+                    hasFiles = files.length > 0;
+                    $pickerLabel.text($pickerLabel.attr(hasFiles ? "data-replace" : "data-browse"));
+                    $selection.empty();
+                    for (const file of files) {
+                        const size = new Intl.NumberFormat(undefined, {
+                            style: "unit", unit: "byte", unitDisplay: "narrow", notation: "compact"
+                        }).format(file.size);
+                        $("<li>").text(file.name + " (" + size + ")").appendTo($selection);
+                    }
+                    updateAction();
+                };
+                $user.add($group).on("change", updateAction);
+                $start.on("click", function () {
+                    upload.start();
+                    if (busy) {
+                        $progress[0].focus();
+                    }
+                });
 
                 upload.url = sysPassApp.util.getUrl(
                     sysPassApp.actions.ajaxUrl.entrypoint,
@@ -1311,13 +1457,16 @@ sysPass.Triggers = function (log) {
                 );
                 upload.allowedMime = sysPassApp.config.FILES.IMPORT_ALLOWED_MIME;
                 upload.beforeSendAction = function () {
+                    if (!isConfigured()) {
+                        return false;
+                    }
                     upload.setRequestData({
                         sk: sysPassApp.sk.get(),
-                        csvDelimiter: $("#csvDelimiter").val(),
-                        importPwd: $("#importPwd").val(),
-                        importMasterPwd: $("#importMasterPwd").val(),
-                        import_defaultuser: $("#import_defaultuser").val(),
-                        import_defaultgroup: $("#import_defaultgroup").val()
+                        csvDelimiter: $workflow.find("#csvDelimiter").val(),
+                        importPwd: $workflow.find("#importPwd").val(),
+                        importMasterPwd: $workflow.find("#importMasterPwd").val(),
+                        import_defaultuser: $user.val(),
+                        import_defaultgroup: $group.val()
                     });
                 };
             }

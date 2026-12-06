@@ -971,10 +971,24 @@ if [ -n "$SEEDED_TIER" ]; then
       SEEDED_STATUS=1
       SEEDED_SETUP_ERROR="inventory discovery evidence was not produced"
     fi
-  elif ! ui_smoke_finalize_report "$RUN_ROOT/output" "$SUMMARY_ROOT" "$UI_DIR" "$RUN_ID"; then
-    echo "ERROR: run artifacts were not retained and verified" >&2
-    SEEDED_STATUS=1
-    SEEDED_SETUP_ERROR="run artifacts were not retained and verified"
+  else
+    READBACK_COMMAND=()
+    if [ "$SEEDED_STATUS" -eq 0 ] && [ "${SP_UI_MANUAL_CHECKS:-0}" = 1 ] \
+      && [ "${SP_UI_SPECS:-}" = 'importLive.manual.spec.ts' ]; then
+      READBACK_COMMAND=("$DOCKER_BIN" run "${PHP_ARGS[@]}" tests/ui/server/verify-live-import.php)
+    fi
+
+    REPORT_STATUS=0
+    ui_smoke_finalize_seeded_report "$RUN_ROOT/output" "$SUMMARY_ROOT" "$UI_DIR" "$RUN_ID" \
+      "${READBACK_COMMAND[@]}" || REPORT_STATUS=$?
+    case "$REPORT_STATUS" in
+      1)
+        echo "ERROR: run artifacts were not retained and verified" >&2
+        SEEDED_STATUS=1
+        SEEDED_SETUP_ERROR="run artifacts were not retained and verified"
+        ;;
+      2) SEEDED_STATUS=1 ;;
+    esac
   fi
 else
   echo "Installer-only selection: seeded specs are not run."

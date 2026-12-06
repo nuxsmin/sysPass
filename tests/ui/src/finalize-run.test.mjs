@@ -1,6 +1,6 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -309,6 +309,39 @@ test('a seeded finalize failure forces setup-failed evidence without fingerprint
 
   assert.equal(summary.status, 'setup-failed');
   assert.match(JSON.stringify(summary), /run artifacts were not retained and verified/);
+});
+
+test('import database readback failure keeps the completed browser report and fails the runner', () => {
+  const run = runRoot();
+  const output = path.join(run, 'output');
+  const runId = 'import-readback-failed';
+  const summaries = path.join(run, 'summaries');
+  const retained = path.join(summaries, runId);
+  const browserArtifacts = {
+    'run-summary.json': '{"schemaVersion":1,"setupFailure":false,"tests":[{"title":"live import","finalStatus":"passed"}]}\n',
+    'junit.xml': '<testsuites><testsuite><testcase name="live import"/></testsuite></testsuites>\n',
+  };
+  for (const [file, contents] of Object.entries(browserArtifacts)) {
+    writeFileSync(path.join(output, file), contents);
+  }
+
+  const same = fingerprint('/repo/app', 'unchanged');
+  const result = runBash(`source "$1"; shift
+    run_root=$4; summary_root=$5; ui_dir=$7; run_id=$8
+    report_status=0
+    ui_smoke_finalize_seeded_report "$run_root/output" "$summary_root" "$ui_dir" "$run_id" false || report_status=$?
+    if [ "$report_status" -ne 2 ]; then exit 3; fi
+    ui_smoke_finalize_run 1 "$@"`, [
+    '0', '0', 'WRITE', run, summaries, path.join(run, 'install'), UI_DIR, runId,
+    '2026-11-06T00:00:00Z', same, same, same, same, same, same,
+  ]);
+
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /import account database readback failed/i);
+  for (const [file, contents] of Object.entries(browserArtifacts)) {
+    assert.equal(readFileSync(path.join(retained, file), 'utf8'), contents);
+  }
+  assert.equal(existsSync(path.join(retained, 'upload-manifest.json')), true);
 });
 
 test('the runner routes every post-provisioning failure through one finalizer', () => {

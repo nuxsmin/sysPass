@@ -112,6 +112,20 @@ ui_smoke_finalize_report() {
   return 0
 }
 
+# ui_smoke_finalize_seeded_report OUTPUT_DIR SUMMARY_ROOT UI_DIR RUN_ID [READBACK_COMMAND ...]
+# Retain the completed browser report before any database readback. A retention
+# failure returns 1 and needs setup-failure evidence. A failed readback returns
+# 2 and leaves the retained browser evidence available.
+ui_smoke_finalize_seeded_report() {
+  ui_smoke_finalize_report "$1" "$2" "$3" "$4" || return 1
+  shift 4
+
+  if [ "$#" -gt 0 ] && ! "$@"; then
+    echo "ERROR: import account database readback failed" >&2
+    return 2
+  fi
+}
+
 # ui_smoke_verify_single_summary_root SUMMARY_ROOT
 #
 # Require exactly one retained run-summary.json below SUMMARY_ROOT and the

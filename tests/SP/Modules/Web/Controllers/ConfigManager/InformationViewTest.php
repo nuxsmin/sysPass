@@ -58,7 +58,8 @@ final class InformationViewTest extends TestCase
         self::assertStringContainsString('configGeneral/downloadLog', $html);
         self::assertSame(1.0, $xpath->evaluate(
             'count(//button[contains(@class, "btn-back")][@aria-label="Back"]'
-            . '[normalize-space()="arrow_back"]/i[@aria-hidden="true"])'
+            . '[text()[normalize-space()="Back"]]/i[contains(@class, "material-icons")]'
+            . '[@aria-hidden="true"][normalize-space()="arrow_back"])'
         ));
 
         $restricted = $this->render(['downloadLog' => false, 'isDemo' => true]);

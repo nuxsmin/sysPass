@@ -7330,3 +7330,79 @@ msgstr "Could not copy recovery codes. Select and copy them manually."
 #: app/modules/web/themes/material-blue/views/login/recovery.inc
 msgid "Continue to sysPass"
 msgstr "Continue to sysPass"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import accounts"
+msgstr "Import accounts"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import help"
+msgstr "Import help"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Configure the options, select your files, then choose Import accounts."
+msgstr "Configure the options, select your files, then choose Import accounts."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Account assignment"
+msgstr "Account assignment"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import format and options"
+msgstr "Import format and options"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "The file format is detected during import. Use the options that apply to your files."
+msgstr "The file format is detected during import. Use the options that apply to your files."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import file"
+msgstr "Import file"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Choose or drop up to five CSV or XML files."
+msgstr "Choose or drop up to five CSV or XML files."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Browse files"
+msgstr "Browse files"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Selected files"
+msgstr "Selected files"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Select a default user and group to continue."
+msgstr "Select a default user and group to continue."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Uploading files and importing accounts…"
+msgstr "Uploading files and importing accounts…"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import results"
+msgstr "Import results"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "The import result could not be confirmed. Check the event log before trying again."
+msgstr "The import result could not be confirmed. Check the event log before trying again."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Default user"
+msgstr "Default user"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Default group"
+msgstr "Default group"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import password"
+msgstr "Import password"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Master password"
+msgstr "Master password"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Replace files"
+msgstr "Replace files"

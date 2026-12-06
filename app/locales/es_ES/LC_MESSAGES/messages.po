@@ -8220,3 +8220,79 @@ msgstr "Diagnóstico"
 #: app/modules/web/themes/material-blue/views/configManager/info.inc
 msgid "Download log"
 msgstr "Descargar registro"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import accounts"
+msgstr "Importar cuentas"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import help"
+msgstr "Ayuda de importación"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Configure the options, select your files, then choose Import accounts."
+msgstr "Configure las opciones, seleccione los archivos y pulse Importar cuentas."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Account assignment"
+msgstr "Asignación de cuentas"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import format and options"
+msgstr "Formato y opciones de importación"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "The file format is detected during import. Use the options that apply to your files."
+msgstr "El formato se detecta durante la importación. Use las opciones que correspondan a sus archivos."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import file"
+msgstr "Archivo de importación"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Choose or drop up to five CSV or XML files."
+msgstr "Seleccione o suelte hasta cinco archivos CSV o XML."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Browse files"
+msgstr "Examinar archivos"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Selected files"
+msgstr "Archivos seleccionados"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Select a default user and group to continue."
+msgstr "Seleccione un usuario y un grupo predeterminados para continuar."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Uploading files and importing accounts…"
+msgstr "Subiendo archivos e importando cuentas…"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import results"
+msgstr "Resultados de la importación"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "The import result could not be confirmed. Check the event log before trying again."
+msgstr "No se pudo confirmar el resultado de la importación. Consulte el registro de eventos antes de intentarlo de nuevo."
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Default user"
+msgstr "Usuario por defecto"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Default group"
+msgstr "Grupo por defecto"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Import password"
+msgstr "Clave de importación"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Master password"
+msgstr "Clave maestra"
+
+#: app/modules/web/themes/material-blue/views/configManager/import.inc
+msgid "Replace files"
+msgstr "Reemplazar archivos"
