@@ -289,6 +289,90 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
     }
 
     #[Test]
+    public function checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        self::truncateTable('Notification');
+
+        $profile = new ProfileData();
+        $owner = $this->seedUser($pdo, 'notif_check_owner', 5, $profile);
+        $targetId = $this->seedNotification($pdo, 'Notice', 'Accounts', 'Unread target', $owner->id, 0, 0, 0);
+        $this->seedNotification($pdo, 'Notice', 'Accounts', 'Unrelated unread notification', $owner->id, 0, 0, 0);
+        $route = 'notification/check/' . $targetId;
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $ajaxHeaders = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
+        $validHeaders = $ajaxHeaders + ['HTTP_X_CSRF' => $token];
+        $config = ['isLogEnabled' => true, 'getLogEvents' => ['check.notification']];
+        $readRows = static fn(): array => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'check.notification' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $before = $readRows();
+        $auditBefore = $readAudit();
+
+        $anonymous = $this->dispatchSessionState(
+            'get',
+            $route,
+            false,
+            false,
+            null,
+            null,
+            configOverrides: $config,
+            server: $validHeaders,
+            sessionCsrf: $token
+        );
+        self::assertSame(10, $this->decodeJson($anonymous['body'])['status']);
+        self::assertSame($before, $readRows());
+        self::assertSame($auditBefore, $readAudit());
+
+        foreach ([
+            'invalid token' => [
+                $route, $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'], 500, 'Invalid request token',
+            ],
+            'missing notification' => ['notification/check/999999', $validHeaders, 200, 'Notification not found'],
+        ] as $label => [$requestRoute, $headers, $code, $description]) {
+            $rejected = $this->dispatchAsUser(
+                'get',
+                $requestRoute,
+                $owner,
+                $profile,
+                configOverrides: $config,
+                server: $headers,
+                sessionCsrf: $token
+            );
+            self::assertSame($code, $rejected['code'], $label);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($rejected['body']),
+                $label
+            );
+            self::assertSame($before, $readRows(), $label);
+            self::assertSame($auditBefore, $readAudit(), $label);
+        }
+
+        $checked = $this->dispatchAsUser(
+            'get',
+            $route,
+            $owner,
+            $profile,
+            configOverrides: $config,
+            server: $validHeaders,
+            sessionCsrf: $token
+        );
+        $this->assertJsonOk($checked, 'Notification read');
+
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame('check.notification', $event['action']);
+        self::assertSame($owner->id, (int)$event['userId']);
+        self::assertSame($owner->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame("Notification read\nNotification: $targetId", $event['description']);
+    }
+
+    #[Test]
     public function notificationGridOffersDeletionOnlyForEligibleRows(): void
     {
         $pdo = getDbHandler()->getConnection();

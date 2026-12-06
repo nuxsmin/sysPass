@@ -18742,7 +18742,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-CHECK",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18752,9 +18752,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-CHECK",
       "category": "audit",
-      "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for check.notification.",
+      "expected_outcome": "With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "CheckNotificationUseCase emits check.notification after the repository check succeeds."
     },
     {
       "id": "SCN-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS",
@@ -37425,17 +37425,21 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB-3",
+        "EV-NOTIFICATION-CHECK-GET-DB-PRESERVATION",
+        "EV-NOTIFICATION-CHECK-GET-DB-PRESERVATION-RUN",
+        "EV-NOTIFICATION-CHECK-GET-DB-PRESERVATION-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB",
@@ -37443,19 +37447,23 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB-5",
+        "EV-NOTIFICATION-CHECK-GET-DB-AUDIT",
+        "EV-NOTIFICATION-CHECK-GET-DB-AUDIT-RUN",
+        "EV-NOTIFICATION-CHECK-GET-DB-AUDIT-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-BULKEDIT-SUCCESS-PHP-HTTP",
@@ -65944,6 +65952,24 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 292
+      },
+      "case": "checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess",
+      "layer": "php_db",
+      "assertions": "For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification. With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved.",
+      "mocking": "Synthetic session, users and notifications with real request dispatch, CSRF, ACL, notification repository and database event logger.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -139468,6 +139494,102 @@
       "case_titles": [
         "notification edit shows the live missing-recipient rejection and preserves the draft"
       ]
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-DB-PRESERVATION",
+      "type": "source_inspection",
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 306
+      },
+      "run_id": null,
+      "detail": "For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-DB-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 306
+      },
+      "run_id": "RUN-NOTIFICATION-CHECK-GET-DB",
+      "detail": "The focused routed case passed with 26 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-DB-PRESERVATION-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 306
+      },
+      "run_id": "RUN-NOTIFICATION-CHECK-GET-DB-REGRESSION",
+      "detail": "The related notification controller, repository and use-case checks completed with 37 tests, 650 assertions, four PHPUnit notices and no failures or skips.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-DB-AUDIT",
+      "type": "source_inspection",
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 353
+      },
+      "run_id": null,
+      "detail": "With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-DB-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 353
+      },
+      "run_id": "RUN-NOTIFICATION-CHECK-GET-DB",
+      "detail": "The focused routed case passed with 26 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-DB-AUDIT-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 353
+      },
+      "run_id": "RUN-NOTIFICATION-CHECK-GET-DB-REGRESSION",
+      "detail": "The related notification controller, repository and use-case checks completed with 37 tests, 650 assertions, four PHPUnit notices and no failures or skips.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -141030,26 +141152,6 @@
       "description": "Checks repository checked update and reads back the checked flag. This verifies the repository effect; route-specific DB dispatch and side effects remain separate. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/check. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits check.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-POST-EVENTLOG-CLEAR-SUCCESS-PHP-HTTP",
@@ -155018,6 +155120,36 @@
       "artifact_sha256": "8dc0e3b17717f9846513056c234d368bb84c0d47962e855d1d4c331be0253715",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zAQbUw-20261206T153024Z/junit.xml",
       "case_artifact_sha256": "0473b4a28e21df996d94b6ef4f4ad6421d2e1d4c15e2c39ee679f3e0574f16bf"
+    },
+    {
+      "id": "RUN-NOTIFICATION-CHECK-GET-DB",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "notes": "The focused routed case passed with 26 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php."
+    },
+    {
+      "id": "RUN-NOTIFICATION-CHECK-GET-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php tests/SP/Domain/Notification/UseCases/NotificationUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "8fff3a5d6b9ad817ff9d5fea67738d7b8cae6612",
+      "notes": "The related notification controller, repository and use-case checks completed with 37 tests, 650 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable MariaDB 10.3 container."
     }
   ],
   "unmapped_routes": [

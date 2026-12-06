@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / php_db / administration
 
-### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for notification/check
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/check. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits check.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB, REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB, GAP-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB, GAP-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/check. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits check.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for track/unlock
 
 Resolve the exact missing evidence described for this scenario.
