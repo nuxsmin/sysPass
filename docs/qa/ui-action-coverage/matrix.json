@@ -7504,7 +7504,7 @@
         "GET customField/search"
       ],
       "success": "Submitting the rendered Custom Fields search form sends exactly one GET with the filter, active tab, first-page offset, page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML for the first filtered page. The grid displays the matching page, excludes the nonmatching fixture, and retains the search text and selected tab.",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "failure": "Pressing Enter in the rendered search form after restoring the second page dispatches exactly one GET customField/search with a distinct newly entered filter and the current start=1. The request carries the selected tab, count=1 and isAjax=1. An HTTP 200 JSON ERROR replaces the existing rows with a visible error containing the response description inside the Custom Fields grid. The filter and selected tab are retained.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -7544,7 +7544,7 @@
         "GET customField/search"
       ],
       "success": "Clicking the rendered Next control for frmSearchCustomField dispatches exactly one GET customField/search with the same filter, active tab and Ajax marker, the next offset and the page size. The test uses start=1 and count=1 after rendering the first filtered page at start=0. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching fixture ID. The Custom Fields grid replaces the first row with the second, excludes the nonmatching fixture, and retains the filter text and selected tab.",
-      "failure": "JSON `ERROR`: render `msg.html.error` in the target",
+      "failure": "Clicking the rendered Next control from the first filtered page dispatches exactly one GET customField/search with the current filter and start=1. The request carries the selected tab, count=1 and isAjax=1. An HTTP 200 JSON ERROR replaces the existing rows with a visible error containing the response description inside the Custom Fields grid. The filter and selected tab are retained.",
       "cancellation": null
     },
     {
@@ -25436,7 +25436,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-CUSTOMFIELD-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "Pressing Enter in the rendered search form after restoring the second page dispatches exactly one GET customField/search with a distinct newly entered filter and the current start=1. The request carries the selected tab, count=1 and isAjax=1. An HTTP 200 JSON ERROR replaces the existing rows with a visible error containing the response description inside the Custom Fields grid. The filter and selected tab are retained.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -25456,7 +25456,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER",
       "backend_action_id": "ACT-GET-CUSTOMFIELD-SEARCH",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR`: render `msg.html.error` in the target",
+      "expected_outcome": "Clicking the rendered Next control from the first filtered page dispatches exactly one GET customField/search with the current filter and start=1. The request carries the selected tab, count=1 and isAjax=1. An HTTP 200 JSON ERROR replaces the existing rows with a visible error containing the response description inside the Custom Fields grid. The filter and selected tab are retained.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -50050,17 +50050,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING-3",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-REJECTION-CONTRACT",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-REJECTION",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "41bf3dfb8027629799050c777d26a3f034663aa7"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
@@ -50089,17 +50093,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING-3",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-REJECTION-CONTRACT",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-PAGER-REJECTION",
+        "EV-ADMIN-CUSTOMFIELD-SEARCH-PAGER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "41bf3dfb8027629799050c777d26a3f034663aa7"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
@@ -65331,14 +65339,16 @@
       },
       "case": "Custom Fields search submits the rendered form and displays matching rows",
       "layer": "browser_wiring",
-      "assertions": "Submitting the rendered Custom Fields search form sends exactly one GET with the filter, active tab, first-page offset, page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML for the first filtered page. The grid displays the matching page, excludes the nonmatching fixture, and retains the search text and selected tab. Clicking the rendered Next control for frmSearchCustomField dispatches exactly one GET customField/search with the same filter, active tab and Ajax marker, the next offset and the page size. The test uses start=1 and count=1 after rendering the first filtered page at start=0. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching fixture ID. The Custom Fields grid replaces the first row with the second, excludes the nonmatching fixture, and retains the filter text and selected tab.",
-      "mocking": "Seeded administrator and three uniquely named synthetic definitions created through the live Web server. The two matching definitions have different module IDs for deterministic ordering. The test sets the form page size to one and uses real responses.",
+      "assertions": "Submitting the rendered Custom Fields search form sends exactly one GET with the filter, active tab, first-page offset, page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML for the first filtered page. The grid displays the matching page, excludes the nonmatching fixture, and retains the search text and selected tab. Clicking the rendered Next control for frmSearchCustomField dispatches exactly one GET customField/search with the same filter, active tab and Ajax marker, the next offset and the page size. The test uses start=1 and count=1 after rendering the first filtered page at start=0. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching fixture ID. The Custom Fields grid replaces the first row with the second, excludes the nonmatching fixture, and retains the filter text and selected tab. Each rendered control also sends exactly one GET when the response is a scoped JSON ERROR. Previous restores the first live page before the Next rejection. A live search reload restores the second page before form rejection. Both errors replace the visible rows with the returned description inside the grid and retain the submitted filter and selected tab.",
+      "mocking": "Seeded administrator and three uniquely named synthetic definitions created through the live Web server. The two matching definitions have different module IDs for deterministic ordering. The test sets the form page size to one and uses real responses. Playwright fulfills only the targeted pager and form rejection GETs with distinct HTTP 200 JSON ERROR descriptions. Successful requests and recovery use the live server.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "Reporting-only WRITE, customFieldCreate.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -136090,6 +136100,95 @@
       "case_titles": [
         "Custom Fields search submits the rendered form and displays matching rows"
       ]
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SEARCH-REJECTION-CONTRACT",
+      "type": "source_inspection",
+      "commit": "41bf3dfb8027629799050c777d26a3f034663aa7",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "public/js/app-actions.js",
+        "line": 2501
+      },
+      "run_id": null,
+      "detail": "The rendered form uses appMgmt.search and the pager uses appMgmt.nav with the same form ID. Both delegate to grid.search, which serializes the form and replaces its target with msg.html.error for an application ERROR. The search form and tab are outside that target. The cited direct read and live OK paths exercise no error rendering for these controls.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SEARCH-PAGER-REJECTION",
+      "type": "source_inspection",
+      "commit": "41bf3dfb8027629799050c777d26a3f034663aa7",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 552
+      },
+      "run_id": null,
+      "detail": "Clicking the rendered Next control from the first filtered page dispatches exactly one GET customField/search with the current filter and start=1. The request carries the selected tab, count=1 and isAjax=1. An HTTP 200 JSON ERROR replaces the existing rows with a visible error containing the response description inside the Custom Fields grid. The filter and selected tab are retained. Playwright supplies the error envelope for this activation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SEARCH-PAGER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "41bf3dfb8027629799050c777d26a3f034663aa7",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 552
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SEARCH-REJECTIONS",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the pager rejection step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Custom Fields search submits the rendered form and displays matching rows"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-REJECTION",
+      "type": "source_inspection",
+      "commit": "41bf3dfb8027629799050c777d26a3f034663aa7",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 558
+      },
+      "run_id": null,
+      "detail": "Pressing Enter in the rendered search form after restoring the second page dispatches exactly one GET customField/search with a distinct newly entered filter and the current start=1. The request carries the selected tab, count=1 and isAjax=1. An HTTP 200 JSON ERROR replaces the existing rows with a visible error containing the response description inside the Custom Fields grid. The filter and selected tab are retained. Playwright supplies the error envelope for this activation.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SEARCH-FORM-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "41bf3dfb8027629799050c777d26a3f034663aa7",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 558
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SEARCH-REJECTIONS",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the form rejection step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Custom Fields search submits the rendered form and displays matching rows"
+      ]
     }
   ],
   "gaps": [
@@ -141897,26 +141996,6 @@
       "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-SEARCH-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
@@ -151054,6 +151133,42 @@
       "artifact_sha256": "a498cdd413bdc153c63ed90f20a8eb49cf3d185674bfd3f97ff843cb4c4d435e",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.S7WOBV-20261206T093732Z/junit.xml",
       "case_artifact_sha256": "f25cecdba2888c7765927521c1ab83792a539a84441e23b4bc6b50361f7225d1"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SEARCH-REJECTIONS-INITIAL",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=customFieldCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "All 356 harness tests and two Chromium cases passed. The pager reached the error component, but the assertion required the entire element text to equal the description and failed on the standard heading. The form rejection step did not run. The failed run is cited from its summary because the JUnit file is not well-formed XML. Verified disposable cleanup.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.BHf07z-20261206T094438Z/run-summary.json",
+      "commit": "41bf3dfb8027629799050c777d26a3f034663aa7",
+      "external_run_id": "sp-ui-smoke.BHf07z-20261206T094438Z",
+      "artifact_sha256": "fd233bb246ec2b029ae7624e529590fbb4cb2e9589cd800f2e1aa63c15bd1a51"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SEARCH-REJECTIONS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=customFieldCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed all 356 harness tests and all three Chromium cases on their first attempts, including both rejection steps and live search and paging assertions. The partial entry in JUnit records the focused selection. Verified removal of the disposable root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.6ezHVI-20261206T094619Z/run-summary.json",
+      "commit": "41bf3dfb8027629799050c777d26a3f034663aa7",
+      "external_run_id": "sp-ui-smoke.6ezHVI-20261206T094619Z",
+      "artifact_sha256": "e8beda9b8fb53bc7dd5cdcb5a52da9f2623ded5b682dd34d8cb14096ced7655e",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.6ezHVI-20261206T094619Z/junit.xml",
+      "case_artifact_sha256": "76be6db0e9adce8405e2efcbc6dc32811f0e004fdc5e6b866ac64b495ff18928"
     }
   ],
   "unmapped_routes": [

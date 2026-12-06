@@ -479,7 +479,7 @@ test('Custom Fields search submits the rendered form and displays matching rows'
     await form.locator('label[id^="btn-search-"]').click();
     await input.fill(query);
 
-    const verifyPage = async (activate: () => Promise<void>, start: string, id: string, name: string) => {
+    const dispatchSearch = async (activate: () => Promise<void>, term: string, start: string) => {
       const submittedAt = Date.now();
       const [searched] = await Promise.all([
         page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
@@ -489,12 +489,18 @@ test('Custom Fields search submits the rendered form and displays matching rows'
       const url = new URL(searched.url());
       expect(url.pathname).toBe('/index.php');
       for (const [key, value] of Object.entries({
-        r: searchRoute, search: query, activetab: activeTab, start, count, isAjax: '1',
+        r: searchRoute, search: term, activetab: activeTab, start, count, isAjax: '1',
       })) {
         expect(url.searchParams.getAll(key)).toEqual([value]);
       }
       expect(searched.status()).toBe(200);
-      const result = await searched.json();
+      await tracker.waitForQuiet(submittedAt);
+      expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
+      return searched.json();
+    };
+
+    const verifyPage = async (activate: () => Promise<void>, start: string, id: string, name: string) => {
+      const result = await dispatchSearch(activate, query, start);
       expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
       const returnedIds = await page.evaluate((html: string) => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -508,19 +514,52 @@ test('Custom Fields search submits the rendered form and displays matching rows'
       await expect(otherRow).toHaveCount(0);
       await expect(input).toHaveValue(query);
       await expect(tab).toHaveAttribute('aria-selected', 'true');
-      await tracker.waitForQuiet(submittedAt);
-      expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
     };
 
     await verifyPage(() => input.press('Enter'), '0', firstId, firstName);
 
+    const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
     await test.step('Custom Fields Next requests and renders the next filtered page', async () => {
-      const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
       await expect(next).toHaveAttribute('data-action-form', 'frmSearchCustomField');
       await expect(next).toHaveAttribute('data-start', '1');
       await expect(next).toHaveAttribute('data-count', count);
       await verifyPage(() => next.click(), '1', nextId, nextName);
       await expect(grid.locator(`tr[data-item-id="${firstId}"]`)).toHaveCount(0);
+    });
+
+    const verifyRejection = async (activate: () => Promise<void>, term: string, message: string) => {
+      const matchesSearch = (url: URL) => url.pathname === '/index.php'
+        && url.searchParams.get('r') === searchRoute
+        && url.searchParams.get('search') === term
+        && url.searchParams.get('start') === '1';
+      const error = { status: 'ERROR', description: message, data: null };
+      await page.route(matchesSearch, route => route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, json: error })
+        : route.fallback());
+      try {
+        expect(await dispatchSearch(activate, term, '1')).toEqual(error);
+        const feedback = grid.locator('p.error.round');
+        await expect(feedback).toBeVisible();
+        await expect(feedback).toContainText(message);
+        await expect(rows).toHaveCount(0);
+        await expect(input).toHaveValue(term);
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+      } finally {
+        await page.unroute(matchesSearch);
+      }
+    };
+
+    await test.step('Custom Fields Next renders rejection feedback', async () => {
+      const previous = grid.locator('#btn-pager-prev[data-onclick="appMgmt/nav"]');
+      await verifyPage(() => previous.click(), '0', firstId, firstName);
+      await verifyRejection(() => next.click(), query, 'Synthetic Custom Fields pager rejection');
+    });
+
+    await test.step('Custom Fields search form renders rejection feedback', async () => {
+      await verifyPage(() => input.press('Enter'), '1', nextId, nextName);
+      const rejectedQuery = `Rejected ${query}`;
+      await input.fill(rejectedQuery);
+      await verifyRejection(() => input.press('Enter'), rejectedQuery, 'Synthetic Custom Fields form rejection');
     });
   } finally {
     tracker.dispose();
