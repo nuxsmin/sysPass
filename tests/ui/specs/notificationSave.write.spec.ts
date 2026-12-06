@@ -233,6 +233,72 @@ test('notification create dispatches notification/saveCreate, closes modal, refr
   }
 });
 
+test('notification create shows the live missing-recipient rejection and preserves the draft', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const suffix = shortId();
+  const draft = {
+    notification_type: 'Notice',
+    notification_component: `Rejected component ${suffix}`,
+    notification_description: `Rejected description ${suffix}`,
+  };
+  const route = 'notification/saveCreate';
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+    const security = await getSecurityTokens(page);
+    await page.locator('button[data-onclick="notification/show"][data-action-route="notification/create"]').click();
+
+    const form = page.locator('#box-popup #frmNotices');
+    const recipient = form.locator('#notification_user');
+    const save = page.locator('#box-popup button[form="frmNotices"]');
+    await expect(form).toHaveAttribute('data-onsubmit', 'notification/save');
+    await expect(form).toHaveAttribute('data-route', route);
+    for (const [field, value] of Object.entries(draft)) {
+      await form.locator(`[name="${field}"]`).fill(value);
+    }
+    await expect(recipient).toHaveValue('');
+    await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+
+    const attemptedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'POST' && parseActionRoute(response.url()) === route,
+      ),
+      save.click(),
+    ]);
+    const params = new URLSearchParams(rejected.request().postData() ?? '');
+    for (const [field, value] of Object.entries(draft)) {
+      expect(params.get(field)).toBe(value);
+    }
+    expect(params.get('notification_user') ?? '').toBe('');
+    const error = { status: 'ERROR', description: 'A target  is needed', data: null };
+    expect(rejected.status()).toBe(200);
+    expect(await rejected.json()).toEqual(error);
+
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+    await tracker.waitForQuiet(attemptedAt);
+    expect(tracker.actionCount(route, attemptedAt)).toBe(1);
+    expect(tracker.actionCount('notification/index', attemptedAt)).toBe(0);
+    expect(tracker.actionCount('items/notifications', attemptedAt)).toBe(0);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(form).toBeVisible();
+    await expect(form).toHaveAttribute('data-route', route);
+    for (const [field, value] of Object.entries(draft)) {
+      await expect(form.locator(`[name="${field}"]`)).toHaveValue(value);
+    }
+    await expect(recipient).toHaveValue('');
+    await expect(save).toBeEnabled();
+
+    const searchHtml = await readNotificationSearch(page, security);
+    expect(searchHtml).not.toContain(draft.notification_component);
+    expect(searchHtml).not.toContain(draft.notification_description);
+  } finally {
+    tracker.dispose();
+  }
+});
+
 test('notification edit dispatches notification/saveEdit/{id}, closes modal, refreshes list and badge, and persists', async ({
   sessionPage: { page, context, session },
 }) => {
