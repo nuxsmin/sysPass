@@ -9520,57 +9520,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-ITEMPRESET-SAVEEDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST",
-    "category": "add_php_integration_test",
-    "title": "Rejection for itemPreset/saveEdit",
-    "description": "Reviewed literal route calls, provider cases and asserted response helpers for itemPreset/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMPRESET-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-ITEMPRESET-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP-2",
-      "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP-3",
-      "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP-4",
-      "EV-AUDIT-REQ-ACT-POST-ITEMPRESET-SAVEEDIT-REJECTION-PHP-HTTP-5"
-    ],
-    "missing": "Reviewed literal route calls, provider cases and asserted response helpers for itemPreset/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/ItemPreset/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed literal route calls, provider cases and asserted response helpers for itemPreset/saveEdit. No adequate case was located for the non-authorization rejection; existing success or permission-denial assertions do not establish it.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-TRACK-CLEAR-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for track/clear",
