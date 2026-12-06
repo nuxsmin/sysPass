@@ -1585,4 +1585,68 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
             self::assertSame('application/json; charset=utf-8', $response['contentType']);
         }
     }
+
+    #[Test]
+    #[DataProvider('metadataAuthorizationCases')]
+    public function itemPresetSearchRequiresCompleteSessionAndPresetPermissionBeforeSearch(
+        bool $loggedIn,
+        bool $authCompleted,
+        bool $manageItemPresets,
+        ?array $expectedError
+    ): void {
+        $this->sessionLoggedIn = $loggedIn;
+        $this->sessionAuthCompleted = $authCompleted;
+        $this->sessionProfile = (new ProfileData())->setMgmItemsPreset($manageItemPresets);
+
+        $presetService = $this->createMock(ItemPresetService::class);
+        if ($expectedError === null) {
+            $preset = new ItemPreset([
+                'id' => 42,
+                'type' => ItemPresetInterface::ITEM_TYPE_SESSION_TIMEOUT,
+                'userName' => 'Synthetic User',
+                'userGroupName' => 'Synthetic Group',
+                'userProfileName' => 'Synthetic Profile',
+                'priority' => 7,
+                'fixed' => 1,
+            ]);
+            $presetService->expects(self::once())->method('search')
+                ->with(self::callback(static fn(ItemSearchDto $search): bool =>
+                    $search->getSeachString() === 'Synthetic'
+                    && $search->getLimitStart() === 2
+                    && $search->getLimitCount() === 2
+                ))
+                ->willReturn(QueryResult::withTotalNumRows([$preset], 3));
+        } else {
+            $presetService->expects(self::never())->method('search');
+        }
+
+        $response = $this->dispatchWeb(
+            'get',
+            'itemPreset/search',
+            overrides: [ItemPresetService::class => $presetService],
+            server: ['HTTP_ACCEPT' => 'application/json'],
+            query: ['search' => 'Synthetic', 'start' => '2', 'count' => '2']
+        );
+        self::assertSame(200, $response['code']);
+        $json = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+
+        if ($expectedError !== null) {
+            self::assertSame($expectedError, $json);
+            return;
+        }
+
+        $grid = $this->assertHtmlSuccessResponse($response['contentType'], $json);
+        $rows = $grid->filterXPath('//tbody[@id="data-rows-tblItemPreset"]//tr[@data-item-id]');
+        self::assertCount(1, $rows);
+        self::assertSame('42', $rows->attr('data-item-id'));
+        self::assertSame(
+            ['session.timeout', 'Synthetic User', 'Synthetic Group', 'Synthetic Profile', '7'],
+            $rows->filterXPath('.//td[@class="cell-data"]')->each(static fn(Crawler $cell): string => $cell->text())
+        );
+        self::assertCount(1, $rows->filterXPath('.//i[@role="img" and @aria-label="Yes"]'));
+        self::assertCount(1, $grid->filterXPath(
+            '//*[@id="btn-pager-prev" and @data-action-form="frmSearchItemPreset"'
+            . ' and @data-onclick="appMgmt/nav" and @data-start="0" and @data-count="2"]'
+        ));
+    }
 }

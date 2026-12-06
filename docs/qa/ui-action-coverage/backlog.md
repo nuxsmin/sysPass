@@ -2672,19 +2672,6 @@ Assert the response contract and action-specific observable result. Explicit GET
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-ITEMPRESET-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for itemPreset/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Literal GET request reaches itemPreset/search through the Web bootstrap. outputCheckerSearch (line 275) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php, tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php
-- Blockers — —
-- Acceptance — Literal GET request reaches itemPreset/search through the Web bootstrap. outputCheckerSearch (line 275) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for notification/search
 
 Resolve the exact missing evidence described for this scenario.

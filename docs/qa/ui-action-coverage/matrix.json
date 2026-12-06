@@ -19432,7 +19432,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-SEARCH",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized GET itemPreset/search passes the requested search term, start and count to the search service once. It returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Item Preset grid renders one matching fixture row with its ID, type, user, group, profile, priority and forced indicator, and the previous-page control targets frmSearchItemPreset through appMgmt/nav with the expected start and count.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -19452,7 +19452,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-ITEMPRESET-SEARCH",
       "category": "authorization",
-      "expected_outcome": null,
+      "expected_outcome": "Anonymous and incomplete JSON requests with preset management permission return HTTP 200 with the full session error envelope. A complete non-admin session without preset management permission returns HTTP 200 with the exact ACL denial. All three denials occur before any preset search. A complete non-admin preset manager can search.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -38800,18 +38800,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-ITEMPRESETTEST-PHP-SEARCH"
+        "TEST-ITEMPRESETTEST-PHP-SEARCH",
+        "TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-ITEMPRESETTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-ITEMPRESETTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-ITEMPRESETTEST-PHP-SEARCH-RUN",
+        "EV-ITEMPRESET-SEARCH-HTTP-SUCCESS",
+        "EV-ITEMPRESET-SEARCH-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7"
     },
     {
       "id": "REQ-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP",
@@ -38836,18 +38838,20 @@
       "layer": "php_http",
       "assertion": "Assert required session, ACL and resource constraints at the request boundary.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES"
+        "TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
+        "TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES",
-        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATABOUNDARYTEST-PHP-ANONYMOUSANDINCOMPLETESESSIONSAREBLOCKEDACROSSMETADATAROUTES-RUN",
+        "EV-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION",
+        "EV-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7"
     },
     {
       "id": "REQ-ACT-GET-ACCOUNTMANAGER-SEARCH-SUCCESS-PHP-HTTP",
@@ -65706,6 +65710,24 @@
       "requirement_ids": [
         "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-ITEMPRESET-SAVEEDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1591
+      },
+      "case": "itemPresetSearchRequiresCompleteSessionAndPresetPermissionBeforeSearch",
+      "layer": "php_http",
+      "assertions": "Anonymous and incomplete JSON requests with preset management permission return HTTP 200 with the full session error envelope. A complete non-admin session without preset management permission returns HTTP 200 with the exact ACL denial. All three denials occur before any preset search. A complete non-admin preset manager can search. An authorized GET itemPreset/search passes the requested search term, start and count to the search service once. It returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Item Preset grid renders one matching fixture row with its ID, type, user, group, profile, priority and forced indicator, and the previous-page control targets frmSearchItemPreset through appMgmt/nav with the expected start and count.",
+      "mocking": "Synthetic sessions and profiles, with real Web bootstrap and ACL and an ItemPresetService mock returning a paged result.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit Web integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -137798,6 +137820,70 @@
       "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SAVEEDIT-REJECTION-BROWSER",
       "detail": "The Session Timeout Preset browser case containing the duplicate Edit Value Save step passed on its first attempt in Chromium.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION",
+      "type": "source_inspection",
+      "commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7",
+      "test_id": "TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1591
+      },
+      "run_id": null,
+      "detail": "The cited metadata route case establishes the anonymous and incomplete-session block with the default request headers. The added JSON cases assert exact session and ACL responses and verify that denied requests skip the search. Anonymous and incomplete JSON requests with preset management permission return HTTP 200 with the full session error envelope. A complete non-admin session without preset management permission returns HTTP 200 with the exact ACL denial. All three denials occur before any preset search. A complete non-admin preset manager can search.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-RUN",
+      "type": "local_test_execution",
+      "commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7",
+      "test_id": "TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1591
+      },
+      "run_id": "RUN-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "All four cases passed in the focused HTTP boundary run and in the related HTTP regression run.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-ITEMPRESET-SEARCH-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7",
+      "test_id": "TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1591
+      },
+      "run_id": null,
+      "detail": "The cited ItemPresetTest search case already checks successful decoding and the grid identifier. The added case checks the HTTP response, input mapping, specific rendered result and pager markup. An authorized GET itemPreset/search passes the requested search term, start and count to the search service once. It returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Item Preset grid renders one matching fixture row with its ID, type, user, group, profile, priority and forced indicator, and the previous-page control targets frmSearchItemPreset through appMgmt/nav with the expected start and count.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ITEMPRESET-SEARCH-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7",
+      "test_id": "TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1591
+      },
+      "run_id": "RUN-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "detail": "All four cases passed in the focused HTTP boundary run and in the related HTTP regression run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -139992,16 +140078,6 @@
       "security": true
     },
     {
-      "id": "GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches itemPreset/search through the Web bootstrap. outputCheckerSearch (line 275) and its asserted helpers check application OK status and rendered result or description. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP",
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP"
@@ -140010,16 +140086,6 @@
       "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The metadataRoutesProvider provider supplies this exact GET route. The asserted common body rejects anonymous and incomplete sessions; it does not assert every logged-in role. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP",
@@ -153015,6 +153081,36 @@
       "artifact_sha256": "337c593a96e396cabdc7b94163cd5db039ed8ce75039b4c56ffbef7d90fa81fb",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.TXSjPc-20261206T112911Z/junit.xml",
       "case_artifact_sha256": "a3a60e6cf44af3ef08726e6c4a2ab0506e6cc33f308482349896c78524ef1f55"
+    },
+    {
+      "id": "RUN-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter itemPresetSearchRequiresCompleteSessionAndPresetPermissionBeforeSearch tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7",
+      "notes": "Four cases passed with 20 assertions. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
+    },
+    {
+      "id": "RUN-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 139,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "de5afa823b90c5f8e01cf413a661ef06502c78f7",
+      "notes": "Both HTTP integration classes passed with 883 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper."
     }
   ],
   "unmapped_routes": [

@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 661 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 662 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,12 +34,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 577 | 1194 | 48.3% | 577 | 250 | 2 | 256 | 109 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 575 | 1194 | 48.2% | 577 | 250 | 2 | 256 | 109 | 0 | 79 | 88 | 0 |
+| All requirements | 579 | 1194 | 48.5% | 579 | 248 | 2 | 256 | 109 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 577 | 1194 | 48.3% | 579 | 248 | 2 | 256 | 109 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| module / administration | 359 | 681 | 52.7% | 359 | 117 | 0 | 173 | 32 | 0 | 37 | 61 | 0 |
+| module / administration | 361 | 681 | 53.0% | 361 | 115 | 0 | 173 | 32 | 0 | 37 | 61 | 0 |
 | module / administration/shared | 20 | 27 | 74.1% | 20 | 2 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | module / administration/shell | 0 | 3 | 0.0% | 0 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
@@ -49,19 +49,19 @@ Requirement denominators include all applicable and undetermined candidates in t
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 455 | 687 | 66.2% | 455 | 80 | 2 | 115 | 35 | 0 | 0 | 54 | 0 |
-| priority / P2 | 50 | 221 | 22.6% | 50 | 58 | 0 | 65 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 52 | 221 | 23.5% | 52 | 56 | 0 | 65 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
 | testing_layer / browser_wiring | 222 | 423 | 52.5% | 222 | 20 | 2 | 122 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 48 | 72 | 66.7% | 48 | 4 | 0 | 20 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | testing_layer / php_db | 136 | 218 | 62.4% | 136 | 25 | 0 | 53 | 4 | 0 | 0 | 19 | 0 |
-| testing_layer / php_http | 163 | 464 | 35.1% | 163 | 195 | 0 | 58 | 48 | 0 | 0 | 24 | 0 |
+| testing_layer / php_http | 165 | 464 | 35.6% | 165 | 193 | 0 | 58 | 48 | 0 | 0 | 24 | 0 |
 | testing_layer / php_unit | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_fields | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / acl_denial_preserves_stored_credential | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / audit | 41 | 69 | 59.4% | 41 | 0 | 0 | 24 | 4 | 0 | 0 | 7 | 0 |
-| scenario_type / authorization | 55 | 155 | 35.5% | 55 | 65 | 0 | 35 | 0 | 0 | 0 | 7 | 0 |
+| scenario_type / authorization | 56 | 155 | 36.1% | 56 | 64 | 0 | 35 | 0 | 0 | 0 | 7 | 0 |
 | scenario_type / cancel | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 0 |
 | scenario_type / client_error | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / client_payload | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,12 +88,12 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 140 | 343 | 40.8% | 140 | 116 | 2 | 78 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 141 | 343 | 41.1% | 141 | 115 | 2 | 78 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| php_http / success | 59 | 155 | 38.1% | 59 | 93 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
+| php_http / success | 60 | 155 | 38.7% | 60 | 92 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 48 | 152 | 31.6% | 48 | 37 | 0 | 20 | 47 | 0 | 0 | 10 | 0 |
 | browser_wiring / success | 80 | 178 | 44.9% | 80 | 17 | 2 | 72 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 74 | 177 | 41.8% | 74 | 3 | 0 | 50 | 50 | 0 | 31 | 10 | 0 |
@@ -285,8 +285,8 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-CUSTOMFIELD-SEARCH-PAGER · #btn-pager-next[data-onclick="appMgmt/nav"][data-action-form="frmSearchCustomField"] | ACT-GET-CUSTOMFIELD-SEARCH | covered | partial | covered | covered | partial | P2 | GAP-ACT-GET-CUSTOMFIELD-SEARCH-REJECTION-PHP-HTTP |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH · #frmSearchToken | ACT-GET-AUTHTOKEN-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-AUTHTOKEN-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-AUTHTOKEN-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-AUTHTOKEN-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-AUTHTOKEN-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH · #frmSearchItemPreset | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
-| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ITEMPRESET-SEARCH | partial | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-SUCCESS-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-ACT-GET-ITEMPRESET-SEARCH-AUTHORIZATION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH · #frmSearchItemPreset | ACT-GET-ITEMPRESET-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-REJECTION-BROWSER-WIRING |
+| UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER · .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ITEMPRESET-SEARCH | covered | partial | missing | missing | partial | P2 | GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-SEARCH · #frmSearchAccount[data-onsubmit="appMgmt/search"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTMANAGER-SEARCH-PAGER · #data-table-tblAccounts .btn-action-pager[data-onclick="appMgmt/nav"] | ACT-GET-ACCOUNTMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
 | UI-ADM-GRID-SEARCH-NAV | administration | UI-ADM-GRID-SEARCH-NAV-B-ACCOUNTHISTORYMANAGER-SEARCH-SEARCH · #frmSearchAccountHistory[data-onsubmit="appMgmt/search"] | ACT-GET-ACCOUNTHISTORYMANAGER-SEARCH | covered | covered | covered | covered | covered | P2 |  |
@@ -1024,6 +1024,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-ITEMPRESET-EDIT-HTTP-AUTHORIZATION-SUCCESS | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1447](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1447) | PHPUnit Web integration | Anonymous and incomplete sessions with preset management permission return HTTP 200 and the complete session error envelope. A complete non-admin session without preset management permission returns HTTP 200 and the complete permission-denied envelope. All three denials occur before the preset lookup. A complete non-admin session with preset management permission looks up the requested ID exactly once. The authorized GET returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Edit Value popup contains the editable frmItemPreset POST form with appMgmt/save, the matching itemPreset/saveEdit/{id} target, the hidden preset type and Ajax marker, the fixture priority, password length and checked number option, and an enabled Save button. |
 | TEST-ITEMPRESET-EDIT-REJECTION-HTTP | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1502](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1502) | PHPUnit Web integration | An authorized GET itemPreset/edit/{id} for an absent preset returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Value not found, and data null. The request makes one lookup for the requested ID. |
 | TEST-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1527](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1527) | PHPUnit Web integration | Anonymous and incomplete sessions return HTTP 200 with the full session-required JSON envelope. A complete non-admin session without preset-management permission returns HTTP 200 with the exact ACL denial. Missing and invalid CSRF tokens return HTTP 500 and the exact Invalid request token envelope. No rejected case calls the update service. A complete non-admin manager session with a valid token calls update exactly once. An authorized POST itemPreset/saveEdit/{id} returns HTTP 200 and application/json; charset=utf-8 with exactly status OK, description Value updated and data null. The update receives the URL preset ID, submitted type, user scope, priority and hydrated password length and number option. |
+| TEST-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS | [tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php:1591](../../../tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php#L1591) | PHPUnit Web integration | Anonymous and incomplete JSON requests with preset management permission return HTTP 200 with the full session error envelope. A complete non-admin session without preset management permission returns HTTP 200 with the exact ACL denial. All three denials occur before any preset search. A complete non-admin preset manager can search. An authorized GET itemPreset/search passes the requested search term, start and count to the search service once. It returns HTTP 200, application/json; charset=utf-8 and exactly the OK envelope with an empty description and data.html. The Item Preset grid renders one matching fixture row with its ID, type, user, group, profile, priority and forced indicator, and the previous-page control targets frmSearchItemPreset through appMgmt/nav with the expected start and count. |
 
 ## Execution
 
@@ -1432,6 +1433,8 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-ITEMPRESET-SAVEEDIT-HTTP-AUTHORIZATION-SUCCESS-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php` | passed | 0 | {'passed': 135, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Both HTTP integration classes passed with 863 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper. |
 | sp-ui-smoke.IcWEeS-20261206T112141Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.IcWEeS-20261206T112141Z/run-summary.json | The reporting-only WRITE subset passed all four Chromium cases on their first attempts, including the Edit Value Save submission and separate readback. All 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the disposable root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
 | sp-ui-smoke.TXSjPc-20261206T112911Z | `TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-write/sp-ui-smoke.TXSjPc-20261206T112911Z/run-summary.json | The reporting-only WRITE subset passed all four Chromium cases on their first attempts, including the live duplicate Edit Value Save and independent readback of both unchanged presets. All 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the disposable root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck. |
+| RUN-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter itemPresetSearchRequiresCompleteSessionAndPresetPermissionBeforeSearch tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php` | passed | 0 | {'passed': 4, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Four cases passed with 20 assertions. PHP lint passed via .ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper. |
+| RUN-ITEMPRESET-SEARCH-HTTP-AUTHORIZATION-SUCCESS-REGRESSION | `.ai-cli/bin/ai-run -- "$PHP_BIN" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/ItemPreset/ItemPresetTest.php` | passed | 0 | {'passed': 139, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | — | Both HTTP integration classes passed with 883 assertions. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper. |
 
 ## Blockers and limits
 
