@@ -412,7 +412,8 @@ test('Custom Fields search submits the rendered form and displays matching rows'
   const searchRoute = 'customField/search';
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const query = `Field filter ${suffix}`;
-  const matchingName = `E2E ${query}`;
+  const firstName = `E2E ${query} A`;
+  const nextName = `E2E ${query} B`;
   const otherName = `E2E unrelated field ${suffix}`;
 
   try {
@@ -434,10 +435,12 @@ test('Custom Fields search submits the rendered form and displays matching rows'
     }, createFormBody.data.html);
     expect(type).toMatch(/^[1-9]\d*$/);
 
-    for (const name of [matchingName, otherName]) {
+    // The search query orders by module ID, so the two matches have distinct sort keys.
+    const fixtures = [[firstName, '1'], [nextName, '101'], [otherName, '101']] as const;
+    for (const [name, module] of fixtures) {
       const created = await page.request.post('/index.php?r=customField/saveCreate', {
         headers: { 'X-CSRF': security.csrf },
-        form: { name, type, module: '101', sk: security.sk, isAjax: '1' },
+        form: { name, type, module, sk: security.sk, isAjax: '1' },
       });
       expect(created.status()).toBe(200);
       expect(await created.json()).toEqual({ status: 'OK', description: 'Field added', data: null });
@@ -450,54 +453,75 @@ test('Custom Fields search submits the rendered form and displays matching rows'
     const tab = page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`);
     await tab.click();
     const rows = grid.locator('tr[data-item-id]');
-    const matchingRow = rows.filter({ hasText: matchingName });
     const otherRow = rows.filter({ hasText: otherName });
-    await expect(matchingRow).toBeVisible();
     await expect(otherRow).toBeVisible();
-    const id = await matchingRow.getAttribute('data-item-id') ?? '';
-    expect(id).toMatch(/^[1-9]\d*$/);
+    const fieldId = async (name: string) => {
+      const row = rows.filter({ hasText: name });
+      await expect(row).toBeVisible();
+      const id = await row.getAttribute('data-item-id') ?? '';
+      expect(id).toMatch(/^[1-9]\d*$/);
+      return id;
+    };
+    const firstId = await fieldId(firstName);
+    const nextId = await fieldId(nextName);
 
     const form = panel.locator('#frmSearchCustomField');
     await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/search');
     await expect(form).toHaveAttribute('data-action-route', searchRoute);
     await expect(form).toHaveAttribute('data-target', gridSelector);
     const activeTab = await form.locator('[name="activetab"]').inputValue();
-    const count = await form.locator('[name="count"]').inputValue();
-    expect(count).toMatch(/^[1-9]\d*$/);
+    // Use one result per page without adding more synthetic definitions.
+    const count = '1';
+    await form.locator('[name="count"]').evaluate((element: HTMLInputElement, value) => {
+      element.value = value;
+    }, count);
     const input = form.locator('input[name="search"]');
     await form.locator('label[id^="btn-search-"]').click();
     await input.fill(query);
 
-    const submittedAt = Date.now();
-    const [searched] = await Promise.all([
-      page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
-      input.press('Enter'),
-    ]);
-    expect(searched.request().method()).toBe('GET');
-    const url = new URL(searched.url());
-    expect(url.pathname).toBe('/index.php');
-    for (const [key, value] of Object.entries({
-      r: searchRoute, search: query, activetab: activeTab, start: '0', count, isAjax: '1',
-    })) {
-      expect(url.searchParams.getAll(key)).toEqual([value]);
-    }
-    expect(searched.status()).toBe(200);
-    const result = await searched.json();
-    expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
-    const returnedIds = await page.evaluate((html: string) => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      return Array.from(doc.querySelectorAll('#data-rows-tblCustomFields tr[data-item-id]'),
-        row => row.getAttribute('data-item-id'));
-    }, result.data.html);
-    expect(returnedIds).toEqual([id]);
-    await expect(rows).toHaveCount(1);
-    await expect(rows).toHaveAttribute('data-item-id', id);
-    await expect(rows.locator('td.cell-data').first()).toHaveText(matchingName);
-    await expect(otherRow).toHaveCount(0);
-    await expect(input).toHaveValue(query);
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-    await tracker.waitForQuiet(submittedAt);
-    expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
+    const verifyPage = async (activate: () => Promise<void>, start: string, id: string, name: string) => {
+      const submittedAt = Date.now();
+      const [searched] = await Promise.all([
+        page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
+        activate(),
+      ]);
+      expect(searched.request().method()).toBe('GET');
+      const url = new URL(searched.url());
+      expect(url.pathname).toBe('/index.php');
+      for (const [key, value] of Object.entries({
+        r: searchRoute, search: query, activetab: activeTab, start, count, isAjax: '1',
+      })) {
+        expect(url.searchParams.getAll(key)).toEqual([value]);
+      }
+      expect(searched.status()).toBe(200);
+      const result = await searched.json();
+      expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
+      const returnedIds = await page.evaluate((html: string) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        return Array.from(doc.querySelectorAll('#data-rows-tblCustomFields tr[data-item-id]'),
+          row => row.getAttribute('data-item-id'));
+      }, result.data.html);
+      expect(returnedIds).toEqual([id]);
+      await expect(rows).toHaveCount(1);
+      await expect(rows).toHaveAttribute('data-item-id', id);
+      await expect(rows.locator('td.cell-data').first()).toHaveText(name);
+      await expect(otherRow).toHaveCount(0);
+      await expect(input).toHaveValue(query);
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await tracker.waitForQuiet(submittedAt);
+      expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
+    };
+
+    await verifyPage(() => input.press('Enter'), '0', firstId, firstName);
+
+    await test.step('Custom Fields Next requests and renders the next filtered page', async () => {
+      const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
+      await expect(next).toHaveAttribute('data-action-form', 'frmSearchCustomField');
+      await expect(next).toHaveAttribute('data-start', '1');
+      await expect(next).toHaveAttribute('data-count', count);
+      await verifyPage(() => next.click(), '1', nextId, nextName);
+      await expect(grid.locator(`tr[data-item-id="${firstId}"]`)).toHaveCount(0);
+    });
   } finally {
     tracker.dispose();
   }
