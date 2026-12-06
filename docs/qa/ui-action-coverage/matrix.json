@@ -14484,7 +14484,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "After the session and ACL checks, GET notification/index returns the rendered Notifications grid. Empty results render the unfiltered empty state or the filtered no-matches state in a successful HTML response. The shared search and paging input path has no defined non-authorization validation or business rejection. Malformed paging that reaches an exception, and failures while reading notifications, use the generic Web Bootstrap HTTP 500 handling. Query and unexpected exceptions produce the plain Internal error response for this action. The reviewed HTTP and browser cases cover session or token denial and successful rendering. A polling, search, or Bootstrap test does not establish a distinct rejection contract for the index."
     },
     {
       "id": "SCN-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION",
@@ -28288,11 +28288,20 @@
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP-3",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-ACTION",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-INPUT",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-SEARCH",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-QUERY",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-EMPTY-RESULT",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-HTTP-TEST",
+        "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-BROWSER-TEST"
       ],
       "gap_ids": [
         "GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP",
@@ -141413,6 +141422,134 @@
       "run_id": null,
       "detail": "The shell badge polls items/notifications via AJAX. Generic non-OK response handling exists, but the client binding defines no server-side validation or business trigger.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Controllers/Notification/IndexController.php",
+        "line": 60
+      },
+      "run_id": null,
+      "detail": "The ACL check is the action’s only explicit error result. Authorized requests render the index template and return OK. The action declares PLAIN_TEXT, which carries the index HTML fragment.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-INPUT",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Mvc/Controller/ItemTrait.php",
+        "line": 153
+      },
+      "run_id": null,
+      "detail": "Index and search both use the shared search string, start and count parsing. Omitted paging parameters receive defaults. This path has no route-specific rejection response.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-SEARCH",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "lib/SP/Domain/Notification/UseCases/SearchNotificationsUseCase.php",
+        "line": 51
+      },
+      "run_id": null,
+      "detail": "For its typed search command the use case forwards the criteria and returns the notifications and total. It does not reject an empty result or define a business failure for those criteria.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-QUERY",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "lib/SP/Infrastructure/Notification/Repositories/Notification.php",
+        "line": 282
+      },
+      "run_id": null,
+      "detail": "The shared query applies pagination and matches the term against notification type or component. It supplies no validation outcome if a malformed value reaches an exception.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-EMPTY-RESULT",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/themes/material-blue/views/grid/datagrid-table.inc",
+        "line": 38
+      },
+      "run_id": null,
+      "detail": "The Notifications table renders No notifications found or No notifications match your filters in the successful fragment.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-BOOTSTRAP",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 223
+      },
+      "run_id": null,
+      "detail": "The shared Web exception handler returns HTTP 500 for query and unexpected exceptions. PLAIN_TEXT serialization emits the Internal error response body for this action. The shared response supplies no index-specific validation or business contract.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-HTTP-TEST",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 440
+      },
+      "run_id": null,
+      "detail": "This real routing and MariaDB test covers successful ordinary and administrator grid responses. The same class has separate session and token denial tests.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-GET-HTTP-REJECTION-AUDIT-BROWSER-TEST",
+      "type": "source_inspection",
+      "commit": "8532e879fb6ddf7ed20eca0c4f1809bed2649fbb",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 12
+      },
+      "run_id": null,
+      "detail": "Both the header and drawer cases verify the same successful GET, HTTP 200 and rendered Notifications grid. Their success assertions establish no non-authorization failure trigger.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -141602,7 +141739,7 @@
         "REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "description": "GET notification/index renders empty results as successful HTML and defines no non-authorization validation or business rejection. Specify the supported failing input or business condition, the intended HTTP status and the plain or HTML response body before adding a focused test. Session and token denials and shared Bootstrap failures have separate behavior.",
       "blocking_ids": [],
       "security": false
     },

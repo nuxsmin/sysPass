@@ -3912,14 +3912,14 @@ The broad rejection scenario does not specify a non-authorization trigger or exp
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.
+GET notification/index renders empty results as successful HTML and defines no non-authorization validation or business rejection. Specify the supported failing input or business condition, the intended HTTP status and the plain or HTML response body before adding a focused test. Session and token denials and shared Bootstrap failures have separate behavior.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-NAV-NOTIFICATIONS-B-DRAWER, UI-NAV-NOTIFICATIONS-B-HEADER
 - Traceability — REQ-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
 - Blockers — —
-- Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — GET notification/index renders empty results as successful HTML and defines no non-authorization validation or business rejection. Specify the supported failing input or business condition, the intended HTTP status and the plain or HTML response body before adding a focused test. Session and token denials and shared Bootstrap failures have separate behavior. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-SECURITYMANAGER-INDEX-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for securityManager/index
 
