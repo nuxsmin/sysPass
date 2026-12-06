@@ -7729,23 +7729,33 @@
     {
       "id": "UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER",
       "interaction_id": "UI-ADM-GRID-SEARCH-NAV",
-      "trigger": ".btn-action-pager[data-onclick=\"appMgmt/nav\"]",
+      "trigger": "#btn-pager-next[data-onclick=\"appMgmt/nav\"][data-action-form=\"frmSearchItemPreset\"]",
       "event": "click",
-      "context": "Search and page any admin grid",
-      "handler": "`grid.search` `public/js/app-actions.js:1604-1620`; `grid.nav` `1621-1635`",
+      "context": "Go to the next filtered page in the Preset Values tab",
+      "handler": "appMgmt.nav (public/js/app-actions.js:2171) delegates to grid.nav and grid.search",
       "backend_action_ids": [
         "ACT-GET-ITEMPRESET-SEARCH"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php",
+          "line": 135
+        },
+        {
+          "path": "app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc",
+          "line": 57
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1604
+          "line": 2509
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "Corresponding `*_SEARCH` ACL action",
-      "request_sequence": null,
-      "success": "200 + JSON `data.html` into the grid target",
+      "preconditions": "Complete admin session with ITEMPRESET_SEARCH and more matching results",
+      "request_sequence": [
+        "GET itemPreset/search with the current filter and next offset"
+      ],
+      "success": "After a filtered search at start=0 and count=1 renders the first matching preset, clicking the rendered Next control for frmSearchItemPreset sends exactly one GET itemPreset/search with the same filter, active tab and Ajax marker and with start=1 and count=1. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching preset. The grid replaces the first row with the second, excludes the unrelated preset and retains the search text and selected tab without an itemManager refresh.",
       "failure": "JSON `ERROR`: render `msg.html.error` in the target",
       "cancellation": null
     },
@@ -25622,7 +25632,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER",
       "backend_action_id": "ACT-GET-ITEMPRESET-SEARCH",
       "category": "success",
-      "expected_outcome": "200 + JSON `data.html` into the grid target",
+      "expected_outcome": "After a filtered search at start=0 and count=1 renders the first matching preset, clicking the rendered Next control for frmSearchItemPreset sends exactly one GET itemPreset/search with the same filter, active tab and Ajax marker and with start=1 and count=1. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching preset. The grid replaces the first row with the second, excludes the unrelated preset and retains the search text and selected tab without an itemManager refresh.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -50430,17 +50440,20 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-2",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-3"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING-3",
+        "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-SUCCESS",
+        "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "67986ffde368a3c051444bb5b7b618a97bd9daf0"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING",
@@ -65759,13 +65772,14 @@
       },
       "case": "Preset Values search submits the rendered form and displays matching presets",
       "layer": "browser_wiring",
-      "assertions": "Submitting the rendered frmSearchItemPreset through its visible Search for Value input dispatches exactly one GET itemPreset/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing precisely the two matching fixture IDs in priority order. The Preset Values grid renders those IDs, excludes the unrelated fixture and retains the search text and selected tab without an itemManager refresh.",
-      "mocking": "Synthetic administrator and demo-user fixtures. Two matching password presets with distinct priorities and one unrelated private preset are created through the live Web server. The search uses the rendered default page size and a live response on the disposable instance.",
+      "assertions": "Submitting the rendered frmSearchItemPreset through its visible Search for Value input dispatches exactly one GET itemPreset/search with the filter, active tab, first-page offset, rendered page size and Ajax marker. HTTP 200 returns the exact JSON OK envelope with HTML containing precisely the two matching fixture IDs in priority order. The Preset Values grid renders those IDs, excludes the unrelated fixture and retains the search text and selected tab without an itemManager refresh. After a filtered search at start=0 and count=1 renders the first matching preset, clicking the rendered Next control for frmSearchItemPreset sends exactly one GET itemPreset/search with the same filter, active tab and Ajax marker and with start=1 and count=1. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching preset. The grid replaces the first row with the second, excludes the unrelated preset and retains the search text and selected tab without an itemManager refresh.",
+      "mocking": "Synthetic administrator and demo-user fixtures. Two matching password presets with distinct priorities and one unrelated private preset are created through the live Web server. The search uses the rendered default page size and a live response on the disposable instance. The pager step sets the test form page size to one and uses the live next-page response.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
       "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -138066,6 +138080,38 @@
       "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-FORM",
       "detail": "The Preset Values rendered search form and filtered grid case passed on its first attempt in Chromium.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "67986ffde368a3c051444bb5b7b618a97bd9daf0",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 594
+      },
+      "run_id": null,
+      "detail": "After a filtered search at start=0 and count=1 renders the first matching preset, clicking the rendered Next control for frmSearchItemPreset sends exactly one GET itemPreset/search with the same filter, active tab and Ajax marker and with start=1 and count=1. HTTP 200 returns the exact JSON OK envelope with HTML for the second matching preset. The grid replaces the first row with the second, excludes the unrelated preset and retains the search text and selected tab without an itemManager refresh.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-SEARCH-PAGER-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "67986ffde368a3c051444bb5b7b618a97bd9daf0",
+      "test_id": "TEST-ADMIN-ITEMPRESET-SEARCH-FORM-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 594
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-PAGER",
+      "detail": "The Preset Values browser case including the rendered Next step passed on its first attempt in Chromium in the isolated checkout run.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -143576,16 +143622,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.",
       "blocking_ids": [],
       "security": false
     },
@@ -153302,6 +153338,39 @@
       "artifact_sha256": "af65aa238cedac70cf54b392c24a35a2c5c537a62a64b4253fd7e54327787636",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.vaJLkG-20261206T114632Z/junit.xml",
       "case_artifact_sha256": "8dc44b7fed0fde28c37d3be46038a772121c154fd85cd93cc0d6016799e4a7a8"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-PAGER-WORKTREE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": null,
+      "notes": "Chromium reported five passes, but the final developer-path fingerprint check detected changes under app/config and invalidated the run. The retained summary reports setup-failed. Verified removal of the disposable root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.rv1KuV-20261206T115236Z/run-summary.json",
+      "commit": "67986ffde368a3c051444bb5b7b618a97bd9daf0",
+      "external_run_id": "sp-ui-smoke.rv1KuV-20261206T115236Z",
+      "artifact_sha256": "3c68b6dafbbd41c84d69a308d161aac55adb40b3c1c63cabf540db4a32a00e1d",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.rv1KuV-20261206T115236Z/junit.xml",
+      "case_artifact_sha256": "b349b8e841a0c54fb284b295977dd05b1bb08f33ba285ce8a98069296c96835c"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-PAGER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Ran in /tmp/syspass-preset-pager.WteYNN/repo, a disposable checkout of the recorded commit with the edited spec and installed dependencies. The reporting-only WRITE subset passed all five Chromium cases on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. The final isolation check passed and cleanup of the checkout, run root, containers and network was verified. The initial typecheck via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck exited 2 on potentially undefined fixture IDs. It passed after switching to individual fixture ID lookups.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zGxS8g-20261206T115549Z/run-summary.json",
+      "commit": "67986ffde368a3c051444bb5b7b618a97bd9daf0",
+      "external_run_id": "sp-ui-smoke.zGxS8g-20261206T115549Z",
+      "artifact_sha256": "851d9df13a823b4a71fd66a674a8f7ee80cb9ad51ad158301fb838715ec1a7a4",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.zGxS8g-20261206T115549Z/junit.xml",
+      "case_artifact_sha256": "4df38ae7565f2e36822d56ea249f3326c3b776c59e65b9c770c61fd6a3b2e033"
     }
   ],
   "unmapped_routes": [

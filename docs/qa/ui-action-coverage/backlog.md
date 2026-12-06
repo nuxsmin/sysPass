@@ -3454,22 +3454,9 @@ The reviewed browser cases supply direct reads, setup traffic or successful rend
 - Category and status — `add_ui_failure_test`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER
 - Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for itemPreset/search
-
-Resolve the exact missing evidence described for this scenario.
-
-Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER
-- Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Search form submissions, direct read-backs and pagination markup do not activate this pager. No reviewed case clicks the rendered pager and asserts the request and resulting rows. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for itemPreset/search
 
@@ -4214,7 +4201,7 @@ GET itemPreset/search defines no non-authorization validation or business reject
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH
 - Traceability — REQ-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/SearchGridControllerBase.php, app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php, app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc, app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc, public/js/app-actions.js
 - Blockers — —
 - Acceptance — GET itemPreset/search defines no non-authorization validation or business rejection. After the session and ITEMPRESET_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no presets match. Unexpected input, query or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
 

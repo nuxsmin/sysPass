@@ -510,7 +510,7 @@ test('Preset Values search submits the rendered form and displays matching prese
     { type: query, priority: '125' },
     { type: query, priority: '124' },
     { type: 'account.private', priority: '123' },
-  ];
+  ] as const;
 
   try {
     await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
@@ -532,8 +532,7 @@ test('Preset Values search submits the rendered form and displays matching prese
     await tab.click();
 
     const rows = grid.locator('tr[data-item-id]');
-    const rowIds = [];
-    for (const { type, priority } of fixtures) {
+    const presetId = async ({ type, priority }: typeof fixtures[number]) => {
       const row = rows.filter({
         has: page.locator('td.cell-data', { hasText: new RegExp(`^${priority}$`) }),
       });
@@ -541,50 +540,70 @@ test('Preset Values search submits the rendered form and displays matching prese
       await expect(row.locator('td.cell-data').first()).toHaveText(type);
       const id = await row.getAttribute('data-item-id') ?? '';
       expect(id).toMatch(/^[1-9]\d*$/);
-      rowIds.push(id);
-    }
-    const [firstId, secondId, unrelatedId] = rowIds;
+      return id;
+    };
+    const firstId = await presetId(fixtures[0]);
+    const secondId = await presetId(fixtures[1]);
+    const unrelatedId = await presetId(fixtures[2]);
 
     const form = panel.locator('#frmSearchItemPreset');
     await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/search');
     await expect(form).toHaveAttribute('data-action-route', searchRoute);
     await expect(form).toHaveAttribute('data-target', gridSelector);
     const activeTab = await form.locator('[name="activetab"]').inputValue();
-    const count = await form.locator('[name="count"]').inputValue();
+    const pageSize = form.locator('[name="count"]');
     const input = form.getByRole('textbox', { name: 'Search for Value', exact: true });
     await form.locator('label[id^="btn-search-"]').click();
     await input.fill(query);
 
-    const submittedAt = Date.now();
-    const [searched] = await Promise.all([
-      page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
-      input.press('Enter'),
-    ]);
-    expect(searched.request().method()).toBe('GET');
-    const url = new URL(searched.url());
-    expect(url.pathname).toBe('/index.php');
-    for (const [key, value] of Object.entries({
-      r: searchRoute, search: query, activetab: activeTab, start: '0', count, isAjax: '1',
-    })) {
-      expect(url.searchParams.getAll(key)).toEqual([value]);
-    }
-    expect(searched.status()).toBe(200);
-    const result = await searched.json();
-    expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
-    const returnedIds = await page.evaluate((html: string) => {
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      return Array.from(doc.querySelectorAll('#data-rows-tblItemPreset tr[data-item-id]'),
-        row => row.getAttribute('data-item-id'));
-    }, result.data.html);
-    expect(returnedIds).toEqual([firstId, secondId]);
-    await expect.poll(() => rows.evaluateAll(items => items.map(row => row.getAttribute('data-item-id'))))
-      .toEqual([firstId, secondId]);
-    await expect(grid.locator(`tr[data-item-id="${unrelatedId}"]`)).toHaveCount(0);
-    await expect(input).toHaveValue(query);
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-    await tracker.waitForQuiet(submittedAt);
-    expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
-    expect(tracker.actionCount('itemManager/index', submittedAt)).toBe(0);
+    const verifyPage = async (activate: () => Promise<void>, start: string, count: string, ids: string[]) => {
+      const submittedAt = Date.now();
+      const [searched] = await Promise.all([
+        page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
+        activate(),
+      ]);
+      expect(searched.request().method()).toBe('GET');
+      const url = new URL(searched.url());
+      expect(url.pathname).toBe('/index.php');
+      for (const [key, value] of Object.entries({
+        r: searchRoute, search: query, activetab: activeTab, start, count, isAjax: '1',
+      })) {
+        expect(url.searchParams.getAll(key)).toEqual([value]);
+      }
+      expect(searched.status()).toBe(200);
+      const result = await searched.json();
+      expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
+      const returnedIds = await page.evaluate((html: string) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        return Array.from(doc.querySelectorAll('#data-rows-tblItemPreset tr[data-item-id]'),
+          row => row.getAttribute('data-item-id'));
+      }, result.data.html);
+      expect(returnedIds).toEqual(ids);
+      await expect.poll(() => rows.evaluateAll(items => items.map(row => row.getAttribute('data-item-id'))))
+        .toEqual(ids);
+      await expect(grid.locator(`tr[data-item-id="${unrelatedId}"]`)).toHaveCount(0);
+      await expect(input).toHaveValue(query);
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await tracker.waitForQuiet(submittedAt);
+      expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
+      expect(tracker.actionCount('itemManager/index', submittedAt)).toBe(0);
+    };
+
+    await verifyPage(() => input.press('Enter'), '0', await pageSize.inputValue(), [firstId, secondId]);
+
+    await test.step('Preset Values Next requests and displays the next filtered page', async () => {
+      const count = '1';
+      await pageSize.evaluate((element: HTMLInputElement, value) => { element.value = value; }, count);
+      await verifyPage(() => input.press('Enter'), '0', count, [firstId]);
+
+      const next = grid.locator('#btn-pager-next[data-onclick="appMgmt/nav"]');
+      await expect(next).toBeVisible();
+      await expect(next).toHaveAttribute('data-action-form', 'frmSearchItemPreset');
+      await expect(next).toHaveAttribute('data-start', '1');
+      await expect(next).toHaveAttribute('data-count', count);
+      await verifyPage(() => next.click(), '1', count, [secondId]);
+      await expect(grid.locator(`tr[data-item-id="${firstId}"]`)).toHaveCount(0);
+    });
   } finally {
     tracker.dispose();
   }
