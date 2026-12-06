@@ -17,14 +17,18 @@ test('New Field Save creates a custom field definition and reads it back', async
     request.method() === 'POST' && parseActionRoute(request.url()) === saveRoute;
   const isEdit = (request: PlaywrightRequest) =>
     request.method() === 'POST' && parseActionRoute(request.url()) === 'customField/saveEdit';
+  const isEditOpen = (request: PlaywrightRequest) =>
+    request.method() === 'GET' && parseActionRoute(request.url()) === 'customField/edit';
   const isRefresh = (request: PlaywrightRequest) =>
     request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index';
   let saves = 0;
   let edits = 0;
+  let editOpens = 0;
   let refreshes = 0;
   const onRequest = (request: PlaywrightRequest) => {
     if (isSave(request)) saves++;
     if (isEdit(request)) edits++;
+    if (isEditOpen(request)) editOpens++;
     if (isRefresh(request)) refreshes++;
   };
 
@@ -167,14 +171,73 @@ test('New Field Save creates a custom field definition and reads it back', async
       const editedHelp = `Edited ${help}`;
       const existingRow = grid.locator(`tr[data-item-id="${id}"]`);
       const edit = existingRow.locator('[data-onclick="appMgmt/show"][data-action-route="customField/edit"]');
-      await edit.click();
-      await expect(form).toBeVisible();
-      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
-      await expect(form).toHaveAttribute('data-action-route', editRoute);
-      await expect(nameInput).toHaveValue(name);
+      const openRoute = `customField/edit/${id}`;
+      const matchesOpen = (url: URL) => url.searchParams.get('r') === openRoute;
+      const openEdit = async () => {
+        const [response] = await Promise.all([
+          page.waitForResponse(response => isEditOpen(response.request())),
+          edit.click(),
+        ]);
+        const url = new URL(response.url());
+        expect(url.pathname).toBe('/index.php');
+        expect(url.searchParams.getAll('r')).toEqual([openRoute]);
+        expect(url.searchParams.getAll('isAjax')).toEqual(['1']);
+        expect(Boolean(url.searchParams.get('sk'))).toBe(true);
+        expect(response.status()).toBe(200);
+        return response.json();
+      };
+
+      await test.step('Edit Field open shows the error and keeps the selected grid row', async () => {
+        const error = { status: 'ERROR', description: 'Synthetic Edit Field open error', data: null };
+        const managerUrl = page.url();
+        await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+        await page.route(matchesOpen, route => route.request().method() === 'GET'
+          ? route.fulfill({ status: 200, json: error })
+          : route.continue());
+        try {
+          const openedAt = Date.now();
+          expect(await openEdit()).toEqual(error);
+          await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+          await tracker.waitForQuiet(openedAt);
+          await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+          await expect(page.locator('#box-popup')).toHaveCount(0);
+          await expect(page).toHaveURL(managerUrl);
+          await expect(existingRow).toBeVisible();
+          await expect(existingRow.locator('td.cell-data').first()).toHaveText(name);
+          await expect(edit).toBeEnabled();
+          expect(editOpens).toBe(1);
+          expect(edits).toBe(0);
+          expect(saves).toBe(2);
+          expect(refreshes).toBe(1);
+        } finally {
+          await page.unroute(matchesOpen);
+        }
+      });
+
+      await test.step('The live response opens the prefilled Edit Field form', async () => {
+        const openedAt = Date.now();
+        expect(await openEdit()).toEqual({
+          status: 'OK', description: '', data: { html: expect.stringContaining('id="frmCustomFields"') },
+        });
+        await expect(page.locator('#box-popup h2')).toContainText('Edit Field');
+        await expect(form).toBeVisible();
+        await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+        await expect(form).toHaveAttribute('data-action-route', editRoute);
+        await expect(nameInput).toHaveValue(name);
+        await expect(form.locator('[name="help"]')).toHaveValue(help);
+        await expect(form.locator('[name="module"]')).toHaveValue(moduleId);
+        await expect(form.locator('[name="type"]')).toHaveValue(typeId);
+        await expect(form.locator('[name="required"]')).toBeChecked();
+        await expect(form.locator('[name="encrypted"]')).toBeChecked();
+        await expect(save).toBeEnabled();
+        await tracker.waitForQuiet(openedAt);
+        expect(editOpens).toBe(2);
+        expect(edits).toBe(0);
+        expect(saves).toBe(2);
+        expect(refreshes).toBe(1);
+      });
+
       await form.locator('[name="help"]').fill(editedHelp);
-      await expect(form.locator('[name="required"]')).toBeChecked();
-      await expect(form.locator('[name="encrypted"]')).toBeChecked();
       await form.locator('label[for="required"]').click();
       await form.locator('label[for="encrypted"]').click();
 
