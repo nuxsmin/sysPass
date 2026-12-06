@@ -1,10 +1,77 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
+
+test('demo setup opts into request debugging and passes the PhpStorm server to Compose', (t) => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'syspass-demo-compose-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const docker = path.join(directory, 'docker');
+  writeFileSync(docker, `#!/bin/bash
+if [[ "$*" == "compose version" ]]; then
+  exit 0
+fi
+printf '%s\\n' "${'$'}{XDEBUG_MODE:-off}" "${'$'}{XDEBUG_CONFIG:-}" "${'$'}{DEMO_PHP_IDE_CONFIG:-}" > "$DEMO_TEST_OUTPUT"
+exit 42
+`, { mode: 0o700 });
+  const output = path.join(directory, 'compose-env');
+  const env = {
+    ...process.env,
+    DOCKER_BIN: docker,
+    DEMO_TEST_OUTPUT: output,
+    DEMO_XDEBUG_SERVER: 'Local Demo',
+  };
+  delete env.XDEBUG_MODE;
+  delete env.XDEBUG_CONFIG;
+  delete env.DEMO_PHP_IDE_CONFIG;
+
+  const setup = (...args) => spawnSync('bash', ['scripts/setup-demo.sh', ...args], {
+    cwd: REPO_ROOT,
+    env,
+    encoding: 'utf8',
+  });
+
+  const normal = setup();
+  assert.equal(normal.status, 42, normal.stderr);
+  assert.equal(readFileSync(output, 'utf8'), 'off\n\n\n');
+
+  const debug = setup('--xdebug');
+  assert.equal(debug.status, 42, debug.stderr);
+  assert.equal(readFileSync(output, 'utf8'), 'debug\n\nserverName=Local Demo\n');
+});
+
+test('starting the existing demo with Xdebug only recreates its PHP services', (t) => {
+  const directory = mkdtempSync(path.join(os.tmpdir(), 'syspass-demo-start-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const docker = path.join(directory, 'docker');
+  writeFileSync(docker, `#!/bin/bash
+if [[ "$*" != "compose version" ]]; then
+  printf '%s | %s\\n' "$XDEBUG_MODE" "$*" >> "$DEMO_TEST_OUTPUT"
+fi
+`, { mode: 0o700 });
+  const output = path.join(directory, 'docker-commands');
+  const composeFile = path.join(REPO_ROOT, 'build/docker-compose-demo.yml');
+  const result = spawnSync('bash', ['scripts/setup-demo.sh', '--start', '--xdebug'], {
+    cwd: REPO_ROOT,
+    env: { ...process.env, DOCKER_BIN: docker, COMPOSE_FILE: composeFile, DEMO_TEST_OUTPUT: output },
+    encoding: 'utf8',
+  });
+
+  assert.equal(result.status, 0, result.stderr);
+  const compose = `debug | compose -f ${composeFile}`;
+  assert.deepEqual(readFileSync(output, 'utf8').trimEnd().split('\n'), [
+    `${compose} config`,
+    `${compose} up -d --force-recreate --no-deps --no-build --pull never app api`,
+    `${compose} start`,
+  ]);
+});
 
 function read(relativePath) {
   return readFileSync(path.join(REPO_ROOT, relativePath), 'utf8');

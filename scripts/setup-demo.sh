@@ -10,8 +10,8 @@
 # Nginx serves HTTPS with a locally generated certificate.
 #
 # Usage:
-#   scripts/setup-demo.sh [--start|--stop|--down]
-#   scripts/setup-demo.sh [--build-image] [--reset|--installer [--backup-config]] [--no-fixtures]
+#   scripts/setup-demo.sh [--start [--xdebug]|--stop|--down]
+#   scripts/setup-demo.sh [--build-image] [--reset|--installer [--backup-config]] [--no-fixtures] [--xdebug]
 #
 #   --start         Start the existing Compose stack.
 #   --stop          Stop the Compose stack without removing its containers.
@@ -21,12 +21,13 @@
 #   --installer     Start the Web Installer with a fresh database name.
 #   --backup-config Back up config.xml before starting the Web Installer.
 #   --no-fixtures   Skip demo fixture loading and LDAP provisioning.
+#   --xdebug        Enable request-triggered Xdebug for the Web and API demo.
 #
 # Environment overrides:
 #   COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, APP_CONTAINER_NAME,
 #   DB_CONTAINER_NAME, DB_NAME, DB_USER, DB_PASS,
 #   ADMIN_LOGIN, ADMIN_PASSWORD, MASTER_PASSWORD, APP_DEBUG,
-#   APP_SESSION_TIMEOUT, APP_UID, APP_GID, REPO_ROOT
+#   APP_SESSION_TIMEOUT, APP_UID, APP_GID, REPO_ROOT, DEMO_XDEBUG_SERVER
 
 set -euo pipefail
 
@@ -60,6 +61,7 @@ RESET_DB=0
 WEB_INSTALLER=0
 BACKUP_CONFIG=0
 LOAD_FIXTURES=1
+ENABLE_XDEBUG=0
 ACTION=setup
 
 usage() {
@@ -76,8 +78,8 @@ The demo serves HTTPS with a locally generated certificate for localhost and
 the instance in local clients.
 
 Usage:
-  scripts/setup-demo.sh [--start|--stop|--down]
-  scripts/setup-demo.sh [--build-image] [--reset|--installer [--backup-config]] [--no-fixtures]
+  scripts/setup-demo.sh [--start [--xdebug]|--stop|--down]
+  scripts/setup-demo.sh [--build-image] [--reset|--installer [--backup-config]] [--no-fixtures] [--xdebug]
 
   --start         Start the existing Compose stack.
   --stop          Stop the Compose stack without removing its containers.
@@ -87,12 +89,15 @@ Usage:
   --installer     Start the Web Installer with a fresh database name.
   --backup-config Back up config.xml before starting the Web Installer.
   --no-fixtures   Skip demo fixture loading and LDAP provisioning.
+  --xdebug        Enable request-triggered Xdebug for the Web and API demo.
+                  With --start, recreate only the existing demo's PHP services.
 
 Environment overrides:
   COMPOSE_FILE, PHP_IMAGE, APP_PORT, APP_URL, APP_CONTAINER_NAME,
   DB_CONTAINER_NAME, DB_NAME, DB_USER, DB_PASS,
   ADMIN_LOGIN, ADMIN_PASSWORD, MASTER_PASSWORD, APP_DEBUG,
   APP_SESSION_TIMEOUT, APP_UID, APP_GID, REPO_ROOT
+  DEMO_XDEBUG_SERVER  PhpStorm server name for --xdebug (default: sysPass Demo).
 EOF
 }
 
@@ -134,6 +139,9 @@ while [ "$#" -gt 0 ]; do
     --no-fixtures)
       LOAD_FIXTURES=0
       ;;
+    --xdebug)
+      ENABLE_XDEBUG=1
+      ;;
     -h|--help)
       usage
       exit 0
@@ -157,9 +165,21 @@ if [ "$ACTION" != setup ] && { [ "$BUILD_IMAGE" -eq 1 ] || [ "$RESET_DB" -eq 1 ]
   exit 2
 fi
 
+if [ "$ENABLE_XDEBUG" -eq 1 ] && { [ "$ACTION" = stop ] || [ "$ACTION" = down ]; }; then
+  echo "--xdebug cannot be combined with --stop or --down" >&2
+  exit 2
+fi
+
 if [ "$WEB_INSTALLER" -eq 1 ] && [ "$RESET_DB" -eq 1 ]; then
   echo "--installer requires a fresh database name and cannot be combined with --reset" >&2
   exit 2
+fi
+
+if [ "$ENABLE_XDEBUG" -eq 1 ]; then
+  export XDEBUG_MODE=debug
+  # A nonempty XDEBUG_CONFIG can trigger debugging in the image's Composer entrypoint.
+  export XDEBUG_CONFIG=
+  export DEMO_PHP_IDE_CONFIG="serverName=${DEMO_XDEBUG_SERVER:-sysPass Demo}"
 fi
 
 if "$DOCKER" compose version >/dev/null 2>&1; then
@@ -178,6 +198,9 @@ compose() {
 compose config >/dev/null
 
 if [ "$ACTION" = start ]; then
+  if [ "$ENABLE_XDEBUG" -eq 1 ]; then
+    compose up -d --force-recreate --no-deps --no-build --pull never app api
+  fi
   compose start
   echo "sysPass demo stack started"
   exit 0

@@ -35,6 +35,23 @@ dedicated test authenticator. Save the displayed recovery codes, sign out,
 then sign in again to test the second-factor challenge. Use only synthetic
 data and a separate authenticator entry for the demo.
 
+### Debug the demo with Xdebug
+
+Run `./scripts/setup-demo.sh --xdebug` when provisioning a new demo to enable
+step debugging for the Web and API containers. For an existing demo, run
+`./scripts/setup-demo.sh --start --xdebug` to recreate only the PHP containers
+and skip provisioning. Plain `--start` reuses the containers' existing settings.
+
+In PhpStorm, configure a PHP server named `sysPass Demo` for the demo host
+and HTTPS port. The checkout has the same absolute path inside and outside
+the containers, so path mappings can be disabled. To use an existing server
+entry, set `DEMO_XDEBUG_SERVER` to its name before running setup.
+
+Start listening for PHP debug connections on TCP port `9003`, set a
+breakpoint in `index.php` or `api.php`, and add `XDEBUG_TRIGGER=PHPSTORM`
+to the request's query string. For example, open
+`https://localhost:8080/index.php?r=login&XDEBUG_TRIGGER=PHPSTORM`.
+
 ### Start at the Web Installer
 
 Run `./scripts/setup-demo.sh --installer` from an uninstalled checkout.

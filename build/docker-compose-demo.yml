@@ -44,6 +44,7 @@ services:
       SYSPASS_DEMO_ENTRYPOINT: index.php
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       XDEBUG_CONFIG: ${XDEBUG_CONFIG:-}
+      PHP_IDE_CONFIG: ${DEMO_PHP_IDE_CONFIG:-}
     volumes:
       - ${REPO_ROOT:?REPO_ROOT is required}:${REPO_ROOT:?REPO_ROOT is required}
     networks:
@@ -51,7 +52,7 @@ services:
       - directory
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command:
+    command: &demo_php_server
       - php
       - -d
       - session.save_path=/tmp
@@ -59,6 +60,14 @@ services:
       - upload_tmp_dir=/tmp
       - -d
       - error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED
+      - -d
+      - xdebug.start_with_request=trigger
+      - -d
+      - xdebug.client_host=host.docker.internal
+      - -d
+      - xdebug.client_port=9003
+      - -d
+      - xdebug.idekey=PHPSTORM
       - -S
       - 0.0.0.0:8080
       - -t
@@ -76,23 +85,12 @@ services:
       SYSPASS_DEMO_ENTRYPOINT: api.php
       XDEBUG_MODE: ${XDEBUG_MODE:-off}
       XDEBUG_CONFIG: ${XDEBUG_CONFIG:-}
+      PHP_IDE_CONFIG: ${DEMO_PHP_IDE_CONFIG:-}
     volumes:
       - ${REPO_ROOT:?REPO_ROOT is required}:${REPO_ROOT:?REPO_ROOT is required}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    command:
-      - php
-      - -d
-      - session.save_path=/tmp
-      - -d
-      - upload_tmp_dir=/tmp
-      - -d
-      - error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED
-      - -S
-      - 0.0.0.0:8080
-      - -t
-      - ${REPO_ROOT:?REPO_ROOT is required}
-      - build/demo/router.php
+    command: *demo_php_server
 
   web:
     image: nginx:1.27-alpine
