@@ -84,6 +84,13 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
 
         $emptyProfile = new ProfileData();
         $incompleteUser = $this->seedUser($pdo, 'notif_gate_incomplete', 5, $emptyProfile);
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $createParams = [
+            'notification_type' => 'Test',
+            'notification_component' => 'Accounts',
+            'notification_description' => 'Unauthorized',
+            'notification_user' => (string)$victim->id,
+        ];
 
         foreach ([
             'anonymous' => [false, false, null, null],
@@ -95,17 +102,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 ['get', 'notification/create', [], []],
                 ['get', 'notification/edit/' . $seedId, [], []],
                 ['get', 'notification/view/' . $seedId, [], []],
-                [
-                    'post',
-                    'notification/saveCreate',
-                    [],
-                    [
-                        'notification_type' => 'Test',
-                        'notification_component' => 'Accounts',
-                        'notification_description' => 'Unauthorized',
-                        'notification_user' => (string)$victim->id,
-                    ],
-                ],
+                ['post', 'notification/saveCreate', [], $createParams],
                 [
                     'post',
                     'notification/saveEdit/' . $seedId,
@@ -133,6 +130,24 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 );
                 self::assertSame('', $res['body'], "$label $route");
             }
+
+            $createJsonRes = $this->dispatchSessionState(
+                'post',
+                'notification/saveCreate',
+                $loggedIn,
+                $authCompleted,
+                $actor,
+                $actorProfile,
+                paramsPost: $createParams,
+                server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $token],
+                sessionCsrf: $token
+            );
+            self::assertSame(200, $createJsonRes['code'], $label);
+            self::assertSame(
+                ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
+                $this->decodeJson($createJsonRes['body']),
+                $label
+            );
 
             // SimpleControllerBase::checks() redirects on HTML GET and emits JSON status 10 for JSON Accept
             $pollHtmlRes = $this->dispatchSessionState(
@@ -640,20 +655,10 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             1
         );
 
-        // 1. Non-admin is denied create, edit, saveCreate, saveEdit
+        // 1. Non-admin is denied create, edit, and saveEdit.
         foreach ([
             ['get', 'notification/create', []],
             ['get', 'notification/edit/' . $existingCheckedId, []],
-            [
-                'post',
-                'notification/saveCreate',
-                [
-                    'notification_type' => 'Notice',
-                    'notification_component' => 'Accounts',
-                    'notification_description' => 'Non-admin create attempt',
-                    'notification_user' => (string)$nonAdmin->id,
-                ],
-            ],
             [
                 'post',
                 'notification/saveEdit/' . $existingCheckedId,
@@ -679,6 +684,38 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         )->fetchAll(PDO::FETCH_ASSOC);
         $before = $readRows();
         $auditBefore = $readAudit();
+
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $createParams = [
+            'notification_type' => 'Notice',
+            'notification_component' => 'System',
+            'notification_description' => 'Created for explicit user',
+            'notification_user' => (string)$nonAdmin->id,
+        ];
+        foreach ([
+            'non-admin' => [$nonAdmin, ['HTTP_X_CSRF' => $token], 200, "You don't have permission to do this operation"],
+            'missing token' => [$admin, [], 500, 'Invalid request token'],
+            'invalid token' => [$admin, ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'], 500, 'Invalid request token'],
+        ] as $label => [$actor, $headers, $code, $description]) {
+            $res = $this->dispatchAsUser(
+                'post',
+                'notification/saveCreate',
+                $actor,
+                $emptyProfile,
+                paramsPost: $createParams,
+                configOverrides: $config,
+                server: $headers + ['HTTP_ACCEPT' => 'application/json'],
+                sessionCsrf: $token
+            );
+            self::assertSame($code, $res['code'], $label);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($res['body']),
+                $label
+            );
+            self::assertSame($before, $readRows(), $label);
+            self::assertSame($auditBefore, $readAudit(), $label);
+        }
 
         // 2. Broadcast via HTML <select> empty option ('') OR omitted notification_user:
         //    Filter::getInt('') returns null (not 0), so $userId === 0 is false, sticky/onlyAdmin stay false,
@@ -745,16 +782,17 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             'notification/saveCreate',
             $admin,
             $emptyProfile,
-            [],
-            [
-                'notification_type' => 'Notice',
-                'notification_component' => 'System',
-                'notification_description' => 'Created for explicit user',
-                'notification_user' => (string)$nonAdmin->id,
-            ],
-            configOverrides: $config
+            paramsPost: $createParams,
+            configOverrides: $config,
+            server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_CSRF' => $token],
+            sessionCsrf: $token
         );
-        $this->assertJsonOk($createOkRes, 'Notification created');
+        self::assertSame(200, $createOkRes['code']);
+        self::assertSame('application/json; charset=utf-8', $createOkRes['contentType']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Notification created', 'data' => null],
+            $this->decodeJson($createOkRes['body'])
+        );
         $after = $readRows();
         self::assertCount(count($before) + 1, $after);
         self::assertSame($before, array_slice($after, 0, count($before)));
@@ -826,7 +864,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
      * @param array<string, mixed> $paramsPost
      * @param array<string, mixed> $configOverrides
      * @param array<string, string> $server
-     * @return array{body: string, code: int}
+     * @return array{body: string, code: int, contentType: ?string}
      */
     private function dispatchAsUser(
         string      $method,
@@ -837,7 +875,8 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         array       $paramsPost = [],
         array       $configOverrides = [],
         array       $server = [],
-        bool        $useMysqlQueryFactory = false
+        bool        $useMysqlQueryFactory = false,
+        ?string     $sessionCsrf = null
     ): array {
         return $this->dispatchSessionState(
             $method,
@@ -850,7 +889,8 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $paramsPost,
             $configOverrides,
             $server,
-            $useMysqlQueryFactory
+            $useMysqlQueryFactory,
+            $sessionCsrf
         );
     }
 
@@ -859,7 +899,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
      * @param array<string, mixed> $paramsPost
      * @param array<string, mixed> $configOverrides
      * @param array<string, string> $server
-     * @return array{body: string, code: int}
+     * @return array{body: string, code: int, contentType: ?string}
      */
     private function dispatchSessionState(
         string       $method,
@@ -872,9 +912,10 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         array        $paramsPost = [],
         array        $configOverrides = [],
         array        $server = [],
-        bool         $useMysqlQueryFactory = false
+        bool         $useMysqlQueryFactory = false,
+        ?string      $sessionCsrf = null
     ): array {
-        $context = $this->buildSessionContext($loggedIn, $authCompleted, $user, $profile);
+        $context = $this->buildSessionContext($loggedIn, $authCompleted, $user, $profile, $sessionCsrf);
         $configData = self::createConfiguredStub(
             ConfigDataInterface::class,
             array_merge($this->getConfigData(), $configOverrides)
@@ -903,6 +944,10 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $overrides[\Aura\SqlQuery\QueryFactory::class] = $this->queryFactory;
         }
 
+        if ($sessionCsrf !== null) {
+            $overrides[CsrfHandler::class] = autowire(Csrf::class)->constructorParameter('context', get(Context::class));
+        }
+
         $container = $this->buildContainer($request, $overrides);
 
         ob_start();
@@ -919,6 +964,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         return [
             'body' => $body !== '' ? $body : $echoed,
             'code' => (int)$response->code(),
+            'contentType' => $response->headers()->get('Content-Type'),
         ];
     }
 
@@ -926,7 +972,8 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         bool         $loggedIn,
         bool         $authCompleted,
         ?UserDto     $user,
-        ?ProfileData $profile
+        ?ProfileData $profile,
+        ?string      $sessionCsrf
     ): SessionContext {
         $sidStartTime = time();
         $vault = self::createStub(VaultInterface::class);
@@ -939,7 +986,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $context->method('getAuthCompleted')->willReturn($authCompleted);
         $context->method('getUserData')->willReturn($user ?? new UserDto());
         $context->method('getUserProfile')->willReturn($profile);
-        $context->method('getCSRF')->willReturn(null);
+        $context->method('getCSRF')->willReturn($sessionCsrf);
         $context->method('getSearchFilters')->willReturn(null);
         $context->method('getSidStartTime')->willReturn($sidStartTime);
         $context->method('getVault')->willReturn($vault);
