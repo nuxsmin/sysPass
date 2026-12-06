@@ -1635,19 +1635,6 @@ This broad rejection row does not identify a concrete non-authorization failure 
 
 ## P1 / functional / php_http / administration
 
-### TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Success for authToken/create
-
-Resolve the exact missing evidence described for this scenario.
-
-The GET request dispatches to authToken/create through the in-process bootstrap. outputCheckerCreate at line 642 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE
-- Traceability — REQ-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/CreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php
-- Blockers — —
-- Acceptance — The GET request dispatches to authToken/create through the in-process bootstrap. outputCheckerCreate at line 642 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for authToken/create
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

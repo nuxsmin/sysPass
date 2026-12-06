@@ -17742,9 +17742,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-AUTHTOKEN-CREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "Authorized GET authToken/create returns HTTP 200 and application/json; charset=utf-8, with status OK, an empty description and data containing only the rendered HTML. The HTML contains the New Authorization form bound to POST authToken/saveCreate with the create defaults.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "CreateController returns the rendered auth_token form in ActionResponse::ok. Web Bootstrap sets the JSON response content type. AuthTokenViewBase sets the initial expiration and role-specific controls."
     },
     {
       "id": "SCN-ACT-GET-AUTHTOKEN-CREATE-REJECTION",
@@ -35316,18 +35316,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKENTEST-PHP-CREATE"
+        "TEST-AUTHTOKENTEST-PHP-CREATE",
+        "TEST-AUTHTOKEN-CREATE-GET-HTTP-AUTHORIZATION"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-AUTHTOKENTEST-PHP-CREATE-RUN",
+        "EV-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS",
+        "EV-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "5f79cc8a878797d018c02cef307de2a87dfb3d02"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP",
@@ -66388,17 +66390,18 @@
       "id": "TEST-AUTHTOKEN-CREATE-GET-HTTP-AUTHORIZATION",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
-        "line": 1038
+        "line": 1039
       },
       "case": "createGetRequiresCompleteSessionAndTokenManagementPermission",
       "layer": "php_http",
-      "assertions": "The earlier create test uses a substituted ACL to render an authorized form. The added test dispatches the exact GET authToken/create through production Web routing, ACL and CSRF handlers with synthetic sessions. Anonymous, incomplete and expired JSON AJAX sessions receive HTTP 200 and the complete session-timeout envelope. Anonymous and incomplete plain requests redirect to r=login with HTTP 302 and no form. A complete actor without API token management permission receives HTTP 200 and the complete permission-error envelope. Missing or invalid CSRF on an otherwise authorized AJAX request returns HTTP 500 and the complete invalid-token envelope. A complete non-admin with API token management permission and the application administrator both receive the create form with valid AJAX CSRF. A non-AJAX GET by the authorized manager also reaches the form without a CSRF header. The route has no item identifier. Recipient and scope constraints belong to the separate save action.",
+      "assertions": "The earlier create test uses a substituted ACL to render an authorized form. The added test dispatches the exact GET authToken/create through production Web routing, ACL and CSRF handlers with synthetic sessions. Anonymous, incomplete and expired JSON AJAX sessions receive HTTP 200 and the complete session-timeout envelope. Anonymous and incomplete plain requests redirect to r=login with HTTP 302 and no form. A complete actor without API token management permission receives HTTP 200 and the complete permission-error envelope. Missing or invalid CSRF on an otherwise authorized AJAX request returns HTTP 500 and the complete invalid-token envelope. A complete non-admin with API token management permission and the application administrator both receive the create form with valid AJAX CSRF. A non-AJAX GET by the authorized manager also reaches the form without a CSRF header. The route has no item identifier. Recipient and scope constraints belong to the separate save action. The earlier AuthTokenTest create case counts rendered fields with a permissive ACL fixture. The existing real-ACL case already proved HTTP 200, OK and the presence of the create form and save route; the added assertions verify the remaining response contract. A token manager and application administrator using valid AJAX CSRF, and a manager using non-AJAX GET, receive HTTP 200 and application/json; charset=utf-8. The decoded object contains exactly status OK, an empty description, and data with only an HTML string. The fragment contains one box-popup with a frmTokens POST form bound to appMgmt/save and authToken/saveCreate, a submit button, required enabled user and action selectors with the synthetic user and Account Search option, an unfilled password field and the blank create expiration defaults. The hidden isAjax field is 1. The no-expiry checkbox appears unchecked only for the application administrator.",
       "mocking": "Synthetic session and master-key fixture with real Web routing, ACL, CSRF, HTTP response and MariaDB-backed form data.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -142480,6 +142483,42 @@
       "case_titles": [
         "createGetRequiresCompleteSessionAndTokenManagementPermission"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "5f79cc8a878797d018c02cef307de2a87dfb3d02",
+      "test_id": "TEST-AUTHTOKEN-CREATE-GET-HTTP-AUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1091
+      },
+      "run_id": null,
+      "detail": "The earlier AuthTokenTest create case counts rendered fields with a permissive ACL fixture. The existing real-ACL case already proved HTTP 200, OK and the presence of the create form and save route; the added assertions verify the remaining response contract. A token manager and application administrator using valid AJAX CSRF, and a manager using non-AJAX GET, receive HTTP 200 and application/json; charset=utf-8. The decoded object contains exactly status OK, an empty description, and data with only an HTML string. The fragment contains one box-popup with a frmTokens POST form bound to appMgmt/save and authToken/saveCreate, a submit button, required enabled user and action selectors with the synthetic user and Account Search option, an unfilled password field and the blank create expiration defaults. The hidden isAjax field is 1. The no-expiry checkbox appears unchecked only for the application administrator.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "5f79cc8a878797d018c02cef307de2a87dfb3d02",
+      "test_id": "TEST-AUTHTOKEN-CREATE-GET-HTTP-AUTHORIZATION",
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1091
+      },
+      "run_id": "RUN-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS-FOCUSED",
+      "detail": "The exact route case passed with 67 assertions in the focused disposable MariaDB run and in both AuthToken controller classes.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "createGetRequiresCompleteSessionAndTokenManagementPermission"
+      ]
     }
   ],
   "gaps": [
@@ -143790,16 +143829,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "The GET request dispatches to authToken/create through the in-process bootstrap. outputCheckerCreate at line 642 uses assertCount on the rendered body or response payload. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -158939,6 +158968,53 @@
       "notes": "The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "ec4f2efbd3c0d6bc4402766d8367cea7cf4970ee"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter createGetRequiresCompleteSessionAndTokenManagementPermission --log-junit tests/_output/auth-token-create-get-success-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The exact HTTP success contract passed for all three authorized requests. The existing session, permission and CSRF assertions also passed. 1 test(s) and 67 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-get-success-focused.xml",
+      "artifact_sha256": "c17577c7dcbc2fefc26a36afd91b668a016cecf4ecd8e8ed558047cbe8e1727b",
+      "commit": "5f79cc8a878797d018c02cef307de2a87dfb3d02"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --log-junit tests/_output/auth-token-create-get-success-regression.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Both full AuthToken controller classes passed, including the original create form field-count case. PHPUnit reported one notice. 32 test(s) and 448 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-create-get-success-regression.xml",
+      "artifact_sha256": "4aa7b1a52a169abe7a874c52c90e7b880936329f530f8a324710330a51588493",
+      "commit": "5f79cc8a878797d018c02cef307de2a87dfb3d02"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-CREATE-GET-HTTP-SUCCESS-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The changed AuthToken DB integration test passed PHP lint through the Docker PHP wrapper.",
+      "artifact": null,
+      "commit": "5f79cc8a878797d018c02cef307de2a87dfb3d02"
     }
   ],
   "unmapped_routes": [

@@ -49,6 +49,7 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Tests\DatabaseIntegrationTestCase;
 use SP\Tests\Generators\UserDataGenerator;
+use Symfony\Component\DomCrawler\Crawler;
 
 use function DI\autowire;
 use function DI\get;
@@ -1092,11 +1093,47 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
             'administrator' => [$administrator, $validHeaders],
             'manager without AJAX header' => [$manager, ['HTTP_ACCEPT' => 'application/json']],
         ] as $case => [$context, $headers]) {
-            $result = $this->dispatch('get', $route, [], [], $overrides + [Context::class => $context], $headers);
+            $response = new Response();
+            $result = $this->dispatch(
+                'get', $route, [], [], $overrides + [Context::class => $context, Response::class => $response], $headers
+            );
             self::assertSame(200, $result['code'], $case);
-            $json = $this->assertJsonOk($result);
-            self::assertStringContainsString('id="frmTokens"', $json['data']['html'], $case);
-            self::assertStringContainsString('data-action-route="authToken/saveCreate"', $json['data']['html'], $case);
+            self::assertSame('application/json; charset=utf-8', $response->headers()->get('Content-Type'), $case);
+            $json = $this->decodeJson($result['body']);
+            $html = $json['data']['html'] ?? null;
+            self::assertIsString($html, $case);
+            self::assertTrue(
+                ['status' => 'OK', 'description' => '', 'data' => ['html' => $html]] === $json,
+                "Unexpected create form envelope for $case"
+            );
+
+            $popup = (new Crawler($html))->filterXPath('//div[@id="box-popup"]');
+            self::assertCount(1, $popup, $case);
+            $form = $popup->filterXPath(
+                './/form[@id="frmTokens" and @method="post"'
+                . ' and @data-onsubmit="appMgmt/save" and @data-action-route="authToken/saveCreate"]'
+            );
+            self::assertCount(1, $form, $case);
+            self::assertCount(1, $form->filterXPath(
+                './/select[@name="users" and @required and not(@disabled)]/option[@value="' . $actor->id . '"]'
+            ), $case);
+            self::assertCount(1, $form->filterXPath(
+                './/select[@name="actions" and @required and not(@disabled)]'
+                . '/option[@value="' . AclActionsInterface::ACCOUNT_SEARCH . '"]'
+            ), $case);
+            self::assertCount(1, $form->filterXPath('.//input[@name="pass" and @type="password" and not(@value)]'), $case);
+            self::assertCount(1, $form->filterXPath('.//input[@name="expire_date" and @type="date" and @value=""]'), $case);
+            self::assertCount(
+                1, $form->filterXPath('.//input[@name="expire_date_initial" and @type="hidden" and @value="__new__"]'), $case
+            );
+            self::assertCount(1, $form->filterXPath('.//input[@name="isAjax" and @type="hidden" and @value="1"]'), $case);
+            $noExpiry = $form->filterXPath('.//input[@name="no_expiry"]');
+            self::assertCount($context->getUserData()->isAdminApp ? 1 : 0, $noExpiry, $case);
+            self::assertCount(0, $noExpiry->filterXPath('self::input[@checked or not(@type="checkbox")]'), $case);
+            self::assertCount(
+                1, $popup->filterXPath('.//button[@form="frmTokens" and not(@disabled) and (not(@type) or @type="submit")]'),
+                $case
+            );
         }
     }
 
