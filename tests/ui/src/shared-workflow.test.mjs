@@ -1,4 +1,5 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -93,13 +94,12 @@ test('the tier is validated after checkout and before the setup stamp', () => {
   assert.match(validation.run, /UI_SMOKE_TIER_SLUG/, 'the slug must be exported to later steps');
 });
 
-test('the checkout still pins main for scheduled runs', () => {
+test('the checkout pins main for scheduled runs', () => {
   const job = parseJob(read(), 'run');
   const checkout = findStep(job, isCheckout);
 
   assert.ok(checkout, 'the job must check out the repository');
-  assert.match(checkout.with.ref, /github\.event_name == 'schedule'/);
-  assert.match(checkout.with.ref, /main/);
+  assert.match(checkout.with.ref, /github\.event_name == 'schedule' && 'main'/);
   assert.equal(checkout['timeout-minutes'], '2');
 });
 

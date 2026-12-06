@@ -257,21 +257,6 @@ sysPass.Main = function () {
         }
     };
 
-    // Función para comprobar si se ha salido de la sesión
-    const checkLogout = function () {
-        log.info("checkLogout");
-
-        if (getUrlVars("r") === "login/logout") {
-            msg.sticky(oPublic.config.LANG[61], function () {
-                oPublic.util.redirect("index.php?r=login");
-            });
-
-            return true;
-        }
-
-        return false;
-    };
-
     // Objeto para leer/escribir el token de seguridad
     const sk = {
         current: "",
@@ -367,11 +352,11 @@ sysPass.Main = function () {
 
     // Mostrar mensaje de aviso
     const msg = {
-        ok: function (msg) {
-            toastr.success(msg);
+        ok: function (msg, options) {
+            toastr.success(msg, undefined, options);
         },
-        error: function (msg) {
-            toastr.error(msg);
+        error: function (msg, options) {
+            toastr.error(msg, undefined, options);
         },
         warn: function (msg) {
             toastr.warning(msg);
@@ -379,14 +364,8 @@ sysPass.Main = function () {
         info: function (msg) {
             toastr.info(msg);
         },
-        sticky: function (msg, callback) {
-            const opts = {timeOut: 0};
-
-            if (typeof callback === "function") {
-                opts.onHidden = callback;
-            }
-
-            toastr.warning(msg, oPublic.config.LANG[60], opts);
+        sticky: function (msg) {
+            toastr.warning(msg, oPublic.config.LANG[60], {timeOut: 0});
         },
         out: function (data) {
             if (typeof data === "object") {
@@ -410,7 +389,7 @@ sysPass.Main = function () {
                         this.warn(description);
                         break;
                     case 10:
-                        oPublic.actions.main.logout();
+                        oPublic.actions.main.logout(false, true);
                         break;
                     case 100:
                         this.ok(description);
@@ -557,26 +536,24 @@ sysPass.Main = function () {
                 return;
             }
 
-            if (!checkLogout()) {
-                if (oPublic.config.PKI.AVAILABLE) {
-                    bindPassEncrypt();
-                }
+            if (oPublic.config.PKI.AVAILABLE) {
+                bindPassEncrypt();
+            }
 
-                if (oPublic.config.BROWSER.COOKIES_ENABLED === false) {
-                    msg.sticky(oPublic.config.LANG[64]);
-                }
+            if (oPublic.config.BROWSER.COOKIES_ENABLED === false) {
+                msg.sticky(oPublic.config.LANG[64]);
+            }
 
-                initializeClipboard();
-                setupCallbacks();
+            initializeClipboard();
+            setupCallbacks();
 
-                if (oPublic.config.PLUGINS.length > 0) {
-                    oPublic.plugins = initPlugins();
+            if (oPublic.config.PLUGINS.length > 0) {
+                oPublic.plugins = initPlugins();
 
-                    if (oPublic.config.AUTH.LOGGEDIN === true
-                        && oPublic.config.STATUS.CHECK_UPDATES === true
-                    ) {
-                        checkPluginUpdates();
-                    }
+                if (oPublic.config.AUTH.LOGGEDIN === true
+                    && oPublic.config.STATUS.CHECK_UPDATES === true
+                ) {
+                    checkPluginUpdates();
                 }
             }
 
@@ -587,18 +564,7 @@ sysPass.Main = function () {
     };
 
 
-    // Función para obtener las variables de la URL y parsearlas a un array.
-    const getUrlVars = function (param) {
-        let vars = [], hash;
-        const hashes = window.location.href.slice(window.location.href.indexOf("?") + 1).split("&");
-        for (let i = 0; i < hashes.length; i++) {
-            hash = hashes[i].split("=");
-            vars.push(hash[0]);
-            vars[hash[0]] = hash[1];
-        }
 
-        return param !== undefined && vars[param] !== undefined ? vars[param] : vars;
-    };
 
     return init();
 };

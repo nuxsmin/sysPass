@@ -135,10 +135,12 @@ final class MasterPasswordLockInitializationTest extends UnitaryTestCase
     }
 
     #[Test]
-    public function engineCannotChangeBetweenVerificationAndTransactionEnd(): void
+    #[\PHPUnit\Framework\Attributes\TestWith(['Account'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['TotpEnrollment'])]
+    public function engineCannotChangeBetweenVerificationAndTransactionEnd(string $target): void
     {
         $pdo = $this->isolatedDatabase();
-        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken'] as $table) {
+        foreach (['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken', 'TotpEnrollment'] as $table) {
             $pdo->exec("CREATE TABLE `$table` (id INT PRIMARY KEY) ENGINE=InnoDB");
         }
         $dbName = $pdo->query('SELECT DATABASE()')->fetchColumn();
@@ -150,7 +152,7 @@ final class MasterPasswordLockInitializationTest extends UnitaryTestCase
         try {
             (new \SP\Infrastructure\Crypt\MasterPasswordStorageGuard($storage))->assertTransactional();
             try {
-                $other->exec('ALTER TABLE Account ENGINE=MyISAM');
+                $other->exec("ALTER TABLE `$target` ENGINE=MyISAM");
                 self::fail('Changing a verified table must wait for the rotation transaction');
             } catch (\PDOException $e) {
                 self::assertSame(1205, $e->errorInfo[1]);
@@ -158,8 +160,8 @@ final class MasterPasswordLockInitializationTest extends UnitaryTestCase
         } finally {
             $pdo->rollBack();
         }
-        $other->exec('ALTER TABLE Account ENGINE=MyISAM');
-        self::assertSame('MyISAM', $other->query("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Account'")->fetchColumn());
+        $other->exec("ALTER TABLE `$target` ENGINE=MyISAM");
+        self::assertSame('MyISAM', $other->query("SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '$target'")->fetchColumn());
     }
 
     #[\PHPUnit\Framework\Attributes\TestWith([0])]

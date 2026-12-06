@@ -36,8 +36,10 @@ use SP\Core\Crypt\Session as CryptSession;
 use SP\Core\HttpModuleBase;
 use SP\Core\ModuleDependencies;
 use SP\Core\ProvidersHelper;
+use SP\Domain\Auth\Dtos\PendingLoginStep;
 use SP\Domain\Common\Providers\Address;
 use SP\Domain\Common\Providers\Http;
+use SP\Domain\Core\Acl\UnauthorizedPageException;
 use SP\Domain\Core\Bootstrap\UriContextInterface;
 use SP\Domain\Core\Context\ContextException;
 use SP\Domain\Core\Crypt\CsrfHandler;
@@ -55,15 +57,19 @@ use SP\Domain\Core\Ports\AppLockHandler;
 use SP\Domain\Crypt\Ports\MasterPasswordRequestLock;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Database\Ports\DatabaseUtilInterface;
+use SP\Domain\Http\Method;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Http\Providers\Uri;
 use SP\Domain\ItemPreset\Models\SessionTimeout;
 use SP\Domain\ItemPreset\Ports\ItemPresetInterface;
 use SP\Domain\ItemPreset\Ports\ItemPresetService;
 use SP\Domain\User\Models\ProfileData;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
+use SP\Domain\Totp\Ports\WebTotpRecoveryRepository;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Modules\Web\Controllers\Bootstrap\GetEnvironmentController;
 use SP\Modules\Web\Controllers\ConfigEncryption\SaveTempController;
+use SP\Modules\Web\Controllers\ConfigGeneral\SaveController as ConfigGeneralSaveController;
 use SP\Modules\Web\Controllers\ConfigManager\IndexController as ConfigManagerIndexController;
 use SP\Modules\Web\Controllers\Error\DatabaseConnectionController;
 use SP\Modules\Web\Controllers\Error\DatabaseErrorController;
@@ -76,14 +82,23 @@ use SP\Modules\Web\Controllers\Items\CategoriesController;
 use SP\Modules\Web\Controllers\Items\ClientsController;
 use SP\Modules\Web\Controllers\Items\NotificationsController;
 use SP\Modules\Web\Controllers\Items\TagsController;
+use SP\Modules\Web\Controllers\Login\ChallengeController;
+use SP\Modules\Web\Controllers\Login\EnrollmentController;
+use SP\Modules\Web\Controllers\Login\IndexController as LoginIndexController;
 use SP\Modules\Web\Controllers\Login\LoginController;
+use SP\Modules\Web\Controllers\Login\LogoutController;
+use SP\Modules\Web\Controllers\Login\RecoveryController;
+use SP\Modules\Web\Controllers\Login\SessionEndNotice;
+use SP\Modules\Web\Controllers\AccessManager\IndexController as AccessManagerIndexController;
 use SP\Modules\Web\Controllers\Resource\CssController;
 use SP\Modules\Web\Controllers\Resource\JsController;
 use SP\Modules\Web\Controllers\Status\CheckNoticesController;
 use SP\Modules\Web\Controllers\Status\CheckReleaseController;
 use SP\Modules\Web\Controllers\Upgrade\IndexController as UpgradeIndexController;
 use SP\Modules\Web\Controllers\Upgrade\UpgradeController;
+use SP\Modules\Web\Controllers\User\SearchController as UserSearchController;
 use SP\Modules\Web\Controllers\UserSettingsGeneral\SaveController;
+use SP\Modules\Web\Controllers\UserSettingsManager\IndexController as UserSettingsIndexController;
 use function SP\logger;
 use function SP\processException;
 
@@ -115,6 +130,8 @@ final class Init extends HttpModuleBase
      * List of controllers that don't need to update the user's session activity
      */
     private const NO_SESSION_ACTIVITY = [
+        ChallengeController::class,
+        EnrollmentController::class,
         AccountsUserController::class,
         CategoriesController::class,
         ClientsController::class,
@@ -126,10 +143,19 @@ final class Init extends HttpModuleBase
      * List of controllers that needs to keep the session opened
      */
     private const NO_SESSION_CLOSE = [
+        GetEnvironmentController::class,
+        ConfigGeneralSaveController::class,
         LoginController::class,
+        LogoutController::class,
+        ChallengeController::class,
+        EnrollmentController::class,
+        RecoveryController::class,
         SaveController::class,
         SaveTempController::class,
         ConfigManagerIndexController::class,
+        UserSettingsIndexController::class,
+        AccessManagerIndexController::class,
+        UserSearchController::class,
     ];
     /**
      * Routes
@@ -156,7 +182,10 @@ final class Init extends HttpModuleBase
         private readonly UserProfileService  $userProfileService,
         private readonly UriContextInterface $uriContext,
         private readonly MasterPasswordRequestLock $masterPasswordRequestLock,
+        private readonly WebTotpRecoveryRepository $totpState,
+        private readonly TotpPolicyRepository $totpPolicy,
         private readonly ?SessionHandlerInterface $sessionHandler = null,
+        private readonly bool $totpRecoveryEnabled = false,
     ) {
         parent::__construct(
             $dependencies,
@@ -191,6 +220,8 @@ final class Init extends HttpModuleBase
         $this->isIndex = $controller === 'index';
 
         $this->context->initialize();
+        $this->invalidatePreRecoverySession();
+        $this->checkPendingLoginRoute($controller);
 
         $isReload = $this->request->checkReload();
 
@@ -208,7 +239,9 @@ final class Init extends HttpModuleBase
         // Comprobar si es necesario cambiar a HTTPS
         Http::checkHttps($this->configData, $this->request);
 
-        $partialInit = in_array($controller, self::PARTIAL_INIT, true);
+        $partialInit = in_array($controller, self::PARTIAL_INIT, true)
+            || ($controller === LogoutController::class && $this->context instanceof Session
+                && $this->context->getPendingLogin() !== null);
 
         if (!$partialInit) {
             if (!$this->checkInstalled()) {
@@ -242,6 +275,13 @@ final class Init extends HttpModuleBase
         if (!$partialInit) {
             $this->masterPasswordRequestLock->acquire();
         }
+        if (!$partialInit
+            || $controller === CheckReleaseController::class || $controller === CheckNoticesController::class
+            || ($controller === GetEnvironmentController::class
+                && $this->configData->isInstalled() && !$this->checkUpgradeNeeded())
+        ) {
+            $this->invalidateResetSession();
+        }
 
         // Initialize event handlers
         $this->initEventHandlers($partialInit);
@@ -274,7 +314,8 @@ final class Init extends HttpModuleBase
                 );
             }
 
-            if (!$this->csrf->check()) {
+            // Recovery validates the locked session token for both native forms and JSON clients.
+            if ($controller !== RecoveryController::class && !$this->csrf->check()) {
                 throw new InitializationException('Invalid request token');
             }
 
@@ -286,6 +327,62 @@ final class Init extends HttpModuleBase
         if (!in_array($controller, self::NO_SESSION_CLOSE, true)) {
             Session::close();
         }
+    }
+
+    private function invalidatePreRecoverySession(): void
+    {
+        if ($this->totpRecoveryEnabled && $this->context instanceof Session
+            && !$this->context->wasEstablishedWithTotpRecovery()
+            && ($this->context->getPendingLogin() !== null || $this->context->getAuthCompleted() || $this->context->isLoggedIn())
+        ) {
+            $this->invalidateOutdatedSession($this->context);
+        }
+    }
+
+    private function checkPendingLoginRoute(string $controller): void
+    {
+        if (!$this->context instanceof Session || ($pending = $this->context->getPendingLogin()) === null) {
+            return;
+        }
+
+        $allowed = match ($pending->step) {
+            PendingLoginStep::Challenge => ChallengeController::class,
+            PendingLoginStep::Enrollment => EnrollmentController::class,
+        };
+
+        $resume = $controller === LoginIndexController::class && $this->request->getMethod() === Method::GET;
+        $stylesheet = $controller === CssController::class && $this->request->getMethod() === Method::GET;
+
+        if ($controller !== $allowed && $controller !== LogoutController::class && !$resume && !$stylesheet) {
+            Session::close();
+            throw new UnauthorizedPageException(SPException::INFO);
+        }
+    }
+
+    private function invalidateResetSession(): void
+    {
+        if (!$this->context instanceof Session) {
+            return;
+        }
+        $userId = $this->context->getPendingLogin()?->userId
+            ?? ($this->context->getAuthCompleted() ? $this->context->getUserData()->id : null);
+        if ($userId !== null && (
+            $this->context->getTotpSessionGeneration() !== $this->totpState->sessionGeneration($userId)
+            || $this->context->getTotpPolicySessionGeneration() !== $this->totpPolicy->policySessionGeneration()
+        )) {
+            $this->invalidateOutdatedSession($this->context);
+        }
+    }
+
+    private function invalidateOutdatedSession(Session $session): never
+    {
+        $wasLoggedIn = $session->isLoggedIn();
+        $session->invalidate();
+        if ($wasLoggedIn) {
+            SessionEndNotice::Ended->storeAfterInvalidation();
+        }
+
+        throw new UnauthorizedPageException(SPException::INFO);
     }
 
     /**
@@ -318,7 +415,11 @@ final class Init extends HttpModuleBase
             && !$inMaintenance
             && time() > $lastActivity + $this->getSessionLifeTime()
         ) {
+            $wasLoggedIn = $this->context->isLoggedIn();
             $this->restartSessionContext();
+            if ($wasLoggedIn) {
+                SessionEndNotice::Inactive->store();
+            }
 
             return;
         }
@@ -335,13 +436,23 @@ final class Init extends HttpModuleBase
                   && $this->context->isLoggedIn()
         ) {
             try {
+                $oldBinding = hash('sha256', session_id());
                 CryptSession::reKey($this->context);
+                if ($this->context instanceof Session) {
+                    $this->context->rotateTotpRecovery($oldBinding, hash('sha256', session_id()), time());
+                }
             } catch (CryptException $e) {
                 logger($e->getMessage());
 
                 $this->restartSessionContext();
+                SessionEndNotice::Ended->store();
 
                 return;
+            } catch (SPException $e) {
+                logger($e->getMessage());
+
+                $this->context->invalidate();
+                throw $e;
             }
         }
 

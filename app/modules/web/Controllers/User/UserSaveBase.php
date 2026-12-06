@@ -78,11 +78,16 @@ abstract class UserSaveBase extends ControllerBase
     final protected function sendPasswordChangeMail(?string $hash, User $userData): void
     {
         if ($hash !== null) {
-            $this->mailService->send(
-                __('Password Change'),
-                $userData->getEmail(),
-                $this->userPassRecoverService->getMailMessage($hash, $this->uriContext->getWebUri())
-            );
+            $this->sendPasswordChangeNotice($userData->getEmail(), $hash);
         }
+    }
+
+    final protected function sendPasswordChangeNotice(string $email, #[\SensitiveParameter] string $hash): void
+    {
+        $this->mailService->send(
+            __('Password Change'),
+            $email,
+            $this->userPassRecoverService->getMailMessage($hash, $this->uriContext->getWebUri())
+        );
     }
 }

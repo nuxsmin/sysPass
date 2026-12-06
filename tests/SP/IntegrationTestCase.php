@@ -77,7 +77,6 @@ use SP\Domain\Notification\Ports\MailService;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 use SP\Infrastructure\Database\QueryData;
-use SP\Infrastructure\File\ArchiveHandler;
 use SP\Infrastructure\File\FileSystem;
 use SP\Modules\Web\Bootstrap;
 use SP\Tests\Generators\UserDataGenerator;
@@ -205,7 +204,7 @@ abstract class IntegrationTestCase extends TestCase
         $database->method('endTransaction')->willReturn(true);
         $database->method('rollbackTransaction')->willReturn(true);
 
-        $acl = $this->createMock(AclInterface::class);
+        $acl = self::createStub(AclInterface::class);
         $acl->method('checkUserAccess')->willReturn(true);
         $acl->method('getRouteFor')->willReturnCallback(static fn(int $actionId) => (string)$actionId);
 
@@ -223,11 +222,18 @@ abstract class IntegrationTestCase extends TestCase
             )
         );
 
+        $totpPolicy = self::createStub(\SP\Domain\Totp\Ports\TotpPolicyRepository::class);
+        $totpPolicy->method('current')->willReturn(new \SP\Domain\Totp\Dtos\TotpPolicyState(false, null));
+        $totpPolicy->method('isMandatory')->willReturn(false);
+        $totpPolicy->method('policySessionGeneration')->willReturn(null);
+
         return [
+            \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class => self::createStub(
+                \SP\Domain\Totp\Ports\WebTotpRecoveryRepository::class
+            ),
+            \SP\Domain\Totp\Ports\TotpPolicyRepository::class => $totpPolicy,
             ConfigFileService::class => $configFileService,
             LdapConnectionHandler::class => self::createStub(LdapConnectionHandler::class),
-            'backup.dbArchiveHandler' => self::createStub(ArchiveHandler::class),
-            'backup.appArchiveHandler' => self::createStub(ArchiveHandler::class),
             DatabaseUtilInterface::class => $databaseUtil,
             Context::class => $this->getContext(),
             MailService::class => self::createStub(MailService::class),
@@ -372,11 +378,13 @@ abstract class IntegrationTestCase extends TestCase
     {
         return [
             InjectVault::class => function () use (&$definitions): void {
+                $context = $definitions[Context::class];
+                if (!$context instanceof Stub) {
+                    return;
+                }
+
                 $vault = self::createStub(VaultInterface::class);
                 $vault->method('getData')->willReturn('some_data');
-
-                /** @var Context|Stub $context */
-                $context = $definitions[Context::class];
                 $context->method('getVault')->willReturn($vault);
             }
         ];

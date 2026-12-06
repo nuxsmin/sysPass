@@ -1,4 +1,5 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+@import "material-custom";
 @import "base";
 @import "tokens";
 @import "elements";
@@ -24,6 +25,30 @@
   width: 100%;
   background-color: var(--sp-background);
   padding-bottom: 5em;
+}
+
+#wrap.sp-fixed-header-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh !important;
+  min-height: 0;
+  padding-bottom: 0;
+
+  > #container {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mdl-layout__content {
+    scroll-padding-block: var(--sp-space-2);
+  }
+
+  > footer {
+    position: static;
+    flex: none;
+    box-sizing: border-box;
+  }
 }
 
 #wrap-loading {
@@ -108,8 +133,12 @@
     }
   }
 
-  #content {
+  #content,
+  .sp-recovery-notice {
     width: 95%;
+  }
+
+  #content {
     margin: 2em auto 8em auto;
 
     &.public-link {
@@ -117,6 +146,56 @@
       min-height: 0;
       margin: 5em auto;
     }
+  }
+}
+
+.sp-recovery-notice {
+  margin: var(--sp-space-4) auto 0;
+
+  .sp-alert__icon {
+    align-self: flex-start;
+    margin-block-start: var(--sp-space-1);
+  }
+
+  .sp-alert__body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-space-2) var(--sp-space-4);
+  }
+
+  &__message {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mdl-button.sp-recovery-notice__action {
+    height: auto;
+    min-height: 36px;
+    max-width: 100%;
+    padding-block: var(--sp-space-1);
+    border: 1px solid var(--sp-accent);
+    font: 500 14px/1.5 var(--sp-font-sans);
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    &:active {
+      background-color: var(--sp-surface-alt) !important;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--sp-focus);
+      outline-offset: 3px;
+    }
+  }
+
+  &__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -1075,6 +1154,7 @@
     }
 
     #title.titleNormal,
+    .sp-settings-heading,
     tr.header > td {
       display: flex;
       align-items: center;
@@ -1091,6 +1171,13 @@
         color: var(--sp-accent);
         font-size: 20px;
       }
+    }
+
+    .sp-settings-heading {
+      height: auto;
+      margin: 0;
+      font-family: inherit;
+      line-height: inherit;
     }
 
     tr.header > td {
@@ -3130,7 +3217,7 @@ div.tag-list-box, div.tags-box {
     }
   }
 
-  .sp-app:not(.login):not(.logout) footer {
+  .sp-app:not(.login) footer {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
@@ -3459,3 +3546,23 @@ div.tag-list-box, div.tags-box {
 }
 
 @import "flow";
+
+// Management menu alignment and indeterminate checkbox state.
+.sp-management-tabs .tab-actions > ul > .sp-management-menu {
+    position: relative;
+}
+
+.sp-management-tabs .mdl-checkbox.is-indeterminate .mdl-checkbox__box-outline {
+    border-color: var(--sp-accent);
+    background: var(--sp-accent);
+}
+
+.sp-management-tabs .mdl-checkbox.is-indeterminate .mdl-checkbox__box-outline::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    top: 6px;
+    height: 2px;
+    background: var(--sp-on-accent);
+}

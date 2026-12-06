@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -66,7 +66,7 @@ final readonly class Csrf implements CsrfHandler
             if (empty($token)
                 || !Hash::checkMessage($this->getKey(), $this->configData->getPasswordSalt(), $token)
             ) {
-                logger(sprintf('Invalid CSRF token: %s', $token), 'ERROR');
+                logger('Invalid CSRF token', 'ERROR');
 
                 return false;
             }
@@ -97,7 +97,7 @@ final readonly class Csrf implements CsrfHandler
 
             $this->context->setCSRF($key);
 
-            logger(sprintf('CSRF key (set): %s', $this->context->getCSRF()));
+            logger('CSRF key set');
         }
     }
 }

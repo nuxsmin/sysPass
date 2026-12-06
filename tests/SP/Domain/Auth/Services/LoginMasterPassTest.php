@@ -98,7 +98,7 @@ class LoginMasterPassTest extends UnitaryTestCase
         $this->request->method('analyzeEncrypted')->willReturn('synthetic master', '');
         $this->request->method('analyzeString')->willReturn('master');
         $this->userMasterPassService->expects(self::once())->method('updateOnLogin')
-            ->with('synthetic master', $login, $user->id)
+            ->with('synthetic master', $login, $user->id, $user, null)
             ->willReturn(new UserMasterPassDto(UserMasterPassStatus::Ok));
         $formatter = $this->createStub(FormatterInterface::class);
         $formatter->method('formatDescription')->willReturnCallback(static fn(array $items) => implode(' ', $items));
@@ -112,6 +112,35 @@ class LoginMasterPassTest extends UnitaryTestCase
             $this->userMasterPassService, $this->temporaryMasterPassService
         );
         $service->loadMasterPass($login, $user);
+    }
+
+    #[Test]
+    public function masterPasswordRecoveryDefersTheWrapperWriteDuringTotpLogin(): void
+    {
+        $user = UserDto::fromModel(UserDataGenerator::factory()->buildUserData());
+        $login = new UserLoginDto('synthetic user', 'synthetic password');
+        $this->request->method('analyzeEncrypted')->willReturn('synthetic master', '');
+        $this->request->method('analyzeString')->willReturn('master');
+        $writes = 0;
+        $this->userMasterPassService->expects(self::once())->method('updateOnLogin')
+            ->with('synthetic master', $login, $user->id, $user, self::isType('callable'))
+            ->willReturnCallback(static function ($master, $login, $id, $expected, callable $defer) use (&$writes) {
+                $defer(static function () use (&$writes): void {
+                    ++$writes;
+                });
+
+                return new UserMasterPassDto(UserMasterPassStatus::Ok);
+            });
+
+        $persist = null;
+        $this->loginMasterPass->loadMasterPass($login, $user, static function (callable $write) use (&$persist): void {
+            $persist = $write;
+        });
+
+        self::assertIsCallable($persist);
+        self::assertSame(0, $writes);
+        $persist();
+        self::assertSame(1, $writes);
     }
 
     #[Test]

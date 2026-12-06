@@ -5,7 +5,7 @@ declare(strict_types=1);
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -88,4 +88,9 @@ interface DataGridDataInterface
      * Devolver el número de elementos obtenidos
      */
     public function getDataCount(): int;
+
+    /**
+     * @return array{properties?: array, actions?: array}
+     */
+    public function getRowAdditions(int|string $id): array;
 }

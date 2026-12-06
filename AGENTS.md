@@ -51,6 +51,9 @@ This worktree has no repository-specific agent personas in `.kilo/agent/`. Avail
 
 One contributor or agent may perform several responsibilities. Skills provide reusable workflows for these activities; they are not runtime dependencies. Delegation does not expand the user's authorization or remove human approval requirements.
 
+For Codex model selection, delegation or validation-driven escalation, follow
+the [Codex routing guide](docs/agents/codex-routing.md).
+
 ### Issues and Handoffs
 
 GitHub Issues are the source of truth for issues and specs. Read the relevant issue and acceptance criteria before implementation; include scope, affected files, decisions, blockers and verification results in handoffs.
@@ -63,8 +66,10 @@ Prefer enabled MCP servers over CLI equivalents for operations they cover. Use t
 
 - When creating or modifying an owned PHP, JavaScript, .inc, TypeScript, SCSS, XSD or SQL file, or a substantial owned shell script, CSS file or documentation file that may be distributed independently, add or update its copyright comment to match [index.php](index.php), using the file's comment syntax. JavaScript includes .js and .mjs files. Preserve existing third-party attribution.
 - For every implementation and documentation review, follow [Documentation maintenance](docs/agents/documentation.md). Update affected guidance in the same change and report verification or why no documentation update was needed.
+- Web UX: Before implementing or reviewing Web views or interactions, read [Web UI interaction guidelines](docs/agents/web-ui.md) for navigation, asynchronous updates and tabs.
 - Before changing behavior or fixing a bug, read [Testing](docs/agents/testing.md) and follow its red-green workflow. Read it before verification of refactors as well.
 - Before creating a commit, read [Commits](docs/agents/commits.md). Use Conventional Commits; create or amend commits only when explicitly requested.
+- Before pushing code, pass the [pre-push coverage gate](docs/agents/testing.md#pre-push-coverage-gate).
 
 Include scope, decisions, blockers and actual verification results in the completion report. Report unavailable prerequisites rather than claiming checks passed.
 

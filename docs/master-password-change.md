@@ -6,6 +6,14 @@ The full master password change is performed with `sp:crypt:update-master-passwo
 in the CLI. The Web interface does not provide a master-password change or a
 manual hash-only update.
 
+## Sign-in after a Master Password change
+
+If sign-in asks for the Master Password, select **Master Password** for the
+current system password or **Temporary Master Password** for a password issued
+by an administrator. If sign-in also requires TOTP, select the same type when
+re-entering the credential on the challenge page. The user's encrypted copy
+of the Master Password is updated after the second factor succeeds.
+
 ## Scheduled temporary-key cleanup
 
 Temporary-key expiry prevents login immediately. To remove expired or exhausted

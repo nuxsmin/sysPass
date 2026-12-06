@@ -25,6 +25,10 @@ declare(strict_types=1);
 
 namespace SP\Infrastructure\User\Repositories;
 
+use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserUpdateException;
+use SP\Domain\User\Models\ProfileData;
+
 use Exception;
 use JsonException;
 use SP\Domain\Account\Models\Account as AccountModel;
@@ -64,17 +68,76 @@ final class User extends BaseRepository implements UserRepository
      * @throws QueryException
      * @throws DuplicatedItemException
      */
-    public function update(UserModel $user): int
+    public function update(UserModel $user, bool $detailsOnly = false, ?int $actorId = null): int
     {
-        if ($this->checkDuplicatedOnUpdate($user)) {
+        if ($actorId === null) {
+            return $this->writeUser($user, $detailsOnly);
+        }
+
+        return $this->transactionAware(function () use ($user, $detailsOnly, $actorId): int {
+            // Take actor and target locks in the same order used by other User operations.
+            $query = $this->queryFactory
+                ->newSelect()
+                ->cols(['id', 'isAdminApp', 'isDisabled', 'userProfileId'])
+                ->from(UserModel::TABLE)
+                ->where('id IN (:actorId, :targetId)', ['actorId' => $actorId, 'targetId' => $user->getId()])
+                ->orderBy(['id'])
+                ->forUpdate();
+            /** @var UserModel[] $lockedUsers */
+            $lockedUsers = $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class))
+                ->getDataAsArray(UserModel::class);
+
+            foreach ($lockedUsers as $actor) {
+                if ($actor->getId() !== $actorId) {
+                    continue;
+                }
+
+                $profile = $detailsOnly && !$actor->isDisabled() && $actor->isAdminApp() !== true
+                    ? $this->lockUserEditProfile($actor->getUserProfileId())
+                    : null;
+                if (!$actor->canUpdateUsers($detailsOnly, $profile)) {
+                    break;
+                }
+
+                return $this->writeUser($user, $detailsOnly);
+            }
+
+            throw $detailsOnly ? UserUpdateException::editDenied() : UserUpdateException::securityFieldsDenied();
+        }, $this);
+    }
+
+    private function lockUserEditProfile(?int $profileId): ?ProfileData
+    {
+        if ($profileId === null) {
+            return null;
+        }
+
+        $query = $this->queryFactory
+            ->newSelect()
+            ->cols(['profile'])
+            ->from(UserProfileModel::TABLE)
+            ->where('id = :profileId', ['profileId' => $profileId])
+            ->forUpdate();
+        /** @var UserProfileModel|null $profile */
+        $profile = $this->db->runQuery(QueryData::buildWithMapper($query, UserProfileModel::class))
+            ->getData(UserProfileModel::class);
+
+        return $profile?->hydrate(ProfileData::class);
+    }
+
+    private function writeUser(UserModel $user, bool $detailsOnly): int
+    {
+        if (!$detailsOnly && $this->checkDuplicatedOnUpdate($user)) {
             throw DuplicatedItemException::error(__u('Duplicated user login/email'));
         }
 
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols($user->toArray(['name', 'login', 'ssoLogin', 'email', 'notes', 'userGroupId', 'userProfileId',
-                'isAdminApp', 'isAdminAcc', 'isDisabled', 'isChangePass', 'isLdap']))
+            ->cols($user->toArray($detailsOnly ? ['name', 'notes'] : [
+                'login', 'ssoLogin', 'name', 'email', 'notes', 'userGroupId', 'userProfileId',
+                'isAdminApp', 'isAdminAcc', 'isDisabled', 'isChangePass', 'isLdap',
+            ]))
             ->set('lastUpdate', 'NOW()')
             ->where('id = :id', ['id' => $user->getId()]);
 
@@ -125,15 +188,22 @@ final class User extends BaseRepository implements UserRepository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updatePassById(UserModel $user): int
+    public function updatePassById(UserModel $user, ?string $expectedPass = null): int
     {
+        $columns = $expectedPass === null
+            ? ['pass', 'isChangePass', 'isChangedPass', 'isMigrate']
+            : ['pass', 'isMigrate'];
         $query = $this->queryFactory
             ->newUpdate()
             ->table(UserModel::TABLE)
-            ->cols($user->toArray(['pass', 'isChangePass', 'isChangedPass', 'isMigrate']))
+            ->cols($user->toArray($columns))
             ->set('lastUpdate', 'NOW()')
             ->set('hashSalt', "''")
             ->where('id = :id', ['id' => $user->getId()]);
+
+        if ($expectedPass !== null) {
+            $query->where('pass = :expectedPass AND isMigrate = 1', ['expectedPass' => $expectedPass]);
+        }
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while updating the password'));
 
@@ -347,7 +417,7 @@ final class User extends BaseRepository implements UserRepository
             )
             ->where(sprintf('(%s.login = :login OR %s.ssoLogin = :ssoLogin)', UserModel::TABLE, UserModel::TABLE))
             ->bindValues(['login' => $login, 'ssoLogin' => $login])
-            ->limit(1);
+            ->limit(2);
 
         return $this->db->runQuery(QueryData::buildWithMapper($query, UserModel::class));
     }
@@ -381,7 +451,7 @@ final class User extends BaseRepository implements UserRepository
      * @throws ConstraintException
      * @throws QueryException
      */
-    public function updateMasterPassById(int $id, string $pass, string $key): int
+    public function updateMasterPassById(int $id, string $pass, string $key, ?UserDto $expected = null): int
     {
         $query = $this->queryFactory
             ->newUpdate()
@@ -391,6 +461,25 @@ final class User extends BaseRepository implements UserRepository
             ->set('isMigrate', 0)
             ->set('isChangedPass', 0)
             ->where('id = :id', ['id' => $id]);
+
+        if ($expected !== null) {
+            $query->where(
+                'pass <=> :previousCredential AND mPass <=> :previousPass AND mKey <=> :previousKey'
+                . ' AND lastUpdateMPass <=> :previousUpdate'
+                . ' AND login <=> :previousLogin AND ssoLogin <=> :previousSsoLogin'
+                . ' AND COALESCE(isDisabled, 0) = 0 AND COALESCE(isChangePass, 0) = 0'
+                . ' AND COALESCE(isChangedPass, 0) = :previousChanged',
+                [
+                    'previousCredential' => $expected->pass,
+                    'previousPass' => $expected->mPass,
+                    'previousKey' => $expected->mKey,
+                    'previousUpdate' => $expected->lastUpdateMPass,
+                    'previousLogin' => $expected->login,
+                    'previousSsoLogin' => $expected->ssoLogin,
+                    'previousChanged' => (int)$expected->isChangedPass,
+                ]
+            );
+        }
 
         return $this->db->runQuery(QueryData::build($query))->getAffectedNumRows();
     }
@@ -457,6 +546,7 @@ final class User extends BaseRepository implements UserRepository
             ->set('lastLogin', 'NOW()')
             ->set('lastUpdate', 'NOW()')
             ->set('loginCount', 'loginCount + 1')
+            ->where('id = :id', ['id' => $user->getId()])
             ->where('(UPPER(login) = UPPER(:login) OR UPPER(ssoLogin) = UPPER(:ssoLogin))')
             ->bindValues(['login' => $user->getLogin(), 'ssoLogin' => $user->getLogin()]);
 

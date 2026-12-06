@@ -127,7 +127,7 @@ function setup(options) {
         const activeTab = makeElement(opts.activeTab);
         activeTab.length = 1;
         contentEl.find = function (selector) {
-            if (selector === "[id^='tabs-'].is-active") {
+            if (selector === "[data-tab-set] > [data-tab-route].is-active") {
                 return activeTab;
             }
             return this;
@@ -540,6 +540,24 @@ test("appMgmt.save closes the form without opening a token modal on metadata-onl
     assert.equal(context.record.out.length, 1);
     assert.equal(context.record.magnificClosed, 1);
     assert.equal(context.record.dialogs.length, 0);
+});
+
+test("appMgmt.save closes and refreshes User Edit when its warning confirms a commit", function () {
+    for (const [status, committed, shouldRefresh] of [[2, true, true], ["WARNING", true, true], [2, false, false]]) {
+        const context = setup({activeTab: {"tab-route": "accessManager/index", "tab-index": 1}});
+        const form = makeForm({"action-route": "user/saveEdit/42"});
+
+        context.actions.appMgmt.save(form);
+        const response = {status, description: "Password change email could not be sent", data: {committed}};
+        context.record.calls[0].callback(response);
+
+        assert.deepEqual(context.record.out, [response]);
+        assert.equal(context.record.magnificClosed, shouldRefresh ? 1 : 0);
+        assert.equal(context.record.calls.length, shouldRefresh ? 2 : 1);
+        if (shouldRefresh) {
+            assert.match(context.record.calls[1].opts.url, /accessManager/);
+        }
+    }
 });
 
 test("appMgmt.save does not close the form or open a token modal on error status", function () {
@@ -2261,4 +2279,24 @@ test("file.view re-evaluates scrollable body accessibility on window resize and 
             delete globalThis.window;
         }
     }
+});
+
+test("tabs.save redirects immediately when response data includes a url", function () {
+    const context = setup();
+    const redirected = [];
+    globalThis.sysPassApp.util.redirect = function (url) {
+        redirected.push(url);
+    };
+
+    const $form = makeElement({"action-route": "configGeneral/save"});
+    context.actions.config.save($form);
+
+    assert.equal(context.record.calls.length, 1);
+    context.record.calls[0].callback({
+        status: "OK",
+        description: "Configuration updated",
+        data: {url: "index.php?r=login/index"}
+    });
+
+    assert.deepEqual(redirected, ["index.php?r=login/index"]);
 });

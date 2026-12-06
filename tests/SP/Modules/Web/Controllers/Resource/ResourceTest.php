@@ -286,7 +286,7 @@ final class ResourceTest extends IntegrationTestCase
         $uri->addParams([
             'r' => 'resource/css',
             'b' => 'app/modules/web/themes/material-blue/css',
-            'f' => 'styles.css,material-custom.css,search-card.css,search-grid.css',
+            'f' => 'styles.min.css,search-card.css,search-grid.css',
         ]);
         $query = (string) parse_url($uri->getUriSigned($this->passwordSalt), PHP_URL_QUERY);
         parse_str($query, $params);
@@ -307,6 +307,8 @@ final class ResourceTest extends IntegrationTestCase
         self::assertStringContainsString('.sp-header-primary', $css);
         self::assertStringContainsString('.sp-color-text--accent', $css);
         self::assertStringContainsString('.sp-color--accent', $css);
+        self::assertStringContainsString('.mdl-switch--inline', $css);
+        self::assertStringContainsString('.sp-management-tabs .mdl-checkbox.is-indeterminate .mdl-checkbox__box-outline', $css);
         self::assertStringNotContainsString('var(--sp-bg)', $css);
         self::assertStringNotContainsString('logo_full_nobg_outline', $css);
         self::assertStringNotContainsString('logo_full_bg.png', $css);

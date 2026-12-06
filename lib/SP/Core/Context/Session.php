@@ -30,10 +30,14 @@ use Exception;
 use SessionHandlerInterface;
 use SP\Domain\Account\Dtos\AccountCacheDto;
 use SP\Domain\Account\Dtos\AccountSearchFilterDto;
+use SP\Domain\Auth\Dtos\PendingLogin;
 use SP\Domain\Core\Context\ContextException;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Crypt\VaultInterface;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Totp\Dtos\TotpCandidate;
+use SP\Domain\Totp\Dtos\TotpCandidateFlow;
+use SP\Domain\Totp\Dtos\TotpMutationProof;
 use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\ProfileData;
 
@@ -46,6 +50,9 @@ use function SP\processException;
  */
 class Session extends ContextBase implements SessionContext
 {
+    private bool $stagingVault = false;
+    private ?VaultInterface $stagedVault = null;
+
     public function __construct(?SessionHandlerInterface $sessionHandler = null)
     {
         parent::__construct();
@@ -72,7 +79,29 @@ class Session extends ContextBase implements SessionContext
      */
     public function invalidate(): void
     {
+        $this->clearAuthentication();
+        SessionLifecycleHandler::destroyIfActive();
+    }
+
+    public function clearAuthentication(): void
+    {
         if ($this->isInitialized()) {
+            $this->setContextKey('pendingLogin', null);
+            $this->setPendingKeyHandle(null);
+            $this->setPendingKeyEnvelope(null);
+            $this->setPendingUnlockRequired(false);
+            $this->setContextKey('totpRecoveryProof', null);
+            $this->setTotpRecoveryCsrf(null);
+            $this->setContextKey('totpDisableCsrf', null);
+            $this->setContextKey('totpEnrollCsrf', null);
+            $this->setContextKey('totpDisableConfirmation', null);
+            $this->setContextKey('totpRegenerateConfirmation', null);
+            $this->setContextKey('totpRegenerateCsrf', null);
+            $this->setContextKey('totpSessionGeneration', null);
+            $this->setContextKey('totpPolicySessionGeneration', null);
+            $this->setContextKey('totpRecoveryEnabledAtLogin', null);
+            $this->setContextKey('totpCandidate', null);
+            $this->setContextKey('completionCookieDigest', null);
             $this->setContextKey('vault', null);
             $this->setContextKey('tempmasterpass', null);
             $this->setContextKey('user', null);
@@ -83,12 +112,225 @@ class Session extends ContextBase implements SessionContext
             $this->setContextKey('lastActivity', 0);
             $this->setContextKey('sidStartTime', 0);
             $this->setContextKey('startActivity', 0);
+            $this->setContextKey('sessionTimeout', null);
             $this->setContextKey('accountsCache', null);
             $this->setContextKey('pubkey', null);
             $this->setContextKey('csrf', null);
         }
+    }
 
-        SessionLifecycleHandler::destroyIfActive();
+    public function getPendingLogin(): ?PendingLogin
+    {
+        return $this->getContextKey('pendingLogin');
+    }
+
+    public function getPendingKeyHandle(): ?string
+    {
+        return $this->getContextKey('pendingKeyHandle');
+    }
+
+    /** @return array{payload:string, key:string}|null */
+    public function getPendingKeyEnvelope(): ?array
+    {
+        return $this->getContextKey('pendingKeyEnvelope');
+    }
+
+    /** @param array{payload:string, key:string}|null $envelope */
+    public function setPendingKeyEnvelope(?array $envelope): void
+    {
+        $this->setContextKey('pendingKeyEnvelope', $envelope);
+    }
+
+    public function isPendingUnlockRequired(): bool
+    {
+        return (bool)$this->getContextKey('pendingUnlockRequired', false);
+    }
+
+    public function setPendingUnlockRequired(bool $required): void
+    {
+        $this->setContextKey('pendingUnlockRequired', $required);
+    }
+
+    public function setPendingKeyHandle(?string $handle): void
+    {
+        $this->setContextKey('pendingKeyHandle', $handle);
+    }
+
+    public function getTotpSessionGeneration(): ?string
+    {
+        return $this->getContextKey('totpSessionGeneration');
+    }
+
+    public function getTotpPolicySessionGeneration(): ?string
+    {
+        return $this->getContextKey('totpPolicySessionGeneration');
+    }
+
+    public function setTotpPolicySessionGeneration(?string $generation): void
+    {
+        $this->setContextKey('totpPolicySessionGeneration', $generation);
+    }
+
+    public function wasEstablishedWithTotpRecovery(): bool
+    {
+        return $this->getContextKey('totpRecoveryEnabledAtLogin') === true;
+    }
+
+    public function setTotpRecoveryEnabledAtLogin(bool $enabled): void
+    {
+        $this->setContextKey('totpRecoveryEnabledAtLogin', $enabled);
+    }
+
+    public function setTotpSessionGeneration(?string $generation): void
+    {
+        $this->setContextKey('totpSessionGeneration', $generation);
+    }
+
+    public function setPendingLogin(PendingLogin $pending): void
+    {
+        $this->setContextKey('pendingLogin', $pending);
+    }
+
+    public function getTotpRecoveryProof(): ?TotpMutationProof
+    {
+        return $this->getContextKey('totpRecoveryProof');
+    }
+
+    public function getTotpRecoveryCsrf(): ?string
+    {
+        return $this->getContextKey('totpRecoveryCsrf');
+    }
+
+    public function setTotpRecoveryCsrf(#[\SensitiveParameter] ?string $token): void
+    {
+        $this->setContextKey('totpRecoveryCsrf', $token);
+    }
+
+    public function setTotpRecoveryProof(?TotpMutationProof $proof): void
+    {
+        $this->setContextKey('totpRecoveryProof', $proof);
+    }
+
+    public function getTotpDisableConfirmation(): ?TotpDisableConfirmation
+    {
+        return $this->readTotpConfirmation('totpDisableConfirmation');
+    }
+
+    public function getTotpRegenerateConfirmation(): ?TotpDisableConfirmation
+    {
+        return $this->readTotpConfirmation('totpRegenerateConfirmation');
+    }
+
+    private function readTotpConfirmation(string $key): ?TotpDisableConfirmation
+    {
+        $confirmation = $this->getContextKey($key);
+
+        return $confirmation === null ? null : new TotpDisableConfirmation(
+            $confirmation['ticket'],
+            $confirmation['scope'],
+            $confirmation['expires'],
+        );
+    }
+
+    public function setTotpDisableConfirmation(#[\SensitiveParameter] ?TotpDisableConfirmation $confirmation): void
+    {
+        $this->writeTotpConfirmation('totpDisableConfirmation', $confirmation);
+    }
+
+    public function setTotpRegenerateConfirmation(#[\SensitiveParameter] ?TotpDisableConfirmation $confirmation): void
+    {
+        $this->writeTotpConfirmation('totpRegenerateConfirmation', $confirmation);
+    }
+
+    private function writeTotpConfirmation(string $key, #[\SensitiveParameter] ?TotpDisableConfirmation $confirmation): void
+    {
+        $this->setContextKey($key, $confirmation === null ? null : [
+            'ticket' => $confirmation->ticket,
+            'scope' => $confirmation->scope,
+            'expires' => $confirmation->expires,
+        ]);
+    }
+
+    public function getTotpRegenerateCsrf(): ?string
+    {
+        return $this->getContextKey('totpRegenerateCsrf');
+    }
+
+    public function initializeTotpRegenerateCsrf(): string
+    {
+        $token = $this->getTotpRegenerateCsrf();
+        if ($token === null) {
+            $token = bin2hex(random_bytes(32));
+            $this->setContextKey('totpRegenerateCsrf', $token);
+        }
+
+        return $token;
+    }
+
+    public function getTotpDisableCsrf(): ?string
+    {
+        return $this->getContextKey('totpDisableCsrf');
+    }
+
+    // Disable forms can open before any recent proof exists and stay open across session ID rotation.
+    public function initializeTotpDisableCsrf(): string
+    {
+        $token = $this->getTotpDisableCsrf();
+        if ($token === null) {
+            $token = bin2hex(random_bytes(32));
+            $this->setContextKey('totpDisableCsrf', $token);
+        }
+
+        return $token;
+    }
+
+    public function getTotpEnrollCsrf(): ?string
+    {
+        return $this->getContextKey('totpEnrollCsrf');
+    }
+
+    // Self-service enrollment opens before any TOTP proof exists and stays open across session ID rotation.
+    public function initializeTotpEnrollCsrf(): string
+    {
+        $token = $this->getTotpEnrollCsrf();
+        if ($token === null) {
+            $token = bin2hex(random_bytes(32));
+            $this->setContextKey('totpEnrollCsrf', $token);
+        }
+
+        return $token;
+    }
+
+    public function rotateTotpRecovery(string $oldBinding, string $newBinding, int $now): void
+    {
+        $proof = $this->getTotpRecoveryProof()?->afterSessionRotation($oldBinding, $newBinding, $now);
+        $this->setTotpRecoveryProof($proof);
+        if ($proof === null) {
+            $this->setTotpRecoveryCsrf(null);
+        }
+
+        $candidate = $this->getTotpCandidate();
+        $allowedFlow = $candidate !== null && (
+            $candidate->flow === TotpCandidateFlow::SelfEnroll
+            || ($candidate->flow === TotpCandidateFlow::Replace && $proof !== null)
+        );
+        if (!$allowedFlow || !$candidate->isCurrent($oldBinding, $now)) {
+            $this->setTotpCandidate(null);
+        } else {
+            $this->setTotpCandidate($candidate->withBinding($newBinding));
+        }
+    }
+
+    public function getTotpCandidate(): ?TotpCandidate
+    {
+        $candidate = $this->getContextKey('totpCandidate');
+
+        return $candidate instanceof TotpCandidate ? $candidate : null;
+    }
+
+    public function setTotpCandidate(#[\SensitiveParameter] ?TotpCandidate $candidate): void
+    {
+        $this->setContextKey('totpCandidate', $candidate);
     }
 
     /**
@@ -101,6 +343,7 @@ class Session extends ContextBase implements SessionContext
     {
         $this->invalidate();
         $this->resetContext();
+        SessionLifecycleHandler::startFresh();
         $this->initialize();
     }
 
@@ -217,7 +460,9 @@ class Session extends ContextBase implements SessionContext
      */
     public function isLoggedIn(): bool
     {
-        return $this->getUserData()->login && $this->getUserData()->preferences !== null;
+        return $this->getPendingLogin() === null
+            && $this->getUserData()->login
+            && $this->getUserData()->preferences !== null;
     }
 
     /**
@@ -241,7 +486,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function getAuthCompleted(): bool
     {
-        return (bool)$this->getContextKey('authCompleted', false);
+        return $this->getPendingLogin() === null && (bool)$this->getContextKey('authCompleted', false);
     }
 
     /**
@@ -395,7 +640,7 @@ class Session extends ContextBase implements SessionContext
      */
     public function getVault(): ?VaultInterface
     {
-        return $this->getContextKey('vault');
+        return $this->stagingVault ? $this->stagedVault : $this->getContextKey('vault');
     }
 
     /**
@@ -403,7 +648,29 @@ class Session extends ContextBase implements SessionContext
      */
     public function setVault(VaultInterface $vault): void
     {
+        if ($this->stagingVault) {
+            $this->stagedVault = $vault;
+            return;
+        }
+
         $this->setContextKey('vault', $vault);
+    }
+
+    /**
+     * Keep the recovered key outside persisted session state during login preparation.
+     * @param callable(): void $loadKey
+     */
+    public function stageVault(callable $loadKey): ?VaultInterface
+    {
+        $this->stagingVault = true;
+        try {
+            $loadKey();
+
+            return $this->stagedVault;
+        } finally {
+            $this->stagingVault = false;
+            $this->stagedVault = null;
+        }
     }
 
     /**
@@ -438,10 +705,22 @@ class Session extends ContextBase implements SessionContext
 
         $this->setContextReference($_SESSION);
 
+        $digest = $this->getContextKey('completionCookieDigest');
+        $cookie = $_COOKIE[SessionLifecycleHandler::completionCookieName()] ?? null;
+        if ($digest !== null && (!is_string($digest) || !is_string($cookie)
+                || !hash_equals($digest, hash('sha256', $cookie)))) {
+            $this->clearAuthentication();
+        }
+
         if ($this->getSidStartTime() === 0) {
             $this->setSidStartTime(time());
             $this->setStartActivity(time());
         }
+    }
+
+    public function requireCompletionCookie(#[\SensitiveParameter] string $cookie): void
+    {
+        $this->setContextKey('completionCookieDigest', hash('sha256', $cookie));
     }
 
     /**

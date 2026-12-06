@@ -7769,3 +7769,19 @@ msgstr "En administrator skal bekræfte en fuld sikkerhedskopi og indtaste sikke
 #: app/modules/web/themes/material-blue/views/_partials/error.inc
 msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
 msgstr "Du har ikke tilladelse til at få adgang til denne side. Kontakt din administrator, hvis du mener, at du bør have adgang."
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification method"
+msgstr "Bekræftelsesmetode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification code"
+msgstr "Bekræftelseskode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Authenticator code"
+msgstr "Godkendelseskode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Recovery code"
+msgstr "Gendannelseskode"

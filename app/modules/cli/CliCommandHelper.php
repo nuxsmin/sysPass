@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2022, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -30,6 +30,8 @@ use SP\Modules\Cli\Commands\CommandBase;
 use SP\Modules\Cli\Commands\Crypt\UpdateMasterPasswordCommand;
 use SP\Modules\Cli\Commands\Crypt\CleanupTemporaryKeyCommand;
 use SP\Modules\Cli\Commands\InstallCommand;
+use SP\Modules\Cli\Commands\Totp\RevokeRestoredCodesCommand;
+use SP\Modules\Cli\Commands\Totp\ResetLastAdministratorCommand;
 
 /**
  * A helper to instantiate CLI commands
@@ -45,13 +47,17 @@ final class CliCommandHelper
         InstallCommand $installCommand,
         BackupCommand $backupCommand,
         UpdateMasterPasswordCommand $updateMasterPasswordCommand,
-        CleanupTemporaryKeyCommand $cleanupTemporaryKeyCommand
+        CleanupTemporaryKeyCommand $cleanupTemporaryKeyCommand,
+        RevokeRestoredCodesCommand $revokeRestoredCodesCommand,
+        ResetLastAdministratorCommand $resetLastAdministratorCommand
     ) {
         $this->commands = [
             $installCommand,
             $backupCommand,
             $updateMasterPasswordCommand,
             $cleanupTemporaryKeyCommand,
+            $revokeRestoredCodesCommand,
+            $resetLastAdministratorCommand,
         ];
     }
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 # php — pinned PHP entry point for the AI kit ($PHP_BIN in ../env.sh).
 #
 # Runs the repo's PHP inside the pinned Docker image (php-testing-composer),
@@ -25,12 +26,6 @@ PHP_IMAGE="${PHP_IMAGE:-php-testing-composer:latest}"
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
-if ! "$DOCKER_BIN" image inspect "$PHP_IMAGE" > /dev/null 2>&1; then
-  echo "ERROR: PHP image not found: $PHP_IMAGE" >&2
-  echo "Build it with: make -C \"$REPO_ROOT/scripts/docker\" build" >&2
-  exit 1
-fi
-
 EXTRA_ARGS=()
 if [ -n "${PHP_DOCKER_NETWORK:-}" ]; then
   EXTRA_ARGS+=(--network "$PHP_DOCKER_NETWORK")
@@ -42,7 +37,8 @@ for _var in DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS DB_SOCKET; do
 done
 
 # HOME + XDG caches must be writable (image runs as an unprivileged user).
-exec "$DOCKER_BIN" run --rm \
+exec "$DOCKER_BIN" run --rm --pull=never \
+  --label org.syspass.php-wrapper=true \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e XDEBUG_MODE="${XDEBUG_MODE:-off}" \

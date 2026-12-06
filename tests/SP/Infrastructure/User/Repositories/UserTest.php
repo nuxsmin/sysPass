@@ -37,17 +37,22 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\MockObject;
 use SP\Domain\Common\Models\Simple as SimpleModel;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Dtos\ItemSearchDto;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Database\Ports\DatabaseInterface;
 use SP\Domain\User\Dtos\UserDto;
+use SP\Domain\User\Exceptions\UserUpdateException;
+use SP\Domain\User\Models\ProfileData;
+use SP\Domain\User\Models\UserProfile;
 use SP\Domain\User\Models\User as UserModel;
 use SP\Domain\Core\Exceptions\DuplicatedItemException;
 use SP\Infrastructure\Database\QueryData;
 use SP\Domain\Database\Dtos\QueryResult;
 use SP\Infrastructure\User\Repositories\User;
+use SP\Tests\Generators\ConfigDataGenerator;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\UnitaryTestCase;
 
@@ -209,8 +214,9 @@ class UserTest extends UnitaryTestCase
                     )
                 );
 
-                return count($params) === 6
+                return count($params) === 7
                        && $count === 0
+                       && $params['id'] === $user->getId()
                        && $params['login'] === $user->getLogin()
                        && $params['ssoLogin'] === $user->getLogin()
                        && is_a($query, UpdateInterface::class)
@@ -242,8 +248,8 @@ class UserTest extends UnitaryTestCase
                 $params = $query->getBindValues();
 
                 return count($params) === 3
-                       && $params['mPass'] === 'super_secret'
-                       && $params['mKey'] === 'a_key'
+                       && ($params['mPass'] ?? null) === 'super_secret'
+                       && ($params['mKey'] ?? null) === 'a_key'
                        && $params['id'] === 100
                        && is_a($query, UpdateInterface::class)
                        && !empty($query->getStatement());
@@ -458,12 +464,16 @@ class UserTest extends UnitaryTestCase
                 $query = $arg->getQuery();
                 $params = $query->getBindValues();
 
-                $editable = ['id', 'name', 'login', 'ssoLogin', 'email', 'notes', 'userGroupId', 'userProfileId',
-                    'isAdminApp', 'isAdminAcc', 'isDisabled', 'isChangePass', 'isLdap'];
-                return count($params) === count($editable)
-                       && array_diff_assoc($params, $user->toArray($editable)) === []
+                $fields = [
+                    'id', 'login', 'ssoLogin', 'name', 'email', 'notes', 'userGroupId', 'userProfileId',
+                    'isAdminApp', 'isAdminAcc', 'isDisabled', 'isChangePass', 'isLdap',
+                ];
+
+                return count($params) === count($fields)
+                       && count(array_diff_assoc($params, $user->toArray($fields))) === 0
                        && is_a($query, UpdateInterface::class)
-                       && !empty($query->getStatement());
+                       && str_contains($query->getStatement(), 'NOW()')
+                       && !str_contains($query->getStatement(), ':lastUpdate');
             }
         );
 
@@ -474,6 +484,71 @@ class UserTest extends UnitaryTestCase
             ->willReturn(new QueryResult([]), new QueryResult([1]));
 
         $this->user->update($user);
+    }
+
+    #[Test]
+    public function actorAuthorizedUpdateLocksTheCurrentRowsBeforeWriting(): void
+    {
+        $inTransaction = false;
+        $this->database->expects(self::once())->method('beginTransaction')
+            ->willReturnCallback(static function () use (&$inTransaction): bool {
+                return $inTransaction = true;
+            });
+        $this->database->expects(self::once())->method('endTransaction')->willReturn(true);
+        $this->database->expects(self::exactly(3))->method('runQuery')
+            ->willReturnCallback(static function (QueryData $data) use (&$inTransaction): QueryResult {
+                self::assertTrue($inTransaction);
+                $query = $data->getQuery();
+                if ($query instanceof SelectInterface) {
+                    self::assertStringContainsString('FOR UPDATE', $query->getStatement());
+                    if ($query->getBindValues() === ['profileId' => 3]) {
+                        return new QueryResult([(new UserProfile())->dehydrate((new ProfileData())->setMgmUsers(true))]);
+                    }
+                    self::assertSame(['actorId' => 1, 'targetId' => 7], $query->getBindValues());
+
+                    return new QueryResult([new UserModel(['id' => 1, 'userProfileId' => 3]), new UserModel(['id' => 7])]);
+                }
+
+                self::assertInstanceOf(UpdateInterface::class, $query);
+                self::assertSame(['name' => 'Updated', 'notes' => 'Notes', 'id' => 7], $query->getBindValues());
+
+                return new QueryResult(affectedNumRows: 1);
+            });
+
+        self::assertSame(1, $this->user->update(
+            new UserModel(['id' => 7, 'name' => 'Updated', 'notes' => 'Notes']),
+            detailsOnly: true,
+            actorId: 1,
+        ));
+    }
+
+    #[Test]
+    public function demotedActorCannotWriteSecurityFieldsAfterTheRoleLock(): void
+    {
+        $this->database->expects(self::once())->method('beginTransaction')->willReturn(true);
+        $this->database->expects(self::never())->method('endTransaction');
+        $this->database->expects(self::once())->method('rollbackTransaction')->willReturn(true);
+        $this->database->expects(self::once())->method('runQuery')
+            ->with(self::callback(static fn(QueryData $data): bool => str_contains($data->getQuery()->getStatement(), 'FOR UPDATE')))
+            ->willReturn(new QueryResult([new UserModel(['id' => 1, 'isAdminApp' => false])]));
+
+        $this->expectException(UserUpdateException::class);
+        $this->user->update(new UserModel(['id' => 7, 'isAdminApp' => true]), actorId: 1);
+    }
+
+    #[Test]
+    public function actorWithoutCurrentManagementPermissionCannotWriteOrdinaryDetails(): void
+    {
+        $this->database->expects(self::once())->method('beginTransaction')->willReturn(true);
+        $this->database->expects(self::never())->method('endTransaction');
+        $this->database->expects(self::once())->method('rollbackTransaction')->willReturn(true);
+        $this->database->expects(self::exactly(2))->method('runQuery')->willReturn(
+            new QueryResult([new UserModel(['id' => 1, 'userProfileId' => 3])]),
+            new QueryResult([(new UserProfile())->dehydrate(new ProfileData())]),
+        );
+
+        $this->expectExceptionCode(UserUpdateException::EDIT_DENIED);
+        $this->user->update(new UserModel(['id' => 7, 'name' => 'Updated']), detailsOnly: true, actorId: 1);
     }
 
     /**
@@ -748,6 +823,13 @@ class UserTest extends UnitaryTestCase
             ->willReturn(new QueryResult(null, 1));
 
         $this->user->updatePassById($user);
+    }
+
+    protected function buildConfig(): ConfigFileService
+    {
+        return self::createConfiguredStub(ConfigFileService::class, [
+            'getConfigData' => ConfigDataGenerator::factory()->buildConfigData(),
+        ]);
     }
 
     protected function setUp(): void

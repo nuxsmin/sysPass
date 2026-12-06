@@ -7687,3 +7687,19 @@ msgstr "Ein Administrator muss vor dem Update eine vollständige Sicherung prüf
 #: app/modules/web/themes/material-blue/views/_partials/error.inc
 msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
 msgstr "Sie haben keine Berechtigung, auf diese Seite zuzugreifen. Wenden Sie sich an Ihren Administrator, wenn Sie glauben, dass Sie Zugriff haben sollten."
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification method"
+msgstr "Überprüfungsmethode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification code"
+msgstr "Bestätigungscode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Authenticator code"
+msgstr "Authentifikatorcode"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Recovery code"
+msgstr "Wiederherstellungscode"

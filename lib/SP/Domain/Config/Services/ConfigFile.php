@@ -29,9 +29,6 @@ namespace SP\Domain\Config\Services;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use Exception;
 use ReflectionException;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionObject;
 use SP\Domain\Common\Providers\Password;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
@@ -126,7 +123,7 @@ class ConfigFile implements ConfigFileService
     private function loadFromFile(): ?ConfigDataInterface
     {
         try {
-            $configData = $this->configMapper($this->fileStorage->load('config'));
+            $configData = ConfigData::fromStorage($this->fileStorage->load('config'));
             $this->fileCache->save($configData);
 
             return $configData;
@@ -135,53 +132,6 @@ class ConfigFile implements ConfigFileService
         }
 
         return null;
-    }
-
-    /**
-     * Map the config array keys with ConfigData class setters
-     * @param array<string, mixed> $items
-     * @throws ReflectionException
-     */
-    private function configMapper(array $items): ConfigDataInterface
-    {
-        $configData = new ConfigData();
-
-        $reflectionObject = new ReflectionObject($configData);
-
-        $methods = array_filter(
-            $reflectionObject->getMethods(ReflectionMethod::IS_PUBLIC),
-            static fn(ReflectionMethod $method) => str_starts_with($method->getName(), 'set')
-        );
-
-        foreach ($methods as $method) {
-            $propertyName = lcfirst(substr_replace($method->getName(), '', 0, 3));
-
-            if (array_key_exists($propertyName, $items)) {
-                foreach ($method->getParameters() as $parameter) {
-                    $type = $parameter->getType();
-
-                    if ($type instanceof ReflectionNamedType && $type->isBuiltin()) {
-                        $value = match ($type->getName()) {
-                            'int' => match ($propertyName) {
-                                ConfigDataInterface::LOCAL_USER_DEFAULT_GROUP,
-                                ConfigDataInterface::LOCAL_USER_DEFAULT_PROFILE =>
-                                    filter_var($items[$propertyName], FILTER_VALIDATE_INT, [
-                                        'options' => ['min_range' => 1],
-                                        'flags' => FILTER_NULL_ON_FAILURE,
-                                    ]),
-                                default => (int)$items[$propertyName],
-                            },
-                            'bool' => (bool)$items[$propertyName],
-                            'array' => (array)$items[$propertyName],
-                            default => (string)$items[$propertyName]
-                        };
-                        $method->invoke($configData, $value);
-                    }
-                }
-            }
-        }
-
-        return $configData;
     }
 
     /**
@@ -252,6 +202,16 @@ class ConfigFile implements ConfigFileService
     public function getConfigData(): ConfigDataInterface
     {
         return clone $this->configData;
+    }
+
+    public function getPersistedBackupHash(): ?string
+    {
+        $hash = $this->fileStorage->load('config')[ConfigDataInterface::BACKUP_HASH] ?? null;
+        if ($hash !== null && !is_string($hash)) {
+            throw ConfigException::error('Invalid persisted Web backup reference');
+        }
+
+        return $hash;
     }
 
     /**

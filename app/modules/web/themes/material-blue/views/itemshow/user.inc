@@ -295,7 +295,7 @@ $isView = (bool)$_getvar('isView');
                         <td>
                             <ul class="user-list-action mdl-list">
                                 <?php
-                                if ($_getvar('ctx_userIsAdminApp') || $_getvar('isDemo')): ?>
+                                if (($_getvar('canEditUserRoles') ?? $_getvar('ctx_userIsAdminApp')) || $_getvar('isDemo')): ?>
                                     <li class="mdl-list__item mdl-list__item--two-line">
                                         <div class="mdl-switch__box">
                                             <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
@@ -395,7 +395,6 @@ $isView = (bool)$_getvar('isView');
                     </tbody>
                 </table>
             </div>
-
             <?php
             if ($isView): ?>
                 <div class="mdl-tabs__panel" id="details-panel">

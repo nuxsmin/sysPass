@@ -25,15 +25,16 @@ declare(strict_types=1);
 
 namespace SP\Domain\Auth\Providers\Ldap;
 
-use SP\Domain\Auth\Exceptions\LdapException;
-
-use SP\Domain\Core\Events\Event;
-use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Auth\Dtos\UserLoginDto;
+use SP\Domain\Auth\Enums\LdapTypeEnum;
+use SP\Domain\Auth\Exceptions\LdapException;
+use SP\Domain\Auth\Models\AttributeCollection;
 use SP\Domain\Auth\Ports\LdapAuthService;
 use SP\Domain\Auth\Ports\LdapService;
 use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Events\EventDispatcherInterface;
+use SP\Domain\Core\Events\EventMessage;
 use SP\Domain\Core\Log\LoggerInterface;
 use SP\Domain\Core\Log\NullLogger;
 
@@ -89,7 +90,20 @@ final readonly class LdapAuth implements LdapAuthService
                 return $ldapAuthData->fail();
             }
 
-            $this->ldap->connect($ldapAuthData->getDn(), $userLoginDto->getLoginPass());
+            $dn = $ldapAuthData->getDn();
+            if ($dn === null || $dn === '') {
+                throw LdapException::directoryIdentityChanged();
+            }
+            $this->ldap->connect($dn, $userLoginDto->getLoginPass());
+            if ($ldapAuthData->getDirectoryId() !== null) {
+                $this->ldap->connect();
+                $current = $this->ldap->actions()->getAttributesByDn($dn);
+                if ($current->get('dn') !== $dn
+                    || $this->readDirectoryId($current) !== $ldapAuthData->getDirectoryId()
+                ) {
+                    throw LdapException::directoryIdentityChanged();
+                }
+            }
 
             return $ldapAuthData->success();
         } catch (LdapException $e) {
@@ -111,18 +125,86 @@ final readonly class LdapAuth implements LdapAuthService
         return !$this->configData->isLdapDatabaseEnabled();
     }
 
+    public function isEligible(string $login, string $expectedDn, string $expectedDirectoryId): bool
+    {
+        if ($expectedDn === '' || $expectedDirectoryId === '') {
+            return false;
+        }
+
+        try {
+            $this->ldap->connect();
+            $account = new LdapAuthData($this->isAuthGranted());
+            $attributes = $this->getAttributes($login, $account, $expectedDn);
+
+            return $account->getDn() === $expectedDn
+                && $account->getDirectoryId() === $expectedDirectoryId
+                && $account->getExpire() === 0 && $account->isInGroup()
+                && (!$this->isActiveDirectory() || $this->hasCurrentAdStatus($attributes));
+        } catch (LdapException) {
+            return false;
+        }
+    }
+
+    private function isActiveDirectory(): bool
+    {
+        return $this->configData->getLdapType() === LdapTypeEnum::ADS->value;
+    }
+
+    private function hasCurrentAdStatus(AttributeCollection $attributes): bool
+    {
+        $control = $attributes->get('accountControl');
+        $computed = $attributes->get('computedAccountControl');
+        $lockout = $attributes->get('expire');
+        $expires = $attributes->get('accountExpires');
+        if (!self::isUnsignedDecimal($control) || !self::isUnsignedDecimal($expires)) {
+            return false;
+        }
+        // The eligibility check already evaluated lockout. Here we require readable status.
+        if (!self::isUnsignedDecimal($computed ?? $lockout)) {
+            return false;
+        }
+
+        $expires = ltrim((string)$expires, '0');
+        $neverExpires = '9223372036854775807';
+        if ($expires === '' || $expires === $neverExpires) {
+            return true;
+        }
+        if (strlen($expires) > 19 || (strlen($expires) === 19 && strcmp($expires, $neverExpires) > 0)) {
+            return false;
+        }
+
+        $nowFileTime = (time() + 11644473600) * 10000000;
+
+        return (int)$expires > $nowFileTime;
+    }
+
+    private static function isUnsignedDecimal(mixed $value): bool
+    {
+        return (is_int($value) && $value >= 0) || (is_string($value) && ctype_digit($value));
+    }
+
+    private function readDirectoryId(AttributeCollection $attributes): ?string
+    {
+        $ad = $this->isActiveDirectory();
+        $directoryId = $attributes->get($ad ? 'objectGuid' : 'entryUuid');
+        $pattern = $ad ? '/\A[a-f0-9]{32}\z/i' : '/\A[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\z/i';
+
+        return is_string($directoryId) && preg_match($pattern, $directoryId) === 1 ? strtolower($directoryId) : null;
+    }
+
     /**
      * Obtener los atributos del usuario.
      *
      * @param string $userLogin
      * @param LdapAuthData $ldapAuthData
-     * @return void con los atributos disponibles y sus valores
+     * @param string|null $dn
+     * @return AttributeCollection
      * @throws LdapException
      */
-    private function getAttributes(string $userLogin, LdapAuthData $ldapAuthData): void
+    private function getAttributes(string $userLogin, LdapAuthData $ldapAuthData, ?string $dn = null): AttributeCollection
     {
         $filter = $this->ldap->getUserDnFilter($userLogin);
-        $attributes = $this->ldap->actions()->getAttributes($filter);
+        $attributes = $this->ldap->actions()->getAttributes($filter, $dn);
 
         if ($attributes->count() === 0) {
             $this->eventDispatcher->notify(
@@ -162,7 +244,20 @@ final readonly class LdapAuth implements LdapAuthService
         }
 
         $ldapAuthData->setDn($attributes->get('dn'));
-        $ldapAuthData->setExpire($attributes->get('expire'));
+        $directoryId = $this->readDirectoryId($attributes);
+        if ($directoryId !== null) {
+            $ldapAuthData->setDirectoryId($directoryId);
+        }
+
+        // AD can retain lockoutTime after the effective lockout has ended.
+        $computed = $this->isActiveDirectory() ? $attributes->get('computedAccountControl') : null;
+        $lockout = $computed ?? $attributes->get('expire', 0);
+        $control = $attributes->get('accountControl', 0);
+        if (!self::isUnsignedDecimal($lockout) || !self::isUnsignedDecimal($control)) {
+            throw LdapException::invalidAccountStatus();
+        }
+        $expire = $computed === null ? (int)$lockout : ((int)$computed & 16);
+        $ldapAuthData->setExpire(((int)$control & 2) !== 0 ? 1 : $expire);
         $ldapAuthData->setInGroup(
             $this->ldap->isUserInGroup(
                 $attributes['dn'],
@@ -170,5 +265,7 @@ final readonly class LdapAuth implements LdapAuthService
                 (array)$attributes->get('group')
             )
         );
+
+        return $attributes;
     }
 }

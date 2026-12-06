@@ -78,7 +78,7 @@ final class EventlogTest extends IntegrationTestCase
         $response = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame('OK', $response['status']);
-        self::assertSame('Event log cleared', $response['description']);
+        self::assertSame('Event log cleared. Valid offline TOTP reset receipts are kept.', $response['description']);
     }
 
     /**

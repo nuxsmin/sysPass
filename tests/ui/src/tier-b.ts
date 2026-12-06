@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 import type { BrowserContext, Page } from '@playwright/test';
 
 import { expect } from '@playwright/test';
@@ -7,7 +9,6 @@ import {
   configManagerContract,
   itemManagerContract,
   notificationContract,
-  pluginContract,
   securityManagerContract,
   userSettingsManagerContract,
   type PageContract,
@@ -78,13 +79,6 @@ export const TIER_B_INDEX_CASES = {
       'data-onclick': 'user/showSettings',
     },
     contract: userSettingsManagerContract(),
-  },
-  plugin: {
-    spec: 'plugin.spec.ts',
-    trigger: '#btn-1101',
-    route: 'plugin/index',
-    attributes: { 'data-route': 'plugin/index', 'data-view': 'plugin' },
-    contract: pluginContract(),
   },
 } satisfies Record<string, TierBIndexCase>;
 

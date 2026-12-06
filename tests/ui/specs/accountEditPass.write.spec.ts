@@ -540,7 +540,7 @@ test('edit account password captures, responsive layout, accessibility, and regr
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.itemManager);
     const historyGrid = page.locator('#data-table-tblAccountsHistory');
     const historyPanel = historyGrid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
-    await page.locator(`#tabsHeader a[href="#${await historyPanel.getAttribute('id')}"]`).click();
+    await page.locator(`[data-tab-list] a[href="#${await historyPanel.getAttribute('id')}"]`).click();
     const searchHistoryForm = page.locator('#frmSearchAccountHistory');
     await searchHistoryForm.locator('input[name="search"]').fill(account.name);
     const historySearchRes = page.waitForResponse(

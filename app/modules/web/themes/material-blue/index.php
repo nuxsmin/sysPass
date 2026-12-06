@@ -25,7 +25,7 @@
 return [
     'name' => 'Material Blue',
     'creator' => 'nuxsmin',
-    'version' => '3.0',
+    'version' => '3.0.1',
     'targetversion' => '3.0.0',
     'js' => [
         'bootstrap-material-datetimepicker.min.js',
@@ -37,12 +37,11 @@ return [
     'css' => [
         'fonts.min.css',
         'material.min.css',
-        'material-custom.min.css',
         'mdl-datetimepicker.min.css',
         'mdl-jquery-modal-dialog.min.css',
         'selectize-custom.min.css',
         'toastr.min.css',
         'styles.min.css',
-        'management-accessibility.css'
+        'totp.min.css'
     ]
 ];

@@ -1,0 +1,38 @@
+# Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
+dn: ou=people,dc=demo,dc=example,dc=test
+objectClass: organizationalUnit
+ou: people
+
+dn: uid=ldap-demo,ou=people,dc=demo,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: ldap-demo
+cn: ldap-demo
+displayName: Demo LDAP User
+sn: User
+mail: ldap-demo@example.test
+userPassword: synthetic-ldap-demo
+
+dn: uid=ldap-guest,ou=people,dc=demo,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: ldap-guest
+cn: ldap-guest
+displayName: Demo LDAP Guest
+sn: Guest
+mail: ldap-guest@example.test
+userPassword: synthetic-ldap-guest
+
+dn: uid=ldap-excluded,ou=people,dc=demo,dc=example,dc=test
+objectClass: inetOrgPerson
+uid: ldap-excluded
+cn: ldap-excluded
+displayName: Demo LDAP Excluded User
+sn: Excluded
+mail: ldap-excluded@example.test
+userPassword: synthetic-ldap-excluded
+
+dn: cn=syspass-demo,dc=demo,dc=example,dc=test
+objectClass: groupOfNames
+cn: syspass-demo
+member: uid=ldap-demo,ou=people,dc=demo,dc=example,dc=test
+member: uid=ldap-guest,ou=people,dc=demo,dc=example,dc=test

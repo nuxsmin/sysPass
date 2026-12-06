@@ -45,14 +45,14 @@ final class MasterPasswordStorageGuardTest extends TestCase
         $statement = $this->createStub(PDOStatement::class);
         $statement->method('fetchColumn')->willReturn(false);
         $statement->method('fetchAll')->willReturn(array_fill_keys(
-            ['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken'], 'InnoDB'
+            ['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken', 'TotpEnrollment'], 'InnoDB'
         ));
         $seen = [];
         $pdo = $this->createStub(PDO::class);
         $pdo->method('inTransaction')->willReturn(true);
         $pdo->method('query')->willReturnCallback(static function (string $sql) use (&$seen, $statement): PDOStatement {
             if (str_contains($sql, 'information_schema.TABLES')) {
-                self::assertSame(['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken'], $seen);
+                self::assertSame(['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken', 'TotpEnrollment'], $seen);
             } elseif (preg_match('/^SELECT 1 FROM `([^`]+)` LIMIT 1/', $sql, $matches)) {
                 if (!in_array($matches[1], $seen, true)) {
                     $seen[] = $matches[1];
@@ -107,7 +107,7 @@ final class MasterPasswordStorageGuardTest extends TestCase
     {
         $engines = $this->createStub(PDOStatement::class);
         $engines->method('fetchAll')->willReturn(array_fill_keys(
-            ['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken'],
+            ['Account', 'AccountHistory', 'CustomFieldData', 'Config', 'PluginData', 'AuthToken', 'TotpEnrollment'],
             $engine
         ));
         $privileges = $this->createStub(PDOStatement::class);

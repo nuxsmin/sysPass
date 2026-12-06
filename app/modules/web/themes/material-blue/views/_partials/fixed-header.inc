@@ -1,4 +1,27 @@
 <?php
+/*
+ * sysPass
+ *
+ * @author nuxsmin
+ * @link https://syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+ *
+ * This file is part of sysPass.
+ *
+ * sysPass is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * sysPass is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with sysPass.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
 /**
  * @var callable $_getvar
  * @var TemplateInterface $this
@@ -96,7 +119,7 @@ use function SP\__;
                         <li class="btn-action mdl-menu__item"
                             title="<?php echo __('Sign Out'); ?>"
                             data-onclick="main/logout">
-                            <i class="material-icons">exit_to_app</i>
+                            <i class="material-icons" aria-hidden="true">exit_to_app</i>
                             <?php echo __('Sign Out'); ?>
                         </li>
                     </ul>
@@ -171,12 +194,13 @@ use function SP\__;
 
                 <span class="mdl-menu__item--full-bleed-divider"></span>
 
-                <a class="btn-action mdl-navigation__link"
-                   title="<?php echo __('Sign Out'); ?>"
-                   data-onclick="main/logout">
-                    <i class="material-icons">exit_to_app</i>
+                <button type="button"
+                        class="btn-action mdl-navigation__link"
+                        title="<?php echo __('Sign Out'); ?>"
+                        data-onclick="main/logout">
+                    <i class="material-icons" aria-hidden="true">exit_to_app</i>
                     <?php echo __('Sign Out'); ?>
-                </a>
+                </button>
 
                 <span class="mdl-menu__item--full-bleed-divider"></span>
 
@@ -201,6 +225,9 @@ use function SP\__;
     <?php endif; ?>
 
     <main class="mdl-layout__content">
+        <?php if ($_getvar('signedInWithRecoveryCode')): ?>
+            <?php include __DIR__ . '/../usersettings/recovery-notice.inc'; ?>
+        <?php endif; ?>
         <div id="content"
              data-page="<?php echo $_getvar('contentPage', ''); ?>">
             <?php

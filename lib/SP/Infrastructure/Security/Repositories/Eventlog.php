@@ -45,8 +45,31 @@ final class Eventlog extends BaseRepository implements EventlogRepository
 {
     public const TABLE = 'EventLog';
 
+    // Match the offline receipt fields checked by TotpRecoveryStorage. CASE guards JSON
+    // extraction on null or invalid descriptions, and COALESCE rejects missing fields.
+    private const OFFLINE_RESET_RECEIPT = <<<'SQL'
+        CASE WHEN action = 'totp.reset' AND userId IS NULL AND login IS NULL AND JSON_VALID(description) = 1
+        THEN COALESCE(
+            CAST(JSON_UNQUOTE(JSON_EXTRACT(description, '$.authorization')) AS BINARY) = 'master_password'
+            AND CAST(JSON_UNQUOTE(JSON_EXTRACT(description, '$.reason')) AS BINARY) = 'offline_last_administrator_recovery'
+            AND CAST(JSON_UNQUOTE(JSON_EXTRACT(description, '$.result')) AS BINARY) = 'reset_pending'
+            AND JSON_TYPE(JSON_EXTRACT(description, '$.targetUserId')) = 'INTEGER'
+            AND JSON_UNQUOTE(JSON_EXTRACT(description, '$.targetUserId')) REGEXP '^[1-9][0-9]{0,4}$'
+            AND LPAD(JSON_UNQUOTE(JSON_EXTRACT(description, '$.targetUserId')), 5, '0') <= '65535'
+            AND JSON_TYPE(JSON_EXTRACT(description, '$.operationId')) = 'STRING'
+            AND CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(description, '$.operationId'))) = 32
+            AND CONVERT(JSON_UNQUOTE(JSON_EXTRACT(description, '$.operationId')) USING utf8mb4)
+                COLLATE utf8mb4_bin NOT REGEXP '[^0-9a-f]'
+            AND JSON_TYPE(JSON_EXTRACT(description, '$.caseRevision')) = 'STRING'
+            AND CHAR_LENGTH(JSON_UNQUOTE(JSON_EXTRACT(description, '$.caseRevision'))) = 32
+            AND CONVERT(JSON_UNQUOTE(JSON_EXTRACT(description, '$.caseRevision')) USING utf8mb4)
+                COLLATE utf8mb4_bin NOT REGEXP '[^0-9a-f]',
+            0
+        ) ELSE 0 END
+        SQL;
+
     /**
-     * Clears the event log
+     * Clears the event log while retaining valid offline TOTP reset receipts.
      *
      * @return bool con el resultado
      * @throws QueryException
@@ -56,7 +79,8 @@ final class Eventlog extends BaseRepository implements EventlogRepository
     {
         $query = $this->queryFactory
             ->newDelete()
-            ->from(self::TABLE);
+            ->from(self::TABLE)
+            ->where('(' . self::OFFLINE_RESET_RECEIPT . ') = 0');
 
         $queryData = QueryData::build($query)->setOnErrorMessage(__u('Error while clearing the event log out'));
 

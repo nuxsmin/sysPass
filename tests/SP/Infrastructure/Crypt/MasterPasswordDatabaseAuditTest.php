@@ -43,6 +43,7 @@ use SP\Domain\Database\Ports\DbStorageHandler;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Log\Providers\DatabaseHandler;
 use SP\Domain\Security\Services\Eventlog;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Infrastructure\Common\Repositories\SimpleRepository;
 use SP\Infrastructure\Database\Database;
 use SP\Infrastructure\Security\Repositories\Eventlog as EventlogRepository;
@@ -74,7 +75,7 @@ final class MasterPasswordDatabaseAuditTest extends UnitaryTestCase
         $config->method('save')->willReturn(true);
         $service = new MasterPass($this->config, $events, $this->context, $config,
             $this->createStub(AccountMasterPasswordService::class), $this->createStub(CustomFieldCryptService::class),
-            new SimpleRepository($database, $this->context, $events, $queries), $this->createStub(MasterPasswordStorageGuard::class));
+            new SimpleRepository($database, $this->context, $events, $queries), $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class));
         $service->changeMasterPassword(new UpdateMasterPassRequest('old synthetic', 'new synthetic', 'hash'));
         self::assertSame(['update.masterPassword.start', 'update.masterPassword.end'],
             $pdo->query('SELECT action FROM EventLog ORDER BY id')->fetchAll(PDO::FETCH_COLUMN));

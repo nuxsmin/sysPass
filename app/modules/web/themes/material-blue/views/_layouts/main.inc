@@ -1,4 +1,5 @@
 <?php
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 /**
  * @var callable $_getvar
  * @var TemplateInterface $this
@@ -31,7 +32,24 @@ echo $_getvar('lang'); ?>">
 </head>
 <body class="sp-app <?php
 echo $_getvar('page'); ?>" data-theme="light">
-<div id="wrap">
+<?php if ($_getvar('loggedIn') && !$_getvar('suppressScripts')): ?>
+<script>
+    window.addEventListener('pagehide', function (event) {
+        if (event.isTrusted && event.persisted) {
+            // A cached authenticated page must stay hidden until the server rechecks access.
+            document.body.style.setProperty('display', 'none', 'important');
+        }
+    });
+    window.addEventListener('pageshow', function (event) {
+        if (event.isTrusted && event.persisted) {
+            document.body.replaceChildren();
+            window.location.reload();
+        }
+    });
+</script>
+<?php endif; ?>
+<div id="wrap"<?= $_getvar('useFixedHeader') && $_getvar('useMenu') && $_getvar('loggedIn')
+    ? ' class="sp-fixed-header-shell"' : '' ?>>
     <noscript>
         <div id="nojs"><?php
             echo __('Javascript is needed in order to run correctly'); ?></div>
@@ -64,7 +82,11 @@ echo $_getvar('page'); ?>" data-theme="light">
     <?php
     include $this->includePartial('footer'); ?>
 </div> <!-- Close wrap -->
+<?php if ($_getvar('useFixedHeader')): ?>
+    <?php include $this->includePartial('totp-disable-dialog'); ?>
+<?php endif; ?>
 <?php
+if (!$_getvar('suppressScripts')) :
 foreach ($_getvar('jsLinks') as $jsLink) : ?>
     <script type="text/javascript" src="<?php
     echo $jsLink; ?>"></script>
@@ -78,6 +100,7 @@ endforeach; ?>
         sysPassApp.log.info("ready");
     });
 </script>
+<?php endif; ?>
 
 </body> <!-- Close BODY...almost done..go..go..go -->
 </html> <!-- Close HTML...ufff too much work!! :)) -->

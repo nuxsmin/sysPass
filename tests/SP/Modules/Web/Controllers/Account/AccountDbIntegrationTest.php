@@ -27,12 +27,23 @@ declare(strict_types=1);
 namespace SP\Tests\Modules\Web\Controllers\Account;
 
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\Exception;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SessionHandlerInterface;
+use SP\Core\Context\Session;
+use SP\Core\Context\SessionLifecycleHandler;
+use SP\Core\Crypt\Session as CryptSession;
 use SP\Domain\Account\Adapters\AccountPermission;
 use SP\Domain\Account\Ports\AccountAclService;
+use SP\Domain\Auth\Dtos\UserLoginDto;
+use SP\Domain\Auth\Ports\LoginMasterPassService;
+use SP\Domain\Auth\Providers\AuthProviderService;
+use SP\Domain\Auth\Providers\AuthResult;
+use SP\Domain\Auth\Providers\AuthType;
+use SP\Domain\Auth\Providers\Database\DatabaseAuthData;
 use SP\Domain\Common\Adapters\Serde;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Config\Ports\ConfigFileService;
@@ -82,6 +93,7 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
 
     #[Test]
     #[InjectCrypt]
+    #[RunInSeparateProcess]
     public function directLinkOpensTheAccount(): void
     {
         $acl = $this->createStub(AclInterface::class);
@@ -136,8 +148,13 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('account/view/1', $from);
         self::assertNotEmpty($signature);
 
-        $auth = $this->createStub(\SP\Domain\Auth\Providers\AuthProviderService::class);
-        $auth->method('doAuth')->willReturn($this->getUserDataDto());
+        $auth = $this->createStub(AuthProviderService::class);
+        $auth->method('doAuth')->willReturnCallback(function (UserLoginDto $login, callable $callback): UserDto {
+            $user = $this->getUserDataDto();
+            $callback(new AuthResult(AuthType::Database, (new DatabaseAuthData(true, $user))->success()));
+
+            return $user;
+        });
         $loginUser = $this->createStub(\SP\Domain\Auth\Ports\LoginUserService::class);
         $loginUser->method('checkUser')->willReturn(
             new \SP\Domain\Auth\Dtos\LoginResponseDto(\SP\Domain\Auth\Services\LoginStatus::PASS, '')
@@ -146,20 +163,38 @@ final class AccountDbIntegrationTest extends DatabaseIntegrationTestCase
         $tracking->method('buildTrackRequest')->willReturnCallback(
             static fn(string $source) => new \SP\Domain\Security\Dtos\TrackRequest(time(), $source, '127.0.0.1')
         );
-        $loginResult = $this->dispatch('post', 'login/login', [], [
-            'user' => 'synthetic-user', 'pass' => 'synthetic-password', 'from' => $from, 'h' => $signature,
-        ], [
-            \SP\Domain\Auth\Providers\AuthProviderService::class => $auth,
-            \SP\Domain\Auth\Ports\LoginUserService::class => $loginUser,
-            \SP\Domain\Auth\Ports\LoginMasterPassService::class => self::createStub(\SP\Domain\Auth\Ports\LoginMasterPassService::class),
-            \SP\Domain\Security\Ports\TrackService::class => $tracking,
-        ]);
-        $loginJson = json_decode($loginResult['body'], true, 512, JSON_THROW_ON_ERROR);
-        self::assertSame('OK', $loginJson['status'], (string)($loginJson['description'] ?? ''));
-        parse_str((string)parse_url($loginJson['data']['url'], PHP_URL_QUERY), $returnParams);
-        self::assertSame('account/view/1', $returnParams['r'] ?? null);
-        $linkedAccount = $this->dispatch('get', $returnParams['r']);
-        self::assertStringContainsString('Google', $linkedAccount['body']);
+        $session = new Session();
+        $sessionDefinitions = [Context::class => $session, SessionHandlerInterface::class => null];
+        $keyLoader = self::createStub(LoginMasterPassService::class);
+        $keyLoader->method('loadMasterPass')->willReturnCallback(static function () use ($session): void {
+            CryptSession::saveSessionKey('synthetic master key', $session);
+        });
+
+        try {
+            $loginResult = $this->dispatch('post', 'login/login', [], [
+                'user' => 'synthetic-user', 'pass' => 'synthetic-password', 'from' => $from, 'h' => $signature,
+            ], $sessionDefinitions + [
+                AuthProviderService::class => $auth,
+                \SP\Domain\Auth\Ports\LoginUserService::class => $loginUser,
+                LoginMasterPassService::class => $keyLoader,
+                \SP\Domain\Security\Ports\TrackService::class => $tracking,
+            ]);
+            $loginJson = json_decode($loginResult['body'], true, 512, JSON_THROW_ON_ERROR);
+            self::assertSame('OK', $loginJson['status'], (string)($loginJson['description'] ?? ''));
+            self::assertTrue($session->getAuthCompleted());
+            parse_str((string)parse_url($loginJson['data']['url'], PHP_URL_QUERY), $returnParams);
+            self::assertSame('account/view/1', $returnParams['r'] ?? null);
+            Session::close();
+            $linkedAccount = $this->dispatch('get', $returnParams['r'], definitionsOverride: [
+                Context::class => new Session(),
+                SessionHandlerInterface::class => null,
+            ]);
+            self::assertStringContainsString('Google', $linkedAccount['body']);
+        } finally {
+            if ($session->isInitialized() && session_id() !== '') {
+                SessionLifecycleHandler::clean();
+            }
+        }
     }
 
     /**

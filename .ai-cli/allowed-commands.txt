@@ -6,6 +6,8 @@
 git status --porcelain=v1
 git log --oneline
 git diff --stat
+# Preview the globally installed Codex router. Dry runs skip Codex and validation.
+~/.local/bin/codex-router <task> <prompt> --dry-run (no live execution)
 /usr/bin/gh issue view
 /usr/bin/gh issue list
 /usr/bin/gh pr view
@@ -60,7 +62,7 @@ git diff --stat
 ./.ai-cli/bin/php vendor/bin/phpcs
 ./.ai-cli/bin/php vendor/bin/phpunit --coverage-*
 
-# --- Mutations: allowed, logged via bin/ai-run ---
+# --- Mutations: allowed via bin/ai-run (file logging via --log) ---
 # UI smoke runner: creates and removes only runner-owned Docker resources for a
 # synthetic, isolated instance. Run it only with explicit approval; never point
 # it at developer configuration or an existing server.

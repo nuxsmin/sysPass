@@ -132,7 +132,7 @@ final class UserUseCasesTest extends TestCase
             $this->createStub(IdentityCustomFieldService::class),
             $this->createStub(UserPassRecoverService::class)
         ))
-            ->execute(new UpdateUserCommand((new User())->mutate(['id' => 7, 'name' => 'renamed'])));
+            ->execute(new UpdateUserCommand((new User())->mutate(['id' => 7, 'name' => 'renamed']), actorId: 1));
 
         self::assertSame(7, $result->id);
         self::assertEvent('edit.user', "User updated\nUser: renamed");

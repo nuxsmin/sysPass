@@ -1,0 +1,155 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
+# Web UI interaction guidelines
+
+Apply these rules when implementing or reviewing Web views and interactions.
+Keep the server-rendered application shell and use single-page application
+principles for work within it. Follow the [Brand identity guide](brand-identity.md)
+for visual design and [ADR-0011](../adr/0011-keep-server-side-rendering-with-an-auto-escaping-renderer.md)
+for rendering architecture. Verify the affected route and binder in source
+before applying accepted routing or rendering migration targets.
+
+In **Preferences → Security**, recovery-code regeneration uses the
+same credential verification form as **Disable authenticator** when the current
+Web session needs fresh proof. Each verification dialog describes its own
+operation and consequences. Keep the invalidation confirmation before the
+verification prompt. Clear both credential fields on submission, allow another attempt
+after rejected verification, and return focus to **Regenerate recovery codes**
+on cancellation. Show newly issued codes once in the Security panel and
+remove them on dismissal or departure. Use the same display for enrollment and
+regeneration. Explain secure storage and provide a user-initiated copy action.
+Keep the codes selectable and announce copy success or manual-copy instructions
+without announcing the codes themselves. If the result is unconfirmed, explain
+that the previous set may already be invalid and let the user retry from
+Security. Use the existing sign-in transition when the Web session expires.
+
+The mandatory enrollment completion page shares the Security recovery-code
+list. The native response containing codes is script-free and offers manual
+selection. Continue to sysPass navigates to the application after the server
+has activated the authenticator and completed pending sign-in.
+
+Use the shared Security subsection heading, credential field and wrapping action
+row for QR setup. Keep the PNG's built-in quiet zone and use native required and
+pattern validation for the six-digit text field. Inline setup currently requires
+scanning the QR code. A manual setup option would address that accessibility
+limitation and needs its own review of secret handling.
+
+## Reuse existing theme components
+
+1. **Find a shipped reference.** Prefer a shared component for the same
+   interaction in the active theme. Otherwise, look for a comparable control
+   on the same screen, then on a similar screen. If no suitable reference
+   exists, use the theme's existing components and layout conventions and
+   document the choice.
+2. **Reuse the full pattern.** Use shipped templates as the source of truth
+   for structure, styling, layout and initialization. Preserve the affected
+   control's semantics, accessibility, validation and behavior.
+3. **Verify the result in the browser.** Compare the changed control with its
+   reference at desktop and narrow widths. Check alignment, spacing, keyboard
+   focus and applicable validation states. If the region is replaced
+   asynchronously, check the control again after replacement. Record the
+   reference or chosen theme conventions and the checks performed in the
+   handoff.
+
+## Choose the scope of each update
+
+| User interaction | Expected behavior |
+| --- | --- |
+| Open the application, follow a supported direct link or refresh the browser | Render a complete Page and restore any authorized view state encoded by its URL. |
+| Move between screens in the same authenticated shell | Fetch the server-rendered Fragment and replace the main content through the existing navigation and initialization path. |
+| Select a tab within a screen | Show an already-rendered panel locally. If the panel needs fresh or deferred data, load it asynchronously inside the panel. |
+| Search, sort, filter, paginate, or submit a form within a screen | Update the affected results, form, panel or related controls asynchronously. If success advances the workflow to another screen, navigate within the shell. |
+| Enter, leave or rebuild the shell | Navigate to a complete Page when the server establishes or ends the authenticated session, sends the user to a dedicated sign-in or setup page, or must regenerate shell-wide settings such as locale or theme. Use the existing redirect or reload path after the server confirms the transition. |
+
+Use the smallest update that leaves the screen consistent. Reuse the Web request
+and view initialization paths, including their session-expiry handling. Keep
+authorization and validation on the server for Pages, Fragments and writes.
+Initialize widgets and bindings once per inserted region and release any
+listeners or requests owned by a removed region.
+
+- **Pending.** Show progress near the affected control or region. Announce loading
+  and results through the existing accessible status mechanism or an appropriate
+  live region. Prevent duplicate writes while submission is pending. Cancel or
+  disregard stale read responses after a newer request or navigation.
+- **Success.** Render confirmed server state. Preserve the active tab, unrelated
+  edits and applicable filters and scroll position during local updates. Keep
+  focus on the initiating control where possible. If it disappears, move focus
+  to the corresponding replacement or the next logical control. After
+  in-shell navigation to a different screen, identify the new screen by moving
+  focus to its heading or main content and updating its title.
+- **Failure.** Keep the user in context, clear the busy state and show actionable
+  feedback. Preserve the draft where the current security flow permits it.
+  Associate field errors with their inputs and direct focus to the error summary
+  or first invalid field. Follow the established session-expiry transition when
+  the shell is no longer authorized.
+- **History.** Give destinations users need to bookmark or revisit a supported
+  Page URL through the project's route generation. Create a history entry when
+  the user moves to a different addressable view and restore its URL-backed state
+  on direct load, reload and Back/Forward. Keep local refreshes and transient
+  controls out of browser history. Follow the [security guidance](security.md)
+  for client state and keep secrets and session material out of URLs and history
+  state.
+
+The current checkout's [`getContent`](../../public/js/app-actions.js) replaces
+`#content` and initializes the injected view. Its request history backs the
+in-app Back control. Verify browser history separately for any new or changed
+addressable view.
+
+## Implement tabs within one screen
+
+1. Use tabs for related, peer panels where the user needs one panel at a time.
+   Use ordinary navigation links for separate destinations. Give tabs short,
+   localized labels and use the shared tab rendering and binding path for the
+   view. The current starting points are [common tabs](../../app/modules/web/themes/material-blue/views/common/datatabs.inc)
+   and [grid tabs](../../app/modules/web/themes/material-blue/views/grid/datatabs-grid.inc).
+2. Select exactly one available tab on entry. Use a stable tab key when selection
+   must survive reordering, permissions or a supported direct URL. If the
+   selection is missing or unavailable, use the first available tab. If none are
+   available, show the screen's empty state. Keep tab selectors and IDs scoped
+   to their own tab set. Preserve existing Render Contract hooks such as
+   `data-tab-route` and `data-tab-index` where callers rely on them.
+3. Use `tablist`, `tab` and `tabpanel` roles. Give the tab list an accessible
+   name and assign unique IDs across the document. Point each tab's
+   `aria-controls` to its panel and the panel's `aria-labelledby` to its tab.
+   Keep `aria-selected`, visible styling and panel visibility in sync. Hide
+   inactive panels from keyboard and assistive technology. Keep the selected
+   appearance distinct from keyboard focus, including at narrow widths.
+4. Use roving `tabindex` for one keyboard stop in the tab list, with focus
+   entering on the selected tab. Use Left/Right for horizontal tabs and Up/Down
+   for vertical tabs with `aria-orientation="vertical"`. Wrap at the ends. For
+   panels with noticeable loading latency, arrows move focus and Enter/Space
+   selects. For panels shown immediately, selection may follow focus. Tab moves
+   into the active panel's content. Make the panel itself focusable when its
+   first meaningful content cannot receive focus. Follow the
+   [W3C Tabs Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/).
+5. Keep switching local to the tab set. Preserve unsaved input when merely
+   switching panels. If an interaction would discard unsaved changes, give the
+   user a chance to stay before replacing the content. Keep lazy-load progress
+   and retry in the affected panel, and keep late responses from overriding the
+   selected tab. After a successful save or delete, keep the current selection
+   and refresh the affected content. If the selection becomes unavailable,
+   select the fallback before moving focus.
+
+## Verify affected interactions
+
+Use [Testing](testing.md) for regression coverage and record the actual outcome
+of each applicable check in the handoff.
+
+The authenticated fixed-header shell gives the footer its own space below the scrolling
+content. When checking keyboard focus at narrow widths or browser zoom, confirm
+that the focused control and its outline stay clear of both the header and footer.
+
+- **Navigation and form updates.** Observe whether the action updates a region,
+  replaces the main content or navigates to a complete Page. Exercise success
+  and failure, pending and duplicate submission, and out-of-order reads where
+  applicable. Check direct load, reload and Back/Forward for addressable views.
+- **Tabs.** Exercise initial selection, pointer and keyboard switching, and focus
+  into the active panel. Verify the accessible names, selected state and hidden
+  panels. Check the narrow layout, a missing or unavailable selection, and
+  selection and form state after asynchronous success or failure where
+  applicable. For deferred panels, switch away while a request is pending.
+- **Evidence.** Use manual browser checks for focus, keyboard interaction,
+  responsive layout and usability. Use the [UI Smoke Suite](ui-smoke-suite.md)
+  for required Page-load Actions and Render Contracts, [UI Workflow Tests](ui-workflow-tests.md)
+  for JavaScript-to-backend wiring, and HTTP integration tests for server-side
+  authorization and response contracts.

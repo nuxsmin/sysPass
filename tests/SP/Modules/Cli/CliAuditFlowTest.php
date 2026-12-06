@@ -41,6 +41,7 @@ use SP\Domain\Crypt\Dtos\UpdateMasterPassRequest;
 use SP\Domain\Crypt\Ports\MasterPasswordStorageGuard;
 use SP\Domain\Crypt\Services\MasterPass;
 use SP\Domain\CustomField\Ports\CustomFieldCryptService;
+use SP\Domain\Totp\Ports\TotpEnrollmentRotation;
 use SP\Modules\Cli\Init;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -76,7 +77,7 @@ final class CliAuditFlowTest extends CliTestCase
             $this->createStub(AccountMasterPasswordService::class),
             $this->createStub(CustomFieldCryptService::class),
             $repository,
-            $this->createStub(MasterPasswordStorageGuard::class)
+            $this->createStub(MasterPasswordStorageGuard::class), $this->createStub(TotpEnrollmentRotation::class)
         );
         $service->changeMasterPassword(new UpdateMasterPassRequest('old synthetic', 'new synthetic', 'hash'));
         self::assertTrue($handler->hasRecordThatContains('update.masterPassword.start', Level::Debug));

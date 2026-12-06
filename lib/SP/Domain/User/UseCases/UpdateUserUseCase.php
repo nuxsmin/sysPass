@@ -67,13 +67,25 @@ final readonly class UpdateUserUseCase implements UseCase
         }
 
         $result = $this->transaction->run(function () use ($command): UpdateUserResult {
+            $id = (int)$command->model->getId();
+            if ($command->detailsOnly) {
+                if (!$this->authorization->canManage($id)) {
+                    throw UserAuthorizationException::denied();
+                }
+
+                $this->userService->update($command->model, true, $command->actorId);
+                return new UpdateUserResult($id);
+            }
+
             if (!$this->authorization->canUpdate($command->model)) {
                 throw UserAuthorizationException::denied();
             }
+
+            // The serializable transaction protects the current actor, target and
+            // profile reads used by the full-edit authorization decision.
             $this->userService->update($command->model);
-            $id = (int)$command->model->getId();
             $this->customFields->save(AclActionsInterface::USER, $id, $command->customFields, false);
-            $token = $command->requestPasswordChange ? $this->passwordRecovery->requestForUserId($id) : null;
+            $token = $command->model->isChangePass() ? $this->passwordRecovery->requestForUserId($id) : null;
             return new UpdateUserResult($id, $token);
         });
 

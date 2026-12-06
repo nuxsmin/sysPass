@@ -132,6 +132,11 @@ class User extends Model implements ItemWithIdAndNameModel
         return $this->isDisabled;
     }
 
+    public function canUpdateUsers(bool $detailsOnly, ?ProfileData $profile = null): bool
+    {
+        return !$this->isDisabled() && ($this->isAdminApp() === true || ($detailsOnly && $profile?->isMgmUsers()));
+    }
+
     public function isChangePass(): ?bool
     {
         return $this->isChangePass;

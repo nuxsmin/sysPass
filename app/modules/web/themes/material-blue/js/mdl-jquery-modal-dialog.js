@@ -1,3 +1,4 @@
+/* @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org */
 const mdlDialog = function () {
     let lastTrigger = null;
 
@@ -28,7 +29,8 @@ const mdlDialog = function () {
             cancelable: true,
             contentStyle: null,
             onLoaded: false,
-            hideOther: true
+            hideOther: true,
+            confirmation: false
         }, options);
 
         if (typeof document !== "undefined" && document.activeElement && document.activeElement !== document.body) {
@@ -44,21 +46,42 @@ const mdlDialog = function () {
         }
 
         const headerId = options.id + '_title';
-        $('<div id="' + options.id + '" class="dialog-container"><div class="mdl-card mdl-shadow--16dp sp-modal-card" id="' + options.id + '_content" role="dialog" aria-modal="true"></div></div>').appendTo("body");
-        const dialog = $('#' + options.id);
-        const content = dialog.find('.mdl-card');
+        const dialog = $(options.confirmation ? '<dialog class="sp-confirmation">' : '<div>')
+            .attr("id", options.id).addClass("dialog-container").appendTo("body");
+        const content = $('<div class="mdl-card mdl-shadow--16dp sp-modal-card"></div>')
+            .attr("id", options.id + "_content").appendTo(dialog);
+        const accessibleDialog = options.confirmation ? dialog : content.attr({role: "dialog", "aria-modal": "true"});
+        const close = function () {
+            if (options.confirmation) {
+                $(document).off("keydown.dialogTrap");
+                dialog[0].close();
+                dialog.remove();
+            } else {
+                hideDialog(dialog);
+            }
+        };
         if (options.contentStyle !== null) {
             content.css(options.contentStyle);
         }
 
         if (options.title !== null) {
-            $('<header id="' + headerId + '">' + options.title + '</header>').appendTo(content);
-            content.attr("aria-labelledby", headerId);
+            const header = $('<header>').attr("id", headerId).appendTo(content);
+            if (options.confirmation) {
+                header.text(options.title);
+            } else {
+                header.html(options.title);
+            }
+            accessibleDialog.attr("aria-labelledby", headerId);
         }
 
         if (options.text !== null) {
             const $body = $('<div class="sp-modal-body"></div>');
-            $body.append(options.text);
+            if (options.confirmation) {
+                $body.attr("id", options.id + "_description").text(options.text);
+                accessibleDialog.attr("aria-describedby", options.id + "_description");
+            } else {
+                $body.append(options.text);
+            }
             $body.appendTo(content);
         }
 
@@ -85,11 +108,17 @@ const mdlDialog = function () {
                     title: 'Cancel',
                     onClick: null
                 }, options.negative);
-                var negButton = $('<button type="button" class="mdl-button mdl-js-button mdl-js-ripple-effect sp-btn-secondary" id="' + options.negative.id + '">' + options.negative.title + '</button>');
+                const negButton = $('<button type="button" class="mdl-button mdl-js-button mdl-js-ripple-effect sp-btn-secondary">')
+                    .attr("id", options.negative.id);
+                if (options.confirmation) {
+                    negButton.text(options.negative.title).attr("autofocus", "");
+                } else {
+                    negButton.html(options.negative.title);
+                }
                 negButton.click(function (e) {
                     e.preventDefault();
                     if (options.negative.onClick === null || !options.negative.onClick(e)) {
-                        hideDialog(dialog);
+                        close();
                     }
                 });
                 negButton.appendTo(buttonBar);
@@ -100,10 +129,19 @@ const mdlDialog = function () {
                     title: 'OK',
                     onClick: null
                 }, options.positive);
-                var posButton = $('<button type="button" class="mdl-button mdl-button--colored mdl-js-button mdl-js-ripple-effect sp-btn-primary" id="' + options.positive.id + '">' + options.positive.title + '</button>');
+                const posButton = $('<button type="button" class="mdl-button mdl-button--colored mdl-js-button mdl-js-ripple-effect sp-btn-primary">')
+                    .attr("id", options.positive.id);
+                if (options.confirmation) {
+                    posButton.text(options.positive.title);
+                } else {
+                    posButton.html(options.positive.title);
+                }
                 posButton.click(function (e) {
                     e.preventDefault();
-                    if (options.positive.onClick === null || !options.positive.onClick(e)) {
+                    if (options.confirmation) {
+                        close();
+                        options.positive.onClick?.(e);
+                    } else if (options.positive.onClick === null || !options.positive.onClick(e)) {
                         hideDialog(dialog);
                     }
                 });
@@ -112,7 +150,12 @@ const mdlDialog = function () {
             buttonBar.appendTo(content);
         }
 
-        if (options.cancelable) {
+        if (options.confirmation) {
+            dialog.on("cancel", function (e) {
+                e.preventDefault();
+                close();
+            });
+        } else if (options.cancelable) {
             dialog.click(function () {
                 hideDialog(dialog);
             });
@@ -149,6 +192,11 @@ const mdlDialog = function () {
                 first.focus();
             }
         });
+
+        if (options.confirmation) {
+            dialog[0].showModal();
+            return;
+        }
 
         setTimeout(function () {
             if (options.onLoaded) {

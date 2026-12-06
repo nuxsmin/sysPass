@@ -55,6 +55,23 @@ use SP\Tests\UnitaryTestCase;
 class DatabaseTest extends UnitaryTestCase
 {
     #[Test]
+    public function readSnapshotRollsBackWhenDumpStreamingFails(): void
+    {
+        $pdo = $this->createMock(PDO::class);
+        $this->dbStorageHandler->method('getConnection')->willReturn($pdo);
+        $pdo->method('inTransaction')->willReturn(false, true);
+        $pdo->expects(self::once())->method('exec')->willReturn(0);
+        $pdo->expects(self::once())->method('beginTransaction')->willReturn(true);
+        $pdo->expects(self::never())->method('commit');
+        $pdo->expects(self::once())->method('rollBack')->willReturn(true);
+
+        $this->expectExceptionMessage('synthetic stream failure');
+        $this->database->withReadSnapshot(static function (): void {
+            throw new RuntimeException('synthetic stream failure');
+        });
+    }
+
+    #[Test]
     public function unsuccessfulOuterRollbackKeepsTransactionPoisoned(): void
     {
         $pdo = $this->createMock(PDO::class);

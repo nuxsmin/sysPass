@@ -1,3 +1,5 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 export const ADMIN_NAVIGATION_CASES = [
   {
     name: 'accessManager',
@@ -43,13 +45,6 @@ export const ADMIN_NAVIGATION_CASES = [
       '#data-table-tblEventLog',
       '#data-table-tblTracks',
     ],
-  },
-  {
-    name: 'plugin',
-    trigger: '#btn-1101',
-    route: 'plugin/index',
-    content: ['class="datagrid-header-title"', 'id="data-table-tblPlugins"'],
-    selectors: ['.datagrid-header-title', '#data-table-tblPlugins'],
   },
   {
     name: 'configManager',

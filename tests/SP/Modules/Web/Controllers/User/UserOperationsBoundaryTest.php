@@ -30,6 +30,7 @@ use Klein\Response;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use SP\Core\Acl\Acl;
@@ -50,6 +51,7 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Domain\User\Models\User;
 use SP\Domain\User\Models\UserPreferences;
 use SP\Domain\User\Models\UserProfile;
+use SP\Domain\User\Ports\UserGroupService;
 use SP\Domain\User\Ports\UserProfileService;
 use SP\Domain\User\Ports\UserService;
 use SP\Infrastructure\File\FileSystem;
@@ -165,6 +167,7 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
 
         $userService = $this->createMock(UserService::class);
         $userService->expects(self::never())->method('delete');
+        $userService->expects(self::never())->method('update');
         $userService->expects(self::once())
             ->method('updatePass')
             ->with(25, 'NewSecret123!');
@@ -180,7 +183,8 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
                 ['post', 'userProfile/delete/2'],
             ] as [$method, $route]
         ) {
-            $res = $this->dispatchWeb($method, $route, [], [
+            $post = $route === 'user/saveEdit/25' ? ['name' => 'Updated'] : [];
+            $res = $this->dispatchWeb($method, $route, $post, [
                 UserService::class => $userService,
             ]);
             $json = json_decode($res['body'], true, 512, JSON_THROW_ON_ERROR);
@@ -859,7 +863,34 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
     }
 
     #[Test]
-    public function userManagerCanEditOrdinaryUserWithoutChangingExistingAuthority(): void
+    #[TestWith([true, false])]
+    #[TestWith([false, true])]
+    public function userEditFormReflectsTheStoredRole(bool $sessionAdmin, bool $currentAdmin): void
+    {
+        $this->sessionUser = $this->makeUserDto(1, $sessionAdmin);
+        $users = $this->createStub(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User => match ($id) {
+            1 => new User(['id' => 1, 'isAdminApp' => $currentAdmin, 'userProfileId' => 3]),
+            30 => new User(['id' => 30, 'name' => 'Example', 'login' => 'example', 'email' => 'example@example.test']),
+        });
+
+        $profiles = $this->createStub(UserProfileService::class);
+        $profiles->method('getById')->willReturn((new UserProfile())->dehydrate((new ProfileData())->setMgmUsers(true)));
+        $response = $this->dispatchWeb('get', 'user/edit/30', [], [
+            UserService::class => $users,
+            UserGroupService::class => $this->createStub(UserGroupService::class),
+            UserProfileService::class => $profiles,
+            CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class),
+        ]);
+        $body = json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('OK', $body['status']);
+        self::assertStringContainsString('name="name"', $body['data']['html']);
+        self::assertStringContainsString('name="email"', $body['data']['html']);
+        self::assertSame($currentAdmin, str_contains($body['data']['html'], 'name="adminapp_enabled"'));
+    }
+
+    #[Test]
+    public function userManagerCanSubmitFullEditWithoutChangingExistingAuthority(): void
     {
         $this->sessionUser = $this->makeUserDto(30, false);
         $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
@@ -867,17 +898,52 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $users->method('getById')->willReturnCallback(static fn(int $id): User => new User([
             'id' => $id, 'userProfileId' => $id === 30 ? 1 : 2, 'userGroupId' => $id === 30 ? 1 : 2,
         ]));
-        $users->expects(self::once())->method('update');
+        $users->expects(self::once())->method('update')->with(self::callback(
+            static fn(User $user): bool => $user->getId() === 31
+                && $user->getName() === 'Ordinary'
+                && $user->getNotes() === 'Updated notes'
+        ), false, null);
         $profiles = $this->createStub(UserProfileService::class);
         $profiles->method('getById')->willReturnCallback(fn(int $id): UserProfile => (new UserProfile())->dehydrate(
             $id === 1 ? $this->sessionProfile : (new ProfileData())->setConfigGeneral(true)
         ));
         $response = $this->dispatchWeb('post', 'user/saveEdit/31', [
-            'name' => 'Ordinary', 'login' => 'ordinary', 'email' => 'ordinary@example.test',
-            'usergroup_id' => '2', 'userprofile_id' => '2',
+            'name' => 'Ordinary', 'notes' => 'Updated notes', 'login' => 'ordinary',
+            'email' => 'ordinary@example.test', 'usergroup_id' => '2', 'userprofile_id' => '2',
         ], [UserService::class => $users, UserProfileService::class => $profiles,
             CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)]);
         self::assertSame('OK', json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
+    }
+
+    #[Test]
+    #[TestWith([false, true, 'ERROR'])]
+    #[TestWith([true, false, 'ERROR'])]
+    #[TestWith([true, true, 'OK'])]
+    public function delegatedReassignmentRequiresBothManagementPermissions(
+        bool $canManageGroups,
+        bool $canManageProfiles,
+        string $expectedStatus
+    ): void {
+        $this->sessionUser = $this->makeUserDto(30, false);
+        $this->sessionProfile = (new ProfileData())->setMgmUsers(true)
+            ->setMgmGroups($canManageGroups)->setMgmProfiles($canManageProfiles)->setAccView(true);
+
+        $users = $this->createMock(UserService::class);
+        $users->method('getById')->willReturnCallback(static fn(int $id): User =>
+            new User(['id' => $id, 'userProfileId' => 1, 'userGroupId' => 1]));
+        $users->expects($expectedStatus === 'OK' ? self::once() : self::never())
+            ->method('update')->with(self::callback(static fn(User $user): bool =>
+                $user->getUserGroupId() === 2 && $user->getUserProfileId() === 2));
+        $profiles = $this->createStub(UserProfileService::class);
+        $profiles->method('getById')->willReturnCallback(fn(int $id): UserProfile =>
+            (new UserProfile())->dehydrate($id === 1 ? $this->sessionProfile : (new ProfileData())->setAccView(true)));
+
+        $response = $this->dispatchWeb('post', 'user/saveEdit/31', [
+            'name' => 'Ordinary', 'login' => 'ordinary', 'email' => 'ordinary@example.test',
+            'usergroup_id' => '2', 'userprofile_id' => '2',
+        ], [UserService::class => $users, UserProfileService::class => $profiles]);
+
+        self::assertSame($expectedStatus, json_decode($response['body'], true, flags: JSON_THROW_ON_ERROR)['status']);
     }
 
     #[Test]
@@ -887,12 +953,11 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $this->sessionProfile = (new ProfileData())->setMgmUsers(true);
         $service = $this->createMock(UserService::class);
         $service->method('getById')->willReturn(new User(['id' => 31, 'userProfileId' => 1, 'userGroupId' => 1, 'isAdminApp' => false, 'isAdminAcc' => false]));
-        $service->expects(self::once())->method('update');
+        $service->expects(self::once())->method('update')->with(self::isInstanceOf(User::class), true, 30);
         $service->expects(self::once())->method('updatePass');
         $dependencies = [UserService::class => $service, CustomFieldDataService::class => $this->createStub(CustomFieldDataService::class)];
         $edit = $this->dispatchWeb('post', 'user/saveEdit/31', [
-            'name' => 'Ordinary', 'login' => 'ordinary', 'email' => 'ordinary@example.test',
-            'usergroup_id' => '1', 'userprofile_id' => '1',
+            'name' => 'Ordinary',
         ], $dependencies);
         self::assertSame('OK', json_decode($edit['body'], true, 512, JSON_THROW_ON_ERROR)['status']);
         $password = $this->dispatchWeb('post', 'user/saveEditPass/31', [
@@ -948,7 +1013,6 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         $userService = $this->createStub(UserService::class);
         $userService->method('getById')->willReturn(new User(['id' => 1, 'isAdminApp' => true]));
 
-        // 1. UserForm::isDemo() calls undefined UserDto::getIsAdminApp() when isDemoEnabled=true & id=2 -> HTTP 500
         $this->configOverrides['isDemoEnabled'] = true;
         $demoEditRes = $this->dispatchWeb('post', 'user/saveEdit/2', [
             'name' => 'Demo User',
@@ -959,11 +1023,10 @@ final class UserOperationsBoundaryTest extends IntegrationTestCase
         ], [
             UserService::class => $userService,
         ]);
-        self::assertSame(500, $demoEditRes['code']);
-        self::assertSame(
-            '{"status":"ERROR","description":"Internal error","data":null}',
-            $demoEditRes['body']
-        );
+        self::assertSame(200, $demoEditRes['code']);
+        $demo = json_decode($demoEditRes['body'], true, flags: JSON_THROW_ON_ERROR);
+        self::assertSame('ERROR', $demo['status']);
+        self::assertSame('Ey, this is a DEMO!!', $demo['description']);
 
         $this->configOverrides['isDemoEnabled'] = false;
         $throwingService = $this->createStub(UserService::class);

@@ -30,8 +30,16 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use SP\Core\Context\Session;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\Database\Dtos\QueryResult;
+use SP\Domain\Totp\Dtos\TotpPolicyState;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
+use SP\Domain\User\Dtos\UserDto;
 use SP\Domain\User\Models\User;
+use SP\Infrastructure\Database\QueryData;
 use SP\Tests\BodyChecker;
 use SP\Tests\Generators\UserDataGenerator;
 use SP\Tests\IntegrationTestCase;
@@ -70,9 +78,7 @@ final class UserTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerForm')]
     public function edit(): void
     {
-        $this->addUserResolver();
-
-        $this->runRoute('get', 'user/edit/100');
+        $this->runUserEditRoute('get', 'user/edit/100');
     }
 
     #[Test]
@@ -95,7 +101,7 @@ final class UserTest extends IntegrationTestCase
     #[BodyChecker('outputCheckerSaveEdit')]
     public function saveEdit(): void
     {
-        $this->runRoute('post', 'user/saveEdit/100', [], $this->buildUserPayload());
+        $this->runUserEditRoute('post', 'user/saveEdit/100', $this->buildUserPayload());
     }
 
     #[Test]
@@ -134,12 +140,110 @@ final class UserTest extends IntegrationTestCase
     }
 
     #[Test]
+    #[BodyChecker('outputCheckerSearchWithTwoFactorStatus')]
+    public function searchWithTwoFactorStatus(): void
+    {
+        $session = self::createStub(Session::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
+        $session->method('getUserData')->willReturn($this->getUserDataDto()->mutate(['id' => 100, 'isAdminApp' => true]));
+        $session->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $totp = self::createStub(TotpRecoveryService::class);
+        $totp->method('resetMarker')->willReturnCallback(static fn(int $id) => match ($id) {
+            4 => 'synthetic reset marker',
+            5 => throw SPException::error('Synthetic status lookup failure'),
+            default => null,
+        });
+        $totp->method('hasEnrollment')->willReturnCallback(static fn(int $id) => in_array($id, [1, 2], true));
+        $totp->method('hasActiveEnrollment')->willReturnCallback(static fn(int $id) => $id === 1);
+
+        $users = [];
+        for ($id = 1; $id <= 5; $id++) {
+            $users[] = $this->buildUser()->mutate(['id' => $id, 'isAdminApp' => $id === 1]);
+        }
+        $this->addDatabaseMapperResolver(User::class, QueryResult::withTotalNumRows($users, 5));
+
+        $request = self::buildRequest('get', 'index.php', ['r' => 'user/search'], server: ['HTTPS' => 'on']);
+        self::runApp($this->buildContainer($request, [
+            Context::class => $session,
+            TotpRecoveryService::class => $totp,
+            'webTotpRecoveryEnabled' => true,
+        ]));
+    }
+
+    #[Test]
+    #[BodyChecker('outputCheckerSearchWithMandatoryPolicy')]
+    public function searchWithTwoFactorStatusUnderMandatoryPolicy(): void
+    {
+        $session = self::createStub(Session::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
+        $session->method('getUserData')->willReturn($this->getUserDataDto()->mutate(['id' => 100, 'isAdminApp' => true]));
+        $session->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $totp = self::createStub(TotpRecoveryService::class);
+        $totp->method('resetMarker')->willReturn(null);
+        $totp->method('hasEnrollment')->willReturnCallback(static fn(int $id) => in_array($id, [1, 2], true));
+        $totp->method('hasActiveEnrollment')->willReturnCallback(static fn(int $id) => $id === 1);
+
+        $policy = self::createStub(TotpPolicyRepository::class);
+        $policy->method('isMandatory')->willReturn(true);
+        $policy->method('policySessionGeneration')->willReturn(null);
+        $policy->method('current')->willReturn(new TotpPolicyState(true, null));
+
+        $users = [];
+        for ($id = 1; $id <= 3; $id++) {
+            $users[] = $this->buildUser()->mutate(['id' => $id]);
+        }
+        $this->addDatabaseMapperResolver(User::class, QueryResult::withTotalNumRows($users, 3));
+
+        $request = self::buildRequest('get', 'index.php', ['r' => 'user/search'], server: ['HTTPS' => 'on']);
+        self::runApp($this->buildContainer($request, [
+            Context::class => $session,
+            TotpRecoveryService::class => $totp,
+            TotpPolicyRepository::class => $policy,
+            'webTotpRecoveryEnabled' => true,
+        ]));
+    }
+
+    #[Test]
     #[BodyChecker('outputCheckerForm')]
     public function view(): void
     {
         $this->addUserResolver();
 
         $this->runRoute('get', 'user/view/100');
+    }
+
+    private function runUserEditRoute(string $method, string $route, array $params = []): void
+    {
+        $administrator = $this->buildUser()->mutate(['id' => 7, 'isAdminApp' => true]);
+        $target = $this->buildUser()->mutate(['id' => 100, 'isAdminApp' => false]);
+        $this->databaseQueryResolver = function (QueryData $query) use ($administrator, $target): QueryResult {
+            if ($query->getMapClassName() !== User::class) {
+                return $this->resolveDatabaseQuery($query);
+            }
+
+            return new QueryResult(match ($query->getQuery()->getBindValues()) {
+                ['id' => 7] => [$administrator],
+                ['id' => 100] => [$target],
+                ['actorId' => 7, 'targetId' => 100] => [$administrator, $target],
+                default => [],
+            });
+        };
+
+        $session = self::createStub(Session::class);
+        $session->method('isLoggedIn')->willReturn(true);
+        $session->method('getAuthCompleted')->willReturn(true);
+        $session->method('wasEstablishedWithTotpRecovery')->willReturn(true);
+        $session->method('getUserData')->willReturn(UserDto::fromModel($administrator));
+        $session->method('getUserProfile')->willReturn($this->getUserProfile());
+
+        $request = self::buildRequest($method, 'index.php', ['r' => $route], $params);
+        self::runApp($this->buildContainer($request, [Context::class => $session]));
     }
 
     private function addUserResolver(): void
@@ -246,6 +350,36 @@ final class UserTest extends IntegrationTestCase
         $json = $this->decodeSuccessfulResponse($output);
 
         self::assertStringContainsString('tblUsers', $json['data']['html']);
+        self::assertStringNotContainsString('data-totp-status', $json['data']['html']);
+        self::assertStringNotContainsString('>2FA</th>', $json['data']['html']);
+    }
+
+    private function outputCheckerSearchWithTwoFactorStatus(string $output): void
+    {
+        $json = $this->decodeSuccessfulResponse($output);
+        $table = (new Crawler($json['data']['html']))->filterXPath('//table');
+        self::assertSame(['Properties', '2FA'], array_slice($table->filterXPath('.//thead//th')->each(
+            static fn(Crawler $header): string => $header->text()
+        ), -3, 2));
+        self::assertSame(
+            ['Enabled', 'Disabled', 'Disabled', 'Setup pending', 'Unavailable'],
+            $table->filterXPath('.//td[contains(@class, "cell-status")]//*[@data-totp-status]')
+                  ->each(static fn(Crawler $status): string => $status->text())
+        );
+        self::assertCount(0, $table->filterXPath('.//td[contains(@class, "cell-nodata")]//*[@data-totp-status]'));
+        self::assertCount(3, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-trigger]'));
+        self::assertCount(1, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-action="require-user"]'));
+    }
+
+    private function outputCheckerSearchWithMandatoryPolicy(string $output): void
+    {
+        $json = $this->decodeSuccessfulResponse($output);
+        $table = (new Crawler($json['data']['html']))->filterXPath('//table');
+        self::assertCount(2, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-trigger]'));
+        self::assertCount(0, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-action="disable-user"]'));
+        self::assertCount(0, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-action="require-user"]'));
+        self::assertCount(1, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-action="revoke-codes"]'));
+        self::assertCount(2, $table->filterXPath('.//td[@class="cell-actions"]//*[@data-totp-action="reset-user"]'));
     }
 
     private function assertSuccessDescription(string $output, string $description): void

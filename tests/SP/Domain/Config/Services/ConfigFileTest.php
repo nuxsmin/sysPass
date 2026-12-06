@@ -29,6 +29,7 @@ namespace SP\Tests\Domain\Config\Services;
 use Defuse\Crypto\Exception\EnvironmentIsBrokenException;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
 use SP\Domain\Core\Context\ContextException;
@@ -197,7 +198,9 @@ class ConfigFileTest extends UnitaryTestCase
      * @throws Exception
      */
     #[Test]
-    public function testInitializeWithUnreadableCacheFallsBackToFile()
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testInitializeWithUnreadableCacheFallsBackToFile(bool $cacheDeleteFails): void
     {
         $this->fileCacheService
             ->expects(self::once())
@@ -223,16 +226,35 @@ class ConfigFileTest extends UnitaryTestCase
             ->with(ConfigData::class)
             ->willThrowException(InvalidClassException::error('test'));
 
-        $this->fileCacheService
+        $delete = $this->fileCacheService
             ->expects(self::once())
             ->method('delete');
 
-        $this->ensureConfigFileIsUsed();
+        if ($cacheDeleteFails) {
+            $delete->willThrowException(FileException::error('Unable to delete unreadable cache'));
+        }
 
-        new ConfigFile(
+        $storedFilter = '(&amp;(objectClass=person)(uid=alice))';
+        $this->fileStorageService
+            ->expects(self::once())
+            ->method('load')
+            ->with('config')
+            ->willReturn([ConfigDataInterface::LDAP_FILTER_USER_OBJECT => $storedFilter]);
+
+        $this->fileCacheService
+            ->expects(self::once())
+            ->method('save')
+            ->with(new ConfigData([ConfigDataInterface::LDAP_FILTER_USER_OBJECT => $storedFilter]));
+
+        $configFile = new ConfigFile(
             $this->fileStorageService,
             $this->fileCacheService,
             $this->context
+        );
+
+        self::assertSame(
+            '(&(objectClass=person)(uid=alice))',
+            $configFile->getConfigData()->getLdapFilterUserObject()
         );
     }
 

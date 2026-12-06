@@ -1,3 +1,5 @@
+<!-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org -->
+
 # 0003 - Use case and Command/Result convention
 
 Status: Accepted (2026-10-31)
@@ -41,6 +43,8 @@ The migration introduced use cases as the application entry point and moved requ
 - Message descriptions and detail keys are untranslated message keys, per ADR-0002. The receiver translates them when it writes the event log, mail or notification. A use case never calls `__()` or `__u()`.
 - Passing `null` as the message reproduces a message-less legacy event. Receiver extras such as `userId`, `userProfileId`, `userGroupId` and `notify` stay on the `EventMessage`.
 - No event is emitted when the operation fails.
+
+See [ADR-0014](0014-commit-totp-disable-with-its-audit.md) and [ADR-0015](0015-commit-totp-enrollment-and-policy-with-audit.md) for the TOTP transactional audit exceptions.
 
 ### Failures at the boundary
 

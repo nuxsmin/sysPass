@@ -1,3 +1,5 @@
+-- Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT = @@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS = @@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION = @@COLLATION_CONNECTION */;
@@ -584,6 +586,12 @@ CREATE TABLE `Track`
 -- Table structure for table `User`
 --
 
+DROP TABLE IF EXISTS `TotpRecoveryVerifier`;
+DROP TABLE IF EXISTS `TotpRecoverySet`;
+DROP TABLE IF EXISTS `TotpEnrollment`;
+DROP TABLE IF EXISTS `TotpWebSessionGeneration`;
+DROP TABLE IF EXISTS `TotpWebState`;
+DROP TABLE IF EXISTS `TotpPolicy`;
 DROP TABLE IF EXISTS `User`;
 /*!40101 SET @saved_cs_client = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
@@ -624,6 +632,62 @@ CREATE TABLE `User`
   DEFAULT CHARSET = utf8mb3
   COLLATE = utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+
+CREATE TABLE `TotpWebState`
+(
+    `userId`        SMALLINT UNSIGNED NOT NULL,
+    `resetMarker`   VARBINARY(16)     NULL,
+    `attemptWindow` BIGINT UNSIGNED   NOT NULL DEFAULT 0,
+    `attempts`      TINYINT UNSIGNED  NOT NULL DEFAULT 0,
+    `lastTotpStep`  BIGINT UNSIGNED   NULL,
+    PRIMARY KEY (`userId`),
+    CONSTRAINT `fk_TotpWebState_userId` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE `TotpWebSessionGeneration`
+(
+    `userId` SMALLINT UNSIGNED NOT NULL,
+    `generation` VARBINARY(32) NOT NULL,
+    PRIMARY KEY (`userId`),
+    CONSTRAINT `fk_TotpWebSessionGeneration_userId` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE `TotpEnrollment`
+(
+    `userId`       smallint(5) unsigned NOT NULL,
+    `payload`      varbinary(512)       NOT NULL,
+    `protectedKey` varbinary(512)       NOT NULL,
+    PRIMARY KEY (`userId`),
+    CONSTRAINT `fk_TotpEnrollment_userId` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE `TotpRecoverySet`
+(
+    `userId`               smallint(5) unsigned NOT NULL,
+    `enrollmentGeneration` varbinary(23)       NOT NULL,
+    `setGeneration`        varbinary(23)       NOT NULL,
+    PRIMARY KEY (`userId`),
+    CONSTRAINT `fk_TotpRecoverySet_userId` FOREIGN KEY (`userId`) REFERENCES `TotpEnrollment` (`userId`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE `TotpRecoveryVerifier`
+(
+    `userId`   smallint(5) unsigned NOT NULL,
+    `slot`     tinyint unsigned     NOT NULL,
+    `verifier` varbinary(255)       NOT NULL,
+    PRIMARY KEY (`userId`, `slot`),
+    CONSTRAINT `fk_TotpRecoveryVerifier_userId` FOREIGN KEY (`userId`) REFERENCES `TotpRecoverySet` (`userId`) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE `TotpPolicy`
+(
+    `id`                tinyint unsigned    NOT NULL,
+    `mandatory`         tinyint(1) unsigned NOT NULL DEFAULT 0,
+    `sessionGeneration` varbinary(32)       NOT NULL DEFAULT '',
+    PRIMARY KEY (`id`)
+) ENGINE = InnoDB;
+
+INSERT INTO `TotpPolicy` (`id`, `mandatory`, `sessionGeneration`) VALUES (1, 0, '');
 
 --
 -- Table structure for table `UserGroup`

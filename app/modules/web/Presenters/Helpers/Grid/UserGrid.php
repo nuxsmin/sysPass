@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -24,8 +24,18 @@
 
 namespace SP\Modules\Web\Presenters\Helpers\Grid;
 
+use SP\Core\Context\Session;
+use SP\Domain\Config\Ports\ConfigFileService;
 use SP\Domain\Core\Acl\AclActionsInterface;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Context\Context;
+use SP\Domain\Core\Events\EventDispatcherInterface;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\Core\UI\ThemeInterface;
+use SP\Domain\Http\Ports\RequestService;
+use SP\Domain\Totp\Ports\TotpPolicyRepository;
+use SP\Domain\Totp\Ports\TotpRecoveryService;
+use SP\Modules\Web\Controllers\Login\TotpManagementOptions;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridAction;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionSearch;
 use SP\Modules\Web\Html\DataGrid\Action\DataGridActionType;
@@ -33,6 +43,7 @@ use SP\Modules\Web\Html\DataGrid\DataGridData;
 use SP\Modules\Web\Html\DataGrid\DataGridInterface;
 use SP\Modules\Web\Html\DataGrid\DataGridTab;
 use SP\Modules\Web\Html\DataGrid\Layout\DataGridHeader;
+use SP\Modules\Web\Mvc\View\TemplateInterface;
 use SP\Domain\Database\Dtos\QueryResult;
 
 use function SP\__;
@@ -46,6 +57,21 @@ use function SP\getElapsedTime;
 final class UserGrid extends GridBase
 {
     private ?QueryResult $queryResult = null;
+
+    public function __construct(
+        ConfigFileService $config,
+        Context $context,
+        EventDispatcherInterface $eventDispatcher,
+        TemplateInterface $template,
+        RequestService $request,
+        AclInterface $acl,
+        ThemeInterface $theme,
+        private readonly TotpManagementOptions $management,
+        private readonly TotpRecoveryService $totp,
+        private readonly TotpPolicyRepository $totpPolicy,
+    ) {
+        parent::__construct($config, $context, $eventDispatcher, $template, $request, $acl, $theme);
+    }
 
     /**
      * @param QueryResult $queryResult
@@ -93,8 +119,17 @@ final class UserGrid extends GridBase
         $gridTab->setId('tblUsers');
         $gridTab->setDataRowTemplate('datagrid-rows', 'grid');
         $gridTab->setDataPagerTemplate('datagrid-nav-full', 'grid');
-        $gridTab->setHeader($this->getHeader());
-        $gridTab->setData($this->getData());
+        $header = $this->getHeader();
+        $session = $this->context;
+        $csrf = $session instanceof Session ? $this->management->administratorCsrf($session) : null;
+        if ($csrf !== null) {
+            $gridTab->setBeforeTableTemplate('user-totp-progress', 'grid');
+            $header->addHeader(__('2FA'));
+            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_STATUS, 'user-totp-status', 'grid');
+            $gridTab->setRowAdditionTemplate(DataGridInterface::ROW_SLOT_ACTIONS, 'user-totp-actions', 'grid');
+        }
+        $gridTab->setHeader($header);
+        $gridTab->setData($this->getData($csrf));
         $gridTab->setTitle(__('Users'));
 
         return $gridTab;
@@ -119,10 +154,40 @@ final class UserGrid extends GridBase
     /**
      * @throws SPException
      */
-    protected function getData(): DataGridData
+    protected function getData(?string $csrf = null): DataGridData
     {
-        // Grid Data
+        $session = $this->context;
         $gridData = new DataGridData();
+        if ($session instanceof Session && $csrf !== null) {
+            $actorId = $session->getUserData()->id;
+            $disableCsrf = $session->initializeTotpDisableCsrf();
+            $mandatory = $this->totpPolicy->isMandatory();
+            foreach ($this->queryResult->getDataAsArray() as $user) {
+                $status = $this->totpStatus($user->id);
+                $gridData->setRowAddition($user->id, DataGridInterface::ROW_SLOT_STATUS, [
+                    'status' => $status,
+                    'label' => match ($status) {
+                        'active' => __('Enabled'),
+                        'inactive', 'unenrolled' => __('Disabled'),
+                        'pending' => __('Setup pending'),
+                        default => __('Unavailable'),
+                    },
+                ]);
+
+                $disabled = method_exists($user, 'isDisabled') ? (bool)$user->isDisabled() : (bool)$user->isDisabled;
+                if ((int)$user->id !== $actorId) {
+                    $actions = $this->getTotpActions($user->login, $status, $csrf, $disableCsrf, $disabled, $mandatory);
+                    if ($actions !== null) {
+                        $gridData->setRowAddition(
+                            $user->id,
+                            DataGridInterface::ROW_SLOT_ACTIONS,
+                            $actions
+                        );
+                    }
+                }
+            }
+        }
+
         $gridData->setDataRowSourceId('id');
         $gridData->addDataRowSource('name');
         $gridData->addDataRowSource('login');
@@ -147,6 +212,87 @@ final class UserGrid extends GridBase
         $gridData->setData($this->queryResult);
 
         return $gridData;
+    }
+
+    /** @return array<string, mixed>|null */
+    private function getTotpActions(
+        string $login,
+        string $status,
+        string $csrf,
+        string $disableCsrf,
+        bool $disabled,
+        bool $mandatory,
+    ): ?array {
+        $actions = [];
+        if ($status === 'active') {
+            if (!$disabled && !$mandatory) {
+                $actions[] = [
+                    'name' => 'disable-user',
+                    'label' => __('Disable authenticator'),
+                    'confirmLabel' => __('Disable authenticator'),
+                    'confirm' => sprintf(__('The authenticator and recovery codes for %s will stop working. Their web sessions will end, and they can sign in without an authenticator. Confirm only after verifying the user’s identity.'), $login),
+                    'success' => sprintf(__('Authenticator disabled for %s.'), $login),
+                ];
+            }
+            $actions[] = [
+                'name' => 'revoke-codes',
+                'label' => __('Revoke recovery codes'),
+                'confirmLabel' => __('Revoke codes'),
+                'confirm' => sprintf(__('Existing recovery codes for %s will stop working. Their authenticator will remain active. They can generate replacement codes in Security after signing in with their authenticator.'), $login),
+                'success' => sprintf(__('Recovery codes revoked for %s.'), $login),
+            ];
+        }
+        if ($status === 'active' || $status === 'inactive') {
+            $actions[] = [
+                'name' => 'reset-user',
+                'label' => __('Reset authenticator'),
+                'confirmLabel' => __('Reset authenticator'),
+                'confirm' => sprintf(__('The authenticator and recovery codes for %s will stop working. Their existing web sessions will end, and they must set up an authenticator at their next sign-in.'), $login),
+                'success' => sprintf(__('Authenticator reset for %s.'), $login),
+            ];
+        } elseif ($status === 'unenrolled' && !$disabled && !$mandatory) {
+            $actions[] = [
+                'name' => 'require-user',
+                'label' => __('Require authenticator'),
+                'confirmLabel' => __('Require authenticator'),
+                'confirm' => sprintf(__('Existing web sessions for %s will end, and they must set up an authenticator at their next sign-in.'), $login),
+                'success' => sprintf(__('Authenticator setup required for %s.'), $login),
+            ];
+        }
+
+        if ($actions === []) {
+            return null;
+        }
+
+        return [
+            'icon' => 'more_horiz',
+            'title' => __('Security actions'),
+            'label' => sprintf(__('Security actions for %s'), $login),
+            'pending' => __('Updating authenticator recovery…'),
+            'setupPending' => __('Setup pending'),
+            'cancel' => __('Cancel'),
+            'failure' => __('The update could not be confirmed. Refresh the Users results and try again.'),
+            'csrf' => $csrf,
+            'disableCsrf' => $disableCsrf,
+            'login' => $login,
+            'actions' => $actions,
+        ];
+    }
+
+    private function totpStatus(int $userId): string
+    {
+        try {
+            if ($this->totp->resetMarker($userId) !== null) {
+                return 'pending';
+            }
+            if (!$this->totp->hasEnrollment($userId)) {
+                return 'unenrolled';
+            }
+
+            return $this->totp->hasActiveEnrollment($userId) ? 'active' : 'inactive';
+        } catch (SPException) {
+            return 'unavailable';
+        }
     }
 
     /**

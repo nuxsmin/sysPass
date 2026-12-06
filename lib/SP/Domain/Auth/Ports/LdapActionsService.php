@@ -49,11 +49,19 @@ interface LdapActionsService
 
     /**
      * @param string $filter
+     * @param string|null $dn Restrict the search to this entry when provided.
      *
      * @return AttributeCollection
      * @throws LdapException
      */
-    public function getAttributes(string $filter): AttributeCollection;
+    public function getAttributes(string $filter, ?string $dn = null): AttributeCollection;
+
+    /**
+     * Read the DN and immutable identity attributes.
+     *
+     * @throws LdapException
+     */
+    public function getAttributesByDn(string $dn): AttributeCollection;
 
     /**
      * Get LDAP search results

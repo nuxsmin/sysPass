@@ -28,12 +28,11 @@ namespace SP\Modules\Web\Controllers\User;
 use SP\Domain\Common\Attributes\Action;
 use SP\Domain\Common\Dtos\ActionResponse;
 use SP\Domain\Common\Enums\ResponseType;
-use SP\Domain\Core\Acl\AclActionsInterface;
 use SP\Domain\Core\Events\Event;
 use SP\Domain\Core\Exceptions\SPException;
+use SP\Domain\User\Exceptions\UserUpdateException;
 
 use function SP\__;
-use function SP\__u;
 
 /**
  * Class EditController
@@ -43,13 +42,22 @@ final class EditController extends UserViewBase
     #[Action(ResponseType::JSON)]
     public function editAction(int $id): ActionResponse
     {
-        if (!$this->acl->checkUserAccess(AclActionsInterface::USER_EDIT)) {
-            return ActionResponse::error(__u('You don\'t have permission to do this operation'));
-        }
-
         try {
+            $actorId = $this->session->getUserData()->id;
+            if ($actorId === null) {
+                throw UserUpdateException::editDenied();
+            }
+            $actor = $this->getUser($actorId);
+            $canEditSecurity = $actor->canUpdateUsers(detailsOnly: false);
+            if (!$canEditSecurity && ($actor->isDisabled()
+                || !$actor->canUpdateUsers(detailsOnly: true, profile: $this->getUserProfile($actor->getUserProfileId())))
+            ) {
+                throw UserUpdateException::editDenied();
+            }
+
             $this->view->assign('header', __('Edit User'));
             $this->view->assign('isView', false);
+            $this->view->assign('canEditUserRoles', $canEditSecurity);
             $this->view->assign('route', 'user/saveEdit/'.$id);
 
             $this->setViewData($id);

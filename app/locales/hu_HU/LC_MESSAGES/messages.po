@@ -7966,3 +7966,19 @@ msgstr "A frissítés előtt a rendszergazdának ellenőriznie kell a teljes biz
 #: app/modules/web/themes/material-blue/views/_partials/error.inc
 msgid "You don't have permission to access this page. Contact your administrator if you believe you should have access."
 msgstr "Nincs jogosultsága az oldal eléréséhez. Forduljon a rendszergazdához, ha úgy gondolja, hogy hozzáféréssel kellene rendelkeznie."
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification method"
+msgstr "Ellenőrzési módszer"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Verification code"
+msgstr "Ellenőrző kód"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Authenticator code"
+msgstr "Hitelesítő kód"
+
+#: app/modules/web/Presenters/TotpRecoveryPage.php
+msgid "Recovery code"
+msgstr "Helyreállítási kód"

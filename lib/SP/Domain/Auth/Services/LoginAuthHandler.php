@@ -42,6 +42,7 @@ use SP\Domain\Common\Services\Service;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Core\Exceptions\ConstraintException;
 use SP\Domain\Core\Exceptions\InvalidArgumentException;
+use SP\Domain\Core\Exceptions\NoSuchItemException;
 use SP\Domain\Core\Exceptions\QueryException;
 use SP\Domain\Http\Ports\RequestService;
 use SP\Domain\Security\Ports\TrackService;
@@ -107,7 +108,7 @@ final class LoginAuthHandler extends LoginBase implements LoginAuthHandlerServic
     /**
      * @inheritDoc
      */
-    public function authBrowser(BrowserAuthData $authData, UserLoginDto $userLoginDto): void
+    public function authBrowser(BrowserAuthData $authData, UserLoginDto $userLoginDto): ?int
     {
         $authType = $this->request->getServer('AUTH_TYPE') ?: __u('N/A');
 
@@ -125,7 +126,7 @@ final class LoginAuthHandler extends LoginBase implements LoginAuthHandlerServic
 
                 $this->eventDispatcher->notify('login.auth.browser', new Event($this, $eventMessage));
 
-                return;
+                return null;
             }
 
             $this->addTracking();
@@ -145,11 +146,15 @@ final class LoginAuthHandler extends LoginBase implements LoginAuthHandlerServic
                         $userLoginDto->getLoginPass()
                     );
 
-                    $this->userService->createOnLogin($userLoginRequest);
+                    $id = $this->userService->createOnLogin($userLoginRequest);
+                } else {
+                    $id = $this->userService->getByLogin($userLoginDto->getLoginUser())->getId();
                 }
 
                 $this->eventDispatcher->notify('login.auth.browser', new Event($this, $eventMessage));
-            } catch (ConstraintException|DuplicatedItemException|QueryException $e) {
+
+                return $id;
+            } catch (ConstraintException|DuplicatedItemException|QueryException|NoSuchItemException $e) {
                 throw AuthException::error(
                     __u('Internal error'),
                     __FUNCTION__,
@@ -158,12 +163,14 @@ final class LoginAuthHandler extends LoginBase implements LoginAuthHandlerServic
                 );
             }
         }
+
+        return null;
     }
 
     /**
      * @inheritDoc
      */
-    public function authLdap(LdapAuthData $authData, UserLoginDto $userLoginDto): void
+    public function authLdap(LdapAuthData $authData, UserLoginDto $userLoginDto): ?int
     {
         $eventMessage = EventMessage::build()
                                     ->addDetail(__u('Type'), AuthType::Ldap->value)
@@ -176,7 +183,7 @@ final class LoginAuthHandler extends LoginBase implements LoginAuthHandlerServic
 
                 $this->eventDispatcher->notify('login.auth.ldap', new Event($this, $eventMessage));
 
-                return;
+                return null;
             }
 
             if ($authData->getStatusCode() === LdapCodeEnum::INVALID_CREDENTIALS->value) {
@@ -228,11 +235,16 @@ final class LoginAuthHandler extends LoginBase implements LoginAuthHandlerServic
             );
 
             if ($this->userService->checkExistsByLogin($userLoginDto->getLoginUser())) {
-                $this->userService->updateOnLogin($userLoginRequest);
+                $id = $this->userService->getByLogin($userLoginDto->getLoginUser())->getId();
+                if ($id === null || $this->userService->updateOnLogin($userLoginRequest, $id) !== 1) {
+                    throw NoSuchItemException::error(__u('User not found'));
+                }
             } else {
-                $this->userService->createOnLogin($userLoginRequest);
+                $id = $this->userService->createOnLogin($userLoginRequest);
             }
-        } catch (ConstraintException|DuplicatedItemException|QueryException $e) {
+
+            return $id;
+        } catch (ConstraintException|DuplicatedItemException|QueryException|NoSuchItemException $e) {
             throw AuthException::error(__u('Internal error'), __FUNCTION__, Service::STATUS_INTERNAL_ERROR, $e);
         }
     }

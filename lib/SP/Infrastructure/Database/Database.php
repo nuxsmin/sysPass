@@ -58,6 +58,7 @@ final class Database implements DatabaseInterface
     /** @var list<string|null> */
     private array $transactionScopes = [];
     private bool $rollbackOnly = false;
+    private ?PDO $readSnapshotConnection = null;
 
     /**
      * DB constructor.
@@ -155,7 +156,7 @@ final class Database implements DatabaseInterface
     {
         $this->assertTransactionUsable();
         try {
-            $connection = $this->dbStorageHandler->getConnection();
+            $connection = $this->readSnapshotConnection ?? $this->dbStorageHandler->getConnection();
 
             $stmt = $connection->prepare($query->getStatement(), $options);
 
@@ -235,6 +236,38 @@ final class Database implements DatabaseInterface
 
         while (($row = $stmt->fetch($mode)) !== false) {
             yield $row;
+        }
+    }
+
+    public function withReadSnapshot(callable $read): void
+    {
+        $this->assertTransactionUsable();
+        $connection = $this->dbStorageHandler->getConnection();
+        $this->beginReadSnapshot($connection);
+        $this->readSnapshotConnection = $connection;
+        try {
+            $read();
+            if (!$connection->commit()) {
+                throw DatabaseException::error('Unable to close the database read snapshot');
+            }
+        } finally {
+            $this->readSnapshotConnection = null;
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+        }
+    }
+
+    private function beginReadSnapshot(PDO $connection): void
+    {
+        if ($this->readSnapshotConnection !== null || $connection->inTransaction()) {
+            throw DatabaseException::error('A read snapshot requires its own transaction');
+        }
+
+        // Replace the isolation level for this transaction only, including on READ COMMITTED connections.
+        if ($connection->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY') === false
+            || !$connection->beginTransaction()) {
+            throw DatabaseException::error('Unable to start the database read snapshot');
         }
     }
 

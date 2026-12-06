@@ -42,6 +42,8 @@ use SP\Domain\Export\Dtos\BackupFile as BackupFileDto;
 use SP\Domain\Export\Dtos\BackupFiles;
 use SP\Domain\Export\Dtos\BackupType;
 use SP\Domain\Export\Services\BackupFile;
+use SP\Domain\File\Ports\ArchiveHandlerFactoryInterface;
+use SP\Domain\File\Ports\FileHandlerFactoryInterface;
 use SP\Domain\File\Ports\ArchiveHandlerInterface;
 use SP\Domain\File\Ports\FileHandlerInterface;
 use SP\Domain\Database\Ports\QueryDataInterface;
@@ -64,6 +66,9 @@ class FileBackupServiceTest extends UnitaryTestCase
     private ArchiveHandlerInterface|MockObject $appArchiveHandler;
     /** @var list<string> */
     private array $writtenSql = [];
+
+    /** @var array<string, string> */
+    private array $archivePaths = [];
 
     /**
      * @throws ServiceException
@@ -93,11 +98,13 @@ class FileBackupServiceTest extends UnitaryTestCase
 
         $sql = implode('', $this->writtenSql);
 
-        self::assertSame(25, substr_count($sql, 'CREATE TABLE `'));
+        self::assertSame(count(DatabaseTables::TABLES) - 2, substr_count($sql, 'CREATE TABLE `'));
         self::assertSame(2, substr_count($sql, 'CREATE VIEW `'));
         self::assertStringContainsString('CREATE TABLE `Client`', $sql);
         self::assertStringContainsString('CREATE VIEW `account_data_v`', $sql);
         self::assertStringContainsString('INSERT INTO `Client`', $sql);
+        self::assertStringContainsString('CREATE TABLE `TotpEnrollment`', $sql);
+        self::assertStringContainsString('INSERT INTO `TotpEnrollment`', $sql);
     }
 
     /**
@@ -122,7 +129,14 @@ class FileBackupServiceTest extends UnitaryTestCase
 
             $this->configureSuccessfulBackup();
 
-            $this->fileBackupService->doBackup($backupPath, APP_PATH);
+            $previousUmask = umask(0077);
+            try {
+                $this->fileBackupService->doBackup($backupPath, APP_PATH);
+                self::assertSame(0077, umask());
+            } finally {
+                umask($previousUmask);
+            }
+            self::assertSame(0660, fileperms($backupPath . '/.syspass-backup.lock') & 0777);
 
             $this->assertFileExists($outsideFile);
             $this->assertSame('keep', file_get_contents($outsideFile));
@@ -130,6 +144,10 @@ class FileBackupServiceTest extends UnitaryTestCase
         } finally {
             @unlink($link);
             @unlink($outsideFile);
+            @unlink($backupPath . DIRECTORY_SEPARATOR . '.syspass-backup.lock');
+            foreach ([$this->backupFiles->getAppBackupFileCompressed(), $this->backupFiles->getDbBackupFileCompressed()] as $file) {
+                @unlink($backupPath . DIRECTORY_SEPARATOR . basename((string)$file));
+            }
             @rmdir($backupPath);
         }
     }
@@ -140,10 +158,12 @@ class FileBackupServiceTest extends UnitaryTestCase
         $backupPath = TMP_PATH . DIRECTORY_SEPARATOR . 'backup-' . uniqid('', true);
 
         mkdir($backupPath);
+        $lock = $backupPath . DIRECTORY_SEPARATOR . '.syspass-backup.lock';
+        touch($lock);
+        chmod($lock, 0660);
+        $sharedInode = fileinode($lock);
 
         $currentFiles = [
-            $backupPath . DIRECTORY_SEPARATOR . basename((string)$this->backupFiles->getAppBackupFile()),
-            $backupPath . DIRECTORY_SEPARATOR . basename((string)$this->backupFiles->getDbBackupFile()),
             $backupPath . DIRECTORY_SEPARATOR . basename((string)$this->backupFiles->getAppBackupFileCompressed()),
             $backupPath . DIRECTORY_SEPARATOR . basename((string)$this->backupFiles->getDbBackupFileCompressed()),
         ];
@@ -154,7 +174,7 @@ class FileBackupServiceTest extends UnitaryTestCase
             $backupPath . DIRECTORY_SEPARATOR . 'sysPass-oldhash.sql',
         ];
 
-        foreach (array_merge($currentFiles, $staleFiles) as $file) {
+        foreach ($staleFiles as $file) {
             file_put_contents($file, 'backup');
         }
 
@@ -162,6 +182,9 @@ class FileBackupServiceTest extends UnitaryTestCase
             $this->configureSuccessfulBackup();
 
             $this->fileBackupService->doBackup($backupPath, APP_PATH);
+            clearstatcache(true, $lock);
+            self::assertSame($sharedInode, fileinode($lock));
+            self::assertSame(0660, fileperms($lock) & 0777);
 
             foreach ($currentFiles as $file) {
                 $this->assertFileExists($file);
@@ -175,6 +198,10 @@ class FileBackupServiceTest extends UnitaryTestCase
                 @unlink($file);
             }
 
+            @unlink($backupPath . DIRECTORY_SEPARATOR . '.syspass-backup.lock');
+            foreach ([$this->backupFiles->getAppBackupFileCompressed(), $this->backupFiles->getDbBackupFileCompressed()] as $file) {
+                @unlink($backupPath . DIRECTORY_SEPARATOR . basename((string)$file));
+            }
             @rmdir($backupPath);
         }
     }
@@ -221,7 +248,7 @@ class FileBackupServiceTest extends UnitaryTestCase
             });
 
         $this->dbFileHandler
-            ->expects($this->exactly(79))
+            ->expects(self::exactly(2 + $tablesCount + 2 * ($tablesCount - 2)))
             ->method('write')
             ->willReturnCallback(function (string $data): FileHandlerInterface {
                 $this->writtenSql[] = $data;
@@ -243,12 +270,22 @@ class FileBackupServiceTest extends UnitaryTestCase
         $this->dbArchiveHandler
             ->expects($this->once())
             ->method('compressFile')
-            ->with($file);
+            ->with($file)
+            ->willReturnCallback(fn(): string => $this->writeArchive('db'));
 
         $this->appArchiveHandler
             ->expects($this->once())
             ->method('compressDirectory')
-            ->with(APP_PATH, BackupFile::BACKUP_INCLUDE_REGEX);
+            ->with(APP_PATH, BackupFile::BACKUP_INCLUDE_REGEX)
+            ->willReturnCallback(fn(): string => $this->writeArchive('app'));
+    }
+
+    private function writeArchive(string $type): string
+    {
+        $archive = $this->archivePaths[$type];
+        file_put_contents($archive, 'synthetic archive');
+
+        return $archive;
     }
 
     #[Test]
@@ -312,6 +349,7 @@ class FileBackupServiceTest extends UnitaryTestCase
 
         $this->writtenSql = [];
         $this->database = $this->createMock(DatabaseInterface::class);
+        $this->database->method('withReadSnapshot')->willReturnCallback(static fn(callable $read) => $read());
         $this->backupFiles = new BackupFiles(
             new BackupFileDto(BackupType::app, 'test', TMP_PATH, 'tar'),
             new BackupFileDto(BackupType::db, 'test', TMP_PATH, 'sql')
@@ -320,17 +358,27 @@ class FileBackupServiceTest extends UnitaryTestCase
         $this->dbArchiveHandler = $this->createMock(ArchiveHandlerInterface::class);
         $this->appArchiveHandler = $this->createMock(ArchiveHandlerInterface::class);
 
+        $fileFactory = $this->createConfiguredStub(FileHandlerFactoryInterface::class, ['create' => $this->dbFileHandler]);
+        $archiveFactory = $this->createStub(ArchiveHandlerFactoryInterface::class);
+        $archiveFactory->method('create')->willReturnCallback(
+            function (string $file): ArchiveHandlerInterface {
+                $database = str_ends_with($file, '.sql');
+                $this->archivePaths[$database ? 'db' : 'app'] = $database ? substr($file, 0, -4) . '.tar.gz' : $file . '.gz';
+
+                return $database ? $this->dbArchiveHandler : $this->appArchiveHandler;
+            }
+        );
         $this->fileBackupService = new BackupFile(
             $this->config,
             $this->eventDispatcherStub,
             $this->context,
             $this->database,
             $this->createStub(DatabaseUtilInterface::class),
-            $this->dbFileHandler,
-            $this->dbArchiveHandler,
-            $this->appArchiveHandler,
+            $fileFactory,
+            $archiveFactory,
             $this->backupFiles,
-            new \SP\Infrastructure\Database\QueryFactoryAdapter()
+            new \SP\Infrastructure\Database\QueryFactoryAdapter(),
+            new \SP\Infrastructure\File\FileSystemAdapter()
         );
     }
 }
