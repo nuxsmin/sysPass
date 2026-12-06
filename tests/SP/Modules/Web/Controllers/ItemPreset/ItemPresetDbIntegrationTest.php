@@ -317,7 +317,10 @@ final class ItemPresetDbIntegrationTest extends DatabaseIntegrationTestCase
         $presetsAfter = [...$presetsBefore, $row];
         $duplicate = $this->dispatch('post', $route, [], ['length' => '24'] + $fields, $overrides);
         self::assertSame(200, $duplicate['code']);
-        $this->assertJsonDenied($duplicate, 'Integrity constraint');
+        $error = $this->assertJsonDenied($duplicate, 'Integrity constraint');
+        self::assertEqualsCanonicalizing(['status', 'description', 'data'], array_keys($error));
+        self::assertIsString($error['data']);
+        self::assertNotSame('', $error['data']);
         self::assertSame($presetsAfter, $this->readPresetRows());
         self::assertSame($auditAfter, $readAudit());
     }
