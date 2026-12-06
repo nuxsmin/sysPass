@@ -18712,9 +18712,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-CHECK",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "A signed-in user with a valid AJAX request token gets HTTP 200 and application/json; charset=utf-8 from GET notification/check/{id} when the notification ID is absent. The exact JSON envelope has status ERROR, description Notification not found and null data. Independent SQL snapshots verify that notification rows and matching audit entries are unchanged.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "When the repository update finds no matching row, the notification service raises NoSuchItemException. CheckController catches the exception and uses its message in the action error response."
     },
     {
       "id": "SCN-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION",
@@ -37370,17 +37370,20 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP-1",
         "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP-2",
-        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP-3"
+        "EV-AUDIT-REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP-3",
+        "EV-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION",
+        "EV-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "65b1a321bc01feb743b6d4323ac1a1e1af1da0e2"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP",
@@ -65970,7 +65973,7 @@
       },
       "case": "checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess",
       "layer": "php_db",
-      "assertions": "For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification. With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved. For the exact AJAX GET notification/check/{id}, anonymous and incomplete sessions receive HTTP 200 with JSON status 10, Session not started or timed out, and empty data and messages arrays. A signed-in owner with a missing or invalid token receives HTTP 500 and the exact ERROR envelope with Invalid request token and null data. All these responses have the JSON content type, and all notification rows and matching audit entries are unchanged. The owner with a valid token succeeds.",
+      "assertions": "For exact AJAX GET notification/check/{id}, independent ordered SQL snapshots verify that all notification rows and all check.notification audit entries are unchanged after an anonymous request for the seeded target, a request with an invalid token for that target, and a valid-token request for a missing notification. With logging enabled, a valid AJAX GET notification/check/{id} by the notification owner appends exactly one check.notification INFO row to EventLog. Independent SQL verifies the actor ID and login, Notification read description, and Notification detail with the target ID. Prior matching events are preserved. For the exact AJAX GET notification/check/{id}, anonymous and incomplete sessions receive HTTP 200 with JSON status 10, Session not started or timed out, and empty data and messages arrays. A signed-in owner with a missing or invalid token receives HTTP 500 and the exact ERROR envelope with Invalid request token and null data. All these responses have the JSON content type, and all notification rows and matching audit entries are unchanged. The owner with a valid token succeeds. A signed-in user with a valid AJAX request token gets HTTP 200 and application/json; charset=utf-8 from GET notification/check/{id} when the notification ID is absent. The exact JSON envelope has status ERROR, description Notification not found and null data. Independent SQL snapshots verify that notification rows and matching audit entries are unchanged.",
       "mocking": "Synthetic session, users and notifications with real request dispatch, CSRF, ACL, notification repository and database event logger.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -65978,7 +65981,8 @@
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-CHECK-PRESERVATION-PHP-DB",
         "REQ-ACT-GET-NOTIFICATION-CHECK-AUDIT-PHP-DB",
-        "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-NOTIFICATION-CHECK-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -139679,6 +139683,38 @@
       "run_id": "RUN-NOTIFICATION-CHECK-GET-HTTP-AUTHORIZATION-REGRESSION",
       "detail": "All 20 notification controller tests passed with 576 assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION",
+      "type": "source_inspection",
+      "commit": "65b1a321bc01feb743b6d4323ac1a1e1af1da0e2",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 346
+      },
+      "run_id": null,
+      "detail": "A signed-in user with a valid AJAX request token gets HTTP 200 and application/json; charset=utf-8 from GET notification/check/{id} when the notification ID is absent. The exact JSON envelope has status ERROR, description Notification not found and null data. Independent SQL snapshots verify that notification rows and matching audit entries are unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION-RUN",
+      "type": "local_test_execution",
+      "commit": "65b1a321bc01feb743b6d4323ac1a1e1af1da0e2",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CHECKGETPRESERVESROWSONREJECTIONANDPERSISTSAUDITONSUCCESS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 346
+      },
+      "run_id": "RUN-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION",
+      "detail": "The existing focused routed test passed with 42 assertions, including the exact missing-notification response.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -141209,16 +141245,6 @@
       ],
       "category": "extend_php_integration_assertions",
       "description": "Assert the response contract and action-specific observable result.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
     },
@@ -155284,6 +155310,21 @@
       "artifact": null,
       "commit": "115ece59ea34fbae11e37ef34f653fcb3c172827",
       "notes": "All 20 notification controller tests passed with 576 assertions. Verified removal of the final disposable MariaDB container."
+    },
+    {
+      "id": "RUN-NOTIFICATION-CHECK-GET-HTTP-MISSING-NOTIFICATION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter checkGetPreservesRowsOnRejectionAndPersistsAuditOnSuccess tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "65b1a321bc01feb743b6d4323ac1a1e1af1da0e2",
+      "notes": "The existing focused routed test passed with 42 assertions, including the exact missing-notification response. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. Verified removal of the container after the run. No test code changes were needed."
     }
   ],
   "unmapped_routes": [

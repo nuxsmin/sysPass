@@ -1882,19 +1882,6 @@ GET itemPreset/create accepts an optional type. The view selects a type-specific
 - Blockers — —
 - Acceptance — GET itemPreset/create accepts an optional type. The view selects a type-specific template only for the four supported types. A missing or unsupported type skips that selection, and the authorized controller still follows its JSON OK form-rendering path. The invalid-type validation belongs to POST itemPreset/saveCreate. Establish whether the GET should render a generic form or reject these inputs, with an explicit status and response envelope if rejection is intended. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-CHECK-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/check
-
-Confirm intended feedback and resulting state with a maintainer before writing a test.
-
-This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.
-
-- Category and status — `resolve_undefined_contract`, `open`
-- Scope — UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK
-- Traceability — REQ-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-CHECK-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-NOTIFICATION-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/create
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
