@@ -298,19 +298,6 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route notification/check. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for notification/edit
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route notification/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-EDIT
-- Traceability — REQ-ACT-GET-NOTIFICATION-EDIT-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-EDIT-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/EditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route notification/edit. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-TAG-EDIT-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for tag/edit
 
 Resolve the exact missing evidence described for this scenario.

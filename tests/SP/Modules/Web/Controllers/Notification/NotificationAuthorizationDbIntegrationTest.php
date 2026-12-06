@@ -133,9 +133,10 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
 
             foreach ([
                 ['get', 'notification/create', []],
+                ['get', 'notification/edit/' . $seedId, []],
                 ['post', 'notification/saveCreate', $createParams],
             ] as [$method, $route, $post]) {
-                $createJsonRes = $this->dispatchSessionState(
+                $jsonResponse = $this->dispatchSessionState(
                     $method,
                     $route,
                     $loggedIn,
@@ -150,10 +151,10 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                     ],
                     sessionCsrf: $token
                 );
-                self::assertSame(200, $createJsonRes['code'], "$label $route");
+                self::assertSame(200, $jsonResponse['code'], "$label $route");
                 self::assertSame(
                     ['status' => 10, 'description' => 'Session not started or timed out', 'data' => [], 'messages' => []],
-                    $this->decodeJson($createJsonRes['body']),
+                    $this->decodeJson($jsonResponse['body']),
                     "$label $route"
                 );
             }
@@ -685,29 +686,45 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $token = 'v2.' . bin2hex(random_bytes(32));
         $ajaxHeaders = ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'];
         $validHeaders = $ajaxHeaders + ['HTTP_X_CSRF' => $token];
+        $editRoute = 'notification/edit/' . $existingCheckedId;
 
-        foreach ([
-            'non-admin' => [$nonAdmin, $validHeaders, 200, "You don't have permission to do this operation"],
-            'missing token' => [$admin, $ajaxHeaders, 500, 'Invalid request token'],
-            'invalid token' => [
-                $admin, $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'], 500, 'Invalid request token',
-            ],
-        ] as $label => [$actor, $headers, $code, $description]) {
-            $res = $this->dispatchAsUser(
-                'get',
-                'notification/create',
-                $actor,
-                $emptyProfile,
-                server: $headers,
-                sessionCsrf: $token
-            );
-            self::assertSame($code, $res['code'], $label);
-            self::assertSame(
-                ['status' => 'ERROR', 'description' => $description, 'data' => null],
-                $this->decodeJson($res['body']),
-                $label
-            );
+        foreach (['notification/create', $editRoute] as $route) {
+            foreach ([
+                'non-admin' => [$nonAdmin, $validHeaders, 200, "You don't have permission to do this operation"],
+                'missing token' => [$admin, $ajaxHeaders, 500, 'Invalid request token'],
+                'invalid token' => [
+                    $admin, $ajaxHeaders + ['HTTP_X_CSRF' => 'v2.synthetic-invalid-token'], 500, 'Invalid request token',
+                ],
+            ] as $label => [$actor, $headers, $code, $description]) {
+                $res = $this->dispatchAsUser(
+                    'get',
+                    $route,
+                    $actor,
+                    $emptyProfile,
+                    server: $headers,
+                    sessionCsrf: $token
+                );
+                self::assertSame($code, $res['code'], "$label $route");
+                self::assertSame(
+                    ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                    $this->decodeJson($res['body']),
+                    "$label $route"
+                );
+            }
         }
+
+        $editForm = $this->dispatchAsUser(
+            'get',
+            $editRoute,
+            $admin,
+            $emptyProfile,
+            server: $validHeaders,
+            sessionCsrf: $token
+        );
+        self::assertSame(200, $editForm['code']);
+        $editHtml = $this->assertJsonOk($editForm)['data']['html'] ?? '';
+        self::assertStringContainsString('data-route="notification/saveEdit/' . $existingCheckedId . '"', $editHtml);
+        self::assertStringContainsString('Already checked content', $editHtml);
 
         $createForm = $this->dispatchAsUser(
             'get',
