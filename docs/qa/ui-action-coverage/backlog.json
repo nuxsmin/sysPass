@@ -7994,56 +7994,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-GET-NOTIFICATION-CREATE-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Success for notification/create",
-    "description": "Literal GET request reaches notification/create through the Web bootstrap. checkCreate (line 149) and its asserted helpers check rendered result content. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-NOTIFICATION-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-NOTIFICATION-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-CREATE",
-      "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-CREATE-RUN"
-    ],
-    "missing": "Literal GET request reaches notification/create through the Web bootstrap. checkCreate (line 149) and its asserted helpers check rendered result content. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_http",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php"
-    ],
-    "fixtures": [],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Literal GET request reaches notification/create through the Web bootstrap. checkCreate (line 149) and its asserted helpers check rendered result content. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-GET-NOTIFICATION-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for notification/create",

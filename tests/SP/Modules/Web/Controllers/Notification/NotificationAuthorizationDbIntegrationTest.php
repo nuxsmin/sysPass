@@ -718,8 +718,29 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             sessionCsrf: $token
         );
         self::assertSame(200, $createForm['code']);
-        $formJson = $this->assertJsonOk($createForm);
-        self::assertStringContainsString('id="frmNotices"', $formJson['data']['html'] ?? '');
+        self::assertSame('application/json; charset=utf-8', $createForm['contentType']);
+        $formJson = $this->decodeJson($createForm['body']);
+        $html = $formJson['data']['html'] ?? null;
+        self::assertIsString($html);
+        self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $formJson);
+
+        $document = new DOMDocument();
+        self::assertTrue($document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING));
+        $xpath = new DOMXPath($document);
+        $forms = $xpath->query(
+            "//form[@id='frmNotices'][@method='post'][@data-onsubmit='notification/save']"
+            . "[@data-route='notification/saveCreate'][@data-action-next='notification/index']"
+        );
+        self::assertSame(1, $forms->length);
+        foreach ([
+            "input[@name='notification_type']",
+            "input[@name='notification_component']",
+            "textarea[@name='notification_description']",
+            "select[@name='notification_user']",
+        ] as $field) {
+            self::assertSame(1, $xpath->query('.//' . $field, $forms->item(0))->length, $field);
+        }
+        self::assertSame(1, $xpath->query("//button[@type='submit'][@form='frmNotices']")->length);
 
         $config = [
             'isLogEnabled' => true,

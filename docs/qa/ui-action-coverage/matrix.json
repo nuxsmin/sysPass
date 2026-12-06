@@ -18462,7 +18462,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-CREATE",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "An authorized AJAX GET notification/create returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with an empty description and data.html. Parsing the fragment verifies one POST #frmNotices form bound to notification/save, posting to notification/saveCreate and refreshing notification/index. The form contains inputs for type and component, a description textarea, a recipient select, and an associated submit button.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -36786,18 +36786,20 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONTEST-PHP-CREATE"
+        "TEST-NOTIFICATIONTEST-PHP-CREATE",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-CREATE",
-        "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-CREATE-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-CREATE-RUN",
+        "EV-NOTIFICATION-CREATE-GET-HTTP-SUCCESS",
+        "EV-NOTIFICATION-CREATE-GET-HTTP-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "51bf2df0bfa92b5ed91ba8f07621fc6c96431574"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-CREATE-REJECTION-PHP-HTTP",
@@ -58624,7 +58626,7 @@
       },
       "case": "createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState",
       "layer": "php_http",
-      "assertions": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. An authorized POST with an empty or omitted target is rejected by form validation. A sticky create with explicit userId 0 is rejected by the MariaDB foreign key. Independent SQL snapshots show that every Notification row and every create.notification event is unchanged after each rejection. An authorized create for a valid recipient appends exactly one create.notification INFO event to EventLog. Independent SQL confirms the administrator actor ID and login and the Notification created description. The earlier matching events are preserved. After an authorized POST for a valid recipient, independent ordered SQL reads verify exactly one new Notification row with a new ID, the submitted recipient, type, component and description, a positive creation timestamp, and checked, sticky and onlyAdmin stored as zero. The pre-existing notification is preserved. Authorized POSTs with an empty or omitted notification_user return HTTP 200 and the exact JSON envelope with status ERROR, description A target  is needed, and data null. An explicit zero recipient with sticky enabled reaches the MariaDB foreign key rejection and returns HTTP 200 with the same envelope shape and description Integrity constraint. With a valid CSRF token, a fully authenticated non-admin receives HTTP 200 with the full permission-denied JSON envelope. An administrator with a missing or invalid token receives HTTP 500 with the full Invalid request token envelope. SQL snapshots verify preservation of Notification rows and create.notification audit events in those three cases. A fully authenticated administrator with a valid CSRF token receives HTTP 200, application/json; charset=utf-8, and exactly the JSON envelope with status OK, description Notification created, and null data. The existing independent SQL assertions confirm creation of the submitted notification and audit event. A fully authenticated non-admin with a valid token receives HTTP 200 and the exact permission-denied JSON envelope. An administrator supplying no token or an invalid token on the AJAX GET receives HTTP 500 and the exact Invalid request token envelope. A fully authenticated administrator with a valid token receives HTTP 200 and OK with the rendered #frmNotices form.",
+      "assertions": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. An authorized POST with an empty or omitted target is rejected by form validation. A sticky create with explicit userId 0 is rejected by the MariaDB foreign key. Independent SQL snapshots show that every Notification row and every create.notification event is unchanged after each rejection. An authorized create for a valid recipient appends exactly one create.notification INFO event to EventLog. Independent SQL confirms the administrator actor ID and login and the Notification created description. The earlier matching events are preserved. After an authorized POST for a valid recipient, independent ordered SQL reads verify exactly one new Notification row with a new ID, the submitted recipient, type, component and description, a positive creation timestamp, and checked, sticky and onlyAdmin stored as zero. The pre-existing notification is preserved. Authorized POSTs with an empty or omitted notification_user return HTTP 200 and the exact JSON envelope with status ERROR, description A target  is needed, and data null. An explicit zero recipient with sticky enabled reaches the MariaDB foreign key rejection and returns HTTP 200 with the same envelope shape and description Integrity constraint. With a valid CSRF token, a fully authenticated non-admin receives HTTP 200 with the full permission-denied JSON envelope. An administrator with a missing or invalid token receives HTTP 500 with the full Invalid request token envelope. SQL snapshots verify preservation of Notification rows and create.notification audit events in those three cases. A fully authenticated administrator with a valid CSRF token receives HTTP 200, application/json; charset=utf-8, and exactly the JSON envelope with status OK, description Notification created, and null data. The existing independent SQL assertions confirm creation of the submitted notification and audit event. A fully authenticated non-admin with a valid token receives HTTP 200 and the exact permission-denied JSON envelope. An administrator supplying no token or an invalid token on the AJAX GET receives HTTP 500 and the exact Invalid request token envelope. A fully authenticated administrator with a valid token receives HTTP 200 and OK with the rendered #frmNotices form. An authorized AJAX GET notification/create returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with an empty description and data.html. Parsing the fragment verifies one POST #frmNotices form bound to notification/save, posting to notification/saveCreate and refreshing notification/index. The form contains inputs for type and component, a description textarea, a recipient select, and an associated submit button.",
       "mocking": "Synthetic administrator, user and notification fixtures with real Web ACL, notification repository and event logger backed by MariaDB. The create cases enable logging for create.notification through the fixture configuration.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -58639,7 +58641,8 @@
         "REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB",
         "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB",
         "REQ-ACT-POST-NOTIFICATION-SAVECREATE-SUCCESS-PHP-HTTP",
-        "REQ-ACT-GET-NOTIFICATION-CREATE-AUTHORIZATION-PHP-HTTP"
+        "REQ-ACT-GET-NOTIFICATION-CREATE-AUTHORIZATION-PHP-HTTP",
+        "REQ-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
       ]
     },
     {
@@ -138718,6 +138721,38 @@
       "run_id": "RUN-NOTIFICATION-CREATE-GET-HTTP-AUTHORIZATION",
       "detail": "The routed case passed in the focused run and in the 19-test notification controller regression suite.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-CREATE-GET-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "51bf2df0bfa92b5ed91ba8f07621fc6c96431574",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 720
+      },
+      "run_id": null,
+      "detail": "An authorized AJAX GET notification/create returns HTTP 200, application/json; charset=utf-8, and exactly the OK envelope with an empty description and data.html. Parsing the fragment verifies one POST #frmNotices form bound to notification/save, posting to notification/saveCreate and refreshing notification/index. The form contains inputs for type and component, a description textarea, a recipient select, and an associated submit button.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-CREATE-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "51bf2df0bfa92b5ed91ba8f07621fc6c96431574",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 720
+      },
+      "run_id": "RUN-NOTIFICATION-CREATE-GET-HTTP-SUCCESS",
+      "detail": "The routed case passed with 97 assertions and also passed in the 19-test notification controller regression suite.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -140228,16 +140263,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "GET itemPreset/create accepts an optional type. The view selects a type-specific template only for the four supported types. A missing or unsupported type skips that selection, and the authorized controller still follows its JSON OK form-rendering path. The invalid-type validation belongs to POST itemPreset/saveCreate. Establish whether the GET should render a generic form or reject these inputs, with an explicit status and response envelope if rejection is intended.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-CREATE-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches notification/create through the Web bootstrap. checkCreate (line 149) and its asserted helpers check rendered result content. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -154073,6 +154098,36 @@
       "artifact": null,
       "commit": "e0e0a3832f71515c2ff66681b185e16aaf33101f",
       "notes": "Passed with 448 assertions and no failures or skips. Verified removal of the disposable DB container."
+    },
+    {
+      "id": "RUN-NOTIFICATION-CREATE-GET-HTTP-SUCCESS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "51bf2df0bfa92b5ed91ba8f07621fc6c96431574",
+      "notes": "The focused case passed with 97 assertions against disposable MariaDB 10.3, using PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both runs."
+    },
+    {
+      "id": "RUN-NOTIFICATION-CREATE-GET-HTTP-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "51bf2df0bfa92b5ed91ba8f07621fc6c96431574",
+      "notes": "Passed with 454 assertions and no failures or skips. Verified removal of the disposable DB container."
     }
   ],
   "unmapped_routes": [
