@@ -88,28 +88,17 @@ $client = $_getvar('client');
 
             <tr>
                 <td class="descField">
-                    <div id="help-isglobal"
-                         class="icon material-icons <?php
-                         echo $icons->help()->getClass(); ?>"><?php
-                        echo $icons->help()->getIcon(); ?></div>
-                    <div class="mdl-tooltip mdl-tooltip--large"
-                         for="help-isglobal">
-                        <p>
-                            <?php
-                            echo __('Sets whether the client is visible by all users'); ?>
-                        </p>
-                        <p>
-                            <?php
-                            echo __(
-                                'By default, clients assigned to accounts only will be visible by users who are granted to access to the accounts.'
-                            ); ?>
-                        </p>
+                    <div id="client-visibility-description" class="sp-field-hint">
+                        <p><?= htmlspecialchars(__('Sets whether the client is visible by all users'), ENT_QUOTES) ?></p>
+                        <p><?= htmlspecialchars(__(
+                            'By default, clients assigned to accounts only will be visible by users who are granted to access to the accounts.'
+                        ), ENT_QUOTES) ?></p>
                     </div>
                 </td>
                 <td class="valField">
                     <label class="mdl-switch mdl-js-switch mdl-js-ripple-effect"
                            for="isglobal">
-                        <input type="checkbox" id="isglobal"
+                        <input type="checkbox" id="isglobal" aria-describedby="client-visibility-description"
                                class="mdl-switch__input mdl-color-text--indigo-400"
                                name="isglobal" <?php
                         echo $client->getIsGlobal() ? 'checked' : ' '; ?>/>

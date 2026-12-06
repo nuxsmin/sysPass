@@ -503,18 +503,18 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertSame('file_uploadImport accounts', trim($heading->text()));
         $headingIcon = $import->filterXPath(
             '//h2[@id="config-import-title"]'
-            . '/i[contains(@class,"material-icons") and contains(@class,"sp-cfg-icon")][@aria-hidden="true"]'
+            . '/i[contains(@class,"material-icons")][@aria-hidden="true"]'
         );
         self::assertCount(1, $headingIcon);
         self::assertSame('file_upload', trim($headingIcon->text()));
 
         $help = $import->filterXPath(
-            '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
+            '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
         );
         self::assertCount(1, $help);
         $trigger = $import->filterXPath(
-            '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
-            . '/button[@type="button"][contains(@class,"sp-cfg-help__trigger")]'
+            '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
+            . '/button[@type="button"][contains(@class,"sp-help__trigger")]'
         );
         self::assertCount(1, $trigger);
         self::assertSame('false', $trigger->attr('aria-expanded'));
@@ -524,15 +524,15 @@ class IndexControllerTest extends IntegrationTestCase
             'help_outline',
             trim(
                 $import->filterXPath(
-                    '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
-                    . '/button/i[contains(@class,"material-icons") and contains(@class,"sp-cfg-icon")]'
+                    '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
+                    . '/button/i[contains(@class,"material-icons")]'
                     . '[@aria-hidden="true"]'
                 )->text()
             )
         );
         $helpBody = $import->filterXPath(
-            '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
-            . '/div[@id="config-import-workflow-help-popover"][contains(@class,"sp-cfg-help__popover")]'
+            '//div[contains(@class,"sp-cfg-section__header")]/div[contains(@class,"sp-help")]'
+            . '/div[@id="config-import-workflow-help-popover"][contains(@class,"sp-help__popover")]'
         );
         self::assertCount(1, $helpBody);
         self::assertStringContainsString('XML or CSV files', $helpBody->text());
@@ -542,9 +542,14 @@ class IndexControllerTest extends IntegrationTestCase
         );
         self::assertCount(0, $import->filterXPath('//details[contains(@class,"sp-import-field-help")]'));
         self::assertCount(
-            5,
-            $import->filterXPath('//td[contains(@class,"descField")]//button[contains(@class,"sp-cfg-help__trigger")]')
+            3,
+            $import->filterXPath('//td[contains(@class,"descField")]//button[contains(@class,"sp-help__trigger")]')
         );
+        foreach (['importPwd', 'importMasterPwd'] as $fieldId) {
+            $hintId = $fieldId . '-hint';
+            self::assertCount(1, $import->filterXPath('//p[@id="' . $hintId . '"][not(@hidden)]'));
+            self::assertSame($hintId, $import->filterXPath('//input[@id="' . $fieldId . '"]')->attr('aria-describedby'));
+        }
 
         self::assertCount(3, $import->filterXPath('//section[contains(@class,"sp-import-section")]'));
         self::assertCount(1, $import->filterXPath('//button[@id="drop-import-files"]'));

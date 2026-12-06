@@ -60,7 +60,7 @@ $ui->rootStart('config-import');
 $ui->sectionStart(
     'config-import-workflow',
     __('Import accounts'),
-    null,
+    __('In all cases, if the client or category do not exist they will be created automatically.'),
     'file_upload',
     [
         'tag' => 'h2',
@@ -75,9 +75,6 @@ $ui->sectionStart(
             ),
             __('The CSV import file requires the following format:'),
             ['items' => [__('"account_name";"client";"category";"url";"user";"password";"notes"')]],
-            __(
-                'In all cases, if the client or category do not exist they will be created automatically.'
-            ),
         ],
     ]
 );
@@ -130,20 +127,20 @@ $ui->sectionStart(
 
         <h4>XML</h4>
         <table class="data tblConfig" role="presentation">
-            <?php foreach ($passwords as [$id, $label, $help]): ?>
+            <?php foreach ($passwords as [$id, $label, $hint]): ?>
                 <tr>
                     <td class="descField">
                         <label for="<?= $escape($id) ?>"><?= $escape($label) ?></label>
-                        <?php $fieldHelp($id, $label, $help); ?>
                     </td>
                     <td class="valField">
                         <div class="sp-import-password">
                             <div class="mdl-textfield mdl-js-textfield">
                                 <input id="<?= $escape($id) ?>" name="<?= $escape($id) ?>" type="password"
                                        class="mdl-textfield__input passwordfield__input-show"
-                                       aria-describedby="<?= $escape($id) ?>-help" maxlength="255"/>
+                                       aria-describedby="<?= $escape($id) ?>-hint" maxlength="255"/>
                             </div>
                         </div>
+                        <p id="<?= $escape($id) ?>-hint" class="sp-cfg-hint"><?= $escape($hint) ?></p>
                     </td>
                 </tr>
             <?php endforeach; ?>

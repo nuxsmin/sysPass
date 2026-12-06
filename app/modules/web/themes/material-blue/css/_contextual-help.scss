@@ -1,0 +1,121 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
+
+.sp-help {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.sp-help__trigger {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sp-accent);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--sp-motion-quick) ease, color var(--sp-motion-quick) ease;
+
+  &:hover,
+  &:active,
+  &[aria-expanded="true"] {
+    background-color: var(--sp-surface-alt);
+    color: var(--sp-accent-hover);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sp-focus);
+    outline-offset: 2px;
+  }
+
+  .material-icons {
+    font-size: 20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+
+.sp-help__popover,
+#content .sp-help__popover {
+  position: fixed;
+  inset: auto;
+  z-index: 1200;
+  box-sizing: border-box;
+  width: 18rem;
+  max-width: min(20rem, calc(100vw - 24px));
+  max-height: min(26rem, calc(100dvh - 24px));
+  margin: 0;
+  padding: var(--sp-space-2) var(--sp-space-3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-sm);
+  background-color: var(--sp-background);
+  color: var(--sp-text);
+  @include box-shadow();
+  font-family: var(--sp-font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: start;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:popover-open {
+    display: block;
+    margin: 0;
+    inset: auto;
+  }
+
+  p {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 400;
+    line-height: inherit;
+    white-space: pre-line;
+  }
+
+  p + p,
+  p + ul,
+  ul + p {
+    margin-top: var(--sp-space-2);
+  }
+
+  ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  li + li {
+    margin-top: var(--sp-space-1);
+  }
+
+  code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--sp-font-mono);
+    font-size: 0.8125rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (forced-colors: active) {
+  .sp-help__popover { border: 1px solid CanvasText; }
+  .sp-help__trigger:focus-visible { outline: 3px solid Highlight; }
+}

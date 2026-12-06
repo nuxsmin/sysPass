@@ -158,16 +158,20 @@ $ui->info($exportRows);
       data-onsubmit="config/export"
       data-action-route="configBackup/xmlExport">
     <?php
+    $ui->notice('info', [
+        __('Accounts\' password are exported in an encrypted way for better security.'),
+        __('It\'s possible to set an export password to save all the encrypted data in the XML file.'),
+    ], ['id' => 'export-password-guidance']);
     $ui->field([
         'id' => 'export-password',
         'name' => 'exportPwd',
         'password' => 'full',
         'width' => 'md',
         'label' => $ui->label(__('Export password'), 'Export Password'),
-        'help' => __('It\'s possible to set an export password to save all the encrypted data in the XML file.'),
         'attrs' => [
             'maxlength' => 255,
             'autocomplete' => 'new-password',
+            'aria-describedby' => 'export-password-guidance',
         ],
     ]);
 
@@ -180,6 +184,7 @@ $ui->info($exportRows);
         'attrs' => [
             'maxlength' => 255,
             'autocomplete' => 'new-password',
+            'aria-describedby' => 'export-password-guidance',
         ],
     ]);
 
@@ -191,17 +196,6 @@ $ui->info($exportRows);
                 'variant' => 'primary',
                 'label' => __('Export accounts'),
             ]),
-            $ui->help(
-                'backup-export',
-                $ui->label(__('Export accounts'), 'Export Accounts'),
-                [
-                    __('The accounts export allows you to save the accounts and their data in XML format to be imported in another sysPass instance.'),
-                    __('Exported items are accounts, clients, categories and tags.'),
-                    __('Accounts\' password are exported in an encrypted way for better security.'),
-                    __('It\'s possible to set an export password to save all the encrypted data in the XML file.'),
-                ],
-                false
-            ),
         ],
         [
             'note' => __('Exporting replaces the previous export file once validation succeeds.'),

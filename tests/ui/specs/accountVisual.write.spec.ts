@@ -236,11 +236,11 @@ test('new account layout and controls', async ({ sessionPage: { page, context, s
 
       if (panel === 'customfield') {
         await expect(page.locator('#customfield-panel td.descField i.sp-color-text--success')).toBeVisible();
-        const helpSummary = page.locator('#customfield-panel details.custom-field-help summary');
-        await expect(helpSummary).toBeVisible();
-        await helpSummary.focus();
+        const helpTrigger = page.locator('#customfield-panel [data-help-trigger]');
+        await expect(helpTrigger).toBeVisible();
+        await helpTrigger.focus();
         await page.keyboard.press('Enter');
-        await expect(page.locator('#customfield-panel details.custom-field-help > div')).toBeVisible();
+        await expect(page.locator('#customfield-panel [data-help-popover]')).toBeVisible();
         await page.keyboard.press('Enter');
       }
 

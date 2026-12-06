@@ -35,9 +35,6 @@ use function SP\__;
  */
 final class ConfigKit
 {
-    /** Material Icons glyph used by the shared contextual help disclosure. */
-    public const ICON_HELP = 'help_outline';
-
     /** @var array<string, string> tone => Material Icons glyph (text always accompanies the glyph) */
     private const TONE_ICONS = [
         'success' => 'check_circle',
@@ -187,28 +184,7 @@ final class ConfigKit
      */
     public function help(string $id, string $label, string|array $text, bool $withBodyId = true): string
     {
-        $blocks = [];
-        foreach ((array)$text as $entry) {
-            if (is_array($entry) && isset($entry['items'])) {
-                $items = array_map(
-                    fn(string $item): string => '<li><code>' . $this->esc($item) . '</code></li>',
-                    $entry['items']
-                );
-                $blocks[] = '<ul>' . implode('', $items) . '</ul>';
-            } else {
-                $blocks[] = '<p>' . $this->esc((string)$entry) . '</p>';
-            }
-        }
-        $name = $this->esc(__('Help') . ' – ' . $label);
-        $popoverId = $this->esc($id . ($withBodyId ? '-help' : '-help-popover'));
-
-        return '<span class="sp-cfg-help">'
-            . '<button type="button" class="sp-cfg-help__trigger" aria-expanded="false"'
-            . ' aria-controls="' . $popoverId . '" aria-label="' . $name . '" title="' . $name . '"'
-            . ' data-cfg-help-trigger>' . $this->icon(self::ICON_HELP) . '</button>'
-            . '<div id="' . $popoverId . '" class="sp-cfg-help__popover sp-cfg-help__body"'
-            . ' popover="auto" data-cfg-help-popover hidden>' . implode('', $blocks) . '</div>'
-            . '</span>';
+        return ContextualHelp::render($id . ($withBodyId ? '-help' : '-help-popover'), $label, $text);
     }
 
     /**

@@ -36,6 +36,8 @@ use SP\Domain\User\Models\UserPreferences;
 use SP\Modules\Web\Mvc\View\Components\SelectItem;
 use SP\Modules\Web\Mvc\View\TemplateInterface;
 
+use SP\Modules\Web\Html\ContextualHelp;
+
 use function SP\__;
 
 $userPreferences = $_getvar('userPreferences');
@@ -104,21 +106,15 @@ $userPreferences = $_getvar('userPreferences');
             <td class="descField">
                 <label for="resultsperpage"><?php
                     echo __('Results per page'); ?></label>
-                <div id="help-account_count"
-                     class="icon material-icons <?php
-                     echo $icons->help()->getClass(); ?>"><?php
-                    echo $icons->help()->getIcon(); ?></div>
-                <div class="mdl-tooltip mdl-tooltip--large"
-                     for="help-account_count">
-                    <p>
-                        <?php
-                        echo __('Number of results per page to display when performing a search.'); ?>
-                    </p>
-                </div>
+                <?= ContextualHelp::render(
+                    'preferences-results-help',
+                    __('Results per page'),
+                    __('Number of results per page to display when performing a search.')
+                ) ?>
             </td>
             <td class="valField">
                 <div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-                    <input id="resultsperpage" name="resultsperpage"
+                    <input id="resultsperpage" name="resultsperpage" aria-describedby="preferences-results-help"
                            type="number" step="6"
                            pattern="[0-9]{1,5}"
                            class="mdl-textfield__input mdl-color-text--indigo-400"

@@ -2,6 +2,7 @@
 @import "material-custom";
 @import "base";
 @import "tokens";
+@import "contextual-help";
 @import "elements";
 @import "noheader";
 
@@ -1105,8 +1106,7 @@
       box-shadow: none;
     }
 
-    .tab-actions .btn-back,
-    .tab-actions .btn-help {
+    .tab-actions .btn-back {
       background: var(--sp-background) !important;
       color: var(--sp-text) !important;
       border: 1px solid var(--sp-border);
@@ -1284,8 +1284,7 @@
       box-shadow: none;
     }
 
-    .tab-actions .btn-back,
-    .tab-actions .btn-help {
+    .tab-actions .btn-back {
       background: var(--sp-background) !important;
       color: var(--sp-text) !important;
       border: 1px solid var(--sp-border);
@@ -2844,66 +2843,6 @@ h5.datagrid-header-title {
   background-color: $color-teal-bg;
 }
 
-.btn-help {
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--sp-focus);
-    outline-offset: 2px;
-  }
-}
-
-.help-box {
-  display: none;
-  background-color: #fff !important;
-  color: var(--sp-text);
-}
-
-.help-container {
-  color: var(--sp-text);
-  font-size: 14px;
-  line-height: 1.55;
-  text-align: left;
-
-  ul {
-    margin: var(--sp-space-2) 0 0 0;
-    padding: 0;
-    list-style: none;
-
-    li {
-      padding: 6px 0;
-      border-bottom: 1px solid var(--sp-surface-alt);
-      color: var(--sp-muted);
-      font-size: 13px;
-      line-height: 1.45;
-
-      &:last-child {
-        border-bottom: 0;
-      }
-
-      strong {
-        font-family: $font-stack-mono;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--sp-text);
-        background-color: var(--sp-surface);
-        border: 1px solid var(--sp-border);
-        border-radius: var(--sp-radius-sm);
-        padding: 1px 6px;
-      }
-    }
-  }
-
-  .help-text {
-    text-align: left;
-    line-height: 1.55;
-    margin: var(--sp-space-2) 0;
-    color: var(--sp-text);
-    font-size: 14px;
-    font-weight: 400;
-  }
-}
-
 .mdl-tooltip {
   background-color: var(--sp-text) !important;
   color: #FFFFFF !important;
@@ -3097,7 +3036,7 @@ h5.datagrid-header-title {
 
     .sp-import-delimiter { max-width: 6ch; }
 
-    td.descField .sp-cfg-help {
+    td.descField .sp-help {
       margin-inline-start: var(--sp-space-1);
     }
   }
@@ -3283,28 +3222,6 @@ h5.datagrid-header-title {
     .sp-info-list > div {
       grid-template-columns: minmax(0, 1fr);
     }
-  }
-}
-
-.custom-field-help {
-  display: inline-block;
-  max-width: 100%;
-  vertical-align: middle;
-
-  summary {
-    display: inline-block;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  > div {
-    color: var(--sp-text);
-    font-weight: normal;
-    overflow-wrap: anywhere;
   }
 }
 

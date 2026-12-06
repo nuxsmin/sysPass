@@ -219,16 +219,16 @@ final class ConfigKitTest extends TestCase
             . '<i class="material-icons sp-cfg-icon" aria-hidden="true">file_upload</i>Import accounts</h2>',
             $customHtml
         );
-        self::assertStringContainsString('<span class="sp-cfg-help">', $customHtml);
-        self::assertStringNotContainsString('<details class="sp-cfg-help">', $customHtml);
+        self::assertStringContainsString('<div class="sp-help">', $customHtml);
+        self::assertStringNotContainsString('<details class="sp-help">', $customHtml);
         self::assertStringContainsString('type="button"', $customHtml);
-        self::assertStringContainsString('class="sp-cfg-help__trigger"', $customHtml);
+        self::assertStringContainsString('class="sp-help__trigger"', $customHtml);
         self::assertStringContainsString('aria-expanded="false"', $customHtml);
         self::assertStringContainsString('aria-controls="config-import-workflow-help-popover"', $customHtml);
         self::assertStringContainsString('aria-label="Help – Import accounts"', $customHtml);
         self::assertStringContainsString('help_outline', $customHtml);
         self::assertStringContainsString(
-            '<div id="config-import-workflow-help-popover" class="sp-cfg-help__popover sp-cfg-help__body" popover="auto" data-cfg-help-popover hidden>',
+            '<div id="config-import-workflow-help-popover" class="sp-help__popover" popover="manual" data-help-popover hidden>',
             $customHtml
         );
         self::assertStringContainsString('<ul><li><code>&quot;a&quot;;&quot;b&quot;</code></li></ul>', $customHtml);
@@ -252,12 +252,12 @@ final class ConfigKitTest extends TestCase
 
         self::assertStringContainsString('aria-describedby="account_count-help"', $fieldHtml);
         self::assertStringContainsString(
-            '<button type="button" class="sp-cfg-help__trigger" aria-expanded="false" aria-controls="account_count-help"'
-            . ' aria-label="Help – Results per page" title="Help – Results per page" data-cfg-help-trigger>',
+            '<button type="button" class="sp-help__trigger" aria-expanded="false" aria-controls="account_count-help"'
+            . ' aria-label="Help – Results per page" data-help-trigger>',
             $fieldHtml
         );
         self::assertStringContainsString(
-            '<div id="account_count-help" class="sp-cfg-help__popover sp-cfg-help__body" popover="auto" data-cfg-help-popover hidden>'
+            '<div id="account_count-help" class="sp-help__popover" popover="manual" data-help-popover hidden>'
             . '<p>Number of results per page to display when performing a search.</p></div>',
             $fieldHtml
         );

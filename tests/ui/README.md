@@ -42,6 +42,29 @@ The authoritative JS-to-backend wiring inventory is [docs/agents/ui-interaction-
 
 Detailed readiness contracts, isolation rules and artifact handling are in `docs/agents/ui-smoke-suite.md`.
 
+## Contextual help regression
+
+Run the reporting selection on the disposable synthetic instance.
+
+```sh
+TESTS_UI_ENABLED=true SP_UI_TIER=B \
+  SP_UI_SPECS=config-help.spec.ts,config-alignment.spec.ts,dialogsAndPreferences.spec.ts \
+  ./scripts/ui-smoke.sh
+TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=accountVisual.write.spec.ts \
+  ./scripts/ui-smoke.sh
+```
+
+The Configuration spec checks trigger and surrounding geometry, unobscured keyboard focus,
+the Chromium accessibility tree, light/dark contrast, narrow viewports, CSS
+zoom, long content, a native modal, scrolling, asynchronous anchor movement,
+repeated fragment replacement and absence of form submission. The
+Preferences and dialogs spec covers search, touch, Preferences, the preset
+dialog, account grid and visible client-access guidance. The account visual
+workflow exercises authored custom-field help. Its explicit selection above
+keeps visual assertions out of the default WRITE wiring suite.
+Set `SP_UI_REFINEMENT_CAPTURE_DIR` to a local directory to capture synthetic
+visual evidence subject to the [capture policy](../../docs/agents/ui-smoke-suite.md#evidence-redaction-and-capture-policy).
+
 ## Administrator navigation wiring (reporting only)
 
 `SP_UI_TIER=WIRING` selects only `specs/adminNavigation.wiring.spec.ts`. It is a

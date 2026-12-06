@@ -304,7 +304,7 @@ sysPass.Triggers = function (log) {
             previous?.focus();
             return;
         }
-        closeAllCfgHelp(null, false);
+        closeHelp();
         tabs.forEach(function (control) {
             const selected = control === tab;
             const panel = Array.from(panels).find(item => item.id === control.getAttribute("aria-controls"));
@@ -955,211 +955,184 @@ sysPass.Triggers = function (log) {
         });
     };
 
-    const CFG_HELP_MARGIN = 12;
-    const CFG_HELP_GAP = 6;
-    let activeCfgHelp = null;
-    let dismissedTriggerOnPointerDown = null;
-    let cfgHelpListenersBound = false;
+    const HELP_MARGIN = 12;
+    const HELP_GAP = 6;
+    let activeHelp = null;
+    let bodyHooksBound = false;
 
-    const getCfgHelpPopover = function (trigger) {
-        if (!trigger) {
-            return null;
+    const closeHelp = function (restoreFocus = false) {
+        if (!activeHelp) {
+            return;
         }
-        const popoverId = trigger.getAttribute?.("aria-controls");
-        if (popoverId && typeof document !== "undefined" && typeof document.getElementById === "function") {
-            const byId = document.getElementById(popoverId);
-            if (byId) {
-                return byId;
-            }
-        }
-        return trigger.closest?.(".sp-cfg-help")?.querySelector?.("[data-cfg-help-popover]") || null;
-    };
 
-    const supportsPopover = function (popover) {
-        return Boolean(
-            popover
-            && typeof popover.showPopover === "function"
-            && typeof popover.hidePopover === "function"
-            && typeof popover.matches === "function"
-        );
-    };
-
-    const isCfgHelpOpen = function (popover) {
-        if (!popover) {
-            return false;
+        const {trigger, popover, observer, intersection} = activeHelp;
+        activeHelp = null;
+        const focusWasInside = popover.contains(document.activeElement);
+        observer?.disconnect();
+        intersection?.disconnect();
+        if (popover.hidePopover && popover.matches(":popover-open")) {
+            popover.hidePopover();
         }
-        if (supportsPopover(popover)) {
-            try {
-                return popover.matches(":popover-open");
-            } catch {
-                // Fall back to hidden attribute check if :popover-open selector is unsupported.
-            }
-        }
-        return !popover.hidden;
-    };
-
-    const syncClosedCfgHelpState = function (trigger, popover, restoreFocus = false) {
-        if (trigger) {
-            trigger.setAttribute?.("aria-expanded", "false");
-        }
-        if (popover) {
-            popover.hidden = true;
-            if (popover.style) {
-                popover.style.left = "";
-                popover.style.top = "";
-                popover.style.maxWidth = "";
-                popover.style.maxHeight = "";
-            }
-        }
-        if (activeCfgHelp && (activeCfgHelp.trigger === trigger || activeCfgHelp.popover === popover)) {
-            activeCfgHelp = null;
-        }
-        if (restoreFocus && trigger && trigger.isConnected !== false && typeof trigger.focus === "function") {
+        popover.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        if (restoreFocus && focusWasInside && trigger.isConnected) {
             trigger.focus();
         }
     };
 
-    const closeCfgHelp = function (trigger, popover, restoreFocus = false) {
-        const hadFocusInside = Boolean(
-            restoreFocus
-            && typeof document !== "undefined"
-            && document.activeElement
-            && popover?.contains?.(document.activeElement)
-        );
-        if (popover && typeof popover.hidePopover === "function" && isCfgHelpOpen(popover)) {
-            try {
-                popover.hidePopover();
-            } catch {
-                // Ignore invalid popover state transitions.
-            }
-        }
-        syncClosedCfgHelpState(trigger, popover, hadFocusInside);
+    const helpAnchorIsVisible = function ({trigger, popover}) {
+        return trigger.isConnected && popover.isConnected && trigger.getClientRects().length > 0;
     };
 
-    const closeAllCfgHelp = function (exceptPopover = null, restoreFocus = false) {
-        if (activeCfgHelp && activeCfgHelp.popover !== exceptPopover) {
-            closeCfgHelp(activeCfgHelp.trigger, activeCfgHelp.popover, restoreFocus);
-        }
-        if (typeof document !== "undefined" && typeof document.querySelectorAll === "function") {
-            Array.from(document.querySelectorAll("[data-cfg-help-trigger][aria-expanded='true']")).forEach(trigger => {
-                const popover = getCfgHelpPopover(trigger);
-                if (popover !== exceptPopover) {
-                    closeCfgHelp(trigger, popover, restoreFocus);
-                }
-            });
-            Array.from(document.querySelectorAll("[data-cfg-help-popover]")).forEach(popover => {
-                if (popover !== exceptPopover && isCfgHelpOpen(popover)) {
-                    closeCfgHelp(null, popover, restoreFocus);
-                }
-            });
-        }
-    };
-
-    const positionCfgHelpPopover = function (trigger, popover) {
-        if (!trigger || !popover || typeof trigger.getBoundingClientRect !== "function"
-            || typeof popover.getBoundingClientRect !== "function" || typeof window === "undefined") {
+    const positionHelp = function (event) {
+        if (!activeHelp || activeHelp.popover.contains(event?.target ?? null)) {
             return;
         }
-        const viewWidth = (typeof document !== "undefined" && document.documentElement?.clientWidth)
-            || window.innerWidth || 0;
-        const viewHeight = (typeof document !== "undefined" && document.documentElement?.clientHeight)
-            || window.innerHeight || 0;
-        if (viewWidth <= 0 || viewHeight <= 0) {
+        if (!helpAnchorIsVisible(activeHelp)) {
+            closeHelp();
             return;
         }
 
-        const zoom = (typeof popover.currentCSSZoom === "number" && popover.currentCSSZoom > 0)
-            ? popover.currentCSSZoom
-            : 1;
-        if (popover.style) {
-            if (zoom !== 1) {
-                popover.style.maxWidth = Math.max(0, Math.floor((viewWidth - CFG_HELP_MARGIN * 2) / zoom)) + "px";
-                popover.style.maxHeight = Math.max(0, Math.floor((viewHeight - CFG_HELP_MARGIN * 2) / zoom)) + "px";
-            } else {
-                popover.style.maxWidth = "";
-                popover.style.maxHeight = "";
-            }
-            popover.style.left = "0px";
-            popover.style.top = "0px";
+        const {trigger, popover} = activeHelp;
+        const viewport = window.visualViewport;
+        const leftEdge = viewport?.offsetLeft ?? 0;
+        const topEdge = viewport?.offsetTop ?? 0;
+        const rightEdge = leftEdge + (viewport?.width ?? document.documentElement.clientWidth);
+        const bottomEdge = topEdge + (viewport?.height ?? document.documentElement.clientHeight);
+        const anchor = trigger.getBoundingClientRect();
+        if (anchor.right <= leftEdge || anchor.left >= rightEdge
+            || anchor.bottom <= topEdge || anchor.top >= bottomEdge) {
+            closeHelp();
+            return;
         }
 
-        const triggerRect = trigger.getBoundingClientRect();
-        const popRect = popover.getBoundingClientRect();
-        const popWidth = popRect.width || 0;
-        const popHeight = popRect.height || 0;
-
-        let left = triggerRect.left;
-        const maxLeft = Math.max(CFG_HELP_MARGIN, viewWidth - popWidth - CFG_HELP_MARGIN);
-        left = Math.min(Math.max(left, CFG_HELP_MARGIN), maxLeft);
-
-        let top = triggerRect.bottom + CFG_HELP_GAP;
-        if (top + popHeight > viewHeight - CFG_HELP_MARGIN
-            && triggerRect.top - CFG_HELP_GAP - popHeight >= CFG_HELP_MARGIN
-        ) {
-            top = triggerRect.top - CFG_HELP_GAP - popHeight;
-        } else {
-            const maxTop = Math.max(CFG_HELP_MARGIN, viewHeight - popHeight - CFG_HELP_MARGIN);
-            top = Math.min(Math.max(top, CFG_HELP_MARGIN), maxTop);
+        const zoom = popover.currentCSSZoom || 1;
+        popover.style.maxWidth = Math.max(0, (rightEdge - leftEdge - 2 * HELP_MARGIN) / zoom) + "px";
+        popover.style.maxHeight = "";
+        const size = popover.getBoundingClientRect();
+        const spaceBelow = bottomEdge - HELP_MARGIN - anchor.bottom - HELP_GAP;
+        const spaceAbove = anchor.top - HELP_GAP - topEdge - HELP_MARGIN;
+        const below = size.height <= spaceBelow || spaceBelow >= spaceAbove;
+        const space = below ? spaceBelow : spaceAbove;
+        if (space <= 0) {
+            closeHelp();
+            return;
         }
 
-        if (popover.style) {
-            popover.style.left = Math.round(left / zoom) + "px";
-            popover.style.top = Math.round(top / zoom) + "px";
+        const height = Math.min(size.height, space);
+        popover.style.maxHeight = height / zoom + "px";
+        const left = Math.max(leftEdge + HELP_MARGIN, Math.min(anchor.left, rightEdge - HELP_MARGIN - size.width));
+        const top = below ? anchor.bottom + HELP_GAP : anchor.top - HELP_GAP - height;
+        popover.style.left = left / zoom + "px";
+        popover.style.top = top / zoom + "px";
+        if (popover.scrollHeight > popover.clientHeight) {
+            popover.setAttribute("tabindex", "0");
+        } else if (document.activeElement !== popover) {
+            popover.setAttribute("tabindex", "-1");
         }
     };
 
-    const syncActiveCfgHelpPosition = function () {
-        if (!activeCfgHelp) {
+    const toggleHelp = function (trigger) {
+        const wasOpen = activeHelp?.trigger === trigger;
+        closeHelp();
+        if (wasOpen) {
             return;
         }
-        const {trigger, popover} = activeCfgHelp;
-        if (!trigger || !popover || trigger.isConnected === false || popover.isConnected === false || !isCfgHelpOpen(popover)) {
-            closeCfgHelp(trigger, popover, false);
-            return;
-        }
-        const rect = trigger.getBoundingClientRect?.();
-        if (!rect || (rect.width === 0 && rect.height === 0)) {
-            closeCfgHelp(trigger, popover, false);
-            return;
-        }
-        const scrollHost = trigger.closest?.(".mdl-layout__content");
-        const hostRect = scrollHost?.getBoundingClientRect?.();
-        if (hostRect && (rect.bottom <= hostRect.top || rect.top >= hostRect.bottom)) {
-            closeCfgHelp(trigger, popover, false);
-            return;
-        }
-        const viewHeight = (typeof document !== "undefined" && document.documentElement?.clientHeight)
-            || (typeof window !== "undefined" && window.innerHeight) || 0;
-        if (viewHeight > 0 && (rect.bottom <= 0 || rect.top >= viewHeight)) {
-            closeCfgHelp(trigger, popover, false);
-            return;
-        }
-        positionCfgHelpPopover(trigger, popover);
-    };
 
-    const openCfgHelp = function (trigger, popover) {
-        closeAllCfgHelp(popover, false);
+        const popover = trigger.closest(".sp-help")?.querySelector("[data-help-popover]");
+        if (!popover || popover.id !== trigger.getAttribute("aria-controls")) {
+            return;
+        }
+
         popover.hidden = false;
-        if (typeof popover.showPopover === "function") {
-            try {
-                popover.showPopover();
-            } catch {
-                // Keep non-top-layer fallback state open when Popover API is unavailable.
+        popover.showPopover?.();
+        trigger.setAttribute("aria-expanded", "true");
+        const help = {trigger, popover};
+        activeHelp = help;
+
+        help.observer = new MutationObserver((records) => {
+            if (activeHelp === help && records.some(record => record.target !== popover || record.attributeName !== "style")) {
+                positionHelp();
             }
-        }
-        trigger.setAttribute?.("aria-expanded", "true");
-        activeCfgHelp = {trigger, popover};
-        positionCfgHelpPopover(trigger, popover);
+        });
+        help.observer.observe(document.body, {
+            subtree: true,
+            childList: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ["hidden", "class", "open", "style"]
+        });
+        help.intersection = new IntersectionObserver(([entry]) => {
+            if (activeHelp === help && !entry.isIntersecting) {
+                closeHelp();
+            }
+        });
+        help.intersection.observe(trigger);
+        positionHelp();
+    };
+
+    const bindHelp = function () {
+        let dismissingWithEscape = false;
+        let pointerStartedInHelp = false;
+        const dismissOutside = function ({target}) {
+            if (activeHelp && !activeHelp.trigger.contains(target) && !activeHelp.popover.contains(target)) {
+                closeHelp();
+            }
+        };
+        document.addEventListener("pointerdown", ({target}) => {
+            pointerStartedInHelp = Boolean(activeHelp?.popover.contains(target));
+        }, true);
+        document.addEventListener("pointercancel", () => { pointerStartedInHelp = false; }, true);
+        document.addEventListener("click", (event) => {
+            pointerStartedInHelp = false;
+            const trigger = event.target.closest?.("[data-help-trigger]");
+            if (trigger) {
+                toggleHelp(trigger);
+            } else {
+                dismissOutside(event);
+            }
+        }, true);
+        document.addEventListener("focusin", (event) => {
+            if (!pointerStartedInHelp) {
+                dismissOutside(event);
+            }
+        }, true);
+        document.addEventListener("keydown", (event) => {
+            pointerStartedInHelp = false;
+            if (event.key === "Escape" && (activeHelp || dismissingWithEscape)) {
+                dismissingWithEscape = true;
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                closeHelp(true);
+            }
+        }, true);
+        document.addEventListener("keyup", (event) => {
+            // Magnific Popup listens for Escape on keyup.
+            if (event.key === "Escape" && dismissingWithEscape) {
+                dismissingWithEscape = false;
+                event.stopImmediatePropagation();
+                event.preventDefault();
+            }
+        }, true);
+        document.addEventListener("scroll", positionHelp, true);
+        window.addEventListener?.("blur", () => { dismissingWithEscape = false; });
+        window.addEventListener?.("resize", () => positionHelp());
+        window.visualViewport?.addEventListener("resize", () => positionHelp());
+        window.visualViewport?.addEventListener("scroll", () => positionHelp());
     };
 
     const bodyHooks = function () {
+        if (bodyHooksBound) {
+            return;
+        }
+        bodyHooksBound = true;
         log.info("bodyHooks");
 
         const $body = $("body");
         if (typeof window !== "undefined") {
             $(window).on("pagehide", function () {
                 document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
-                closeAllCfgHelp(null, false);
+                closeHelp();
             });
         }
         if (typeof CSS !== "undefined" && CSS.supports("selector(:popover-open)")) {
@@ -1170,89 +1143,11 @@ sysPass.Triggers = function (log) {
             }, true);
         }
 
-        if (!cfgHelpListenersBound && typeof document !== "undefined" && typeof document.addEventListener === "function") {
-            cfgHelpListenersBound = true;
-            document.addEventListener("pointerdown", function (e) {
-                dismissedTriggerOnPointerDown = null;
-                if (!activeCfgHelp) {
-                    return;
-                }
-                const trigger = e.target?.closest?.("[data-cfg-help-trigger]");
-                if (trigger && trigger === activeCfgHelp.trigger && isCfgHelpOpen(activeCfgHelp.popover)) {
-                    dismissedTriggerOnPointerDown = trigger;
-                }
-            }, true);
-            document.addEventListener("pointerup", function () {
-                if (dismissedTriggerOnPointerDown && typeof setTimeout === "function") {
-                    const pending = dismissedTriggerOnPointerDown;
-                    setTimeout(function () {
-                        if (dismissedTriggerOnPointerDown === pending) {
-                            dismissedTriggerOnPointerDown = null;
-                        }
-                    }, 0);
-                }
-            }, true);
-            document.addEventListener("pointercancel", function () {
-                dismissedTriggerOnPointerDown = null;
-            }, true);
-            document.addEventListener("click", function (e) {
-                if (!activeCfgHelp) {
-                    return;
-                }
-                const {trigger, popover} = activeCfgHelp;
-                if (trigger?.contains?.(e.target) || popover?.contains?.(e.target)) {
-                    return;
-                }
-                closeCfgHelp(trigger, popover, false);
-            });
-            document.addEventListener("keydown", function (e) {
-                if (e.key === "Escape" && activeCfgHelp) {
-                    closeCfgHelp(activeCfgHelp.trigger, activeCfgHelp.popover, true);
-                }
-            });
-            document.addEventListener("toggle", function (e) {
-                const popover = e.target;
-                if (!popover?.hasAttribute?.("data-cfg-help-popover")) {
-                    return;
-                }
-                if (e.newState === "closed" && !isCfgHelpOpen(popover)) {
-                    let trigger = activeCfgHelp?.popover === popover ? activeCfgHelp.trigger : null;
-                    if (!trigger && popover.id && typeof document.querySelector === "function") {
-                        trigger = document.querySelector(`[data-cfg-help-trigger][aria-controls="${popover.id}"]`);
-                    }
-                    syncClosedCfgHelpState(trigger, popover, false);
-                }
-            }, true);
-            document.addEventListener("scroll", syncActiveCfgHelpPosition, true);
-            if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-                window.addEventListener("resize", syncActiveCfgHelpPosition);
-            }
+        if (typeof document !== "undefined" && document.addEventListener) {
+            bindHelp();
         }
 
-        $body.on("click", "[data-cfg-help-trigger]", function (e) {
-            e.preventDefault();
-            const trigger = this;
-            const popover = getCfgHelpPopover(trigger);
-            if (!popover) {
-                return;
-            }
-            if (dismissedTriggerOnPointerDown === trigger) {
-                dismissedTriggerOnPointerDown = null;
-                if (!isCfgHelpOpen(popover)) {
-                    syncClosedCfgHelpState(trigger, popover, false);
-                    return;
-                }
-                closeCfgHelp(trigger, popover, false);
-                return;
-            }
-            if (isCfgHelpOpen(popover)) {
-                closeCfgHelp(trigger, popover, false);
-                return;
-            }
-            openCfgHelp(trigger, popover);
-        }).on("click", ".mdl-tabs__tab", function () {
-            closeAllCfgHelp(null, false);
-        }).on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
+        $body.on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
             e.preventDefault();
             selectTab(this);
         }).on("keydown", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
@@ -1433,26 +1328,6 @@ sysPass.Triggers = function (log) {
             e.preventDefault();
 
             handleFormAction($(this));
-        }).on("click", ".btn-help[data-help]", function () {
-            const $this = $(this);
-            const $helpSrc = $.find("div[for='" + $this.data("help") + "']");
-
-            if ($helpSrc.length > 0) {
-                const title = sysPassApp.config.LANG[54] + " - " + $helpSrc[0].getAttribute("title") || sysPassApp.config.LANG[54];
-
-                mdlDialog().show({
-                    title: title,
-                    text: $helpSrc[0].innerHTML,
-                    positive: {
-                        title: $helpSrc[0].getAttribute("data-close-label") || sysPassApp.config.LANG[43]
-                    }
-                });
-            }
-        }).on("keydown", ".btn-help[data-help]", function (e) {
-            if (e.target.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                $(this).trigger("click");
-            }
         }).on("reset", ".form-action", function (e) {
             e.preventDefault();
 
@@ -1632,7 +1507,7 @@ sysPass.Triggers = function (log) {
         common: function ($container) {
             log.info("views:common");
 
-            closeAllCfgHelp(null, false);
+            closeHelp();
             selectDetect($container);
             initAccessibleSwitches($container);
 

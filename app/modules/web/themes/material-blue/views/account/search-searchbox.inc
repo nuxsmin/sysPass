@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -63,6 +63,7 @@ $pager = $data->getPager();
             </div>
 
             <?php
+            $searchHelpId = 'account-search-help';
             include $this->includePartial('help_account_search'); ?>
         </div>
 

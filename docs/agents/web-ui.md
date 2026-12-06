@@ -130,14 +130,41 @@ addressable view.
    and refresh the affected content. If the selection becomes unavailable,
    select the fallback before moving focus.
 
+## Contextual help
+
+Use [ContextualHelp::render()](../../app/modules/web/Html/ContextualHelp.php)
+for short, optional explanations and compact reference examples. Supply a
+document-unique panel ID, the localized field or control label, and localized
+plain text. Use the existing Configuration kit helper for Configuration fields.
+Its generated description IDs also support `aria-describedby` on inputs.
+The renderer escapes every passage and example and supplies a localized
+accessible name, `aria-controls`, and `aria-expanded`. Avoid a separate title
+or MDL tooltip on the help button.
+
+Keep the 32px help button next to its associated control, label or unit. The
+[theme component](../../app/modules/web/themes/material-blue/css/_contextual-help.scss)
+uses the Material Icons `help_outline` glyph and semantic surface, text, border,
+accent and focus tokens. [The shared binder](../../public/js/app-triggers.js)
+delegates activation once per shell, anchors one native manual popover in the
+top layer and repositions it after DOM changes, on scroll and on resize. It
+closes help on repeated activation, outside activation, Escape, tab changes
+and fragment replacement. Moving keyboard focus outside the trigger and panel
+dismisses help so it cannot cover the next focused control.
+Escape closes help first inside dialogs. Keep focus in its current logical
+location and allow scrolling long help from the keyboard.
+
+Keep important behavior, consequences and security warnings visible and
+associate them with the relevant control. Keep essential operational
+instructions inline. Use documentation links for longer material with a
+documented destination. Retain diagnostic disclosures where users explicitly
+choose to expand detailed data and keep their summaries stationary. Action
+tooltips, status indicators and documentation links serve their own controls.
+
 ## Verify affected interactions
 
 Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
 Backup, Import accounts and Information share the configuration tab container,
-explicit section headings, anchored contextual help popovers (`ConfigKit::help()`
-non-submitting `<button type="button" class="sp-cfg-help__trigger">` triggers paired
-with `popover="auto"` `.sp-cfg-help__popover` panels managed via
-[`app-triggers.js`](../../public/js/app-triggers.js)),
+explicit section headings, shared contextual help,
 lightweight semantic status labels (`.sp-cfg-status--*` with Material icon +
 text, reserving `.sp-status-badge` for operational result logs), operation-specific
 labeled buttons without redundant operation icons, Material Icons font glyphs
@@ -148,10 +175,7 @@ viewports), switch rows (`.sp-cfg-switch` with proximity/indentation `.sp-cfg-de
 grouping without decorative vertical borders or per-row separators), underlined
 text/select controls aligned with Account details (`selectize-custom.scss` +
 inline `.password-actions`), and content-appropriate width variants (`xs`..`xl`,
-`full`). Contextual help triggers keep their inline position next to fields,
-units, section headers or import labels without causing layout shifts, dismiss
-on repeat activation, Escape, outside interaction, tab switch, or fragment
-replacement, and leave essential switch/security descriptions visible inline
+`full`). Keep essential switch and security descriptions visible inline
 (`.sp-cfg-switch__desc`, `.sp-cfg-notice`). Single-workflow tabs (**General**, **Mail**) place the Back button inside
 their primary `.sp-cfg-actions` bar; multi-workflow tabs retain separate operation
 groups with one page-level `back-action.inc` row. Accounts and Wiki share the

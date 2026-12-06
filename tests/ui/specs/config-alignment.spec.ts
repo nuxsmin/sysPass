@@ -364,9 +364,9 @@ test('configuration design-system alignment matches account details across theme
       const header = section.querySelector('.sp-cfg-section__header') as HTMLElement;
       const title = document.querySelector('#config-import-title') as HTMLElement;
       const icon = title.querySelector('.sp-cfg-icon') as HTMLElement;
-      const help = header.querySelector('.sp-cfg-help') as HTMLElement;
-      const summary = help.querySelector('.sp-cfg-help__trigger') as HTMLButtonElement;
-      const summaryIcon = summary.querySelector('.sp-cfg-icon') as HTMLElement;
+      const help = header.querySelector('.sp-help') as HTMLElement;
+      const summary = help.querySelector('.sp-help__trigger') as HTMLButtonElement;
+      const summaryIcon = summary.querySelector('.material-icons') as HTMLElement;
       const subSections = Array.from(section.querySelectorAll('.sp-import-section')) as HTMLElement[];
 
       const ss = getComputedStyle(section);
@@ -431,7 +431,7 @@ test('configuration design-system alignment matches account details across theme
     const importLightContrast = await measureContrast(page, [
       { selector: '#config-import-title', minRatio: 4.5 },
       { selector: '#config-import-title .sp-cfg-icon', minRatio: 3.0 },
-      { selector: '#config-import-workflow .sp-cfg-section__header .sp-cfg-help__trigger', minRatio: 3.0 },
+      { selector: '#config-import-workflow .sp-cfg-section__header .sp-help__trigger', minRatio: 3.0 },
     ]);
     expect(importLightContrast).toEqual([]);
 
@@ -439,7 +439,7 @@ test('configuration design-system alignment matches account details across theme
     await captureViewport(page, 'cfg-import-light');
 
     // Keyboard toggle for contextual Help popover
-    const importHelpSummary = config.locator('#config-import-workflow .sp-cfg-section__header .sp-cfg-help__trigger');
+    const importHelpSummary = config.locator('#config-import-workflow .sp-cfg-section__header .sp-help__trigger');
     const importHelpBody = config.locator('#config-import-workflow-help-popover');
     await importHelpSummary.focus();
     await page.keyboard.press('Enter');
@@ -489,7 +489,7 @@ test('configuration design-system alignment matches account details across theme
     const importDarkContrast = await measureContrast(page, [
       { selector: '#config-import-title', minRatio: 4.5 },
       { selector: '#config-import-title .sp-cfg-icon', minRatio: 3.0 },
-      { selector: '#config-import-workflow .sp-cfg-section__header .sp-cfg-help__trigger', minRatio: 3.0 },
+      { selector: '#config-import-workflow .sp-cfg-section__header .sp-help__trigger', minRatio: 3.0 },
       { selector: '#config-import-workflow-help-popover', minRatio: 4.5 },
       { selector: '#import-assignment-title', minRatio: 4.5 },
     ]);
@@ -520,7 +520,7 @@ test('configuration design-system alignment matches account details across theme
       await page.setViewportSize({ width, height: 900 });
       const importMobile = await page.evaluate(() => {
         const title = document.querySelector('#config-import-title') as HTMLElement;
-        const summary = document.querySelector('#config-import-workflow .sp-cfg-help__trigger') as HTMLElement;
+        const summary = document.querySelector('#config-import-workflow .sp-help__trigger') as HTMLElement;
         return {
           noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
           titleFits: title.getBoundingClientRect().right <= document.documentElement.clientWidth,

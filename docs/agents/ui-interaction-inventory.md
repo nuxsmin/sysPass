@@ -228,6 +228,25 @@ Last verified: 2026-11-12. The configuration surfaces are listed for completenes
 | UI-ADM-CONFIG-BACKUP-EXPORT | Run a backup or export | backup form `[data-onclick="config/backup"]`; export form `[data-onsubmit="config/export"]` | `config.backup` `public/js/app-actions.js:851-871`; `config.export` `872-876` | POST `configBackup/fileBackup`, `configBackup/xmlExport` | JSON `OK` or warning; redirect or refresh | JSON `ERROR` or `WARNING` | `CONFIG_BACKUP_RUN` 1541, `CONFIG_EXPORT_RUN` 1561 | None; backup disabled in the fixture | Excluded | P3 | Exports credentials and key material; ADR-0012 excludes export. |
 | UI-ADM-CONFIG-IMPORT | Import accounts from CSV or XML files | `#drop-import-files` stages up to five files. `#start-import` executes the selection. | `config` view binder in `public/js/app-triggers.js` and staged `fileUpload` in `public/js/app-util.js` | One multipart POST to `configImport/import` per selected file | Per-file inline server result, with diagnostics in the event log | Inline file validation, server errors and unconfirmed request outcomes | `CONFIG_IMPORT`, `CONFIG_IMPORT_CSV` 1551, `CONFIG_IMPORT_XML` 1552 | Staged uploader unit coverage in [app-util.test.mjs](../../tests/js/app-util.test.mjs). Opt-in [live manual check](../../tests/manual/README.md) on the disposable fixture. | Excluded | P3 | The server detects format from the uploaded file and accepts mixed batches. CSV and XML options both remain available. File selection stays in browser memory until execution. Bulk credential import requires maintainer security review before changing its security-sensitive behavior. |
 
+## Contextual help and related information
+
+Source audit: 2026-12-06. Help activation is local to the browser. The
+[shared renderer](../../app/modules/web/Html/ContextualHelp.php) and
+[binder](../../public/js/app-triggers.js) cover the following consumers.
+
+| Surface | Previous mechanism and purpose | Current presentation |
+| --- | --- | --- |
+| Configuration | ConfigKit anchored help for General (site and authentication, including API authorization lifetimes), Accounts and Wiki, LDAP connection/import, Backup, Import accounts, and Information | Shared help via [ConfigKit](../../app/modules/web/Html/ConfigKit.php). Import uses one section trigger and three option triggers. XML password requirements and automatic client/category creation are visible. Information uses Language and Encrypted Session triggers. Mail and Encryption contain visible instructions and warnings. |
+| Backup and export | ConfigKit help for application backup and duplicated export guidance | Backup reference retained as a popover. Export encryption and password guidance consolidated into a visible notice in [Backup](../../app/modules/web/themes/material-blue/views/configManager/backup.inc). |
+| Account search and grid search | Custom button-like element, MDL tooltip, hidden markup and a modal containing parameter examples | Shared scrollable reference with separate IDs in [search box](../../app/modules/web/themes/material-blue/views/account/search-searchbox.inc) and [grid](../../app/modules/web/themes/material-blue/views/grid/datagrid-grid.inc). |
+| Account view, create and edit, client, category, user and group forms | Native inline expansion for author-provided custom-field help | Shared disclosure in [the custom-field partial](../../app/modules/web/themes/material-blue/views/common/aux-customfields.inc). Encrypted field status indicators remain visible. |
+| User Preferences and Item Presets | MDL hover help for Results per page and assignment Priority | Shared help in [Preferences](../../app/modules/web/themes/material-blue/views/usersettings/general.inc) and [the preset dialog](../../app/modules/web/themes/material-blue/views/itemshow/item_preset.inc). |
+| Client management | MDL hover help for the Global switch and account-based client visibility | Persistent descriptions associated with [the client switch](../../app/modules/web/themes/material-blue/views/itemshow/client.inc). |
+| Upgrade and installation | Legacy upgrade code tooltip, active upgrade instructions, installer setup instructions | Legacy [upgrade](../../app/modules/web/themes/material-blue/views/main/upgrade.inc) code location is now a visible hint. Active [upgrade](../../app/modules/web/themes/material-blue/views/upgrade/index.inc) and installer instructions stay visible. |
+| Permissions, public links and TOTP | Visible policy descriptions, warnings, setup/recovery instructions, action controls and status | Existing security information and operational controls remain visible. Other MDL tooltips that label an action, update indicators, documentation links and Information diagnostic disclosures retain their existing purpose. |
+
+See the [browser coverage and evidence instructions](../../tests/ui/README.md#contextual-help-regression).
+
 ## Undefined outcomes and discrepancies
 
 Every item below is source-verified. `UNDEFINED` rows above point here. None of these findings is an endorsement of current behaviour.

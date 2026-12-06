@@ -117,7 +117,8 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
   const unexpectedRequests: string[] = [];
   const trackConfigMutation = (request: { url(): string }) => {
     const url = request.url();
-    if (url.includes('configGeneral/save') || url.includes('configImport/') || url.includes('configBackup/')) {
+    const route = new URL(url).searchParams.get('r') ?? new URL(url).pathname;
+    if (/(^|\/)config[A-Z][a-z]+\/(save|import|fileBackup|xmlExport)/.test(route)) {
       unexpectedRequests.push(url);
     }
   };
@@ -127,6 +128,14 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await openSeededShell(page, tracker, session);
     await page.setViewportSize({ width: 1440, height: 900 });
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.configManager);
+
+    await page.evaluate(() => {
+      document.documentElement.dataset.helpTestSubmissions = '0';
+      document.addEventListener('submit', () => {
+        const data = document.documentElement.dataset;
+        data.helpTestSubmissions = String(Number(data.helpTestSubmissions) + 1);
+      }, true);
+    });
 
     const config = page.locator('.sp-config-tabs');
     const tabLinks = config.locator('.mdl-tabs__tab-bar .mdl-tabs__tab');
@@ -153,7 +162,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await page.mouse.click(clickX, clickY);
     await expect(resultsPopover).toBeVisible();
     await expect(resultsTrigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('[data-cfg-help-popover]:popover-open')).toHaveCount(1);
+    await expect(page.locator('[data-help-popover]:popover-open')).toHaveCount(1);
 
     const triggerOpen = await boxOf(resultsTrigger);
     const nextRowOpen = await boxOf(nextRow);
@@ -167,7 +176,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await capture(page, 'after-accounts-open');
 
     // Inside click keeps popover open
-    await page.mouse.click(popoverBox.left + 12, popoverBox.top + 12);
+    await resultsPopover.locator('p').click();
     await expect(resultsPopover).toBeVisible();
 
     // Repeated click at the exact original coordinates closes it immediately
@@ -201,16 +210,24 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     expect(axTrigger.properties?.find((p) => p.name === 'expanded')?.value.value).toBe(true);
     await cdp.detach();
 
-    // Tab moves logically to the next form control without focus trap
+    // Tabbing past help leaves the following control visible, including on narrow screens.
     await page.keyboard.press('Tab');
     await expect(accountsPanel.locator('#account_link_enabled')).toBeFocused();
+    await expect(resultsPopover).toBeHidden();
+    await page.setViewportSize({width: 320, height: 450});
+    await resultsTrigger.press('Enter');
+    await expect(resultsPopover).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(accountsPanel.locator('#account_link_enabled')).toBeFocused();
+    await expect(resultsPopover).toBeHidden();
+    await page.setViewportSize({width: 1440, height: 900});
 
-    // Escape closes popover without stealing focus from #account_count
-    await resultsInput.focus();
+    await resultsTrigger.press('Enter');
+    await expect(resultsPopover).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(resultsPopover).toBeHidden();
     await expect(resultsTrigger).toHaveAttribute('aria-expanded', 'false');
-    await expect(resultsInput).toBeFocused();
+    await expect(resultsTrigger).toBeFocused();
 
     // Space opens & closes when trigger is focused
     await resultsTrigger.focus();
@@ -220,6 +237,39 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await expect(resultsPopover).toBeHidden();
 
     // Outside interaction closes popover
+    await resultsTrigger.click();
+    await expect(resultsPopover).toBeVisible();
+
+    // Help inside a native modal gets the first Escape.
+    await page.evaluate(() => {
+      const dialog = document.createElement('dialog');
+      dialog.id = 'test-help-dialog';
+      const field = document.querySelector('#account_count')!.cloneNode() as HTMLInputElement;
+      field.id = 'test-dialog-input';
+      field.value = '42';
+      const help = document.querySelector('[aria-controls="account_count-help"]')!.parentElement!.cloneNode(true) as HTMLElement;
+      const button = help.querySelector('button')!;
+      const panel = help.querySelector('[id]')!;
+      panel.id = 'test-dialog-help';
+      panel.setAttribute('hidden', '');
+      button.setAttribute('aria-controls', panel.id);
+      button.setAttribute('aria-expanded', 'false');
+      dialog.append(field, help);
+      document.querySelector('.sp-app')!.append(dialog);
+      dialog.showModal();
+    });
+    const dialog = page.locator('#test-help-dialog');
+    await dialog.locator('button').click();
+    await expect(dialog.locator('#test-dialog-help')).toBeVisible();
+    await dialog.locator('button').focus();
+    await page.keyboard.press('Escape');
+    await expect(dialog.locator('#test-dialog-help')).toBeHidden();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('button')).toBeFocused();
+    await expect(dialog.locator('input')).toHaveValue('42');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await dialog.evaluate((el) => el.remove());
     await resultsTrigger.click();
     await expect(resultsPopover).toBeVisible();
     await accountsPanel.locator('#accounts-searching-title').click();
@@ -233,7 +283,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await expireTrigger.click();
     await expect(resultsPopover).toBeHidden();
     await expect(expirePopover).toBeVisible();
-    await expect(page.locator('[data-cfg-help-popover]:popover-open')).toHaveCount(1);
+    await expect(page.locator('[data-help-popover]:popover-open')).toHaveCount(1);
 
     const expireBeforeScroll = await boxOf(expirePopover);
     await page.evaluate(() => {
@@ -273,7 +323,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
         });
       }
 
-      const triggers = panel.locator('[data-cfg-help-trigger]');
+      const triggers = panel.locator('[data-help-trigger]');
       const count = await triggers.count();
       for (let i = 0; i < count; i += 1) {
         const trigger = triggers.nth(i);
@@ -293,7 +343,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
         const popover = panel.locator(`#${controlsId}`);
         await expect(popover).toBeVisible();
         await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-        await expect(page.locator('[data-cfg-help-popover]:popover-open')).toHaveCount(1);
+        await expect(page.locator('[data-help-popover]:popover-open')).toHaveCount(1);
 
         const tAfter = await boxOf(trigger);
         const pBox = await boxOf(popover);
@@ -330,6 +380,26 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await tabLinks.nth(4).click();
     await expect(config.locator('#config-encryption .sp-cfg-notice, #config-encryption .sp-cfg-section__intro').first()).toBeVisible();
 
+    await tabLinks.nth(5).click();
+    const exportDescription = config.locator('#frmExport .sp-cfg-notice');
+    for (const name of ['exportPwd', 'exportPwdR']) {
+      await expect(config.locator(`#frmExport input[name="${name}"]`)).toHaveAttribute(
+        'aria-describedby', 'export-password-guidance',
+      );
+    }
+    await expect(exportDescription).toBeVisible();
+    await expect(exportDescription).toContainText('exported in an encrypted way');
+
+    await tabLinks.nth(6).click();
+    for (const [id, text] of [
+      ['importPwd', /XML files that have been encrypted/],
+      ['importMasterPwd', /different master password/],
+    ] as const) {
+      await expect(config.locator(`#${id}-hint`)).toBeVisible();
+      await expect(config.locator(`#${id}`)).toHaveAccessibleDescription(text);
+    }
+    await expect(config.locator('#config-import-workflow .sp-cfg-section__intro')).toContainText('created automatically');
+
     await tabLinks.nth(7).click();
     const infoDbSummary = config.locator('#info-db-statistics > summary');
     await infoDbSummary.click();
@@ -340,14 +410,50 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
     await config.locator('button[aria-controls="info-locale-help"]').click();
     await expect(config.locator('#info-locale-help')).toBeVisible();
     await tabLinks.nth(0).click();
-    await expect(page.locator('[data-cfg-help-popover]:popover-open')).toHaveCount(0);
+    await expect(page.locator('[data-help-popover]:popover-open')).toHaveCount(0);
 
     // 7. Fragment navigation replacement leaves no orphaned popovers or duplicate listeners
     await tabLinks.nth(1).click();
     await resultsTrigger.click();
     await expect(resultsPopover).toBeVisible();
+    const previousPosition = await boxOf(resultsTrigger);
+    const previousPopover = await boxOf(resultsPopover);
+    await resultsTrigger.evaluate(trigger => {
+      const row = trigger.closest('.sp-cfg-row')!;
+      requestAnimationFrame(() => {
+        const spacer = document.createElement('div');
+        spacer.id = 'test-async-help-spacer';
+        spacer.style.height = '60px';
+        row.before(spacer);
+      });
+    });
+    await expect.poll(async () => (await boxOf(resultsTrigger)).top - previousPosition.top).toBeGreaterThan(50);
+    await expect.poll(async () => (await boxOf(resultsPopover)).top - previousPopover.top).toBeGreaterThan(50);
+    await page.locator('#test-async-help-spacer').evaluate(spacer => spacer.remove());
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const oldTrigger = await resultsTrigger.elementHandle();
+      await expect(resultsPopover).toBeVisible();
+      await oldTrigger.evaluate(trigger => {
+        const region = trigger.closest('.sp-help')!;
+        const replacement = region.cloneNode(true) as HTMLElement;
+        replacement.querySelector('button')!.setAttribute('aria-expanded', 'false');
+        replacement.querySelector('[data-help-popover]')!.setAttribute('hidden', '');
+        requestAnimationFrame(() => region.replaceWith(replacement));
+      });
+      await expect.poll(() => oldTrigger.evaluate(trigger => ({
+        connected: trigger.isConnected,
+        expanded: trigger.getAttribute('aria-expanded'),
+        panelHidden: trigger.nextElementSibling?.hasAttribute('hidden'),
+      }))).toEqual({connected: false, expanded: 'false', panelHidden: true});
+      await oldTrigger.dispose();
+      await expect(page.locator('[data-help-popover]:popover-open')).toHaveCount(0);
+      await resultsTrigger.click();
+      await expect(resultsPopover).toBeVisible();
+    }
+
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.accessManager);
-    await expect(page.locator('[data-cfg-help-popover]:popover-open')).toHaveCount(0);
+    await expect(page.locator('[data-help-popover]:popover-open')).toHaveCount(0);
 
     await navigateTierBIndex(page, tracker, TIER_B_INDEX_CASES.configManager);
     await tabLinks.nth(1).click();
@@ -432,6 +538,7 @@ test('configuration contextual help popovers preserve layout geometry, accessibi
       }
     });
 
+    await expect(page.locator('html')).toHaveAttribute('data-help-test-submissions', '0');
     expect(unexpectedRequests).toEqual([]);
   } finally {
     page.off('request', trackConfigMutation);

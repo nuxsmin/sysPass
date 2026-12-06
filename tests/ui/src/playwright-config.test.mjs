@@ -66,7 +66,6 @@ test('admin navigation wiring is its own reporting-only selection', () => {
 test('write wiring is its own reporting-only selection', () => {
   assert.deepEqual(specsForTier('write'), [
     'accountCreate.write.spec.ts',
-    'accountVisual.write.spec.ts',
     'accountEdit.write.spec.ts',
     'accountDelete.write.spec.ts',
     'accountListFiles.write.spec.ts',

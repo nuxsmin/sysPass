@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use SP\Domain\Config\Ports\ConfigDataInterface;
 use SP\Domain\Install\Services\Installer;
 use SP\Modules\Web\Html\Assets\FontIcon;
+use SP\Modules\Web\Html\ConfigKit;
 use SP\Modules\Web\UI\ThemeIcons;
 
 #[Group('unitary')]
@@ -69,16 +70,17 @@ final class InformationViewTest extends TestCase
         self::assertStringContainsString('>Encrypted on the server<', $this->render(['securedSession' => true]));
 
         self::assertSame(0.0, $xpath->evaluate('count(//details[contains(@class, "sp-info-help")])'));
-        self::assertSame(2.0, $xpath->evaluate('count(//button[contains(@class, "sp-cfg-help__trigger")][@type="button"])'));
+        self::assertSame(2.0, $xpath->evaluate('count(//button[contains(@class, "sp-help__trigger")][@type="button"])'));
         self::assertSame(1.0, $xpath->evaluate('count(//button[@aria-label="Help – Language"][@aria-controls="info-locale-help"][@aria-expanded="false"])'));
         self::assertSame(1.0, $xpath->evaluate('count(//button[@aria-label="Help – Encrypted Session"][@aria-controls="info-session-help"][@aria-expanded="false"])'));
-        self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-locale-help"][contains(@class, "sp-cfg-help__popover")])'));
-        self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-session-help"][contains(@class, "sp-cfg-help__popover")])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-locale-help"][contains(@class, "sp-help__popover")])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-session-help"][contains(@class, "sp-help__popover")])'));
     }
 
     private function render(array $overrides = []): string
     {
         $values = $overrides + [
+            'ui' => new ConfigKit(),
             'dbInfo' => [
                 'SERVER_VERSION' => '10.11.6-MariaDB',
                 'CLIENT_VERSION' => 'mysqlnd 8.3.12',
@@ -101,7 +103,6 @@ final class InformationViewTest extends TestCase
         $configData->method('getAppVersion')->willReturn('fixture-app-version');
         $configData->method('getDatabaseVersion')->willReturn('fixture-schema-version');
         $icons = new ThemeIcons();
-        $icons->addIcon('help', new FontIcon('help_outline', 'icon'));
         $icons->addIcon('back', new FontIcon('arrow_back', 'icon'));
         $icons->addIcon('download', new FontIcon('file_download', 'icon'));
         $serverSoftware = $_SERVER['SERVER_SOFTWARE'] ?? null;
