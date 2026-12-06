@@ -10,14 +10,18 @@ test('New Field Save creates a custom field definition and reads it back', async
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const name = `E2E FIELD CREATE ${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  const help = 'Synthetic custom field instructions';
+  const help = `Synthetic field instructions ${name.slice(-8)}`;
   const moduleId = '101';
   const saveRoute = 'customField/saveCreate';
   const isSave = (request: PlaywrightRequest) =>
     request.method() === 'POST' && parseActionRoute(request.url()) === saveRoute;
+  const isRefresh = (request: PlaywrightRequest) =>
+    request.method() === 'GET' && parseActionRoute(request.url()) === 'itemManager/index';
   let saves = 0;
+  let refreshes = 0;
   const onRequest = (request: PlaywrightRequest) => {
     if (isSave(request)) saves++;
+    if (isRefresh(request)) refreshes++;
   };
 
   try {
@@ -36,7 +40,8 @@ test('New Field Save creates a custom field definition and reads it back', async
     const form = page.locator('#box-popup #frmCustomFields');
     await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
     await expect(form).toHaveAttribute('data-action-route', saveRoute);
-    await form.locator('[name="name"]').fill(name);
+    const nameInput = form.locator('[name="name"]');
+    const save = page.locator('button[form="frmCustomFields"]');
     await form.locator('[name="help"]').fill(help);
     await form.locator('#sel-module + .selectize-control input').click();
     await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${moduleId}"]`).click();
@@ -50,23 +55,68 @@ test('New Field Save creates a custom field definition and reads it back', async
     await expect(form.locator('[name="required"]')).toBeChecked();
     await expect(form.locator('[name="encrypted"]')).toBeChecked();
 
+    const assertSaveRequest = (request: PlaywrightRequest, submittedName: string) => {
+      expect(new URL(request.url()).pathname).toBe('/index.php');
+      expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
+      expect(Boolean(request.headers()['x-csrf'])).toBe(true);
+      const payload = new URLSearchParams(request.postData() ?? '');
+      const expectedPayload = {
+        name: submittedName, help, module: moduleId, type: typeId, required: 'on', encrypted: 'on', isAjax: '1',
+      };
+      for (const [key, value] of Object.entries(expectedPayload)) {
+        expect(payload.getAll(key)).toEqual([value]);
+      }
+      expect(Boolean(payload.get('sk'))).toBe(true);
+    };
+
     page.on('request', onRequest);
+    await test.step('Server rejection preserves the New Field form', async () => {
+      // The required input accepts spaces, which the server trims before validating the name.
+      const blankName = '   ';
+      await nameInput.fill(blankName);
+      const submittedAt = Date.now();
+      const [rejected] = await Promise.all([
+        page.waitForResponse((response) => isSave(response.request())),
+        save.click(),
+      ]);
+      assertSaveRequest(rejected.request(), blankName);
+      expect(rejected.status()).toBe(200);
+      const error = await rejected.json();
+      expect(error).toEqual({ status: 'ERROR', description: 'Field name not set', data: null });
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+      await tracker.waitForQuiet(submittedAt);
+      await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+      await expect(form).toBeVisible();
+      await expect(nameInput).toHaveValue(blankName);
+      await expect(form.locator('[name="help"]')).toHaveValue(help);
+      await expect(form.locator('[name="module"]')).toHaveValue(moduleId);
+      await expect(form.locator('[name="type"]')).toHaveValue(typeId);
+      await expect(form.locator('[name="required"]')).toBeChecked();
+      await expect(form.locator('[name="encrypted"]')).toBeChecked();
+      await expect(save).toBeEnabled();
+      expect(saves).toBe(1);
+      expect(refreshes).toBe(0);
+
+      const search = await page.request.get('/index.php', {
+        params: { r: 'customField/search', search: help, sk, isAjax: '1' },
+      });
+      expect(search.status()).toBe(200);
+      const readback = await search.json();
+      expect(readback).toMatchObject({ status: 'OK', data: { html: expect.any(String) } });
+      const rows = await page.evaluate((html: string) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        return doc.querySelector('#data-rows-tblCustomFields')?.querySelectorAll('tr[data-item-id]').length;
+      }, readback.data.html);
+      expect(rows).toBe(0);
+    });
+
+    await nameInput.fill(name);
     const [saved, refreshed] = await Promise.all([
       page.waitForResponse((response) => isSave(response.request())),
-      page.waitForResponse((response) =>
-        response.request().method() === 'GET' && parseActionRoute(response.url()) === 'itemManager/index'),
-      page.locator('button[form="frmCustomFields"]').click(),
+      page.waitForResponse((response) => isRefresh(response.request())),
+      save.click(),
     ]);
-    const request = saved.request();
-    expect(new URL(request.url()).pathname).toBe('/index.php');
-    expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
-    expect(Boolean(request.headers()['x-csrf'])).toBe(true);
-    const payload = new URLSearchParams(request.postData() ?? '');
-    const expectedPayload = { name, help, module: moduleId, type: typeId, required: 'on', encrypted: 'on', isAjax: '1' };
-    for (const [key, value] of Object.entries(expectedPayload)) {
-      expect(payload.getAll(key)).toEqual([value]);
-    }
-    expect(Boolean(payload.get('sk'))).toBe(true);
+    assertSaveRequest(saved.request(), name);
     expect(saved.status()).toBe(200);
     const result = await saved.json();
     expect(result).toEqual({ status: 'OK', description: 'Field added', data: null });
@@ -101,9 +151,91 @@ test('New Field Save creates a custom field definition and reads it back', async
     expect(definition).toEqual({
       route: `customField/saveEdit/${id}`, name, help, module: moduleId, type: typeId, required: true, encrypted: true,
     });
-    expect(saves).toBe(1);
+    expect(saves).toBe(2);
+    expect(refreshes).toBe(1);
   } finally {
     page.off('request', onRequest);
     tracker.dispose();
+  }
+});
+
+test('New Field open renders rejection feedback and opens the form on retry', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const createRoute = 'customField/create';
+  const matchesCreate = (url: URL) => parseActionRoute(url.href) === createRoute;
+  const error = { status: 'ERROR', description: 'Synthetic New Field open error', data: null };
+  let opens = 0;
+  let followUps = 0;
+  const recordRequest = (request: PlaywrightRequest) => {
+    const action = parseActionRoute(request.url());
+    if (request.method() === 'GET' && action === createRoute) opens++;
+    if (action === 'itemManager/index' || action === 'customField/saveCreate') followUps++;
+  };
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const grid = page.locator('#data-table-tblCustomFields');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    await page.locator(`[data-tab-list] a[href="#${await panel.getAttribute('id')}"]`).click();
+    await expect(grid).toBeVisible();
+    const rows = grid.locator('tbody');
+    const initialRows = await rows.innerText();
+    const managerUrl = page.url();
+    const control = panel.locator('[data-onclick="appMgmt/show"][data-action-route="customField/create"]');
+    const open = async () => {
+      const [response] = await Promise.all([
+        page.waitForResponse(response => response.request().method() === 'GET' && matchesCreate(new URL(response.url()))),
+        control.click(),
+      ]);
+      const url = new URL(response.url());
+      expect(url.pathname).toBe('/index.php');
+      expect(url.searchParams.getAll('r')).toEqual([createRoute]);
+      expect(url.searchParams.getAll('isAjax')).toEqual(['1']);
+      expect(Boolean(url.searchParams.get('sk'))).toBe(true);
+      expect(response.status()).toBe(200);
+      return response.json();
+    };
+
+    page.on('request', recordRequest);
+    await test.step('An error leaves the Custom Fields grid open', async () => {
+      await page.route(matchesCreate, route => route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, json: error })
+        : route.continue());
+      const openedAt = Date.now();
+      expect(await open()).toEqual(error);
+      await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+      await tracker.waitForQuiet(openedAt);
+      await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+      await expect(page.locator('#box-popup')).toHaveCount(0);
+      await expect(page).toHaveURL(managerUrl);
+      await expect(grid).toBeVisible();
+      await expect.poll(() => rows.innerText()).toBe(initialRows);
+      await expect(control).toBeEnabled();
+      expect(opens).toBe(1);
+      expect(followUps).toBe(0);
+    });
+
+    await page.unroute(matchesCreate);
+    await test.step('The live response opens the New Field form', async () => {
+      const openedAt = Date.now();
+      expect(await open()).toEqual({ status: 'OK', description: '', data: { html: expect.stringContaining('id="frmCustomFields"') } });
+      const popup = page.locator('#box-popup');
+      await expect(popup.locator('h2')).toContainText('New Field');
+      const form = popup.locator('#frmCustomFields');
+      await expect(form).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', 'customField/saveCreate');
+      await expect(form.locator('[name="name"]')).toHaveValue('');
+      await expect(popup.locator('button[form="frmCustomFields"]')).toBeEnabled();
+      await tracker.waitForQuiet(openedAt);
+      expect(opens).toBe(2);
+      expect(followUps).toBe(0);
+    });
+  } finally {
+    page.off('request', recordRequest);
+    tracker.dispose();
+    await page.unroute(matchesCreate);
   }
 });

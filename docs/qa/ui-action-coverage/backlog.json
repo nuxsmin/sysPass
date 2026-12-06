@@ -1529,6 +1529,7 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/CustomField/CreateController.php",
+      "app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],
@@ -6466,110 +6467,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for customField/create",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CUSTOMFIELD-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-3",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-4"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/CustomField/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for customField/create",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-CUSTOMFIELD-CREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-3",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-4"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/CustomField/CreateController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Rejection for customField/edit",
@@ -6664,60 +6561,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Reviewed WIRING/WRITE and other committed browser specs for customField/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
-    "category": "add_ui_failure_test",
-    "title": "Rejection for customField/saveCreate",
-    "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-ITEMS-SAVE"
-    ],
-    "binding_ids": [
-      "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-CUSTOMFIELD-SAVECREATE"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-1",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-2",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-3",
-      "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-4"
-    ],
-    "missing": "Reviewed WIRING/WRITE and other committed browser specs for customField/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/CustomField/SaveCreateController.php",
-      "app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php",
-      "app/modules/web/themes/material-blue/views/itemshow/custom_field.inc",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed WIRING/WRITE and other committed browser specs for customField/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
@@ -10110,6 +9953,7 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/CustomField/CreateController.php",
+      "app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [
@@ -10160,6 +10004,7 @@
     "module": "administration",
     "production_files": [
       "app/modules/web/Controllers/CustomField/CreateController.php",
+      "app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php",
       "public/js/app-actions.js"
     ],
     "existing_test_files": [],

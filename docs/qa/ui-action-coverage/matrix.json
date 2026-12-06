@@ -5932,24 +5932,30 @@
     {
       "id": "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE",
       "interaction_id": "UI-ADM-ITEMS-SAVE",
-      "trigger": "`#data-table-tblClients [data-onclick=\"appMgmt/show\"]`, `#data-table-tblCategories ...`, `#data-table-tblTags ...`, `#data-table-tblCustomFields ...`; forms `#frmClients`, `#frmCategories`, `#frmTags`, `#frmCustomFields`",
+      "trigger": "Custom Fields tab menubar New Field control [data-onclick=\"appMgmt/show\"][data-action-route=\"customField/create\"]",
       "event": "click",
-      "context": "Create or edit a client, category, tag or custom field",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296` then `tabs.save` `1166-1206`",
+      "context": "Open the New Field dialog from the admin Custom Fields tab",
+      "handler": "appMgmt.show",
       "backend_action_ids": [
         "ACT-GET-CUSTOMFIELD-CREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php",
+          "line": 171
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2031
         }
       ],
       "observed_at_runtime": null,
-      "preconditions": "`CLIENT_*` 301-306, `CATEGORY_*` 101-106, `TAG_*` 201-206, `CUSTOMFIELD_*` 401-406",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "preconditions": "CUSTOMFIELD_CREATE",
+      "request_sequence": [
+        "GET customField/create"
+      ],
+      "success": "Clicking New Field sends one GET customField/create with the Ajax marker and session key. Live HTTP 200 JSON OK with form HTML opens the visible New Field dialog with a blank name, an enabled Save button, and the appMgmt/save binding targeting customField/saveCreate. No save or manager refresh is dispatched.",
+      "failure": "Clicking New Field sends one GET customField/create with the Ajax marker and session key. HTTP 200 JSON ERROR shows the response description as an error toast. The current URL, visible Custom Fields grid and rows are preserved, and New Field stays enabled. No popup, success toast, save or manager refresh follows.",
       "cancellation": null
     },
     {
@@ -6011,7 +6017,7 @@
         "After OK, GET itemManager/index for the active tab"
       ],
       "success": "Save in the rendered admin New Field form sends one form-encoded POST customField/saveCreate with the name, help, module, type, required and encrypted flags, Ajax marker, and request tokens. HTTP 200 JSON OK with Field added shows the corresponding success toast, closes the form and refreshes the Custom Fields tab to render the new row.",
-      "failure": "JSON `ERROR` via `msg.out`; form stays open",
+      "failure": "Save in the rendered New Field dialog submits a single form-encoded POST customField/saveCreate with a whitespace-only name and otherwise valid values. The live server returns HTTP 200 and JSON ERROR with Field name not set and null data. The error toast displays the description. The form stays open with the original name, help, module, type and checkbox values, and Save is enabled. No success toast or manager refresh follows. A separate authorized search by unique help text finds no definition, and correcting the name in place permits a successful save.",
       "cancellation": null
     },
     {
@@ -23575,7 +23581,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE",
       "backend_action_id": "ACT-GET-CUSTOMFIELD-CREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Clicking New Field sends one GET customField/create with the Ajax marker and session key. Live HTTP 200 JSON OK with form HTML opens the visible New Field dialog with a blank name, an enabled Save button, and the appMgmt/save binding targeting customField/saveCreate. No save or manager refresh is dispatched.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23585,7 +23591,7 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE",
       "backend_action_id": "ACT-GET-CUSTOMFIELD-CREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Clicking New Field sends one GET customField/create with the Ajax marker and session key. HTTP 200 JSON ERROR shows the response description as an error toast. The current URL, visible Custom Fields grid and rows are preserved, and New Field stays enabled. No popup, success toast, save or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -23625,9 +23631,9 @@
       "binding_id": "UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE",
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVECREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`; form stays open",
+      "expected_outcome": "Save in the rendered New Field dialog submits a single form-encoded POST customField/saveCreate with a whitespace-only name and otherwise valid values. The live server returns HTTP 200 and JSON ERROR with Field name not set and null data. The error toast displays the description. The form stays open with the original name, help, module, type and checkbox values, and Save is enabled. No success toast or manager refresh follows. A separate authorized search by unique help text finds no definition, and correcting the name in place permits a successful save.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The browser required field accepts whitespace, which the server trims before validating the name. The shared save handler displays the JSON ERROR and only closes the dialog and refreshes the tab after success."
     },
     {
       "id": "SCN-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-READ-BACK",
@@ -46581,18 +46587,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING-4",
+        "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-SUCCESS",
+        "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "07a4f4ab40062997834103bf897f1c24c4e51db6"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING",
@@ -46600,18 +46609,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING-4",
+        "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-REJECTION",
+        "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "07a4f4ab40062997834103bf897f1c24c4e51db6"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-SUCCESS-BROWSER-WIRING",
@@ -46673,18 +46685,21 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-3",
-        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-4"
+        "EV-AUDIT-REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING-4",
+        "EV-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER-REJECTION",
+        "EV-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "07a4f4ab40062997834103bf897f1c24c4e51db6"
     },
     {
       "id": "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-READ-BACK-BROWSER-WRITE",
@@ -65049,14 +65064,33 @@
       },
       "case": "New Field Save creates a custom field definition and reads it back",
       "layer": "browser_write",
-      "assertions": "Save in the rendered admin New Field form sends one form-encoded POST customField/saveCreate with the name, help, module, type, required and encrypted flags, Ajax marker, and request tokens. HTTP 200 JSON OK with Field added shows the corresponding success toast, closes the form and refreshes the Custom Fields tab to render the new row. A separate authorized GET customField/edit/{id} using the new row ID returns HTTP 200 JSON OK. The returned edit form targets the same ID and contains the persisted name, help, module, type, required and encrypted flags.",
-      "mocking": "Seeded administrator and uniquely named synthetic Custom Field on the disposable instance. The browser clicks the rendered form controls, and both the write and independent read use the live Web server.",
+      "assertions": "Save in the rendered admin New Field form sends one form-encoded POST customField/saveCreate with the name, help, module, type, required and encrypted flags, Ajax marker, and request tokens. HTTP 200 JSON OK with Field added shows the corresponding success toast, closes the form and refreshes the Custom Fields tab to render the new row. A separate authorized GET customField/edit/{id} using the new row ID returns HTTP 200 JSON OK. The returned edit form targets the same ID and contains the persisted name, help, module, type, required and encrypted flags. Save in the rendered New Field dialog submits a single form-encoded POST customField/saveCreate with a whitespace-only name and otherwise valid values. The live server returns HTTP 200 and JSON ERROR with Field name not set and null data. The error toast displays the description. The form stays open with the original name, help, module, type and checkbox values, and Save is enabled. No success toast or manager refresh follows. A separate authorized search by unique help text finds no definition, and correcting the name in place permits a successful save.",
+      "mocking": "Seeded administrator and uniquely named synthetic Custom Field on the disposable instance. The browser clicks the rendered form controls, and both submissions and independent reads use the live Web server.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "Reporting-only WRITE, customFieldCreate.write.spec.ts subset",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-SUCCESS-BROWSER-WIRING",
-        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-READ-BACK-BROWSER-WRITE"
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-READ-BACK-BROWSER-WRITE",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 162
+      },
+      "case": "New Field open renders rejection feedback and opens the form on retry",
+      "layer": "browser_wiring",
+      "assertions": "Clicking New Field sends one GET customField/create with the Ajax marker and session key. Live HTTP 200 JSON OK with form HTML opens the visible New Field dialog with a blank name, an enabled Save button, and the appMgmt/save binding targeting customField/saveCreate. No save or manager refresh is dispatched. Clicking New Field sends one GET customField/create with the Ajax marker and session key. HTTP 200 JSON ERROR shows the response description as an error toast. The current URL, visible Custom Fields grid and rows are preserved, and New Field stays enabled. No popup, success toast, save or manager refresh follows.",
+      "mocking": "Seeded administrator. Playwright supplies the defined JSON ERROR envelope only for the first form-opening GET. The retry reaches the live disposable Web server.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, customFieldCreate.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -134856,6 +134890,114 @@
       "case_titles": [
         "New Field Save creates a custom field definition and reads it back"
       ]
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 73
+      },
+      "run_id": null,
+      "detail": "Save in the rendered New Field dialog submits a single form-encoded POST customField/saveCreate with a whitespace-only name and otherwise valid values. The live server returns HTTP 200 and JSON ERROR with Field name not set and null data. The error toast displays the description. The form stays open with the original name, help, module, type and checkbox values, and Save is enabled. No success toast or manager refresh follows. A separate authorized search by unique help text finds no definition, and correcting the name in place permits a successful save.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-SAVECREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 73
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SAVECREATE-REJECTION",
+      "detail": "Retained JUnit reports first-attempt success for the browser case containing the live rejection and corrected-submit checks.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Field Save creates a custom field definition and reads it back"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 221
+      },
+      "run_id": null,
+      "detail": "Clicking New Field sends one GET customField/create with the Ajax marker and session key. Live HTTP 200 JSON OK with form HTML opens the visible New Field dialog with a blank name, an enabled Save button, and the appMgmt/save binding targeting customField/saveCreate. No save or manager refresh is dispatched.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 221
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-CREATE",
+      "detail": "Retained summary and JUnit record a first-attempt pass for the named browser case containing this assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Field open renders rejection feedback and opens the form on retry"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 202
+      },
+      "run_id": null,
+      "detail": "Clicking New Field sends one GET customField/create with the Ajax marker and session key. HTTP 200 JSON ERROR shows the response description as an error toast. The current URL, visible Custom Fields grid and rows are preserved, and New Field stays enabled. No popup, success toast, save or manager refresh follows.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-CUSTOMFIELD-CREATE-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "test_id": "TEST-ADMIN-CUSTOMFIELD-CREATE-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/customFieldCreate.write.spec.ts",
+        "line": 202
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-CREATE",
+      "detail": "Retained summary and JUnit record a first-attempt pass for the named browser case containing this assertion.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "New Field open renders rejection feedback and opens the form on retry"
+      ]
     }
   ],
   "gaps": [
@@ -140110,26 +140252,6 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-SUCCESS-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-SUCCESS-BROWSER-WIRING"
@@ -140146,16 +140268,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/edit in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for customField/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -149572,6 +149684,44 @@
       "artifact_sha256": "56ab9b744518afd1f8f494bb4635f845242c4167dc5a15351e0ca57d1e45aef7",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.bACFei-20261205T231602Z/junit.xml",
       "case_artifact_sha256": "7c509148331fed540160280ed71c7c59b3a06da2d5d80094eab0f3f9285e6190"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-SAVECREATE-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=customFieldCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed the expanded browser case on its first attempt and all 356 harness tests. The routed rejection, corrected submission and independent reads used the live disposable instance. Verified cleanup.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.6An1G1-20261205T232013Z/run-summary.json",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "external_run_id": "sp-ui-smoke.6An1G1-20261205T232013Z",
+      "artifact_sha256": "a079e1e044f6f28e19fcc88fee8a14431acc3f747d2ed3a2a93ef1c6d58d9155",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.6An1G1-20261205T232013Z/junit.xml",
+      "case_artifact_sha256": "067a98d7fa260b1e33e3752acadbe78f1e882324213c889e5bbcb03d139760b2"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-CUSTOMFIELD-CREATE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=customFieldCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed both Chromium cases on their first attempts and all 356 harness tests. The partial-selection entry in JUnit records the focused selection. The new case injects only the opening GET error and then retries against the live server. The existing Save case reruns live rejection, correction and independent readback. Verified disposable root, container and network cleanup.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.WOTHPN-20261205T233733Z/run-summary.json",
+      "commit": "07a4f4ab40062997834103bf897f1c24c4e51db6",
+      "external_run_id": "sp-ui-smoke.WOTHPN-20261205T233733Z",
+      "artifact_sha256": "870274aa54c412e022528aac700f36dcee7a35b1ccf4db9811c70f51f6a1d0aa",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.WOTHPN-20261205T233733Z/junit.xml",
+      "case_artifact_sha256": "edc2865444b97ea646c6b8eeb417f9015f2ea54f2d6ae794f9063f372ece668c"
     }
   ],
   "unmapped_routes": [

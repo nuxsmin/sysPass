@@ -346,7 +346,7 @@ No adequate applicable authorization assertion was identified for the exact GET 
 - Category and status — `add_php_integration_test`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
 - Traceability — REQ-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/CreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/CustomField/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — No adequate applicable authorization assertion was identified for the exact GET route customField/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
 
@@ -1595,32 +1595,6 @@ Reviewed WIRING/WRITE and other committed browser specs for client/edit in this 
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for client/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for customField/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for customField/create
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for customField/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-EDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for customField/edit
 
 Resolve the exact missing evidence described for this scenario.
@@ -1646,19 +1620,6 @@ Reviewed WIRING/WRITE and other committed browser specs for customField/edit in 
 - Sources — app/modules/web/Controllers/CustomField/EditController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed WIRING/WRITE and other committed browser specs for customField/edit in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for customField/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed WIRING/WRITE and other committed browser specs for customField/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.
-
-- Category and status — `add_ui_failure_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE
-- Traceability — REQ-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING, GAP-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVECREATE-REJECTION-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/CustomField/SaveCreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, app/modules/web/themes/material-blue/views/itemshow/custom_field.inc, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed WIRING/WRITE and other committed browser specs for customField/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for customField/saveEdit
 
@@ -2541,7 +2502,7 @@ The GET request dispatches to customField/create through the in-process bootstra
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
 - Traceability — REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/CreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php
+- Sources — app/modules/web/Controllers/CustomField/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php
 - Blockers — —
 - Acceptance — The GET request dispatches to customField/create through the in-process bootstrap. outputCheckerForm at line 235 uses assertCount, assertIsArray, assertTrue on the application response envelope. This assertion is scoped to the substituted request context. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
@@ -2554,7 +2515,7 @@ This broad rejection row does not identify a concrete non-authorization failure 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-CREATE
 - Traceability — REQ-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP, GAP-ACT-GET-CUSTOMFIELD-CREATE-REJECTION-PHP-HTTP
-- Sources — app/modules/web/Controllers/CustomField/CreateController.php, public/js/app-actions.js
+- Sources — app/modules/web/Controllers/CustomField/CreateController.php, app/modules/web/Presenters/Helpers/Grid/CustomFieldGrid.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it. Record inspectable assertion evidence against each requirement ID.
 
