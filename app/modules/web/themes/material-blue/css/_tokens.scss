@@ -58,6 +58,10 @@
     outline: 3px solid var(--sp-focus);
     outline-offset: 3px;
   }
+
+  .mdl-textfield:has(.mdl-textfield__label) .mdl-textfield__input:focus-visible {
+    outline: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -275,12 +279,24 @@
 .mdl-button--raised.sp-btn-primary {
   background-color: var(--sp-accent) !important;
   color: var(--sp-on-accent) !important;
-  border-radius: var(--sp-radius-md);
-  transition: background-color var(--sp-motion-quick) ease;
+  border-radius: var(--sp-radius-sm);
+  transition: background-color var(--sp-motion-quick) ease, opacity var(--sp-motion-quick) ease;
 
   &:hover,
   &:focus-visible {
     background-color: var(--sp-accent-hover) !important;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sp-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"],
+  &.is-loading {
+    opacity: 0.65;
+    cursor: not-allowed;
   }
 }
 
@@ -292,11 +308,24 @@
   background-color: var(--sp-surface) !important;
   color: var(--sp-text) !important;
   border: 1px solid var(--sp-border);
-  border-radius: var(--sp-radius-md);
+  border-radius: var(--sp-radius-sm);
+  transition: background-color var(--sp-motion-quick) ease, opacity var(--sp-motion-quick) ease;
 
   &:hover,
   &:focus-visible {
     background-color: var(--sp-surface-alt) !important;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sp-focus);
+    outline-offset: 2px;
+  }
+
+  &:disabled,
+  &[aria-disabled="true"],
+  &.is-loading {
+    opacity: 0.65;
+    cursor: not-allowed;
   }
 }
 

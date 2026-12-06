@@ -211,23 +211,33 @@
       .sp-prop-link {
         display: inline-flex;
         align-items: center;
-        gap: 2px;
+        justify-content: center;
+        gap: 3px;
+        min-height: 28px;
         color: var(--sp-muted);
         text-decoration: none;
 
         .material-icons {
           font-size: 17px;
+          line-height: 1;
         }
       }
 
       .sp-prop-link {
-        padding: 4px;
+        min-width: 28px;
+        padding: 2px 4px;
+        box-sizing: border-box;
         border-radius: var(--sp-radius-sm);
 
         &:hover,
         &:focus-visible {
           color: var(--sp-accent);
           background-color: var(--sp-surface-alt);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--sp-focus);
+          outline-offset: 2px;
         }
       }
 
@@ -316,7 +326,7 @@
         display: inline-flex;
         align-items: center;
         padding: 1px 6px;
-        border: 1px solid var(--sp-border);
+        border: 1px solid color-mix(in srgb, var(--sp-border) 70%, transparent);
         border-radius: 4px;
         background: var(--sp-surface);
         color: var(--sp-muted);

@@ -295,6 +295,15 @@ test('populated account listing handles long values, multiple tags, properties, 
   test.setTimeout(150_000);
   let tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const captureDir = process.env.SP_UI_REFINEMENT_CAPTURE_DIR;
+  if (captureDir) {
+    mkdirSync(captureDir, { recursive: true });
+  }
+
+  async function runSearch(action: () => Promise<void>): Promise<void> {
+    const resp = page.waitForResponse((res) => new URL(res.url()).searchParams.get('r') === 'account/search');
+    await action();
+    expect((await resp).status()).toBe(200);
+  }
 
   async function capture(name: string): Promise<void> {
     if (captureDir) {
@@ -305,6 +314,14 @@ test('populated account listing handles long values, multiple tags, properties, 
         mask: [page.locator('input[type="password"]')],
       });
     }
+  }
+
+  async function clearToasts(): Promise<void> {
+    await page.mouse.move(0, 0);
+    await page.evaluate(() => {
+      (window as Window & { toastr?: { clear(): void } }).toastr?.clear();
+    });
+    await expect(page.locator('.toast')).toHaveCount(0);
   }
 
   try {
@@ -507,12 +524,16 @@ test('populated account listing handles long values, multiple tags, properties, 
     const rowHtml = await page.locator('#search-rows').innerHTML();
     expect(rowHtml).not.toContain('Synthetic!Populated42');
 
-    // Toggle favorite on a populated row and restore it
+    // Toggle favorite on a populated row and verify semantic gold star is retained on account rows
     const syntheticRow = page.locator('#search-rows .account-label', { hasText: 'Primary Kubernetes Production Control Plane Gateway Cluster' }).first();
     const rowFavBtn = syntheticRow.locator('button.icon-favorite');
     await expect(rowFavBtn).toHaveAttribute('aria-pressed', 'false');
     await rowFavBtn.click();
     await expect(rowFavBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(rowFavBtn.locator('i')).toHaveClass(/sp-color-text--warning/);
+    await clearToasts();
+    await rowFavBtn.evaluate((el) => (el as HTMLElement).blur());
+    await capture('populated-listing-favorite-row');
     await rowFavBtn.click();
     await expect(rowFavBtn).toHaveAttribute('aria-pressed', 'false');
 
@@ -535,31 +556,56 @@ test('populated account listing handles long values, multiple tags, properties, 
     await syntheticRow.locator('button[data-action-route="account/copyPass"]').click();
     expect((await (await copyPassResp).json()).status).toBe('OK');
 
-    // Keyboard Enter on a tag chip under Account Name filters results
-    const tagChip = page.locator('#search-rows .field-account .tags-box button.sp-tag-chip').first();
+    // Keyboard Enter on a tag chip under Account Name filters results with inline chip without expanding drawer
+    const tagChip = syntheticRow.getByRole('button', { name: 'E2E_Tag', exact: true });
     await expect(tagChip).toBeVisible();
     const chosenTagId = await tagChip.getAttribute('data-tag-id');
+    const chosenTagName = (await tagChip.textContent())?.trim() ?? '';
     await tagChip.focus();
-    await tagChip.press('Enter');
-    await expect(page.locator('button#btn-filters')).toHaveAttribute('aria-expanded', 'true');
+    await runSearch(() => tagChip.press('Enter'));
+    await expect(page.locator('button#btn-filters')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('button#btn-filters')).toHaveClass(/is-active/);
+    await expect(page.locator('#search-filters-tags')).toBeHidden();
+    const chosenSelectedChip = page.locator(`#search-selected-tags .sp-selected-tag[data-tag-id="${chosenTagId}"]`);
+    await expect(chosenSelectedChip).toBeVisible();
+    await expect(chosenSelectedChip).toContainText(chosenTagName);
+    await expect(chosenSelectedChip).not.toHaveText(/^\d+$/);
     await expect.poll(async () => page.locator('#tags').evaluate((el) => Array.from((el as HTMLSelectElement).selectedOptions).map((o) => o.value))).toContain(chosenTagId);
 
+    // Selecting multiple tags wraps naturally; removing one chip keeps remaining filter, Clear filters resets all
+    const secondTagChip = syntheticRow.getByRole('button', { name: 'prod-critical', exact: true });
+    const secondSelectedChip = page.locator(`#search-selected-tags .sp-selected-tag[data-tag-id="${tagIds[1]}"]`);
+    await runSearch(() => secondTagChip.click());
+    await expect(secondSelectedChip).toBeVisible();
+    await expect(secondSelectedChip).toContainText('prod-critical');
+    await expect(page.locator('#search-rows .account-label')).toHaveCount(2);
+    await expect(page.locator('.sp-pager__summary')).toHaveText('Showing 1–2 of 2 accounts');
+    await clearToasts();
+    await capture('populated-listing-multi-tag');
+    await runSearch(() => secondSelectedChip.press('Enter'));
+    await expect(secondSelectedChip).toHaveCount(0);
+    await expect(chosenSelectedChip).toBeFocused();
+    await runSearch(() => chosenSelectedChip.press('Space'));
+    await expect(chosenSelectedChip).toHaveCount(0);
+    await expect(page.locator('#btn-filters')).toBeFocused();
+
     // Reset and exercise multi-page pagination via RPP=3
-    await page.locator('#btn-reset').click();
-    await page.locator('#search').press('Enter');
-    await page.locator('#rpp').evaluate((el) => {
+    await runSearch(() => page.locator('#btn-reset').click());
+    await runSearch(() => page.locator('#rpp').evaluate((el) => {
       const input = el as HTMLInputElement;
       input.value = '3';
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    }));
     await expect(page.locator('#txt-slider')).toHaveText('3');
     await expect(page.locator('#search-rows .account-label')).toHaveCount(3);
-    await expect(page.locator('.sp-pager__summary')).toContainText(/1.*3/);
-    await page.locator('#btn-pager-next').click();
-    await expect(page.locator('.sp-pager__summary')).toContainText(/4/);
-    await page.locator('#btn-pager-prev').click();
-    await expect(page.locator('.sp-pager__summary')).toContainText(/1.*3/);
+    await expect(page.locator('.sp-pager__summary')).toHaveText(/Showing 1–3 of \d+ accounts?/);
+    await expect(page.locator('.sp-pager__pages')).toHaveText(/Page 1 of \d+/);
+    await runSearch(() => page.locator('#btn-pager-next').click());
+    await expect(page.locator('.sp-pager__summary')).toHaveText(/Showing 4–\d+ of \d+ accounts?/);
+    await expect(page.locator('.sp-pager__pages')).toHaveText(/Page 2 of \d+/);
+    await runSearch(() => page.locator('#btn-pager-prev').click());
+    await expect(page.locator('.sp-pager__summary')).toHaveText(/Showing 1–3 of \d+ accounts?/);
 
     // Toggle card mode in User Settings and verify card layout without overflow
     await page.locator('#users-menu-lower-right').click();

@@ -4,7 +4,7 @@
  *
  * @author nuxsmin
  * @link https://syspass.org
- * @copyright 2012-2023, Rubén Domínguez nuxsmin@$syspass.org
+ * @copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
  *
  * This file is part of sysPass.
  *
@@ -41,13 +41,27 @@ use function SP\__;
 if (!isset($data)) {
     $data = $_getvar('data');
 }
+
+$hasActiveFilters = (bool)$_getvar('hasActiveFilters');
 ?>
 
 <div id="res-content">
     <?php
     if ($data->getData()->getDataCount() === 0): ?>
-        <div class="noRes round"><?php
-            echo __('No records found'); ?></div>
+        <div class="noRes sp-search-empty">
+            <p class="sp-search-empty__title"><?php
+                echo $hasActiveFilters
+                    ? __('No matching accounts found')
+                    : __('No records found'); ?></p>
+            <p class="sp-search-empty__summary"><?php
+                echo __('Showing 0 accounts'); ?></p>
+            <?php if ($hasActiveFilters): ?>
+                <button type="button" class="sp-empty-reset sp-btn-secondary">
+                    <i class="material-icons" aria-hidden="true"><?php echo $icons->clear()->getIcon(); ?></i>
+                    <span><?php echo __('Clear filters'); ?></span>
+                </button>
+            <?php endif; ?>
+        </div>
     <?php
     else: ?>
         <!-- Data Header-->

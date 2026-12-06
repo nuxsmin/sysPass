@@ -7686,3 +7686,23 @@ msgstr "Codice dell’autenticatore"
 #: app/modules/web/Presenters/TotpRecoveryPage.php
 msgid "Recovery code"
 msgstr "Codice di recupero"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:29 app/modules/web/themes/material-blue/views/account/search-index.inc:57
+msgid "Showing 0 accounts"
+msgstr "Visualizzazione di 0 account"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:31
+#, php-format
+msgid "Showing %1$d–%2$d of %3$d account"
+msgid_plural "Showing %1$d–%2$d of %3$d accounts"
+msgstr[0] "Visualizzazione di %1$d–%2$d di %3$d account"
+msgstr[1] "Visualizzazione di %1$d–%2$d di %3$d account"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:42
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "Pagina %1$d di %2$d"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
+msgid "Sorted by views"
+msgstr "Ordinati per visualizzazioni"

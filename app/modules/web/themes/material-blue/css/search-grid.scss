@@ -2,7 +2,7 @@
 @import "search-shared";
 
 #content {
-  --sp-search-cols: minmax(100px, 0.95fr) minmax(140px, 1.75fr) minmax(116px, 0.85fr) minmax(102px, 0.85fr) minmax(108px, 1.05fr) minmax(240px, 1.85fr);
+  --sp-search-cols: minmax(100px, 0.95fr) minmax(140px, 1.7fr) minmax(116px, 0.85fr) minmax(102px, 0.85fr) minmax(108px, 1fr) minmax(256px, 1.9fr);
 
   .data-header-minimal ul {
     display: grid;
@@ -63,7 +63,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: flex-end;
-        gap: 4px 8px;
+        gap: var(--sp-space-1) var(--sp-space-4);
         width: 100%;
       }
 

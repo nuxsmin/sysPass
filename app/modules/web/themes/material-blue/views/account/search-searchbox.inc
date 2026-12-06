@@ -43,6 +43,8 @@ if (!isset($data)) {
 }
 
 $searchFavorites = $_getvar('searchFavorites');
+$searchTags = array_values(array_filter(array_map('strval', (array)$_getvar('searchTags'))));
+$hasSelectedTags = count($searchTags) > 0;
 $pager = $data->getPager();
 $canCreateAccount = (bool)$_getvar('canCreateAccount');
 $createAccountRoute = (string)$_getvar('createAccountRoute');
@@ -150,7 +152,7 @@ $createAccountRoute = (string)$_getvar('createAccountRoute');
                 <button type="button" id="btn-favorite"
                         class="icon-searchfav sp-filter-toggle<?php echo $searchFavorites === true ? ' is-active' : ''; ?>"
                         aria-pressed="<?php echo $searchFavorites === true ? 'true' : 'false'; ?>">
-                    <i class="material-icons<?php echo $searchFavorites === true ? ' sp-color-text--warning' : ''; ?>"
+                    <i class="material-icons"
                        aria-hidden="true"><?php echo $searchFavorites === true ? 'star' : 'star_border'; ?></i>
                     <span><?php echo __('Favorites'); ?></span>
                 </button>
@@ -162,34 +164,54 @@ $createAccountRoute = (string)$_getvar('createAccountRoute');
                     ); ?></span>
 
                 <button type="button" id="btn-filters"
-                        class="show-filter sp-filter-toggle"
+                        class="show-filter sp-filter-toggle<?php echo $hasSelectedTags ? ' is-active' : ''; ?>"
                         aria-expanded="false"
                         aria-controls="search-filters-tags"
                         data-state="0"
                         data-show="<?php
                         echo AccountSearchItem::$showTags; ?>"
-                        data-icon-down="<?php
-                        echo $icons->add()->getIcon(); ?>"
-                        data-icon-up="<?php
-                        echo $icons->remove()->getIcon(); ?>">
-                    <i class="material-icons" aria-hidden="true"><?php
-                        echo $icons->add()->getIcon(); ?></i>
+                        data-icon-down="expand_more"
+                        data-icon-up="expand_less">
+                    <i class="material-icons" aria-hidden="true">local_offer</i>
                     <span><?php echo __('Tags'); ?></span>
+                    <i class="material-icons sp-filter-toggle__chevron" aria-hidden="true">expand_more</i>
                 </button>
                 <span for="btn-filters"
                       class="mdl-tooltip mdl-tooltip--bottom"><?php
                     echo __('More Filters'); ?></span>
 
+                <div id="search-selected-tags"
+                     class="sp-searchbox__selected-tags"
+                     aria-label="<?php echo htmlspecialchars(__('Selected tags'), ENT_QUOTES); ?>"
+                     data-remove-label="<?php echo htmlspecialchars(__('Remove tag %s'), ENT_QUOTES); ?>">
+                    <?php
+                    /** @var SelectItem $tag */
+                    foreach ($_getvar('tags') as $tag):
+                        if (!$tag->isSelected()) {
+                            continue;
+                        }
+                        ?>
+                        <button type="button"
+                                class="sp-selected-tag"
+                                data-tag-id="<?php echo $tag->getId(); ?>"
+                                aria-label="<?php echo htmlspecialchars(sprintf(__('Remove tag %s'), $tag->getName()), ENT_QUOTES); ?>">
+                            <span class="sp-selected-tag__label"><?php echo htmlspecialchars($tag->getName(), ENT_QUOTES); ?></span>
+                            <i class="material-icons sp-selected-tag__remove" aria-hidden="true">close</i>
+                        </button>
+                    <?php
+                    endforeach; ?>
+                </div>
+
                 <button type="reset" id="btn-reset"
                         class="btn-clear sp-filter-clear"
-                        aria-label="<?php echo htmlspecialchars($icons->clear()->getTitle(), ENT_QUOTES); ?>">
+                        aria-label="<?php echo htmlspecialchars(__('Clear filters'), ENT_QUOTES); ?>">
                     <i class="material-icons" aria-hidden="true"><?php
                         echo $icons->clear()->getIcon(); ?></i>
-                    <span><?php echo __('Clear'); ?></span>
+                    <span><?php echo __('Clear filters'); ?></span>
                 </button>
                 <span for="btn-reset"
                       class="mdl-tooltip mdl-tooltip--bottom"><?php
-                    echo htmlspecialchars($icons->clear()->getTitle(), ENT_QUOTES); ?></span>
+                    echo htmlspecialchars(__('Clear filters'), ENT_QUOTES); ?></span>
             </div>
 
             <div class="sp-searchbox__display-group">
@@ -243,7 +265,8 @@ $createAccountRoute = (string)$_getvar('createAccountRoute');
                echo $pager->getSortOrder(); ?>"/>
         <input type="hidden" name="searchfav"
                value="<?php
-               echo $searchFavorites; ?>"/>
+               echo $searchFavorites === true ? 1 : 0; ?>"/>
         <input type="hidden" name="isAjax" value="1">
     </form>
+    <p id="search-results-status" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
 </div>

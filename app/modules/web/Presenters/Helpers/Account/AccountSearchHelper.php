@@ -205,13 +205,17 @@ final class AccountSearchHelper extends HelperBase
 
         $this->view->assign('isAjax', $this->isAjax);
 
-        $this->filterOn = ($this->accountSearchFilter->getSortKey() > 1
-                           || $this->accountSearchFilter->getClientId()
-                           || $this->accountSearchFilter->getCategoryId()
-                           || $this->accountSearchFilter->getTagsId()
-                           || $this->accountSearchFilter->getTxtSearch()
-                           || $this->accountSearchFilter->isSearchFavorites()
-                           || $this->accountSearchFilter->isSortViews());
+        $this->filterOn = $this->accountSearchFilter->isSortViews()
+                          && $this->accountSearchFilter->getSortKey() === AccountSearchConstants::SORT_DEFAULT;
+
+        $hasActiveFilters = !empty($this->accountSearchFilter->getTxtSearch())
+                            || !empty($this->accountSearchFilter->getClientId())
+                            || !empty($this->accountSearchFilter->getCategoryId())
+                            || $this->accountSearchFilter->hasTags()
+                            || $this->accountSearchFilter->isSearchFavorites()
+                            || $this->accountSearchFilter->getGlobalSearch();
+
+        $this->view->assign('hasActiveFilters', $hasActiveFilters);
 
         $userPreferences = $this->context->getUserData()->preferences ?? new UserPreferences();
 

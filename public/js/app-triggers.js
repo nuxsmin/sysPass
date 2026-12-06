@@ -1359,7 +1359,7 @@ sysPass.Triggers = function (log) {
 
             if ($box.length > 0) {
                 sysPassApp.util.focus($box);
-            } else {
+            } else if (!document.activeElement?.matches("#search-selected-tags .sp-selected-tag, #btn-filters")) {
                 sysPassApp.util.focus($(this));
             }
         });

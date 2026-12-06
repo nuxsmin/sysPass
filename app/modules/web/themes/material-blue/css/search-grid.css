@@ -183,21 +183,30 @@
 #content #data-search .account-info .sp-prop-link {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 3px;
+  min-height: 28px;
   color: var(--sp-muted);
   text-decoration: none;
 }
 #content #data-search .account-info .sp-prop-icon .material-icons,
 #content #data-search .account-info .sp-prop-link .material-icons {
   font-size: 17px;
+  line-height: 1;
 }
 #content #data-search .account-info .sp-prop-link {
-  padding: 4px;
+  min-width: 28px;
+  padding: 2px 4px;
+  box-sizing: border-box;
   border-radius: var(--sp-radius-sm);
 }
 #content #data-search .account-info .sp-prop-link:hover, #content #data-search .account-info .sp-prop-link:focus-visible {
   color: var(--sp-accent);
   background-color: var(--sp-surface-alt);
+}
+#content #data-search .account-info .sp-prop-link:focus-visible {
+  outline: 2px solid var(--sp-focus);
+  outline-offset: 2px;
 }
 #content #data-search .account-info .sp-prop-count {
   font-size: 11px;
@@ -276,7 +285,7 @@
   display: inline-flex;
   align-items: center;
   padding: 1px 6px;
-  border: 1px solid var(--sp-border);
+  border: 1px solid color-mix(in srgb, var(--sp-border) 70%, transparent);
   border-radius: 4px;
   background: var(--sp-surface);
   color: var(--sp-muted);
@@ -296,7 +305,7 @@
 }
 
 #content {
-  --sp-search-cols: minmax(100px, 0.95fr) minmax(140px, 1.75fr) minmax(116px, 0.85fr) minmax(102px, 0.85fr) minmax(108px, 1.05fr) minmax(240px, 1.85fr);
+  --sp-search-cols: minmax(100px, 0.95fr) minmax(140px, 1.7fr) minmax(116px, 0.85fr) minmax(102px, 0.85fr) minmax(108px, 1fr) minmax(256px, 1.9fr);
 }
 #content .data-header-minimal ul {
   display: grid;
@@ -349,7 +358,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px 8px;
+  gap: var(--sp-space-1) var(--sp-space-4);
   width: 100%;
 }
 #content #data-search .account-label .account-info,

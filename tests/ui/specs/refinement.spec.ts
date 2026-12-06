@@ -12,6 +12,16 @@ test('workspace and management tables remain usable at supported widths', async 
   test.setTimeout(90_000);
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
   const captureDir = process.env.SP_UI_REFINEMENT_CAPTURE_DIR;
+  if (captureDir) {
+    const { mkdirSync } = await import('node:fs');
+    mkdirSync(captureDir, { recursive: true });
+  }
+
+  async function runSearch(action: () => Promise<void>): Promise<void> {
+    const resp = page.waitForResponse((res) => new URL(res.url()).searchParams.get('r') === 'account/search');
+    await action();
+    expect((await resp).status()).toBe(200);
+  }
 
   async function capture(name: string, label: string): Promise<void> {
     if (captureDir) {
@@ -49,11 +59,7 @@ test('workspace and management tables remain usable at supported widths', async 
           return items.map((li) => {
             const rect = li.getBoundingClientRect();
             const labelEl = li.querySelector<HTMLElement>('.sp-sort-label');
-            const arrowsEl = li.querySelector<HTMLElement>('.sp-sort-arrows');
-            const contentRight = Math.max(
-              labelEl ? labelEl.getBoundingClientRect().right : rect.right,
-              arrowsEl ? arrowsEl.getBoundingClientRect().right : rect.right,
-            );
+            const contentRight = labelEl ? labelEl.getBoundingClientRect().right : rect.right;
             return {
               left: rect.left,
               right: rect.right,
@@ -70,7 +76,37 @@ test('workspace and management tables remain usable at supported widths', async 
 
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // Flat row structure, client avatar without pill chrome, tags under name, and button actions
+    // Minimal toolbar without outer border chrome or internal divider lines; shared 6px button geometry on New Account
+    const searchboxStyles = await page.locator('#searchbox').evaluate((el) => {
+      const s = getComputedStyle(el);
+      const sec = el.querySelector('.sp-searchbox__secondary');
+      const secStyle = sec ? getComputedStyle(sec) : null;
+      return {
+        borderTop: s.borderTopWidth,
+        borderRight: s.borderRightWidth,
+        borderBottom: s.borderBottomWidth,
+        borderLeft: s.borderLeftWidth,
+        boxShadow: s.boxShadow,
+        secondaryBorderTop: secStyle?.borderTopWidth ?? null,
+      };
+    });
+    expect(searchboxStyles.borderTop).toBe('0px');
+    expect(searchboxStyles.borderRight).toBe('0px');
+    expect(searchboxStyles.borderBottom).toBe('0px');
+    expect(searchboxStyles.borderLeft).toBe('0px');
+    expect(searchboxStyles.boxShadow).toBe('none');
+    expect(searchboxStyles.secondaryBorderTop).toBe('0px');
+    await expect(page.locator('#btn-search-create')).toHaveCSS('border-radius', '6px');
+    await expect(page.locator('#btn-search-create')).toContainText('New Account');
+    await expect(page.locator('#btn-reset')).toContainText('Clear filters');
+
+    // Pager has no redundant top border or Filter ON noise on default view, and uses human-readable summary
+    await expect(page.locator('.sp-pager')).toHaveCSS('border-top-width', '0px');
+    await expect(page.locator('.sp-pager__summary')).toHaveText(/Showing \d+–\d+ of \d+ accounts?/);
+    await expect(page.locator('.sp-pager__pages')).toHaveText(/Page \d+ of \d+/);
+    await expect(page.locator('.sp-pager__filter')).toHaveCount(0);
+
+    // Flat row structure, client avatar without pill chrome, tags under name, spaced properties/actions, and button actions
     const firstRow = page.locator('#search-rows .account-label').first();
     await expect(firstRow).toHaveCSS('box-shadow', 'none');
     await expect(firstRow.locator('.field-customer .mdl-chip')).toHaveCount(0);
@@ -79,17 +115,33 @@ test('workspace and management tables remain usable at supported widths', async 
     await expect(firstRow.locator('.account-actions button.sp-row-action-btn.mdl-button')).toHaveCount(0);
     await expect(firstRow.locator('.account-info button.icon-favorite')).toHaveAttribute('aria-pressed', /^(true|false)$/);
 
-    // Sort directional buttons satisfy WCAG 24x24 minimum target size
-    const sortArrowSizes = await page.locator('#data-search-header button.sort-down, #data-search-header button.sort-up').evaluateAll((els) =>
+    const propActionGap = await firstRow.evaluate((row) => {
+      const info = row.querySelector('.account-info')?.getBoundingClientRect();
+      const actions = row.querySelector('.account-actions')?.getBoundingClientRect();
+      if (!info || !actions) return null;
+      return actions.left - info.right;
+    });
+    expect(propActionGap).not.toBeNull();
+    expect(propActionGap!).toBeGreaterThanOrEqual(12);
+
+    // Single restrained sort controls per column header (>= 28px height, hidden icon at rest on unsorted columns)
+    await expect(page.locator('#data-search-header .sp-sort-arrows, #data-search-header button.sort-down, #data-search-header button.sort-up')).toHaveCount(0);
+    const sortButtons = page.locator('#data-search-header button.sp-sort-label');
+    await expect(sortButtons).toHaveCount(5);
+    const sortButtonSizes = await sortButtons.evaluateAll((els) =>
       els.map((el) => {
         const r = el.getBoundingClientRect();
-        return { width: r.width, height: r.height };
+        const icon = el.querySelector('.sp-sort-label__icon');
+        return {
+          width: r.width,
+          height: r.height,
+          iconOpacity: icon ? getComputedStyle(icon).opacity : null,
+        };
       }),
     );
-    expect(sortArrowSizes.length).toBeGreaterThan(0);
-    for (const box of sortArrowSizes) {
-      expect(box.width).toBeGreaterThanOrEqual(24);
-      expect(box.height).toBeGreaterThanOrEqual(24);
+    for (const box of sortButtonSizes) {
+      expect(box.height).toBeGreaterThanOrEqual(28);
+      expect(box.iconOpacity).toBe('0');
     }
 
     // Column heading left edges align 1:1 with data cell left edges on desktop
@@ -118,47 +170,102 @@ test('workspace and management tables remain usable at supported widths', async 
       expect(Math.abs(pair.headerLeft - pair.cellLeft), `column ${pair.idx} alignment`).toBeLessThanOrEqual(2);
     }
 
-    // Toolbar density readout, favorites filter state, tag drawer toggle, and sort heading button
+    // Toolbar density readout, decoupled tag drawer expand vs active tag filter, and favorites filter state
     await expect(page.locator('#txt-slider')).toHaveText(/^\d+$/);
     const btnFilters = page.locator('button#btn-filters');
     await expect(btnFilters).toHaveAttribute('aria-expanded', 'false');
+    await expect(btnFilters).not.toHaveClass(/is-active/);
+
     await btnFilters.click();
     await expect(btnFilters).toHaveAttribute('aria-expanded', 'true');
+    await expect(btnFilters).not.toHaveClass(/is-active/);
     await expect(page.locator('#search-filters-tags')).toBeVisible();
+    await expect(page.locator('#search-filters-tags .selectize-control')).toBeVisible();
+    const expandedSelectizeBox = await page.locator('#search-filters-tags .selectize-input').boundingBox();
+    expect(expandedSelectizeBox?.height ?? 0).toBeGreaterThanOrEqual(30);
+    await page.mouse.move(0, 0);
+    await btnFilters.evaluate((el) => (el as HTMLElement).blur());
+    await expect(page.locator('.mdl-tooltip.is-active')).toHaveCount(0);
+    await capture('phase1-workspace', 'expanded-tag');
     await btnFilters.click();
     await expect(btnFilters).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#search-filters-tags')).toBeHidden();
 
+    // Selecting a row tag marks Tags active + shows removable chip without forcing drawer open
+    const rowTagBtn = page.locator('#search-rows button.sp-tag-chip').first();
+    await expect(rowTagBtn).toBeVisible();
+    const rowTagId = await rowTagBtn.getAttribute('data-tag-id');
+    const rowTagName = (await rowTagBtn.textContent())?.trim() ?? '';
+    expect(rowTagName.length).toBeGreaterThan(0);
+    await rowTagBtn.focus();
+    await runSearch(() => rowTagBtn.press('Enter'));
+    await expect(btnFilters).toHaveClass(/is-active/);
+    await expect(btnFilters).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#search-filters-tags')).toBeHidden();
+    const selectedChip = page.locator(`#search-selected-tags .sp-selected-tag[data-tag-id="${rowTagId}"]`);
+    await expect(selectedChip).toBeVisible();
+    await expect(selectedChip).toContainText(rowTagName);
+    await expect(selectedChip).not.toHaveText(/^\d+$/);
+
+    // Favorites filter toggle + client selector: neutral inactive vs indigo active (never gold warning on toolbar)
     const favToggle = page.locator('#btn-favorite');
     await expect(favToggle).toHaveAttribute('aria-pressed', 'false');
-    await favToggle.click();
+    await expect(favToggle).not.toHaveClass(/is-active/);
+    await expect(favToggle.locator('i.sp-color-text--warning')).toHaveCount(0);
+    await runSearch(() => favToggle.click());
     await expect(favToggle).toHaveAttribute('aria-pressed', 'true');
     await expect(favToggle).toHaveClass(/is-active/);
-    await favToggle.click();
+    await expect(favToggle.locator('i.sp-color-text--warning')).toHaveCount(0);
+    await expect(favToggle.locator('i')).toHaveText('star');
+    await expect(page.locator('#search-results-status')).toContainText(/Showing /);
+    await page.mouse.move(0, 0);
+    await favToggle.evaluate((el) => (el as HTMLElement).blur());
+    await expect(page.locator('.mdl-tooltip.is-active')).toHaveCount(0);
+    await capture('phase1-workspace', 'filtered');
+
+    // Combine with client selector, verify individual tag removal keeps favorites+client active, then Clear filters resets all
+    await runSearch(() => page.locator('#client').evaluate((el, id) => {
+      (el as HTMLSelectElement & { selectize: { setValue(v: string): void } }).selectize.setValue(String(id));
+    }, FIXTURE.ids.clients.primary));
+    await runSearch(() => selectedChip.click());
+    await expect(selectedChip).toHaveCount(0);
+    await expect(btnFilters).not.toHaveClass(/is-active/);
+    await expect(favToggle).toHaveAttribute('aria-pressed', 'true');
+    await runSearch(() => page.locator('#btn-reset').click());
     await expect(favToggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(favToggle).not.toHaveClass(/is-active/);
+    await expect(page.locator('#client')).toHaveValue('');
 
-    const sort = page.locator('#data-search-header button.sort-up').first();
-    await expect(sort).toHaveAttribute('aria-label', /.+/);
-    await sort.focus();
-    await sort.press('Enter');
-    await expect(page.locator('#data-search-header button.sort-up').first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#data-search-header li[role="columnheader"]').first()).toHaveAttribute('aria-sort', 'descending');
-
+    // Single sort button toggles ascending -> descending and updates visible indicator icon
+    const sortNameCol = page.locator('#data-search-header li[role="columnheader"]').nth(1);
     const sortNameBtn = page.locator('#data-search-header button#btn-order-1');
+    await expect(sortNameBtn).toHaveAttribute('aria-label', /.+/);
     await sortNameBtn.focus();
-    await sortNameBtn.press('Enter');
-    await expect(page.locator('#data-search-header li[role="columnheader"]').nth(1)).toHaveAttribute('aria-sort', 'ascending');
+    await runSearch(() => sortNameBtn.press('Enter'));
+    await expect(sortNameCol).toHaveAttribute('aria-sort', 'ascending');
+    await expect(sortNameCol).toHaveClass(/is-sorted/);
+    await expect(sortNameBtn.locator('.sp-sort-label__icon')).toHaveText('arrow_upward');
+    await expect(sortNameBtn.locator('.sp-sort-label__icon')).toHaveCSS('opacity', '1');
+
+    await page.locator('#data-search-header button#btn-order-1').focus();
+    await runSearch(() => page.locator('#data-search-header button#btn-order-1').press('Enter'));
+    await expect(sortNameCol).toHaveAttribute('aria-sort', 'descending');
+    await expect(page.locator('#data-search-header button#btn-order-1 .sp-sort-label__icon')).toHaveText('arrow_downward');
 
     await page.locator('#search').fill(FIXTURE.names.childAccount);
-    await page.locator('#search').press('Enter');
+    await runSearch(() => page.locator('#search').press('Enter'));
     await expect(page.locator('#search-rows .account-label', { hasText: FIXTURE.names.childAccount })).toBeVisible();
     await expect(page.locator('#search-rows .account-label', { hasText: FIXTURE.names.parentAccount })).toHaveCount(0);
 
-    // Empty search result & reset recovery
+    // Empty filtered search result & inline Clear filters recovery
     await page.locator('#search').fill('zzzz-nonexistent-query-9999');
-    await page.locator('#search').press('Enter');
+    await runSearch(() => page.locator('#search').press('Enter'));
     await expect(page.locator('#search-rows .account-label')).toHaveCount(0);
-    await page.locator('#btn-reset').click();
-    await page.locator('#search').press('Enter');
+    await expect(page.locator('.sp-search-empty')).toBeVisible();
+    await expect(page.locator('.sp-search-empty__title')).toContainText('No matching accounts found');
+    await expect(page.locator('.sp-search-empty__summary')).toHaveText('Showing 0 accounts');
+    await expect(page.locator('#search-results-status')).toHaveText('Showing 0 accounts');
+    await runSearch(() => page.locator('.sp-search-empty .sp-empty-reset').click());
     await expect(page.locator('#search-rows .account-label').first()).toBeVisible();
 
     // Dark mode and 200% zoom smoke checks on account listing

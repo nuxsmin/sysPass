@@ -8642,3 +8642,23 @@ msgstr "minutos"
 #: app/modules/web/themes/material-blue/views/configManager/
 msgid "seconds"
 msgstr "segundos"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:29 app/modules/web/themes/material-blue/views/account/search-index.inc:57
+msgid "Showing 0 accounts"
+msgstr "Mostrando 0 cuentas"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:31
+#, php-format
+msgid "Showing %1$d–%2$d of %3$d account"
+msgid_plural "Showing %1$d–%2$d of %3$d accounts"
+msgstr[0] "Mostrando %1$d–%2$d de %3$d cuenta"
+msgstr[1] "Mostrando %1$d–%2$d de %3$d cuentas"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:42
+#, php-format
+msgid "Page %1$d of %2$d"
+msgstr "Página %1$d de %2$d"
+
+#: app/modules/web/themes/material-blue/views/grid/datagrid-nav-full.inc:66
+msgid "Sorted by views"
+msgstr "Ordenadas por visitas"
