@@ -58,19 +58,6 @@ Compare independent state before and after server rejection, including unintende
 - Blockers — —
 - Acceptance — Compare independent state before and after server rejection, including unintended writes. The action or invoked use case emits edit.authToken, refresh.authToken. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CUSTOMFIELD-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for customField/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.customField. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT
-- Traceability — REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUDIT-PHP-DB, REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB, GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/CustomField/SaveEditController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for customField/saveEdit. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits edit.customField. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for eventlog/clear
 
 Resolve the exact missing evidence described for this scenario.

@@ -824,6 +824,15 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
     public function customFieldModuleChangeReplacesDefinitionIdAndCascadesExistingData(): void
     {
         $pdo = getDbHandler()->getConnection();
+        [$overrides] = $this->metadataWriteContext('edit.customField');
+        $readDefinitions = static fn(): array => $pdo->query('SELECT * FROM CustomFieldDefinition ORDER BY id')
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $readValues = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.customField' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
 
         // Fixture CustomFieldDefinition id=2 ('RSA') has moduleId=101 (CATEGORY) and CustomFieldData (101, 1, 2)
         self::assertSame(
@@ -831,13 +840,29 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
             (int)$pdo->query('SELECT COUNT(*) FROM CustomFieldData WHERE moduleId = 101 AND itemId = 1 AND definitionId = 2')->fetchColumn()
         );
 
-        $result = $this->dispatch('post', 'customField/saveEdit/2', [], [
-            'name' => 'RSA Moved',
+        $definitionsBefore = $readDefinitions();
+        $valuesBefore = $readValues();
+        $auditBefore = $readAudit();
+        $route = 'customField/saveEdit/2';
+        $fields = [
             'type' => 2,
             'module' => AclActionsInterface::ACCOUNT,
             'help' => 'Moved to accounts',
-        ]);
+        ];
+        $server = ['HTTP_ACCEPT' => 'application/json'];
 
+        $rejected = $this->dispatch('post', $route, [], ['name' => ''] + $fields, $overrides, $server);
+        self::assertSame(200, $rejected['code']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Field name not set', 'data' => null],
+            $this->decodeJson($rejected['body'])
+        );
+        self::assertSame($definitionsBefore, $readDefinitions());
+        self::assertSame($valuesBefore, $readValues());
+        self::assertSame($auditBefore, $readAudit());
+
+        $name = 'RSA Moved';
+        $result = $this->dispatch('post', $route, [], ['name' => $name] + $fields, $overrides, $server);
         $this->assertJsonOk($result, 'Field updated');
 
         self::assertFalse($pdo->query('SELECT id FROM CustomFieldDefinition WHERE id = 2')->fetchColumn());
@@ -849,6 +874,16 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
             AclActionsInterface::ACCOUNT,
             (int)$this->fetchValue("SELECT moduleId FROM CustomFieldDefinition WHERE name = 'RSA Moved'")
         );
+
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame('edit.customField', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Field updated' . PHP_EOL . 'Field: ' . $name, $event['description']);
     }
 
     /**
