@@ -17754,7 +17754,7 @@
       "category": "rejection",
       "expected_outcome": null,
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "CreateController takes no action parameters and its explicit error is an ACL denial. The authorized path renders a blank authorization form without loading an existing token. Form validation and duplicate-scope rejection occur during POST authToken/saveCreate. Exceptions from form preparation and rendering reach shared Web Bootstrap handling; the GET has no defined route-specific validation or business rejection."
     },
     {
       "id": "SCN-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION",
@@ -35342,11 +35342,18 @@
       "test_ids": [],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP-2",
+        "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-ACTION",
+        "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-FORM-DATA",
+        "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-SAVE-VALIDATION",
+        "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-BOOTSTRAP",
+        "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-HTTP-TEST",
+        "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-BROWSER-TEST"
       ],
       "gap_ids": [
         "GAP-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
-      ]
+      ],
+      "assessment_commit": "f4284fb277de8ed795b4fad080596fccb258cab8"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION-PHP-HTTP",
@@ -142519,6 +142526,102 @@
       "case_titles": [
         "createGetRequiresCompleteSessionAndTokenManagementPermission"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-ACTION",
+      "type": "source_inspection",
+      "commit": "f4284fb277de8ed795b4fad080596fccb258cab8",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/AuthToken/CreateController.php",
+        "line": 47
+      },
+      "detail": "CreateAction takes no parameters. It checks AUTHTOKEN_CREATE, sets up the form without a token ID, emits show.authToken.create, and returns JSON OK with HTML. Its only explicit error return is the permission denial.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-FORM-DATA",
+      "type": "source_inspection",
+      "commit": "f4284fb277de8ed795b4fad080596fccb258cab8",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/AuthToken/AuthTokenViewBase.php",
+        "line": 80
+      },
+      "detail": "The no-ID branch constructs a blank AuthToken and sets the create expiration defaults. It loads user and action options and module custom fields for rendering. There is no missing-token lookup or business rejection for empty option or metadata lists.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-SAVE-VALIDATION",
+      "type": "source_inspection",
+      "commit": "f4284fb277de8ed795b4fad080596fccb258cab8",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Controllers/AuthToken/SaveCreateController.php",
+        "line": 66
+      },
+      "detail": "The save POST runs AuthTokenForm validation and invokes token creation. The repository checks duplicate scope during creation. The form-opening GET does neither.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-BOOTSTRAP",
+      "type": "source_inspection",
+      "commit": "f4284fb277de8ed795b4fad080596fccb258cab8",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "app/modules/web/Bootstrap.php",
+        "line": 218
+      },
+      "detail": "Exceptions during lookups or rendering use the shared response handling. QueryException and unexpected Throwable return HTTP 500 with an Internal error description. The shared exception contract supplies no route-specific rejection trigger for this GET.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-HTTP-TEST",
+      "type": "source_inspection",
+      "commit": "f4284fb277de8ed795b4fad080596fccb258cab8",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1039
+      },
+      "detail": "The routed test checks session, ACL, AJAX CSRF and successful rendering. It defines no distinct non-authorization error scenario.",
+      "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-BROWSER-TEST",
+      "type": "source_inspection",
+      "commit": "f4284fb277de8ed795b4fad080596fccb258cab8",
+      "test_id": null,
+      "requirement_ids": [
+        "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/ui/specs/authTokenCreate.write.spec.ts",
+        "line": 54
+      },
+      "detail": "The browser case intercepts the initial GET and supplies a synthetic HTTP 200 ERROR to exercise feedback and a closed dialog. It does not observe an application rejection. The live retry supplies successful routing and rendering evidence.",
+      "assertion_status": "scope_reviewed"
     }
   ],
   "gaps": [
@@ -143838,7 +143941,7 @@
         "REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP"
       ],
       "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "description": "GET authToken/create accepts no resource ID or submitted fields. The create permission denial is already covered by the authorization requirement, and draft validation and duplicate scope are handled by POST authToken/saveCreate. Shared lookup and rendering failures follow Web Bootstrap's error handling. To add focused coverage, define an applicable non-authorization failure trigger and its intended HTTP status and JSON response for this GET.",
       "blocking_ids": [],
       "security": false
     },

@@ -6426,7 +6426,7 @@
     "id": "TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for authToken/create",
-    "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+    "description": "GET authToken/create accepts no resource ID or submitted fields. The create permission denial is already covered by the authorization requirement, and draft validation and duplicate scope are handled by POST authToken/saveCreate. Shared lookup and rendering failures follow Web Bootstrap's error handling. To add focused coverage, define an applicable non-authorization failure trigger and its intended HTTP status and JSON response for this GET.",
     "priority": "P1",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -6449,9 +6449,15 @@
     ],
     "existing_evidence": [
       "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP-2"
+      "EV-AUDIT-REQ-ACT-GET-AUTHTOKEN-CREATE-REJECTION-PHP-HTTP-2",
+      "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-ACTION",
+      "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-BOOTSTRAP",
+      "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-BROWSER-TEST",
+      "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-FORM-DATA",
+      "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-HTTP-TEST",
+      "EV-AUTHTOKEN-CREATE-GET-REJECTION-AUDIT-SAVE-VALIDATION"
     ],
-    "missing": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+    "missing": "GET authToken/create accepts no resource ID or submitted fields. The create permission denial is already covered by the authorization requirement, and draft validation and duplicate scope are handled by POST authToken/saveCreate. Shared lookup and rendering failures follow Web Bootstrap's error handling. To add focused coverage, define an applicable non-authorization failure trigger and its intended HTTP status and JSON response for this GET.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -6464,7 +6470,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
+      "GET authToken/create accepts no resource ID or submitted fields. The create permission denial is already covered by the authorization requirement, and draft validation and duplicate scope are handled by POST authToken/saveCreate. Shared lookup and rendering failures follow Web Bootstrap's error handling. To add focused coverage, define an applicable non-authorization failure trigger and its intended HTTP status and JSON response for this GET.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
