@@ -603,3 +603,53 @@ for (const outcome of ['ERROR', 'WARNING', 'transport'] as const) {
     }
   });
 }
+
+test('notification create GET rejection shows the error and leaves the dialog closed', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const createRoute = 'notification/create';
+  const matchesCreate = (url: URL) =>
+    url.pathname === '/index.php' && url.searchParams.get('r') === createRoute;
+  const error = {
+    status: 'ERROR',
+    description: "You don't have permission to do this operation",
+    data: null,
+  };
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+    const grid = page.locator('#data-table-tblNotifications');
+    const add = page.locator('button[data-onclick="notification/show"][data-action-route="notification/create"]');
+    const initialGrid = await grid.innerText();
+    const indexUrl = page.url();
+
+    await page.route(matchesCreate, route => route.request().method() === 'GET'
+      ? route.fulfill({ status: 200, json: error })
+      : route.fallback());
+    const openedAt = Date.now();
+    const [rejected] = await Promise.all([
+      page.waitForResponse(response =>
+        response.request().method() === 'GET' && matchesCreate(new URL(response.url())),
+      ),
+      add.click(),
+    ]);
+
+    expect(rejected.status()).toBe(200);
+    expect(await rejected.json()).toEqual(error);
+    await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+    await tracker.waitForQuiet(openedAt);
+    expect(tracker.actionCount(createRoute, openedAt)).toBe(1);
+    expect(tracker.actionCount('notification/saveCreate', openedAt)).toBe(0);
+    expect(tracker.actionCount('notification/index', openedAt)).toBe(0);
+    await expect(page.locator('#box-popup')).toHaveCount(0);
+    await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+    await expect(page).toHaveURL(indexUrl);
+    await expect(grid).toBeVisible();
+    expect(await grid.innerText()).toBe(initialGrid);
+    await expect(add).toBeEnabled();
+  } finally {
+    await page.unroute(matchesCreate);
+    tracker.dispose();
+  }
+});

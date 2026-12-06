@@ -24742,7 +24742,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE",
       "backend_action_id": "ACT-GET-NOTIFICATION-CREATE",
       "category": "rejection",
-      "expected_outcome": "Save: HTTP 200 `ERROR` or `WARNING` displays returned status via `msg.out` without `.toast-success`, keeps `#frmNotices` open, and skips `notification/index` + `items/notifications` reload (`json.status === 0` guard); transport failure displays `.toast-error` via `getActionCall` without closing modal or refreshing. Delete: dialog cancel displays error (`LANG[44]`) with no request; HTTP 200 `ERROR` or synthetic `WARNING` displays received status and refreshes `notification/index` then reloads `items/notifications` (`DeleteController` emits `OK` or `ERROR`, not `WARNING`; bulk deletion can partially mutate before `ERROR`); transport failure displays `.toast-error` without refreshing list/badge (observed 1s).",
+      "expected_outcome": "When GET notification/create returns HTTP 200 with a JSON ERROR, the rendered New Notification control displays the server message as an error toast. The dialog stays closed and the notification index remains unchanged and available.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48761,19 +48761,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-GET-REJECTION"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING-5",
+        "EV-ADMIN-NOTIFICATION-CREATE-GET-REJECTION-BROWSER",
+        "EV-ADMIN-NOTIFICATION-CREATE-GET-REJECTION-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "37ec43a4c0acae935003f49bed6e90e5227f5e1a"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-CANCEL-BROWSER-WIRING",
@@ -65830,6 +65833,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-GET-REJECTION",
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 607
+      },
+      "case": "notification create GET rejection shows the error and leaves the dialog closed",
+      "layer": "browser_wiring",
+      "assertions": "Clicking the rendered New Notification control dispatches one GET notification/create. The scoped Playwright route returns the controller's HTTP 200 JSON ERROR envelope for denied create permission. The browser displays the response description in an error toast, leaves the dialog closed, keeps the index URL and grid contents unchanged, and leaves New Notification enabled. No success toast, save request or index refresh occurs.",
+      "mocking": "Playwright fulfills only the rendered GET notification/create request with the defined HTTP 200 JSON permission error. The notification manager and its rendered control are live.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -138590,6 +138610,42 @@
       "case_titles": [
         "notification create shows the live missing-recipient rejection and preserves the draft"
       ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CREATE-GET-REJECTION-BROWSER",
+      "type": "source_inspection",
+      "commit": "37ec43a4c0acae935003f49bed6e90e5227f5e1a",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-GET-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 607
+      },
+      "run_id": null,
+      "detail": "Clicking the rendered New Notification control dispatches one GET notification/create. The scoped Playwright route returns the controller's HTTP 200 JSON ERROR envelope for denied create permission. The browser displays the response description in an error toast, leaves the dialog closed, keeps the index URL and grid contents unchanged, and leaves New Notification enabled. No success toast, save request or index refresh occurs.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-CREATE-GET-REJECTION-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "37ec43a4c0acae935003f49bed6e90e5227f5e1a",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-GET-REJECTION",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 607
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CREATE-GET-REJECTION",
+      "detail": "The exact New Notification opening rejection case passed on its first attempt in Chromium. The other six cases in the same spec also passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification create GET rejection shows the error and leaves the dialog closed"
+      ]
     }
   ],
   "gaps": [
@@ -143560,16 +143616,6 @@
       ],
       "category": "add_ui_write_test",
       "description": "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for authToken/saveEdit in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-CREATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
       "blocking_ids": [],
       "security": false
     },
@@ -153916,6 +153962,25 @@
       "artifact_sha256": "388cd9731ef16ebf1aaef7ae6e5246f55c6dcf7fc4b69762375f5bb194832608",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Hd7cp7-20261206T135415Z/junit.xml",
       "case_artifact_sha256": "626622813aba67211778e84c25baeddf4c7d78235f1b73badb45ca0279c85b90"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-CREATE-GET-REJECTION",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-open.vM8RYd/repo at the recorded commit with the edited spec and installed dependencies. All seven Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Blzl7Z-20261206T140318Z/run-summary.json",
+      "commit": "37ec43a4c0acae935003f49bed6e90e5227f5e1a",
+      "external_run_id": "sp-ui-smoke.Blzl7Z-20261206T140318Z",
+      "artifact_sha256": "1a3c96b55bac67e28909c7f9b084b8ae69ecbcc1600abc2ef3f102c261a1f749",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.Blzl7Z-20261206T140318Z/junit.xml",
+      "case_artifact_sha256": "cf0770eb477595939558a772f326d340af891436fee923a46dde6d3ca7f1f61f"
     }
   ],
   "unmapped_routes": [
