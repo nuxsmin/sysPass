@@ -17321,9 +17321,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-CUSTOMFIELD-SAVEEDIT",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "A same-module edit updates the definition in place and preserves its values and unrelated rows. A module change replaces the definition and cascades its old stored values.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "The update use case selects the in-place or module-change repository path using the persisted module ID and the submitted module ID."
     },
     {
       "id": "SCN-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION",
@@ -34500,18 +34500,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA"
+        "TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
+        "TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA",
-        "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA-RUN"
+        "EV-AUDITED-TEST-VAULTMETADATADBINTEGRATIONTEST-PHP-CUSTOMFIELDMODULECHANGEREPLACESDEFINITIONIDANDCASCADESEXISTINGDATA-RUN",
+        "EV-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REVIEWED",
+        "EV-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c"
     },
     {
       "id": "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -65128,6 +65130,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-CUSTOMFIELD-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-CUSTOMFIELD-CREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 1002
+      },
+      "case": "customFieldSameModuleEditUpdatesDefinitionAndPreservesStoredValues",
+      "layer": "php_db",
+      "assertions": "An authorized POST customField/saveEdit/{id} keeps the submitted module equal to the existing one and returns HTTP 200 with JSON OK and Field updated. An independent SQL read of all definitions verifies the new name, help, type and required flag on the original definition ID, with the module, remaining columns and other definitions unchanged. A second SQL read confirms every stored CustomFieldData row is unchanged, including the value linked to the edited definition.",
+      "mocking": "Synthetic definition, stored value and admin session through the Web bootstrap, real ACL and production SQL adapters.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
       ]
     }
   ],
@@ -135251,6 +135270,42 @@
       "case_titles": [
         "customFieldModuleChangeReplacesDefinitionIdAndCascadesExistingData"
       ]
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REVIEWED",
+      "type": "source_inspection",
+      "commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c",
+      "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 1042
+      },
+      "run_id": null,
+      "detail": "An authorized POST customField/saveEdit/{id} keeps the submitted module equal to the existing one and returns HTTP 200 with JSON OK and Field updated. An independent SQL read of all definitions verifies the new name, help, type and required flag on the original definition ID, with the module, remaining columns and other definitions unchanged. A second SQL read confirms every stored CustomFieldData row is unchanged, including the value linked to the edited definition.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c",
+      "test_id": "TEST-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB",
+      "requirement_ids": [
+        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+        "line": 1042
+      },
+      "run_id": "RUN-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB",
+      "detail": "The focused same-module HTTP-to-DB case passed with five assertions on disposable MariaDB 10.3.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "customFieldSameModuleEditUpdatesDefinitionAndPreservesStoredValues"
+      ]
     }
   ],
   "gaps": [
@@ -136633,16 +136688,6 @@
       "description": "Explicit metadataRoutesProvider cases at line 100 drive the exact recorded method and route. The common test body asserts a rejected response in the represented session/role states. It does not cover every role variant. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "A routed module change checks OK, then independently queries old definition removal, replacement and dependent row effects. This verifies the characterized operation rather than every update variant. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-AUTHTOKEN-CREATE-SUCCESS-PHP-HTTP",
@@ -150055,6 +150100,36 @@
       "artifact": null,
       "commit": "aba27caae6bcc67b9353c74818897029da4f2193",
       "notes": "34 test(s) and 442 assertions passed on PHP 8.3.12 with the working-tree test extension. Disposable MariaDB 10.3 used schemas/dbstructure.sql and synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed container removal."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter customFieldSameModuleEditUpdatesDefinitionAndPreservesStoredValues tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c",
+      "notes": "1 test(s) and 5 assertions passed on PHP 8.3.12 with the working-tree test addition. Disposable MariaDB 10.3 used schemas/dbstructure.sql and synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed container removal."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-SAVEEDIT-SAME-MODULE-PERSISTENCE-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDefinitionDbTest.php tests/SP/Infrastructure/CustomField/Repositories/CustomFieldDataDbTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "29fc6f6913d956d8b21fa2db04a57df0983b8d8c",
+      "notes": "35 test(s) and 447 assertions passed on PHP 8.3.12 with the working-tree test addition. Disposable MariaDB 10.3 used schemas/dbstructure.sql and synthetic PHPUnit fixtures. PHP_DOCKER_NETWORK=host, DB_SERVER=127.0.0.1, DB_PORT=3306 and DB_NAME=syspass targeted the run-owned database. Confirmed container removal."
     }
   ],
   "unmapped_routes": [

@@ -2268,19 +2268,6 @@ Metadata-only edit preserves key material. Scope change and explicit refresh ver
 - Blockers — —
 - Acceptance — Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-CUSTOMFIELD-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for customField/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-A routed module change checks OK, then independently queries old definition removal, replacement and dependent row effects. This verifies the characterized operation rather than every update variant. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-ITEMS-SAVE-B-CUSTOMFIELD-SAVEEDIT
-- Traceability — REQ-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB, GAP-ACT-POST-CUSTOMFIELD-SAVEEDIT-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/CustomField/SaveEditController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Category/VaultMetadataDbIntegrationTest.php
-- Blockers — —
-- Acceptance — A routed module change checks OK, then independently queries old definition removal, replacement and dependent row effects. This verifies the characterized operation rather than every update variant. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for eventlog/clear
 
 Resolve the exact missing evidence described for this scenario.

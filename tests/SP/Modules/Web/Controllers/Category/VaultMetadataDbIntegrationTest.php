@@ -997,4 +997,49 @@ final class VaultMetadataDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertSame('INFO', $event['level']);
         self::assertSame('Field added' . PHP_EOL . 'Field: ' . $name, $event['description']);
     }
+
+    #[Test]
+    public function customFieldSameModuleEditUpdatesDefinitionAndPreservesStoredValues(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $module = AclActionsInterface::CATEGORY;
+        $definition = $pdo->prepare(
+            "INSERT INTO CustomFieldDefinition (name, moduleId, required, typeId, isEncrypted)
+             VALUES ('Synthetic field before edit', ?, 0, 2, 0)"
+        );
+        $definition->execute([$module]);
+        $id = (int)$pdo->lastInsertId();
+        $value = $pdo->prepare('INSERT INTO CustomFieldData (moduleId, itemId, definitionId, data) VALUES (?, 1, ?, ?)');
+        $value->execute([$module, $id, 'Synthetic stored field value']);
+
+        $readDefinitions = static fn(): array => $pdo->query('SELECT * FROM CustomFieldDefinition ORDER BY id')
+            ->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
+        $readValues = static fn(): array => $pdo->query(
+            'SELECT * FROM CustomFieldData ORDER BY moduleId, itemId, definitionId'
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $expectedDefinitions = $readDefinitions();
+        $valuesBefore = $readValues();
+        $name = 'Synthetic field after edit';
+        $help = 'Updated synthetic field help';
+        $expectedDefinitions[$id] = array_replace($expectedDefinitions[$id], [
+            'name' => $name, 'help' => $help, 'typeId' => 1, 'required' => 1,
+        ]);
+
+        [$overrides] = $this->metadataWriteContext('edit.customField');
+        $result = $this->dispatch(
+            'post',
+            'customField/saveEdit/' . $id,
+            [],
+            ['name' => $name, 'help' => $help, 'module' => $module, 'type' => 1, 'required' => '1'],
+            $overrides,
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Field updated', 'data' => null],
+            $this->decodeJson($result['body'])
+        );
+        self::assertSame($expectedDefinitions, $readDefinitions());
+        self::assertSame($valuesBefore, $readValues());
+    }
 }
