@@ -17914,7 +17914,7 @@
       "category": "audit",
       "expected_outcome": "With event logging enabled, read back a persisted edit.authToken row for an ordinary edit and a persisted refresh.authToken row for an explicit refresh, each identifying the acting user and target authorization.",
       "applicability": "applicable",
-      "rationale": "The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit. The persisted successful refresh event is outside this batch and remains unverified."
+      "rationale": "Two routed MariaDB cases verify distinct event types. An ordinary edit adds one edit.authToken event and an explicit refresh adds one refresh.authToken event. Both events identify the actor and the target authorization, preserve earlier audit rows and omit the other event type."
     },
     {
       "id": "SCN-ACT-GET-AUTHTOKEN-DELETE-SUCCESS",
@@ -35697,10 +35697,11 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT"
+        "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+        "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB"
       ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-1",
@@ -35712,12 +35713,13 @@
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-7",
         "EV-AUDIT-REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB-8",
         "EV-AUTHTOKEN-SAVEEDIT-DB-AUDIT",
-        "EV-AUTHTOKEN-SAVEEDIT-DB-AUDIT-RUN"
+        "EV-AUTHTOKEN-SAVEEDIT-DB-AUDIT-RUN",
+        "EV-AUTHTOKEN-REFRESH-AUDIT-DB-ASSERTIONS",
+        "EV-AUTHTOKEN-REFRESH-AUDIT-DB-FOCUSED",
+        "EV-AUTHTOKEN-REFRESH-AUDIT-DB-ORDINARY-EDIT-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "assessment_commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6"
+      "gap_ids": [],
+      "assessment_commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea"
     },
     {
       "id": "REQ-ACT-GET-AUTHTOKEN-DELETE-SUCCESS-PHP-HTTP",
@@ -59906,17 +59908,18 @@
       "id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
-        "line": 370
+        "line": 565
       },
       "case": "refreshAndScopeChangeRotateOnlyTargetTokenWhileMetadataEditPreservesItInMariaDb",
       "layer": "php_http",
-      "assertions": "Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL.",
+      "assertions": "Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. The existing routed explicit refresh verifies rotation of only the requested token. With edit and refresh logging enabled for that request, MariaDB reads of EventLog before and after the successful POST with refreshtoken=on verify exactly one new refresh.authToken INFO event, the acting user ID and login, and an exact description naming the refreshed authorization ID. Earlier audit rows remain identical and the explicit refresh adds no ordinary-edit event.",
       "mocking": "Live synthetic fixture; controller dependencies vary.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
       ]
     },
     {
@@ -66474,11 +66477,11 @@
       "id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
-        "line": 1304
+        "line": 1332
       },
       "case": "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit",
       "layer": "php_db",
-      "assertions": "The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event. The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit. The persisted successful refresh event is outside this batch and remains unverified.",
+      "assertions": "The cited cross-owner denial already proves the targeted token row was preserved. The new permitted edit submits a 45-day expiry against a 30-day limit and a different custom-field value. After the exact HTTP 400 validation response, independent MariaDB snapshots prove target, peer and custom-field rows are unchanged, including stored bearer and key material. Queries of EventLog prove rejection added no edit or refresh event. The successful same-scope edit adds exactly one persisted edit.authToken INFO event with the admin actor ID and login and the expected message naming the edited authorization ID. Earlier audit rows remain identical, and no refresh event is added for the ordinary edit.",
       "mocking": "Synthetic session and master-key fixture with controlled expiry and audit configuration. Real Web routing, ACL, CSRF, token write, event handling and MariaDB readback.",
       "real_persistence": true,
       "independent_read_back": true,
@@ -142983,6 +142986,62 @@
       "case_titles": [
         "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
       ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-REFRESH-AUDIT-DB-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 683
+      },
+      "run_id": null,
+      "detail": "The existing routed explicit refresh verifies rotation of only the requested token. With edit and refresh logging enabled for that request, MariaDB reads of EventLog before and after the successful POST with refreshtoken=on verify exactly one new refresh.authToken INFO event, the acting user ID and login, and an exact description naming the refreshed authorization ID. Earlier audit rows remain identical and the explicit refresh adds no ordinary-edit event.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-AUTHTOKEN-REFRESH-AUDIT-DB-FOCUSED",
+      "type": "local_test_execution",
+      "commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea",
+      "test_id": "TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-REFRESHANDSCOPECHANGEROTATEONLYTARGETTOKENWHILEMETADATAEDITPRESERVESITINMARIADB",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 683
+      },
+      "run_id": "RUN-AUTHTOKEN-REFRESH-AUDIT-DB-FOCUSED",
+      "detail": "The extended refresh case passed with 36 assertions on disposable MariaDB and passed again in the full AuthToken controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "refreshAndScopeChangeRotateOnlyTargetTokenWhileMetadataEditPreservesItInMariaDb"
+      ]
+    },
+    {
+      "id": "EV-AUTHTOKEN-REFRESH-AUDIT-DB-ORDINARY-EDIT-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea",
+      "test_id": "TEST-AUTHTOKEN-SAVEEDIT-DB-PRESERVATION-AND-EDIT-AUDIT",
+      "requirement_ids": [
+        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+        "line": 1404
+      },
+      "run_id": "RUN-AUTHTOKEN-REFRESH-AUDIT-DB-REGRESSION",
+      "detail": "The existing ordinary-edit audit case passed again in the full AuthToken controller regression run.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "saveEditPreservesRejectedStateAndAuditsSuccessfulEdit"
+      ]
     }
   ],
   "gaps": [
@@ -144345,16 +144404,6 @@
       "description": "Metadata-only edit preserves key material. Scope change and explicit refresh verify token changes in the targeted row and unchanged peers using SQL. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-AUTHTOKEN-SAVEEDIT-AUDIT-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "A successful ordinary edit persists exactly one edit.authToken event scoped to the actor and authorization ID. Extend the existing explicit-refresh case or edit audit fixture to assert the persisted refresh.authToken event for a successful refresh.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-GET-ITEMPRESET-CREATE-REJECTION-PHP-HTTP",
@@ -159610,6 +159659,53 @@
       "notes": "The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper.",
       "artifact": null,
       "commit": "88486c939ae2adfdb38fa89c08b7f86ecaaca0c6"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-REFRESH-AUDIT-DB-FOCUSED",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --filter refreshAndScopeChangeRotateOnlyTargetTokenWhileMetadataEditPreservesItInMariaDb --log-junit tests/_output/auth-token-refresh-audit-db-focused.xml tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The explicit refresh persisted exactly one refresh.authToken event naming the actor and authorization ID. The existing token rotation and peer checks also passed. 1 test(s) and 36 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-refresh-audit-db-focused.xml",
+      "artifact_sha256": "2870cc3e7d4d75b8fecd01cd9d7530c5b99e7a33df5a2b248e7c49b633e41d84",
+      "commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-REFRESH-AUDIT-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --display-phpunit-notices --log-junit tests/_output/auth-token-refresh-audit-db-regression.xml tests/SP/Modules/Web/Controllers/AuthToken",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The full AuthToken controller directory passed, including explicit refresh, ordinary-edit audit and rejection preservation. PHPUnit reported one existing mock-without-expectations notice in AuthTokenTest::saveCreateForActionWithoutPermissionIsDenied. 35 test(s) and 558 assertions. PHP 8.3.12 through the Docker PHP wrapper. Verified removal of the run-owned MariaDB 10.3 container.",
+      "artifact": "tests/_output/auth-token-refresh-audit-db-regression.xml",
+      "artifact_sha256": "6ebcec6312946f5d566f954000c55942b1e0d3bbe68b2c94497cf8bc211e9f77",
+      "commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea"
+    },
+    {
+      "id": "RUN-AUTHTOKEN-REFRESH-AUDIT-DB-LINT",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The AuthToken DB integration test file passed PHP lint through the Docker PHP wrapper.",
+      "artifact": null,
+      "commit": "dd28d3ca520df44ec4517233c85dcf224cbc43ea"
     }
   ],
   "unmapped_routes": [

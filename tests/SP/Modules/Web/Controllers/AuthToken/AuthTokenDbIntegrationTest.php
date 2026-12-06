@@ -648,6 +648,18 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
         self::assertNotSame($initialTokenA3, $rotatedScopeToken);
 
         // 3. Explicit refresh rotates ONLY tokenA1, leaving tokenA2 (same user!) and tokenB untouched
+        $config = self::createConfiguredStub(ConfigDataInterface::class, array_merge($this->getConfigData(), [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['edit.authToken', 'refresh.authToken'],
+        ]));
+        $configFile = self::createStub(ConfigFileService::class);
+        $configFile->method('getConfigData')->willReturn($config);
+        $readEvents = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog
+             WHERE action IN ('edit.authToken', 'refresh.authToken') ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $eventsBefore = $readEvents();
+
         $newTokenPass = 'synthetic-rotated-pass-2026';
         $refreshResult = $this->dispatch(
             'post',
@@ -659,11 +671,27 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
                 'pass' => $newTokenPass,
                 'refreshtoken' => 'on',
             ],
-            $overridesA
+            $overridesA + [
+                ConfigDataInterface::class => $config,
+                ConfigFileService::class => $configFile,
+            ]
         );
         $refreshJson = $this->assertJsonOk($refreshResult, 'Authorization updated');
         $rotatedRefreshToken = (string)($refreshJson['data']['token'] ?? '');
         self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $rotatedRefreshToken);
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        self::assertTrue($eventsBefore === array_slice($eventsAfter, 0, count($eventsBefore)), 'Prior audit rows must be preserved');
+        $event = $eventsAfter[count($eventsBefore)];
+        self::assertSame('refresh.authToken', $event['action']);
+        self::assertSame($userA->id, (int)$event['userId']);
+        self::assertSame($userA->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertTrue(
+            $event['description'] === implode(PHP_EOL, ['Authorization updated', 'Authorization: ' . $tokenA1Id]),
+            'The refresh event description must identify only the refreshed authorization'
+        );
 
         $fetchStmt = $pdo->prepare('SELECT id, actionId, token, vault, hash FROM AuthToken WHERE id IN (?, ?, ?, ?) ORDER BY id ASC');
         $fetchStmt->execute([$tokenA1Id, $tokenA2Id, $tokenA3Id, $tokenBId]);
