@@ -19542,7 +19542,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-NOTIFICATION-SEARCH",
       "category": "success",
-      "expected_outcome": "JSON",
+      "expected_outcome": "Authenticated owner and administrator AJAX requests with valid session tokens to GET notification/search return HTTP 200 and application/json; charset=utf-8. The exact JSON envelope contains status OK, an empty description, and data containing only the HTML fragment. Parsing the fragment finds one data-rows-tblNotifications table body with the expected synthetic row IDs and their row-specific delete controls and selection state.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -39096,18 +39096,21 @@
       "layer": "php_http",
       "assertion": "Assert the response contract and action-specific observable result.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-NOTIFICATIONTEST-PHP-SEARCH"
+        "TEST-NOTIFICATIONTEST-PHP-SEARCH",
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONGRIDOFFERSDELETIONONLYFORELIGIBLEROWS"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-SEARCH",
-        "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-SEARCH-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONTEST-PHP-SEARCH-RUN",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS-RUN",
+        "EV-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "fea071b3f5496f8ed2879d131e215bb35753d021"
     },
     {
       "id": "REQ-ACT-GET-NOTIFICATION-SEARCH-REJECTION-PHP-HTTP",
@@ -66038,6 +66041,23 @@
       "selection": "WRITE",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-CHECK-B-NOTIFICATION-CHECK-REJECTION-BROWSER-WIRING"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONGRIDOFFERSDELETIONONLYFORELIGIBLEROWS",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 405
+      },
+      "case": "notificationGridOffersDeletionOnlyForEligibleRows",
+      "layer": "php_http",
+      "assertions": "Authenticated owner and administrator AJAX requests with valid session tokens to GET notification/search return HTTP 200 and application/json; charset=utf-8. The exact JSON envelope contains status OK, an empty description, and data containing only the HTML fragment. Parsing the fragment finds one data-rows-tblNotifications table body with the expected synthetic row IDs and their row-specific delete controls and selection state.",
+      "mocking": "Synthetic owner, administrator and notifications with real request dispatch, CSRF, ACL, repository and grid rendering.",
+      "real_persistence": true,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP"
       ]
     }
   ],
@@ -140030,6 +140050,54 @@
       "case_titles": [
         "marking a removed notification as read shows the live rejection without refreshing the grid or badge"
       ]
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS",
+      "type": "source_inspection",
+      "commit": "fea071b3f5496f8ed2879d131e215bb35753d021",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONGRIDOFFERSDELETIONONLYFORELIGIBLEROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 422
+      },
+      "run_id": null,
+      "detail": "Authenticated owner and administrator AJAX requests with valid session tokens to GET notification/search return HTTP 200 and application/json; charset=utf-8. The exact JSON envelope contains status OK, an empty description, and data containing only the HTML fragment. Parsing the fragment finds one data-rows-tblNotifications table body with the expected synthetic row IDs and their row-specific delete controls and selection state.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "fea071b3f5496f8ed2879d131e215bb35753d021",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONGRIDOFFERSDELETIONONLYFORELIGIBLEROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 422
+      },
+      "run_id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS",
+      "detail": "The focused routed case passed with 28 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "fea071b3f5496f8ed2879d131e215bb35753d021",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONGRIDOFFERSDELETIONONLYFORELIGIBLEROWS",
+      "requirement_ids": [
+        "REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 422
+      },
+      "run_id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS-REGRESSION",
+      "detail": "All 20 notification controller tests passed with 584 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -142010,16 +142078,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "GET itemPreset/search defines no non-authorization validation or business rejection. After the session and ITEMPRESET_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no presets match. Unexpected input, query or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Literal GET request reaches notification/search through the Web bootstrap. checkSearch (line 141) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
     },
@@ -155707,6 +155765,36 @@
       "artifact": null,
       "commit": "6d14874bb68f733ea96befd744327f1316a0abe2",
       "notes": "All eight JavaScript test files passed, including the notification.check session-expiry regression."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter notificationGridOffersDeletionOnlyForEligibleRows tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fea071b3f5496f8ed2879d131e215bb35753d021",
+      "notes": "The focused routed case passed with 28 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SEARCH-GET-HTTP-SUCCESS-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "fea071b3f5496f8ed2879d131e215bb35753d021",
+      "notes": "All 20 notification controller tests passed with 584 assertions. Verified removal of the disposable MariaDB container."
     }
   ],
   "unmapped_routes": [

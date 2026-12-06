@@ -412,25 +412,45 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $broadcastId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic broadcast', null, 0, 0, 0);
         $stickyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic sticky', null, 1, 0, 0);
         $adminOnlyId = $this->seedNotification($pdo, 'Info', 'Test', 'Synthetic protected', $owner->id, 0, 1, 0);
+        $token = 'v2.' . bin2hex(random_bytes(32));
+        $headers = [
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest',
+            'HTTP_X_CSRF' => $token,
+        ];
 
         foreach ([
             [$owner, [$ownId => true, $broadcastId => false, $stickyId => false]],
             [$admin, [$stickyId => true, $adminOnlyId => true]],
         ] as [$actor, $expected]) {
-            $result = $this->dispatchAsUser('get', 'notification/search', $actor, $profile);
-            $html = $this->assertJsonOk($result)['data']['html'];
+            $result = $this->dispatchAsUser(
+                'get',
+                'notification/search',
+                $actor,
+                $profile,
+                server: $headers,
+                sessionCsrf: $token
+            );
+            self::assertSame(200, $result['code']);
+            self::assertSame('application/json; charset=utf-8', $result['contentType']);
+            $json = $this->decodeJson($result['body']);
+            $html = $json['data']['html'] ?? null;
+            self::assertIsString($html);
+            self::assertSame(['status' => 'OK', 'description' => '', 'data' => ['html' => $html]], $json);
             $document = new DOMDocument();
             $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
             $xpath = new DOMXPath($document);
+            $rows = "//tbody[@id='data-rows-tblNotifications']";
+            self::assertSame(1, $xpath->query($rows)->length);
 
             if ($actor === $owner) {
                 self::assertSame(0, $xpath->query(
-                    "//tr[@data-item-id='$adminOnlyId'][not(@data-selection-disabled) or .//button[@data-onclick='notification/delete']]"
+                    $rows . "/tr[@data-item-id='$adminOnlyId'][not(@data-selection-disabled) or .//button[@data-onclick='notification/delete']]"
                 )->length);
             }
 
             foreach ($expected as $id => $deletable) {
-                $row = $xpath->query("//tr[@data-item-id='$id']")->item(0);
+                $row = $xpath->query($rows . "/tr[@data-item-id='$id']")->item(0);
                 self::assertNotNull($row);
                 self::assertSame(!$deletable, $row->hasAttribute('data-selection-disabled'));
                 self::assertSame($deletable ? 1 : 0, $xpath->query(

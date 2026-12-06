@@ -2334,18 +2334,18 @@ Assert the response contract and action-specific observable result. Explicit GET
 - Blockers — —
 - Acceptance — Assert the response contract and action-specific observable result. Explicit GET case uses the real ACL, asserts an ERROR denial response and requires the substituted search service not to run. Extend the remaining requirement only where the cited assertions fall short. Assert required session, ACL and resource constraints at the request boundary. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for notification/search
+### TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization for notification/search
 
 Resolve the exact missing evidence described for this scenario.
 
-Literal GET request reaches notification/search through the Web bootstrap. checkSearch (line 141) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.
+Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short.
 
 - Category and status — `extend_php_integration_assertions`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH
-- Traceability — REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP, REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/Notification/SearchController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php, tests/SP/Modules/Web/Controllers/Notification/NotificationTest.php
+- Traceability — REQ-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-NOTIFICATION-SEARCH-AUTHORIZATION-PHP-HTTP
+- Sources — app/modules/web/Controllers/Notification/SearchController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
 - Blockers — —
-- Acceptance — Literal GET request reaches notification/search through the Web bootstrap. checkSearch (line 141) and its asserted helpers check application OK status. Stub-backed response evidence only. Extend the remaining requirement only where the cited assertions fall short. Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — Live GET search checks OK and result content under administrator and ordinary sessions. This establishes the asserted visibility variants and does not define intended policy for every observed result. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-TAG-SEARCH-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for tag/search
 
