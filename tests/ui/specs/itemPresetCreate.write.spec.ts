@@ -8,6 +8,7 @@ import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
 const createAction = 'itemPreset/create';
 const saveRoute = 'itemPreset/saveCreate';
+const saveEditAction = 'itemPreset/saveEdit';
 
 async function openPresetDialog(page: Page, panel: Locator, name: string, route: string) {
   const create = panel.getByRole('menuitem', { name, exact: true })
@@ -81,15 +82,16 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       await form.locator('[name="timeout"]').fill(draftTimeout);
     };
 
-    const assertSaveRequest = (request: PlaywrightRequest, draftTimeout: string) => {
+    const assertSaveRequest = (request: PlaywrightRequest, route: string, draft: Record<string, string>) => {
       const url = new URL(request.url());
+      expect(request.method()).toBe('POST');
       expect(url.pathname).toBe('/index.php');
-      expect(url.searchParams.getAll('r')).toEqual([saveRoute]);
+      expect(url.searchParams.getAll('r')).toEqual([route]);
       expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
       expect(Boolean(request.headers()['x-csrf'])).toBe(true);
       const payload = new URLSearchParams(request.postData() ?? '');
       for (const [key, value] of Object.entries({
-        type, user_id: userId, priority, ip_address: address, timeout: draftTimeout, isAjax: '1',
+        type, user_id: userId, isAjax: '1', ...draft,
       })) {
         expect(payload.getAll(key)).toEqual([value]);
       }
@@ -144,7 +146,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       page.waitForResponse(response => isRefresh(response.request())),
       save.click(),
     ]);
-    assertSaveRequest(saved.request(), timeout);
+    assertSaveRequest(saved.request(), saveRoute, { priority, ip_address: address, timeout });
     expect(saved.status()).toBe(200);
     expect(await saved.json()).toEqual({ status: 'OK', description: 'Value created', data: null });
     await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText('Value created');
@@ -180,7 +182,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
         };
       }, readback.data.html);
     };
-    const original = { route: `itemPreset/saveEdit/${id}`, type, userId, priority, address, timeout };
+    const original = { route: `${saveEditAction}/${id}`, type, userId, priority, address, timeout };
     expect(await readPreset()).toEqual(original);
 
     const editAction = 'itemPreset/edit';
@@ -193,7 +195,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       await tracker.waitForQuiet(openedAt);
       expect(tracker.actionCount(editAction, openedAt)).toBe(1);
       expect(tracker.actionCount(saveRoute, openedAt)).toBe(0);
-      expect(tracker.actionCount('itemPreset/saveEdit', openedAt)).toBe(0);
+      expect(tracker.actionCount(saveEditAction, openedAt)).toBe(0);
       expect(tracker.actionCount('itemManager/index', openedAt)).toBe(0);
     };
 
@@ -255,7 +257,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
         page.waitForResponse(response => isSave(response.request())),
         save.click(),
       ]);
-      assertSaveRequest(rejected.request(), rejectedTimeout);
+      assertSaveRequest(rejected.request(), saveRoute, { priority, ip_address: address, timeout: rejectedTimeout });
       expect(rejected.status()).toBe(200);
       expect(await rejected.json()).toEqual({
         status: 'ERROR', description: 'Integrity constraint', data: expect.stringMatching(/\S/),
@@ -277,6 +279,48 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       await expect(save).toBeEnabled();
       await expect(row).toHaveAttribute('data-item-id', id);
       expect(await readPreset()).toEqual(original);
+    });
+
+    await test.step('Edit Value Save updates the existing preset and reads it back', async () => {
+      const updated = { ...original, priority: '126', address: '192.0.2.85/255.255.255.255', timeout: '473' };
+      await popup.locator('.btn-popup-close').click();
+      await expect(popup).toBeHidden();
+      expect(await openPresetForm(page, edit, editAction, editRoute)).toMatchObject({ status: 'OK' });
+      await expect(popup.getByRole('heading', { name: /Edit Value/ })).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', updated.route);
+      await form.locator('[name="priority"]').fill(updated.priority);
+      await popup.getByRole('link', { name: 'Session Timeout Preset', exact: true }).click();
+      await form.locator('[name="ip_address"]').fill(updated.address);
+      await form.locator('[name="timeout"]').fill(updated.timeout);
+      await page.locator('#toast-container').evaluateAll(nodes => nodes.forEach(node => node.remove()));
+
+      const editedAt = Date.now();
+      const [savedEdit, refreshedEdit] = await Promise.all([
+        page.waitForResponse(response => parseActionRoute(response.url()) === saveEditAction),
+        page.waitForResponse(response => isRefresh(response.request())),
+        save.click(),
+      ]);
+      assertSaveRequest(savedEdit.request(), updated.route, {
+        priority: updated.priority, ip_address: updated.address, timeout: updated.timeout,
+      });
+      expect(savedEdit.status()).toBe(200);
+      expect(await savedEdit.json()).toEqual({ status: 'OK', description: 'Value updated', data: null });
+      await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText('Value updated');
+      await expect(popup).toBeHidden();
+      expect(refreshedEdit.status()).toBe(200);
+      expect(new URL(refreshedEdit.url()).searchParams.getAll('tabIndex')).toEqual([tabIndex]);
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      const updatedRow = grid.locator(`tr[data-item-id="${id}"]`);
+      await expect(updatedRow).toBeVisible();
+      await expect(updatedRow.locator('td.cell-data').filter({ hasText: new RegExp(`^${updated.priority}$`) })).toBeVisible();
+      await expect(row).toHaveCount(0);
+      await tracker.waitForQuiet(editedAt);
+      expect(tracker.actionCount(saveEditAction, editedAt)).toBe(1);
+      expect(tracker.actionCount(saveRoute, editedAt)).toBe(0);
+      expect(tracker.actionCount('itemManager/index', editedAt)).toBe(1);
+
+      expect(await readPreset()).toEqual(updated);
     });
   } finally {
     tracker.dispose();
