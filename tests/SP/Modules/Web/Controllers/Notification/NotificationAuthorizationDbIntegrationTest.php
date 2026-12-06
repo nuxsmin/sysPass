@@ -734,7 +734,7 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         self::assertSame($before, $readRows());
         self::assertSame($auditBefore, $readAudit());
 
-        // 4. Admin creating for explicit valid userId persists checked=0 notification in MariaDB (works under QueryFactory::COMMON)
+        // 4. Admin creating for an explicit valid recipient persists a new notification in MariaDB.
         $createOkRes = $this->dispatchAsUser(
             'post',
             'notification/saveCreate',
@@ -750,10 +750,20 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             configOverrides: $config
         );
         $this->assertJsonOk($createOkRes, 'Notification created');
-        self::assertSame(
-            2,
-            (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE userId = ' . $nonAdmin->id)->fetchColumn()
-        );
+        $after = $readRows();
+        self::assertCount(count($before) + 1, $after);
+        self::assertSame($before, array_slice($after, 0, count($before)));
+        $created = $after[count($before)];
+        self::assertGreaterThan($existingCheckedId, (int)$created['id']);
+        self::assertSame('Notice', $created['type']);
+        self::assertSame('System', $created['component']);
+        self::assertSame('Created for explicit user', $created['description']);
+        self::assertSame($nonAdmin->id, (int)$created['userId']);
+        self::assertSame('0', (string)$created['checked']);
+        self::assertSame('0', (string)$created['sticky']);
+        self::assertSame('0', (string)$created['onlyAdmin']);
+        self::assertGreaterThan(0, (int)$created['date']);
+
         $auditAfter = $readAudit();
         self::assertCount(count($auditBefore) + 1, $auditAfter);
         self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));

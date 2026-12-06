@@ -1891,19 +1891,6 @@ The routed test verifies an actual event-log table count change. This characteri
 - Blockers — —
 - Acceptance — The routed test verifies an actual event-log table count change. This characterizes the database effect and does not supply an approved authorization contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-NOTIFICATION-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for notification/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE
-- Traceability — REQ-ACT-POST-NOTIFICATION-SAVECREATE-PERSISTENCE-PHP-DB, GAP-ACT-POST-NOTIFICATION-SAVECREATE-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Notification/SaveCreateController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php
-- Blockers — —
-- Acceptance — Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-NOTIFICATION-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for notification/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
