@@ -207,19 +207,6 @@ No adequate applicable authorization assertion was identified for the exact POST
 
 ## P1 / security_review / php_http / administration
 
-### TASK-ACT-GET-AUTHTOKEN-CREATE-PHP-HTTP-ADD-PHP-INTEGRATION-TEST · Authorization for authToken/create
-
-Resolve the exact missing evidence described for this scenario.
-
-No adequate applicable authorization assertion was identified for the exact GET route authToken/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.
-
-- Category and status — `add_php_integration_test`, `open`
-- Scope — UI-ADM-AUTHTOKEN-SAVE-B-AUTHTOKEN-CREATE
-- Traceability — REQ-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION-PHP-HTTP, GAP-ACT-GET-AUTHTOKEN-CREATE-AUTHORIZATION-PHP-HTTP
-- Sources — app/modules/web/Controllers/AuthToken/CreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No adequate applicable authorization assertion was identified for the exact GET route authToken/create. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-GET-AUTHTOKEN-EDIT-PHP-HTTP-EXTEND-PHP-INTEGRATION-ASSERTIONS · Authorization, success for authToken/edit
 
 Resolve the exact missing evidence described for this scenario.
