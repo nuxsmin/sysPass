@@ -923,9 +923,9 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         $editAuditBefore = $readEditAudit();
         $editParams = [
             'notification_type' => 'ExistingEdited',
-            'notification_component' => 'Accounts',
+            'notification_component' => 'System',
             'notification_description' => 'Updated content resets checked state',
-            'notification_user' => (string)$nonAdmin->id,
+            'notification_user' => (string)$admin->id,
         ];
         $saveEditRoute = 'notification/saveEdit/' . $existingCheckedId;
 
@@ -964,13 +964,18 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         );
         $this->assertJsonOk($editRes, 'Notification updated');
 
-        $editedRow = $pdo->query(
-            'SELECT type, checked, description FROM Notification WHERE id = ' . $existingCheckedId
-        )->fetch(PDO::FETCH_ASSOC);
-        self::assertIsArray($editedRow);
+        $afterEdit = $readRows();
+        self::assertCount(count($after), $afterEdit);
+        [$editedRow, $unrelatedRow] = $afterEdit;
+        self::assertSame($existingCheckedId, (int)$editedRow['id']);
         self::assertSame('ExistingEdited', $editedRow['type']);
-        self::assertSame(0, (int)$editedRow['checked']);
+        self::assertSame('System', $editedRow['component']);
         self::assertSame('Updated content resets checked state', $editedRow['description']);
+        self::assertSame($admin->id, (int)$editedRow['userId']);
+        self::assertSame('0', (string)$editedRow['checked']);
+        self::assertSame($after[0]['sticky'], $editedRow['sticky']);
+        self::assertSame($after[0]['onlyAdmin'], $editedRow['onlyAdmin']);
+        self::assertSame($created, $unrelatedRow);
 
         $editAuditAfter = $readEditAudit();
         self::assertCount(count($editAuditBefore) + 1, $editAuditAfter);

@@ -7018,58 +7018,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-ACT-POST-NOTIFICATION-SAVEEDIT-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence for notification/saveEdit",
-    "description": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-NOTIFICATION-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
-      "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN"
-    ],
-    "missing": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-USERPROFILE-SAVECREATE-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
     "category": "extend_php_integration_assertions",
     "title": "Persistence for userProfile/saveCreate",

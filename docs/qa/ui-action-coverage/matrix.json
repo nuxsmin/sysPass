@@ -18612,7 +18612,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVEEDIT",
       "category": "persistence",
-      "expected_outcome": "Only intended state changes.",
+      "expected_outcome": "After an administrator submits POST notification/saveEdit/{id}, an independent ordered SQL read verifies the same row ID, updated type, component, description and recipient, and reset checked flag. The sticky and onlyAdmin flags are preserved. The notification row count stays the same and the other row is identical to its pre-edit snapshot.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -37109,18 +37109,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
-        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN"
+        "EV-AUDITED-TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE-RUN",
+        "EV-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE",
+        "EV-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE-RUN",
+        "EV-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE-REGRESSION"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "092fdd7847ed2e3291c7d810b691b34f31a3c87b"
     },
     {
       "id": "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PRESERVATION-PHP-DB",
@@ -139135,6 +139137,54 @@
       "run_id": "RUN-NOTIFICATION-SAVEEDIT-DB",
       "detail": "The routed case passed with 151 assertions. The related notification Web, repository and use-case regression run completed with 36 tests, 604 assertions and four PHPUnit notices.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE",
+      "type": "source_inspection",
+      "commit": "092fdd7847ed2e3291c7d810b691b34f31a3c87b",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 967
+      },
+      "run_id": null,
+      "detail": "After an administrator submits POST notification/saveEdit/{id}, an independent ordered SQL read verifies the same row ID, updated type, component, description and recipient, and reset checked flag. The sticky and onlyAdmin flags are preserved. The notification row count stays the same and the other row is identical to its pre-edit snapshot.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "092fdd7847ed2e3291c7d810b691b34f31a3c87b",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 967
+      },
+      "run_id": "RUN-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE",
+      "detail": "The focused routed case passed with 157 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE-REGRESSION",
+      "type": "local_test_execution",
+      "commit": "092fdd7847ed2e3291c7d810b691b34f31a3c87b",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 967
+      },
+      "run_id": "RUN-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE-REGRESSION",
+      "detail": "The related notification controller, repository and use-case checks completed with 610 assertions, four PHPUnit notices and no failures or skips.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -140687,16 +140737,6 @@
       "description": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
     },
     {
       "id": "GAP-ACT-GET-NOTIFICATION-CHECK-SUCCESS-PHP-HTTP",
@@ -154627,6 +154667,36 @@
       "artifact": null,
       "commit": "00dadf2eba80645438703acee17fcb75bcab04ee",
       "notes": "Completed with 604 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable DB container."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "092fdd7847ed2e3291c7d810b691b34f31a3c87b",
+      "notes": "The focused routed case passed with 157 assertions. Ran against disposable MariaDB 10.3 with PHP 8.3.12 and PHPUnit 12.5.43. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both PHPUnit runs."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVEEDIT-DB-PERSISTENCE-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php tests/SP/Domain/Notification/UseCases/NotificationUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "092fdd7847ed2e3291c7d810b691b34f31a3c87b",
+      "notes": "The related notification controller, repository and use-case checks completed with 610 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable MariaDB 10.3 container."
     }
   ],
   "unmapped_routes": [
