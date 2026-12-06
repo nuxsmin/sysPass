@@ -4222,14 +4222,14 @@ GET customField/search defines no non-authorization validation or business rejec
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
 
-The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.
+GET itemPreset/search defines no non-authorization validation or business rejection. After the session and ITEMPRESET_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no presets match. Unexpected input, query or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.
 
 - Category and status — `resolve_undefined_contract`, `open`
 - Scope — UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-PAGER, UI-ADM-GRID-SEARCH-NAV-B-ITEMPRESET-SEARCH-SEARCH
 - Traceability — REQ-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP, GAP-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP
 - Sources — app/modules/web/Controllers/SearchGridControllerBase.php, public/js/app-actions.js
 - Blockers — —
-- Acceptance — The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion. Record inspectable assertion evidence against each requirement ID.
+- Acceptance — GET itemPreset/search defines no non-authorization validation or business rejection. After the session and ITEMPRESET_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no presets match. Unexpected input, query or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-GET-NOTIFICATION-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/search
 

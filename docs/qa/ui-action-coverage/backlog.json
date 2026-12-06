@@ -16765,7 +16765,7 @@
     "id": "TASK-ACT-GET-ITEMPRESET-SEARCH-PHP-HTTP-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for itemPreset/search",
-    "description": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+    "description": "GET itemPreset/search defines no non-authorization validation or business rejection. After the session and ITEMPRESET_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no presets match. Unexpected input, query or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
     "priority": "P2",
     "remediation_priority": "functional",
     "interaction_ids": [
@@ -16789,9 +16789,16 @@
     ],
     "existing_evidence": [
       "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP-1",
-      "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP-2"
+      "EV-AUDIT-REQ-ACT-GET-ITEMPRESET-SEARCH-REJECTION-PHP-HTTP-2",
+      "EV-ITEMPRESET-SEARCH-HTTP-REJECTION-AUDIT-ACTION",
+      "EV-ITEMPRESET-SEARCH-HTTP-REJECTION-AUDIT-BINDINGS",
+      "EV-ITEMPRESET-SEARCH-HTTP-REJECTION-AUDIT-EMPTY-GRID",
+      "EV-ITEMPRESET-SEARCH-HTTP-REJECTION-AUDIT-EXISTING-ASSERTIONS",
+      "EV-ITEMPRESET-SEARCH-HTTP-REJECTION-AUDIT-FAILURE-HANDLING",
+      "EV-ITEMPRESET-SEARCH-HTTP-REJECTION-AUDIT-INPUT",
+      "EV-ITEMPRESET-SEARCH-HTTP-REJECTION-AUDIT-QUERY"
     ],
-    "missing": "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+    "missing": "GET itemPreset/search defines no non-authorization validation or business rejection. After the session and ITEMPRESET_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no presets match. Unexpected input, query or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
     "approach": "Confirm intended feedback and resulting state with a maintainer before writing a test.",
     "testing_layer": "php_http",
     "module": "administration",
@@ -16804,7 +16811,7 @@
     "dependencies": [],
     "blockers": [],
     "acceptance_criteria": [
-      "The broad rejection scenario does not specify a non-authorization trigger or expected response. The controller and reviewed cases establish nominal results or scoped access behavior. Define a concrete failure class before adding an assertion.",
+      "GET itemPreset/search defines no non-authorization validation or business rejection. After the session and ITEMPRESET_SEARCH checks, it reads filter and paging parameters, runs the read query and returns JSON OK with a grid, including when no presets match. Unexpected input, query or rendering failures use shared exception handling. A defined validation or business-rejection trigger and expected HTTP response are needed before adding a test.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
