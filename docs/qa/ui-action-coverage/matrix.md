@@ -10,7 +10,7 @@ Baseline status `?? skills/`. Untracked skills/system/run-workflow/SKILL.md lies
 
 57 original inventory entries, 43 additional entries, 233 binding records and 162 resolved controller mappings out of 162 action records.
 
-1361 scenarios, 1361 verification requirements and 673 assertion-mapped test cases.
+1361 scenarios, 1361 verification requirements and 674 assertion-mapped test cases.
 
 **PHP integration sufficiency is not demonstrated.** Reviewed tests give scoped evidence for successful writes, validation and denial. Inspect the MariaDB results separately from the missing, partial and undefined requirements.
 
@@ -34,8 +34,8 @@ Requirement denominators include all applicable and undetermined candidates in t
 
 | Metric | Numerator | Denominator | Rate | covered | partial | execution_only | missing | undefined | blocked | excluded | not_applicable | unknown |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| All requirements | 623 | 1194 | 52.2% | 623 | 229 | 2 | 233 | 107 | 0 | 79 | 88 | 0 |
-| Execution-verified requirements | 621 | 1194 | 52.0% | 623 | 229 | 2 | 233 | 107 | 0 | 79 | 88 | 0 |
+| All requirements | 624 | 1194 | 52.3% | 624 | 229 | 2 | 232 | 107 | 0 | 79 | 88 | 0 |
+| Execution-verified requirements | 622 | 1194 | 52.1% | 624 | 229 | 2 | 232 | 107 | 0 | 79 | 88 | 0 |
 | module / unassigned | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | module / accounts | 148 | 229 | 64.6% | 148 | 31 | 0 | 29 | 21 | 0 | 17 | 4 | 0 |
 | module / accounts/shared | 18 | 24 | 75.0% | 18 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -45,13 +45,13 @@ Requirement denominators include all applicable and undetermined candidates in t
 | module / authentication | 0 | 32 | 0.0% | 0 | 16 | 0 | 11 | 5 | 0 | 0 | 0 | 0 |
 | module / configuration | 0 | 33 | 0.0% | 0 | 18 | 0 | 9 | 6 | 0 | 10 | 0 | 0 |
 | module / shared | 20 | 83 | 24.1% | 20 | 35 | 0 | 15 | 13 | 0 | 15 | 15 | 0 |
-| module / shell | 11 | 79 | 13.9% | 11 | 21 | 2 | 17 | 28 | 0 | 0 | 8 | 0 |
+| module / shell | 12 | 79 | 15.2% | 12 | 21 | 2 | 16 | 28 | 0 | 0 | 8 | 0 |
 | priority / unassigned | 17 | 145 | 11.7% | 17 | 69 | 0 | 35 | 24 | 0 | 22 | 15 | 0 |
 | priority / P0 | 28 | 28 | 100.0% | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | priority / P1 | 488 | 687 | 71.0% | 488 | 64 | 2 | 100 | 33 | 0 | 0 | 54 | 0 |
-| priority / P2 | 63 | 221 | 28.5% | 63 | 53 | 0 | 57 | 48 | 0 | 0 | 15 | 0 |
+| priority / P2 | 64 | 221 | 29.0% | 64 | 53 | 0 | 56 | 48 | 0 | 0 | 15 | 0 |
 | priority / P3 | 27 | 113 | 23.9% | 27 | 43 | 0 | 41 | 2 | 0 | 57 | 3 | 0 |
-| testing_layer / browser_wiring | 239 | 423 | 56.5% | 239 | 16 | 2 | 109 | 57 | 0 | 62 | 31 | 0 |
+| testing_layer / browser_wiring | 240 | 423 | 56.7% | 240 | 16 | 2 | 108 | 57 | 0 | 62 | 31 | 0 |
 | testing_layer / browser_write | 51 | 72 | 70.8% | 51 | 2 | 0 | 19 | 0 | 0 | 17 | 4 | 0 |
 | testing_layer / javascript | 6 | 15 | 40.0% | 6 | 6 | 0 | 3 | 0 | 0 | 0 | 10 | 0 |
 | testing_layer / php_controller | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -88,14 +88,14 @@ Requirement denominators include all applicable and undetermined candidates in t
 | scenario_type / simulated_plain_text_denial | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_transport | 9 | 9 | 100.0% | 9 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / simulated_warning | 13 | 13 | 100.0% | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| scenario_type / success | 156 | 343 | 45.5% | 156 | 105 | 2 | 73 | 7 | 0 | 31 | 15 | 0 |
+| scenario_type / success | 157 | 343 | 45.8% | 157 | 105 | 2 | 72 | 7 | 0 | 31 | 15 | 0 |
 | scenario_type / transport | 3 | 3 | 100.0% | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / upload-validation | 0 | 1 | 0.0% | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | scenario_type / validation | 1 | 1 | 100.0% | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | scenario_type / warning | 2 | 2 | 100.0% | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | php_http / success | 67 | 155 | 43.2% | 67 | 85 | 0 | 3 | 0 | 0 | 0 | 7 | 0 |
 | php_http / rejection | 52 | 152 | 34.2% | 52 | 35 | 0 | 20 | 45 | 0 | 0 | 10 | 0 |
-| browser_wiring / success | 88 | 178 | 49.4% | 88 | 14 | 2 | 67 | 7 | 0 | 31 | 8 | 0 |
+| browser_wiring / success | 89 | 178 | 50.0% | 89 | 14 | 2 | 66 | 7 | 0 | 31 | 8 | 0 |
 | browser_wiring / rejection | 83 | 177 | 46.9% | 83 | 2 | 0 | 42 | 50 | 0 | 31 | 10 | 0 |
 
 ## Execution status by testing layer
@@ -104,7 +104,7 @@ A case result establishes execution of the mapped test. Structural status record
 
 | Layer | Passed | Failed | Skipped | Blocked | Not run | Unknown |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser_wiring | 254 | 0 | 0 | 0 | 262 | 0 |
+| browser_wiring | 255 | 0 | 0 | 0 | 261 | 0 |
 | browser_write | 49 | 0 | 0 | 0 | 44 | 0 |
 | javascript | 10 | 0 | 0 | 0 | 15 | 0 |
 | php_controller | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -140,7 +140,7 @@ A case result establishes execution of the mapped test. Structural status record
 | UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-HEADER · #btn-4 | ACT-GET-ACCOUNT-CREATE | partial | missing / undefined | partial | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-HEADER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NEW-ACCOUNT | shell | UI-NAV-NEW-ACCOUNT-B-DRAWER · #btn-drawer-4 | ACT-GET-ACCOUNT-CREATE | partial | missing / undefined | missing | undefined | partial | P1 | GAP-ACT-GET-ACCOUNT-CREATE-SUCCESS-PHP-HTTP GAP-ACT-GET-ACCOUNT-CREATE-REJECTION-PHP-HTTP GAP-ACT-GET-ACCOUNT-CREATE-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-HEADER · #notifications | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING |
-| UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-DRAWER · #notifications-drawer | ACT-GET-NOTIFICATION-INDEX | covered | partial | missing | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING |
+| UI-NAV-NOTIFICATIONS | shell | UI-NAV-NOTIFICATIONS-B-DRAWER · #notifications-drawer | ACT-GET-NOTIFICATION-INDEX | covered | partial | covered | undefined | partial | P2 | GAP-ACT-GET-NOTIFICATION-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-HEADER · #btnPrefs | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | partial | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-HEADER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-HEADER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PREFS | shell | UI-NAV-USER-PREFS-B-DRAWER · .mdl-layout__drawer [data-onclick="user/showSettings"] | ACT-GET-USERSETTINGSMANAGER-INDEX | partial | partial | missing | undefined | partial | P2 | GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-SUCCESS-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-REJECTION-PHP-HTTP GAP-ACT-GET-USERSETTINGSMANAGER-INDEX-AUTHORIZATION-PHP-HTTP GAP-UI-NAV-USER-PREFS-B-DRAWER-SUCCESS-BROWSER-WIRING GAP-UI-NAV-USER-PREFS-B-DRAWER-REJECTION-BROWSER-WIRING |
 | UI-NAV-USER-PASS | shell | UI-NAV-USER-PASS-B-HEADER · #btnUserPass | ACT-GET-USER-EDITPASS | partial | partial | covered | covered | partial | P1 | GAP-ACT-GET-USER-EDITPASS-SUCCESS-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-REJECTION-PHP-HTTP GAP-ACT-GET-USER-EDITPASS-AUTHORIZATION-PHP-HTTP |
@@ -475,7 +475,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-PLUGIN-SPEC-TS-PLUGIN-INDEX-LOADS-ITS-OWN-PLUGIN-GRID-IN-SHELL | [tests/ui/specs/plugin.spec.ts:8](../../../tests/ui/specs/plugin.spec.ts#L8) | B | Tier B helper navigates in the seeded shell and checks the route-specific rendering and readiness contract. |
 | TEST-CONFIGMANAGER-SPEC-TS-CONFIGMANAGER-INDEX-LOADS-ITS-OWN-TABBED-CONTENT-IN-SHELL | [tests/ui/specs/configManager.spec.ts:8](../../../tests/ui/specs/configManager.spec.ts#L8) | B | Tier B helper navigates in the seeded shell and checks the route-specific rendering and readiness contract. |
 | TEST-USERSETTINGSMANAGER-SPEC-TS-USERSETTINGSMANAGER-INDEX-LOADS-ITS-OWN-PREFERENCES-CONTENT-IN-SHELL | [tests/ui/specs/userSettingsManager.spec.ts:12](../../../tests/ui/specs/userSettingsManager.spec.ts#L12) | B | Tier B helper navigates in the seeded shell and checks the route-specific rendering and readiness contract. |
-| TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL | [tests/ui/specs/notification.spec.ts:10](../../../tests/ui/specs/notification.spec.ts#L10) | B | In the seeded admin shell, the Tier B helper verifies the rendered #notifications header control’s route and view attributes and clicks it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The existing Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged. |
+| TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL | [tests/ui/specs/notification.spec.ts:12](../../../tests/ui/specs/notification.spec.ts#L12) | B | In the seeded admin shell, the Tier B helper verifies the rendered #notifications header control’s route and view attributes and clicks it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The existing Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged. |
 | TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-MULTIACTIONTOKENCREATIONGENERATESINDEPENDENTSECRETSANDREJECTSDUPLICATESCOPE | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:242](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L242) | PHPUnit modules integration | Asserts successful independent tokens for valid action scopes, rejects missing or conflicting inputs, and checks stored rows and absence of credential exposure in rejection. |
 | TEST-AUTHTOKENDBINTEGRATIONTEST-PHP-NONADMINISSCOPEDANDDENIEDCROSSUSERACCESSWHILEADMINCANMANAGEANYTOKENINMARIADB | [tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php:68](../../../tests/SP/Modules/Web/Controllers/AuthToken/AuthTokenDbIntegrationTest.php#L68) | PHPUnit modules integration | Asserts role-scoped authorization, masked response content and physical preservation of token state after denied edit. POST dispatch reaches the same method as the UI GET. Asserts WARNING and selective row/cascade effects. Supplies the shared controller outcome while GET authorization and CSRF remain separate. POST reaches the same controller and independent SQL verifies accepted rows and linked metadata were removed. GET boundary remains separate. Mixed POST deletion retains denied token and related fields while permitted rows are removed, so the observed atomicity is per item, not whole batch. |
 | TEST-IMPORTOPERATIONSBOUNDARYTEST-PHP-UNPRIVILEGEDUSERRECEIVES403ACLDENIAL | [tests/SP/Modules/Web/Controllers/ConfigImport/ImportOperationsBoundaryTest.php:104](../../../tests/SP/Modules/Web/Controllers/ConfigImport/ImportOperationsBoundaryTest.php#L104) | PHPUnit modules integration | Asserts HTTP 403 and ERROR envelope and requires absence of import-service invocation. |
@@ -1036,6 +1036,7 @@ A case result establishes execution of the mapped test. Structural status record
 | TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONGRIDOFFERSDELETIONONLYFORELIGIBLEROWS | [tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php:405](../../../tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php#L405) | PHPUnit modules integration | Authenticated owner and administrator AJAX requests with valid session tokens to GET notification/search return HTTP 200 and application/json; charset=utf-8. The exact JSON envelope contains status OK, an empty description, and data containing only the HTML fragment. Parsing the fragment finds one data-rows-tblNotifications table body with the expected synthetic row IDs and their row-specific delete controls and selection state. |
 | TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS | [tests/ui/specs/notificationSave.write.spec.ts:968](../../../tests/ui/specs/notificationSave.write.spec.ts#L968) | WRITE | The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the two matching synthetic rows and the unrelated synthetic row. Expanding the rendered search field and pressing Enter with the component filter sends exactly one GET to /index.php with r=notification/search, the submitted filter, start=0, the rendered page size and isAjax=1. The HTTP 200 OK JSON HTML and the visible grid contain exactly the two matching rows, newest first. The search term stays in the field and the browser does not reload notification/index. With a one-row page size, the live filtered search displays the newer matching notification on the first page. The rendered Next control binds appMgmt/nav to frmSearchNotification and exposes data-start=1 and data-count=1. Clicking it sends exactly one GET notification/search with the same component filter, start=1, count=1 and isAjax=1. The HTTP 200 OK JSON HTML and visible grid contain only the older matching row. The filter stays in the field, Next disappears on the last page, and the browser does not reload notification/index. After a live Previous click restores the first filtered page, clicking the rendered Next control sends exactly one GET notification/search with the current filter and the next offset. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested. After a live form submission restores the second filtered page, entering a new filter and pressing Enter in frmSearchNotification sends exactly one GET notification/search with the new term. The request includes start=1, count=1 and isAjax=1. The intercepted HTTP 200 JSON ERROR description appears in the Notifications grid in place of its rows. The search field remains enabled and retains its submitted term. The Notifications URL stays the same and notification/index is not requested. |
 | TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-NOTIFICATIONINDEXRETURNSHTMLGRIDFORCOMPLETEDSESSIONS | [tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php:452](../../../tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php#L452) | integration | Authorized HTML AJAX GET notification/index returns HTTP 200 and raw HTML with no explicit Content-Type header at the in-process Web response boundary. The fragment contains one frmSearchNotification bound to notification/search and one Notifications table body. With completed sessions and valid tokens, the ordinary user and administrator each see their own synthetic notification and the shared sticky notification. The exact row count and IDs exclude the other actor’s ordinary notification. |
+| TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-OPENS-THE-NOTIFICATION-GRID-FROM-THE-DRAWER | [tests/ui/specs/notification.spec.ts:25](../../../tests/ui/specs/notification.spec.ts#L25) | B | In the seeded admin shell, the test opens the rendered menu drawer and verifies the #notifications-drawer link’s route and view attributes before clicking it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged. |
 
 ## Execution
 
@@ -1514,6 +1515,8 @@ A case result establishes execution of the mapped test. Structural status record
 | RUN-NOTIFICATION-INDEX-GET-HTTP-LINT | `.ai-cli/bin/ai-run -- "$PHP_BIN" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | PHP lint reported no syntax errors. |
 | sp-ui-smoke.f7bnnC-20261206T172337Z | `TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_SPECS=notification.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-B" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-B/sp-ui-smoke.f7bnnC-20261206T172337Z/run-summary.json | The local reporting-only subset ran in /tmp/syspass-notification-header.hINF17/repo at the recorded commit with the edited spec and installed dependencies. The focused Tier B Notifications header case passed on the first attempt in Chromium. All 358 harness checks passed. This explicit local subset is a partial observation. Verified removal of the temporary checkout, runner root, containers and network. |
 | RUN-UI-B-NOTIFICATION-INDEX-HEADER-SUCCESS-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript passed with the extended Notifications Tier B test. |
+| sp-ui-smoke.oWfiyi-20261206T172649Z | `TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_SPECS=notification.spec.ts SP_UI_SUMMARY_DIR="/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-B" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh` | passed | 0 | {'passed': 2, 'failed': 0, 'skipped': 0, 'unit': 'cases'} | tests/ui/summaries/tier-B/sp-ui-smoke.oWfiyi-20261206T172649Z/run-summary.json | The local reporting-only subset ran in /tmp/syspass-notification-drawer.PYbFpD/repo at the recorded commit with the edited spec and installed dependencies. Both focused Tier B Notifications cases passed on their first attempts in Chromium, covering the drawer link and the header regression through their distinct rendered controls. All 358 harness checks passed. This explicit local subset is a partial observation. Verified removal of the temporary checkout, runner root, containers and network. |
+| RUN-UI-B-NOTIFICATION-INDEX-DRAWER-SUCCESS-TYPECHECK | `.ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck` | passed | 0 | {'passed': 1, 'failed': 0, 'skipped': 0, 'unit': 'checks'} | — | TypeScript passed with the drawer and header browser cases. |
 
 ## Blockers and limits
 

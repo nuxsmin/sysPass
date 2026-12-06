@@ -21632,7 +21632,7 @@
       "binding_id": "UI-NAV-NOTIFICATIONS-B-DRAWER",
       "backend_action_id": "ACT-GET-NOTIFICATION-INDEX",
       "category": "success",
-      "expected_outcome": "200 + render notifications",
+      "expected_outcome": "In the seeded admin shell, the test opens the rendered menu drawer and verifies the #notifications-drawer link’s route and view attributes before clicking it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -43073,10 +43073,12 @@
         "EV-TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
         "EV-TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL-CURRENT",
         "EV-NOTIFICATION-INDEX-HEADER-SUCCESS-ASSERTIONS",
-        "EV-NOTIFICATION-INDEX-HEADER-SUCCESS-RUN"
+        "EV-NOTIFICATION-INDEX-HEADER-SUCCESS-RUN",
+        "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-HEADER-REGRESSION-ASSERTIONS",
+        "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-HEADER-REGRESSION-RUN"
       ],
       "gap_ids": [],
-      "assessment_commit": "9aef59a70ff8dd0e3859fd0495f08d8497801504"
+      "assessment_commit": "710678517fc4b0388e5db3d069bd1f76e330b21a"
     },
     {
       "id": "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
@@ -43098,19 +43100,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-OPENS-THE-NOTIFICATION-GRID-FROM-THE-DRAWER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING-5",
+        "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-DRAWER-ASSERTIONS",
+        "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-DRAWER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "710678517fc4b0388e5db3d069bd1f76e330b21a"
     },
     {
       "id": "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-REJECTION-BROWSER-WIRING",
@@ -56194,7 +56199,7 @@
       "id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
       "locator": {
         "path": "tests/ui/specs/notification.spec.ts",
-        "line": 10
+        "line": 12
       },
       "case": "notification/index loads its own notification grid in-shell",
       "layer": "browser_smoke",
@@ -66142,6 +66147,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-INDEX-SUCCESS-PHP-HTTP",
         "REQ-ACT-GET-NOTIFICATION-INDEX-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-OPENS-THE-NOTIFICATION-GRID-FROM-THE-DRAWER",
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 25
+      },
+      "case": "notification/index opens the notification grid from the drawer",
+      "layer": "browser_wiring",
+      "assertions": "In the seeded admin shell, the test opens the rendered menu drawer and verifies the #notifications-drawer link’s route and view attributes before clicking it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged.",
+      "mocking": "Live isolated seeded fixture. The drawer uses the compact viewport so its opener is available.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "B",
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -140761,6 +140783,78 @@
       "case_titles": [
         "notification/index loads its own notification grid in-shell"
       ]
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-DRAWER-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "710678517fc4b0388e5db3d069bd1f76e330b21a",
+      "test_id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-OPENS-THE-NOTIFICATION-GRID-FROM-THE-DRAWER",
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 25
+      },
+      "run_id": null,
+      "detail": "In the seeded admin shell, the test opens the rendered menu drawer and verifies the #notifications-drawer link’s route and view attributes before clicking it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-DRAWER-RUN",
+      "type": "local_test_execution",
+      "commit": "710678517fc4b0388e5db3d069bd1f76e330b21a",
+      "test_id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-OPENS-THE-NOTIFICATION-GRID-FROM-THE-DRAWER",
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 25
+      },
+      "run_id": "RUN-UI-B-NOTIFICATION-INDEX-DRAWER-SUCCESS",
+      "detail": "Both focused Tier B Notifications cases passed on their first attempts in Chromium, covering the drawer link and the header regression through their distinct rendered controls. All 358 harness checks passed. This explicit local subset is a partial observation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification/index opens the notification grid from the drawer"
+      ]
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-HEADER-REGRESSION-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "710678517fc4b0388e5db3d069bd1f76e330b21a",
+      "test_id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 12
+      },
+      "run_id": null,
+      "detail": "In the seeded admin shell, the Tier B helper verifies the rendered #notifications header control’s route and view attributes and clicks it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The existing Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-DRAWER-SUCCESS-HEADER-REGRESSION-RUN",
+      "type": "local_test_execution",
+      "commit": "710678517fc4b0388e5db3d069bd1f76e330b21a",
+      "test_id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 12
+      },
+      "run_id": "RUN-UI-B-NOTIFICATION-INDEX-DRAWER-SUCCESS",
+      "detail": "Both focused Tier B Notifications cases passed on their first attempts in Chromium, covering the drawer link and the header regression through their distinct rendered controls. All 358 harness checks passed. This explicit local subset is a partial observation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification/index loads its own notification grid in-shell"
+      ]
     }
   ],
   "gaps": [
@@ -144551,16 +144645,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "The selected smoke and wiring cases use their configured in-shell trigger, and discovery observes markup. No case clicks this drawer control and asserts the resulting request and rendered page.",
       "blocking_ids": [],
       "security": false
     },
@@ -156645,6 +156729,40 @@
       "notes": "TypeScript passed with the extended Notifications Tier B test.",
       "artifact": null,
       "commit": "9aef59a70ff8dd0e3859fd0495f08d8497801504"
+    },
+    {
+      "id": "RUN-UI-B-NOTIFICATION-INDEX-DRAWER-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_SPECS=notification.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-B\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The local reporting-only subset ran in /tmp/syspass-notification-drawer.PYbFpD/repo at the recorded commit with the edited spec and installed dependencies. Both focused Tier B Notifications cases passed on their first attempts in Chromium, covering the drawer link and the header regression through their distinct rendered controls. All 358 harness checks passed. This explicit local subset is a partial observation. Verified removal of the temporary checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-B/sp-ui-smoke.oWfiyi-20261206T172649Z/run-summary.json",
+      "commit": "710678517fc4b0388e5db3d069bd1f76e330b21a",
+      "external_run_id": "sp-ui-smoke.oWfiyi-20261206T172649Z",
+      "artifact_sha256": "3ae906470d932bd2744bc5f19d4506b11ef73c98986b1d7b2ff6f1df393e421f",
+      "case_artifact": "tests/ui/summaries/tier-B/sp-ui-smoke.oWfiyi-20261206T172649Z/junit.xml",
+      "case_artifact_sha256": "fc3304d661c1018a6b4868f8ed575b9774c48ebc2a66a193a4ce7c9136eace70"
+    },
+    {
+      "id": "RUN-UI-B-NOTIFICATION-INDEX-DRAWER-SUCCESS-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript passed with the drawer and header browser cases.",
+      "artifact": null,
+      "commit": "710678517fc4b0388e5db3d069bd1f76e330b21a"
     }
   ],
   "unmapped_routes": [

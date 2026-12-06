@@ -3603,19 +3603,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-NAV-NOTIFICATIONS-B-DRAWER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for notification/index
-
-Resolve the exact missing evidence described for this scenario.
-
-The selected smoke and wiring cases use their configured in-shell trigger, and discovery observes markup. No case clicks this drawer control and asserts the resulting request and rendered page.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-NOTIFICATIONS-B-DRAWER
-- Traceability — REQ-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-NOTIFICATIONS-B-DRAWER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js
-- Blockers — —
-- Acceptance — The selected smoke and wiring cases use their configured in-shell trigger, and discovery observes markup. No case clicks this drawer control and asserts the resulting request and rendered page. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-NAV-NOTIFICATIONS-B-DRAWER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/index
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.
