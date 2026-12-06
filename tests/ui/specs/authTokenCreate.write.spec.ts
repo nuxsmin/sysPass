@@ -1,5 +1,5 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
-import type { Request as PlaywrightRequest } from '@playwright/test';
+import type { Request as PlaywrightRequest, Response as PlaywrightResponse } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
@@ -314,11 +314,83 @@ test('New Authorization Save creates an API token and reads back the authorizati
         await expect(form.locator('[name="pass"]')).toHaveValue('');
         await expect(save).toBeEnabled();
         await expectGridPreserved(openedAt);
-        await popup.locator('.btn-popup-close').click();
+      });
+
+      await test.step('Edit Authorization Save rejects conflicting expiry and persists a corrected date', async () => {
+        const earlierExpiry = new Date(`${stored.expiration!.slice(0, 10)}T00:00:00Z`);
+        earlierExpiry.setUTCDate(earlierExpiry.getUTCDate() - 1);
+        const newDate = earlierExpiry.toISOString().slice(0, 10);
+        const expiry = form.locator('[name="expire_date"]');
+        const noExpiry = form.locator('[name="no_expiry"]');
+        const isEditSave = (response: PlaywrightResponse) =>
+          response.request().method() === 'POST'
+          && new URL(response.url()).searchParams.get('r') === saveEditRoute;
+        const assertEditPayload = (request: PlaywrightRequest, withoutExpiry: boolean) => {
+          expect(new URL(request.url()).pathname).toBe('/index.php');
+          expect(request.headers()['content-type']).toContain('application/x-www-form-urlencoded');
+          expect(request.headers()['x-csrf'] === csrf, 'Save must use the active CSRF token').toBe(true);
+          const fields = new URLSearchParams(request.postData() ?? '');
+          expect(fields.getAll('users')).toEqual([recipient]);
+          expect(fields.getAll('actions')).toEqual([action]);
+          expect(fields.getAll('expire_date')).toEqual([newDate]);
+          expect(fields.getAll('no_expiry')).toEqual(withoutExpiry ? ['on'] : []);
+          expect(fields.getAll('refreshtoken')).toEqual([]);
+          expect(fields.getAll('pass').length === 1 && fields.get('pass') === '', 'Expiry edit must omit credentials').toBe(true);
+          expect(fields.getAll('isAjax')).toEqual(['1']);
+          expect(fields.getAll('sk').length === 1 && fields.get('sk') === sk, 'Save must use the active session key').toBe(true);
+        };
+        await expiry.fill(newDate);
+        await form.locator('label[for="no_expiry"]').click();
+        await expect(noExpiry).toBeChecked();
+        const rejectedAt = Date.now();
+        const [rejected] = await Promise.all([page.waitForResponse(isEditSave), save.click()]);
+        assertEditPayload(rejected.request(), true);
+        expect(rejected.status()).toBe(400);
+        const rejection = await rejected.json() as { status: string; description: string; data: unknown };
+        expect(rejection.status).toBe('ERROR');
+        expect(rejection.description).toBe('Cannot specify both an expiration date and no-expiry');
+        expect(rejection.data === null, 'Rejected expiry edit must not return a bearer').toBe(true);
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toContainText(rejection.description);
+        await tracker.waitForQuiet(rejectedAt);
+        expect(tracker.actionCount('authToken/saveEdit', rejectedAt)).toBe(1);
+        expect(tracker.actionCount('accessManager/index', rejectedAt)).toBe(0);
+        await expect(expiry).toHaveValue(newDate);
+        await expect(noExpiry).toBeChecked();
+        await expect(save).toBeEnabled();
+        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+        expect(await readAuthorization()).toEqual(stored);
+
+        await form.locator('label[for="no_expiry"]').click();
+        await expect(noExpiry).not.toBeChecked();
+        const editedAt = Date.now();
+        const [edited, refresh] = await Promise.all([
+          page.waitForResponse(isEditSave),
+          page.waitForResponse((response) =>
+            response.request().method() === 'GET'
+            && parseActionRoute(response.url()) === 'accessManager/index'
+            && new URL(response.url()).searchParams.get('tabIndex') === tabIndex,
+          ),
+          save.click(),
+        ]);
+        assertEditPayload(edited.request(), false);
+        expect(edited.status()).toBe(200);
+        const result = await edited.json() as { status: string; description: string; data: unknown };
+        expect(result.status).toBe('OK');
+        expect(result.description).toBe('Authorization updated');
+        expect(result.data === null, 'Expiry edit must not return a bearer').toBe(true);
+        expect(refresh.status()).toBe(200);
+        await expect(page.locator('#toast-container .toast-success .toast-message')).toHaveText(result.description);
         await expect(popup).toHaveCount(0);
+        await tracker.waitForQuiet(editedAt);
+        expect(tracker.actionCount('authToken/saveEdit', editedAt)).toBe(1);
+        const persisted = await readAuthorization();
+        expect(persisted).toMatchObject({ recipient, action, masked: true });
+        expect(persisted.expiration?.slice(0, 10)).toBe(newDate);
       });
 
       await test.step('Live Edit Authorization GET rejects a removed row and keeps the dialog closed', async () => {
+        await grid.evaluate((element) => element.setAttribute('data-test-edit-grid', 'original'));
+        await page.locator('#toast-container').evaluateAll((nodes) => nodes.forEach((node) => node.remove()));
         await removeAuthorization();
         expect(await searchAuthorization(bearer)).toHaveLength(0);
         await expect(edit).toBeVisible();
