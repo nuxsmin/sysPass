@@ -913,20 +913,54 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         self::assertSame('INFO', $event['level']);
         self::assertSame('Notification created', $event['description']);
 
-        // 5. Under production DI (QueryFactory::mysql) and fixed NotificationRepository::update(), saveEdit succeeds,
-        //    updates fields, and resets checked=1 back to checked=0 when notification_checkout is omitted
+        $editConfig = [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['edit.notification'],
+        ];
+        $readEditAudit = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'edit.notification' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $editAuditBefore = $readEditAudit();
+        $editParams = [
+            'notification_type' => 'ExistingEdited',
+            'notification_component' => 'Accounts',
+            'notification_description' => 'Updated content resets checked state',
+            'notification_user' => (string)$nonAdmin->id,
+        ];
+        $saveEditRoute = 'notification/saveEdit/' . $existingCheckedId;
+
+        foreach ([
+            'non-admin' => [$nonAdmin, [], "You don't have permission to do this operation"],
+            'empty recipient' => [$admin, ['notification_user' => ''], 'A target  is needed'],
+            'invalid recipient' => [
+                $admin, ['notification_user' => '0', 'notification_sticky' => 'on'], 'Integrity constraint',
+            ],
+        ] as $label => [$actor, $overrides, $message]) {
+            $rejected = $this->dispatchAsUser(
+                'post',
+                $saveEditRoute,
+                $actor,
+                $emptyProfile,
+                paramsPost: array_replace($editParams, $overrides),
+                configOverrides: $editConfig,
+                server: $validHeaders,
+                sessionCsrf: $token
+            );
+            $this->assertJsonDenied($rejected, $message);
+            self::assertSame($after, $readRows(), $label);
+            self::assertSame($editAuditBefore, $readEditAudit(), $label);
+        }
+
+        // 5. An authorized edit resets checked=1 to checked=0 when notification_checkout is omitted.
         $editRes = $this->dispatchAsUser(
             'post',
-            'notification/saveEdit/' . $existingCheckedId,
+            $saveEditRoute,
             $admin,
             $emptyProfile,
-            [],
-            [
-                'notification_type' => 'ExistingEdited',
-                'notification_component' => 'Accounts',
-                'notification_description' => 'Updated content resets checked state',
-                'notification_user' => (string)$nonAdmin->id,
-            ]
+            paramsPost: $editParams,
+            configOverrides: $editConfig,
+            server: $validHeaders,
+            sessionCsrf: $token
         );
         $this->assertJsonOk($editRes, 'Notification updated');
 
@@ -937,6 +971,16 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
         self::assertSame('ExistingEdited', $editedRow['type']);
         self::assertSame(0, (int)$editedRow['checked']);
         self::assertSame('Updated content resets checked state', $editedRow['description']);
+
+        $editAuditAfter = $readEditAudit();
+        self::assertCount(count($editAuditBefore) + 1, $editAuditAfter);
+        self::assertSame($editAuditBefore, array_slice($editAuditAfter, 0, count($editAuditBefore)));
+        $editEvent = $editAuditAfter[count($editAuditBefore)];
+        self::assertSame('edit.notification', $editEvent['action']);
+        self::assertSame($admin->id, (int)$editEvent['userId']);
+        self::assertSame($admin->login, $editEvent['login']);
+        self::assertSame('INFO', $editEvent['level']);
+        self::assertSame('Notification updated', $editEvent['description']);
 
         // 6. Editing non-existent ID returns OK "Notification updated" with 0 affected rows
         $editMissingRes = $this->dispatchAsUser(
