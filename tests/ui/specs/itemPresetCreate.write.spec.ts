@@ -217,70 +217,92 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
   }
 });
 
-test('Account Password Preset opening reports rejection and opens the live form on retry', async ({
-  sessionPage: { page, context, session },
-}) => {
-  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
-  const type = 'account.password';
-  const name = 'Account Password Preset';
-  const route = `${createAction}/${type}`;
-  const matchesCreate = (url: URL) => url.pathname === '/index.php' && url.searchParams.get('r') === route;
-
-  try {
-    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
-    const grid = page.locator('#data-table-tblItemPreset');
-    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
-    const tab = page.locator('[data-tab-list]').getByRole('tab', { name: 'Preset Values', exact: true });
-    await tab.click();
-    const managerUrl = page.url();
-    const initialGrid = await grid.innerText();
-    const popup = page.locator('#box-popup');
-
-    await test.step('The Account Password Preset GET error leaves the manager open', async () => {
-      const error = { status: 'ERROR', description: 'Synthetic Account Password Preset open error', data: null };
-      await page.route(matchesCreate, route => route.request().method() === 'GET'
-        ? route.fulfill({ status: 200, json: error })
-        : route.fallback());
-      try {
-        const openedAt = Date.now();
-        expect(await openPresetDialog(page, panel, name, route)).toEqual(error);
-        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
-        await assertOnlyCreateGet(tracker, openedAt);
-        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
-        await expect(popup).toHaveCount(0);
-        await expect(page).toHaveURL(managerUrl);
-        await expect(tab).toHaveAttribute('aria-selected', 'true');
-        await expect(grid).toBeVisible();
-        await expect.poll(() => grid.innerText()).toBe(initialGrid);
-        await expect(panel.getByRole('button', { name: 'More Actions' })).toBeEnabled();
-      } finally {
-        await page.unroute(matchesCreate);
-      }
-    });
-
-    await test.step('The live create GET opens the Account Password Preset form', async () => {
-      const openedAt = Date.now();
-      expect(await openPresetDialog(page, panel, name, route)).toEqual({
-        status: 'OK', description: '', data: { html: expect.stringContaining('id="frmItemPreset"') },
-      });
-      const form = popup.locator('#frmItemPreset');
-      await expect(popup.getByRole('heading', { name: /New Value/ })).toBeVisible();
-      await expect(form).toBeVisible();
-      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
-      await expect(form).toHaveAttribute('data-action-route', saveRoute);
-      await expect(form.locator('[name="type"]')).toHaveValue(type);
-      await expect(form.locator('[name="user_id"]')).toHaveValue('');
-      await popup.getByRole('link', { name, exact: true }).click();
+const presetOpeningCases = [
+  {
+    type: 'account.password',
+    name: 'Account Password Preset',
+    assertFields: async (form: Locator) => {
       const length = form.locator('input[name="length"]');
       await expect(length).toBeVisible();
       await expect(length).toHaveValue('1');
       const numbers = form.locator('input[type="checkbox"][name="use_numbers_enabled"]');
       await expect(numbers).toHaveCount(1);
       await expect(numbers).not.toBeChecked();
-      await expect(popup.locator('button[form="frmItemPreset"]')).toBeEnabled();
-      await assertOnlyCreateGet(tracker, openedAt);
-    });
-  } finally {
-    tracker.dispose();
-  }
-});
+    },
+  },
+  {
+    type: 'account.permission',
+    name: 'Permission Preset',
+    assertFields: async (form: Locator) => {
+      for (const id of ['users_view', 'users_edit', 'user_groups_view', 'user_groups_edit']) {
+        await expect(form.locator(`select#${id}[name="${id}[]"][multiple]`)).toHaveCount(1);
+        const input = form.locator(`#${id} + .selectize-control input`);
+        await expect(input).toBeVisible();
+        await expect(input).toBeEnabled();
+      }
+    },
+  },
+];
+
+for (const { type, name, assertFields } of presetOpeningCases) {
+  test(`${name} opening reports rejection and opens the live form on retry`, async ({
+    sessionPage: { page, context, session },
+  }) => {
+    const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+    const route = `${createAction}/${type}`;
+    const matchesCreate = (url: URL) => url.pathname === '/index.php' && url.searchParams.get('r') === route;
+
+    try {
+      await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+      const grid = page.locator('#data-table-tblItemPreset');
+      const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+      const tab = page.locator('[data-tab-list]').getByRole('tab', { name: 'Preset Values', exact: true });
+      await tab.click();
+      const managerUrl = page.url();
+      const initialGrid = await grid.innerText();
+      const popup = page.locator('#box-popup');
+
+      await test.step(`The ${name} GET error leaves the manager open`, async () => {
+        const error = { status: 'ERROR', description: `Synthetic ${name} open error`, data: null };
+        await page.route(matchesCreate, route => route.request().method() === 'GET'
+          ? route.fulfill({ status: 200, json: error })
+          : route.fallback());
+        try {
+          const openedAt = Date.now();
+          expect(await openPresetDialog(page, panel, name, route)).toEqual(error);
+          await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+          await assertOnlyCreateGet(tracker, openedAt);
+          await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+          await expect(popup).toHaveCount(0);
+          await expect(page).toHaveURL(managerUrl);
+          await expect(tab).toHaveAttribute('aria-selected', 'true');
+          await expect(grid).toBeVisible();
+          await expect.poll(() => grid.innerText()).toBe(initialGrid);
+          await expect(panel.getByRole('button', { name: 'More Actions' })).toBeEnabled();
+        } finally {
+          await page.unroute(matchesCreate);
+        }
+      });
+
+      await test.step(`The live create GET opens the ${name} form`, async () => {
+        const openedAt = Date.now();
+        expect(await openPresetDialog(page, panel, name, route)).toEqual({
+          status: 'OK', description: '', data: { html: expect.stringContaining('id="frmItemPreset"') },
+        });
+        const form = popup.locator('#frmItemPreset');
+        await expect(popup.getByRole('heading', { name: /New Value/ })).toBeVisible();
+        await expect(form).toBeVisible();
+        await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+        await expect(form).toHaveAttribute('data-action-route', saveRoute);
+        await expect(form.locator('[name="type"]')).toHaveValue(type);
+        await expect(form.locator('[name="user_id"]')).toHaveValue('');
+        await popup.getByRole('link', { name, exact: true }).click();
+        await assertFields(form);
+        await expect(popup.locator('button[form="frmItemPreset"]')).toBeEnabled();
+        await assertOnlyCreateGet(tracker, openedAt);
+      });
+    } finally {
+      tracker.dispose();
+    }
+  });
+}
