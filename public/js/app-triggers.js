@@ -304,6 +304,7 @@ sysPass.Triggers = function (log) {
             previous?.focus();
             return;
         }
+        closeAllCfgHelp(null, false);
         tabs.forEach(function (control) {
             const selected = control === tab;
             const panel = Array.from(panels).find(item => item.id === control.getAttribute("aria-controls"));
@@ -954,6 +955,203 @@ sysPass.Triggers = function (log) {
         });
     };
 
+    const CFG_HELP_MARGIN = 12;
+    const CFG_HELP_GAP = 6;
+    let activeCfgHelp = null;
+    let dismissedTriggerOnPointerDown = null;
+    let cfgHelpListenersBound = false;
+
+    const getCfgHelpPopover = function (trigger) {
+        if (!trigger) {
+            return null;
+        }
+        const popoverId = trigger.getAttribute?.("aria-controls");
+        if (popoverId && typeof document !== "undefined" && typeof document.getElementById === "function") {
+            const byId = document.getElementById(popoverId);
+            if (byId) {
+                return byId;
+            }
+        }
+        return trigger.closest?.(".sp-cfg-help")?.querySelector?.("[data-cfg-help-popover]") || null;
+    };
+
+    const supportsPopover = function (popover) {
+        return Boolean(
+            popover
+            && typeof popover.showPopover === "function"
+            && typeof popover.hidePopover === "function"
+            && typeof popover.matches === "function"
+        );
+    };
+
+    const isCfgHelpOpen = function (popover) {
+        if (!popover) {
+            return false;
+        }
+        if (supportsPopover(popover)) {
+            try {
+                return popover.matches(":popover-open");
+            } catch {
+                // Fall back to hidden attribute check if :popover-open selector is unsupported.
+            }
+        }
+        return !popover.hidden;
+    };
+
+    const syncClosedCfgHelpState = function (trigger, popover, restoreFocus = false) {
+        if (trigger) {
+            trigger.setAttribute?.("aria-expanded", "false");
+        }
+        if (popover) {
+            popover.hidden = true;
+            if (popover.style) {
+                popover.style.left = "";
+                popover.style.top = "";
+                popover.style.maxWidth = "";
+                popover.style.maxHeight = "";
+            }
+        }
+        if (activeCfgHelp && (activeCfgHelp.trigger === trigger || activeCfgHelp.popover === popover)) {
+            activeCfgHelp = null;
+        }
+        if (restoreFocus && trigger && trigger.isConnected !== false && typeof trigger.focus === "function") {
+            trigger.focus();
+        }
+    };
+
+    const closeCfgHelp = function (trigger, popover, restoreFocus = false) {
+        const hadFocusInside = Boolean(
+            restoreFocus
+            && typeof document !== "undefined"
+            && document.activeElement
+            && popover?.contains?.(document.activeElement)
+        );
+        if (popover && typeof popover.hidePopover === "function" && isCfgHelpOpen(popover)) {
+            try {
+                popover.hidePopover();
+            } catch {
+                // Ignore invalid popover state transitions.
+            }
+        }
+        syncClosedCfgHelpState(trigger, popover, hadFocusInside);
+    };
+
+    const closeAllCfgHelp = function (exceptPopover = null, restoreFocus = false) {
+        if (activeCfgHelp && activeCfgHelp.popover !== exceptPopover) {
+            closeCfgHelp(activeCfgHelp.trigger, activeCfgHelp.popover, restoreFocus);
+        }
+        if (typeof document !== "undefined" && typeof document.querySelectorAll === "function") {
+            Array.from(document.querySelectorAll("[data-cfg-help-trigger][aria-expanded='true']")).forEach(trigger => {
+                const popover = getCfgHelpPopover(trigger);
+                if (popover !== exceptPopover) {
+                    closeCfgHelp(trigger, popover, restoreFocus);
+                }
+            });
+            Array.from(document.querySelectorAll("[data-cfg-help-popover]")).forEach(popover => {
+                if (popover !== exceptPopover && isCfgHelpOpen(popover)) {
+                    closeCfgHelp(null, popover, restoreFocus);
+                }
+            });
+        }
+    };
+
+    const positionCfgHelpPopover = function (trigger, popover) {
+        if (!trigger || !popover || typeof trigger.getBoundingClientRect !== "function"
+            || typeof popover.getBoundingClientRect !== "function" || typeof window === "undefined") {
+            return;
+        }
+        const viewWidth = (typeof document !== "undefined" && document.documentElement?.clientWidth)
+            || window.innerWidth || 0;
+        const viewHeight = (typeof document !== "undefined" && document.documentElement?.clientHeight)
+            || window.innerHeight || 0;
+        if (viewWidth <= 0 || viewHeight <= 0) {
+            return;
+        }
+
+        const zoom = (typeof popover.currentCSSZoom === "number" && popover.currentCSSZoom > 0)
+            ? popover.currentCSSZoom
+            : 1;
+        if (popover.style) {
+            if (zoom !== 1) {
+                popover.style.maxWidth = Math.max(0, Math.floor((viewWidth - CFG_HELP_MARGIN * 2) / zoom)) + "px";
+                popover.style.maxHeight = Math.max(0, Math.floor((viewHeight - CFG_HELP_MARGIN * 2) / zoom)) + "px";
+            } else {
+                popover.style.maxWidth = "";
+                popover.style.maxHeight = "";
+            }
+            popover.style.left = "0px";
+            popover.style.top = "0px";
+        }
+
+        const triggerRect = trigger.getBoundingClientRect();
+        const popRect = popover.getBoundingClientRect();
+        const popWidth = popRect.width || 0;
+        const popHeight = popRect.height || 0;
+
+        let left = triggerRect.left;
+        const maxLeft = Math.max(CFG_HELP_MARGIN, viewWidth - popWidth - CFG_HELP_MARGIN);
+        left = Math.min(Math.max(left, CFG_HELP_MARGIN), maxLeft);
+
+        let top = triggerRect.bottom + CFG_HELP_GAP;
+        if (top + popHeight > viewHeight - CFG_HELP_MARGIN
+            && triggerRect.top - CFG_HELP_GAP - popHeight >= CFG_HELP_MARGIN
+        ) {
+            top = triggerRect.top - CFG_HELP_GAP - popHeight;
+        } else {
+            const maxTop = Math.max(CFG_HELP_MARGIN, viewHeight - popHeight - CFG_HELP_MARGIN);
+            top = Math.min(Math.max(top, CFG_HELP_MARGIN), maxTop);
+        }
+
+        if (popover.style) {
+            popover.style.left = Math.round(left / zoom) + "px";
+            popover.style.top = Math.round(top / zoom) + "px";
+        }
+    };
+
+    const syncActiveCfgHelpPosition = function () {
+        if (!activeCfgHelp) {
+            return;
+        }
+        const {trigger, popover} = activeCfgHelp;
+        if (!trigger || !popover || trigger.isConnected === false || popover.isConnected === false || !isCfgHelpOpen(popover)) {
+            closeCfgHelp(trigger, popover, false);
+            return;
+        }
+        const rect = trigger.getBoundingClientRect?.();
+        if (!rect || (rect.width === 0 && rect.height === 0)) {
+            closeCfgHelp(trigger, popover, false);
+            return;
+        }
+        const scrollHost = trigger.closest?.(".mdl-layout__content");
+        const hostRect = scrollHost?.getBoundingClientRect?.();
+        if (hostRect && (rect.bottom <= hostRect.top || rect.top >= hostRect.bottom)) {
+            closeCfgHelp(trigger, popover, false);
+            return;
+        }
+        const viewHeight = (typeof document !== "undefined" && document.documentElement?.clientHeight)
+            || (typeof window !== "undefined" && window.innerHeight) || 0;
+        if (viewHeight > 0 && (rect.bottom <= 0 || rect.top >= viewHeight)) {
+            closeCfgHelp(trigger, popover, false);
+            return;
+        }
+        positionCfgHelpPopover(trigger, popover);
+    };
+
+    const openCfgHelp = function (trigger, popover) {
+        closeAllCfgHelp(popover, false);
+        popover.hidden = false;
+        if (typeof popover.showPopover === "function") {
+            try {
+                popover.showPopover();
+            } catch {
+                // Keep non-top-layer fallback state open when Popover API is unavailable.
+            }
+        }
+        trigger.setAttribute?.("aria-expanded", "true");
+        activeCfgHelp = {trigger, popover};
+        positionCfgHelpPopover(trigger, popover);
+    };
+
     const bodyHooks = function () {
         log.info("bodyHooks");
 
@@ -961,6 +1159,7 @@ sysPass.Triggers = function (log) {
         if (typeof window !== "undefined") {
             $(window).on("pagehide", function () {
                 document.querySelectorAll("[data-totp-recovery-codes]").forEach(clearTotpRecovery);
+                closeAllCfgHelp(null, false);
             });
         }
         if (typeof CSS !== "undefined" && CSS.supports("selector(:popover-open)")) {
@@ -971,7 +1170,89 @@ sysPass.Triggers = function (log) {
             }, true);
         }
 
-        $body.on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
+        if (!cfgHelpListenersBound && typeof document !== "undefined" && typeof document.addEventListener === "function") {
+            cfgHelpListenersBound = true;
+            document.addEventListener("pointerdown", function (e) {
+                dismissedTriggerOnPointerDown = null;
+                if (!activeCfgHelp) {
+                    return;
+                }
+                const trigger = e.target?.closest?.("[data-cfg-help-trigger]");
+                if (trigger && trigger === activeCfgHelp.trigger && isCfgHelpOpen(activeCfgHelp.popover)) {
+                    dismissedTriggerOnPointerDown = trigger;
+                }
+            }, true);
+            document.addEventListener("pointerup", function () {
+                if (dismissedTriggerOnPointerDown && typeof setTimeout === "function") {
+                    const pending = dismissedTriggerOnPointerDown;
+                    setTimeout(function () {
+                        if (dismissedTriggerOnPointerDown === pending) {
+                            dismissedTriggerOnPointerDown = null;
+                        }
+                    }, 0);
+                }
+            }, true);
+            document.addEventListener("pointercancel", function () {
+                dismissedTriggerOnPointerDown = null;
+            }, true);
+            document.addEventListener("click", function (e) {
+                if (!activeCfgHelp) {
+                    return;
+                }
+                const {trigger, popover} = activeCfgHelp;
+                if (trigger?.contains?.(e.target) || popover?.contains?.(e.target)) {
+                    return;
+                }
+                closeCfgHelp(trigger, popover, false);
+            });
+            document.addEventListener("keydown", function (e) {
+                if (e.key === "Escape" && activeCfgHelp) {
+                    closeCfgHelp(activeCfgHelp.trigger, activeCfgHelp.popover, true);
+                }
+            });
+            document.addEventListener("toggle", function (e) {
+                const popover = e.target;
+                if (!popover?.hasAttribute?.("data-cfg-help-popover")) {
+                    return;
+                }
+                if (e.newState === "closed" && !isCfgHelpOpen(popover)) {
+                    let trigger = activeCfgHelp?.popover === popover ? activeCfgHelp.trigger : null;
+                    if (!trigger && popover.id && typeof document.querySelector === "function") {
+                        trigger = document.querySelector(`[data-cfg-help-trigger][aria-controls="${popover.id}"]`);
+                    }
+                    syncClosedCfgHelpState(trigger, popover, false);
+                }
+            }, true);
+            document.addEventListener("scroll", syncActiveCfgHelpPosition, true);
+            if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+                window.addEventListener("resize", syncActiveCfgHelpPosition);
+            }
+        }
+
+        $body.on("click", "[data-cfg-help-trigger]", function (e) {
+            e.preventDefault();
+            const trigger = this;
+            const popover = getCfgHelpPopover(trigger);
+            if (!popover) {
+                return;
+            }
+            if (dismissedTriggerOnPointerDown === trigger) {
+                dismissedTriggerOnPointerDown = null;
+                if (!isCfgHelpOpen(popover)) {
+                    syncClosedCfgHelpState(trigger, popover, false);
+                    return;
+                }
+                closeCfgHelp(trigger, popover, false);
+                return;
+            }
+            if (isCfgHelpOpen(popover)) {
+                closeCfgHelp(trigger, popover, false);
+                return;
+            }
+            openCfgHelp(trigger, popover);
+        }).on("click", ".mdl-tabs__tab", function () {
+            closeAllCfgHelp(null, false);
+        }).on("click", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
             e.preventDefault();
             selectTab(this);
         }).on("keydown", "[data-tab-set] > [data-tab-list] > [role='tab']", function (e) {
@@ -1351,6 +1632,7 @@ sysPass.Triggers = function (log) {
         common: function ($container) {
             log.info("views:common");
 
+            closeAllCfgHelp(null, false);
             selectDetect($container);
             initAccessibleSwitches($container);
 

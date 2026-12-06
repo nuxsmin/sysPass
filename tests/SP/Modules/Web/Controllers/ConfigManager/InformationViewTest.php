@@ -67,6 +67,13 @@ final class InformationViewTest extends TestCase
         self::assertStringNotContainsString('Fixture HTTP server', $restricted);
         self::assertStringNotContainsString('configGeneral/download', $restricted);
         self::assertStringContainsString('>Encrypted on the server<', $this->render(['securedSession' => true]));
+
+        self::assertSame(0.0, $xpath->evaluate('count(//details[contains(@class, "sp-info-help")])'));
+        self::assertSame(2.0, $xpath->evaluate('count(//button[contains(@class, "sp-cfg-help__trigger")][@type="button"])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//button[@aria-label="Help – Language"][@aria-controls="info-locale-help"][@aria-expanded="false"])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//button[@aria-label="Help – Encrypted Session"][@aria-controls="info-session-help"][@aria-expanded="false"])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-locale-help"][contains(@class, "sp-cfg-help__popover")])'));
+        self::assertSame(1.0, $xpath->evaluate('count(//div[@id="info-session-help"][contains(@class, "sp-cfg-help__popover")])'));
     }
 
     private function render(array $overrides = []): string

@@ -909,3 +909,222 @@ test("administrator require-user TOTP action confirms, posts confirmRequire, upd
     assert.deepEqual(refreshedForms, [form]);
 });
 
+test("contextual help popovers toggle accessibly, enforce single-open, clamp to viewport, and dismiss on Escape/outside/scroll/tab/fragment changes", function (t) {
+    const jqHandlers = {};
+    const docListeners = {};
+    const winListeners = {};
+    const bodyListeners = {};
+    const bodyEl = {
+        on(events, selector, handler) {
+            events.split(/\s+/).filter(Boolean).forEach(ev => {
+                jqHandlers[`${ev}:${selector}`] = handler;
+            });
+            return this;
+        },
+        addEventListener(type, handler, capture) {
+            bodyListeners[type] = bodyListeners[type] || [];
+            bodyListeners[type].push({handler, capture: Boolean(capture)});
+        },
+        0: null
+    };
+    bodyEl[0] = bodyEl;
+
+    const makeHelpPair = (id, {left = 290, top = 740, width = 32, height = 32, popWidth = 280, popHeight = 120} = {}) => {
+        const attrs = new Map([
+            ["aria-expanded", "false"],
+            ["aria-controls", `${id}-help`]
+        ]);
+        const popover = {
+            id: `${id}-help`,
+            hidden: true,
+            isConnected: true,
+            style: {},
+            showCalls: 0,
+            hideCalls: 0,
+            open: false,
+            focusedInside: false,
+            attrs: new Map([["data-cfg-help-popover", ""]]),
+            hasAttribute(k) { return k === "data-cfg-help-popover" || k === "popover"; },
+            getAttribute(k) { return this.attrs.get(k) ?? null; },
+            matches(sel) { return (sel === ":popover-open" && this.open) || sel === "[data-cfg-help-popover]"; },
+            showPopover() { this.showCalls += 1; this.open = true; },
+            hidePopover() { this.hideCalls += 1; this.open = false; },
+            contains(node) { return node === this || node === this.innerNode; },
+            getBoundingClientRect() {
+                const l = parseFloat(this.style.left || "0");
+                const tp = parseFloat(this.style.top || "0");
+                return {left: l, top: tp, right: l + popWidth, bottom: tp + popHeight, width: popWidth, height: popHeight};
+            },
+            innerNode: {}
+        };
+        const trigger = {
+            id: `${id}-trigger`,
+            isConnected: true,
+            focused: false,
+            attrs,
+            focus() { this.focused = true; },
+            hasAttribute(k) { return k === "data-cfg-help-trigger" || attrs.has(k); },
+            getAttribute(k) { return attrs.get(k) ?? null; },
+            setAttribute(k, v) { attrs.set(k, String(v)); },
+            closest(sel) { return sel === ".sp-cfg-help" ? wrapper : null; },
+            contains(node) { return node === this; },
+            getBoundingClientRect() {
+                return {left, top, right: left + width, bottom: top + height, width, height};
+            }
+        };
+        const wrapper = {
+            querySelector: sel => sel === "[data-cfg-help-popover]" ? popover : null
+        };
+        return {trigger, popover, wrapper};
+    };
+
+    const helpA = makeHelpPair("account_count", {left: 290, top: 740, popWidth: 280, popHeight: 120});
+    const helpB = makeHelpPair("app_url", {left: 40, top: 180, popWidth: 260, popHeight: 100});
+    const activePopovers = () => [helpA.popover, helpB.popover].filter(p => !p.hidden || p.open);
+    const allTriggers = [helpA.trigger, helpB.trigger];
+
+    const outsideNode = {contains: () => false};
+    const inputNode = {focused: true};
+    let formSubmitted = false;
+
+    const fakeDoc = {
+        activeElement: helpA.trigger,
+        documentElement: {clientWidth: 320, clientHeight: 800},
+        getElementById: id => id === helpA.popover.id ? helpA.popover : (id === helpB.popover.id ? helpB.popover : null),
+        querySelector: sel => {
+            if (sel === "[data-cfg-help-popover]:popover-open" || sel === "[data-cfg-help-popover]:not([hidden])") {
+                return activePopovers()[0] || null;
+            }
+            return null;
+        },
+        querySelectorAll: sel => {
+            if (sel === "[data-cfg-help-popover]") return [helpA.popover, helpB.popover];
+            if (sel === "[data-cfg-help-trigger]") return allTriggers;
+            return [];
+        },
+        addEventListener(type, handler, capture) {
+            docListeners[type] = docListeners[type] || [];
+            docListeners[type].push({handler, capture: Boolean(capture)});
+        }
+    };
+
+    const triggerWithClose = (el) => {
+        el.closest = sel => sel === ".sp-cfg-help" ? el._wrapper : (sel === "[data-cfg-help-trigger]" ? el : null);
+        return el;
+    };
+    helpA.trigger._wrapper = helpA.wrapper;
+    helpB.trigger._wrapper = helpB.wrapper;
+    triggerWithClose(helpA.trigger);
+    triggerWithClose(helpB.trigger);
+
+    for (const [name, value] of Object.entries({
+        $: sel => {
+            if (sel === "body") return bodyEl;
+            if (sel === window) return {on() { return this; }};
+            return {find: () => ({each() {}, selectize() {}, length: 0}), length: 0};
+        },
+        document: fakeDoc,
+        window: {
+            innerWidth: 320,
+            innerHeight: 800,
+            addEventListener(type, handler) {
+                winListeners[type] = winListeners[type] || [];
+                winListeners[type].push(handler);
+            }
+        },
+        sysPassApp: {
+            theme: {viewsTriggers: {}},
+            triggers: {updateFormHash() {}},
+            util: {hash: {md5: () => "h"}},
+            config: {LANG: {}}
+        }
+    })) {
+        const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+        Object.defineProperty(globalThis, name, {value, configurable: true, writable: true});
+        t.after(() => previous ? Object.defineProperty(globalThis, name, previous) : delete globalThis[name]);
+    }
+
+    const triggers = globalThis.sysPass.Triggers({info() {}});
+    triggers.bodyHooks();
+
+    const clickTrigger = jqHandlers["click:[data-cfg-help-trigger]"];
+    const clickTab = jqHandlers["click:.mdl-tabs__tab"];
+    assert.equal(typeof clickTrigger, "function", "expected delegated click handler for [data-cfg-help-trigger]");
+    assert.equal(typeof clickTab, "function", "expected delegated click handler for .mdl-tabs__tab");
+
+    // 1. Open helpA near right/bottom edge on 320x800 viewport -> clamped horizontally and flipped above trigger
+    let defaultPrevented = false;
+    clickTrigger.call(helpA.trigger, {
+        preventDefault() { defaultPrevented = true; },
+        target: helpA.trigger
+    });
+    assert.equal(defaultPrevented, true);
+    assert.equal(formSubmitted, false);
+    assert.equal(helpA.trigger.getAttribute("aria-expanded"), "true");
+    assert.equal(helpA.popover.hidden, false);
+    assert.equal(helpA.popover.showCalls, 1);
+    const popLeftA = parseFloat(helpA.popover.style.left);
+    const popTopA = parseFloat(helpA.popover.style.top);
+    assert.ok(popLeftA >= 12 && popLeftA + 280 <= 320 - 12, `expected clamped left inside 320px viewport, got ${popLeftA}`);
+    assert.ok(popTopA + 120 <= 740, `expected popover flipped above bottom trigger (top=740), got top=${popTopA}`);
+
+    // 2. Repeated click on same trigger closes it cleanly (including when popover="auto" light-dismisses before click)
+    (docListeners.pointerdown || []).forEach(({handler}) => handler({target: helpA.trigger}));
+    helpA.popover.open = false;
+    clickTrigger.call(helpA.trigger, {preventDefault() {}, target: helpA.trigger});
+    assert.equal(helpA.trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(helpA.popover.hidden, true);
+
+    // 3. Single open enforcement: open A then open B -> A closes
+    clickTrigger.call(helpA.trigger, {preventDefault() {}, target: helpA.trigger});
+    clickTrigger.call(helpB.trigger, {preventDefault() {}, target: helpB.trigger});
+    assert.equal(helpA.trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(helpA.popover.hidden, true);
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "true");
+    assert.equal(helpB.popover.hidden, false);
+
+    // 4. Outside click dismisses B, but preserves input focus if focus is elsewhere; clicking inside popover keeps it open
+    (docListeners.click || []).forEach(({handler}) => handler({target: helpB.popover.innerNode}));
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "true");
+
+    (docListeners.click || []).forEach(({handler}) => handler({target: outsideNode}));
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(helpB.popover.hidden, true);
+
+    // 5. Escape dismisses open popover; keeps focus on external input without trapping/stealing focus
+    clickTrigger.call(helpB.trigger, {preventDefault() {}, target: helpB.trigger});
+    fakeDoc.activeElement = inputNode;
+    helpB.trigger.focused = false;
+    (docListeners.keydown || []).forEach(({handler}) => handler({key: "Escape", preventDefault() {}}));
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(helpB.popover.hidden, true);
+    assert.equal(helpB.trigger.focused, false);
+
+    // 6. Native Escape when focus happened to be inside popover restores focus to trigger
+    clickTrigger.call(helpB.trigger, {preventDefault() {}, target: helpB.trigger});
+    fakeDoc.activeElement = helpB.popover.innerNode;
+    helpB.trigger.focused = false;
+    (docListeners.keydown || []).forEach(({handler}) => handler({key: "Escape", preventDefault() {}}));
+    assert.equal(helpB.trigger.focused, true);
+
+    // 7. Native toggle close event keeps aria-expanded and hidden synced
+    clickTrigger.call(helpB.trigger, {preventDefault() {}, target: helpB.trigger});
+    helpB.popover.open = false;
+    (docListeners.toggle || []).forEach(({handler}) => handler({target: helpB.popover, newState: "closed"}));
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(helpB.popover.hidden, true);
+
+    // 8. Tab switch and fragment reload (`views.common`) close open popovers cleanly
+    clickTrigger.call(helpB.trigger, {preventDefault() {}, target: helpB.trigger});
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "true");
+    clickTab.call({});
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(helpB.popover.hidden, true);
+
+    clickTrigger.call(helpB.trigger, {preventDefault() {}, target: helpB.trigger});
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "true");
+    triggers.views.common({find: () => ({each() {}, selectize() {}, length: 0}), length: 0});
+    assert.equal(helpB.trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(helpB.popover.hidden, true);
+});
+

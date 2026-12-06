@@ -3096,23 +3096,10 @@ h5.datagrid-header-title {
     }
 
     .sp-import-delimiter { max-width: 6ch; }
-  }
 
-  .sp-import-field-help {
-    display: inline;
-
-    summary {
-      display: inline-grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      vertical-align: middle;
-      color: var(--sp-accent);
-      cursor: pointer;
+    td.descField .sp-cfg-help {
+      margin-inline-start: var(--sp-space-1);
     }
-
-    .material-icons { font-size: 18px; }
-    p { font-weight: normal; }
   }
 
   .sp-import-password {
@@ -3282,31 +3269,9 @@ h5.datagrid-header-title {
   .sp-info-value-help,
   .sp-info-file {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     flex-wrap: wrap;
     gap: var(--sp-space-1) var(--sp-space-2);
-  }
-
-  .sp-info-help {
-    max-width: 100%;
-
-    summary {
-      display: list-item;
-      width: fit-content;
-      padding: 0 var(--sp-space-1);
-      color: var(--sp-accent);
-      cursor: pointer;
-      line-height: 1.5rem;
-    }
-
-    .material-icons {
-      font-size: 1rem;
-      vertical-align: middle;
-    }
-
-    p {
-      margin: var(--sp-space-1) 0;
-    }
   }
 
   .mdl-button.sp-info-action.download .material-icons {

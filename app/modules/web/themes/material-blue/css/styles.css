@@ -3611,23 +3611,8 @@ h5.datagrid-header-title {
 #content .sp-config-import .tblConfig .sp-import-delimiter {
   max-width: 6ch;
 }
-#content .sp-config-import .sp-import-field-help {
-  display: inline;
-}
-#content .sp-config-import .sp-import-field-help summary {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  vertical-align: middle;
-  color: var(--sp-accent);
-  cursor: pointer;
-}
-#content .sp-config-import .sp-import-field-help .material-icons {
-  font-size: 18px;
-}
-#content .sp-config-import .sp-import-field-help p {
-  font-weight: normal;
+#content .sp-config-import .tblConfig td.descField .sp-cfg-help {
+  margin-inline-start: var(--sp-space-1);
 }
 #content .sp-config-import .sp-import-password {
   display: flex;
@@ -3780,27 +3765,9 @@ h5.datagrid-header-title {
 #content .sp-config-info .sp-info-value-help,
 #content .sp-config-info .sp-info-file {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--sp-space-1) var(--sp-space-2);
-}
-#content .sp-config-info .sp-info-help {
-  max-width: 100%;
-}
-#content .sp-config-info .sp-info-help summary {
-  display: list-item;
-  width: fit-content;
-  padding: 0 var(--sp-space-1);
-  color: var(--sp-accent);
-  cursor: pointer;
-  line-height: 1.5rem;
-}
-#content .sp-config-info .sp-info-help .material-icons {
-  font-size: 1rem;
-  vertical-align: middle;
-}
-#content .sp-config-info .sp-info-help p {
-  margin: var(--sp-space-1) 0;
 }
 #content .sp-config-info .mdl-button.sp-info-action.download .material-icons {
   flex: none;
@@ -5605,59 +5572,6 @@ body.upgrade #wrap > footer #project {
   background: var(--sp-background);
   border-color: var(--sp-border);
 }
-.sp-cfg .sp-cfg-help {
-  flex: 0 0 auto;
-}
-.sp-cfg .sp-cfg-help[open] {
-  flex: 1 1 100%;
-}
-.sp-cfg .sp-cfg-help > summary {
-  display: inline-grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  color: var(--sp-accent);
-  cursor: pointer;
-  list-style: none;
-}
-.sp-cfg .sp-cfg-help > summary::-webkit-details-marker {
-  display: none;
-}
-.sp-cfg .sp-cfg-help > summary:hover {
-  background-color: var(--sp-surface-alt);
-}
-.sp-cfg .sp-cfg-help > summary .sp-cfg-icon {
-  font-size: 20px;
-}
-.sp-cfg .sp-cfg-help[open] > summary {
-  background-color: var(--sp-surface-alt);
-}
-.sp-cfg .sp-cfg-help__body {
-  margin: var(--sp-space-1) 0 var(--sp-space-2);
-  padding: var(--sp-space-2) var(--sp-space-3);
-  border-inline-start: 3px solid var(--sp-accent);
-  background: var(--sp-surface);
-  color: var(--sp-text);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-.sp-cfg .sp-cfg-help__body p + p,
-.sp-cfg .sp-cfg-help__body p + ul,
-.sp-cfg .sp-cfg-help__body ul + p {
-  margin-top: var(--sp-space-2);
-}
-.sp-cfg .sp-cfg-help__body ul {
-  margin: var(--sp-space-1) 0 0;
-  padding-inline-start: 1.25rem;
-}
-.sp-cfg .sp-cfg-help__body li + li {
-  margin-top: var(--sp-space-1);
-}
-.sp-cfg .sp-cfg-help__body code {
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
-}
 .sp-cfg .sp-cfg-switch {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -5931,6 +5845,119 @@ body.upgrade #wrap > footer #project {
   margin-top: var(--sp-space-4);
 }
 
+.sp-cfg-help {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.sp-cfg-help__trigger {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sp-accent);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--sp-motion-quick) ease, color var(--sp-motion-quick) ease;
+}
+.sp-cfg-help__trigger:hover, .sp-cfg-help__trigger[aria-expanded=true] {
+  background-color: var(--sp-surface-alt);
+  color: var(--sp-accent-hover);
+}
+.sp-cfg-help__trigger:focus-visible {
+  outline: 3px solid var(--sp-focus);
+  outline-offset: 2px;
+}
+.sp-cfg-help__trigger .sp-cfg-icon,
+.sp-cfg-help__trigger .material-icons {
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.sp-cfg-help__popover,
+#content .sp-cfg-help__popover {
+  position: fixed;
+  inset: auto;
+  z-index: 1200;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(14rem, 100vw - 24px);
+  max-width: min(24rem, 100vw - 24px);
+  max-height: min(26rem, 100dvh - 24px);
+  margin: 0;
+  padding: var(--sp-space-2) var(--sp-space-3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-sm);
+  background-color: var(--sp-background);
+  color: var(--sp-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  font-family: var(--sp-font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: start;
+}
+.sp-cfg-help__popover[hidden],
+#content .sp-cfg-help__popover[hidden] {
+  display: none;
+}
+.sp-cfg-help__popover:popover-open,
+#content .sp-cfg-help__popover:popover-open {
+  display: block;
+  margin: 0;
+  inset: auto;
+}
+.sp-cfg-help__popover p,
+#content .sp-cfg-help__popover p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+.sp-cfg-help__popover p + p,
+.sp-cfg-help__popover p + ul,
+.sp-cfg-help__popover ul + p,
+#content .sp-cfg-help__popover p + p,
+#content .sp-cfg-help__popover p + ul,
+#content .sp-cfg-help__popover ul + p {
+  margin-top: var(--sp-space-2);
+}
+.sp-cfg-help__popover ul,
+#content .sp-cfg-help__popover ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.sp-cfg-help__popover li + li,
+#content .sp-cfg-help__popover li + li {
+  margin-top: var(--sp-space-1);
+}
+.sp-cfg-help__popover code,
+#content .sp-cfg-help__popover code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--sp-font-mono);
+  font-size: 0.8125rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .sp-cfg-form + .sp-cfg-form {
   margin-top: var(--sp-space-4);
 }
@@ -5939,6 +5966,12 @@ body.upgrade #wrap > footer #project {
   .sp-cfg .sp-cfg-notice {
     border: 1px solid CanvasText;
     border-inline-start-width: 4px;
+  }
+  .sp-cfg-help__popover {
+    border: 1px solid CanvasText;
+  }
+  .sp-cfg-help__trigger:focus-visible {
+    outline: 3px solid Highlight;
   }
 }
 .sp-management-tabs .tab-actions > ul > .sp-management-menu {

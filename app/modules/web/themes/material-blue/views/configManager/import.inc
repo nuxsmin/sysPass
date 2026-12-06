@@ -37,7 +37,6 @@ $fieldLabel = static function (string $translated, string $legacyKey): string {
     $legacy = __($legacyKey);
     return strcasecmp($translated, $legacyKey) === 0 && $legacy !== $legacyKey ? $legacy : $translated;
 };
-$helpIcon = $icons->help()->getIcon();
 $backId = 'btnBack-import';
 $assignments = [
     ['import_defaultuser', $fieldLabel(__('Default user'), 'Default User'), __('Select User'), 'sel-chosen-user', 'users',
@@ -51,14 +50,9 @@ $passwords = [
         'It\'s only needed for sysPass XML files that have been encrypted with a different master password from the current one.'
     )],
 ];
-$fieldHelp = static function (string $id, string $label, string $text) use ($escape, $helpIcon): void { ?>
-    <details class="sp-import-field-help">
-        <summary aria-label="<?= $escape(__('Help') . ' – ' . $label) ?>">
-            <i class="material-icons" aria-hidden="true"><?= $escape($helpIcon) ?></i>
-        </summary>
-        <p id="<?= $escape($id) ?>-help"><?= $escape($text) ?></p>
-    </details>
-<?php };
+$fieldHelp = static function (string $id, string $label, string $text) use ($ui): void {
+    echo $ui->help($id, $label, $text);
+};
 
 $ui->rootStart('config-import');
 

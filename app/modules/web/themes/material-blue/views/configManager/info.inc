@@ -35,6 +35,8 @@ use function SP\__;
  * @var callable $_getvar
  * @var callable $_getRoute
  */
+/** @var SpConfigKit $ui */
+$ui = require __DIR__ . '/config-kit.inc';
 $escape = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $demo = $_getvar('isDemo');
 $dbInfo = $_getvar('dbInfo');
@@ -46,7 +48,6 @@ $dbLabels = [
 // Both downloads have historically been gated by the log availability flag.
 $downloadLog = $_getvar('downloadLog');
 $downloadIcon = $icons->getIconByName('download');
-$helpIcon = $icons->getIconByName('help');
 ?>
 <section class="sp-config-info" aria-labelledby="config-info-title">
     <h2 id="config-info-title" class="sp-settings-heading">
@@ -162,15 +163,12 @@ $helpIcon = $icons->getIconByName('help');
                 <dd>
                     <div class="sp-info-value-help">
                         <code><?= $escape($_getvar('locale')) ?></code>
-                        <details class="sp-info-help">
-                            <summary aria-label="<?= $escape(sprintf(__('%s help'), __('Language'))) ?>">
-                                <i class="material-icons" aria-hidden="true"><?= $escape($helpIcon->getIcon()) ?></i>
-                            </summary>
-                            <p><?= $escape(__('Tells whether the language is available or not.')) ?></p>
-                            <p><?= $escape(__(
+                        <?= $ui->help('info-locale', __('Language'), [
+                            __('Tells whether the language is available or not.'),
+                            __(
                                 'If it is not installed, you would need install the right operating system locales. More info at Wiki.'
-                            )) ?></p>
-                        </details>
+                            ),
+                        ]); ?>
                     </div>
                 </dd>
             </div>
@@ -181,12 +179,11 @@ $helpIcon = $icons->getIconByName('help');
                         <span><?= $escape($_getvar('securedSession')
                             ? __('Encrypted on the server')
                             : __('Unencrypted on the server')) ?></span>
-                        <details class="sp-info-help">
-                            <summary aria-label="<?= $escape(sprintf(__('%s help'), __('Encrypted Session'))) ?>">
-                                <i class="material-icons" aria-hidden="true"><?= $escape($helpIcon->getIcon()) ?></i>
-                            </summary>
-                            <p><?= $escape(__('Tells whether the session data are encrypted in the server side or not')) ?></p>
-                        </details>
+                        <?= $ui->help(
+                            'info-session',
+                            __('Encrypted Session'),
+                            __('Tells whether the session data are encrypted in the server side or not')
+                        ); ?>
                     </div>
                 </dd>
             </div>

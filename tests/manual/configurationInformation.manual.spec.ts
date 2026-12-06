@@ -66,7 +66,7 @@ test('authenticated Information navigation, log download, and accessibility tree
   for (const [selector, name] of [
     ['#info-db-statistics summary', 'Database runtime statistics'],
     ['#info-extensions summary', 'PHP extensions'],
-    ['.sp-info-help summary', 'Language help'],
+    ['.sp-config-info .sp-cfg-help__trigger', 'Help – Language'],
   ]) {
     const control = panel.locator(selector).first();
     const state = async () => {
@@ -265,7 +265,7 @@ test('capture the authenticated Information view and verify responsive layout', 
   await capture('06-narrow-mobile', 320);
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  const languageHelp = info.locator('.sp-info-help summary').first();
+  const languageHelp = info.locator('.sp-cfg-help__trigger').first();
   await opcache.focus();
   await page.keyboard.press('Tab');
   await expect(languageHelp).toBeFocused();

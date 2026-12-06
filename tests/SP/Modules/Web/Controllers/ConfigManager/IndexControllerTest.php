@@ -472,33 +472,41 @@ class IndexControllerTest extends IntegrationTestCase
         self::assertSame('file_upload', trim($headingIcon->text()));
 
         $help = $import->filterXPath(
-            '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]'
+            '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
         );
         self::assertCount(1, $help);
-        $summary = $import->filterXPath(
-            '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]/summary'
+        $trigger = $import->filterXPath(
+            '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
+            . '/button[@type="button"][contains(@class,"sp-cfg-help__trigger")]'
         );
-        self::assertCount(1, $summary);
-        self::assertSame('Help – Import accounts', $summary->attr('aria-label'));
+        self::assertCount(1, $trigger);
+        self::assertSame('false', $trigger->attr('aria-expanded'));
+        self::assertSame('config-import-workflow-help-popover', $trigger->attr('aria-controls'));
+        self::assertSame('Help – Import accounts', $trigger->attr('aria-label'));
         self::assertSame(
             'help_outline',
             trim(
                 $import->filterXPath(
-                    '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]'
-                    . '/summary/i[contains(@class,"material-icons") and contains(@class,"sp-cfg-icon")]'
+                    '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
+                    . '/button/i[contains(@class,"material-icons") and contains(@class,"sp-cfg-icon")]'
                     . '[@aria-hidden="true"]'
                 )->text()
             )
         );
         $helpBody = $import->filterXPath(
-            '//div[contains(@class,"sp-cfg-section__header")]/details[contains(@class,"sp-cfg-help")]'
-            . '/div[contains(@class,"sp-cfg-help__body")]'
+            '//div[contains(@class,"sp-cfg-section__header")]/span[contains(@class,"sp-cfg-help")]'
+            . '/div[@id="config-import-workflow-help-popover"][contains(@class,"sp-cfg-help__popover")]'
         );
         self::assertCount(1, $helpBody);
         self::assertStringContainsString('XML or CSV files', $helpBody->text());
         self::assertStringContainsString(
             '"account_name";"client";"category";"url";"user";"password";"notes"',
             $helpBody->text()
+        );
+        self::assertCount(0, $import->filterXPath('//details[contains(@class,"sp-import-field-help")]'));
+        self::assertCount(
+            5,
+            $import->filterXPath('//td[contains(@class,"descField")]//button[contains(@class,"sp-cfg-help__trigger")]')
         );
 
         self::assertCount(3, $import->filterXPath('//section[contains(@class,"sp-import-section")]'));

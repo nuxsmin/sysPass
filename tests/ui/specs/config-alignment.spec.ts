@@ -364,8 +364,8 @@ test('configuration design-system alignment matches account details across theme
       const header = section.querySelector('.sp-cfg-section__header') as HTMLElement;
       const title = document.querySelector('#config-import-title') as HTMLElement;
       const icon = title.querySelector('.sp-cfg-icon') as HTMLElement;
-      const help = header.querySelector('.sp-cfg-help') as HTMLDetailsElement;
-      const summary = help.querySelector('summary') as HTMLElement;
+      const help = header.querySelector('.sp-cfg-help') as HTMLElement;
+      const summary = help.querySelector('.sp-cfg-help__trigger') as HTMLButtonElement;
       const summaryIcon = summary.querySelector('.sp-cfg-icon') as HTMLElement;
       const subSections = Array.from(section.querySelectorAll('.sp-import-section')) as HTMLElement[];
 
@@ -395,7 +395,7 @@ test('configuration design-system alignment matches account details across theme
         iconAriaHidden: icon.getAttribute('aria-hidden'),
         headerBorderBottom: hs.borderBottomWidth,
         sectionBorderBottom: ss.borderBottomWidth,
-        helpOpenInitially: help.open,
+        helpOpenInitially: summary.getAttribute('aria-expanded') === 'true',
         summaryLabel: summary.getAttribute('aria-label'),
         summaryIconText: summaryIcon.textContent?.trim(),
         summaryIconAriaHidden: summaryIcon.getAttribute('aria-hidden'),
@@ -431,16 +431,16 @@ test('configuration design-system alignment matches account details across theme
     const importLightContrast = await measureContrast(page, [
       { selector: '#config-import-title', minRatio: 4.5 },
       { selector: '#config-import-title .sp-cfg-icon', minRatio: 3.0 },
-      { selector: '#config-import-workflow .sp-cfg-help > summary', minRatio: 3.0 },
+      { selector: '#config-import-workflow .sp-cfg-section__header .sp-cfg-help__trigger', minRatio: 3.0 },
     ]);
     expect(importLightContrast).toEqual([]);
 
     await page.evaluate(() => window.scrollTo(0, 0));
     await captureViewport(page, 'cfg-import-light');
 
-    // Keyboard toggle for contextual Help disclosure
-    const importHelpSummary = config.locator('#config-import-workflow .sp-cfg-help > summary');
-    const importHelpBody = config.locator('#config-import-workflow .sp-cfg-help__body');
+    // Keyboard toggle for contextual Help popover
+    const importHelpSummary = config.locator('#config-import-workflow .sp-cfg-section__header .sp-cfg-help__trigger');
+    const importHelpBody = config.locator('#config-import-workflow-help-popover');
     await importHelpSummary.focus();
     await page.keyboard.press('Enter');
     await expect(importHelpBody).toBeVisible();
@@ -489,8 +489,8 @@ test('configuration design-system alignment matches account details across theme
     const importDarkContrast = await measureContrast(page, [
       { selector: '#config-import-title', minRatio: 4.5 },
       { selector: '#config-import-title .sp-cfg-icon', minRatio: 3.0 },
-      { selector: '#config-import-workflow .sp-cfg-help > summary', minRatio: 3.0 },
-      { selector: '#config-import-workflow .sp-cfg-help__body', minRatio: 4.5 },
+      { selector: '#config-import-workflow .sp-cfg-section__header .sp-cfg-help__trigger', minRatio: 3.0 },
+      { selector: '#config-import-workflow-help-popover', minRatio: 4.5 },
       { selector: '#import-assignment-title', minRatio: 4.5 },
     ]);
     expect(importDarkContrast).toEqual([]);
@@ -520,7 +520,7 @@ test('configuration design-system alignment matches account details across theme
       await page.setViewportSize({ width, height: 900 });
       const importMobile = await page.evaluate(() => {
         const title = document.querySelector('#config-import-title') as HTMLElement;
-        const summary = document.querySelector('#config-import-workflow .sp-cfg-help > summary') as HTMLElement;
+        const summary = document.querySelector('#config-import-workflow .sp-cfg-help__trigger') as HTMLElement;
         return {
           noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
           titleFits: title.getBoundingClientRect().right <= document.documentElement.clientWidth,

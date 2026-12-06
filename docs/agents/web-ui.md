@@ -134,7 +134,10 @@ addressable view.
 
 Configuration → General, Accounts (including Wiki), LDAP, Mail, Encryption,
 Backup, Import accounts and Information share the configuration tab container,
-explicit section headings, native contextual help disclosures (`<details>`),
+explicit section headings, anchored contextual help popovers (`SpConfigKit::help()`
+non-submitting `<button type="button" class="sp-cfg-help__trigger">` triggers paired
+with `popover="auto"` `.sp-cfg-help__popover` panels managed via
+[`app-triggers.js`](../../public/js/app-triggers.js)),
 lightweight semantic status labels (`.sp-cfg-status--*` with Material icon +
 text, reserving `.sp-status-badge` for operational result logs), operation-specific
 labeled buttons without redundant operation icons, Material Icons font glyphs
@@ -145,15 +148,20 @@ viewports), switch rows (`.sp-cfg-switch` with proximity/indentation `.sp-cfg-de
 grouping without decorative vertical borders or per-row separators), underlined
 text/select controls aligned with Account details (`selectize-custom.scss` +
 inline `.password-actions`), and content-appropriate width variants (`xs`..`xl`,
-`full`). Single-workflow tabs (**General**, **Mail**) place the Back button inside
+`full`). Contextual help triggers keep their inline position next to fields,
+units, section headers or import labels without causing layout shifts, dismiss
+on repeat activation, Escape, outside interaction, tab switch, or fragment
+replacement, and leave essential switch/security descriptions visible inline
+(`.sp-cfg-switch__desc`, `.sp-cfg-notice`). Single-workflow tabs (**General**, **Mail**) place the Back button inside
 their primary `.sp-cfg-actions` bar; multi-workflow tabs retain separate operation
 groups with one page-level `back-action.inc` row. Accounts and Wiki share the
 **Accounts** tab as two sibling forms (`#frmAccounts` and `#frmWiki`) with
 independent save boundaries and ACL gates.
 
 Configuration → Information uses the shared configuration tab width, definition
-lists for diagnostic rows, and native disclosures for database statistics,
-PHP extensions, OPcache, and contextual help. The diagnostic disclosures start
+lists for diagnostic rows, native `<details>` disclosures for database statistics,
+PHP extensions, and OPcache, and the shared anchored contextual help popover for
+Language and Encrypted Session explanations. The diagnostic disclosures start
 collapsed. Keep PDO server statistics as text because the driver supplies one
 formatted string. Both Information download links use the theme's Material
 download icon and retain the existing visibility gate, which requires a readable

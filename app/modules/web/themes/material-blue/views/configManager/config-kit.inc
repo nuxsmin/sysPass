@@ -170,8 +170,9 @@ if (!class_exists('SpConfigKit', false)) {
         }
 
         /**
-         * Contextual help disclosure. Native `<details>`: keyboard operable, announces expanded state.
-         * The body receives the id `{$id}-help`, which fields reference through aria-describedby.
+         * Contextual help popover. Non-submitting button trigger anchored to an auto-dismissed
+         * popover panel (`{$id}-help` when `$withBodyId` is true, or `{$id}-help-popover` otherwise),
+         * which fields reference through aria-describedby.
          *
          * @param string|list<string|array{items: list<string>}> $text Paragraph strings and/or code example lists
          */
@@ -190,11 +191,15 @@ if (!class_exists('SpConfigKit', false)) {
                 }
             }
             $name = $this->esc(__('Help') . ' – ' . $label);
+            $popoverId = $this->esc($id . ($withBodyId ? '-help' : '-help-popover'));
 
-            return '<details class="sp-cfg-help"><summary aria-label="' . $name . '" title="' . $name . '">'
-                . $this->icon(self::ICON_HELP) . '</summary><div class="sp-cfg-help__body"'
-                . ($withBodyId ? ' id="' . $this->esc($id) . '-help"' : '') . '>'
-                . implode('', $blocks) . '</div></details>';
+            return '<span class="sp-cfg-help">'
+                . '<button type="button" class="sp-cfg-help__trigger" aria-expanded="false"'
+                . ' aria-controls="' . $popoverId . '" aria-label="' . $name . '" title="' . $name . '"'
+                . ' data-cfg-help-trigger>' . $this->icon(self::ICON_HELP) . '</button>'
+                . '<div id="' . $popoverId . '" class="sp-cfg-help__popover sp-cfg-help__body"'
+                . ' popover="auto" data-cfg-help-popover hidden>' . implode('', $blocks) . '</div>'
+                . '</span>';
         }
 
         /**

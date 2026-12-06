@@ -419,57 +419,6 @@
     border-color: var(--sp-border);
   }
 
-  // ---- Contextual help --------------------------------------------------
-
-  .sp-cfg-help {
-    flex: 0 0 auto;
-
-    &[open] { flex: 1 1 100%; }
-
-    > summary {
-      display: inline-grid;
-      place-items: center;
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      color: var(--sp-accent);
-      cursor: pointer;
-      list-style: none;
-
-      &::-webkit-details-marker { display: none; }
-      &:hover { background-color: var(--sp-surface-alt); }
-      .sp-cfg-icon { font-size: 20px; }
-    }
-
-    &[open] > summary { background-color: var(--sp-surface-alt); }
-  }
-
-  .sp-cfg-help__body {
-    margin: var(--sp-space-1) 0 var(--sp-space-2);
-    padding: var(--sp-space-2) var(--sp-space-3);
-    border-inline-start: 3px solid var(--sp-accent);
-    background: var(--sp-surface);
-    color: var(--sp-text);
-    font-size: 0.875rem;
-    line-height: 1.5;
-
-    p + p,
-    p + ul,
-    ul + p { margin-top: var(--sp-space-2); }
-
-    ul {
-      margin: var(--sp-space-1) 0 0;
-      padding-inline-start: 1.25rem;
-    }
-
-    li + li { margin-top: var(--sp-space-1); }
-
-    code {
-      font-size: 0.8125rem;
-      overflow-wrap: anywhere;
-    }
-  }
-
   // ---- Switch settings rows --------------------------------------------
 
   .sp-cfg-switch {
@@ -702,9 +651,129 @@
   .tab-actions { margin-top: var(--sp-space-4); }
 }
 
+// ---- Contextual help (shared across .sp-cfg, .sp-config-import, and .sp-config-info) ----
+
+.sp-cfg-help {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+.sp-cfg-help__trigger {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sp-accent);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--sp-motion-quick) ease, color var(--sp-motion-quick) ease;
+
+  &:hover,
+  &[aria-expanded="true"] {
+    background-color: var(--sp-surface-alt);
+    color: var(--sp-accent-hover);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--sp-focus);
+    outline-offset: 2px;
+  }
+
+  .sp-cfg-icon,
+  .material-icons {
+    font-size: 20px;
+    line-height: 1;
+    pointer-events: none;
+  }
+}
+
+.sp-cfg-help__popover,
+#content .sp-cfg-help__popover {
+  position: fixed;
+  inset: auto;
+  z-index: 1200;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: min(14rem, calc(100vw - 24px));
+  max-width: min(24rem, calc(100vw - 24px));
+  max-height: min(26rem, calc(100dvh - 24px));
+  margin: 0;
+  padding: var(--sp-space-2) var(--sp-space-3);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--sp-border);
+  border-radius: var(--sp-radius-sm);
+  background-color: var(--sp-background);
+  color: var(--sp-text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  font-family: var(--sp-font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: start;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:popover-open {
+    display: block;
+    margin: 0;
+    inset: auto;
+  }
+
+  p {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 400;
+    line-height: inherit;
+  }
+
+  p + p,
+  p + ul,
+  ul + p {
+    margin-top: var(--sp-space-2);
+  }
+
+  ul {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  li + li {
+    margin-top: var(--sp-space-1);
+  }
+
+  code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-family: var(--sp-font-mono);
+    font-size: 0.8125rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 // Tabs that hold several independent forms keep unsaved edits visually separate.
 .sp-cfg-form + .sp-cfg-form { margin-top: var(--sp-space-4); }
 
 @media (forced-colors: active) {
   .sp-cfg .sp-cfg-notice { border: 1px solid CanvasText; border-inline-start-width: 4px; }
+  .sp-cfg-help__popover { border: 1px solid CanvasText; }
+  .sp-cfg-help__trigger:focus-visible { outline: 3px solid Highlight; }
 }
+
