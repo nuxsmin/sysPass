@@ -1,18 +1,44 @@
 // Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
-import type { Request as PlaywrightRequest } from '@playwright/test';
+import type { Locator, Page, Request as PlaywrightRequest } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
 import { ActionTracker, parseActionRoute } from '../src/readiness';
 import { expect, test } from '../src/session';
 import { runTierBIndex, TIER_B_INDEX_CASES } from '../src/tier-b';
 
+const createAction = 'itemPreset/create';
+const saveRoute = 'itemPreset/saveCreate';
+
+async function openPresetDialog(page: Page, panel: Locator, name: string, route: string) {
+  const create = panel.getByRole('menuitem', { name, exact: true })
+    .and(panel.locator(`[data-onclick="appMgmt/show"][data-action-route="${route}"]`));
+  await panel.getByRole('button', { name: 'More Actions' }).click();
+  const [response] = await Promise.all([
+    page.waitForResponse(response => parseActionRoute(response.url()) === createAction),
+    create.click(),
+  ]);
+  const url = new URL(response.url());
+  expect(response.request().method()).toBe('GET');
+  expect(url.pathname).toBe('/index.php');
+  expect(url.searchParams.getAll('r')).toEqual([route]);
+  expect(url.searchParams.getAll('isAjax')).toEqual(['1']);
+  expect(Boolean(url.searchParams.get('sk'))).toBe(true);
+  expect(response.status()).toBe(200);
+  return response.json();
+}
+
+async function assertOnlyCreateGet(tracker: ActionTracker, openedAt: number) {
+  await tracker.waitForQuiet(openedAt);
+  expect(tracker.actionCount(createAction, openedAt)).toBe(1);
+  expect(tracker.actionCount(saveRoute, openedAt)).toBe(0);
+  expect(tracker.actionCount('itemManager/index', openedAt)).toBe(0);
+}
+
 test('New Session Timeout Preset Save creates a preset and reads it back', async ({
   sessionPage: { page, context, session },
 }) => {
   const tracker = new ActionTracker(page, context, { sessionEstablished: false });
-  const saveRoute = 'itemPreset/saveCreate';
   const type = 'session.timeout';
-  const createAction = 'itemPreset/create';
   const createRoute = `${createAction}/${type}`;
   const userId = String(FIXTURE.ids.users.demo);
   const priority = '127';
@@ -39,24 +65,8 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     const form = popup.locator('#frmItemPreset');
     const save = popup.locator('button[form="frmItemPreset"]');
     const menu = panel.getByRole('button', { name: 'More Actions' });
-    const create = panel.getByRole('menuitem', { name: 'Session Timeout Preset' })
-      .and(panel.locator(`[data-onclick="appMgmt/show"][data-action-route="${createRoute}"]`));
     const matchesCreate = (url: URL) => url.pathname === '/index.php' && url.searchParams.get('r') === createRoute;
-    const open = async () => {
-      await menu.click();
-      const [response] = await Promise.all([
-        page.waitForResponse(response => parseActionRoute(response.url()) === createAction),
-        create.click(),
-      ]);
-      const url = new URL(response.url());
-      expect(response.request().method()).toBe('GET');
-      expect(url.pathname).toBe('/index.php');
-      expect(url.searchParams.getAll('r')).toEqual([createRoute]);
-      expect(url.searchParams.getAll('isAjax')).toEqual(['1']);
-      expect(Boolean(url.searchParams.get('sk'))).toBe(true);
-      expect(response.status()).toBe(200);
-      return response.json();
-    };
+    const open = () => openPresetDialog(page, panel, 'Session Timeout Preset', createRoute);
 
     const fillDraft = async (draftTimeout: string) => {
       await form.locator('#selUser + .selectize-control input').click();
@@ -83,13 +93,6 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
     };
 
     await expect(row).toHaveCount(0);
-    const assertOnlyCreateGet = async (openedAt: number) => {
-      await tracker.waitForQuiet(openedAt);
-      expect(tracker.actionCount(createAction, openedAt)).toBe(1);
-      expect(tracker.actionCount(saveRoute, openedAt)).toBe(0);
-      expect(tracker.actionCount('itemManager/index', openedAt)).toBe(0);
-    };
-
     await test.step('Session Timeout Preset opening rejection keeps the manager open', async () => {
       const managerUrl = page.url();
       const initialGrid = await grid.innerText();
@@ -101,7 +104,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
         const openedAt = Date.now();
         expect(await open()).toEqual(error);
         await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
-        await assertOnlyCreateGet(openedAt);
+        await assertOnlyCreateGet(tracker, openedAt);
         await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
         await expect(popup).toHaveCount(0);
         await expect(page).toHaveURL(managerUrl);
@@ -127,7 +130,7 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       await expect(form.locator('[name="user_id"]')).toHaveValue('');
       await expect(form.locator('[name="timeout"]')).toHaveValue('3600');
       await expect(save).toBeEnabled();
-      await assertOnlyCreateGet(openedAt);
+      await assertOnlyCreateGet(tracker, openedAt);
     });
 
     await fillDraft(timeout);
@@ -208,6 +211,74 @@ test('New Session Timeout Preset Save creates a preset and reads it back', async
       await expect(save).toBeEnabled();
       await expect(row).toHaveAttribute('data-item-id', id);
       expect(await readPreset()).toEqual(original);
+    });
+  } finally {
+    tracker.dispose();
+  }
+});
+
+test('Account Password Preset opening reports rejection and opens the live form on retry', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const type = 'account.password';
+  const name = 'Account Password Preset';
+  const route = `${createAction}/${type}`;
+  const matchesCreate = (url: URL) => url.pathname === '/index.php' && url.searchParams.get('r') === route;
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.itemManager);
+    const grid = page.locator('#data-table-tblItemPreset');
+    const panel = grid.locator('xpath=ancestor::*[starts-with(@id,"tabs-")][1]');
+    const tab = page.locator('[data-tab-list]').getByRole('tab', { name: 'Preset Values', exact: true });
+    await tab.click();
+    const managerUrl = page.url();
+    const initialGrid = await grid.innerText();
+    const popup = page.locator('#box-popup');
+
+    await test.step('The Account Password Preset GET error leaves the manager open', async () => {
+      const error = { status: 'ERROR', description: 'Synthetic Account Password Preset open error', data: null };
+      await page.route(matchesCreate, route => route.request().method() === 'GET'
+        ? route.fulfill({ status: 200, json: error })
+        : route.fallback());
+      try {
+        const openedAt = Date.now();
+        expect(await openPresetDialog(page, panel, name, route)).toEqual(error);
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+        await assertOnlyCreateGet(tracker, openedAt);
+        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+        await expect(popup).toHaveCount(0);
+        await expect(page).toHaveURL(managerUrl);
+        await expect(tab).toHaveAttribute('aria-selected', 'true');
+        await expect(grid).toBeVisible();
+        await expect.poll(() => grid.innerText()).toBe(initialGrid);
+        await expect(panel.getByRole('button', { name: 'More Actions' })).toBeEnabled();
+      } finally {
+        await page.unroute(matchesCreate);
+      }
+    });
+
+    await test.step('The live create GET opens the Account Password Preset form', async () => {
+      const openedAt = Date.now();
+      expect(await openPresetDialog(page, panel, name, route)).toEqual({
+        status: 'OK', description: '', data: { html: expect.stringContaining('id="frmItemPreset"') },
+      });
+      const form = popup.locator('#frmItemPreset');
+      await expect(popup.getByRole('heading', { name: /New Value/ })).toBeVisible();
+      await expect(form).toBeVisible();
+      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+      await expect(form).toHaveAttribute('data-action-route', saveRoute);
+      await expect(form.locator('[name="type"]')).toHaveValue(type);
+      await expect(form.locator('[name="user_id"]')).toHaveValue('');
+      await popup.getByRole('link', { name, exact: true }).click();
+      const length = form.locator('input[name="length"]');
+      await expect(length).toBeVisible();
+      await expect(length).toHaveValue('1');
+      const numbers = form.locator('input[type="checkbox"][name="use_numbers_enabled"]');
+      await expect(numbers).toHaveCount(1);
+      await expect(numbers).not.toBeChecked();
+      await expect(popup.locator('button[form="frmItemPreset"]')).toBeEnabled();
+      await assertOnlyCreateGet(tracker, openedAt);
     });
   } finally {
     tracker.dispose();

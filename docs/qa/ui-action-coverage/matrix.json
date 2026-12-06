@@ -6493,24 +6493,34 @@
     {
       "id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD",
       "interaction_id": "UI-ADM-ITEMPRESET-SAVE",
-      "trigger": "`#data-table-tblItemPreset [data-onclick=\"appMgmt/show\"]`; form `#frmItemPreset` [account password]",
+      "trigger": "Preset Values > More Actions > Account Password Preset",
       "event": "click",
-      "context": "Create or edit an item preset",
-      "handler": "`appMgmt.show` `public/js/app-actions.js:1221-1263`; `appMgmt.save` `1290-1296`",
+      "context": "Open the Account Password Preset create dialog from the admin Preset Values tab",
+      "handler": "appMgmt.show requests JSON and opens the returned dialog on success or displays the error toast",
       "backend_action_ids": [
         "ACT-GET-ITEMPRESET-CREATE"
       ],
       "sources": [
         {
+          "path": "app/modules/web/Presenters/Helpers/Grid/ItemPresetGrid.php",
+          "line": 218
+        },
+        {
+          "path": "app/modules/web/Controllers/ItemPreset/CreateController.php",
+          "line": 42
+        },
+        {
           "path": "public/js/app-actions.js",
-          "line": 1221
+          "line": 2032
         }
       ],
       "observed_at_runtime": true,
-      "preconditions": "`ITEMPRESET_*` 1801-1806",
-      "request_sequence": null,
-      "success": "200 + form; then `OK` + refresh the active tab",
-      "failure": "JSON `ERROR` via `msg.out`",
+      "preconditions": "Complete admin session with ITEMPRESET_CREATE and the Preset Values tab open",
+      "request_sequence": [
+        "GET itemPreset/create/account.password"
+      ],
+      "success": "Selecting Account Password Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Account Password Preset type, blank user scope, password length default of 1, an unchecked numbers option and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
+      "failure": "Selecting Account Password Preset from the rendered menu sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "cancellation": null,
       "runtime_observation": {
         "run_id": "RUN-UI-DISCOVERY",
@@ -24312,7 +24322,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD",
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "success",
-      "expected_outcome": "200 + form; then `OK` + refresh the active tab",
+      "expected_outcome": "Selecting Account Password Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Account Password Preset type, blank user scope, password length default of 1, an unchecked numbers option and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24322,7 +24332,7 @@
       "binding_id": "UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD",
       "backend_action_id": "ACT-GET-ITEMPRESET-CREATE",
       "category": "rejection",
-      "expected_outcome": "JSON `ERROR` via `msg.out`",
+      "expected_outcome": "Selecting Account Password Preset from the rendered menu sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48014,16 +48024,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-SUCCESS",
+        "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ce5ffccc0de16669656198198a98bf409f7a92ad"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING",
@@ -48031,16 +48044,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING-1",
-        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING-2"
+        "EV-AUDIT-REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING-2",
+        "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-REJECTION",
+        "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-REJECTION-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "ce5ffccc0de16669656198198a98bf409f7a92ad"
     },
     {
       "id": "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-EDIT-SUCCESS-BROWSER-WIRING",
@@ -65441,7 +65457,7 @@
       "id": "TEST-ADMIN-ITEMPRESET-SAVECREATE-BROWSER",
       "locator": {
         "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
-        "line": 9
+        "line": 37
       },
       "case": "New Session Timeout Preset Save creates a preset and reads it back",
       "layer": "browser_write",
@@ -65474,6 +65490,24 @@
       "requirement_ids": [
         "REQ-ACT-GET-ITEMPRESET-CREATE-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-ITEMPRESET-CREATE-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 220
+      },
+      "case": "Account Password Preset opening reports rejection and opens the live form on retry",
+      "layer": "browser_wiring",
+      "assertions": "Selecting Account Password Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Account Password Preset type, blank user scope, password length default of 1, an unchecked numbers option and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh. Selecting Account Password Preset from the rendered menu sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows.",
+      "mocking": "Synthetic administrator and disposable instance. Playwright fulfills only the targeted initial Account Password Preset GET with an ERROR envelope. The retry uses the live server and renders the real form.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "Reporting-only WRITE, itemPresetCreate.write.spec.ts subset",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING",
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING"
       ]
     }
   ],
@@ -136846,6 +136880,78 @@
       },
       "detail": "The Value type not set or incorrect validation applies to the submitted save form. It is not executed by the form-opening GET. Reviewed editor fixtures and the shared HTTP boundary cases exercise supported types and authorization denials.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-SUCCESS",
+      "type": "source_inspection",
+      "commit": "ce5ffccc0de16669656198198a98bf409f7a92ad",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 261
+      },
+      "run_id": null,
+      "detail": "Selecting Account Password Preset from More Actions in Preset Values sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. The live HTTP 200 JSON OK response supplies the New Value dialog with the Account Password Preset type, blank user scope, password length default of 1, an unchecked numbers option and enabled Save bound to appMgmt/save and itemPreset/saveCreate. Opening the form sends no save or manager refresh.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "ce5ffccc0de16669656198198a98bf409f7a92ad",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 261
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the Account Password Preset GET success step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account Password Preset opening reports rejection and opens the live form on retry"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-REJECTION",
+      "type": "source_inspection",
+      "commit": "ce5ffccc0de16669656198198a98bf409f7a92ad",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 239
+      },
+      "run_id": null,
+      "detail": "Selecting Account Password Preset from the rendered menu sends exactly one GET itemPreset/create/account.password with the session key and Ajax marker. When this GET receives an HTTP 200 JSON ERROR, the UI shows the error description and leaves the manager URL, selected tab and visible grid unchanged. More Actions remains enabled. No dialog, success toast, save request or manager refresh follows. Playwright supplies the envelope for this specific GET. The non-authorization HTTP rejection contract remains undefined.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER-REJECTION-RUN",
+      "type": "local_test_execution",
+      "commit": "ce5ffccc0de16669656198198a98bf409f7a92ad",
+      "test_id": "TEST-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "requirement_ids": [
+        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/itemPresetCreate.write.spec.ts",
+        "line": 239
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "detail": "The retained summary and JUnit record a first-attempt pass for the named browser case containing the Account Password Preset GET rejection step.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Account Password Preset opening reports rejection and opens the live form on retry"
+      ]
     }
   ],
   "gaps": [
@@ -142023,26 +142129,6 @@
       "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-PRIVATE-REJECTION-BROWSER-WIRING"
-      ],
-      "category": "add_ui_failure_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected success outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-ITEMPRESET-SAVE-B-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for itemPreset/create in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
@@ -151939,6 +152025,25 @@
       "artifact": null,
       "commit": "2806ae908805ffaced5ec2d6d25b58b73242dc82",
       "notes": "The existing four HTTP session cases covering the four supported types passed with 72 assertions on PHP 8.3.12 and PHPUnit 12.5.43. These regression cases exercise the supported-type response and authorization; missing and unsupported types were assessed by source inspection only."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-CREATE-ACCOUNT-PASSWORD-BROWSER",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=itemPresetCreate.write.spec.ts .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset passed both Chromium cases on their first attempts, including the Account Password Preset GET error and live retry, and the Session Timeout Preset regression. All 356 harness checks passed. The partial entry in JUnit records the focused selection. Disposable root, containers and network removal verified. TypeScript also passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.waZS6t-20261206T104145Z/run-summary.json",
+      "commit": "ce5ffccc0de16669656198198a98bf409f7a92ad",
+      "external_run_id": "sp-ui-smoke.waZS6t-20261206T104145Z",
+      "artifact_sha256": "963cad08acbf70e5a720f69f5ed9544cf1375fc15a90868ed89b2c97fb6e8ccc",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.waZS6t-20261206T104145Z/junit.xml",
+      "case_artifact_sha256": "043e72e9508ac24cd33b6326aaf678dbc8cf9e4f8f22b307d3d70cfe1999a263"
     }
   ],
   "unmapped_routes": [
