@@ -394,6 +394,7 @@ test('notification edit dispatches notification/saveEdit/{id}, closes modal, ref
 
     const saveJson = (await saveResponse.json()) as { status?: string; description?: string };
     expect(saveJson.status).toBe('OK');
+    expect(saveJson.description).toMatch(/\S/);
 
     const badgeResponse = await badgeResponsePromise;
     expect(badgeResponse.status()).toBe(200);

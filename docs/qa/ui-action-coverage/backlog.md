@@ -1322,19 +1322,6 @@ The same rendered control asserts the narrower simulated error outcome. Generali
 - Blockers — —
 - Acceptance — The same rendered control asserts the narrower simulated error outcome. Generalized or real server rejection remains unverified. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for notification/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT
-- Traceability — REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Notification/SaveEditController.php, public/js/app-actions.js, tests/ui/specs/notificationSave.write.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for userSettingsGeneral/save
 
 Resolve the exact missing evidence described for this scenario.
@@ -1652,19 +1639,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Sources — app/modules/web/Controllers/Notification/CheckController.php, public/js/app-actions.js
 - Blockers — —
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for notification/check in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
-
-### TASK-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for notification/saveEdit
-
-Resolve the exact missing evidence described for this scenario.
-
-After the rendered binding writes, read back the resulting state through an independent authorized request.
-
-- Category and status — `add_ui_write_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT
-- Traceability — REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK-BROWSER-WRITE, GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK-BROWSER-WRITE
-- Sources — app/modules/web/Controllers/Notification/SaveEditController.php, public/js/app-actions.js, tests/ui/specs/notificationSave.write.spec.ts
-- Blockers — —
-- Acceptance — After the rendered binding writes, read back the resulting state through an independent authorized request. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WRITE-ADD-UI-WRITE-TEST · Read back for userSettingsGeneral/save
 

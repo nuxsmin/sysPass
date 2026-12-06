@@ -5277,58 +5277,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for notification/saveEdit",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-NOTIFICATION-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-DISPATCHES",
-      "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-DISPATCHES-CURRENT"
-    ],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/notificationSave.write.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-ADM-USER-SETTINGS-SAVE-B-USERSETTINGSGENERAL-SAVE-BROWSER-WIRING-ADD-UI-FAILURE-TEST",
     "category": "add_ui_failure_test",
     "title": "Rejection for userSettingsGeneral/save",
@@ -6534,58 +6482,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for notification/check in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-BROWSER-WRITE-ADD-UI-WRITE-TEST",
-    "category": "add_ui_write_test",
-    "title": "Read back for notification/saveEdit",
-    "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE"
-    ],
-    "binding_ids": [
-      "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT"
-    ],
-    "backend_action_ids": [
-      "ACT-POST-NOTIFICATION-SAVEEDIT"
-    ],
-    "scenario_ids": [
-      "SCN-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK"
-    ],
-    "requirement_ids": [
-      "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-    ],
-    "gap_ids": [
-      "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVEEDIT-READ-BACK-BROWSER-WRITE"
-    ],
-    "existing_evidence": [
-      "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-DISPATCHES",
-      "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-EDIT-DISPATCHES-CURRENT"
-    ],
-    "missing": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_write",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/SaveEditController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/notificationSave.write.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],
