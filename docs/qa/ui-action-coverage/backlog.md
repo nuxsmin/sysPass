@@ -3629,19 +3629,6 @@ Use the rendered control and assert dispatch, resulting UI and user feedback.
 - Blockers — —
 - Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-NAV-NOTIFICATIONS-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for notification/index
-
-Resolve the exact missing evidence described for this scenario.
-
-Use the rendered control and assert dispatch, resulting UI and user feedback.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-NAV-NOTIFICATIONS-B-HEADER
-- Traceability — REQ-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING, GAP-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Notification/IndexController.php, app/modules/web/themes/material-blue/views/_partials/fixed-header.inc, public/js/app-triggers.js, tests/ui/specs/notification.spec.ts
-- Blockers — —
-- Acceptance — Use the rendered control and assert dispatch, resulting UI and user feedback. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-NAV-NOTIFICATIONS-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT · Rejection for notification/index
 
 Confirm intended feedback and resulting state with a maintainer before writing a test.

@@ -14394,59 +14394,6 @@
     "status": "open"
   },
   {
-    "id": "TASK-UI-NAV-NOTIFICATIONS-B-HEADER-BROWSER-WIRING-ADD-UI-WIRING-TEST",
-    "category": "add_ui_wiring_test",
-    "title": "Success for notification/index",
-    "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "priority": "P2",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-NAV-NOTIFICATIONS"
-    ],
-    "binding_ids": [
-      "UI-NAV-NOTIFICATIONS-B-HEADER"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-NOTIFICATION-INDEX"
-    ],
-    "scenario_ids": [
-      "SCN-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS"
-    ],
-    "requirement_ids": [
-      "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
-    ],
-    "gap_ids": [
-      "GAP-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
-    ],
-    "existing_evidence": [
-      "EV-TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
-      "EV-TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL-CURRENT"
-    ],
-    "missing": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "browser_wiring",
-    "module": "shell",
-    "production_files": [
-      "app/modules/web/Controllers/Notification/IndexController.php",
-      "app/modules/web/themes/material-blue/views/_partials/fixed-header.inc",
-      "public/js/app-triggers.js"
-    ],
-    "existing_test_files": [
-      "tests/ui/specs/notification.spec.ts"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-UI-NAV-NOTIFICATIONS-B-HEADER-BROWSER-WIRING-RESOLVE-UNDEFINED-CONTRACT",
     "category": "resolve_undefined_contract",
     "title": "Rejection for notification/index",

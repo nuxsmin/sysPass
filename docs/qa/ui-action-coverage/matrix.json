@@ -21612,7 +21612,7 @@
       "binding_id": "UI-NAV-NOTIFICATIONS-B-HEADER",
       "backend_action_id": "ACT-GET-NOTIFICATION-INDEX",
       "category": "success",
-      "expected_outcome": "200 + render notifications",
+      "expected_outcome": "In the seeded admin shell, the Tier B helper verifies the rendered #notifications header control’s route and view attributes and clicks it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The existing Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -43064,18 +43064,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL"
       ],
       "evidence_ids": [
         "EV-TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
-        "EV-TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL-CURRENT"
+        "EV-TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL-CURRENT",
+        "EV-NOTIFICATION-INDEX-HEADER-SUCCESS-ASSERTIONS",
+        "EV-NOTIFICATION-INDEX-HEADER-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "9aef59a70ff8dd0e3859fd0495f08d8497801504"
     },
     {
       "id": "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-REJECTION-BROWSER-WIRING",
@@ -56193,12 +56194,12 @@
       "id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
       "locator": {
         "path": "tests/ui/specs/notification.spec.ts",
-        "line": 8
+        "line": 10
       },
       "case": "notification/index loads its own notification grid in-shell",
       "layer": "browser_smoke",
-      "assertions": "Tier B helper navigates in the seeded shell and checks the route-specific rendering and readiness contract.",
-      "mocking": "Live isolated fixture; page-load scope.",
+      "assertions": "In the seeded admin shell, the Tier B helper verifies the rendered #notifications header control’s route and view attributes and clicks it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The existing Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged.",
+      "mocking": "Live isolated seeded fixture.",
       "real_persistence": false,
       "independent_read_back": false,
       "selection": "B",
@@ -140724,6 +140725,42 @@
       "run_id": null,
       "detail": "The header button and drawer link declare the same notification/index route. This HTTP evidence applies to that shared backend action.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-HEADER-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "9aef59a70ff8dd0e3859fd0495f08d8497801504",
+      "test_id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 10
+      },
+      "run_id": null,
+      "detail": "In the seeded admin shell, the Tier B helper verifies the rendered #notifications header control’s route and view attributes and clicks it. The tracker verifies exactly one GET with r=notification/index and isAjax=1, and an HTTP 200 response. The existing Notifications render contract requires the heading and grid in the HTML response and the visible #data-table-tblNotifications grid under #content. The shell URL remains unchanged.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-INDEX-HEADER-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "9aef59a70ff8dd0e3859fd0495f08d8497801504",
+      "test_id": "TEST-NOTIFICATION-SPEC-TS-NOTIFICATION-INDEX-LOADS-ITS-OWN-NOTIFICATION-GRID-IN-SHELL",
+      "requirement_ids": [
+        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notification.spec.ts",
+        "line": 10
+      },
+      "run_id": "RUN-UI-B-NOTIFICATION-INDEX-HEADER-SUCCESS",
+      "detail": "The focused Tier B Notifications header case passed on the first attempt in Chromium. All 358 harness checks passed. This explicit local subset is a partial observation.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification/index loads its own notification grid in-shell"
+      ]
     }
   ],
   "gaps": [
@@ -144503,16 +144540,6 @@
         "REQ-UI-NAV-NEW-ACCOUNT-B-DRAWER-REJECTION-BROWSER-WIRING"
       ],
       "category": "resolve_undefined_contract",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-NAV-NOTIFICATIONS-B-HEADER-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
       "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "blocking_ids": [],
       "security": false
@@ -156584,6 +156611,40 @@
       "notes": "PHP lint reported no syntax errors.",
       "artifact": null,
       "commit": "75d859c60b02ca7570248042551b9620c644ad8d"
+    },
+    {
+      "id": "RUN-UI-B-NOTIFICATION-INDEX-HEADER-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=B SP_UI_SPECS=notification.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-B\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The local reporting-only subset ran in /tmp/syspass-notification-header.hINF17/repo at the recorded commit with the edited spec and installed dependencies. The focused Tier B Notifications header case passed on the first attempt in Chromium. All 358 harness checks passed. This explicit local subset is a partial observation. Verified removal of the temporary checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-B/sp-ui-smoke.f7bnnC-20261206T172337Z/run-summary.json",
+      "commit": "9aef59a70ff8dd0e3859fd0495f08d8497801504",
+      "external_run_id": "sp-ui-smoke.f7bnnC-20261206T172337Z",
+      "artifact_sha256": "a03385587d811293493a5d8351b588bf7243388e3f4d25777f4c5122337f283f",
+      "case_artifact": "tests/ui/summaries/tier-B/sp-ui-smoke.f7bnnC-20261206T172337Z/junit.xml",
+      "case_artifact_sha256": "18738b93e8bc030f1c6c9792351c6910ce48db5a6de76802cd8185ab05a51507"
+    },
+    {
+      "id": "RUN-UI-B-NOTIFICATION-INDEX-HEADER-SUCCESS-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript passed with the extended Notifications Tier B test.",
+      "artifact": null,
+      "commit": "9aef59a70ff8dd0e3859fd0495f08d8497801504"
     }
   ],
   "unmapped_routes": [
