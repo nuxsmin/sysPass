@@ -25732,7 +25732,7 @@
       "binding_id": "UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH",
       "backend_action_id": "ACT-GET-NOTIFICATION-SEARCH",
       "category": "success",
-      "expected_outcome": "200 + JSON `data.html` into the grid target",
+      "expected_outcome": "The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the matching and nonmatching synthetic rows. Expanding the rendered search field, entering the matching component and pressing Enter sends exactly one GET to /index.php with r=notification/search, the submitted search term, start=0 and isAjax=1. The live HTTP 200 OK JSON contains only the matching row ID in the HTML fragment. The displayed grid shows that same row and description, preserves the search term and issues no notification/index reload.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -50789,19 +50789,22 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-1",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-2",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-3",
         "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-4",
-        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-5"
+        "EV-AUDIT-REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING-5",
+        "EV-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-ASSERTIONS",
+        "EV-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "cc369bbaef68620a70ba5565c00fb44a9bb74d74"
     },
     {
       "id": "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-REJECTION-BROWSER-WIRING",
@@ -66076,6 +66079,23 @@
       "selection": "PHPUnit modules integration",
       "requirement_ids": [
         "REQ-ACT-GET-NOTIFICATION-SEARCH-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 968
+      },
+      "case": "Notifications search form dispatches GET and displays the filtered grid",
+      "layer": "browser_wiring",
+      "assertions": "The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the matching and nonmatching synthetic rows. Expanding the rendered search field, entering the matching component and pressing Enter sends exactly one GET to /index.php with r=notification/search, the submitted search term, start=0 and isAjax=1. The live HTTP 200 OK JSON contains only the matching row ID in the HTML fragment. The displayed grid shows that same row and description, preserves the search term and issues no notification/index reload.",
+      "mocking": null,
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "WRITE",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
       ]
     }
   ],
@@ -140340,6 +140360,42 @@
       },
       "detail": "The routed integration tests assert the search success envelope and rendered rows or the session and AJAX CSRF denials. They supply no action-specific non-authorization rejection contract.",
       "assertion_status": "scope_reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-ASSERTIONS",
+      "type": "source_inspection",
+      "commit": "cc369bbaef68620a70ba5565c00fb44a9bb74d74",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 968
+      },
+      "run_id": null,
+      "detail": "The rendered frmSearchNotification binds notification/search to the Notifications grid. The unfiltered grid shows the matching and nonmatching synthetic rows. Expanding the rendered search field, entering the matching component and pressing Enter sends exactly one GET to /index.php with r=notification/search, the submitted search term, start=0 and isAjax=1. The live HTTP 200 OK JSON contains only the matching row ID in the HTML fragment. The displayed grid shows that same row and description, preserves the search term and issues no notification/index reload.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-RUN",
+      "type": "local_test_execution",
+      "commit": "cc369bbaef68620a70ba5565c00fb44a9bb74d74",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "requirement_ids": [
+        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 968
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "detail": "The exact rendered search case and the eleven neighboring notification cases passed in Chromium on the first attempt. The subset is reporting-only.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "Notifications search form dispatches GET and displays the filtered grid"
+      ]
     }
   ],
   "gaps": [
@@ -145500,16 +145556,6 @@
       ],
       "category": "add_ui_failure_test",
       "description": "The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.",
       "blocking_ids": [],
       "security": false
     },
@@ -156067,6 +156113,74 @@
       "artifact": null,
       "commit": "cc2594eb67dccc89484b02d2ee814f6298e4c75f",
       "notes": "All 20 notification controller tests passed with 608 assertions. Verified removal of the disposable MariaDB container."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-DRAFT",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-search.FmvrVw/repo at the recorded commit with the edited spec and installed dependencies. This draft preceded the TypeScript assertion correction. Chromium completed all twelve cases on the first attempt and all 358 harness checks passed. The final source was verified in a separate run. Verified removal of the temporary checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.L1p27k-20261206T162733Z/run-summary.json",
+      "commit": "cc369bbaef68620a70ba5565c00fb44a9bb74d74",
+      "external_run_id": "sp-ui-smoke.L1p27k-20261206T162733Z",
+      "artifact_sha256": "2c27310acf9de2da1fe55a5458f8b21282e75c01a45108686f94829b706505e4",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.L1p27k-20261206T162733Z/junit.xml",
+      "case_artifact_sha256": "cfcca30c93560289d7551705759ea365e3886d98b52b93992838682c7aa8e02f"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-search.rWJCy3/repo at the recorded commit with the edited spec and installed dependencies. The final type-checked spec passed all twelve Chromium cases on their first attempts, including the rendered search test. All 358 harness checks passed. Verified removal of the temporary checkout, runner root, containers and network.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NnpbZi-20261206T162854Z/run-summary.json",
+      "commit": "cc369bbaef68620a70ba5565c00fb44a9bb74d74",
+      "external_run_id": "sp-ui-smoke.NnpbZi-20261206T162854Z",
+      "artifact_sha256": "07be7ef0f040de6a3a5594daf39a09809f4877ed8d66de8df817042c65944519",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.NnpbZi-20261206T162854Z/junit.xml",
+      "case_artifact_sha256": "777a2ac6b4404f69507745b5ba53c0b689792870af8d355f27af6e2decd00902"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-DRAFT-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "failed",
+      "exit_code": 2,
+      "counts": {
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "The draft indexed fixture arrays in the locator assertions without accounting for possibly undefined values. TypeScript reported TS2769 and TS2532.",
+      "artifact": null,
+      "commit": "cc369bbaef68620a70ba5565c00fb44a9bb74d74"
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SEARCH-FORM-SUCCESS-TYPECHECK",
+      "command": ".ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "checks"
+      },
+      "notes": "TypeScript passed after using a named matching description and comparing the displayed row IDs to the verified response IDs. Also passed against the final spec in its isolated test checkout.",
+      "artifact": null,
+      "commit": "cc369bbaef68620a70ba5565c00fb44a9bb74d74"
     }
   ],
   "unmapped_routes": [

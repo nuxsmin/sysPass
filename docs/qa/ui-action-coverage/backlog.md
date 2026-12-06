@@ -3146,19 +3146,6 @@ The reviewed browser cases supply direct reads, setup traffic or successful rend
 - Blockers — —
 - Acceptance — The reviewed browser cases supply direct reads, setup traffic or successful renders. No case exercises this exact binding and asserts the specified rejection feedback and preserved context. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-BROWSER-WIRING-ADD-UI-WIRING-TEST · Success for notification/search
-
-Resolve the exact missing evidence described for this scenario.
-
-No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths.
-
-- Category and status — `add_ui_wiring_test`, `open`
-- Scope — UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH
-- Traceability — REQ-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING, GAP-UI-ADM-GRID-SEARCH-NAV-B-NOTIFICATION-SEARCH-SEARCH-SUCCESS-BROWSER-WIRING
-- Sources — app/modules/web/Controllers/Notification/SearchController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — No reviewed case activates this rendered control and asserts the mapped request and resulting UI. Direct requests, different controls and handler-unit checks cover narrower paths. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-UI-ADM-GRID-SEARCH-NAV-B-TAG-SEARCH-PAGER-BROWSER-WIRING-ADD-UI-FAILURE-TEST · Rejection for tag/search
 
 Resolve the exact missing evidence described for this scenario.

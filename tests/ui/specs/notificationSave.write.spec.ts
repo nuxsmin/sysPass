@@ -964,3 +964,82 @@ test('marking a removed notification as read shows the live rejection without re
     tracker.dispose();
   }
 });
+
+test('Notifications search form dispatches GET and displays the filtered grid', async ({
+  sessionPage: { page, context, session },
+}) => {
+  const tracker = new ActionTracker(page, context, { sessionEstablished: false });
+  const searchRoute = 'notification/search';
+  const query = `NSearch-${shortId()}`;
+  const matchingDescription = `Match ${shortId()}`;
+  const fixtures = [
+    { type: 'Notice', component: query, description: matchingDescription },
+    { type: 'Notice', component: 'Other component', description: `Other ${shortId()}` },
+  ];
+  let security: SecurityTokens | null = null;
+  const fixtureIds: string[] = [];
+
+  try {
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+    security = await getSecurityTokens(page);
+    for (const fixture of fixtures) {
+      await createSyntheticNotification(page, security, fixture);
+    }
+    await runTierBIndex(page, tracker, session, TIER_B_INDEX_CASES.notification);
+
+    const gridSelector = '#data-table-tblNotifications';
+    const grid = page.locator(gridSelector);
+    const rows = grid.locator('#data-rows-tblNotifications tr[data-item-id]');
+    for (const { description } of fixtures) {
+      const row = rows.filter({ hasText: description });
+      await expect(row).toBeVisible();
+      const id = (await row.getAttribute('data-item-id')) ?? '';
+      expect(id).toMatch(/^[1-9]\d*$/);
+      fixtureIds.push(id);
+    }
+
+    const form = page.locator('#frmSearchNotification');
+    await expect(form).toHaveAttribute('data-onsubmit', searchRoute);
+    await expect(form).toHaveAttribute('data-action-route', searchRoute);
+    await expect(form).toHaveAttribute('data-target', gridSelector);
+    const input = form.locator('input[name="search"]');
+    await form.locator('label[id^="btn-search-"]').click();
+    await input.fill(query);
+
+    const submittedAt = Date.now();
+    const [searched] = await Promise.all([
+      page.waitForResponse(response => parseActionRoute(response.url()) === searchRoute),
+      input.press('Enter'),
+    ]);
+    expect(searched.request().method()).toBe('GET');
+    const url = new URL(searched.url());
+    expect(url.pathname).toBe('/index.php');
+    for (const [key, value] of Object.entries({ r: searchRoute, search: query, start: '0', isAjax: '1' })) {
+      expect(url.searchParams.getAll(key)).toEqual([value]);
+    }
+    expect(searched.status()).toBe(200);
+    const result = await searched.json();
+    expect(result).toEqual({ status: 'OK', description: '', data: { html: expect.any(String) } });
+    const returnedIds = await page.evaluate((html: string) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      return Array.from(doc.querySelectorAll('#data-rows-tblNotifications tr[data-item-id]'),
+        row => row.getAttribute('data-item-id'));
+    }, result.data.html);
+    expect(returnedIds).toEqual([fixtureIds[0]]);
+
+    await expect.poll(() => rows.evaluateAll(items => items.map(row => row.getAttribute('data-item-id'))))
+      .toEqual(returnedIds);
+    await expect(rows.filter({ hasText: matchingDescription })).toBeVisible();
+    await expect(input).toHaveValue(query);
+    await tracker.waitForQuiet(submittedAt);
+    expect(tracker.actionCount(searchRoute, submittedAt)).toBe(1);
+    expect(tracker.actionCount('notification/index', submittedAt)).toBe(0);
+  } finally {
+    if (security) {
+      for (const id of fixtureIds) {
+        await deleteNotificationById(page, security, id);
+      }
+    }
+    tracker.dispose();
+  }
+});
