@@ -17236,9 +17236,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-GET-CUSTOMFIELD-EDIT",
       "category": "rejection",
-      "expected_outcome": null,
+      "expected_outcome": "An authorized GET customField/edit/{id} for an absent definition returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Field not found, and data null. The request makes one lookup for the requested ID.",
       "applicability": "applicable",
-      "rationale": null
+      "rationale": "CustomFieldDefinition::getById raises NoSuchItemException with Field not found for an empty repository result. The edit controller catches it and returns ActionResponse::error. The Web bootstrap serializes the error envelope with no form HTML."
     },
     {
       "id": "SCN-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION",
@@ -34304,16 +34304,19 @@
       "layer": "php_http",
       "assertion": "Assert the applicable validation or business rejection and its response shape.",
       "applicability": "applicable",
-      "assessment_status": "undefined",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-CUSTOMFIELD-EDIT-REJECTION-HTTP"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP-1",
-        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP-2"
+        "EV-AUDIT-REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP-2",
+        "EV-CUSTOMFIELD-EDIT-HTTP-REJECTION-REVIEWED",
+        "EV-CUSTOMFIELD-EDIT-HTTP-REJECTION-REVIEWED-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "8d401134c221f3a7863ba5fbca85ce02e724e991"
     },
     {
       "id": "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP",
@@ -65246,6 +65249,23 @@
       "requirement_ids": [
         "REQ-ACT-GET-CUSTOMFIELD-EDIT-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-GET-CUSTOMFIELD-EDIT-SUCCESS-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-CUSTOMFIELD-EDIT-REJECTION-HTTP",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1147
+      },
+      "case": "customFieldEditReturnsFieldNotFoundForMissingDefinition",
+      "layer": "php_http",
+      "assertions": "An authorized GET customField/edit/{id} for an absent definition returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Field not found, and data null. The request makes one lookup for the requested ID.",
+      "mocking": "Authorized synthetic manager through the real Web bootstrap and ACL. The definition repository returns an empty result for the requested ID; the production service and use case handle it.",
+      "real_persistence": false,
+      "independent_read_back": false,
+      "selection": "PHPUnit modules integration",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP"
       ]
     }
   ],
@@ -135733,6 +135753,38 @@
       "run_id": "RUN-CUSTOMFIELD-EDIT-SUCCESS-HTTP",
       "detail": "All four provider cases passed with 29 assertions, including the expanded authorized-manager response assertions.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-CUSTOMFIELD-EDIT-HTTP-REJECTION-REVIEWED",
+      "type": "source_inspection",
+      "commit": "8d401134c221f3a7863ba5fbca85ce02e724e991",
+      "test_id": "TEST-CUSTOMFIELD-EDIT-REJECTION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1147
+      },
+      "run_id": null,
+      "detail": "An authorized GET customField/edit/{id} for an absent definition returns HTTP 200 and application/json; charset=utf-8 with exactly status ERROR, description Field not found, and data null. The request makes one lookup for the requested ID.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-CUSTOMFIELD-EDIT-HTTP-REJECTION-REVIEWED-RUN",
+      "type": "local_test_execution",
+      "commit": "8d401134c221f3a7863ba5fbca85ce02e724e991",
+      "test_id": "TEST-CUSTOMFIELD-EDIT-REJECTION-HTTP",
+      "requirement_ids": [
+        "REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+        "line": 1147
+      },
+      "run_id": "RUN-CUSTOMFIELD-EDIT-REJECTION-HTTP",
+      "detail": "The focused missing-definition HTTP case passed with five assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -137053,16 +137105,6 @@
       ],
       "category": "resolve_undefined_contract",
       "description": "GET customField/create defines no non-authorization validation or business rejection. After the session and CUSTOMFIELD_CREATE checks, the action takes no form input or field ID, builds a blank definition, and reads field-type metadata for rendering. Query or rendering failures use shared HTTP 500 handling. Form validation belongs to POST customField/saveCreate. A concrete non-authorization validation or business trigger and expected HTTP response are needed before adding a test.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP",
-      "requirement_ids": [
-        "REQ-ACT-GET-CUSTOMFIELD-EDIT-REJECTION-PHP-HTTP"
-      ],
-      "category": "resolve_undefined_contract",
-      "description": "This broad rejection row does not identify a concrete non-authorization failure or expected response. Existing nominal and authorization cases cannot define that contract. Specify the failure class and response before testing it.",
       "blocking_ids": [],
       "security": false
     },
@@ -150634,6 +150676,51 @@
       "artifact": null,
       "commit": "ba6830a310d5e281e3139d793a856ef651e6a90d",
       "notes": "109 tests and 686 assertions passed via the ephemeral Docker PHP wrapper with the working-tree test extension."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-EDIT-REJECTION-HTTP",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice --filter customFieldEditReturnsFieldNotFoundForMissingDefinition tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "8d401134c221f3a7863ba5fbca85ce02e724e991",
+      "notes": "1 test and 5 assertions passed. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-EDIT-REJECTION-HTTP-WIDER-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php tests/SP/Domain/CustomField/Services/CustomFieldDefinitionTest.php",
+      "status": "failed",
+      "exit_code": 1,
+      "counts": {
+        "passed": 122,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "8d401134c221f3a7863ba5fbca85ce02e724e991",
+      "notes": "122 cases and 726 assertions completed with zero assertion failures. The command exited 1 because the unchanged CustomFieldDefinitionTest class triggered 12 PHPUnit notices for ConfigFileService mocks without expectations. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
+    },
+    {
+      "id": "RUN-CUSTOMFIELD-EDIT-REJECTION-HTTP-HTTP-REGRESSION",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --fail-on-phpunit-notice tests/SP/Modules/Web/Controllers/Category/VaultMetadataBoundaryTest.php tests/SP/Modules/Web/Controllers/CustomField/CustomFieldTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 110,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "8d401134c221f3a7863ba5fbca85ce02e724e991",
+      "notes": "110 tests and 691 assertions passed without notices. Executed via the ephemeral Docker PHP wrapper with the working-tree test addition."
     }
   ],
   "unmapped_routes": [

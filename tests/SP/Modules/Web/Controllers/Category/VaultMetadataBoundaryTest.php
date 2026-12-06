@@ -53,6 +53,7 @@ use SP\Domain\Core\Exceptions\SPException;
 use SP\Domain\CustomField\Models\CustomFieldDefinition;
 use SP\Domain\CustomField\Models\CustomFieldType;
 use SP\Domain\CustomField\Ports\CustomFieldDataService;
+use SP\Domain\CustomField\Ports\CustomFieldDefinitionRepository;
 use SP\Domain\CustomField\Ports\CustomFieldDefinitionService;
 use SP\Domain\CustomField\Ports\CustomFieldTypeService;
 use SP\Domain\Database\Dtos\QueryResult;
@@ -1140,6 +1141,28 @@ final class VaultMetadataBoundaryTest extends IntegrationTestCase
         self::assertCount(1, $popup->filterXPath(
             './/button[@form="frmCustomFields" and not(@disabled) and (not(@type) or @type="submit")]'
         ));
+    }
+
+    #[Test]
+    public function customFieldEditReturnsFieldNotFoundForMissingDefinition(): void
+    {
+        $id = 900001;
+        $repository = $this->createMock(CustomFieldDefinitionRepository::class);
+        $repository->expects(self::once())->method('getById')->with($id)->willReturn(new QueryResult([]));
+
+        $response = $this->dispatchWeb(
+            'get',
+            'customField/edit/' . $id,
+            overrides: [CustomFieldDefinitionRepository::class => $repository],
+            server: ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        self::assertSame(200, $response['code']);
+        self::assertSame('application/json; charset=utf-8', $response['contentType']);
+        self::assertSame(
+            ['status' => 'ERROR', 'description' => 'Field not found', 'data' => null],
+            json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR)
+        );
     }
 
     protected function getConfigData(): array
