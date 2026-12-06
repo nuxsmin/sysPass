@@ -392,7 +392,7 @@ CREATE TABLE `EventLog`
 (
     `id`          int(10) unsigned NOT NULL AUTO_INCREMENT,
     `date`        int(10) unsigned NOT NULL,
-    `login`       varchar(25)          DEFAULT NULL,
+    `login`       varchar(50)          DEFAULT NULL,
     `userId`      smallint(5) unsigned DEFAULT NULL,
     `ipAddress`   varchar(45)      NOT NULL,
     `action`      varchar(50)      NOT NULL,

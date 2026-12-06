@@ -29,6 +29,7 @@ namespace SP\Tests\Modules\Web\Controllers\AuthToken;
 use PDO;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use SP\Core\Acl\Acl;
 use SP\Domain\Config\Adapters\ConfigData;
 use SP\Domain\Config\Ports\ConfigDataInterface;
@@ -864,10 +865,12 @@ final class AuthTokenDbIntegrationTest extends DatabaseIntegrationTestCase
     }
 
     #[Test]
-    public function createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation(): void
+    #[TestWith([21], 'short actor login')]
+    #[TestWith([50], 'maximum-width actor login')]
+    public function createPersistsTokenAndCustomFieldAndAuditsOnlySuccessfulCreation(int $loginLength): void
     {
         $pdo = getDbHandler()->getConnection();
-        $admin = $this->seedUser($pdo, 'synthetic_token_admin', true);
+        $admin = $this->seedUser($pdo, str_pad('synthetic_token_admin', $loginLength, 'x'), true);
         $recipient = $this->seedUser($pdo, 'synthetic_create_token_recipient', false);
         $definition = $pdo->prepare(
             "INSERT INTO CustomFieldDefinition (name, moduleId, typeId, isEncrypted) VALUES ('Synthetic token field', ?, 1, 0)"

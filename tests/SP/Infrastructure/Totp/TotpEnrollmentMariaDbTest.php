@@ -1461,6 +1461,8 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
             definitionId INT NOT NULL, CONSTRAINT fk_CustomFieldData_definitionId FOREIGN KEY (definitionId)
             REFERENCES CustomFieldDefinition (id)) ENGINE=InnoDB');
         $pdo->exec('CREATE TABLE AuthToken (id INT PRIMARY KEY) ENGINE=InnoDB');
+        $pdo->exec('CREATE TABLE EventLog (id INT PRIMARY KEY, login VARCHAR(25) DEFAULT NULL) ENGINE=InnoDB');
+        $pdo->exec("INSERT INTO EventLog (id, login) VALUES (1, 'synthetic_actor'), (2, NULL)");
         $pdo->exec('CREATE TABLE TotpEnrollment (userId SMALLINT UNSIGNED PRIMARY KEY,
             payload VARBINARY(512) NOT NULL, protectedKey VARBINARY(512) NOT NULL) ENGINE=InnoDB');
 
@@ -1514,7 +1516,12 @@ final class TotpEnrollmentMariaDbTest extends IntegrationTestCase
         self::assertSame(UpgradeDatabase::TOTP_WEB_SESSION_SCHEMA_VERSION, $config->getDatabaseVersion());
         $pdo->exec('DROP TABLE TotpPolicy');
         $upgrade->upgrade('320.0', $config);
-        self::assertSame(UpgradeDatabase::TOTP_POLICY_SCHEMA_VERSION, $config->getDatabaseVersion());
+        self::assertSame(UpgradeDatabase::EVENT_LOG_LOGIN_SCHEMA_VERSION, $config->getDatabaseVersion());
+        $logins = $pdo->query('SELECT login FROM EventLog ORDER BY id');
+        self::assertSame(['synthetic_actor', null], $logins->fetchAll(PDO::FETCH_COLUMN));
+        $longLogin = str_repeat('a', 50);
+        $pdo->prepare('INSERT INTO EventLog (id, login) VALUES (3, ?)')->execute([$longLogin]);
+        self::assertSame($longLogin, $pdo->query('SELECT login FROM EventLog WHERE id = 3')->fetchColumn());
         self::assertSame(Version::getVersionStringNormalized(), $config->getAppVersion());
         $schema->assertValid();
         $schema->assertRecoveryValid();
