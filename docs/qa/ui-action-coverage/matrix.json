@@ -18562,7 +18562,7 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVECREATE",
       "category": "preservation",
-      "expected_outcome": "Rejected write preserves relevant state.",
+      "expected_outcome": "An authorized POST with an empty or omitted target is rejected by form validation. A sticky create with explicit userId 0 is rejected by the MariaDB foreign key. Independent SQL snapshots show that every Notification row and every create.notification event is unchanged after each rejection.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -18572,9 +18572,9 @@
       "binding_id": null,
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVECREATE",
       "category": "audit",
-      "expected_outcome": "With the event log enabled, independently read back the expected event and action scope for create.notification.",
+      "expected_outcome": "An authorized create for a valid recipient appends exactly one create.notification INFO event to EventLog. Independent SQL confirms the administrator actor ID and login and the Notification created description. The earlier matching events are preserved.",
       "applicability": "applicable",
-      "rationale": "The action directly emits the audit event shown in the controller source."
+      "rationale": "CreateNotificationUseCase emits create.notification after the notification service successfully creates the record."
     },
     {
       "id": "SCN-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS",
@@ -36973,17 +36973,20 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB-2",
-        "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB-3"
+        "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB-3",
+        "EV-NOTIFICATION-SAVECREATE-DB-PRESERVATION",
+        "EV-NOTIFICATION-SAVECREATE-DB-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "720e2ce9834f6b790707563cb6d82ca409b7589d"
     },
     {
       "id": "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB",
@@ -36991,19 +36994,22 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB-4",
-        "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB-5"
+        "EV-AUDIT-REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB-5",
+        "EV-NOTIFICATION-SAVECREATE-DB-AUDIT",
+        "EV-NOTIFICATION-SAVECREATE-DB-AUDIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "720e2ce9834f6b790707563cb6d82ca409b7589d"
     },
     {
       "id": "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -58590,12 +58596,12 @@
       "id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
       "locator": {
         "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
-        "line": 430
+        "line": 623
       },
       "case": "createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState",
       "layer": "php_http",
-      "assertions": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free.",
-      "mocking": "Live synthetic fixture; controller dependencies vary.",
+      "assertions": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. An authorized POST with an empty or omitted target is rejected by form validation. A sticky create with explicit userId 0 is rejected by the MariaDB foreign key. Independent SQL snapshots show that every Notification row and every create.notification event is unchanged after each rejection. An authorized create for a valid recipient appends exactly one create.notification INFO event to EventLog. Independent SQL confirms the administrator actor ID and login and the Notification created description. The earlier matching events are preserved.",
+      "mocking": "Synthetic administrator, user and notification fixtures with real Web ACL, notification repository and event logger backed by MariaDB. The create cases enable logging for create.notification through the fixture configuration.",
       "real_persistence": true,
       "independent_read_back": true,
       "selection": "PHPUnit modules integration",
@@ -58605,7 +58611,9 @@
         "REQ-ACT-POST-NOTIFICATION-SAVECREATE-PERSISTENCE-PHP-DB",
         "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-REJECTION-PHP-HTTP",
         "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-AUTHORIZATION-PHP-HTTP",
-        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB"
+        "REQ-ACT-POST-NOTIFICATION-SAVEEDIT-PERSISTENCE-PHP-DB",
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB",
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB"
       ]
     },
     {
@@ -138184,6 +138192,70 @@
       "run_id": "RUN-UI-WRITE-ADMIN-ITEMPRESET-SEARCH-REJECTIONS",
       "detail": "The Preset Values browser case including both scoped rejection steps passed on its first attempt in Chromium.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVECREATE-DB-PRESERVATION",
+      "type": "source_inspection",
+      "commit": "720e2ce9834f6b790707563cb6d82ca409b7589d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 623
+      },
+      "run_id": null,
+      "detail": "An authorized POST with an empty or omitted target is rejected by form validation. A sticky create with explicit userId 0 is rejected by the MariaDB foreign key. Independent SQL snapshots show that every Notification row and every create.notification event is unchanged after each rejection.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVECREATE-DB-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "720e2ce9834f6b790707563cb6d82ca409b7589d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 623
+      },
+      "run_id": "RUN-NOTIFICATION-SAVECREATE-DB",
+      "detail": "The focused create and edit DB case passed with 62 assertions. The related notification Web, repository and use-case tests completed with 36 tests and 497 assertions.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVECREATE-DB-AUDIT",
+      "type": "source_inspection",
+      "commit": "720e2ce9834f6b790707563cb6d82ca409b7589d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 623
+      },
+      "run_id": null,
+      "detail": "An authorized create for a valid recipient appends exactly one create.notification INFO event to EventLog. Independent SQL confirms the administrator actor ID and login and the Notification created description. The earlier matching events are preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-NOTIFICATION-SAVECREATE-DB-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "720e2ce9834f6b790707563cb6d82ca409b7589d",
+      "test_id": "TEST-NOTIFICATIONAUTHORIZATIONDBINTEGRATIONTEST-PHP-CREATEANDEDITDENYNONADMINBLOCKBROADCASTFORMSUBMISSIONSANDRESETCHECKEDSTATE",
+      "requirement_ids": [
+        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB"
+      ],
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+        "line": 623
+      },
+      "run_id": "RUN-NOTIFICATION-SAVECREATE-DB",
+      "detail": "The focused create and edit DB case passed with 62 assertions. The related notification Web, repository and use-case tests completed with 36 tests and 497 assertions.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -139796,26 +139868,6 @@
       "description": "Asserts denial for non-admin and invalid targets, followed by authorized OK and SQL read-back of the affected notification. It does not assert all rejected writes are side-effect free. Extend the remaining requirement only where the cited assertions fall short.",
       "blocking_ids": [],
       "security": false
-    },
-    {
-      "id": "GAP-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/saveCreate. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits create.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "blocking_ids": [],
-      "security": true
     },
     {
       "id": "GAP-ACT-POST-NOTIFICATION-SAVEEDIT-SUCCESS-PHP-HTTP",
@@ -153442,6 +153494,36 @@
       "artifact_sha256": "303452d3a90429ea89046c32b32f5e17db0a4086fa7e4f317b8de6e36d1e4965",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.4YwH17-20261206T120042Z/junit.xml",
       "case_artifact_sha256": "07dd5abd310def662c466fdae30a110cdd49bda095cf568e61911ac47c57da8e"
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVECREATE-DB",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --filter createAndEditDenyNonAdminBlockBroadcastFormSubmissionsAndResetCheckedState tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "720e2ce9834f6b790707563cb6d82ca409b7589d",
+      "notes": "Passed with 62 assertions against disposable MariaDB 10.3, initialized from schemas/dbstructure.sql and loaded with synthetic PHPUnit fixtures. PHP 8.3.12 and PHPUnit 12.5.43 ran via the repository PHP container wrapper. PHP lint passed via .ai-cli/bin/ai-run -- \"$PHP_BIN\" -l tests/SP/Modules/Web/Controllers/Notification/NotificationAuthorizationDbIntegrationTest.php. Verified container removal after both runs."
+    },
+    {
+      "id": "RUN-NOTIFICATION-SAVECREATE-DB-REGRESSION",
+      "command": ".ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped tests/SP/Modules/Web/Controllers/Notification tests/SP/Infrastructure/Notification/Repositories/NotificationDbTest.php tests/SP/Domain/Notification/UseCases/NotificationUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "artifact": null,
+      "commit": "720e2ce9834f6b790707563cb6d82ca409b7589d",
+      "notes": "The related notification Web, repository and use-case tests completed with 497 assertions, four PHPUnit notices and no failures or skips. Verified removal of the disposable DB container."
     }
   ],
   "unmapped_routes": [

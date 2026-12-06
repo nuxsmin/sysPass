@@ -669,6 +669,17 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
             $this->assertJsonDenied($res, "You don't have permission to do this operation");
         }
 
+        $config = [
+            'isLogEnabled' => true,
+            'getLogEvents' => ['create.notification'],
+        ];
+        $readRows = static fn(): array => $pdo->query('SELECT * FROM Notification ORDER BY id')->fetchAll(PDO::FETCH_ASSOC);
+        $readAudit = static fn(): array => $pdo->query(
+            "SELECT id, action, userId, login, level, description FROM EventLog WHERE action = 'create.notification' ORDER BY id"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $before = $readRows();
+        $auditBefore = $readAudit();
+
         // 2. Broadcast via HTML <select> empty option ('') OR omitted notification_user:
         //    Filter::getInt('') returns null (not 0), so $userId === 0 is false, sticky/onlyAdmin stay false,
         //    and NotificationForm rejects both with ValidationException "A target  is needed"
@@ -690,11 +701,14 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                         'notification_sticky' => 'on',
                     ],
                     $userParam
-                )
+                ),
+                configOverrides: $config
             );
             $json = $this->decodeJson($res['body']);
             self::assertSame('ERROR', $json['status'] ?? null, $label);
             self::assertSame('A target  is needed', $json['description'] ?? null, $label);
+            self::assertSame($before, $readRows(), $label);
+            self::assertSame($auditBefore, $readAudit(), $label);
         }
 
         // 3. Explicit notification_user='0' + sticky=1 passes NotificationForm validation and sets userId=0,
@@ -711,11 +725,14 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 'notification_description' => 'Broadcast explicit userId=0',
                 'notification_user' => '0',
                 'notification_sticky' => 'on',
-            ]
+            ],
+            configOverrides: $config
         );
         $fkBroadcastJson = $this->decodeJson($fkBroadcastRes['body']);
         self::assertSame('ERROR', $fkBroadcastJson['status'] ?? null);
         self::assertSame('Integrity constraint', $fkBroadcastJson['description'] ?? null);
+        self::assertSame($before, $readRows());
+        self::assertSame($auditBefore, $readAudit());
 
         // 4. Admin creating for explicit valid userId persists checked=0 notification in MariaDB (works under QueryFactory::COMMON)
         $createOkRes = $this->dispatchAsUser(
@@ -729,13 +746,23 @@ final class NotificationAuthorizationDbIntegrationTest extends DatabaseIntegrati
                 'notification_component' => 'System',
                 'notification_description' => 'Created for explicit user',
                 'notification_user' => (string)$nonAdmin->id,
-            ]
+            ],
+            configOverrides: $config
         );
         $this->assertJsonOk($createOkRes, 'Notification created');
         self::assertSame(
             2,
             (int)$pdo->query('SELECT COUNT(*) FROM Notification WHERE userId = ' . $nonAdmin->id)->fetchColumn()
         );
+        $auditAfter = $readAudit();
+        self::assertCount(count($auditBefore) + 1, $auditAfter);
+        self::assertSame($auditBefore, array_slice($auditAfter, 0, count($auditBefore)));
+        $event = $auditAfter[count($auditBefore)];
+        self::assertSame('create.notification', $event['action']);
+        self::assertSame($admin->id, (int)$event['userId']);
+        self::assertSame($admin->login, $event['login']);
+        self::assertSame('INFO', $event['level']);
+        self::assertSame('Notification created', $event['description']);
 
         // 5. Under production DI (QueryFactory::mysql) and fixed NotificationRepository::update(), saveEdit succeeds,
         //    updates fields, and resets checked=1 back to checked=0 when notification_checkout is omitted

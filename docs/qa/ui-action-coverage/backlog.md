@@ -71,19 +71,6 @@ Reviewed Web fixture integrations and the corresponding repository and event ass
 - Blockers — —
 - Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for eventlog/clear. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits clear.eventlog. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
 
-### TASK-ACT-POST-NOTIFICATION-SAVECREATE-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for notification/saveCreate
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE
-- Traceability — REQ-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB, REQ-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-NOTIFICATION-SAVECREATE-PRESERVATION-PHP-DB, GAP-ACT-POST-NOTIFICATION-SAVECREATE-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Notification/SaveCreateController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for notification/saveCreate. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits create.notification. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-NOTIFICATION-SAVEEDIT-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for notification/saveEdit
 
 Resolve the exact missing evidence described for this scenario.
