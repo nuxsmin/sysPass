@@ -99,8 +99,10 @@ TESTS_UI_ENABLED=true SP_UI_TIER=WRITE ./scripts/ui-smoke.sh
 The runner provisions the same isolated, runner-owned seeded instance used by
 the seeded tiers and retains evidence under `summaries/tier-write/`.
 
-The New Authorization spec submits the rendered Save button for a synthetic
-user and checks the success toast, one-time API token dialog and active-tab
+The New Authorization spec checks that an intercepted opening error shows the
+error toast and keeps the dialog closed. Retrying calls the live create GET and
+opens the form. It submits the rendered Save button for a synthetic user and
+checks the success toast, one-time API token dialog and active-tab
 refresh. Separate authorized search and view requests verify the saved
 recipient and action and confirm that the view masks the token. A live duplicate
 submission shows the server's error, keeps the draft open, and leaves the

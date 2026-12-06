@@ -13,7 +13,12 @@ test('New Authorization Save creates an API token and reads back the authorizati
   const login = FIXTURE.credentials.demo.login;
   const recipient = String(FIXTURE.ids.users.demo);
   const action = '2'; // ACCOUNT_SEARCH is key-independent.
+  const createRoute = 'authToken/create';
   const saveRoute = 'authToken/saveCreate';
+  const matchesCreate = (url: URL) =>
+    url.pathname === '/index.php' && url.searchParams.get('r') === createRoute;
+  const isCreate = (request: PlaywrightRequest) =>
+    request.method() === 'GET' && matchesCreate(new URL(request.url()));
   const isSave = (request: PlaywrightRequest) =>
     request.method() === 'POST' && parseActionRoute(request.url()) === saveRoute;
   let saves = 0;
@@ -30,19 +35,67 @@ test('New Authorization Save creates an API token and reads back the authorizati
     const tabIndex = await panel.getAttribute('data-tab-index');
     await page.locator(`[data-tab-list] a[href="#${panelId}"]`).click();
 
-    const form = page.locator('#box-popup #frmTokens');
+    const control = panel.locator('[data-onclick="appMgmt/show"][data-action-route="authToken/create"]');
+    const popup = page.locator('#box-popup');
+    const form = popup.locator('#frmTokens');
     const save = page.locator('button[form="frmTokens"]');
-    const openForm = async () => {
-      const [opened] = await Promise.all([
-        page.waitForResponse((response) =>
-          response.request().method() === 'GET' && parseActionRoute(response.url()) === 'authToken/create',
-        ),
-        panel.locator('[data-onclick="appMgmt/show"][data-action-route="authToken/create"]').click(),
+    const openFromControl = async () => {
+      const [response] = await Promise.all([
+        page.waitForResponse((response) => isCreate(response.request())),
+        control.click(),
       ]);
-      expect(opened.status()).toBe(200);
-      await expect(form).toHaveAttribute('method', 'post');
-      await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
-      await expect(form).toHaveAttribute('data-action-route', saveRoute);
+      const params = new URL(response.url()).searchParams;
+      expect(params.getAll('isAjax')).toEqual(['1']);
+      expect(Boolean(params.get('sk'))).toBe(true);
+      expect(response.status()).toBe(200);
+      return response;
+    };
+
+    await test.step('New Authorization opening rejection keeps the dialog closed', async () => {
+      const error = { status: 'ERROR', description: 'Synthetic New Authorization opening rejected', data: null };
+      const managerUrl = page.url();
+      await expect(grid).toBeVisible();
+      await expect(popup).toHaveCount(0);
+      await grid.evaluate((element) => element.setAttribute('data-test-original-grid', 'true'));
+      await page.route(matchesCreate, (route) => isCreate(route.request())
+        ? route.fulfill({ status: 200, json: error })
+        : route.continue());
+      try {
+        const openedAt = Date.now();
+        const rejected = await openFromControl();
+        expect(await rejected.json()).toEqual(error);
+        await expect(page.locator('#toast-container .toast-error .toast-message')).toHaveText(error.description);
+        await tracker.waitForQuiet(openedAt);
+        expect(tracker.actionCount(createRoute, openedAt)).toBe(1);
+        expect(tracker.actionCount(saveRoute, openedAt)).toBe(0);
+        expect(tracker.actionCount('accessManager/index', openedAt)).toBe(0);
+        await expect(page.locator('#toast-container .toast-success')).toHaveCount(0);
+        await expect(popup).toHaveCount(0);
+        await expect(page).toHaveURL(managerUrl);
+        await expect(grid).toHaveAttribute('data-test-original-grid', 'true');
+        await expect(grid).toBeVisible();
+      } finally {
+        await page.unroute(matchesCreate);
+      }
+    });
+
+    const openForm = async () => {
+      await test.step('Live New Authorization GET opens the create form', async () => {
+        const openedAt = Date.now();
+        const opened = await openFromControl();
+        expect(await opened.json()).toEqual({
+          status: 'OK', description: '', data: { html: expect.any(String) },
+        });
+        await expect(form).toBeVisible();
+        await expect(form).toHaveAttribute('method', 'post');
+        await expect(form).toHaveAttribute('data-onsubmit', 'appMgmt/save');
+        await expect(form).toHaveAttribute('data-action-route', saveRoute);
+        await expect(save).toBeEnabled();
+        await tracker.waitForQuiet(openedAt);
+        expect(tracker.actionCount(createRoute, openedAt)).toBe(1);
+        expect(tracker.actionCount(saveRoute, openedAt)).toBe(0);
+        expect(tracker.actionCount('accessManager/index', openedAt)).toBe(0);
+      });
       for (const [select, value] of [['selUsers', recipient], ['selActions', action]]) {
         await form.locator(`#${select} + .selectize-control input`).click();
         await page.locator(`.selectize-dropdown:visible [data-selectable][data-value="${value}"]`).click();
