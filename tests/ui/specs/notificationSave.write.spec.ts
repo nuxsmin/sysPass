@@ -1,3 +1,4 @@
+// Copyright 2012-2026, Rubén Domínguez nuxsmin@$syspass.org
 import type { Page, Request as PlaywrightRequest } from '@playwright/test';
 
 import { FIXTURE } from '../src/fixture';
@@ -182,6 +183,7 @@ test('notification create dispatches notification/saveCreate, closes modal, refr
 
     const saveJson = (await saveResponse.json()) as { status?: string; description?: string };
     expect(saveJson.status).toBe('OK');
+    expect(saveJson.description).toMatch(/\S/);
 
     const badgeResponse = await badgeResponsePromise;
     expect(badgeResponse.status()).toBe(200);

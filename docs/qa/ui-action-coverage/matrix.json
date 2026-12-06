@@ -24792,7 +24792,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE",
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVECREATE",
       "category": "success",
-      "expected_outcome": "Save: 200 + `OK` (`Notification created` / `Notification updated`), `.toast-success` via `msg.out`, close `#box-popup` (`$.magnificPopup.close()`), refresh `notification/index` then reload `items/notifications` badge (`notification.getActive`). Delete: confirm `#orrsDiag`, 200 + `OK`, refresh `notification/index` then reload `items/notifications` badge.",
+      "expected_outcome": "Clicking the rendered Save button associated with #frmNotices sends POST notification/saveCreate with the supplied type, component, description and recipient. The response is HTTP 200 and JSON OK with a nonblank description. The form closes, the success toast displays the returned description, and notification/index refreshes before items/notifications. The refreshed grid contains the new row and the badge increments.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -24812,7 +24812,7 @@
       "binding_id": "UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE",
       "backend_action_id": "ACT-POST-NOTIFICATION-SAVECREATE",
       "category": "read_back",
-      "expected_outcome": "Independent read verifies the intended write.",
+      "expected_outcome": "After the rendered save, separate authorized GET requests to notification/search and notification/view/{id} return HTTP 200 and JSON OK. The search result and the view for the new grid row ID both contain the unique submitted component and description.",
       "applicability": "applicable",
       "rationale": null
     },
@@ -48845,18 +48845,19 @@
       "layer": "browser_wiring",
       "assertion": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES"
       ],
       "evidence_ids": [
         "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES",
-        "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES-CURRENT"
+        "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES-CURRENT",
+        "EV-ADMIN-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER",
+        "EV-ADMIN-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f0391de354339c8b55776d6ad8b6ad97da3bd02a"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-REJECTION-BROWSER-WIRING",
@@ -48884,18 +48885,19 @@
       "layer": "browser_write",
       "assertion": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
         "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES"
       ],
       "evidence_ids": [
         "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES",
-        "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES-CURRENT"
+        "EV-TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES-CURRENT",
+        "EV-ADMIN-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER",
+        "EV-ADMIN-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER-RUN"
       ],
-      "gap_ids": [
-        "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "f0391de354339c8b55776d6ad8b6ad97da3bd02a"
     },
     {
       "id": "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-CANCEL-BROWSER-WIRING",
@@ -54770,11 +54772,11 @@
       "id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES",
       "locator": {
         "path": "tests/ui/specs/notificationSave.write.spec.ts",
-        "line": 84
+        "line": 86
       },
       "case": "notification create dispatches",
       "layer": "browser_wiring",
-      "assertions": "Real form submit, toast, modal closure, ordered list/badge refresh, and independent search/view read. Clicks the rendered add button, waits for GET notification/create and HTTP 200, then verifies the visible form, submit handler, save route and next action.",
+      "assertions": "Real form submit, toast, modal closure, ordered list/badge refresh, and independent search/view read. Clicks the rendered add button, waits for GET notification/create and HTTP 200, then verifies the visible form, submit handler, save route and next action. Clicking the rendered Save button associated with #frmNotices sends POST notification/saveCreate with the supplied type, component, description and recipient. The response is HTTP 200 and JSON OK with a nonblank description. The form closes, the success toast displays the returned description, and notification/index refreshes before items/notifications. The refreshed grid contains the new row and the badge increments. After the rendered save, separate authorized GET requests to notification/search and notification/view/{id} return HTTP 200 and JSON OK. The search result and the view for the new grid row ID both contain the unique submitted component and description.",
       "mocking": null,
       "real_persistence": true,
       "independent_read_back": true,
@@ -138460,6 +138462,78 @@
       "run_id": "RUN-NOTIFICATION-SAVECREATE-HTTP-AUTHORIZATION-SUCCESS",
       "detail": "The routed case passed in the focused run and in the 19-test notification controller regression suite.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER",
+      "type": "source_inspection",
+      "commit": "f0391de354339c8b55776d6ad8b6ad97da3bd02a",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 174
+      },
+      "run_id": null,
+      "detail": "Clicking the rendered Save button associated with #frmNotices sends POST notification/saveCreate with the supplied type, component, description and recipient. The response is HTTP 200 and JSON OK with a nonblank description. The form closes, the success toast displays the returned description, and notification/index refreshes before items/notifications. The refreshed grid contains the new row and the badge increments.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "f0391de354339c8b55776d6ad8b6ad97da3bd02a",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER-WIRING"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 86
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SAVECREATE",
+      "detail": "The exact Create Notification case passed on its first attempt in Chromium. The other four cases in the same spec also passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification create dispatches notification/saveCreate, closes modal, refreshes list and badge, and persists"
+      ]
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER",
+      "type": "source_inspection",
+      "commit": "f0391de354339c8b55776d6ad8b6ad97da3bd02a",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 220
+      },
+      "run_id": null,
+      "detail": "After the rendered save, separate authorized GET requests to notification/search and notification/view/{id} return HTTP 200 and JSON OK. The search result and the view for the new grid row ID both contain the unique submitted component and description.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-ADMIN-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER-RUN",
+      "type": "local_test_execution",
+      "commit": "f0391de354339c8b55776d6ad8b6ad97da3bd02a",
+      "test_id": "TEST-NOTIFICATIONSAVE-WRITE-SPEC-TS-NOTIFICATION-CREATE-DISPATCHES",
+      "requirement_ids": [
+        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER-WRITE"
+      ],
+      "locator": {
+        "path": "tests/ui/specs/notificationSave.write.spec.ts",
+        "line": 86
+      },
+      "run_id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SAVECREATE",
+      "detail": "The exact Create Notification case passed on its first attempt in Chromium. The other four cases in the same spec also passed.",
+      "assertion_status": null,
+      "case_execution_status": "passed",
+      "case_titles": [
+        "notification create dispatches notification/saveCreate, closes modal, refreshes list and badge, and persists"
+      ]
     }
   ],
   "gaps": [
@@ -143454,32 +143528,12 @@
       "security": false
     },
     {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER-WIRING",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-SUCCESS-BROWSER-WIRING"
-      ],
-      "category": "add_ui_wiring_test",
-      "description": "Use the rendered control and assert dispatch, resulting UI and user feedback.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
       "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-REJECTION-BROWSER-WIRING",
       "requirement_ids": [
         "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-REJECTION-BROWSER-WIRING"
       ],
       "category": "add_ui_failure_test",
       "description": "Reviewed WIRING/WRITE and other committed browser specs for notification/saveCreate in this binding context. No case asserts the expected rejection outcome through this rendered control. Direct setup, page loads and other bindings do not supply this assertion.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER-WRITE",
-      "requirement_ids": [
-        "REQ-UI-ADM-NOTIFICATION-SAVE-DELETE-B-NOTIFICATION-SAVECREATE-READ-BACK-BROWSER-WRITE"
-      ],
-      "category": "add_ui_write_test",
-      "description": "After the rendered binding writes, read back the resulting state through an independent authorized request.",
       "blocking_ids": [],
       "security": false
     },
@@ -153778,6 +153832,25 @@
       "artifact": null,
       "commit": "ce3c9437df37523fe76f2b8f8e6819db81324da7",
       "notes": "Passed with 432 assertions and no failures or skips. Verified removal of the disposable DB container."
+    },
+    {
+      "id": "RUN-UI-WRITE-ADMIN-NOTIFICATION-SAVECREATE",
+      "command": "TESTS_UI_ENABLED=true SP_UI_TIER=WRITE SP_UI_SPECS=notificationSave.write.spec.ts SP_UI_SUMMARY_DIR=\"/home/nuxsmin/DEV/phpStormProjects/sysPass-uat/tests/ui/summaries/tier-write\" .ai-cli/bin/ai-run --timeout 300 -- ./scripts/ui-smoke.sh",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The reporting-only WRITE subset ran in /tmp/syspass-notification-create.1R2dbq/repo at the recorded commit with the edited spec and installed dependencies. All five Chromium cases passed on their first attempts, and all 358 harness checks passed. The partial entry in JUnit records the focused selection. Verified removal of the temporary checkout, run root, containers and network. TypeScript passed via .ai-cli/bin/ai-run -- npm --prefix tests/ui run typecheck.",
+      "artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.YeoDHA-20261206T134515Z/run-summary.json",
+      "commit": "f0391de354339c8b55776d6ad8b6ad97da3bd02a",
+      "external_run_id": "sp-ui-smoke.YeoDHA-20261206T134515Z",
+      "artifact_sha256": "39c7c2b29e8f1d5dc2035bc9eda88190bfe3d14d5989c39134d627b1314ea1a5",
+      "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.YeoDHA-20261206T134515Z/junit.xml",
+      "case_artifact_sha256": "af7b932f8f4fda72551826c5f60eacc1aae9b2f274c08d6c2774ffbae4656f6c"
     }
   ],
   "unmapped_routes": [
