@@ -38676,18 +38676,20 @@
       "layer": "php_db",
       "assertion": "Read authoritative state independently after success; verify persistence and related state.",
       "applicability": "applicable",
-      "assessment_status": "partial",
+      "assessment_status": "covered",
       "execution_status": "passed",
       "test_ids": [
-        "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-TRACKUNLOCKUPDATESDBANDCHECKTRACKINGCOUNTSALLROWS"
+        "TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-TRACKUNLOCKUPDATESDBANDCHECKTRACKINGCOUNTSALLROWS",
+        "TEST-TRACK-UNLOCK-GET-DB"
       ],
       "evidence_ids": [
         "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-TRACKUNLOCKUPDATESDBANDCHECKTRACKINGCOUNTSALLROWS",
-        "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-TRACKUNLOCKUPDATESDBANDCHECKTRACKINGCOUNTSALLROWS-RUN"
+        "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-TRACKUNLOCKUPDATESDBANDCHECKTRACKINGCOUNTSALLROWS-RUN",
+        "EV-TRACK-UNLOCK-GET-PERSISTENCE-SOURCE",
+        "EV-TRACK-UNLOCK-GET-PERSISTENCE-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
     },
     {
       "id": "REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB",
@@ -38695,18 +38697,21 @@
       "layer": "php_db",
       "assertion": "Compare independent state before and after server rejection, including unintended writes.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-GET-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-3",
-        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-4"
+        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-4",
+        "EV-TRACK-UNLOCK-GET-PRESERVATION-SOURCE",
+        "EV-TRACK-UNLOCK-GET-PRESERVATION-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
     },
     {
       "id": "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB",
@@ -38714,20 +38719,23 @@
       "layer": "php_db",
       "assertion": "Where the action is required to emit an event, assert the event and its scope.",
       "applicability": "applicable",
-      "assessment_status": "missing",
-      "execution_status": "not_run",
-      "test_ids": [],
+      "assessment_status": "covered",
+      "execution_status": "passed",
+      "test_ids": [
+        "TEST-TRACK-UNLOCK-GET-DB"
+      ],
       "evidence_ids": [
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-1",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-2",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-3",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-4",
         "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-5",
-        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-6"
+        "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-6",
+        "EV-TRACK-UNLOCK-GET-AUDIT-SOURCE",
+        "EV-TRACK-UNLOCK-GET-AUDIT-RUN"
       ],
-      "gap_ids": [
-        "GAP-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB"
-      ]
+      "gap_ids": [],
+      "assessment_commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
     },
     {
       "id": "REQ-ACT-POST-USERSETTINGSGENERAL-SAVE-SUCCESS-PHP-HTTP",
@@ -67158,6 +67166,25 @@
       "requirement_ids": [
         "REQ-ACT-POST-ACCOUNTFAVORITE-MARK-AUTHORIZATION-PHP-HTTP",
         "REQ-ACT-POST-ACCOUNTFAVORITE-UNMARK-AUTHORIZATION-PHP-HTTP"
+      ]
+    },
+    {
+      "id": "TEST-TRACK-UNLOCK-GET-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 91
+      },
+      "case": "trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit",
+      "layer": "php_db",
+      "assertions": "Dispatches the rendered GET route with the production ACL, repositories and event listener. Compares Track and EventLog snapshots after a profile denial and a nonexistent Track ID. Verifies the unlocked row and the single persisted unlock.track event after success.",
+      "mocking": "Synthetic session and logging configuration; real Web routing, ACL, SQL persistence and database log provider.",
+      "real_persistence": true,
+      "independent_read_back": true,
+      "selection": "PHPUnit SecurityAndPluginDbIntegrationTest filtered to Track Unlock",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB",
+        "REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB",
+        "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB"
       ]
     }
   ],
@@ -145413,6 +145440,102 @@
       },
       "detail": "Both actions passed allowed and denied profile and target cases. Session checks and nominal response cases passed in the same suite.",
       "assertion_status": null
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-PERSISTENCE-SOURCE",
+      "type": "source_inspection",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 147
+      },
+      "detail": "The grid control advertises track/unlock and the theme action dispatches GET. On the exact GET success, the test independently asserts that the target Track timeUnlock changes and every other persisted Track field and row is preserved.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-PRESERVATION-SOURCE",
+      "type": "source_inspection",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 133
+      },
+      "detail": "The source exercises profile denial on an existing row and real not-found on a missing row. It asserts the exact rejection envelope plus independent equality of all Track and EventLog rows after each GET.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-AUDIT-SOURCE",
+      "type": "source_inspection",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB"
+      ],
+      "run_id": null,
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 158
+      },
+      "detail": "The test enables the production database log listener for unlock.track and asserts one appended EventLog row with that action, the fixture actor and INFO level. The existing message-less event does not include a target identifier.",
+      "assertion_status": "reviewed"
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-PERSISTENCE-RUN",
+      "type": "local_test_execution",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB"
+      ],
+      "run_id": "RUN-TRACK-UNLOCK-GET-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 147
+      },
+      "detail": "An independent SQL read showed that the exact GET success changed only the target Track timeUnlock.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-PRESERVATION-RUN",
+      "type": "local_test_execution",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB"
+      ],
+      "run_id": "RUN-TRACK-UNLOCK-GET-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 133
+      },
+      "detail": "The profile-denied and missing-track GETs returned the expected error envelopes. Independent SQL snapshots of every Track and EventLog row were unchanged.",
+      "assertion_status": null
+    },
+    {
+      "id": "EV-TRACK-UNLOCK-GET-AUDIT-RUN",
+      "type": "local_test_execution",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3",
+      "test_id": "TEST-TRACK-UNLOCK-GET-DB",
+      "requirement_ids": [
+        "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB"
+      ],
+      "run_id": "RUN-TRACK-UNLOCK-GET-DB",
+      "locator": {
+        "path": "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+        "line": 158
+      },
+      "detail": "The real log provider appended one unlock.track EventLog row at INFO for the session actor. Existing audit rows were preserved.",
+      "assertion_status": null
     }
   ],
   "gaps": [
@@ -146703,36 +146826,6 @@
       ],
       "category": "add_php_integration_test",
       "description": "No adequate applicable authorization assertion was identified for the exact GET route track/unlock. A different HTTP method, rendered visibility, or use of an authorized fixture cannot demonstrate this request-boundary decision.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB"
-      ],
-      "category": "extend_php_integration_assertions",
-      "description": "POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short.",
-      "blocking_ids": [],
-      "security": false
-    },
-    {
-      "id": "GAP-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases.",
-      "blocking_ids": [],
-      "security": true
-    },
-    {
-      "id": "GAP-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB",
-      "requirement_ids": [
-        "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB"
-      ],
-      "category": "add_database_integration_test",
-      "description": "The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
       "blocking_ids": [],
       "security": true
     },
@@ -162577,6 +162670,38 @@
       "artifact_sha256": "72b8c81637dff3c8b7e1861f92f27941a5680698561583e396ec057cd05ca308",
       "case_artifact": "tests/ui/summaries/tier-write/sp-ui-smoke.gNtkcJ-20261207T131005Z/junit.xml",
       "case_artifact_sha256": "0a2457d3ab2e14a5b03ae7dcd0ba628fe3b1a46a8a3e6c4849c43085e4cb4d44"
+    },
+    {
+      "id": "RUN-TRACK-UNLOCK-NO-DB-REGRESSION",
+      "command": "source .ai-cli/env.sh && unset DB_SERVER DB_PORT DB_NAME DB_USER DB_PASS DB_SOCKET && .ai-cli/bin/ai-run -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-warning --log-junit tests/_output/track-unlock-no-db.xml tests/SP/Modules/Web/Controllers/Track/TrackTest.php tests/SP/Domain/Security/UseCases/TrackUseCasesTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "Six tests and 18 assertions passed on PHP 8.3.12. PHPUnit reported three notices. The new DB test file passed PHP lint. This run supplies no DB execution evidence.",
+      "artifact": "tests/_output/track-unlock-no-db.xml",
+      "artifact_sha256": "3ba4141ea2ffd0e544938d96d5187d21c998791cec15bf1dca6216adcbdacd65",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
+    },
+    {
+      "id": "RUN-TRACK-UNLOCK-GET-DB",
+      "command": ".ai-cli/bin/ai-run --timeout 120 -- \"$PHP_BIN\" vendor/bin/phpunit -c tests/phpunit.xml --no-coverage --fail-on-skipped --fail-on-warning --log-junit tests/_output/track-unlock-db.xml --filter 'trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit|trackUnlockUpdatesDbAndCheckTrackingCountsAllRows' tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php",
+      "status": "passed",
+      "exit_code": 0,
+      "counts": {
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "unit": "cases"
+      },
+      "notes": "The exact GET DB case and the existing POST and tracking-count regression passed on PHP 8.3.12 with 31 assertions. Each case reset synthetic fixtures on a freshly provisioned MariaDB 10.3 instance. The run-owned database container was removed.",
+      "artifact": "tests/_output/track-unlock-db.xml",
+      "artifact_sha256": "12cc0494ac087ea697f702a9b57d00b28153dfaee271cc7add75e607923cfbb0",
+      "commit": "36537bdd94acf0ccd0eda2e046990a57de64c8a3"
     }
   ],
   "unmapped_routes": [

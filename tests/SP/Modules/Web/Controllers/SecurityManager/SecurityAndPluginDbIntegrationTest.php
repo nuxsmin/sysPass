@@ -29,6 +29,11 @@ namespace SP\Tests\Modules\Web\Controllers\SecurityManager;
 use Aura\SqlQuery\QueryFactory;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
+use SP\Core\Acl\Acl;
+use SP\Domain\Config\Ports\ConfigDataInterface;
+use SP\Domain\Config\Ports\ConfigFileService;
+use SP\Domain\Core\Acl\AclInterface;
+use SP\Domain\Core\Acl\ActionsInterface;
 use SP\Domain\Core\Context\Context;
 use SP\Domain\Core\Context\SessionContext;
 use SP\Domain\Core\Events\EventDispatcherInterface;
@@ -39,6 +44,8 @@ use SP\Domain\User\Models\ProfileData;
 use SP\Infrastructure\Security\Repositories\Track as TrackRepository;
 use SP\Tests\DatabaseIntegrationTestCase;
 
+use function DI\autowire;
+use function DI\get;
 use function SP\Tests\getDbHandler;
 
 /**
@@ -78,6 +85,84 @@ final class SecurityAndPluginDbIntegrationTest extends DatabaseIntegrationTestCa
 
         $this->assertJsonOk($result, 'Event log cleared. Valid offline TOTP reset receipts are kept.');
         self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM EventLog')->fetchColumn());
+    }
+
+    #[Test]
+    public function trackUnlockGetPreservesRejectedWritesAndPersistsUnlockAudit(): void
+    {
+        $pdo = getDbHandler()->getConnection();
+        $readTracks = static fn(): array => $pdo->query('SELECT * FROM Track ORDER BY id')
+            ->fetchAll(\PDO::FETCH_UNIQUE | \PDO::FETCH_ASSOC);
+        $readEvents = static fn(): array => $pdo->query('SELECT * FROM EventLog ORDER BY id')
+            ->fetchAll(\PDO::FETCH_ASSOC);
+        $before = $readTracks();
+        $eventsBefore = $readEvents();
+        self::assertArrayHasKey(1, $before);
+        self::assertNull($before[1]['timeUnlock']);
+        $missingId = (int)array_key_last($before) + 1;
+
+        $configData = self::createConfiguredStub(ConfigDataInterface::class, array_replace(
+            $this->getConfigData(),
+            ['isLogEnabled' => true, 'getLogEvents' => ['unlock.track']]
+        ));
+        $config = self::createConfiguredStub(ConfigFileService::class, ['getConfigData' => $configData]);
+        $overrides = [
+            AclInterface::class => autowire(Acl::class)->constructorParameter('actions', get(ActionsInterface::class)),
+            ConfigDataInterface::class => $configData,
+            ConfigFileService::class => $config,
+        ];
+        $actor = [
+            'isLoggedIn' => true,
+            'getAuthCompleted' => true,
+            'getUserData' => $this->getUserDataDto()->mutate(['isAdminApp' => false, 'isAdminAcc' => false]),
+            'getCSRF' => null,
+        ];
+        $denied = self::createConfiguredStub(SessionContext::class, $actor + ['getUserProfile' => new ProfileData()]);
+        $allowed = self::createConfiguredStub(SessionContext::class, $actor + [
+            'getUserProfile' => (new ProfileData())->setMgmUsers(true),
+        ]);
+        $unlock = fn(int $id, SessionContext $context): array => $this->dispatch(
+            'get',
+            'track/unlock/' . $id,
+            ['isAjax' => '1'],
+            [],
+            $overrides + [Context::class => $context, SessionContext::class => $context],
+            ['HTTP_ACCEPT' => 'application/json']
+        );
+
+        foreach ([
+            [1, $denied, "You don't have permission to do this operation"],
+            [$missingId, $allowed, 'Track not found'],
+        ] as [$id, $context, $description]) {
+            $result = $unlock($id, $context);
+            self::assertSame(200, $result['code']);
+            self::assertSame(
+                ['status' => 'ERROR', 'description' => $description, 'data' => null],
+                $this->decodeJson($result['body'])
+            );
+            self::assertSame($before, $readTracks());
+            self::assertSame($eventsBefore, $readEvents());
+        }
+
+        $result = $unlock(1, $allowed);
+        self::assertSame(200, $result['code']);
+        self::assertSame(
+            ['status' => 'OK', 'description' => 'Track unlocked', 'data' => null],
+            $this->decodeJson($result['body'])
+        );
+        $after = $readTracks();
+        self::assertGreaterThan(0, (int)($after[1]['timeUnlock'] ?? 0));
+        $before[1]['timeUnlock'] = $after[1]['timeUnlock'];
+        self::assertSame($before, $after);
+
+        $eventsAfter = $readEvents();
+        self::assertCount(count($eventsBefore) + 1, $eventsAfter);
+        $event = array_pop($eventsAfter);
+        self::assertSame($eventsBefore, $eventsAfter);
+        self::assertSame('unlock.track', $event['action']);
+        self::assertSame(1, (int)$event['userId']);
+        self::assertSame('admin', $event['login']);
+        self::assertSame('INFO', $event['level']);
     }
 
     #[Test]

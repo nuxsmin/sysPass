@@ -1,67 +1,5 @@
 [
   {
-    "id": "TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
-    "category": "add_database_integration_test",
-    "title": "Audit, preservation for track/unlock",
-    "description": "Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "priority": "P1",
-    "remediation_priority": "security_review",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-TRACK-UNLOCK"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-TRACK-UNLOCK-AUDIT",
-      "SCN-ACT-GET-TRACK-UNLOCK-PRESERVATION"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB",
-      "REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB",
-      "GAP-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-4",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-5",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB-6",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-1",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-2",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-3",
-      "EV-AUDIT-REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB-4"
-    ],
-    "missing": "Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Track/UnlockController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases.",
-      "The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
     "id": "TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST",
     "category": "add_database_integration_test",
     "title": "Audit, preservation for eventlog/clear",
@@ -4119,58 +4057,6 @@
     "blockers": [],
     "acceptance_criteria": [
       "Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion.",
-      "Record inspectable assertion evidence against each requirement ID."
-    ],
-    "verification_commands": [],
-    "status": "open"
-  },
-  {
-    "id": "TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS",
-    "category": "extend_php_integration_assertions",
-    "title": "Persistence for track/unlock",
-    "description": "POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short.",
-    "priority": "P1",
-    "remediation_priority": "functional",
-    "interaction_ids": [
-      "UI-ADM-AUDIT-STATE"
-    ],
-    "binding_ids": [
-      "UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK"
-    ],
-    "backend_action_ids": [
-      "ACT-GET-TRACK-UNLOCK"
-    ],
-    "scenario_ids": [
-      "SCN-ACT-GET-TRACK-UNLOCK-PERSISTENCE"
-    ],
-    "requirement_ids": [
-      "REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB"
-    ],
-    "gap_ids": [
-      "GAP-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB"
-    ],
-    "existing_evidence": [
-      "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-TRACKUNLOCKUPDATESDBANDCHECKTRACKINGCOUNTSALLROWS",
-      "EV-AUDITED-TEST-SECURITYANDPLUGINDBINTEGRATIONTEST-PHP-TRACKUNLOCKUPDATESDBANDCHECKTRACKINGCOUNTSALLROWS-RUN"
-    ],
-    "missing": "POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short.",
-    "approach": "Resolve the exact missing evidence described for this scenario.",
-    "testing_layer": "php_db",
-    "module": "administration",
-    "production_files": [
-      "app/modules/web/Controllers/Track/UnlockController.php",
-      "public/js/app-actions.js"
-    ],
-    "existing_test_files": [
-      "tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php"
-    ],
-    "fixtures": [
-      "Disposable synthetic state and authorized fixture role"
-    ],
-    "dependencies": [],
-    "blockers": [],
-    "acceptance_criteria": [
-      "POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short.",
       "Record inspectable assertion evidence against each requirement ID."
     ],
     "verification_commands": [],

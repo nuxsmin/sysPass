@@ -6,19 +6,6 @@ Unknown results require an assertion audit before test implementation. Existing 
 
 ## P1 / security_review / php_db / administration
 
-### TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for track/unlock
-
-Resolve the exact missing evidence described for this scenario.
-
-Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence.
-
-- Category and status — `add_database_integration_test`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB, REQ-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB, GAP-ACT-GET-TRACK-UNLOCK-PRESERVATION-PHP-DB, GAP-ACT-GET-TRACK-UNLOCK-AUDIT-PHP-DB
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js
-- Blockers — —
-- Acceptance — Reviewed Web fixture integrations and the corresponding repository and event assertions for track/unlock. No independent database read verifies the required preservation for this action in the identified cases. The action or invoked use case emits unlock.track. Reviewed route cases and the Eventlog DB test verify other effects but supply no action-specific persisted event assertion. Emitter spies alone do not establish log persistence. Record inspectable assertion evidence against each requirement ID.
-
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-ADD-DATABASE-INTEGRATION-TEST · Audit, preservation for eventlog/clear
 
 Resolve the exact missing evidence described for this scenario.
@@ -1060,19 +1047,6 @@ Reviewed committed browser workflow specs and synthetic setup/cleanup calls for 
 - Acceptance — Reviewed committed browser workflow specs and synthetic setup/cleanup calls for login/logout in this binding context. No case asserts a live submission and independent authorized state read. Direct setup, page loads and other bindings do not supply this assertion. Record inspectable assertion evidence against each requirement ID.
 
 ## P1 / functional / php_db / administration
-
-### TASK-ACT-GET-TRACK-UNLOCK-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for track/unlock
-
-Resolve the exact missing evidence described for this scenario.
-
-POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short.
-
-- Category and status — `extend_php_integration_assertions`, `open`
-- Scope — UI-ADM-AUDIT-STATE-B-TRACK-UNLOCK
-- Traceability — REQ-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB, GAP-ACT-GET-TRACK-UNLOCK-PERSISTENCE-PHP-DB
-- Sources — app/modules/web/Controllers/Track/UnlockController.php, public/js/app-actions.js, tests/SP/Modules/Web/Controllers/SecurityManager/SecurityAndPluginDbIntegrationTest.php
-- Blockers — —
-- Acceptance — POST reaches the same unlock action. An independent SQL query verifies the unlock marker. The test does not establish the GET request-boundary contract. Extend the remaining requirement only where the cited assertions fall short. Record inspectable assertion evidence against each requirement ID.
 
 ### TASK-ACT-POST-EVENTLOG-CLEAR-PHP-DB-EXTEND-PHP-INTEGRATION-ASSERTIONS · Persistence for eventlog/clear
 
